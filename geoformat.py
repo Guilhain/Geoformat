@@ -1,4 +1,5 @@
 # coding=utf-8
+# version 0.5 Eliette Catelin
 from osgeo import ogr
 from osgeo import osr
 import sys
