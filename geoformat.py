@@ -547,8 +547,8 @@ def create_grid_index(geolayer, stitch_size):
         geom = geolayer['features'][i_feat]['geometry']
 
         # old version with OGR envelope
-        # ogr_geometry = ogr.CreateGeometryFromJson(json.dumps(json_geom))
-        # ogr_envelope = ogr_geometry.GetEnvelope()
+        # ogr_geometry = ogr.CreateGeometryFromJson(json.dumps(geom))
+        # envelope_geom = ogr_geometry.GetEnvelope()
 
         coordinates = geom['coordinates']
         bbox_geom = coordinates_to_bbox(coordinates)
@@ -557,6 +557,7 @@ def create_grid_index(geolayer, stitch_size):
         time_transfo += json_transfo_time
 
         # Pour chaque identifiant de maille on intègre dans grid_idx_dico la clef primaire de l'entité
+        # for id_grid in envelope_to_id_grid(envelope_geom, stitch_size):
         for id_grid in bbox_to_id_grid(bbox_geom, stitch_size):
             try:
                 index_dico[id_grid].append(i_feat)
