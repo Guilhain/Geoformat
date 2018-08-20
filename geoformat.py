@@ -1,10 +1,12 @@
 # coding=utf-8
+# Beta version 0.8 Guilhain Averlant & Eliette Catelin
 from osgeo import ogr
 from osgeo import osr
+from osgeo import gdal
+import json
 import sys
 import os.path
 import zlib
-import csv
 import time
 
 def ogr_layer_to_geolayer(path, layer_id = None, field_name_filter = None, driver_name = None):
@@ -54,6 +56,10 @@ def ogr_layer_to_geolayer(path, layer_id = None, field_name_filter = None, drive
         # création liste vide pour stocker après le nom de champ initiaux de la table en entrée
         field_name_ori = []
         # récupération éléments pour chaque champ compris dans la layer definition
+
+    if field_name_filter:
+        # si field_name_filter on réinitialize l'ordre d'apparition des champs à 0
+        i_field_filter = 0
     for i_field in xrange(layer_defn.GetFieldCount()):
         field_defn = layer_defn.GetFieldDefn(i_field)
         field_name = field_defn.GetName()
@@ -72,7 +78,13 @@ def ogr_layer_to_geolayer(path, layer_id = None, field_name_filter = None, drive
                 field_name_ori.append(field_name)
         if write_metadata:
             # si oui : écriture chaque informatation dans la métadonnée
-            metadata['fields'][field_name] = {'type': field_type, 'width': field_width, 'precision': field_precision}
+            if field_name_filter:
+                # on écrit les caractéristiques des champs et on remets à jour la variable field_idx
+                metadata['fields'][field_name] = {'type': field_type, 'width': field_width, 'precision': field_precision, 'field_idx': i_field_filter}
+                i_field_filter += 1
+            else:
+                # on écrit les caractéristiques des champs
+                metadata['fields'][field_name] = {'type': field_type, 'width': field_width, 'precision': field_precision, 'field_idx': i_field}
 
     # ajout des métadonnées géométriques
     metadata['geometry_ref'] = {'geom_type': layer.GetGeomType()}
@@ -90,14 +102,15 @@ def ogr_layer_to_geolayer(path, layer_id = None, field_name_filter = None, drive
     # creation des features indépendamment les unes des autres, création structure attributaire pour chaque feature
     geolayer['features'] = {}
     for i_feat, feature in enumerate(layer):
+        print i_feat
         # creation d'un dictionnaire vide pour chaque entité
         geolayer['features'][i_feat] = {}
 
         # test si il y a de la geom dans les refs
         if feature.GetGeometryRef():
             # recuperation des geometries / ajout dans le dictionnaire des features
-            geom_wkt = feature.GetGeometryRef().ExportToWkt()
-            geolayer['features'][i_feat]['geometry'] = geom_wkt
+            geom_json = json.loads(feature.GetGeometryRef().ExportToJson())
+            geolayer['features'][i_feat]['geometry'] = geom_json
         else:
             # si non, pas d'écriture des géométries
             pass
@@ -198,7 +211,7 @@ def ogr_layers_to_geodatasource(path, field_name_filter = None, driver_name = No
 
 #-----------------------------------------------------------------------------------------------------------------------
 
-def geolayer_to_ogr_layer(geolayer, path, driver_name):
+def geolayer_to_ogr_layer(geolayer, path, driver_name, option=None, field_order=False):
     """
     'geolayer_to_ogr_layer' est une procedure qui permet d'exporter une géolayer dans plusieurs format : esri shapefile,
     kml, xlsx, postegresql. La layer peut être attributaire et/ou géométrique
@@ -207,6 +220,7 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name):
     :param path: le chemin où aller l'exporter
     :param driver_name: le format dans laquelle l'exporter
     """
+
 
     # création de l'ensemble des informations pour créer un fichier au format SIG
     # création d'un driver
@@ -256,17 +270,37 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name):
             # alors c'est un fichier
             data_source = driver.CreateDataSource(path)
 
-
     # récupération dans geolayer des informations nécessaire à la création d'une layer : nom, projection, geometry_type
     layer_name = geolayer['metadata']['name']
-    layer_srs = osr.SpatialReference(geolayer['metadata']['geometry_ref']['srs'])
-    layer_geom_type = geolayer['metadata']['geometry_ref']['geom_type']
+    layer_srs = None
+    layer_geom_type = 100
+
+    if 'geometry_ref' in geolayer['metadata'].keys():
+        if 'srs'in geolayer['metadata']['geometry_ref']:
+            try:
+                layer_srs = osr.SpatialReference(geolayer['metadata']['geometry_ref']['srs'])
+            except:
+                # si le format n'est pas reconnu tant pis pas de ref spatiale
+                print 'warning projection not recognize'
+        if 'geom_type' in geolayer['metadata']['geometry_ref']:
+            layer_geom_type = geolayer['metadata']['geometry_ref']['geom_type']
 
     # création réelle de la layer
-    layer = data_source.CreateLayer(layer_name, layer_srs, layer_geom_type)
+    if option:
+        layer = data_source.CreateLayer(layer_name, layer_srs, layer_geom_type, options=option)
+    else:
+        layer = data_source.CreateLayer(layer_name, layer_srs, layer_geom_type)
 
     # création des fields (structure du fichier)
-    for field_name in geolayer['metadata']['fields']:
+    # si l'on souhaite que l'apparition des champs soit conservée
+    if field_order:
+        field_name_list = [0] * len(geolayer['metadata']['fields'])
+        for field_name in geolayer['metadata']['fields']:
+            field_name_list[geolayer['metadata']['fields'][field_name]['field_idx']] = field_name
+    else:
+        field_name_list = geolayer['metadata']['fields'].keys()
+
+    for field_name in field_name_list:
         # récupération des informations nécessaire à la création des champs
         field_type = geolayer['metadata']['fields'][field_name]['type']
         field_width = geolayer['metadata']['fields'][field_name]['width']
@@ -282,6 +316,7 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name):
 
     # création des features
     for i_feat in geolayer['features']:
+
         feature = ogr.Feature(layer.GetLayerDefn())
 
         # création de la liste des champs de la layer
@@ -289,16 +324,16 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name):
 
         # test de présence de géométrie dans la layer si oui on l'écrit
         if 'geometry' in list_dico_feature:
-            # récupération géométrie au format wkt
-            geom_wkt = geolayer['features'][i_feat]['geometry']
+            # récupération géométrie au format json
+            geom_json = geolayer['features'][i_feat]['geometry']
             # transformation de la géométrie en objet ogr
-            geom_ogr = ogr.CreateGeometryFromWkt(geom_wkt)
+            geom_ogr = ogr.CreateGeometryFromJson(json.dumps(geom_json))
             # on affecte la géométrie à la feature
             feature.SetGeometry(geom_ogr)
 
         # test de présence d'attribut dans la layer si oui on l'écrit
         if 'attributes' in list_dico_feature:
-            # on affecte la valeur
+            # on affecte la valeur de chacun des champs
             for field_name in geolayer['metadata']['fields']:
                 value_field = geolayer['features'][i_feat]['attributes'][field_name]
                 feature.SetField(field_name, value_field)
@@ -309,7 +344,7 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name):
 
 #-----------------------------------------------------------------------------------------------------------------------
 
-def geodatasource_to_ogr_format(geodatasource, path, driver_name, export_geolayer_list=None):
+def geodatasource_to_ogr_format(geodatasource, path, driver_name, export_layer_list=None, option=None, field_order=False):
     """
     'geodatasource_to_ogr_format' est une procedure qui permet d'exporter une sélection ou l'ensemble des layers d'une
     datasource aux formats voulus. Le path renseignée peut être un dossier, une datasource, ou un fichier. On peut
@@ -318,56 +353,56 @@ def geodatasource_to_ogr_format(geodatasource, path, driver_name, export_geolaye
     :param geodatasource: la géodatasource complete
     :param path: chemin où aller sauvegarder (il peut être une liste ou un str)
     :param driver_name: le nom du drive peut etre une liste ou un seul qu'on applique à tous
-    :param export_geolayer_list: liste des layers de la datasource a exporter, peut être list ou str. Si export_geolayer_list
+    :param export_layer_list: liste des layers de la datasource a exporter, peut être list ou str. Si export_layer_list
     non rempli alors on exporte toutes les layers, si export layer_list rempli = on exporte que ces layers là.
     Variable possible pour cette list : 'tc', 'ref_a', 'ref_b' (seulement)
     """
 
-    if export_geolayer_list:
+    if export_layer_list:
         # test si il y a une liste des layers à exporter
-        if isinstance(export_geolayer_list, list):
-            for i_layer, export_geolayer_name in enumerate(export_geolayer_list):
+        if isinstance(export_layer_list, list):
+            for i_layer, export_layer_name in enumerate(export_layer_list):
                 # test si la layer fait partie de la liste des layers à sauvegarder
-                if export_geolayer_name in geodatasource['layers'].keys():
-                    geolayer = geodatasource['layers'][export_geolayer_name]
+                if export_layer_name in geodatasource['layers'].keys():
+                    geolayer = geodatasource['layers'][export_layer_name]
                     if isinstance(path, list):
                         # path = fichier en dur
                         if isinstance(driver_name, list):
-                            geolayer_to_ogr_layer(geolayer, path[i_layer], driver_name[i_layer])
+                            geolayer_to_ogr_layer(geolayer, path[i_layer], driver_name[i_layer], option=option[i_layer], field_order=field_order)
                         else:
-                            geolayer_to_ogr_layer(geolayer, path[i_layer], driver_name)
+                            geolayer_to_ogr_layer(geolayer, path[i_layer], driver_name, option=option, field_order=field_order)
                     else:
                         # path = dossier ou database
                         if isinstance(driver_name, list):
-                            geolayer_to_ogr_layer(geolayer, path, driver_name[i_layer])
+                            geolayer_to_ogr_layer(geolayer, path, driver_name[i_layer], option=option[i_layer], field_order=field_order)
                         else:
-                            geolayer_to_ogr_layer(geolayer, path, driver_name)
+                            geolayer_to_ogr_layer(geolayer, path, driver_name, option=option, field_order=field_order)
 
-        # si export_geolayer_list n'est pas une liste, elle contient qu'une valeur
-        elif isinstance(export_geolayer_list, str):
-            geolayer = geodatasource['layers'][export_geolayer_list]
-            geolayer_to_ogr_layer(geolayer, path, driver_name) # il y aura alors que 1 path et 1 driver name
+        # si export_layer_list n'est pas une liste, elle contient qu'une valeur
+        elif isinstance(export_layer_list, str):
+            geolayer = geodatasource['layers'][export_layer_list]
+            geolayer_to_ogr_layer(geolayer, path, driver_name, option=option, field_order=field_order) # il y aura alors que 1 path et 1 driver name
 
 
-    # si export_geolayer_list=None alors on exporte l'ensemble des layers de la geodatasource
+    # si export_layer_list=None alors on exporte l'ensemble des layers de la geodatasource
     else:
-        for i_layer, geolayer_name in enumerate(geodatasource['layers']):
-            geolayer = geodatasource['layers'][geolayer_name]
+        for i_layer, layer_name in enumerate(geodatasource['layers']):
+            geolayer = geodatasource['layers'][layer_name]
             # si le path est une liste :
             if isinstance(path, list):
                 # et si le driver_name est une liste
                 if isinstance(driver_name, list):
-                    geolayer_to_ogr_layer(geolayer, path[i_layer], driver_name[i_layer])
+                    geolayer_to_ogr_layer(geolayer, path[i_layer], driver_name[i_layer], option=option[i_layer], field_order=field_order)
                 # si non utiliser toujours le même driver
                 else:
-                    geolayer_to_ogr_layer(geolayer, path[i_layer], driver_name)
+                    geolayer_to_ogr_layer(geolayer, path[i_layer], driver_name, option=option, field_order=field_order)
             # sinon utiliser le même dossier
             else:
                 # test sur le driver_name pour voir lequel on donne
                 if isinstance(driver_name, list):
-                    geolayer_to_ogr_layer(geolayer, path, driver_name[i_layer])
+                    geolayer_to_ogr_layer(geolayer, path, driver_name[i_layer], option=option[i_layer], field_order=field_order)
                 else:
-                    geolayer_to_ogr_layer(geolayer, path, driver_name)
+                    geolayer_to_ogr_layer(geolayer, path, driver_name, option=option, field_order=field_order)
 
 #-----------------------------------------------------------------------------------------------------------------------
 
@@ -376,7 +411,7 @@ def create_pk(geolayer, pk_field_name):
     'create_pk' est un dictionnaire qui permet de faire le lien entre les itérateurs features et la valeur d'un champ.
 
     :param geolayer: la layer au géoformat
-    :param pk_field_name: le nom du champs à "indexé"
+    :param pk_field_name: le nom du champs à "indexer"
     :return: géolayer avec une contrainte de pk avce la clé du champs rajouté
     """
     # création du dictionnaire vide
@@ -397,6 +432,141 @@ def create_pk(geolayer, pk_field_name):
     geolayer['metadata']['constraints']['pk'][pk_field_name] = pk_dico
 
     return geolayer
+
+def create_index(geolayer, field_name):
+
+    index_dico = {}
+
+    # récupération de la valeur du champs à indexer
+    for i_feat in geolayer['features']:
+        field_value = geolayer['features'][i_feat]['attributes'][field_name]
+        try:
+            index_dico[field_value].append(i_feat)
+        except:
+            index_dico[field_value] = [i_feat]
+
+    return index_dico
+
+    # affectation du dictionnaire dans les métadonnées de la geolayer
+    # if 'constraints' in geolayer['metadata'].keys():
+    #     if 'index' in geolayer['metadata'].keys():
+    #         geolayer['metadata']['constraints']['index'] = {field_name: index_dico}
+    #     else:
+    #         geolayer['metadata']['constraints'] = {'index': {field_name: index_dico}}
+    # else:
+    #     geolayer['metadata'] = {'constraints': {'index': {field_name: index_dico}}}
+
+
+def coordinates_to_point(coordinates):
+    """
+    With geometry coordinates this function return each point individually in iterator
+    :param coordinates
+    :yield point coordinate
+    """
+
+    if isinstance(coordinates[0], (int, float)):
+        yield coordinates
+    else:
+        for inner_coordinates in coordinates:
+            for point in coordinates_to_point(inner_coordinates):
+                yield point
+
+
+def coordinates_to_bbox(coordinates):
+    """
+    This function return boundaries box (bbox) from geometry coordinates.
+    It's works with 2 to n-dimentional data.
+    (x_min, y_min, n_min, x_max, y_max, n_max)
+
+    """
+
+    # loop on each coordinates
+    for i_pt,  point in enumerate(coordinates_to_point(coordinates)):
+        # create empty bbox at first iteration
+        if i_pt == 0:
+            bbox = [None] * (len(point) * 2)
+        # loop on dimension of coordinate
+        for i_coord, pt_coord in enumerate(point):
+            # add data at firt iteration
+            if i_pt == 0:
+                bbox[i_coord] = pt_coord
+
+
+            bbox[i_coord] = min(bbox[i_coord], pt_coord)
+            bbox[i_coord+len(point)] = max(bbox[i_coord+len(point)], pt_coord)
+
+    return tuple(bbox)
+
+
+def envelope_to_id_grid(envelope, stich_size):
+    """
+    Cette fonction permet de trouver au moyen de coordonnées d'une enveloppe d'une géométrie, l'index de la maille de grille
+    à laquelle la géométrie appartient
+    :param envelope [list or tuple]: enveloppe du feature d'un polygone
+    :param stitchSize [int]: taille de la maille choisie
+    :return: id_grid_list [str] : Index de la maille dans laquelle se trouve le polygone
+    """
+    x_min, y_min, x_max, y_max = envelope[0], envelope[2], envelope[1], envelope[3]
+
+    id_x_min = int(x_min / stich_size)
+    id_x_max = int(x_max / stich_size)
+    id_y_min = int(y_min / stich_size)
+    id_y_max = int(y_max / stich_size)
+
+    for xStep in xrange(id_x_min, id_x_max + 1):
+        for yStep in xrange(id_y_min, id_y_max + 1):
+            yield str(xStep) + "_" + str(yStep)
+
+
+def bbox_to_id_grid(bbox, stich_size):
+    """
+    Cette fonction permet de trouver au moyen de coordonnées d'une bbox d'une géométrie, l'index de la maille de grille
+    à laquelle la géométrie appartient
+    :param bbox [list or tuple]: enveloppe du feature d'un polygone
+    :param stich_size [int or flaot]: taille de la maille choisie
+    :return: id_grid_list [str] : Index de la maille dans laquelle se trouve le polygone
+    """
+    x_min, y_min, x_max, y_max = bbox[0], bbox[1], bbox[2], bbox[3]
+
+    id_x_min = int(x_min / stich_size)
+    id_x_max = int(x_max / stich_size)
+    id_y_min = int(y_min / stich_size)
+    id_y_max = int(y_max / stich_size)
+
+    for xStep in xrange(id_x_min, id_x_max + 1):
+        for yStep in xrange(id_y_min, id_y_max + 1):
+            yield str(xStep) + "_" + str(yStep)
+
+
+def create_grid_index(geolayer, stitch_size):
+
+    index_dico = {}
+    time_transfo = 0
+    for i_feat in geolayer['features']:
+        # transform json to ogr
+        now_json_transfo = time.time()
+        geom = geolayer['features'][i_feat]['geometry']
+
+        # old version with OGR envelope
+        # ogr_geometry = ogr.CreateGeometryFromJson(json.dumps(json_geom))
+        # ogr_envelope = ogr_geometry.GetEnvelope()
+
+        coordinates = geom['coordinates']
+        bbox_geom = coordinates_to_bbox(coordinates)
+
+        json_transfo_time = time.time() - now_json_transfo
+        time_transfo += json_transfo_time
+
+        # Pour chaque identifiant de maille on intègre dans grid_idx_dico la clef primaire de l'entité
+        for id_grid in bbox_to_id_grid(bbox_geom, stitch_size):
+            try:
+                index_dico[id_grid].append(i_feat)
+            except:
+                index_dico[id_grid] = [i_feat]
+
+    print 'temps transfo json', time_transfo
+
+    return index_dico
 
 #-----------------------------------------------------------------------------------------------------------------------
 
@@ -425,31 +595,31 @@ def create_pk(geolayer, pk_field_name):
 
 #-----------------------------------------------------------------------------------------------------------------------
 
-def save(geodatasource, path, output_type = 'TXT'):
+def save(geolayer, path, output_type = 'TXT'):
     """
     'save' est une procedure de sauvegarde des layers au geoformat. Elle prend en compte plusieurs formats (txt, bin ou
     zip). Pour autant, le binaire proposé ici n'est pas exactement du binaire, cela reste à vérifier.
 
-    :param geodatasource: nom du directionnaire / géolayer à enregistrer
+    :param geolayer: nom du directionnaire / géolayer à enregistrer
     :param path: chemin d'enregistrement + le nom du fichier qu'on veut en sortie + l'extension
     :param output_type: format de sauvegarde : texte, binaire, ou compressé
     """
     # save au format txt
     if output_type == 'TXT':
-        with open(path, 'w') as geodatasource_txt:
-            geodatasource_txt.write(str(geodatasource))
+        with open(path, 'w') as geolayer_txt:
+            geolayer_txt.write(str(geolayer))
 
     # save au format binaire
     # attention wb permet pas d'enregistré en binaire
     elif output_type == 'BIN':
-        with open(path, 'wb') as geodatasource_bin:
-            geodatasource_bin.write(str(geodatasource))
+        with open(path, 'wb') as geolayer_bin:
+            geolayer_bin.write(str(geolayer))
 
     # save au format binaire compressé
     elif output_type == 'ZIP':
-        save_zip = zlib.compress(str(geodatasource))
-        with open(path, 'wb') as geodatasource_zip:
-            geodatasource_zip.write(save_zip)
+        save_zip = zlib.compress(str(geolayer))
+        with open(path, 'wb') as geolayer_zip:
+            geolayer_zip.write(save_zip)
 
     # message error si format de save pas reconnu
     else:
