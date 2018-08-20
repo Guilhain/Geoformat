@@ -1,5 +1,8 @@
+# coding=utf-8
 import geoformat
 import time
+from osgeo import ogr
+import json
 
 commune_shp_path = 'Y:/1_Users/GA/dev/GEOFORMAT/versionning/data/COMMUNE_2016_L93.shp'
 gare_shp_path = 'Y:/1_Users/GA/dev/GEOFORMAT/versionning/data/GARES_L93.shp'
@@ -9,7 +12,6 @@ geo_datasource = geoformat.ogr_layers_to_geodatasource([commune_shp_path, gare_s
 print 'time to import', time.time() - now_import_geo_datasource
 
 #list of layers name
-print geo_datasource['layers'].keys()
 # create commune index
 grid_size = 10000
 now_grid_index = time.time()
@@ -20,13 +22,38 @@ commune_layer['metadata']['constraints'] = {'index': {'geometry': grid_index}}
 print 'time to create grid index', time.time() - now_grid_index
 
 gare_layer = geo_datasource['layers']['GARES_L93']
-# # loop on station layer
-for i_feat in gare_layer:
-    geom = gare_layer['features'][i_feat]
-    geom_bbox = geoformat.coordinates_to_bbox(geom['coordinates'])
+print gare_layer.keys()
 
+now_grid_index_intersects = time.time()
+count_feature = 0
+count_intersects = 0
+# # loop on station layer
+for i_feat in gare_layer['features']:
+    gare_geom = gare_layer['features'][i_feat]['geometry']
+    geom_bbox = geoformat.coordinates_to_bbox(gare_geom['coordinates'])
+    # find i_feat commmune in same grid index that gare layer
     i_feat_com_list = []
-    for i_grid in geoformat.bbox_to_id_grid(geom_bbox, grid_size):
-        if i_grid in commune_layer['metadata']['constraints']['index']['geometry']:
-            i_feat_com_list.append(commune_layer['metadata']['constraints']['index']['geometry'][id_grid])
-    print i_feat, i_feat_com_list
+    for id_grid in geoformat.bbox_to_id_grid(geom_bbox, grid_size):
+        if id_grid in commune_layer['metadata']['constraints']['index']['geometry']:
+            i_feat_com_list += commune_layer['metadata']['constraints']['index']['geometry'][id_grid]
+
+    count_feature += len(i_feat_com_list)
+
+    # create grid ogr geom
+    ogr_gare_geom = ogr.CreateGeometryFromJson(json.dumps(gare_geom))
+    # test intersection
+    for i_feat_com in i_feat_com_list:
+        commune_geom = commune_layer['features'][i_feat_com]['geometry']
+        ogr_commune_geom = ogr.CreateGeometryFromJson(json.dumps(commune_geom))
+        if ogr_gare_geom.Intersects(ogr_commune_geom):
+            # print 'Yata', i_feat, i_feat_com
+            count_intersects+= 1
+
+
+print 'nb test commune', count_feature
+print 'nb intersects', count_intersects
+print 'time grid index', time.time() - now_grid_index_intersects
+
+
+
+
