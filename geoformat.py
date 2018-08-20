@@ -1,5 +1,5 @@
 # coding=utf-8
-# Beta version 0.8 Guilhain Averlant & Eliette Catelin
+# Beta version 0.6 Guilhain Averlant & Eliette Catelin
 from osgeo import ogr
 from osgeo import osr
 from osgeo import gdal
@@ -102,7 +102,6 @@ def ogr_layer_to_geolayer(path, layer_id = None, field_name_filter = None, drive
     # creation des features indépendamment les unes des autres, création structure attributaire pour chaque feature
     geolayer['features'] = {}
     for i_feat, feature in enumerate(layer):
-        print i_feat
         # creation d'un dictionnaire vide pour chaque entité
         geolayer['features'][i_feat] = {}
 
@@ -292,7 +291,7 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, option=None, field_order=
         layer = data_source.CreateLayer(layer_name, layer_srs, layer_geom_type)
 
     # création des fields (structure du fichier)
-    # si l'on souhaite que l'apparition des champs soit conservée
+    # si l'on souhaite que l'ordre d'apparition des champs soit conservée
     if field_order:
         field_name_list = [0] * len(geolayer['metadata']['fields'])
         for field_name in geolayer['metadata']['fields']:
