@@ -690,3 +690,8 @@ def load(path, input_type = 'TXT'):
     return eval(file_load)
 
 #-----------------------------------------------------------------------------------------------------------------------
+
+
+def coralie():
+
+    print 'je suis Coralie'
