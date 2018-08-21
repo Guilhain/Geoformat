@@ -541,30 +541,58 @@ def create_grid_index(geolayer, stitch_size):
 
     index_dico = {}
     time_transfo = 0
+
+    json_dump_time = 0
+    create_ogr_json_time = 0
+    create_geom_wkt_time =0
+    get_envelope_time = 0
+    geoform_bbox_time = 0
+    create_ogr_json_geom = 0
     for i_feat in geolayer['features']:
         # transform json to ogr
         now_json_transfo = time.time()
         geom = geolayer['features'][i_feat]['geometry']
 
         # old version with OGR envelope
-        # ogr_geometry = ogr.CreateGeometryFromJson(json.dumps(geom))
-        # envelope_geom = ogr_geometry.GetEnvelope()
+        now_json_dump = time.time()
+        geom_json = json.dumps(geom)
+        json_dump_time += time.time() - now_json_dump
 
+        now_create_geom = time.time()
+        ogr_geometry = ogr.CreateGeometryFromJson(geom_json)
+        create_ogr_json_geom += time.time() - now_create_geom
+
+        wkt_geom = ogr_geometry.ExportToWkt()
+        now_create_geom_wkt = time.time()
+        ogr_wkt_geom = ogr.CreateGeometryFromWkt(wkt_geom)
+        create_geom_wkt_time += time.time() - now_create_geom_wkt
+
+        now_get_envelope = time.time()
+        envelope_geom = ogr_geometry.GetEnvelope()
+        get_envelope_time += time.time() - now_get_envelope
+
+        now_geoform_bbox = time.time()
         coordinates = geom['coordinates']
         bbox_geom = coordinates_to_bbox(coordinates)
+        geoform_bbox_time += time.time() - now_geoform_bbox
 
         json_transfo_time = time.time() - now_json_transfo
         time_transfo += json_transfo_time
 
         # Pour chaque identifiant de maille on intègre dans grid_idx_dico la clef primaire de l'entité
-        # for id_grid in envelope_to_id_grid(envelope_geom, stitch_size):
-        for id_grid in bbox_to_id_grid(bbox_geom, stitch_size):
+        for id_grid in envelope_to_id_grid(envelope_geom, stitch_size):
+        # for id_grid in bbox_to_id_grid(bbox_geom, stitch_size):
             try:
                 index_dico[id_grid].append(i_feat)
             except:
                 index_dico[id_grid] = [i_feat]
 
     print 'temps transfo json', time_transfo
+    print 'temps json dump', json_dump_time
+    print 'temps create ogr json geom', create_ogr_json_time
+    print 'temps create ogr wkt geom', create_geom_wkt_time
+    print 'temps ogr envelope', get_envelope_time
+    print 'temps bbox geoformat', geoform_bbox_time
 
     return index_dico
 
