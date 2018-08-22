@@ -11,6 +11,6 @@ now_import_geo_datasource = time.time()
 geo_datasource = geoformat.ogr_layers_to_geodatasource([commune_shp_path, gare_shp_path])
 print 'time to import', time.time() - now_import_geo_datasource
 
-now_export_geo_datasource = time.time()
-geoformat.geodatasource_to_ogr_format(geo_datasource, folder_path, 'ESRI SHAPEFILE')
-print 'time to export', time.time( ) - now_export_geo_datasource
+# now_export_geo_datasource = time.time()
+# geoformat.geodatasource_to_ogr_format(geo_datasource, folder_path, 'ESRI SHAPEFILE')
+# print 'time to export', time.time( ) - now_export_geo_datasource

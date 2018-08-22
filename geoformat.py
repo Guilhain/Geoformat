@@ -56,6 +56,12 @@ def ogr_geom_to_geojson(ogr_geometry):
     return dico
 
 
+def geojson_to_ogr_geom(geojson):
+    pass
+
+
+
+
 
 def ogr_layer_to_geolayer(path, layer_id = None, field_name_filter = None, driver_name = None):
     """
