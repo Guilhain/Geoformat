@@ -9,6 +9,54 @@ import os.path
 import zlib
 import time
 
+
+def ogr_geom_to_geojson(ogr_geometry):
+
+    def coordinate_loop(geom):
+
+        if geom.GetGeometryType() == 1:
+            return [geom.GetX(), geom.GetY()]
+        else:
+            # iterate over geometriies
+            if geom.GetGeometryCount() > 0:
+                coordinates_list = [0] * geom.GetGeometryCount()
+                for j, under_geom in enumerate(geom):
+                    coordinates_list[j] = coordinate_loop(under_geom)
+                return coordinates_list
+            # iterate over points
+            if geom.GetPointCount() > 0:
+                coordinates_list = [0] * geom.GetPointCount()
+                for i in xrange(geom.GetPointCount()):
+                    point = geom.GetPoint(i)
+                    coordinates_list[i] = [point[0], point[1]]
+                return coordinates_list
+
+
+    dico  = {}
+    geom_type = ogr_geometry.GetGeometryType()
+    if geom_type == 1:
+        dico['type'] = 'Point'
+    elif geom_type == 2:
+        dico['type'] = 'LineString'
+    elif geom_type == 3:
+        dico['type'] = 'Polygon'
+    elif geom_type == 4:
+        dico['type'] = 'MultiPoint'
+    elif geom_type == 5:
+        dico['type'] = 'MultiLineString'
+    elif geom_type == 6:
+        dico['type'] = 'MultiPolygon'
+    else:
+        return None
+
+    coordinates = coordinate_loop(ogr_geometry)
+
+    dico['coordinates'] = coordinates
+
+    return dico
+
+
+
 def ogr_layer_to_geolayer(path, layer_id = None, field_name_filter = None, driver_name = None):
     """
     'ogr_layer_to_geolayer' permet d'ouvrier un fichier sig externe (attributaire ou géométrique), de le lire et de
@@ -106,10 +154,14 @@ def ogr_layer_to_geolayer(path, layer_id = None, field_name_filter = None, drive
         geolayer['features'][i_feat] = {}
 
         # test si il y a de la geom dans les refs
-        if feature.GetGeometryRef():
+        geom = feature.GetGeometryRef()
+        if geom:
             # recuperation des geometries / ajout dans le dictionnaire des features
-            geom_json = json.loads(feature.GetGeometryRef().ExportToJson())
+            geom_json = ogr_geom_to_geojson(geom)
             geolayer['features'][i_feat]['geometry'] = geom_json
+            # old fashion way with json library (non optimized)
+            # geom_json = json.loads(feature.GetGeometryRef().ExportToJson())
+            # geolayer['features'][i_feat]['geometry'] = geom_json
         else:
             # si non, pas d'écriture des géométries
             pass
@@ -210,7 +262,7 @@ def ogr_layers_to_geodatasource(path, field_name_filter = None, driver_name = No
 
 #-----------------------------------------------------------------------------------------------------------------------
 
-def geolayer_to_ogr_layer(geolayer, path, driver_name, option=None, field_order=False):
+def geolayer_to_ogr_layer(geolayer, path, driver_name, option=None, field_order=True):
     """
     'geolayer_to_ogr_layer' est une procedure qui permet d'exporter une géolayer dans plusieurs format : esri shapefile,
     kml, xlsx, postegresql. La layer peut être attributaire et/ou géométrique
@@ -343,7 +395,7 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, option=None, field_order=
 
 #-----------------------------------------------------------------------------------------------------------------------
 
-def geodatasource_to_ogr_format(geodatasource, path, driver_name, export_layer_list=None, option=None, field_order=False):
+def geodatasource_to_ogr_format(geodatasource, path, driver_name, export_layer_list=None, option=None, field_order=True):
     """
     'geodatasource_to_ogr_format' est une procedure qui permet d'exporter une sélection ou l'ensemble des layers d'une
     datasource aux formats voulus. Le path renseignée peut être un dossier, une datasource, ou un fichier. On peut
@@ -690,8 +742,3 @@ def load(path, input_type = 'TXT'):
     return eval(file_load)
 
 #-----------------------------------------------------------------------------------------------------------------------
-
-
-def coralie():
-
-    print 'je suis Coralie'

@@ -11,19 +11,19 @@ now_import_geo_datasource = time.time()
 geo_datasource = geoformat.ogr_layers_to_geodatasource([commune_shp_path, gare_shp_path])
 print 'time to import', time.time() - now_import_geo_datasource
 
-#list of layers name
-# create commune index
-grid_size = 5000
-now_grid_index = time.time()
-commune_layer = geo_datasource['layers']['COMMUNE_2016_L93']
-grid_index = geoformat.create_grid_index(commune_layer, grid_size)
-print 'nb stitch', len(grid_index)
-# add index to commune metadata
-commune_layer['metadata']['constraints'] = {'index': {'geometry': grid_index}}
-print 'time to create grid index', time.time() - now_grid_index
-
-gare_layer = geo_datasource['layers']['GARES_L93']
-print gare_layer.keys()
+# #list of layers name
+# # create commune index
+# grid_size = 5000
+# now_grid_index = time.time()
+# commune_layer = geo_datasource['layers']['COMMUNE_2016_L93']
+# grid_index = geoformat.create_grid_index(commune_layer, grid_size)
+# print 'nb stitch', len(grid_index)
+# # add index to commune metadata
+# commune_layer['metadata']['constraints'] = {'index': {'geometry': grid_index}}
+# print 'time to create grid index', time.time() - now_grid_index
+#
+# gare_layer = geo_datasource['layers']['GARES_L93']
+# print gare_layer.keys()
 
 ###########################
 #
