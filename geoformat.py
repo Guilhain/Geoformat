@@ -3,7 +3,7 @@
 from osgeo import ogr
 from osgeo import osr
 from osgeo import gdal
-import json
+# import json
 import sys
 import os.path
 import zlib
