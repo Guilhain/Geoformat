@@ -12,7 +12,7 @@ import time
 
 def ogr_geom_to_geojson(ogr_geometry):
 
-    def coordinate_loop(geom):
+    def coordinates_loop(geom):
 
         if geom.GetGeometryType() == 1:
             return [geom.GetX(), geom.GetY()]
@@ -21,7 +21,7 @@ def ogr_geom_to_geojson(ogr_geometry):
             if geom.GetGeometryCount() > 0:
                 coordinates_list = [0] * geom.GetGeometryCount()
                 for j, under_geom in enumerate(geom):
-                    coordinates_list[j] = coordinate_loop(under_geom)
+                    coordinates_list[j] = coordinates_loop(under_geom)
                 return coordinates_list
             # iterate over points
             if geom.GetPointCount() > 0:
@@ -49,7 +49,7 @@ def ogr_geom_to_geojson(ogr_geometry):
     else:
         return None
 
-    coordinates = coordinate_loop(ogr_geometry)
+    coordinates = coordinates_loop(ogr_geometry)
 
     dico['coordinates'] = coordinates
 
@@ -57,10 +57,78 @@ def ogr_geom_to_geojson(ogr_geometry):
 
 
 def geojson_to_ogr_geom(geojson):
-    pass
+
+    # def coordinates_loop(coordinates, ogr_geom):
+    #     """
+    #     2D ONLY -- if 3D change AddPoint_2D by AddPoint and add 3D type in GetGeometryType test.
+    #     """
+    #
+    #
+    #     if ogr_geom.GetGeometryType() == 1:
+    #         ogr_geom.AddPoint_2D(coordinates[0], coordinates[1])
+    #         return ogr_geom
+    #     else:
+    #         if ogr_geom.GetGeometryType() == 4:
+    #             under_ogr_geom = ogr.Geometry(ogr.wkbPoint)
+    #         elif ogr_geom.GetGeometryType() == 6:
+    #             under_ogr_geom = ogr.Geometry(ogr.wkbPolygon)
+    #         elif ogr_geom.GetGeometryType() == 3:
+    #             under_ogr_geom = ogr.Geometry(ogr.wkbLinearRing)
+    #         elif ogr_geom.GetGeometryType() == 5:
+    #             under_ogr_geom = ogr.Geometry(ogr.wkbLineString)
+    #
+    #         for coordinates_list in coordinates:
+    #             if ogr_geom.GetGeometryType() == 2:
+    #                 ogr_geom.AddPoint_2D(coordinates_list[0], coordinates_list[1])
+    #             else:
+    #                 ogr_geom.AddGeometry(coordinates_loop(coordinates_list, under_ogr_geom))
+    #
+    #         return ogr_geom
 
 
+        #     return ogr_geom
+    def coordinates_loop(coordinates, ogr_geom):
 
+        if ogr_geom.GetGeometryName() == 'POINT':
+            ogr_geom.AddPoint(coordinates[0], coordinates[1])
+            return ogr_geom
+        else:
+            if ogr_geom.GetGeometryName() == 'MULTIPOINT':
+                under_ogr_geom = ogr.Geometry(ogr.wkbPoint)
+            elif ogr_geom.GetGeometryName() == 'MULTIPOLYGON':
+                under_ogr_geom = ogr.Geometry(ogr.wkbPolygon)
+            elif ogr_geom.GetGeometryName() == 'POLYGON':
+                under_ogr_geom = ogr.Geometry(ogr.wkbLinearRing)
+            elif ogr_geom.GetGeometryName() == 'MULTILINESTRING':
+                under_ogr_geom = ogr.Geometry(ogr.wkbLineString)
+
+            for coordinates_list in coordinates:
+                if ogr_geom.GetGeometryName() in ['LINEARRING', 'LINESTRING']:
+                    ogr_geom.AddPoint(coordinates_list[0], coordinates_list[1])
+                else:
+                    ogr_geom.AddGeometry(coordinates_loop(coordinates_list, under_ogr_geom))
+
+
+            return ogr_geom
+
+    geo_type = geojson['type']
+    if geo_type == 'Point':
+        ogr_geom = ogr.Geometry(ogr.wkbPoint)
+    elif geo_type == 'LineString':
+        ogr_geom = ogr.Geometry(ogr.wkbLineString)
+    elif geo_type == 'Polygon':
+        ogr_geom = ogr.Geometry(ogr.wkbPolygon)
+    elif geo_type == 'MultiPoint':
+        ogr_geom = ogr.Geometry(ogr.wkbMultiPoint)
+    elif geo_type == 'MultiLineString':
+        ogr_geom = ogr.Geometry(ogr.wkbMultiLineString)
+    elif geo_type == 'MultiPolygon':
+        ogr_geom = ogr.Geometry(ogr.wkbMultiPolygon)
+
+
+    ogr_geom = coordinates_loop(geojson['coordinates'], ogr_geom)
+
+    return ogr_geom
 
 
 def ogr_layer_to_geolayer(path, layer_id = None, field_name_filter = None, driver_name = None):
@@ -164,10 +232,11 @@ def ogr_layer_to_geolayer(path, layer_id = None, field_name_filter = None, drive
         if geom:
             # recuperation des geometries / ajout dans le dictionnaire des features
             geom_json = ogr_geom_to_geojson(geom)
-            geolayer['features'][i_feat]['geometry'] = geom_json
+
             # old fashion way with json library (non optimized)
             # geom_json = json.loads(feature.GetGeometryRef().ExportToJson())
-            # geolayer['features'][i_feat]['geometry'] = geom_json
+
+            geolayer['features'][i_feat]['geometry'] = geom_json
         else:
             # si non, pas d'écriture des géométries
             pass
@@ -384,8 +453,12 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, option=None, field_order=
             # récupération géométrie au format json
             geom_json = geolayer['features'][i_feat]['geometry']
             # transformation de la géométrie en objet ogr
-            geom_ogr = ogr.CreateGeometryFromJson(json.dumps(geom_json))
-            # on affecte la géométrie à la feature
+            geom_ogr = geojson_to_ogr_geom(geom_json)
+            # old fashion way
+            # geom_ogr = ogr.CreateGeometryFromJson(json.dumps(geom_json))
+
+
+            # # on affecte la géométrie à la feature
             feature.SetGeometry(geom_ogr)
 
         # test de présence d'attribut dans la layer si oui on l'écrit
@@ -485,10 +558,10 @@ def create_pk(geolayer, pk_field_name):
             pk_dico[pk_field_value] = i_feat
 
     # affectation du dictionnaire dans les métadonnées de la géolayer
-    geolayer['metadata']['constraints'] = {'pk': {}}
-    geolayer['metadata']['constraints']['pk'][pk_field_name] = pk_dico
+    # geolayer['metadata']['constraints'] = {'pk': {}}
+    # geolayer['metadata']['constraints']['pk'][pk_field_name] = pk_dico
 
-    return geolayer
+    return pk_dico
 
 def create_index(geolayer, field_name):
 
@@ -598,59 +671,22 @@ def bbox_to_id_grid(bbox, stich_size):
 def create_grid_index(geolayer, stitch_size):
 
     index_dico = {}
-    time_transfo = 0
+    index_dico['metadata'] = {'type': 'grid', 'stitch_size': stitch_size}
+    index_dico['index'] = {}
 
-    json_dump_time = 0
-    create_ogr_json_time = 0
-    create_geom_wkt_time =0
-    get_envelope_time = 0
-    geoform_bbox_time = 0
-    create_ogr_json_geom = 0
     for i_feat in geolayer['features']:
         # transform json to ogr
-        now_json_transfo = time.time()
         geom = geolayer['features'][i_feat]['geometry']
 
-        # old version with OGR envelope
-        now_json_dump = time.time()
-        geom_json = json.dumps(geom)
-        json_dump_time += time.time() - now_json_dump
-
-        now_create_geom = time.time()
-        ogr_geometry = ogr.CreateGeometryFromJson(geom_json)
-        create_ogr_json_geom += time.time() - now_create_geom
-
-        wkt_geom = ogr_geometry.ExportToWkt()
-        now_create_geom_wkt = time.time()
-        ogr_wkt_geom = ogr.CreateGeometryFromWkt(wkt_geom)
-        create_geom_wkt_time += time.time() - now_create_geom_wkt
-
-        now_get_envelope = time.time()
-        envelope_geom = ogr_geometry.GetEnvelope()
-        get_envelope_time += time.time() - now_get_envelope
-
-        now_geoform_bbox = time.time()
         coordinates = geom['coordinates']
         bbox_geom = coordinates_to_bbox(coordinates)
-        geoform_bbox_time += time.time() - now_geoform_bbox
-
-        json_transfo_time = time.time() - now_json_transfo
-        time_transfo += json_transfo_time
 
         # Pour chaque identifiant de maille on intègre dans grid_idx_dico la clef primaire de l'entité
-        for id_grid in envelope_to_id_grid(envelope_geom, stitch_size):
-        # for id_grid in bbox_to_id_grid(bbox_geom, stitch_size):
+        for id_grid in bbox_to_id_grid(bbox_geom, stitch_size):
             try:
-                index_dico[id_grid].append(i_feat)
+                index_dico['index'][id_grid].append(i_feat)
             except:
-                index_dico[id_grid] = [i_feat]
-
-    print 'temps transfo json', time_transfo
-    print 'temps json dump', json_dump_time
-    print 'temps create ogr json geom', create_ogr_json_time
-    print 'temps create ogr wkt geom', create_geom_wkt_time
-    print 'temps ogr envelope', get_envelope_time
-    print 'temps bbox geoformat', geoform_bbox_time
+                index_dico['index'][id_grid] = [i_feat]
 
     return index_dico
 

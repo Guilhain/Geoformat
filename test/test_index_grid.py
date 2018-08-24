@@ -1,5 +1,5 @@
 # coding=utf-8
-import geoformat
+import GEOFORMAT.versionning.geoformat
 import time
 from osgeo import ogr
 import json
@@ -8,7 +8,7 @@ commune_shp_path = 'Y:/1_Users/GA/dev/GEOFORMAT/versionning/data/COMMUNE_2016_L9
 gare_shp_path = 'Y:/1_Users/GA/dev/GEOFORMAT/versionning/data/GARES_L93.shp'
 
 now_import_geo_datasource = time.time()
-geo_datasource = geoformat.ogr_layers_to_geodatasource([commune_shp_path, gare_shp_path])
+geo_datasource = GEOFORMAT.versionning.geoformat.ogr_layers_to_geodatasource([commune_shp_path, gare_shp_path])
 print 'time to import', time.time() - now_import_geo_datasource
 
 # #list of layers name
