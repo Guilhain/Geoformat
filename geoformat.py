@@ -1,5 +1,5 @@
 # coding=utf-8
-# Beta version 0.6 Guilhain Averlant & Eliette Catelin
+# Beta version 0.6.a Guilhain Averlant & Eliette Catelin
 
 from osgeo import ogr
 from osgeo import osr
