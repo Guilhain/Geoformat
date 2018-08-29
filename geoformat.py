@@ -59,58 +59,57 @@ def ogr_geom_to_geojson(ogr_geometry):
 
 def geojson_to_ogr_geom(geojson):
 
+    def coordinates_loop(coordinates, ogr_geom):
+        """
+        2D ONLY -- if 3D change AddPoint_2D by AddPoint and add 3D type in GetGeometryType test.
+        """
+
+
+        if ogr_geom.GetGeometryType() == 1:
+            ogr_geom.AddPoint_2D(coordinates[0], coordinates[1])
+            return ogr_geom
+        else:
+            if ogr_geom.GetGeometryType() == 4:
+                under_ogr_geom = ogr.Geometry(ogr.wkbPoint)
+            elif ogr_geom.GetGeometryType() == 6:
+                under_ogr_geom = ogr.Geometry(ogr.wkbPolygon)
+            elif ogr_geom.GetGeometryType() == 3:
+                under_ogr_geom = ogr.Geometry(ogr.wkbLinearRing)
+            elif ogr_geom.GetGeometryType() == 5:
+                under_ogr_geom = ogr.Geometry(ogr.wkbLineString)
+
+            for coordinates_list in coordinates:
+                if ogr_geom.GetGeometryType() == 2:
+                    ogr_geom.AddPoint_2D(coordinates_list[0], coordinates_list[1])
+                else:
+                    ogr_geom.AddGeometry(coordinates_loop(coordinates_list, under_ogr_geom))
+
+            return ogr_geom
+
+
+            return ogr_geom
     # def coordinates_loop(coordinates, ogr_geom):
-    #     """
-    #     2D ONLY -- if 3D change AddPoint_2D by AddPoint and add 3D type in GetGeometryType test.
-    #     """
     #
-    #
-    #     if ogr_geom.GetGeometryType() == 1:
-    #         ogr_geom.AddPoint_2D(coordinates[0], coordinates[1])
+    #     if ogr_geom.GetGeometryName() == 'POINT':
+    #         ogr_geom.AddPoint(coordinates[0], coordinates[1])
     #         return ogr_geom
     #     else:
-    #         if ogr_geom.GetGeometryType() == 4:
+    #         if ogr_geom.GetGeometryName() == 'MULTIPOINT':
     #             under_ogr_geom = ogr.Geometry(ogr.wkbPoint)
-    #         elif ogr_geom.GetGeometryType() == 6:
+    #         elif ogr_geom.GetGeometryName() == 'MULTIPOLYGON':
     #             under_ogr_geom = ogr.Geometry(ogr.wkbPolygon)
-    #         elif ogr_geom.GetGeometryType() == 3:
+    #         elif ogr_geom.GetGeometryName() == 'POLYGON':
     #             under_ogr_geom = ogr.Geometry(ogr.wkbLinearRing)
-    #         elif ogr_geom.GetGeometryType() == 5:
+    #         elif ogr_geom.GetGeometryName() == 'MULTILINESTRING':
     #             under_ogr_geom = ogr.Geometry(ogr.wkbLineString)
     #
     #         for coordinates_list in coordinates:
-    #             if ogr_geom.GetGeometryType() == 2:
-    #                 ogr_geom.AddPoint_2D(coordinates_list[0], coordinates_list[1])
+    #             if ogr_geom.GetGeometryName() in ['LINEARRING', 'LINESTRING']:
+    #                 ogr_geom.AddPoint(coordinates_list[0], coordinates_list[1])
     #             else:
     #                 ogr_geom.AddGeometry(coordinates_loop(coordinates_list, under_ogr_geom))
     #
     #         return ogr_geom
-
-
-        #     return ogr_geom
-    def coordinates_loop(coordinates, ogr_geom):
-
-        if ogr_geom.GetGeometryName() == 'POINT':
-            ogr_geom.AddPoint(coordinates[0], coordinates[1])
-            return ogr_geom
-        else:
-            if ogr_geom.GetGeometryName() == 'MULTIPOINT':
-                under_ogr_geom = ogr.Geometry(ogr.wkbPoint)
-            elif ogr_geom.GetGeometryName() == 'MULTIPOLYGON':
-                under_ogr_geom = ogr.Geometry(ogr.wkbPolygon)
-            elif ogr_geom.GetGeometryName() == 'POLYGON':
-                under_ogr_geom = ogr.Geometry(ogr.wkbLinearRing)
-            elif ogr_geom.GetGeometryName() == 'MULTILINESTRING':
-                under_ogr_geom = ogr.Geometry(ogr.wkbLineString)
-
-            for coordinates_list in coordinates:
-                if ogr_geom.GetGeometryName() in ['LINEARRING', 'LINESTRING']:
-                    ogr_geom.AddPoint(coordinates_list[0], coordinates_list[1])
-                else:
-                    ogr_geom.AddGeometry(coordinates_loop(coordinates_list, under_ogr_geom))
-
-
-            return ogr_geom
 
     geo_type = geojson['type']
     if geo_type == 'Point':
