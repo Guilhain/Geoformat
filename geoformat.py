@@ -63,8 +63,7 @@ def geojson_to_ogr_geom(geojson):
     #     """
     #     2D ONLY -- if 3D change AddPoint_2D by AddPoint and add 3D type in GetGeometryType test.
     #     """
-    #
-    #
+    #     print 'entree', ogr_geom.GetGeometryType()
     #     if ogr_geom.GetGeometryType() == 1:
     #         ogr_geom.AddPoint_2D(coordinates[0], coordinates[1])
     #         return ogr_geom
@@ -78,20 +77,26 @@ def geojson_to_ogr_geom(geojson):
     #         elif ogr_geom.GetGeometryType() == 5:
     #             under_ogr_geom = ogr.Geometry(ogr.wkbLineString)
     #
+    #         print 'avant boucle', ogr_geom
     #         for coordinates_list in coordinates:
     #             if ogr_geom.GetGeometryType() == 2:
     #                 ogr_geom.AddPoint_2D(coordinates_list[0], coordinates_list[1])
     #             else:
-    #                 ogr_geom.AddGeometry(coordinates_loop(coordinates_list, under_ogr_geom))
-    #
+    #                 if ogr_geom.GetGeometryType() == 3:
+    #                     ogr_geom = ogr.Geometry(ogr.wkbPolygon)
+    #                 new_geom = coordinates_loop(coordinates_list, under_ogr_geom)
+    #                 ogr_geom.AddGeometry(new_geom)
+    #         print 'apres boucle', ogr_geom
     #         return ogr_geom
 
 
-        #     return ogr_geom
     def coordinates_loop(coordinates, ogr_geom):
+        """
+        2D ONLY -- if 3D change AddPoint_2D by AddPoint and add 3D type in GetGeometryType test.
+        """
 
         if ogr_geom.GetGeometryName() == 'POINT':
-            ogr_geom.AddPoint(coordinates[0], coordinates[1])
+            ogr_geom.AddPoint_2D(coordinates[0], coordinates[1])
             return ogr_geom
         else:
             if ogr_geom.GetGeometryName() == 'MULTIPOINT':
@@ -105,8 +110,10 @@ def geojson_to_ogr_geom(geojson):
 
             for coordinates_list in coordinates:
                 if ogr_geom.GetGeometryName() in ['LINEARRING', 'LINESTRING']:
-                    ogr_geom.AddPoint(coordinates_list[0], coordinates_list[1])
+                    ogr_geom.AddPoint_2D(coordinates_list[0], coordinates_list[1])
                 else:
+                    if ogr_geom.GetGeometryName() == 'POLYGON':
+                        ogr_geom = ogr.Geometry(ogr.wkbPolygon)
                     ogr_geom.AddGeometry(coordinates_loop(coordinates_list, under_ogr_geom))
 
 
@@ -230,13 +237,17 @@ def ogr_layer_to_geolayer(path, layer_id = None, field_name_filter = None, drive
 
         # test si il y a de la geom dans les refs
         geom = feature.GetGeometryRef()
+
         if geom:
             # recuperation des geometries / ajout dans le dictionnaire des features
             geom_json = ogr_geom_to_geojson(geom)
 
             # old fashion way with json library (non optimized)
             # geom_json = json.loads(feature.GetGeometryRef().ExportToJson())
-
+            if feature.GetField('INSEE_COM') == '28393':
+                print "t'etends pas où quoi ? 28393"
+                print geom
+                print geom_json
             geolayer['features'][i_feat]['geometry'] = geom_json
         else:
             # si non, pas d'écriture des géométries
@@ -455,6 +466,10 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, option=None, field_order=
             geom_json = geolayer['features'][i_feat]['geometry']
             # transformation de la géométrie en objet ogr
             geom_ogr = geojson_to_ogr_geom(geom_json)
+            if geolayer['features'][i_feat]['attributes']['INSEE_COM'] == '28393':
+                # print geom_json
+                print geojson_to_ogr_geom(geom_json)
+
             # old fashion way
             # geom_ogr = ogr.CreateGeometryFromJson(json.dumps(geom_json))
 
