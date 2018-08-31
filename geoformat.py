@@ -9,27 +9,54 @@ import os.path
 import zlib
 import time
 
+def bbox_union(bbox_a, bbox_b):
+
+    (x_min_a, y_min_a, x_max_a, y_max_a) = bbox_a
+    (x_min_b, y_min_b, x_max_b, y_max_b) = bbox_b
+
+    return min(x_min_a, x_min_a), min(y_min_a, y_min_b), max(x_max_a, x_max_b), max(y_max_a, y_max_b)
+
 
 def ogr_geom_to_geojson(ogr_geometry):
 
     def coordinates_loop(geom):
 
         if geom.GetGeometryType() == 1:
-            return [geom.GetX(), geom.GetY()]
+            return [geom.GetX(), geom.GetY()], (geom.GetX(), geom.GetY(), geom.GetX(), geom.GetY())
         else:
             # iterate over geometriies
             if geom.GetGeometryCount() > 0:
                 coordinates_list = [0] * geom.GetGeometryCount()
                 for j, under_geom in enumerate(geom):
-                    coordinates_list[j] = coordinates_loop(under_geom)
-                return coordinates_list
+                    coordinates_list[j], bbox = coordinates_loop(under_geom)
+                    if j == 0:
+                        result_bbox = bbox
+                    else:
+                        result_bbox = bbox_union(result_bbox, bbox)
+
+                return coordinates_list, result_bbox
+
             # iterate over points
             if geom.GetPointCount() > 0:
                 coordinates_list = [0] * geom.GetPointCount()
                 for i in xrange(geom.GetPointCount()):
+                    # coordinates
                     point = geom.GetPoint(i)
                     coordinates_list[i] = [point[0], point[1]]
-                return coordinates_list
+                    # bbox
+                    if i == 0:
+                        bbox = [point[0], point[1], point[0], point[1]]
+                    else:
+                        if point[0] < bbox[0]:
+                            bbox[0] = point[0]
+                        if point[0] > bbox[2]:
+                            bbox[2] = point[0]
+                        if point[1] < bbox[1]:
+                            bbox[1] = point[1]
+                        if point[1] > bbox[3]:
+                            bbox[3] = point[1]
+
+                return coordinates_list, bbox
 
     dico = {}
     geom_type = ogr_geometry.GetGeometryType()
@@ -48,8 +75,9 @@ def ogr_geom_to_geojson(ogr_geometry):
     else:
         return None
 
-    coordinates = coordinates_loop(ogr_geometry)
+    coordinates, bbox = coordinates_loop(ogr_geometry)
     dico['coordinates'] = coordinates
+    dico['bbox'] = bbox
 
     return dico
 
