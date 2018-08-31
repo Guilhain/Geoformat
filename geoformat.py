@@ -29,8 +29,10 @@ def ogr_geom_to_geojson(ogr_geometry):
                 coordinates_list = [0] * geom.GetGeometryCount()
                 for j, under_geom in enumerate(geom):
                     coordinates_list[j], bbox = coordinates_loop(under_geom)
+                    # bbox
                     if j == 0:
                         result_bbox = bbox
+                    # if under_geom.GetGeometryName() != 'LINEARRING' and j > 0:
                     else:
                         result_bbox = bbox_union(result_bbox, bbox)
 
