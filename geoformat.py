@@ -19,8 +19,9 @@ def bbox_union(bbox_a, bbox_b):
 
 def ogr_geom_to_geojson(ogr_geometry):
 
-    def coordinates_loop(geom):
+    def coordinates_loop(geom, bbox_launch=False):
 
+        bbox = None
         if geom.GetGeometryType() == 1:
             return [geom.GetX(), geom.GetY()], (geom.GetX(), geom.GetY(), geom.GetX(), geom.GetY())
         else:
@@ -28,15 +29,25 @@ def ogr_geom_to_geojson(ogr_geometry):
             if geom.GetGeometryCount() > 0:
                 coordinates_list = [0] * geom.GetGeometryCount()
                 for j, under_geom in enumerate(geom):
-                    coordinates_list[j], bbox = coordinates_loop(under_geom)
-                    # bbox
-                    if j == 0:
-                        result_bbox = bbox
-                    # if under_geom.GetGeometryName() != 'LINEARRING' and j > 0:
+                    # print under_geom.GetGeometryName()
+                    if under_geom.GetGeometryName() != 'LINEARRING' and j > 0:
+                        # print 'la'
+                        bbox_launch = False
                     else:
-                        result_bbox = bbox_union(result_bbox, bbox)
+                        # print 'ici'
+                        bbox_launch = True
+                    print bbox_launch, under_geom
+                    coordinates_list[j], under_bbox = coordinates_loop(under_geom, bbox_launch)
+                    if bbox_launch:
+                        # bbox
+                        if j == 0:
+                            bbox = under_bbox
+                        # if under_geom.GetGeometryName() != 'LINEARRING' and j > 0:
+                        else:
+                            # print 'al', under_geom.GetGeometryName(), bbox_launch
+                            bbox = bbox_union(bbox, under_bbox)
 
-                return coordinates_list, result_bbox
+                return coordinates_list, bbox
 
             # iterate over points
             if geom.GetPointCount() > 0:
@@ -46,17 +57,18 @@ def ogr_geom_to_geojson(ogr_geometry):
                     point = geom.GetPoint(i)
                     coordinates_list[i] = [point[0], point[1]]
                     # bbox
-                    if i == 0:
-                        bbox = [point[0], point[1], point[0], point[1]]
-                    else:
-                        if point[0] < bbox[0]:
-                            bbox[0] = point[0]
-                        if point[0] > bbox[2]:
-                            bbox[2] = point[0]
-                        if point[1] < bbox[1]:
-                            bbox[1] = point[1]
-                        if point[1] > bbox[3]:
-                            bbox[3] = point[1]
+                    if bbox_launch:
+                        if i == 0:
+                            bbox = [point[0], point[1], point[0], point[1]]
+                        else:
+                            if point[0] < bbox[0]:
+                                bbox[0] = point[0]
+                            if point[0] > bbox[2]:
+                                bbox[2] = point[0]
+                            if point[1] < bbox[1]:
+                                bbox[1] = point[1]
+                            if point[1] > bbox[3]:
+                                bbox[3] = point[1]
 
                 return coordinates_list, bbox
 
@@ -77,7 +89,8 @@ def ogr_geom_to_geojson(ogr_geometry):
     else:
         return None
 
-    coordinates, bbox = coordinates_loop(ogr_geometry)
+    coordinates, bbox = coordinates_loop(ogr_geometry, True)
+    # print geom_type, bbox
     dico['coordinates'] = coordinates
     dico['bbox'] = bbox
 
@@ -243,8 +256,9 @@ def ogr_layer_to_geolayer(path, layer_id = None, field_name_filter = None, drive
 
         if geom:
             # recuperation des geometries / ajout dans le dictionnaire des features
+            print geom
             geom_json = ogr_geom_to_geojson(geom)
-
+            print
             # old fashion way with json library (non optimized)
             # geom_json = json.loads(feature.GetGeometryRef().ExportToJson())
             geolayer['features'][i_feat]['geometry'] = geom_json
@@ -465,6 +479,7 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, option=None, field_order=
             geom_json = geolayer['features'][i_feat]['geometry']
             # transformation de la géométrie en objet ogr
             geom_ogr = geojson_to_ogr_geom(geom_json)
+
             # old fashion way
             # geom_ogr = ogr.CreateGeometryFromJson(json.dumps(geom_json))
 
