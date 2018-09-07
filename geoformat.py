@@ -19,7 +19,7 @@ def bbox_union(bbox_a, bbox_b):
 
 def ogr_geom_to_geojson(ogr_geometry):
 
-    def coordinates_loop(geom, bbox_launch=False):
+    def coordinates_loop(geom, bbox_launch):
 
         bbox = None
         if geom.GetGeometryType() == 1:
@@ -29,14 +29,15 @@ def ogr_geom_to_geojson(ogr_geometry):
             if geom.GetGeometryCount() > 0:
                 coordinates_list = [0] * geom.GetGeometryCount()
                 for j, under_geom in enumerate(geom):
-                    # print under_geom.GetGeometryName()
-                    if under_geom.GetGeometryName() != 'LINEARRING' and j > 0:
-                        # print 'la'
+                    # print bbox_launch, j, under_geom
+                    if under_geom.GetGeometryName() == 'LINEARRING' and j > 0:
+                        # print 'la', j
                         bbox_launch = False
                     else:
                         # print 'ici'
                         bbox_launch = True
-                    print bbox_launch, under_geom
+                    # print bbox_launch, j, under_geom
+
                     coordinates_list[j], under_bbox = coordinates_loop(under_geom, bbox_launch)
                     if bbox_launch:
                         # bbox
@@ -90,7 +91,7 @@ def ogr_geom_to_geojson(ogr_geometry):
         return None
 
     coordinates, bbox = coordinates_loop(ogr_geometry, True)
-    # print geom_type, bbox
+
     dico['coordinates'] = coordinates
     dico['bbox'] = bbox
 
@@ -256,9 +257,9 @@ def ogr_layer_to_geolayer(path, layer_id = None, field_name_filter = None, drive
 
         if geom:
             # recuperation des geometries / ajout dans le dictionnaire des features
-            print geom
+            # print geom
             geom_json = ogr_geom_to_geojson(geom)
-            print
+            # print
             # old fashion way with json library (non optimized)
             # geom_json = json.loads(feature.GetGeometryRef().ExportToJson())
             geolayer['features'][i_feat]['geometry'] = geom_json
