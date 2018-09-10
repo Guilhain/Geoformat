@@ -14,10 +14,10 @@ def bbox_union(bbox_a, bbox_b):
     (x_min_a, y_min_a, x_max_a, y_max_a) = bbox_a
     (x_min_b, y_min_b, x_max_b, y_max_b) = bbox_b
 
-    return min(x_min_a, x_min_a), min(y_min_a, y_min_b), max(x_max_a, x_max_b), max(y_max_a, y_max_b)
+    return min(x_min_a, x_min_b), min(y_min_a, y_min_b), max(x_max_a, x_max_b), max(y_max_a, y_max_b)
 
 
-def ogr_geom_to_geojson(ogr_geometry):
+def ogr_geom_to_geojson(ogr_geometry, bbox=True):
 
     def coordinates_loop(geom, bbox_launch):
 
@@ -29,7 +29,7 @@ def ogr_geom_to_geojson(ogr_geometry):
             if geom.GetGeometryCount() > 0:
                 coordinates_list = [0] * geom.GetGeometryCount()
                 for j, under_geom in enumerate(geom):
-                    # print bbox_launch, j, under_geom
+
                     if under_geom.GetGeometryName() == 'LINEARRING' and j > 0:
                         # print 'la', j
                         bbox_launch = False
@@ -90,10 +90,14 @@ def ogr_geom_to_geojson(ogr_geometry):
     else:
         return None
 
-    coordinates, bbox = coordinates_loop(ogr_geometry, True)
+    if bbox == True:
+        coordinates, bbox = coordinates_loop(ogr_geometry, True)
+        dico['bbox'] = bbox
+    else:
+        coordinates, bbox = coordinates_loop(ogr_geometry, False)
 
     dico['coordinates'] = coordinates
-    dico['bbox'] = bbox
+
 
     return dico
 
@@ -258,11 +262,16 @@ def ogr_layer_to_geolayer(path, layer_id = None, field_name_filter = None, drive
         if geom:
             # recuperation des geometries / ajout dans le dictionnaire des features
             # print geom
-            geom_json = ogr_geom_to_geojson(geom)
+            geom_json = ogr_geom_to_geojson(geom, True)
             # print
             # old fashion way with json library (non optimized)
             # geom_json = json.loads(feature.GetGeometryRef().ExportToJson())
             geolayer['features'][i_feat]['geometry'] = geom_json
+            if (geom_json['bbox'][0], geom_json['bbox'][2], geom_json['bbox'][1], geom_json['bbox'][3]) != geojson_to_ogr_geom(geom_json).GetEnvelope():
+                print 'error'
+                print geom
+                print geom_json['bbox'], geojson_to_ogr_geom(geom_json).GetEnvelope()
+                print
         else:
             # si non, pas d'écriture des géométries
             pass
@@ -699,14 +708,16 @@ def create_grid_index(geolayer, stitch_size):
     index_dico = {}
     index_dico['metadata'] = {'type': 'grid', 'stitch_size': stitch_size}
     index_dico['index'] = {}
-
+    now = time.time()
+    time_bbox = 0
     for i_feat in geolayer['features']:
         # transform json to ogr
         geom = geolayer['features'][i_feat]['geometry']
 
         coordinates = geom['coordinates']
+        now_now = time.time()
         bbox_geom = coordinates_to_bbox(coordinates)
-
+        time_bbox+= time.time() - now_now
         # Pour chaque identifiant de maille on intègre dans grid_idx_dico la clef primaire de l'entité
         for id_grid in bbox_to_id_grid(bbox_geom, stitch_size):
             try:
@@ -714,6 +725,7 @@ def create_grid_index(geolayer, stitch_size):
             except:
                 index_dico['index'][id_grid] = [i_feat]
 
+    print 'time_bbox', time_bbox
     return index_dico
 
 #-----------------------------------------------------------------------------------------------------------------------
