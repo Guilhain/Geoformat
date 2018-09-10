@@ -1,5 +1,5 @@
 # coding=utf-8
-# Beta version 0.6.b Guilhain Averlant & Eliette Catelin
+# Beta version 0.6.c Guilhain Averlant & Eliette Catelin
 from osgeo import ogr
 from osgeo import osr
 from osgeo import gdal
@@ -16,12 +16,35 @@ def bbox_union(bbox_a, bbox_b):
 
     return min(x_min_a, x_min_b), min(y_min_a, y_min_b), max(x_max_a, x_max_b), max(y_max_a, y_max_b)
 
+def bbox_intersects_bbox(bbox_a, bbox_b):
+    """
+    This function return a Truth Value Testing (True False) that qualifies the rectangle intersection
+
+
+    True : bbox intersects
+    False : bbox doesn't intersects
+
+    The algorithm is inspired from : http://stackoverflow.com/questions/13390333/two-rectangles-intersection
+                                    IA  : https://web.archive.org/web/*/http://stackoverflow.com/questions/13390333/two-rectangles-intersection
+
+        Input :
+            bbox_a : first boundary box
+            bbox_b : second boundary box
+
+        Output :
+            result (boolean) : True or False
+
+    """
+    (x_min_a, y_min_a, x_max_a, y_max_a) = bbox_a
+    (x_min_b, y_min_b, x_max_b, y_max_b) = bbox_b
+
+    return x_min_a <= x_max_b and x_max_a >= x_min_b and y_min_a <= y_max_b and y_max_a >= y_min_b
 
 def ogr_geom_to_geojson(ogr_geometry, bbox=True):
 
     def coordinates_loop(geom, bbox_launch):
 
-        bbox = None
+        bbox = ()
         if geom.GetGeometryType() == 1:
             return [geom.GetX(), geom.GetY()], (geom.GetX(), geom.GetY(), geom.GetX(), geom.GetY())
         else:
@@ -29,26 +52,22 @@ def ogr_geom_to_geojson(ogr_geometry, bbox=True):
             if geom.GetGeometryCount() > 0:
                 coordinates_list = [0] * geom.GetGeometryCount()
                 for j, under_geom in enumerate(geom):
-
+                    # linearring compose polygon if j > 0 then j is a hole.
+                    # Hole is inside polygon so we do not need to loop on this coordinate
                     if under_geom.GetGeometryName() == 'LINEARRING' and j > 0:
-                        # print 'la', j
                         bbox_launch = False
                     else:
-                        # print 'ici'
                         bbox_launch = True
-                    # print bbox_launch, j, under_geom
 
                     coordinates_list[j], under_bbox = coordinates_loop(under_geom, bbox_launch)
                     if bbox_launch:
                         # bbox
                         if j == 0:
                             bbox = under_bbox
-                        # if under_geom.GetGeometryName() != 'LINEARRING' and j > 0:
                         else:
-                            # print 'al', under_geom.GetGeometryName(), bbox_launch
                             bbox = bbox_union(bbox, under_bbox)
 
-                return coordinates_list, bbox
+                return coordinates_list, tuple(bbox)
 
             # iterate over points
             if geom.GetPointCount() > 0:
@@ -71,7 +90,7 @@ def ogr_geom_to_geojson(ogr_geometry, bbox=True):
                             if point[1] > bbox[3]:
                                 bbox[3] = point[1]
 
-                return coordinates_list, bbox
+                return coordinates_list, tuple(bbox)
 
     dico = {}
     geom_type = ogr_geometry.GetGeometryType()
@@ -97,7 +116,6 @@ def ogr_geom_to_geojson(ogr_geometry, bbox=True):
         coordinates, bbox = coordinates_loop(ogr_geometry, False)
 
     dico['coordinates'] = coordinates
-
 
     return dico
 
@@ -160,7 +178,7 @@ def geojson_to_ogr_geom(geojson):
     return ogr_geom
 
 
-def ogr_layer_to_geolayer(path, layer_id = None, field_name_filter = None, driver_name = None):
+def ogr_layer_to_geolayer(path, layer_id = None, field_name_filter=None, driver_name=None, bbox_extent=True, bbox_filter=None):
     """
     'ogr_layer_to_geolayer' permet d'ouvrier un fichier sig externe (attributaire ou géométrique), de le lire et de
     stocker des informations filtrées. Il faut lui renseigner un chemin vers le fichier (obligatoirement).
@@ -169,6 +187,9 @@ def ogr_layer_to_geolayer(path, layer_id = None, field_name_filter = None, drive
     :param layer_id: identifiant ou nom table concernée ; Format : string ou integer ou none
     :param field_name_filter: liste noms des champs filtrant ; Format : StringList  ou none
     :param driver_name: format du fichier en lecture, le script peu le déterminer ; Format : string (majuscule) ou none
+    :param bbox_extent: if you want to add bbox for each geometry and extent in metadata
+    :param bbox_filter if wout want make a bbox filter when you import data
+
 
     :return: geolayer : layer au format geoformat basé sur le fichier path renseigné en entrée filtrées par field_name_filter
     """
@@ -237,12 +258,18 @@ def ogr_layer_to_geolayer(path, layer_id = None, field_name_filter = None, drive
                 # on écrit les caractéristiques des champs
                 metadata['fields'][field_name] = {'type': field_type, 'width': field_width, 'precision': field_precision, 'field_idx': i_field}
 
-    # ajout des métadonnées géométriques
-    metadata['geometry_ref'] = {'geom_type': layer.GetGeomType()}
-    if layer.GetSpatialRef():
-        metadata['geometry_ref']['srs'] = layer.GetSpatialRef().ExportToWkt()
-    else:
-        metadata['geometry_ref']['srs'] = None
+    # s'il y a de la geometrie
+    if layer.GetGeomType() != 100:
+        # ajout des métadonnées géométriques
+        metadata['geometry_ref'] = {'geom_type': layer.GetGeomType()}
+        if layer.GetSpatialRef():
+            metadata['geometry_ref']['srs'] = layer.GetSpatialRef().ExportToWkt()
+        else:
+            metadata['geometry_ref']['srs'] = None
+
+        if bbox_extent:
+            metadata['geometry_ref']['extent'] = None
+
 
     # nom de la layer
     metadata['name'] = layer.GetName()
@@ -252,21 +279,45 @@ def ogr_layer_to_geolayer(path, layer_id = None, field_name_filter = None, drive
 
     # creation des features indépendamment les unes des autres, création structure attributaire pour chaque feature
     geolayer['features'] = {}
+    i_write_feat = 0
     for i_feat, feature in enumerate(layer):
         # creation d'un dictionnaire vide pour chaque entité
-        geolayer['features'][i_feat] = {}
+        geolayer['features'][i_write_feat] = {}
 
         # test si il y a de la geom dans les refs
         geom = feature.GetGeometryRef()
 
         if geom:
             # recuperation des geometries / ajout dans le dictionnaire des features
-            # print geom
-            geom_json = ogr_geom_to_geojson(geom, True)
-            # print
-            # old fashion way with json library (non optimized)
-            # geom_json = json.loads(feature.GetGeometryRef().ExportToJson())
-            geolayer['features'][i_feat]['geometry'] = geom_json
+            temp_bbox_extent = False
+            if bbox_filter is not None:
+                temp_bbox_extent = True
+
+            # bbox and extent must be computed
+            if bbox_extent or temp_bbox_extent:
+                geom_json = ogr_geom_to_geojson(geom, True)
+                if bbox_extent:
+                    # modify extent in metadata
+                    if geolayer['metadata']['geometry_ref']['extent'] is None:
+                        geolayer['metadata']['geometry_ref']['extent'] = geom_json['bbox']
+                    else:
+                        extent_bbox = geolayer['metadata']['geometry_ref']['extent']
+                        extent_bbox = bbox_union(extent_bbox, geom_json['bbox'])
+                        geolayer['metadata']['geometry_ref']['extent'] = extent_bbox
+            else:
+                geom_json = ogr_geom_to_geojson(geom, False)
+            
+            if bbox_filter is not None:
+                feat_bbox = geom_json['bbox']
+                if bbox_intersects_bbox(bbox_filter, feat_bbox):
+                    if bbox_extent:
+                        geolayer['features'][i_write_feat]['geometry'] = geom_json
+                    else:
+                        del geom_json['bbox']
+                        geolayer['features'][i_write_feat]['geometry'] = geom_json
+            else:
+                geolayer['features'][i_write_feat]['geometry'] = geom_json
+            
         else:
             # si non, pas d'écriture des géométries
             pass
@@ -274,23 +325,25 @@ def ogr_layer_to_geolayer(path, layer_id = None, field_name_filter = None, drive
         # recuperation des informations attributaires pour les features
         # si option filtre sur champ
         if field_name_filter:
-            geolayer['features'][i_feat]['attributes'] = {}
+            geolayer['features'][i_write_feat]['attributes'] = {}
             for field_name in field_name_ori:
-                geolayer['features'][i_feat]['attributes'][field_name] = feature.GetField(field_name)
+                geolayer['features'][i_write_feat]['attributes'][field_name] = feature.GetField(field_name)
 
         else:
             # ajout des données attributaires
-            geolayer['features'][i_feat]['attributes'] = {}
+            geolayer['features'][i_write_feat]['attributes'] = {}
 
             # récupérer la valeur du nom des champs
             for field_name in geolayer['metadata']['fields']:
-                geolayer['features'][i_feat]['attributes'][field_name] = feature.GetField(field_name)
+                geolayer['features'][i_write_feat]['attributes'][field_name] = feature.GetField(field_name)
+
+        i_write_feat +=1
 
     return geolayer
 
 #-----------------------------------------------------------------------------------------------------------------------
 
-def ogr_layers_to_geodatasource(path, field_name_filter = None, driver_name = None) :
+def ogr_layers_to_geodatasource(path, field_name_filter = None, driver_name = None, bbox_extent=True) :
     """
     'ogr_layers_to_geodatasource' crée une géodatasource comprenant des géolayers (format geoformat). Elle requiere
     la fonction layer_to_geoformat car elle boucle sur la fonction layer_to_geoformat, ce qui permet de récupérer les
@@ -299,6 +352,7 @@ def ogr_layers_to_geodatasource(path, field_name_filter = None, driver_name = No
     :param path: chemin d'accès au fichier + nom fichier ; Format : string ou list
     :param field_name_filter: liste noms des champs filtrant, même filtre pour tous; Format : StringList  ou none
     :param driver_name: format(s) fichier en lecture, script peu le déterminer ; Format : string (majuscule) ou liste ou none
+    :param bbox_extent: if you want to add bbox for each geometry and extent in metadata
 
     :return: géodatasource : un conteneur de layer au geoformat, filtrées par le fiel_name_filter
     """
@@ -703,12 +757,11 @@ def create_grid_index(geolayer, stitch_size):
     index_dico = {}
     index_dico['metadata'] = {'type': 'grid', 'stitch_size': stitch_size}
     index_dico['index'] = {}
-    now = time.time()
+
     time_bbox = 0
     for i_feat in geolayer['features']:
         # transform json to ogr
         geom = geolayer['features'][i_feat]['geometry']
-
 
         now_now = time.time()
         if 'bbox' in geom.keys():
@@ -725,7 +778,7 @@ def create_grid_index(geolayer, stitch_size):
             except:
                 index_dico['index'][id_grid] = [i_feat]
 
-    print 'time_bbox', time_bbox
+
     return index_dico
 
 #-----------------------------------------------------------------------------------------------------------------------
