@@ -267,11 +267,6 @@ def ogr_layer_to_geolayer(path, layer_id = None, field_name_filter = None, drive
             # old fashion way with json library (non optimized)
             # geom_json = json.loads(feature.GetGeometryRef().ExportToJson())
             geolayer['features'][i_feat]['geometry'] = geom_json
-            if (geom_json['bbox'][0], geom_json['bbox'][2], geom_json['bbox'][1], geom_json['bbox'][3]) != geojson_to_ogr_geom(geom_json).GetEnvelope():
-                print 'error'
-                print geom
-                print geom_json['bbox'], geojson_to_ogr_geom(geom_json).GetEnvelope()
-                print
         else:
             # si non, pas d'écriture des géométries
             pass
@@ -714,10 +709,15 @@ def create_grid_index(geolayer, stitch_size):
         # transform json to ogr
         geom = geolayer['features'][i_feat]['geometry']
 
-        coordinates = geom['coordinates']
+
         now_now = time.time()
-        bbox_geom = coordinates_to_bbox(coordinates)
-        time_bbox+= time.time() - now_now
+        if 'bbox' in geom.keys():
+            bbox_geom = geom['bbox']
+        else:
+            coordinates = geom['coordinates']
+            bbox_geom = coordinates_to_bbox(coordinates)
+
+        time_bbox += time.time() - now_now
         # Pour chaque identifiant de maille on intègre dans grid_idx_dico la clef primaire de l'entité
         for id_grid in bbox_to_id_grid(bbox_geom, stitch_size):
             try:
