@@ -281,12 +281,19 @@ def ogr_layer_to_geolayer(path, layer_id = None, field_name_filter=None, driver_
     geolayer['features'] = {}
     i_write_feat = 0
     for i_feat, feature in enumerate(layer):
+        # init
+        write_feature = True
         # creation d'un dictionnaire vide pour chaque entité
-        geolayer['features'][i_write_feat] = {}
+        new_feature = {}
+
+        ################################################################################################################
+        #
+        #   geometry
+        #
+        ################################################################################################################
 
         # test si il y a de la geom dans les refs
         geom = feature.GetGeometryRef()
-
         if geom:
             # recuperation des geometries / ajout dans le dictionnaire des features
             temp_bbox_extent = False
@@ -311,39 +318,49 @@ def ogr_layer_to_geolayer(path, layer_id = None, field_name_filter=None, driver_
                 feat_bbox = geom_json['bbox']
                 if bbox_intersects_bbox(bbox_filter, feat_bbox):
                     if bbox_extent:
-                        geolayer['features'][i_write_feat]['geometry'] = geom_json
+                        new_feature['geometry'] = geom_json
                     else:
                         del geom_json['bbox']
-                        geolayer['features'][i_write_feat]['geometry'] = geom_json
+                        new_feature['geometry'] = geom_json
+                else:
+                    write_feature = False
             else:
-                geolayer['features'][i_write_feat]['geometry'] = geom_json
+                new_feature['geometry'] = geom_json
             
         else:
             # si non, pas d'écriture des géométries
             pass
 
-        # recuperation des informations attributaires pour les features
-        # si option filtre sur champ
-        if field_name_filter:
-            geolayer['features'][i_write_feat]['attributes'] = {}
-            for field_name in field_name_ori:
-                geolayer['features'][i_write_feat]['attributes'][field_name] = feature.GetField(field_name)
+        ################################################################################################################
+        #
+        #   attributes
+        #
+        ################################################################################################################
+        if write_feature:
+            # recuperation des informations attributaires pour les features
+            # si option filtre sur champ
+            if field_name_filter:
+                new_feature['attributes'] = {}
+                for field_name in field_name_ori:
+                    new_feature['attributes'][field_name] = feature.GetField(field_name)
 
-        else:
-            # ajout des données attributaires
-            geolayer['features'][i_write_feat]['attributes'] = {}
+            else:
+                # ajout des données attributaires
+                new_feature['attributes'] = {}
 
-            # récupérer la valeur du nom des champs
-            for field_name in geolayer['metadata']['fields']:
-                geolayer['features'][i_write_feat]['attributes'][field_name] = feature.GetField(field_name)
+                # récupérer la valeur du nom des champs
+                for field_name in geolayer['metadata']['fields']:
+                    new_feature['attributes'][field_name] = feature.GetField(field_name)
 
-        i_write_feat +=1
+        if write_feature:
+            geolayer['features'][i_write_feat] = new_feature
+            i_write_feat += 1
 
     return geolayer
 
 #-----------------------------------------------------------------------------------------------------------------------
 
-def ogr_layers_to_geodatasource(path, field_name_filter = None, driver_name = None, bbox_extent=True) :
+def ogr_layers_to_geodatasource(path, field_name_filter = None, driver_name = None, bbox_extent=True, bbox_filter=None):
     """
     'ogr_layers_to_geodatasource' crée une géodatasource comprenant des géolayers (format geoformat). Elle requiere
     la fonction layer_to_geoformat car elle boucle sur la fonction layer_to_geoformat, ce qui permet de récupérer les
@@ -358,7 +375,7 @@ def ogr_layers_to_geodatasource(path, field_name_filter = None, driver_name = No
     """
 
     # fonction qui permet de boucler sur la 'layer_to_geoformat'
-    def loop_list_layer(path, field_name_filter = None, driver_name = None):
+    def loop_list_layer(path, field_name_filter = None, driver_name = None, bbox_extent = None, bbox_filter = None):
         """
         'loop_list_layer' permet de lancer en boucle la fonction ogr_layer_to_geolayer.
 
@@ -379,7 +396,7 @@ def ogr_layers_to_geodatasource(path, field_name_filter = None, driver_name = No
 
         # lancement de la fonction ogr_layer_to_geolayer() et récupération des layers au fur et à mesure
         for layer_id, layer in enumerate(data_source):
-            geolayer = ogr_layer_to_geolayer(path, layer_id, field_name_filter=field_name_filter, driver_name=driver_name)
+            geolayer = ogr_layer_to_geolayer(path, layer_id, field_name_filter=field_name_filter, driver_name=driver_name, bbox_extent=bbox_extent, bbox_filter=bbox_filter)
             yield geolayer
 
     # création du conteneur de layers
@@ -399,16 +416,21 @@ def ogr_layers_to_geodatasource(path, field_name_filter = None, driver_name = No
             # test si driver_name renseigné
             if driver_name:
                 temp_driver_name = driver_name[i_path]
+            if bbox_extent:
+                temp_bbox_extent = bbox_extent[i_path]
+            # sibbox filter
+            if bbox_filter:
+                temp_bbox_filter = bbox_filter[i_path]
 
             # lancement de la fonction loop_list_layer
-            for geolayer in loop_list_layer(temp_layer_path, temp_field_name_filter, temp_driver_name):
+            for geolayer in loop_list_layer(temp_layer_path, temp_field_name_filter, temp_driver_name, temp_bbox_extent, temp_bbox_filter):
                 # stockage des returns yield de la fonction loop
                 geolayer_name = geolayer['metadata']['name']
                 geodatasource['layers'][geolayer_name] = geolayer
 
     # test si path est en string, on lance le loop mais elle tournera qu'une fois
     elif isinstance(path, str):
-        for geolayer in loop_list_layer(path, field_name_filter, driver_name):
+        for geolayer in loop_list_layer(path, field_name_filter, driver_name, bbox_extent, bbox_filter):
             # stockage du return yield de la fonction loop
             geolayer_name = geolayer['metadata']['name']
             geodatasource['layers'][geolayer_name] = geolayer
@@ -750,6 +772,21 @@ def bbox_to_id_grid(bbox, stich_size):
     for xStep in xrange(id_x_min, id_x_max + 1):
         for yStep in xrange(id_y_min, id_y_max + 1):
             yield str(xStep) + "_" + str(yStep)
+
+def id_grid_to_bbox(id_grid, stich_size):
+    """
+    :param id_grid ;
+    :param stich_size :
+
+    :return: bbox [tuple] :
+    """
+
+    x_grid, y_grid = id_grid.split('_')
+    x_grid, y_grid = int(x_grid), int(y_grid)
+
+    return x_grid * stich_size, y_grid * stich_size, (x_grid + 1) * stich_size, (y_grid + 1) * stich_size
+
+
 
 
 def create_grid_index(geolayer, stitch_size):
