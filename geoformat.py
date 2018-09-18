@@ -1,5 +1,28 @@
 # coding=utf-8
-# Beta version 0.6.c Guilhain Averlant & Eliette Catelin
+
+# In general Geoformat is licensed under an MIT/X style license with the
+# following terms:
+#
+# Permission is hereby granted, free of charge, to any person obtaining a
+# copy of this software and associated documentation files (the "Software"),
+# to deal in the Software without restriction, including without limitation
+# the rights to use, copy, modify, merge, publish, distribute, sublicense,
+# and/or sell copies of the Software, and to permit persons to whom the
+# Software is furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included
+# in all copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+# OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+# THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+# FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+# DEALINGS IN THE SOFTWARE.
+
+# Beta version 0.6.d Guilhain Averlant & Eliette Catelin
+
 from osgeo import ogr
 from osgeo import osr
 from osgeo import gdal
@@ -7,7 +30,9 @@ from osgeo import gdal
 import sys
 import os.path
 import zlib
+import cPickle
 import time
+import msgpack
 
 def bbox_union(bbox_a, bbox_b):
 
@@ -178,7 +203,7 @@ def geojson_to_ogr_geom(geojson):
     return ogr_geom
 
 
-def ogr_layer_to_geolayer(path, layer_id = None, field_name_filter=None, driver_name=None, bbox_extent=True, bbox_filter=None):
+def ogr_layer_to_geolayer(path, layer_id = None, field_name_filter=None, driver_name=None, bbox_extent=True, bbox_filter=None, feature_serialize=False):
     """
     'ogr_layer_to_geolayer' permet d'ouvrier un fichier sig externe (attributaire ou géométrique), de le lire et de
     stocker des informations filtrées. Il faut lui renseigner un chemin vers le fichier (obligatoirement).
@@ -274,6 +299,9 @@ def ogr_layer_to_geolayer(path, layer_id = None, field_name_filter=None, driver_
     # nom de la layer
     metadata['name'] = layer.GetName()
 
+    if feature_serialize:
+        metadata['feature_serialize'] = True
+
     # ajout des metadadonnees dans geolayer
     geolayer['metadata'] = metadata
 
@@ -353,6 +381,11 @@ def ogr_layer_to_geolayer(path, layer_id = None, field_name_filter=None, driver_
                     new_feature['attributes'][field_name] = feature.GetField(field_name)
 
         if write_feature:
+            if feature_serialize:
+                # new_feature = zlib.compress(cPickle.dumps(new_feature))
+                # new_feature = zlib.compress(str(new_feature))
+                # new_feature = zlib.compress(msgpack.packb(new_feature))
+                new_feature = msgpack.packb(new_feature)
             geolayer['features'][i_write_feat] = new_feature
             i_write_feat += 1
 
@@ -360,7 +393,7 @@ def ogr_layer_to_geolayer(path, layer_id = None, field_name_filter=None, driver_
 
 #-----------------------------------------------------------------------------------------------------------------------
 
-def ogr_layers_to_geodatasource(path, field_name_filter = None, driver_name = None, bbox_extent=True, bbox_filter=None):
+def ogr_layers_to_geodatasource(path, field_name_filter = None, driver_name = None, bbox_extent=True, bbox_filter=None, feature_serialize=False):
     """
     'ogr_layers_to_geodatasource' crée une géodatasource comprenant des géolayers (format geoformat). Elle requiere
     la fonction layer_to_geoformat car elle boucle sur la fonction layer_to_geoformat, ce qui permet de récupérer les
@@ -370,12 +403,14 @@ def ogr_layers_to_geodatasource(path, field_name_filter = None, driver_name = No
     :param field_name_filter: liste noms des champs filtrant, même filtre pour tous; Format : StringList  ou none
     :param driver_name: format(s) fichier en lecture, script peu le déterminer ; Format : string (majuscule) ou liste ou none
     :param bbox_extent: if you want to add bbox for each geometry and extent in metadata
+    :param bbox_filter: if you want filter input feature with a given bbox
+
 
     :return: géodatasource : un conteneur de layer au geoformat, filtrées par le fiel_name_filter
     """
 
     # fonction qui permet de boucler sur la 'layer_to_geoformat'
-    def loop_list_layer(path, field_name_filter = None, driver_name = None, bbox_extent = None, bbox_filter = None):
+    def loop_list_layer(path, field_name_filter=None, driver_name = None, bbox_extent = None, bbox_filter = None, feature_serialize=False):
         """
         'loop_list_layer' permet de lancer en boucle la fonction ogr_layer_to_geolayer.
 
@@ -396,12 +431,14 @@ def ogr_layers_to_geodatasource(path, field_name_filter = None, driver_name = No
 
         # lancement de la fonction ogr_layer_to_geolayer() et récupération des layers au fur et à mesure
         for layer_id, layer in enumerate(data_source):
-            geolayer = ogr_layer_to_geolayer(path, layer_id, field_name_filter=field_name_filter, driver_name=driver_name, bbox_extent=bbox_extent, bbox_filter=bbox_filter)
+            geolayer = ogr_layer_to_geolayer(path, layer_id, field_name_filter=field_name_filter, driver_name=driver_name, bbox_extent=bbox_extent, bbox_filter=bbox_filter, feature_serialize=feature_serialize)
             yield geolayer
 
     # création du conteneur de layers
     geodatasource = {'layers': {}}
 
+    # init parameters
+    temp_layer_path, temp_field_name_filter, temp_driver_name, temp_bbox_extent, temp_bbox_filter = None, None, None, None, None
     # test si le path est une liste, si oui : boucle pour chaque élément de la liste
     if isinstance(path, list):
         for i_path, temp_layer_path in enumerate(path):
@@ -413,24 +450,37 @@ def ogr_layers_to_geodatasource(path, field_name_filter = None, driver_name = No
                 else:
                     temp_field_name_filter = field_name_filter[i_path]
             temp_driver_name = None
+
             # test si driver_name renseigné
             if driver_name:
                 temp_driver_name = driver_name[i_path]
+                if isinstance(driver_name, list):
+                    temp_driver_name = driver_name[i_path]
+                else:
+                    temp_driver_name = driver_name
+
+            # test on bbox extent
             if bbox_extent:
-                temp_bbox_extent = bbox_extent[i_path]
-            # sibbox filter
+                if isinstance(bbox_extent, list):
+                    temp_bbox_extent = bbox_extent[i_path]
+                else:
+                    temp_bbox_extent = bbox_extent
+            # si bbox filter
             if bbox_filter:
-                temp_bbox_filter = bbox_filter[i_path]
+                if isinstance(bbox_extent, list):
+                    temp_bbox_filter = bbox_extent[i_path]
+                else:
+                    temp_bbox_filter = bbox_filter
 
             # lancement de la fonction loop_list_layer
-            for geolayer in loop_list_layer(temp_layer_path, temp_field_name_filter, temp_driver_name, temp_bbox_extent, temp_bbox_filter):
+            for geolayer in loop_list_layer(temp_layer_path, temp_field_name_filter, temp_driver_name, temp_bbox_extent, temp_bbox_filter, feature_serialize):
                 # stockage des returns yield de la fonction loop
                 geolayer_name = geolayer['metadata']['name']
                 geodatasource['layers'][geolayer_name] = geolayer
 
     # test si path est en string, on lance le loop mais elle tournera qu'une fois
     elif isinstance(path, str):
-        for geolayer in loop_list_layer(path, field_name_filter, driver_name, bbox_extent, bbox_filter):
+        for geolayer in loop_list_layer(path, field_name_filter, driver_name, bbox_extent, bbox_filter, feature_serialize):
             # stockage du return yield de la fonction loop
             geolayer_name = geolayer['metadata']['name']
             geodatasource['layers'][geolayer_name] = geolayer
@@ -517,6 +567,9 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, option=None, field_order=
         if 'geom_type' in geolayer['metadata']['geometry_ref']:
             layer_geom_type = geolayer['metadata']['geometry_ref']['geom_type']
 
+    if 'feature_serialize' in geolayer['metadata'].keys():
+        feature_serialize = geolayer['metadata']['feature_serialize']
+
     # création réelle de la layer
     if option:
         layer = data_source.CreateLayer(layer_name, layer_srs, layer_geom_type, options=option)
@@ -549,32 +602,36 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, option=None, field_order=
     # création des features
     for i_feat in geolayer['features']:
 
-        feature = ogr.Feature(layer.GetLayerDefn())
+        feature_ogr = ogr.Feature(layer.GetLayerDefn())
 
-        # création de la liste des champs de la layer
-        list_dico_feature = [field_name for field_name in geolayer['features'][i_feat].keys()]
+        feature_geoformat = geolayer['features'][i_feat]
+        if feature_serialize:
+            feature_geoformat = msgpack.unpackb(feature_geoformat)
+
+        # # création de la liste des champs de la layer
+        # list_dico_feature = [field_name for field_name in geolayer['features'][i_feat].keys()]
 
         # test de présence de géométrie dans la layer si oui on l'écrit
-        if 'geometry' in list_dico_feature:
+        if 'geometry' in feature_geoformat:
             # récupération géométrie au format json
-            geom_json = geolayer['features'][i_feat]['geometry']
+            geom_json = feature_geoformat['geometry']
             # transformation de la géométrie en objet ogr
             geom_ogr = geojson_to_ogr_geom(geom_json)
 
             # old fashion way
             # geom_ogr = ogr.CreateGeometryFromJson(json.dumps(geom_json))
 
-            # # on affecte la géométrie à la feature
-            feature.SetGeometry(geom_ogr)
+            # # on affecte la géométrie à la feature_ogr
+            feature_ogr.SetGeometry(geom_ogr)
 
         # test de présence d'attribut dans la layer si oui on l'écrit
-        if 'attributes' in list_dico_feature:
+        if 'attributes' in feature_geoformat:
             # on affecte la valeur de chacun des champs
             for field_name in geolayer['metadata']['fields']:
-                value_field = geolayer['features'][i_feat]['attributes'][field_name]
-                feature.SetField(field_name, value_field)
+                value_field = feature_geoformat['attributes'][field_name]
+                feature_ogr.SetField(field_name, value_field)
 
-        layer.CreateFeature(feature)
+        layer.CreateFeature(feature_ogr)
 
     data_source.Destroy()
 
@@ -787,8 +844,6 @@ def id_grid_to_bbox(id_grid, stich_size):
     return x_grid * stich_size, y_grid * stich_size, (x_grid + 1) * stich_size, (y_grid + 1) * stich_size
 
 
-
-
 def create_grid_index(geolayer, stitch_size):
 
     index_dico = {}
@@ -797,8 +852,15 @@ def create_grid_index(geolayer, stitch_size):
 
     time_bbox = 0
     for i_feat in geolayer['features']:
+
+        # if feature is serialized
+        feature = geolayer['features'][i_feat]
+        if 'feature_serialize' in geolayer['metadata']:
+            if geolayer['metadata']['feature_serialize']:
+                feature = msgpack.unpackb(feature)
+
         # transform json to ogr
-        geom = geolayer['features'][i_feat]['geometry']
+        geom = feature['geometry']
 
         now_now = time.time()
         if 'bbox' in geom.keys():
