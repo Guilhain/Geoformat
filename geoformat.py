@@ -546,7 +546,7 @@ def ogr_layers_to_geodatasource(path, field_name_filter = None, driver_name = No
 
 #-----------------------------------------------------------------------------------------------------------------------
 
-def geolayer_to_ogr_layer(geolayer, path, driver_name, option=None, field_order=True):
+def geolayer_to_ogr_layer(geolayer, path, driver_name, option=None, field_order=True, feature_serialize=False):
     """
     'geolayer_to_ogr_layer' est une procedure qui permet d'exporter une géolayer dans plusieurs format : esri shapefile,
     kml, xlsx, postegresql. La layer peut être attributaire et/ou géométrique
@@ -690,7 +690,7 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, option=None, field_order=
 
 #-----------------------------------------------------------------------------------------------------------------------
 
-def geodatasource_to_ogr_format(geodatasource, path, driver_name, export_layer_list=None, option=None, field_order=True):
+def geodatasource_to_ogr_format(geodatasource, path, driver_name, export_layer_list=None, option=None, field_order=True, feature_serialize=False):
     """
     'geodatasource_to_ogr_format' est une procedure qui permet d'exporter une sélection ou l'ensemble des layers d'une
     datasource aux formats voulus. Le path renseignée peut être un dossier, une datasource, ou un fichier. On peut
@@ -714,20 +714,20 @@ def geodatasource_to_ogr_format(geodatasource, path, driver_name, export_layer_l
                     if isinstance(path, list):
                         # path = fichier en dur
                         if isinstance(driver_name, list):
-                            geolayer_to_ogr_layer(geolayer, path[i_layer], driver_name[i_layer], option=option[i_layer], field_order=field_order)
+                            geolayer_to_ogr_layer(geolayer, path[i_layer], driver_name[i_layer], option=option[i_layer], field_order=field_order, feature_serialize=feature_serialize)
                         else:
-                            geolayer_to_ogr_layer(geolayer, path[i_layer], driver_name, option=option, field_order=field_order)
+                            geolayer_to_ogr_layer(geolayer, path[i_layer], driver_name, option=option, field_order=field_order, feature_serialize=feature_serialize)
                     else:
                         # path = dossier ou database
                         if isinstance(driver_name, list):
-                            geolayer_to_ogr_layer(geolayer, path, driver_name[i_layer], option=option[i_layer], field_order=field_order)
+                            geolayer_to_ogr_layer(geolayer, path, driver_name[i_layer], option=option[i_layer], field_order=field_order, feature_serialize=feature_serialize)
                         else:
-                            geolayer_to_ogr_layer(geolayer, path, driver_name, option=option, field_order=field_order)
+                            geolayer_to_ogr_layer(geolayer, path, driver_name, option=option, field_order=field_order, feature_serialize=feature_serialize)
 
         # si export_layer_list n'est pas une liste, elle contient qu'une valeur
         elif isinstance(export_layer_list, str):
             geolayer = geodatasource['layers'][export_layer_list]
-            geolayer_to_ogr_layer(geolayer, path, driver_name, option=option, field_order=field_order) # il y aura alors que 1 path et 1 driver name
+            geolayer_to_ogr_layer(geolayer, path, driver_name, option=option, field_order=field_order, feature_serialize=feature_serialize) # il y aura alors que 1 path et 1 driver name
 
 
     # si export_layer_list=None alors on exporte l'ensemble des layers de la geodatasource
@@ -738,17 +738,17 @@ def geodatasource_to_ogr_format(geodatasource, path, driver_name, export_layer_l
             if isinstance(path, list):
                 # et si le driver_name est une liste
                 if isinstance(driver_name, list):
-                    geolayer_to_ogr_layer(geolayer, path[i_layer], driver_name[i_layer], option=option[i_layer], field_order=field_order)
+                    geolayer_to_ogr_layer(geolayer, path[i_layer], driver_name[i_layer], option=option[i_layer], field_order=field_order, feature_serialize=feature_serialize)
                 # si non utiliser toujours le même driver
                 else:
-                    geolayer_to_ogr_layer(geolayer, path[i_layer], driver_name, option=option, field_order=field_order)
+                    geolayer_to_ogr_layer(geolayer, path[i_layer], driver_name, option=option, field_order=field_order, feature_serialize=feature_serialize)
             # sinon utiliser le même dossier
             else:
                 # test sur le driver_name pour voir lequel on donne
                 if isinstance(driver_name, list):
-                    geolayer_to_ogr_layer(geolayer, path, driver_name[i_layer], option=option[i_layer], field_order=field_order)
+                    geolayer_to_ogr_layer(geolayer, path, driver_name[i_layer], option=option[i_layer], field_order=field_order, feature_serialize=feature_serialize)
                 else:
-                    geolayer_to_ogr_layer(geolayer, path, driver_name, option=option, field_order=field_order)
+                    geolayer_to_ogr_layer(geolayer, path, driver_name, option=option, field_order=field_order, feature_serialize=feature_serialize)
 
 #-----------------------------------------------------------------------------------------------------------------------
 
