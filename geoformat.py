@@ -34,6 +34,59 @@ import cPickle
 import time
 import msgpack
 
+
+def multi_to_single_geom(geometry, bbox=True):
+    """
+
+    """
+
+    if geometry['type'] in ['MultiPoint', 'MultiLineString', 'MultiPolygon']:
+        if geometry['type'] == 'MultiPoint':
+            new_geometry = {'type': 'Point'}
+        elif geometry['type'] =='MultiLineString':
+            new_geometry = {'type': 'LineString'}
+        elif geometry['type'] == 'MultiPolygon':
+            new_geometry = {'type': 'Polygon'}
+
+        coordinates = geometry['coordinates']
+        for under_geom in coordinates:
+            new_geometry['coordinates'] = under_geom
+            if bbox:
+                new_geometry['bbox'] = coordinates_to_bbox(under_geom)
+            yield new_geometry
+
+    # if yet single geometry
+    else:
+        yield geometry
+
+
+
+def multi_to_single_geom_layer(layer_in):
+
+    # creation de l'output en copiant les metadata de l'input
+    layer_out = dict(layer_in)
+    del layer_out['features']
+    if layer_in['metadata']['geometry_ref']['geom_type'] == 4:
+        layer_out['metadata']['geometry_ref']['geom_type'] = 1
+    elif layer_in['metadata']['geometry_ref']['geom_type'] == 5:
+        layer_out['metadata']['geometry_ref']['geom_type'] = 2
+    elif layer_in['metadata']['geometry_ref']['geom_type'] == 6:
+        layer_out['metadata']['geometry_ref']['geom_type'] = 3
+
+
+    # boucle et transformation des géométries multi part en single part
+    new_i_feat = 0
+    layer_out['features'] = {}
+    for i_feat in layer_in['features']:
+        geometry = layer_in['features'][i_feat]['geometry']
+        for new_geometry in multi_to_single_geom(geometry):
+            layer_out['features'][new_i_feat] = {'attributes': layer_in['features'][i_feat]['attributes'],
+                                                 'geometry': new_geometry}
+            new_i_feat += 1
+
+    return layer_out
+
+
 def bbox_union(bbox_a, bbox_b):
 
     (x_min_a, y_min_a, x_max_a, y_max_a) = bbox_a
