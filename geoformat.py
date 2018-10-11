@@ -37,28 +37,36 @@ import msgpack
 
 def multi_to_single_geom(geometry, bbox=True):
     """
-
+        This function explode a given multi part geometry to single part geometry
     """
 
-    if geometry['type'] in ['MultiPoint', 'MultiLineString', 'MultiPolygon']:
-        if geometry['type'] == 'MultiPoint':
-            new_geometry = {'type': 'Point'}
-        elif geometry['type'] =='MultiLineString':
-            new_geometry = {'type': 'LineString'}
-        elif geometry['type'] == 'MultiPolygon':
-            new_geometry = {'type': 'Polygon'}
-
-        coordinates = geometry['coordinates']
-        for under_geom in coordinates:
-            new_geometry['coordinates'] = under_geom
-            if bbox:
-                new_geometry['bbox'] = coordinates_to_bbox(under_geom)
-            yield new_geometry
-
-    # if yet single geometry
+    # if geometry collection
+    if geometry['type'] == 'GeometryCollection':
+        for under_geom in geometry['geometries']:
+            for under_geom_in_under_geom in  multi_to_single_geom(under_geom, bbox=bbox):
+                yield under_geom_in_under_geom
+    # for others geometries
     else:
-        yield geometry
+        # if multipart geometry
+        if geometry['type'] in ['MultiPoint', 'MultiLineString', 'MultiPolygon']:
+            if geometry['type'] == 'MultiPoint':
+                new_geometry = {'type': 'Point'}
+            elif geometry['type'] =='MultiLineString':
+                new_geometry = {'type': 'LineString'}
+            elif geometry['type'] == 'MultiPolygon':
+                new_geometry = {'type': 'Polygon'}
 
+            coordinates = geometry['coordinates']
+            for under_geom in coordinates:
+                return_geometry = dict(new_geometry)
+                return_geometry['coordinates'] = under_geom
+                if bbox:
+                    return_geometry['bbox'] = coordinates_to_bbox(under_geom)
+                yield return_geometry
+
+        # if yet single geometry
+        else:
+            yield geometry
 
 
 def multi_to_single_geom_layer(layer_in):
