@@ -21,7 +21,7 @@
 # FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 # DEALINGS IN THE SOFTWARE.
 
-# Beta version 0.6.d Guilhain Averlant & Eliette Catelin
+# Alpha version 0.6.d Guilhain Averlant & Eliette Catelin
 
 from osgeo import ogr
 from osgeo import osr
@@ -852,63 +852,175 @@ def coordinates_to_bbox(coordinates):
     return tuple(bbox)
 
 
-def envelope_to_id_grid(envelope, stich_size):
+def envelope_to_g_id(envelope, mesh_size):
     """
     Cette fonction permet de trouver au moyen de coordonnées d'une enveloppe d'une géométrie, l'index de la maille de grille
     à laquelle la géométrie appartient
     :param envelope [list or tuple]: enveloppe du feature d'un polygone
-    :param stitchSize [int]: taille de la maille choisie
-    :return: id_grid_list [str] : Index de la maille dans laquelle se trouve le polygone
+    :param mesh_size [int]: taille de la maille choisie
+    :return: g_id_list [str] : Index de la maille dans laquelle se trouve le polygone
     """
     x_min, y_min, x_max, y_max = envelope[0], envelope[2], envelope[1], envelope[3]
 
-    id_x_min = int(x_min / stich_size)
-    id_x_max = int(x_max / stich_size)
-    id_y_min = int(y_min / stich_size)
-    id_y_max = int(y_max / stich_size)
+    id_x_min = int(x_min / mesh_size)
+    id_x_max = int(x_max / mesh_size)
+    id_y_min = int(y_min / mesh_size)
+    id_y_max = int(y_max / mesh_size)
 
     for xStep in xrange(id_x_min, id_x_max + 1):
         for yStep in xrange(id_y_min, id_y_max + 1):
             yield str(xStep) + "_" + str(yStep)
 
-
-def bbox_to_id_grid(bbox, stich_size):
+def point_bbox_position(point, bbox):
     """
-    Cette fonction permet de trouver au moyen de coordonnées d'une bbox d'une géométrie, l'index de la maille de grille
-    à laquelle la géométrie appartient
-    :param bbox [list or tuple]: enveloppe du feature d'un polygone
-    :param stich_size [int or flaot]: taille de la maille choisie
+    Renvoie la position d'un point par rapport à une bbox
+
+       NW  |   N  |  NE
+    -------+------+-------
+        W  | bbox |   E
+    -------+------+-------
+       SW  |   S  |  SE
+
+    """
+
+    (pt_x, pt_y) = point
+    (x_min, y_min, x_max, y_max) = bbox
+
+    # Nord
+    if (pt_x > x_min and pt_x < x_max) and (pt_y >= y_max):
+        if pt_y == y_max:
+            position = ('Boundary', 'N')
+        else:
+            position = ('Exterior', 'N')
+    # Sud
+    elif (pt_x > x_min and pt_x < x_max) and (pt_y <= y_min):
+        if pt_y == y_min:
+            position = ('Boundary', 'S')
+        else:
+            position = ('Exterior', 'S')
+    # Est
+    elif pt_x >= x_max and (pt_y > y_min and pt_y < y_max):
+        if pt_x == x_max:
+            position = ('Boundary', 'E')
+        else:
+            position = ('Exterior', 'E')
+    # Ouest
+    elif pt_x <= x_min and (pt_y > y_min and pt_y < y_max):
+        if pt_x == x_min:
+            position = ('Boundary', 'W')
+        else:
+            position = ('Exterior', 'W')
+    # Nord-Ouest
+    elif pt_x <= x_min and pt_y >= y_max:
+        if pt_x == x_min and pt_y == y_max:
+            position = ('Boundary', 'NW')
+        else:
+            position = ('Exterior', 'NW')
+    # Nord-Est
+    elif pt_x >= x_max and pt_y >= y_max:
+        if pt_x == x_max and pt_y == y_max:
+            position = ('Boundary', 'NE')
+        else:
+            position = ('Exterior', 'NE')
+    # Sud-Est
+    elif pt_x >= x_max and pt_y <= y_min:
+        if pt_x == x_max and pt_y == y_min:
+            position = ('Boundary', 'SE')
+        else:
+            position = ('Exterior', 'SE')
+    # Sud-Ouest
+    elif pt_x <= x_min and pt_y <= y_min:
+        if pt_x == x_min and pt_y == y_min:
+            position = ('Boundary', 'SW')
+        else:
+            position = ('Exterior', 'SW')
+    # Point in bbox
+    else:
+        position = ('Interior', None)
+
+    return position
+
+
+def bbox_to_g_id(bbox, mesh_size):
+    """
+    Cette fonction permet de trouver au moyen de coordonnées d'une enveloppe de polygone, l'index de la maille de grille
+    à laquelle le polygone appartient
+    :param bbox [list]: enveloppe du feature d'un polygone
+    :param stitchSize [int]: taille de la maille choisie
     :return: id_grid_list [str] : Index de la maille dans laquelle se trouve le polygone
     """
-    x_min, y_min, x_max, y_max = bbox[0], bbox[1], bbox[2], bbox[3]
 
-    id_x_min = int(x_min / stich_size)
-    id_x_max = int(x_max / stich_size)
-    id_y_min = int(y_min / stich_size)
-    id_y_max = int(y_max / stich_size)
+    (x_min, y_min, x_max, y_max) = bbox
+    # give x_g_id, y_g_id for bbox extremity
+    id_x_min = int(x_min / mesh_size)
+    id_x_max = int(x_max / mesh_size)
+    id_y_min = int(y_min / mesh_size)
+    id_y_max = int(y_max / mesh_size)
 
-    for xStep in xrange(id_x_min, id_x_max + 1):
-        for yStep in xrange(id_y_min, id_y_max + 1):
-            yield str(xStep) + "_" + str(yStep)
+    # recuperate g_id and bbox associate
+    g_id_min = str(id_x_min)+'_'+str(id_y_min)
+    g_id_max = str(id_x_max)+'_'+str(id_y_max)
 
-def id_grid_to_bbox(id_grid, stich_size):
+    bbox_g_id_min = g_id_to_bbox(g_id_min, mesh_size)
+    bbox_g_id_max = g_id_to_bbox(g_id_max, mesh_size)
+
+
+    # test point position for x_min, y_min if point touch boundary we must change id_x_min and/or id_y_min
+    point_position, point_direction = point_bbox_position((x_min, y_min), bbox_g_id_min)
+
+    if point_position == 'Boundary':
+        if point_direction == 'S':
+            id_y_min += - 1
+        if point_direction == 'W':
+            id_x_min += - 1
+        if point_direction == "NW":
+            id_x_min += - 1
+        if point_direction == "SW":
+            id_x_min += - 1
+            id_y_min += - 1
+        if point_direction == "SE":
+            id_y_min += - 1
+
+    # test point position for x_max, y_max if point touch boundary we must change id_x_max and/or id_y_max
+    point_position, point_direction = point_bbox_position((x_max, y_max), bbox_g_id_max)
+
+    if point_position == 'Boundary':
+        if point_direction == 'N':
+            id_y_max += 1
+        if point_direction == 'E':
+            id_x_max += 1
+        if point_direction == "NE":
+            id_x_max += 1
+            id_y_max += 1
+        if point_direction == "NW":
+            id_y_max += 1
+        if point_direction == "SE":
+            id_x_max += 1
+
+    # double loop sendind all g_id intersecting bbox
+    for x_step in xrange(id_x_min, id_x_max + 1):
+        for y_step in xrange(id_y_min, id_y_max + 1):
+            yield str(x_step) + "_" + str(y_step)
+
+
+def g_id_to_bbox(g_id, mesh_size):
     """
-    :param id_grid ;
-    :param stich_size :
+    :param g_id ;
+    :param mesh_size :
 
     :return: bbox [tuple] :
     """
 
-    x_grid, y_grid = id_grid.split('_')
+    x_grid, y_grid = g_id.split('_')
     x_grid, y_grid = int(x_grid), int(y_grid)
 
-    return x_grid * stich_size, y_grid * stich_size, (x_grid + 1) * stich_size, (y_grid + 1) * stich_size
+    return x_grid * mesh_size, y_grid * mesh_size, (x_grid + 1) * mesh_size, (y_grid + 1) * mesh_size
 
 
-def create_grid_index(geolayer, stitch_size):
+def create_grid_index(geolayer, mesh_size):
 
     index_dico = {}
-    index_dico['metadata'] = {'type': 'grid', 'stitch_size': stitch_size}
+    index_dico['metadata'] = {'type': 'grid', 'mesh_size': mesh_size}
     index_dico['index'] = {}
 
     time_bbox = 0
@@ -932,11 +1044,11 @@ def create_grid_index(geolayer, stitch_size):
 
         time_bbox += time.time() - now_now
         # Pour chaque identifiant de maille on intègre dans grid_idx_dico la clef primaire de l'entité
-        for id_grid in bbox_to_id_grid(bbox_geom, stitch_size):
+        for g_id in bbox_to_g_id(bbox_geom, mesh_size):
             try:
-                index_dico['index'][id_grid].append(i_feat)
+                index_dico['index'][g_id].append(i_feat)
             except:
-                index_dico['index'][id_grid] = [i_feat]
+                index_dico['index'][g_id] = [i_feat]
 
 
     return index_dico
