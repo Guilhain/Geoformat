@@ -35,6 +35,9 @@ import time
 import msgpack
 
 
+def ogr_geom_type_to_geoformat_geom_type():
+    pass
+
 def multi_to_single_geom(geometry, bbox=True):
     """
         This function explode a given multi part geometry to single part geometry
@@ -618,7 +621,7 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, option=None, field_order=
     layer_srs = None
     layer_geom_type = 100
 
-    if 'geometry_ref' in geolayer['metadata'].keys():
+    if 'geometry_ref' in geolayer['metadata']:
         if 'srs'in geolayer['metadata']['geometry_ref']:
             try:
                 layer_srs = osr.SpatialReference(geolayer['metadata']['geometry_ref']['srs'])
@@ -639,31 +642,36 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, option=None, field_order=
 
     # création des fields (structure du fichier)
     # si l'on souhaite que l'ordre d'apparition des champs soit conservée
-    if field_order:
-        field_name_list = [0] * len(geolayer['metadata']['fields'])
-        for field_name in geolayer['metadata']['fields']:
-            field_name_list[geolayer['metadata']['fields'][field_name]['field_idx']] = field_name
-    else:
-        field_name_list = geolayer['metadata']['fields'].keys()
+    if 'fields' in geolayer['metadata']:
+        if field_order:
+            field_name_list = [0] * len(geolayer['metadata']['fields'])
+            for field_name in geolayer['metadata']['fields']:
+                field_name_list[geolayer['metadata']['fields'][field_name]['field_idx']] = field_name
+        else:
+            field_name_list = geolayer['metadata']['fields'].keys()
 
-    for field_name in field_name_list:
-        # récupération des informations nécessaire à la création des champs
-        field_type = geolayer['metadata']['fields'][field_name]['type']
-        field_width = geolayer['metadata']['fields'][field_name]['width']
-        field_precision = geolayer['metadata']['fields'][field_name]['precision']
+        for field_name in field_name_list:
+            # récupération des informations nécessaire à la création des champs
+            field_type = geolayer['metadata']['fields'][field_name]['type']
+            field_width = geolayer['metadata']['fields'][field_name]['width']
+            field_precision = geolayer['metadata']['fields'][field_name]['precision']
 
-        # création de la définition du champ (type, longueur, precision)
-        field = ogr.FieldDefn(field_name, field_type)
-        field.SetWidth(field_width)
-        field.SetPrecision(field_precision)
+            # création de la définition du champ (type, longueur, precision)
+            field = ogr.FieldDefn(field_name, field_type)
+            field.SetWidth(field_width)
+            field.SetPrecision(field_precision)
 
-        # création du champ
-        layer.CreateField(field)
+            # création du champ
+            layer.CreateField(field)
 
     # création des features
     for i_feat in geolayer['features']:
 
-        feature_ogr = ogr.Feature(layer.GetLayerDefn())
+        # if layerDefn() is define
+        try:
+            feature_ogr = ogr.Feature(layer.GetLayerDefn())
+        except:
+            feature_ogr = ogr.Feature()
 
         feature_geoformat = geolayer['features'][i_feat]
         if feature_serialize:
