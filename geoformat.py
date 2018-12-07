@@ -35,8 +35,41 @@ import time
 import msgpack
 
 
-def ogr_geom_type_to_geoformat_geom_type():
-    pass
+def ogr_geom_type_to_geoformat_geom_type(ogr_geom_type):
+    """
+
+    """
+    if ogr_geom_type == -2147483647:
+        return 'Point25D'
+    if ogr_geom_type == -2147483646:
+        return 'LineString25D'
+    if ogr_geom_type == -2147483645:
+        return 'Polygon25D'
+    if ogr_geom_type == -2147483644:
+        return 'MultiPoint25D'
+    if ogr_geom_type == -2147483643:
+        return 'MultiLineString25D'
+    if ogr_geom_type == -2147483642:
+        return 'MultiPolygon25D'
+    if ogr_geom_type == 0:
+        return 'Geometry'
+    if ogr_geom_type == 1:
+        return 'Point'
+    if ogr_geom_type == 2:
+        return 'Line'
+    if ogr_geom_type == 3:
+        return 'Polygon'
+    if ogr_geom_type == 4:
+        return 'MultiPoint'
+    if ogr_geom_type == 5:
+        return 'MultiLineString'
+    if ogr_geom_type == 6:
+        return 'MultiPolygon'
+    if ogr_geom_type == 7:
+        return 'GeometryCollection'
+    if ogr_geom_type == 100:
+        return 'No Geometry'
+
 
 def multi_to_single_geom(geometry, bbox=True):
     """
@@ -77,12 +110,12 @@ def multi_to_single_geom_layer(layer_in):
     # creation de l'output en copiant les metadata de l'input
     layer_out = dict(layer_in)
     del layer_out['features']
-    if layer_in['metadata']['geometry_ref']['geom_type'] == 4:
-        layer_out['metadata']['geometry_ref']['geom_type'] = 1
-    elif layer_in['metadata']['geometry_ref']['geom_type'] == 5:
-        layer_out['metadata']['geometry_ref']['geom_type'] = 2
-    elif layer_in['metadata']['geometry_ref']['geom_type'] == 6:
-        layer_out['metadata']['geometry_ref']['geom_type'] = 3
+    if layer_in['metadata']['geometry_ref']['type'] == 4:
+        layer_out['metadata']['geometry_ref']['type'] = 1
+    elif layer_in['metadata']['geometry_ref']['type'] == 5:
+        layer_out['metadata']['geometry_ref']['type'] = 2
+    elif layer_in['metadata']['geometry_ref']['type'] == 6:
+        layer_out['metadata']['geometry_ref']['type'] = 3
 
 
     # boucle et transformation des géométries multi part en single part
@@ -182,21 +215,23 @@ def ogr_geom_to_geojson(ogr_geometry, bbox=True):
                 return coordinates_list, tuple(bbox)
 
     dico = {}
-    geom_type = ogr_geometry.GetGeometryType()
-    if geom_type == 1:
-        dico['type'] = 'Point'
-    elif geom_type == 2:
-        dico['type'] = 'LineString'
-    elif geom_type == 3:
-        dico['type'] = 'Polygon'
-    elif geom_type == 4:
-        dico['type'] = 'MultiPoint'
-    elif geom_type == 5:
-        dico['type'] = 'MultiLineString'
-    elif geom_type == 6:
-        dico['type'] = 'MultiPolygon'
-    else:
-        return None
+    ogr_geom_type = ogr_geometry.GetGeometryType()
+    dico['type'] = ogr_geom_type_to_geoformat_geom_type(ogr_geom_type)
+    #
+    # if geom_type == 1:
+    #     dico['type'] = 'Point'
+    # elif geom_type == 2:
+    #     dico['type'] = 'LineString'
+    # elif geom_type == 3:
+    #     dico['type'] = 'Polygon'
+    # elif geom_type == 4:
+    #     dico['type'] = 'MultiPoint'
+    # elif geom_type == 5:
+    #     dico['type'] = 'MultiLineString'
+    # elif geom_type == 6:
+    #     dico['type'] = 'MultiPolygon'
+    # else:
+    #     return None
 
     if bbox == True:
         coordinates, bbox = coordinates_loop(ogr_geometry, True)
@@ -247,18 +282,18 @@ def geojson_to_ogr_geom(geojson):
             return ogr_geom
 
 
-    geo_type = geojson['type']
-    if geo_type == 'Point':
+    geom_type = geojson['type']
+    if geom_type == 'Point':
         ogr_geom = ogr.Geometry(ogr.wkbPoint)
-    elif geo_type == 'LineString':
+    elif geom_type == 'LineString':
         ogr_geom = ogr.Geometry(ogr.wkbLineString)
-    elif geo_type == 'Polygon':
+    elif geom_type == 'Polygon':
         ogr_geom = ogr.Geometry(ogr.wkbPolygon)
-    elif geo_type == 'MultiPoint':
+    elif geom_type == 'MultiPoint':
         ogr_geom = ogr.Geometry(ogr.wkbMultiPoint)
-    elif geo_type == 'MultiLineString':
+    elif geom_type == 'MultiLineString':
         ogr_geom = ogr.Geometry(ogr.wkbMultiLineString)
-    elif geo_type == 'MultiPolygon':
+    elif geom_type == 'MultiPolygon':
         ogr_geom = ogr.Geometry(ogr.wkbMultiPolygon)
 
 
@@ -350,7 +385,7 @@ def ogr_layer_to_geolayer(path, layer_id = None, field_name_filter=None, driver_
     # s'il y a de la geometrie
     if layer.GetGeomType() != 100:
         # ajout des métadonnées géométriques
-        metadata['geometry_ref'] = {'geom_type': layer.GetGeomType()}
+        metadata['geometry_ref'] = {'type': layer.GetGeomType()}
         if layer.GetSpatialRef():
             metadata['geometry_ref']['srs'] = layer.GetSpatialRef().ExportToWkt()
         else:
@@ -628,8 +663,8 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, option=None, field_order=
             except:
                 # si le format n'est pas reconnu tant pis pas de ref spatiale
                 print 'warning projection not recognize'
-        if 'geom_type' in geolayer['metadata']['geometry_ref']:
-            layer_geom_type = geolayer['metadata']['geometry_ref']['geom_type']
+        if 'type' in geolayer['metadata']['geometry_ref']:
+            layer_geom_type = geolayer['metadata']['geometry_ref']['type']
 
     if 'feature_serialize' in geolayer['metadata'].keys():
         feature_serialize = geolayer['metadata']['feature_serialize']
