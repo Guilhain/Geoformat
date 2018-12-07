@@ -21,7 +21,12 @@
 # FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 # DEALINGS IN THE SOFTWARE.
 
-# Alpha version 0.6.d Guilhain Averlant & Eliette Catelin
+# Alpha version 0.6.f
+# Authors :
+#   Guilhain Averlant
+#   Eliette Catelin
+#   Quentin Lecuire
+#   Charlotte Montesinos Chevaley
 
 from osgeo import ogr
 from osgeo import osr
@@ -33,6 +38,112 @@ import zlib
 import cPickle
 import time
 import msgpack
+
+
+####
+#
+# TOOLS
+#
+###
+
+def field_statistics(in_layer, statistic_field):
+    """
+
+    INPUT / OUTPUT field type table :
+
+        SUM : if original field type is real or integer   | output original field type
+        MEAN : if original field type is real or integer  | output real
+        MIN : if original field type is real or integer   | output original field type
+        MAX : if original field type is real or integer   | output original field type
+        RANGE : if original field type is real or integer | output original field type
+        STD : if original field type is real or integer   | output real
+        COUNT :  original field type doesn't matter       | output integer
+        FIRST : original field type doesn't matter        | output original field type
+        LAST : original field type doesn't matter         | output original field type
+    """
+
+    statistic_result = [0] * len(statistic_field)
+    field_name_list = [0] * len(statistic_field)
+
+    for fid, i_feat in enumerate(in_layer['features']):
+        feature = in_layer['features'][i_feat]
+        for i, (field_name, statistic_type) in enumerate(statistic_field):
+            # numeric computation on numeric field only
+            if in_layer['metadata']['fields'][field_name]['type'] in [0, 1, 2, 3]:
+                if statistic_type.upper() == 'SUM':
+                    statistic_result[i] += feature['attributes'][field_name]
+                elif statistic_type.upper() == 'MEAN':
+                    if fid == 0:
+                        statistic_result[i] = feature['attributes'][field_name]
+                    else:
+                        statistic_result[i] = (statistic_result[i] * fid + feature['attributes'][field_name]) / (
+                                    fid + 1)
+                elif statistic_type.upper() == 'MIN':
+                    if fid == 0:
+                        statistic_result[i] = feature['attributes'][field_name]
+                    statistic_result[i] = min(statistic_result[i], feature['attributes'][field_name])
+                elif statistic_type.upper() == 'MAX':
+                    if fid == 0:
+                        statistic_result[i] = feature['attributes'][field_name]
+                    statistic_result[i] = max(statistic_result[i], feature['attributes'][field_name])
+                elif statistic_type.upper() == 'RANGE':
+                    if fid == 0:
+                        save_min = feature['attributes'][field_name]
+                        save_max = feature['attributes'][field_name]
+                    save_min = min(save_min, feature['attributes'][field_name])
+                    save_max = max(save_max, feature['attributes'][field_name])
+                    statistic_result[i] = save_max - save_min
+                elif statistic_type.upper() == 'STD':
+                    if fid == 0:
+                        statistic_result[i] = 0
+                        mean_value = feature['attributes'][field_name]
+                        save_value = [0] * len(in_layer['features'])
+                        save_value[0] = feature['attributes'][field_name]
+                    else:
+                        save_value[fid] = feature['attributes'][field_name]
+                        mean_value = (mean_value * fid + feature['attributes'][field_name]) / (fid + 1)
+                    # if last iteration
+                    if fid == len(in_layer['features']) - 1:
+                        mean_deviation = [(value - mean_value) ** 2 for value in save_value]
+                        std_value = (sum(mean_deviation) / len(save_value)) ** 0.5
+                        statistic_result[i] = std_value
+
+            # for all field type
+            if statistic_type.upper() == 'COUNT':
+                statistic_result[i] += 1
+            elif statistic_type.upper() == 'FIRST':
+                if fid == 0:
+                    statistic_result[i] = feature['attributes'][field_name]
+            elif statistic_type.upper() == 'LAST':
+                statistic_result[i] = feature['attributes'][field_name]
+
+            # formatage des résultats
+            field_name_list[i] = statistic_field[i][1] + '_' + statistic_field[i][0]  # [:10]
+
+    statistic_result = {field_name_list[i]: result for i, result in enumerate(statistic_result)}
+
+    return statistic_result
+
+
+def group_by_field(in_layer, field_name_list):
+    """
+    Return a dictionnary with field name list as key and i_feat list from in_layer
+    """
+
+    result_dico = {}
+    for i_feat in in_layer['features']:
+        feature = in_layer['features'][i_feat]
+
+        field_value_tuple = tuple(
+            [feature['attributes'][field_name] if field_name in feature['attributes'] else None for field_name in
+             field_name_list])
+
+        if field_value_tuple in result_dico:
+            result_dico[field_value_tuple].append(i_feat)
+        else:
+            result_dico[field_value_tuple] = [i_feat]
+
+    return result_dico
 
 
 def ogr_geom_type_to_geoformat_geom_type(ogr_geom_type):
@@ -56,7 +167,7 @@ def ogr_geom_type_to_geoformat_geom_type(ogr_geom_type):
     if ogr_geom_type == 1:
         return 'Point'
     if ogr_geom_type == 2:
-        return 'Line'
+        return 'LineString'
     if ogr_geom_type == 3:
         return 'Polygon'
     if ogr_geom_type == 4:
@@ -69,6 +180,112 @@ def ogr_geom_type_to_geoformat_geom_type(ogr_geom_type):
         return 'GeometryCollection'
     if ogr_geom_type == 100:
         return 'No Geometry'
+
+
+def geoformat_geom_type_to_ogr_geom_type(geoformat_geom_type):
+
+    if geoformat_geom_type == 'Point25D':
+        return -2147483647
+    if geoformat_geom_type == 'LineString25D':
+        return -2147483646
+    if geoformat_geom_type == 'Polygon25D':
+        return -2147483645
+    if geoformat_geom_type == 'MultiPoint25D':
+        return -2147483644
+    if geoformat_geom_type == 'MultiLineString25D':
+        return -2147483643
+    if geoformat_geom_type == 'MultiPolygon25D':
+        return -2147483642
+    if geoformat_geom_type == 'Geometry':
+        return 0
+    if geoformat_geom_type == 'Point':
+        return 1
+    if geoformat_geom_type == 'Line':
+        return 2
+    if geoformat_geom_type == 'Polygon':
+        return 3
+    if geoformat_geom_type == 'MultiPoint':
+        return 4
+    if geoformat_geom_type == 'MultiLineString':
+        return 5
+    if geoformat_geom_type == 'MultiPolygon':
+        return 6
+    if geoformat_geom_type == 'GeometryCollection':
+        return 7
+    if geoformat_geom_type == 'No Geometry':
+        return 100
+
+
+def multi_geom_to_single_geom(geometry):
+    """
+    Iterator in given geometry and send single geometry (point, linestring, polygon) if geometry is a multigeometry.
+    Works with GeometryCollection
+    """
+
+    if geometry['type'] == 'GeometryCollection':
+        for inside_geometry in geometry['geometries']:
+            for single_geom in multi_geom_to_single_geom(inside_geometry):
+                yield single_geom
+
+    elif geometry['type'] in ['MultiPoint', 'MultiLineString', 'MultiPolygon']:
+        if geometry['type'] == 'MultiPoint':
+            single_geometry_type = 'Point'
+        elif geometry['type'] == 'MultiLineString':
+            single_geometry_type = 'LineString'
+        else:
+            single_geometry_type = 'Polygon'
+
+        multi_coordinates = geometry['coordinates']
+        for coordinates in multi_coordinates:
+            yield {'type': single_geometry_type, 'coordinates': coordinates}
+
+    else:
+        yield geometry
+
+
+def verify_geom_compatibility(driver_name, metadata_geometry_type):
+    """
+
+    [[0],[1], [2, 5], [3, 6], [4], [100]],  # 'Esri Shapefile'
+    [[1, 4], [2, 5], [3, 6], [100]],  # TAB 'Mapinfo File'
+    [[1, 4], [2, 5], [3, 6], [100]],  # MIF/MID 'Mapinfo File'
+    [[1, 2, 3, 4, 5, 6, 7, 100]],  # KML
+    [[1, 2, 3, 4, 5, 6, 7, 100]],  # GML
+    [[0, 1, 2, 3, 4, 5, 6, 7, 100]],  # GeoJSON
+    [[1], [2], [3, 6], [4], [5], [100]],  # Geoconcept
+    [[1], [2, 5], [3, 6], [4], [100]],  # FileGDB
+    [[1, 2, 3, 4, 5, 6, 7, 100]],  # SQLite
+    [[1, 2, 3, 4, 5, 6, 7, 100]],  # POSTGRESQL
+    [[1, 2, 3, 4, 5, 6, 7, 100]]   # CSV
+    ],
+
+    """
+
+    if isinstance(metadata_geometry_type, str):
+        metadata_geometry_type = [metadata_geometry_type]
+
+    set_geometry_type = set(metadata_geometry_type)
+
+    if driver_name == 'ESRI SHAPEFILE':
+        # POLYGON
+        set_polygon = set(['No Geometry', 'Polygon', 'MultiPolygon'])
+        if len(metadata_geometry_type) <= 3 and len(set_geometry_type.difference(set_polygon)) == 0:
+            return 3
+        # LINESTRING
+        set_linestring = set(['No Geometry', 'LineString', 'MultiLineString'])
+        if len(metadata_geometry_type) <= 3 and len(set_geometry_type.difference(set_linestring)) == 0:
+            return 2
+        # POINT
+        set_point = set(['No Geometry', 'Point', 'MultiPoint'])
+        if len(metadata_geometry_type) <= 3 and len(set_geometry_type.difference(set_point)) == 0:
+            return 1
+
+    if driver_name == 'POSTGRESQL':
+        if len(set_geometry_type) > 1:
+            return 0
+        else:
+            return geoformat_geom_type_to_ogr_geom_type(metadata_geometry_type[0])
+
 
 
 def multi_to_single_geom(geometry, bbox=True):
@@ -131,12 +348,207 @@ def multi_to_single_geom_layer(layer_in):
     return layer_out
 
 
-def bbox_union(bbox_a, bbox_b):
+def merge_geometries(geom_a, geom_b, bbox=True):
+    """
+    geom_a
+    geom_b
+    bbox = True (default) + 5 % time
 
+
+    Return a merging geometry result of adding two differents geometries
+    !! Carfull this function does not "union" two geometry but merge two geometry !!
+
+    Merging Table :
+
+        Single AND Single
+            Point + Point = MultiPoint
+            LineString + LineString = MultiLineString
+            Polygon + Polygon = MultiPolygon
+
+        Single AND Multi
+            Point + MultiPoint = MultiPoint
+            LineString  + MultiLineString = MultiLineString
+            Polygon + MultiPolygon = MultiPolygon
+
+        Mixed Geometries Types and GeometryCollection
+            Point + Polygon = GeometryCollection(Point, Polygon)
+            GeometryCollection(Polygon + LineString) + LineSting = GeometryCollection(Polygon + MultiLineString)
+            GeometryCollection(MultiPolygon, LineString), GeometryCollection(MultiPoint, LineString)
+                = GeometryCollection(MultiPolygon, MultiLineString, MultiPoint)
+
+
+
+    How does it works ?
+
+        - first if geometry categories are the same
+
+        - if geometry categories are differents or GeometryCollection
+            We will have a GeometryCollection
+
+    """
+    new_geom = {}
+
+    # if same geometry category (Point, MultiPoint), (LineString, MultiLineString), (Polygon, MultiPolygon)
+    if geom_a['type'].replace('Multi', '') == geom_b['type'].replace('Multi', '') and geom_a[
+        'type'] != 'GeometryCollection' and geom_b['type'] != 'GeometryCollection':
+        new_geom['type'] = str(geom_a['type'])
+        new_geom['coordinates'] = list(geom_a['coordinates'])
+
+        if 'Multi' in new_geom['type']:
+            if 'Multi' in geom_b['type']:
+                for geom_coordinates in geom_b['coordinates']:
+                    new_geom['coordinates'].append(geom_coordinates)
+            else:
+                new_geom['coordinates'].append(geom_b['coordinates'])
+
+        else:
+            new_geom['type'] = 'Multi' + new_geom['type']
+            if 'Multi' in geom_b['type']:
+                geom = [new_geom['coordinates']]
+                for geom_coordinates in geom_b['coordinates']:
+                    geom.append(geom_coordinates)
+                new_geom['coordinates'] = geom
+            else:
+                new_geom['coordinates'] = [new_geom['coordinates'], geom_b['coordinates']]
+    else:
+        # new_geom['type'] = 'GeometryCollection'
+        if geom_a['type'] == 'GeometryCollection' and geom_b['type'] == 'GeometryCollection':
+            # first loop on geom_a geometries
+            for i_a, geojson_geometrie_a in enumerate(geom_a['geometries']):
+                if i_a == 0:
+                    new_geom = geojson_geometrie_a
+                else:
+
+                    new_geom = merge_geometries(new_geom, geojson_geometrie_a, bbox=bbox)
+
+            # add geom_ b geometries
+            for geojson_geometrie_b in geom_b['geometries']:
+                new_geom = merge_geometries(new_geom, geojson_geometrie_b, bbox=bbox)
+
+
+        elif geom_a['type'] == 'GeometryCollection' or geom_b['type'] == 'GeometryCollection':
+            if geom_a['type'] == 'GeometryCollection':
+                ori_geom_collect = dict(geom_a)
+                ori_geom_simple = dict(geom_b)
+            else:
+                ori_geom_collect = dict(geom_b)
+                ori_geom_simple = dict(geom_a)
+
+            # first loop on ori_geom_collect geometries
+            for i_a, geojson_geometrie_a in enumerate(ori_geom_collect['geometries']):
+                if i_a == 0:
+                    new_geom = geojson_geometrie_a
+                else:
+                    new_geom = merge_geometries(new_geom, geojson_geometrie_a, bbox=bbox)
+
+            added_geom = False
+            # then we see if ori_geom_simple as similar geom type in ori_geom_collect else we had
+            for i_geom, geojson_geom in enumerate(new_geom['geometries']):
+                if geojson_geom['type'].replace('Multi', '') == ori_geom_simple['type'].replace('Multi', ''):
+                    replace_geom = merge_geometries(geojson_geom, ori_geom_simple)
+                    new_geom['geometries'][i_geom] = replace_geom
+                    added_geom = True
+                    # end loop
+                    break
+
+            if not added_geom:
+                # if not break we had ori_geom_simple to new_geom GEOMETRYCOLLECTION
+                new_geom['geometries'] = new_geom['geometries'] + [dict(ori_geom_simple)]
+
+        else:
+            new_geom['type'] = 'GeometryCollection'
+            new_geom['geometries'] = [dict(geom_a), dict(geom_b)]
+
+    # recompute bbox
+    if bbox:
+        if new_geom['type'] == 'GeometryCollection':
+            for i_geom, geom in enumerate(new_geom['geometries']):
+                geom_bbox = coordinates_to_bbox(geom['coordinates'])
+                new_geom['geometries'][i_geom]['bbox'] = geom_bbox
+                if i_geom == 0:
+                    geom_coll_extent = geom_bbox
+                else:
+                    geom_coll_extent = bbox_union(geom_coll_extent, geom_bbox)
+
+            new_geom['bbox'] = geom_coll_extent
+
+        else:
+            new_geom['bbox'] = coordinates_to_bbox(new_geom['coordinates'])
+    else:
+        if 'bbox' in new_geom:
+            del new_geom['bbox']
+
+        if new_geom['type'] == 'GeometryCollection':
+
+            for i_geom, geom in enumerate(new_geom['geometries']):
+                if 'bbox' in geom:
+                    del new_geom['geometries'][i_geom]['bbox']
+
+    return new_geom
+
+
+def bbox_union(bbox_a, bbox_b):
+    """ realize union between to given bbox"""
     (x_min_a, y_min_a, x_max_a, y_max_a) = bbox_a
     (x_min_b, y_min_b, x_max_b, y_max_b) = bbox_b
 
     return min(x_min_a, x_min_b), min(y_min_a, y_min_b), max(x_max_a, x_max_b), max(y_max_a, y_max_b)
+
+
+def union_by_split(geometry_list, split_factor=2):
+    """
+    Union geometry list with split list method (split_factor default 2 by 2)
+    * OGR dependencie : Union *
+    """
+
+    len_list = len(geometry_list)
+    if len_list > split_factor:
+        union_geom_list = []
+        for i in xrange(split_factor):
+            # first iteration
+            if i == 0:
+                split_geometry_list = geometry_list[:len_list / split_factor]
+            # last iteration
+            elif i == split_factor - 1:
+                begin = (len_list / split_factor) * i
+                split_geometry_list = geometry_list[begin:]
+            # others iterations
+            else:
+                begin = (len_list / split_factor) * i
+                end = (len_list / split_factor) * (i + 1)
+                split_geometry_list = geometry_list[begin:end]
+
+            # adding union to geom list
+            union_geom_list.append(union_by_split(split_geometry_list, split_factor))
+
+        for i, union_geom in enumerate(union_geom_list):
+            if i == 0:
+                ogr_geom_unioned = geojson_to_ogr_geom(union_geom)
+            else:
+                temp_geom = geojson_to_ogr_geom(union_geom)
+                ogr_geom_unioned = ogr_geom_unioned.Union(temp_geom)
+
+        geojson_unioned = ogr_geom_to_geojson(ogr_geom_unioned)
+
+        return geojson_unioned
+
+    else:
+        if len(geometry_list) > 1:
+
+            for i, union_geom in enumerate(geometry_list):
+                if i == 0:
+                    ogr_geom_unioned = geojson_to_ogr_geom(union_geom)
+                else:
+                    temp_geom = geojson_to_ogr_geom(union_geom)
+                    ogr_geom_unioned = ogr_geom_unioned.Union(temp_geom)
+
+            geojson_unioned = ogr_geom_to_geojson(ogr_geom_unioned)
+
+            return geojson_unioned
+
+        else:
+            return geometry_list[0]
+
 
 def bbox_intersects_bbox(bbox_a, bbox_b):
     """
@@ -164,13 +576,33 @@ def bbox_intersects_bbox(bbox_a, bbox_b):
 
 def ogr_geom_to_geojson(ogr_geometry, bbox=True):
 
+
     def coordinates_loop(geom, bbox_launch):
 
         bbox = ()
-        if geom.GetGeometryType() == 1:
+
+        # if geometry collection
+        if geom.GetGeometryType() == 7:
+            geom_collection_list = []
+            for i, under_geom in enumerate(geom):
+                geom_geojson = ogr_geom_to_geojson(under_geom, bbox_launch)
+                geom_collection_list.append(geom_geojson)
+
+                if bbox_launch:
+                    if i == 0:
+                        bbox = geom_geojson['bbox']
+                    else:
+                        bbox = bbox_union(bbox, geom_geojson['bbox'])
+
+            return geom_collection_list, tuple(bbox)
+
+        # if point
+        elif geom.GetGeometryType() == 1:
             return [geom.GetX(), geom.GetY()], (geom.GetX(), geom.GetY(), geom.GetX(), geom.GetY())
+
+        # for linestring, polygon, multipoint, multilinestring, multipolygon
         else:
-            # iterate over geometriies
+            # iterate over geometries
             if geom.GetGeometryCount() > 0:
                 coordinates_list = [0] * geom.GetGeometryCount()
                 for j, under_geom in enumerate(geom):
@@ -214,46 +646,51 @@ def ogr_geom_to_geojson(ogr_geometry, bbox=True):
 
                 return coordinates_list, tuple(bbox)
 
+
     dico = {}
     ogr_geom_type = ogr_geometry.GetGeometryType()
     dico['type'] = ogr_geom_type_to_geoformat_geom_type(ogr_geom_type)
-    #
-    # if geom_type == 1:
-    #     dico['type'] = 'Point'
-    # elif geom_type == 2:
-    #     dico['type'] = 'LineString'
-    # elif geom_type == 3:
-    #     dico['type'] = 'Polygon'
-    # elif geom_type == 4:
-    #     dico['type'] = 'MultiPoint'
-    # elif geom_type == 5:
-    #     dico['type'] = 'MultiLineString'
-    # elif geom_type == 6:
-    #     dico['type'] = 'MultiPolygon'
-    # else:
-    #     return None
 
+    # adding bbox
     if bbox == True:
         coordinates, bbox = coordinates_loop(ogr_geometry, True)
         dico['bbox'] = bbox
     else:
         coordinates, bbox = coordinates_loop(ogr_geometry, False)
 
-    dico['coordinates'] = coordinates
+    # adding coordinates for geometries
+    # if GeometryCollection
+    if ogr_geom_type != 7:
+        dico['coordinates'] = coordinates
+    # for others geometries
+    else:
+        dico['geometries'] = coordinates
 
     return dico
 
 
 def geojson_to_ogr_geom(geojson):
 
+
     def coordinates_loop(coordinates, ogr_geom):
         """
         2D ONLY -- if 3D change AddPoint_2D by AddPoint and add 3D type in GetGeometryType test.
         """
 
-        if ogr_geom.GetGeometryType() == 1:
+        # if geometry collection
+        if ogr_geom.GetGeometryType() == 7:
+            for geojson_geom in coordinates:
+                new_ogr_geom = geojson_to_ogr_geom(geojson_geom)
+                ogr_geom.AddGeometry(new_ogr_geom)
+
+            return ogr_geom
+
+        # if point
+        elif ogr_geom.GetGeometryType() == 1:
             ogr_geom.AddPoint_2D(coordinates[0], coordinates[1])
             return ogr_geom
+
+        # for linestring, polygon, multipoint, multilinestring, multipolygon
         else:
             if ogr_geom.GetGeometryType() == 4:
                 under_ogr_geom = ogr.Geometry(ogr.wkbPoint)
@@ -281,28 +718,34 @@ def geojson_to_ogr_geom(geojson):
 
             return ogr_geom
 
-
-    geom_type = geojson['type']
-    if geom_type == 'Point':
+    geo_type = geojson['type']
+    if geo_type == 'Point':
         ogr_geom = ogr.Geometry(ogr.wkbPoint)
-    elif geom_type == 'LineString':
+    elif geo_type == 'LineString':
         ogr_geom = ogr.Geometry(ogr.wkbLineString)
-    elif geom_type == 'Polygon':
+    elif geo_type == 'Polygon':
         ogr_geom = ogr.Geometry(ogr.wkbPolygon)
-    elif geom_type == 'MultiPoint':
+    elif geo_type == 'MultiPoint':
         ogr_geom = ogr.Geometry(ogr.wkbMultiPoint)
-    elif geom_type == 'MultiLineString':
+    elif geo_type == 'MultiLineString':
         ogr_geom = ogr.Geometry(ogr.wkbMultiLineString)
-    elif geom_type == 'MultiPolygon':
+    elif geo_type == 'MultiPolygon':
         ogr_geom = ogr.Geometry(ogr.wkbMultiPolygon)
+    elif geo_type == 'GeometryCollection':
+        ogr_geom = ogr.Geometry(ogr.wkbGeometryCollection)
+    elif geo_type == 'No Geometry':
+        ogr_geom = ogr.Geometry(ogr.wkbNone)
 
-
-    ogr_geom = coordinates_loop(geojson['coordinates'], ogr_geom)
+    if geo_type != 'No Geometry':
+        if geo_type != 'GeometryCollection':
+            ogr_geom = coordinates_loop(geojson['coordinates'], ogr_geom)
+        else:
+            ogr_geom = coordinates_loop(geojson['geometries'], ogr_geom)
 
     return ogr_geom
 
 
-def ogr_layer_to_geolayer(path, layer_id = None, field_name_filter=None, driver_name=None, bbox_extent=True, bbox_filter=None, feature_serialize=False):
+def ogr_layer_to_geolayer(path, layer_id=None, field_name_filter=None, driver_name=None, bbox_extent=True, bbox_filter=None, feature_serialize=False, feature_limit=None, feature_offset=None):
     """
     'ogr_layer_to_geolayer' permet d'ouvrier un fichier sig externe (attributaire ou géométrique), de le lire et de
     stocker des informations filtrées. Il faut lui renseigner un chemin vers le fichier (obligatoirement).
@@ -375,17 +818,17 @@ def ogr_layer_to_geolayer(path, layer_id = None, field_name_filter=None, driver_
         if write_metadata:
             # si oui : écriture chaque informatation dans la métadonnée
             if field_name_filter:
-                # on écrit les caractéristiques des champs et on remets à jour la variable field_idx
-                metadata['fields'][field_name] = {'type': field_type, 'width': field_width, 'precision': field_precision, 'field_idx': i_field_filter}
+                # on écrit les caractéristiques des champs et on remets à jour la variable index
+                metadata['fields'][field_name] = {'type': field_type, 'width': field_width, 'precision': field_precision, 'index': i_field_filter}
                 i_field_filter += 1
             else:
                 # on écrit les caractéristiques des champs
-                metadata['fields'][field_name] = {'type': field_type, 'width': field_width, 'precision': field_precision, 'field_idx': i_field}
+                metadata['fields'][field_name] = {'type': field_type, 'width': field_width, 'precision': field_precision, 'index': i_field}
 
     # s'il y a de la geometrie
     if layer.GetGeomType() != 100:
         # ajout des métadonnées géométriques
-        metadata['geometry_ref'] = {'type': layer.GetGeomType()}
+        metadata['geometry_ref'] = {'type': ogr_geom_type_to_geoformat_geom_type(layer.GetGeomType())}
         if layer.GetSpatialRef():
             metadata['geometry_ref']['srs'] = layer.GetSpatialRef().ExportToWkt()
         else:
@@ -406,57 +849,87 @@ def ogr_layer_to_geolayer(path, layer_id = None, field_name_filter=None, driver_
 
     # creation des features indépendamment les unes des autres, création structure attributaire pour chaque feature
     geolayer['features'] = {}
-    i_write_feat = 0
+
+    #
+    # i_feat : feature_id in input layer
+    # i_feat_writed : feature_id in output layer
+    # write_feature : True|False say if a feature can or cannot be written this depending on
+    # filters options setting :
+    #                           bbox_filter
+    #                           feature_limit
+    #                           feature_offset
+    i_feat_writed = 0
     for i_feat, feature in enumerate(layer):
         # init
         write_feature = True
-        # creation d'un dictionnaire vide pour chaque entité
-        new_feature = {}
+        # test feature offset and limit
+        if feature_offset:
+            if i_feat < feature_offset:
+                write_feature = False
 
-        ################################################################################################################
-        #
-        #   geometry
-        #
-        ################################################################################################################
+        if feature_limit:
+            # stop loop if feature_limit is reached
+            if i_feat_writed == feature_limit:
+                break
 
-        # test si il y a de la geom dans les refs
-        geom = feature.GetGeometryRef()
-        if geom:
-            # recuperation des geometries / ajout dans le dictionnaire des features
-            temp_bbox_extent = False
-            if bbox_filter is not None:
-                temp_bbox_extent = True
+        if write_feature:
+            # creation d'un dictionnaire vide pour chaque entité
+            new_feature = {}
 
-            # bbox and extent must be computed
-            if bbox_extent or temp_bbox_extent:
-                geom_json = ogr_geom_to_geojson(geom, True)
-                if bbox_extent:
-                    # modify extent in metadata
-                    if geolayer['metadata']['geometry_ref']['extent'] is None:
-                        geolayer['metadata']['geometry_ref']['extent'] = geom_json['bbox']
-                    else:
-                        extent_bbox = geolayer['metadata']['geometry_ref']['extent']
-                        extent_bbox = bbox_union(extent_bbox, geom_json['bbox'])
-                        geolayer['metadata']['geometry_ref']['extent'] = extent_bbox
-            else:
-                geom_json = ogr_geom_to_geojson(geom, False)
-            
-            if bbox_filter is not None:
-                feat_bbox = geom_json['bbox']
-                if bbox_intersects_bbox(bbox_filter, feat_bbox):
+            ################################################################################################################
+            #
+            #   geometry
+            #
+            ################################################################################################################
+
+            # test if geom in feature
+            geom = feature.GetGeometryRef()
+            geom_type_set = set([])
+            if geom:
+                # get geometry type
+                if geom.GetGeometryType() != geoformat_geom_type_to_ogr_geom_type(metadata['geometry_ref']) and ogr_geom_type_to_geoformat_geom_type(geom.GetGeometryType()) not in geom_type_set:
+                    geom_type_set = set([ogr_geom_type_to_geoformat_geom_type(geom.GetGeometryType())] + list(geom_type_set))
+
+                # recuperation des geometries / ajout dans le dictionnaire des features
+                temp_bbox_extent = False
+                if bbox_filter is not None:
+                    temp_bbox_extent = True
+
+                # bbox and extent must be computed
+                if bbox_extent or temp_bbox_extent:
+                    geom_json = ogr_geom_to_geojson(geom, True)
                     if bbox_extent:
-                        new_feature['geometry'] = geom_json
-                    else:
-                        del geom_json['bbox']
-                        new_feature['geometry'] = geom_json
+                        # modify extent in metadata
+                        if geolayer['metadata']['geometry_ref']['extent'] is None:
+                            geolayer['metadata']['geometry_ref']['extent'] = geom_json['bbox']
+                        else:
+                            extent_bbox = geolayer['metadata']['geometry_ref']['extent']
+                            extent_bbox = bbox_union(extent_bbox, geom_json['bbox'])
+                            geolayer['metadata']['geometry_ref']['extent'] = extent_bbox
                 else:
-                    write_feature = False
-            else:
-                new_feature['geometry'] = geom_json
-            
-        else:
-            # si non, pas d'écriture des géométries
-            pass
+                    geom_json = ogr_geom_to_geojson(geom, False)
+
+                if bbox_filter:
+                    feat_bbox = geom_json['bbox']
+                    if bbox_intersects_bbox(bbox_filter, feat_bbox):
+                        if bbox_extent:
+                            new_feature['geometry'] = geom_json
+                        else:
+                            del geom_json['bbox']
+                            new_feature['geometry'] = geom_json
+                    else:
+                        write_feature = False
+                else:
+                    new_feature['geometry'] = geom_json
+
+                # if there is a difference between layer metadata geom type and scan
+                if list(geom_type_set) != metadata['geometry_ref']['type']:
+                    if len(geom_type_set) == 1:
+                        geo_format_geom_type = list(geom_type_set)[0]
+                    else:
+                        geo_format_geom_type
+                    metadata['geometry_ref']['type'] = geo_format_geom_type
+
 
         ################################################################################################################
         #
@@ -479,20 +952,20 @@ def ogr_layer_to_geolayer(path, layer_id = None, field_name_filter=None, driver_
                 for field_name in geolayer['metadata']['fields']:
                     new_feature['attributes'][field_name] = feature.GetField(field_name)
 
-        if write_feature:
             if feature_serialize:
                 # new_feature = zlib.compress(cPickle.dumps(new_feature))
                 # new_feature = zlib.compress(str(new_feature))
                 # new_feature = zlib.compress(msgpack.packb(new_feature))
                 new_feature = msgpack.packb(new_feature)
-            geolayer['features'][i_write_feat] = new_feature
-            i_write_feat += 1
+
+            geolayer['features'][i_feat_writed] = new_feature
+            i_feat_writed += 1
 
     return geolayer
 
 #-----------------------------------------------------------------------------------------------------------------------
 
-def ogr_layers_to_geodatasource(path, field_name_filter = None, driver_name = None, bbox_extent=True, bbox_filter=None, feature_serialize=False):
+def ogr_layers_to_geodatasource(path, field_name_filter = None, driver_name = None, bbox_extent=True, bbox_filter=None, feature_limit=None, feature_serialize=False):
     """
     'ogr_layers_to_geodatasource' crée une géodatasource comprenant des géolayers (format geoformat). Elle requiere
     la fonction layer_to_geoformat car elle boucle sur la fonction layer_to_geoformat, ce qui permet de récupérer les
@@ -530,7 +1003,7 @@ def ogr_layers_to_geodatasource(path, field_name_filter = None, driver_name = No
 
         # lancement de la fonction ogr_layer_to_geolayer() et récupération des layers au fur et à mesure
         for layer_id, layer in enumerate(data_source):
-            geolayer = ogr_layer_to_geolayer(path, layer_id, field_name_filter=field_name_filter, driver_name=driver_name, bbox_extent=bbox_extent, bbox_filter=bbox_filter, feature_serialize=feature_serialize)
+            geolayer = ogr_layer_to_geolayer(path, layer_id, field_name_filter=field_name_filter, driver_name=driver_name, bbox_extent=bbox_extent, bbox_filter=bbox_filter, feature_limit=feature_limit, feature_serialize=feature_serialize)
             yield geolayer
 
     # création du conteneur de layers
@@ -625,6 +1098,8 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, option=None, field_order=
                 new_ext = '.kml'
             elif driver_name.upper() == 'XLSX':
                 new_ext = '.xlsx'
+            elif driver_name.upper() == 'CSV':
+                new_ext = '.csv'
             else:
                 sys.exit('format non pris en compte')
             new_path = root + layer_name + new_ext
@@ -654,7 +1129,7 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, option=None, field_order=
     # récupération dans geolayer des informations nécessaire à la création d'une layer : nom, projection, geometry_type
     layer_name = geolayer['metadata']['name']
     layer_srs = None
-    layer_geom_type = 100
+    layer_ogr_geom_type = 100
 
     if 'geometry_ref' in geolayer['metadata']:
         if 'srs'in geolayer['metadata']['geometry_ref']:
@@ -663,17 +1138,18 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, option=None, field_order=
             except:
                 # si le format n'est pas reconnu tant pis pas de ref spatiale
                 print 'warning projection not recognize'
+
         if 'type' in geolayer['metadata']['geometry_ref']:
-            layer_geom_type = geolayer['metadata']['geometry_ref']['type']
+            layer_ogr_geom_type = verify_geom_compatibility(driver_name, geolayer['metadata']['geometry_ref']['type'])
 
     if 'feature_serialize' in geolayer['metadata'].keys():
         feature_serialize = geolayer['metadata']['feature_serialize']
 
     # création réelle de la layer
     if option:
-        layer = data_source.CreateLayer(layer_name, layer_srs, layer_geom_type, options=option)
+        layer = data_source.CreateLayer(layer_name, layer_srs, layer_ogr_geom_type, options=option)
     else:
-        layer = data_source.CreateLayer(layer_name, layer_srs, layer_geom_type)
+        layer = data_source.CreateLayer(layer_name, layer_srs, layer_ogr_geom_type)
 
     # création des fields (structure du fichier)
     # si l'on souhaite que l'ordre d'apparition des champs soit conservée
@@ -681,7 +1157,7 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, option=None, field_order=
         if field_order:
             field_name_list = [0] * len(geolayer['metadata']['fields'])
             for field_name in geolayer['metadata']['fields']:
-                field_name_list[geolayer['metadata']['fields'][field_name]['field_idx']] = field_name
+                field_name_list[geolayer['metadata']['fields'][field_name]['index']] = field_name
         else:
             field_name_list = geolayer['metadata']['fields'].keys()
 
@@ -698,6 +1174,17 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, option=None, field_order=
 
             # création du champ
             layer.CreateField(field)
+
+        # creation table de correspondance [au cas où la taille des champs est réduite lors de la création de la layer]
+        # example DBF = 10 char maximum
+        # if layerDefn() is define
+        try:
+            ct_field_name = {}
+            for i in xrange(layer.GetLayerDefn().GetFieldCount()):
+                ct_field_name[field_name_list[i]] = layer.GetLayerDefn().GetFieldDefn(i).GetName()
+        except:
+            ct_field_name = {field_name: field_name for field_name in field_name_list}
+
 
     # création des features
     for i_feat in geolayer['features']:
@@ -728,12 +1215,14 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, option=None, field_order=
             # # on affecte la géométrie à la feature_ogr
             feature_ogr.SetGeometry(geom_ogr)
 
-        # test de présence d'attribut dans la layer si oui on l'écrit
+        # test de présence d'attribut dans la feature si oui on l'écrit
         if 'attributes' in feature_geoformat:
             # on affecte la valeur de chacun des champs
             for field_name in geolayer['metadata']['fields']:
+                # récupére le vrai nom du champ dans la table de correspondance des champs
+                true_field_name = ct_field_name[field_name]
                 value_field = feature_geoformat['attributes'][field_name]
-                feature_ogr.SetField(field_name, value_field)
+                feature_ogr.SetField(true_field_name, value_field)
 
         layer.CreateFeature(feature_ogr)
 
@@ -844,15 +1333,6 @@ def create_index(geolayer, field_name):
 
     return index_dico
 
-    # affectation du dictionnaire dans les métadonnées de la geolayer
-    # if 'constraints' in geolayer['metadata'].keys():
-    #     if 'index' in geolayer['metadata'].keys():
-    #         geolayer['metadata']['constraints']['index'] = {field_name: index_dico}
-    #     else:
-    #         geolayer['metadata']['constraints'] = {'index': {field_name: index_dico}}
-    # else:
-    #     geolayer['metadata'] = {'constraints': {'index': {field_name: index_dico}}}
-
 
 def coordinates_to_point(coordinates):
     """
@@ -878,7 +1358,7 @@ def coordinates_to_bbox(coordinates):
     """
 
     # loop on each coordinates
-    for i_pt,  point in enumerate(coordinates_to_point(coordinates)):
+    for i_pt, point in enumerate(coordinates_to_point(coordinates)):
         # create empty bbox at first iteration
         if i_pt == 0:
             bbox = [None] * (len(point) * 2)
@@ -888,9 +1368,8 @@ def coordinates_to_bbox(coordinates):
             if i_pt == 0:
                 bbox[i_coord] = pt_coord
 
-
             bbox[i_coord] = min(bbox[i_coord], pt_coord)
-            bbox[i_coord+len(point)] = max(bbox[i_coord+len(point)], pt_coord)
+            bbox[i_coord + len(point)] = max(bbox[i_coord + len(point)], pt_coord)
 
     return tuple(bbox)
 
@@ -1001,12 +1480,11 @@ def bbox_to_g_id(bbox, mesh_size):
     id_y_max = int(y_max / mesh_size)
 
     # recuperate g_id and bbox associate
-    g_id_min = str(id_x_min)+'_'+str(id_y_min)
-    g_id_max = str(id_x_max)+'_'+str(id_y_max)
+    g_id_min = str(id_x_min) + '_' + str(id_y_min)
+    g_id_max = str(id_x_max) + '_' + str(id_y_max)
 
     bbox_g_id_min = g_id_to_bbox(g_id_min, mesh_size)
     bbox_g_id_max = g_id_to_bbox(g_id_max, mesh_size)
-
 
     # test point position for x_min, y_min if point touch boundary we must change id_x_min and/or id_y_min
     point_position, point_direction = point_bbox_position((x_min, y_min), bbox_g_id_min)
@@ -1060,19 +1538,52 @@ def g_id_to_bbox(g_id, mesh_size):
     return x_grid * mesh_size, y_grid * mesh_size, (x_grid + 1) * mesh_size, (y_grid + 1) * mesh_size
 
 
-def create_grid_index(geolayer, mesh_size):
+def create_grid_index(geo_layer, mesh_size=None):
+
+
+    # first define mesh size if not yet define
+    if not mesh_size:
+        # création d'un index avec une maille à définir
+        ## on calcul la hauteur et la largeur de base moyenne des entités pour déduire la taille de l'index
+        size_x, size_y = 0, 0
+        first_point = False
+        for i, i_feat in enumerate(geo_layer['features']):
+
+            try:
+                bbox = geo_layer['features'][i_feat]['geometry']['bbox']
+            except:
+                bbox = coordinates_to_bbox(geo_layer['features'][i_feat]['geometry']['coordinates'])
+                geo_layer['features'][i_feat]['geometry']['bbox'] = bbox
+
+            # if geometry type is point there is no dimension in same bbox (no lenght / no width) we have to compare
+            #  with others points bbox
+            if geo_layer['features'][i_feat]['geometry']['type'] == 'Point':
+                if not first_point:
+                    old_point_bbox = bbox
+                    first_point = True
+                else:
+                    size_x += abs(bbox[2] - old_point_bbox[2])
+                    size_y += abs(bbox[3] - old_point_bbox[3])
+                    old_point_bbox = bbox
+
+            else:
+                size_x += bbox[2] - bbox[0]
+                size_y += bbox[3] - bbox[1]
+
+        mesh_size = max(size_x / len(geo_layer['features']), size_y / len(geo_layer['features']))
+
 
     index_dico = {}
     index_dico['metadata'] = {'type': 'grid', 'mesh_size': mesh_size}
     index_dico['index'] = {}
 
     time_bbox = 0
-    for i_feat in geolayer['features']:
+    for i_feat in geo_layer['features']:
 
         # if feature is serialized
-        feature = geolayer['features'][i_feat]
-        if 'feature_serialize' in geolayer['metadata']:
-            if geolayer['metadata']['feature_serialize']:
+        feature = geo_layer['features'][i_feat]
+        if 'feature_serialize' in geo_layer['metadata']:
+            if geo_layer['metadata']['feature_serialize']:
                 feature = msgpack.unpackb(feature)
 
         # transform json to ogr
@@ -1095,6 +1606,123 @@ def create_grid_index(geolayer, mesh_size):
 
 
     return index_dico
+
+
+def i_feat_to_adjacency_neighbor(i_feat, adjacency_matrix, neighbor_set=None):
+    """
+    Use adjacency matrix to find all i_feat neighbor's
+    """
+
+    if not neighbor_set:
+        neighbor_set = set([i_feat])
+
+    # set store i_feat neighbor's
+    i_feat_neighbor_set = set(adjacency_matrix[i_feat])
+    # difference result between the list of neighbors already scanned and i_feat neighbors
+    # Anyway, it's the list of new neighbors we haven't scanned yet.
+    new_neighbor_set = set(i_feat_neighbor_set.difference(neighbor_set))
+    # copy previous set
+    new_neighbor_set_copy = set(new_neighbor_set)
+
+    i = 0
+    while new_neighbor_set_copy:
+        # Loop scan every new neighbor
+        for neighbor in new_neighbor_set:
+            # set store i_feat neighbor's
+            i_feat_neighbor_set = set(adjacency_matrix[neighbor])
+            # new set of neighbors who have never been scanned before
+            new_new_neighbor_set = i_feat_neighbor_set.difference(neighbor_set)
+            # add the neighbor to the result list
+            neighbor_set.update(set([neighbor]))
+            # we add the new neighbors never scanned before
+            new_neighbor_set_copy.update(new_new_neighbor_set)
+
+            # we delete the scanned neighbor
+            new_neighbor_set_copy = new_neighbor_set_copy.difference(set([neighbor]))
+
+            i += 1
+        # adding to new_neighbor_set ew neighbors that have never been scanned before
+        new_neighbor_set = set(new_neighbor_set_copy)
+
+    return list(neighbor_set)
+
+
+def adjacency_matrix(input_layer, mesh_size=None):
+    """
+        Creation d'une matrice de proximité
+
+    * OGR dependencie : Intersects *
+    """
+    matrix_dict = {}
+
+    try:
+        input_grid_idx = input_layer['metadata']['constraints']['index']['geometry']
+    except:
+        input_grid_idx = create_grid_index(input_layer, mesh_size=mesh_size)
+
+    mesh_size = input_grid_idx['metadata']['mesh_size']
+
+    # Création de la clé unique du dictionnaire de résultat (préparation du stockage des résultats)
+    matrix_dict['matrix'] = {i_feat: [] for i_feat in input_layer['features']}
+
+    for i_feat in input_layer['features']:
+        feature_a = input_layer['features'][i_feat]
+
+        # get bbox
+        try:
+            feature_a_bbox = feature_a['geometry']['bbox']
+        except:
+            feature_a_bbox = coordinates_to_bbox(feature_a['geometry']['coordinates'])
+            feature_a['geometry']['bbox'] = feature_a_bbox
+
+        # Récupération des identifiants de mailles présent dans l'index
+        g_id_list = list(bbox_to_g_id(feature_a_bbox, mesh_size))
+
+        # Pour chaque identifiant de maille de l'index on récupère l'identifant des autres polygones voisins de l'entité
+        # en cours (s'ils existent)
+        neighbour_i_feat_list = []
+        for g_id in g_id_list:
+            # récupération de la liste des clefs primaires des entités présentes dans la maille de l'index
+            neighbour_i_feat_list += input_grid_idx['index'][g_id]
+
+        # suppression de la clef primaire du polyone en cours et d'éventuels doublons
+        neighbour_i_feat_list = [value for value in list(set(neighbour_i_feat_list)) if value != i_feat]
+
+        # création  de la géométrie du feature A
+        feature_a_ogr_geom = geojson_to_ogr_geom(feature_a['geometry'])
+        # Même procédé que précédemment pour l'objet B
+        for neighbour_i_feat in neighbour_i_feat_list:
+            # si le i_feat n'est pas déjà compris dans la matrice de proximité du voisin :
+            #  si c'est le cas alors cela veut dire que l'on a déjà fait un test d'intersection enrte les deux
+            #  géométries auparavant (car pour avoir un voisin il faut etre deux)
+
+            if i_feat not in matrix_dict['matrix'][neighbour_i_feat]:
+                feature_b = input_layer['features'][neighbour_i_feat]
+                feature_b_ogr_geom = geojson_to_ogr_geom(feature_b['geometry'])
+
+                if feature_a_ogr_geom.Intersects(feature_b_ogr_geom):
+                    matrix_dict['matrix'][i_feat].append(neighbour_i_feat)
+                    matrix_dict['matrix'][neighbour_i_feat].append(i_feat)
+
+    matrix_dict['metadata'] = {'type': 'adjacency'}
+
+    return matrix_dict
+
+
+def create_layer_from_i_feat_list(in_layer, i_feat_list):
+    """
+    Create a new layer with i_feat_list from an input layer
+    """
+    new_layer = {
+        'metadata': dict(in_layer['metadata'])
+        }
+
+    new_layer['features'] = {}
+    for i_feat in i_feat_list:
+        if i_feat in in_layer['features']:
+            new_layer['features'][i_feat] = in_layer['features'][i_feat]
+
+    return new_layer
 
 #-----------------------------------------------------------------------------------------------------------------------
 
@@ -1184,8 +1812,6 @@ def load(path, input_type = 'TXT'):
     except:
         print 'Error : savefile_type and input are not same'
 
-    # # tentative de controle de l'identicité entre des fichiers save et load
-    # print 'hash du fichier file_load de load : ', hash(file_load)
 
     return eval(file_load)
 
