@@ -21,7 +21,7 @@
 # FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 # DEALINGS IN THE SOFTWARE.
 
-# Alpha version 0.6.f
+# Alpha version 0.6.g
 # Authors :
 #   Guilhain Averlant
 #   Eliette Catelin
@@ -487,12 +487,34 @@ def merge_geometries(geom_a, geom_b, bbox=True):
     return new_geom
 
 
+def extent_bbox(bbox, extent):
+
+    (x_min, y_min, x_max, y_max) = bbox
+    x_min = x_min - extent
+    y_min = y_min - extent
+    x_max = x_max + extent
+    y_max = y_max + extent
+
+    return x_min, y_min, x_max, y_max
+
+
 def bbox_union(bbox_a, bbox_b):
     """ realize union between to given bbox"""
     (x_min_a, y_min_a, x_max_a, y_max_a) = bbox_a
     (x_min_b, y_min_b, x_max_b, y_max_b) = bbox_b
 
     return min(x_min_a, x_min_b), min(y_min_a, y_min_b), max(x_max_a, x_max_b), max(y_max_a, y_max_b)
+
+
+def bbox_to_polygon_coordinates(bbox):
+    """
+    This function send polygon coordinates from a give bbox
+    :param bbox:
+    :return:
+    """
+    (x_min, y_min, x_max, y_max) = bbox
+
+    return [[(x_min, y_min), (x_min, y_max), (x_max, y_max), (x_max, y_min), (x_min, y_min)]]
 
 
 def union_by_split(geometry_list, split_factor=2):
