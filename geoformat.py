@@ -21,7 +21,7 @@
 # FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 # DEALINGS IN THE SOFTWARE.
 
-# Alpha version 0.6.h
+# Alpha version 0.6.i
 # Authors :
 #   Guilhain Averlant
 #   Eliette Catelin
@@ -1349,15 +1349,15 @@ def create_pk(geolayer, pk_field_name):
 
 def create_index(geolayer, field_name):
 
-    index_dico = {}
+    index_dico = {'type': 'hashtable', 'index': {}}
 
     # récupération de la valeur du champs à indexer
     for i_feat in geolayer['features']:
         field_value = geolayer['features'][i_feat]['attributes'][field_name]
         try:
-            index_dico[field_value].append(i_feat)
+            index_dico['index'][field_value].append(i_feat)
         except:
-            index_dico[field_value] = [i_feat]
+            index_dico['index'][field_value] = [i_feat]
 
     return index_dico
 
@@ -1491,28 +1491,29 @@ def point_bbox_position(point, bbox):
     return position
 
 
-def bbox_to_g_id(bbox, mesh_size):
+def bbox_to_g_id(bbox, mesh_size, x_grid_origin=0., y_grid_origin=0.):
     """
     Cette fonction permet de trouver au moyen de coordonnées d'une enveloppe de polygone, l'index de la maille de grille
     à laquelle le polygone appartient
     :param bbox [list]: enveloppe du feature d'un polygone
-    :param stitchSize [int]: taille de la maille choisie
+    :param mesh_size [int]: taille de la maille choisie
+
     :return: id_grid_list [str] : Index de la maille dans laquelle se trouve le polygone
     """
 
     (x_min, y_min, x_max, y_max) = bbox
     # give x_g_id, y_g_id for bbox extremity
-    id_x_min = int(x_min / mesh_size)
-    id_x_max = int(x_max / mesh_size)
-    id_y_min = int(y_min / mesh_size)
-    id_y_max = int(y_max / mesh_size)
+    id_x_min = int((x_min - x_grid_origin) / mesh_size)
+    id_x_max = int((x_max - x_grid_origin) / mesh_size)
+    id_y_min = int((y_min - y_grid_origin) / mesh_size)
+    id_y_max = int((y_max - y_grid_origin) / mesh_size)
 
     # recuperate g_id and bbox associate
     g_id_min = str(id_x_min) + '_' + str(id_y_min)
     g_id_max = str(id_x_max) + '_' + str(id_y_max)
 
-    bbox_g_id_min = g_id_to_bbox(g_id_min, mesh_size)
-    bbox_g_id_max = g_id_to_bbox(g_id_max, mesh_size)
+    bbox_g_id_min = g_id_to_bbox(g_id_min, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin)
+    bbox_g_id_max = g_id_to_bbox(g_id_max, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin)
 
     # test point position for x_min, y_min if point touch boundary we must change id_x_min and/or id_y_min
     point_position, point_direction = point_bbox_position((x_min, y_min), bbox_g_id_min)
@@ -1550,6 +1551,15 @@ def bbox_to_g_id(bbox, mesh_size):
     for x_step in xrange(id_x_min, id_x_max + 1):
         for y_step in xrange(id_y_min, id_y_max + 1):
             yield str(x_step) + "_" + str(y_step)
+
+
+def point_to_g_id(point_coordinates, mesh_size, x_grid_origin=0., y_grid_origin=0.):
+
+
+    bbox = point_coordinates + point_coordinates
+
+    for g_id in bbox_to_g_id(bbox, mesh_size, x_grid_origin, y_grid_origin):
+        yield g_id
 
 
 def g_id_to_point(g_id, mesh_size, position='center', x_grid_origin=0., y_grid_origin=0.):
@@ -1595,10 +1605,10 @@ def g_id_to_bbox(g_id, mesh_size, x_grid_origin=0., y_grid_origin=0.):
     bbox_y_max = (y_id + 1) * mesh_size
 
     if x_grid_origin != 0. or y_grid_origin != 0.:
-        bbox_x_min = x_origin + bbox_x_min
-        bbox_x_max = x_origin + bbox_x_max
-        bbox_y_min = y_origin + bbox_y_min
-        bbox_y_max = y_origin + bbox_y_max
+        bbox_x_min = x_grid_origin + bbox_x_min
+        bbox_x_max = x_grid_origin + bbox_x_max
+        bbox_y_min = y_grid_origin + bbox_y_min
+        bbox_y_max = y_grid_origin + bbox_y_max
 
     return bbox_x_min, bbox_y_min, bbox_x_max, bbox_y_max
 
