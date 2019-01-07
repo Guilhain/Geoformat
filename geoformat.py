@@ -21,12 +21,12 @@
 # FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 # DEALINGS IN THE SOFTWARE.
 
-# Alpha version 0.6.g
+# Alpha version 0.6.h
 # Authors :
 #   Guilhain Averlant
 #   Eliette Catelin
 #   Quentin Lecuire
-#   Charlotte Montesinos Chevaley
+#   Charlotte Montesinos Chevalley
 
 from osgeo import ogr
 from osgeo import osr
@@ -37,7 +37,7 @@ import os.path
 import zlib
 import cPickle
 import time
-import msgpack
+# import msgpack
 
 
 ####
@@ -129,6 +129,9 @@ def group_by_field(in_layer, field_name_list):
     """
     Return a dictionnary with field name list as key and i_feat list from in_layer
     """
+
+    if isinstance(field_name_list, str):
+        field_name_list = [field_name_list]
 
     result_dico = {}
     for i_feat in in_layer['features']:
@@ -1243,8 +1246,11 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, option=None, field_order=
             for field_name in geolayer['metadata']['fields']:
                 # récupére le vrai nom du champ dans la table de correspondance des champs
                 true_field_name = ct_field_name[field_name]
-                value_field = feature_geoformat['attributes'][field_name]
-                feature_ogr.SetField(true_field_name, value_field)
+                if field_name in feature_geoformat['attributes']:
+                    value_field = feature_geoformat['attributes'][field_name]
+                    feature_ogr.SetField(true_field_name, value_field)
+                else:
+                    feature_ogr.SetField(true_field_name, None)
 
         layer.CreateFeature(feature_ogr)
 
@@ -1546,18 +1552,55 @@ def bbox_to_g_id(bbox, mesh_size):
             yield str(x_step) + "_" + str(y_step)
 
 
-def g_id_to_bbox(g_id, mesh_size):
+def g_id_to_point(g_id, mesh_size, position='center', x_grid_origin=0., y_grid_origin=0.):
     """
-    :param g_id ;
-    :param mesh_size :
+    This function return a coordinates point to given g_id (g_id). Obviously since it is a grid, the position of the
+    point can be specified between this values ('center', 'NE', 'NW', 'SE',  'SW').
 
-    :return: bbox [tuple] :
+    If the grid origin is different to 0. you have to indicate the origin's coordinates (x_grid_origin or y_grid_origin)
     """
 
-    x_grid, y_grid = g_id.split('_')
-    x_grid, y_grid = int(x_grid), int(y_grid)
+    x_min, y_min, x_max, y_max = g_id_to_bbox(g_id, mesh_size)
 
-    return x_grid * mesh_size, y_grid * mesh_size, (x_grid + 1) * mesh_size, (y_grid + 1) * mesh_size
+    if position == 'center':
+        x, y = (x_min + x_max) / 2., (y_min + y_max) / 2.
+    if position == 'NE':
+        x, y = x_max, y_max
+    if position == 'NW':
+        x, y = x_min, y_max
+    if position == 'SE':
+        x, y = x_max, y_min
+    if position == 'SW':
+        x, y = x_min, y_min
+
+    if x_grid_origin != 0.0 or y_grid_origin != 0.:
+        x += x_grid_origin
+        y += y_grid_origin
+
+    return x, y
+
+
+
+def g_id_to_bbox(g_id, mesh_size, x_grid_origin=0., y_grid_origin=0.):
+    """
+    This fucntion return the bbox associate to a given g_id (grid id).
+    If the grid origin is different to 0. you have to indicate the origin's coordinates (x_grid_origin or y_grid_origin)
+
+    """
+    x_id, y_id = g_id.split('_')
+    x_id, y_id = float(x_id), float(y_id)
+    bbox_x_min = x_id * mesh_size
+    bbox_x_max = (x_id + 1) * mesh_size
+    bbox_y_min = y_id * mesh_size
+    bbox_y_max = (y_id + 1) * mesh_size
+
+    if x_grid_origin != 0. or y_grid_origin != 0.:
+        bbox_x_min = x_origin + bbox_x_min
+        bbox_x_max = x_origin + bbox_x_max
+        bbox_y_min = y_origin + bbox_y_min
+        bbox_y_max = y_origin + bbox_y_max
+
+    return bbox_x_min, bbox_y_min, bbox_x_max, bbox_y_max
 
 
 def create_grid_index(geo_layer, mesh_size=None):
