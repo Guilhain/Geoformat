@@ -21,7 +21,7 @@
 # FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 # DEALINGS IN THE SOFTWARE.
 
-# Alpha version 0.6.i
+# Alpha version 0.6.j
 # Authors :
 #   Guilhain Averlant
 #   Eliette Catelin
@@ -45,6 +45,11 @@ import time
 # TOOLS
 #
 ###
+def sql(path, sql_request):
+
+    data_source = ogr.Open(path)
+    return data_source.ExecuteSQL(sql_request)
+
 
 def field_statistics(in_layer, statistic_field):
     """
@@ -269,7 +274,7 @@ def verify_geom_compatibility(driver_name, metadata_geometry_type):
 
     set_geometry_type = set(metadata_geometry_type)
 
-    if driver_name == 'ESRI SHAPEFILE':
+    if driver_name.upper() == 'ESRI SHAPEFILE':
         # POLYGON
         set_polygon = set(['No Geometry', 'Polygon', 'MultiPolygon'])
         if len(metadata_geometry_type) <= 3 and len(set_geometry_type.difference(set_polygon)) == 0:
@@ -283,7 +288,7 @@ def verify_geom_compatibility(driver_name, metadata_geometry_type):
         if len(metadata_geometry_type) <= 3 and len(set_geometry_type.difference(set_point)) == 0:
             return 1
 
-    if driver_name == 'POSTGRESQL':
+    if driver_name.upper() == 'POSTGRESQL':
         if len(set_geometry_type) > 1:
             return 0
         else:
@@ -1090,7 +1095,7 @@ def ogr_layers_to_geodatasource(path, field_name_filter = None, driver_name = No
 
 #-----------------------------------------------------------------------------------------------------------------------
 
-def geolayer_to_ogr_layer(geolayer, path, driver_name, option=None, field_order=True, feature_serialize=False):
+def geolayer_to_ogr_layer(geolayer, path, driver_name, option=None, field_order=False, feature_serialize=False):
     """
     'geolayer_to_ogr_layer' est une procedure qui permet d'exporter une géolayer dans plusieurs format : esri shapefile,
     kml, xlsx, postegresql. La layer peut être attributaire et/ou géométrique
@@ -1258,7 +1263,7 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, option=None, field_order=
 
 #-----------------------------------------------------------------------------------------------------------------------
 
-def geodatasource_to_ogr_format(geodatasource, path, driver_name, export_layer_list=None, option=None, field_order=True, feature_serialize=False):
+def geodatasource_to_ogr_format(geodatasource, path, driver_name, export_layer_list=None, option=None, field_order=False, feature_serialize=False):
     """
     'geodatasource_to_ogr_format' est une procedure qui permet d'exporter une sélection ou l'ensemble des layers d'une
     datasource aux formats voulus. Le path renseignée peut être un dossier, une datasource, ou un fichier. On peut
@@ -1493,12 +1498,15 @@ def point_bbox_position(point, bbox):
 
 def bbox_to_g_id(bbox, mesh_size, x_grid_origin=0., y_grid_origin=0.):
     """
-    Cette fonction permet de trouver au moyen de coordonnées d'une enveloppe de polygone, l'index de la maille de grille
-    à laquelle le polygone appartient
+    Cette fonction permet de trouver au moyen de coordonnées d'une enveloppe, l'index de la maille de grille
+    à laquelle la bbox appartient
+
     :param bbox [list]: enveloppe du feature d'un polygone
     :param mesh_size [int]: taille de la maille choisie
+    :param x_grid_origin: coordoonée en x du point originel a partir duquel est construit l'index
+    :param y_grid_origin: coordoonée en y du point originel a partir duquel est construit l'index
 
-    :return: id_grid_list [str] : Index de la maille dans laquelle se trouve le polygone
+    :return: g_id [str] : identifiant de la maille intersecté par la bbox
     """
 
     (x_min, y_min, x_max, y_max) = bbox
@@ -1613,7 +1621,7 @@ def g_id_to_bbox(g_id, mesh_size, x_grid_origin=0., y_grid_origin=0.):
     return bbox_x_min, bbox_y_min, bbox_x_max, bbox_y_max
 
 
-def create_grid_index(geo_layer, mesh_size=None):
+def create_grid_index(geo_layer, mesh_size=None, x_grid_origin=0, y_grid_origin=0):
 
 
     # first define mesh size if not yet define
@@ -1649,14 +1657,14 @@ def create_grid_index(geo_layer, mesh_size=None):
 
 
     index_dico = {}
-    index_dico['metadata'] = {'type': 'grid', 'mesh_size': mesh_size}
+    index_dico['metadata'] = {'type': 'grid', 'mesh_size': mesh_size, 'x_grid_origin': x_grid_origin, 'y_grid_origin': y_grid_origin}
     index_dico['index'] = {}
 
-    time_bbox = 0
     for i_feat in geo_layer['features']:
 
-        # if feature is serialized
         feature = geo_layer['features'][i_feat]
+
+        # if feature is serialized
         if 'feature_serialize' in geo_layer['metadata']:
             if geo_layer['metadata']['feature_serialize']:
                 feature = msgpack.unpackb(feature)
@@ -1671,14 +1679,12 @@ def create_grid_index(geo_layer, mesh_size=None):
             coordinates = geom['coordinates']
             bbox_geom = coordinates_to_bbox(coordinates)
 
-        time_bbox += time.time() - now_now
         # Pour chaque identifiant de maille on intègre dans grid_idx_dico la clef primaire de l'entité
-        for g_id in bbox_to_g_id(bbox_geom, mesh_size):
+        for g_id in bbox_to_g_id(bbox_geom, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin):
             try:
                 index_dico['index'][g_id].append(i_feat)
             except:
                 index_dico['index'][g_id] = [i_feat]
-
 
     return index_dico
 
