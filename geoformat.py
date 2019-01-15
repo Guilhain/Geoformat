@@ -21,7 +21,7 @@
 # FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 # DEALINGS IN THE SOFTWARE.
 
-# Alpha version 0.6.j
+# Alpha version 0.7.2.a
 # Authors :
 #   Guilhain Averlant
 #   Eliette Catelin
@@ -35,9 +35,10 @@ from osgeo import gdal
 import sys
 import os.path
 import zlib
-import cPickle
+# import cPickle
 import time
 # import msgpack
+import copy
 
 
 ####
@@ -51,7 +52,7 @@ def sql(path, sql_request):
     return data_source.ExecuteSQL(sql_request)
 
 
-def field_statistics(in_layer, statistic_field):
+def field_statistics(geolayer, statistic_field):
     """
 
     INPUT / OUTPUT field type table :
@@ -70,11 +71,17 @@ def field_statistics(in_layer, statistic_field):
     statistic_result = [0] * len(statistic_field)
     field_name_list = [0] * len(statistic_field)
 
-    for fid, i_feat in enumerate(in_layer['features']):
-        feature = in_layer['features'][i_feat]
+    for fid, i_feat in enumerate(geolayer['features']):
+        feature = geolayer['features'][i_feat]
+
+        # if feature is serialized
+        if 'feature_serialize' in geolayer['metadata']:
+            if geolayer['metadata']['feature_serialize']:
+                feature = eval(feature)
+        
         for i, (field_name, statistic_type) in enumerate(statistic_field):
             # numeric computation on numeric field only
-            if in_layer['metadata']['fields'][field_name]['type'] in [0, 1, 2, 3]:
+            if geolayer['metadata']['fields'][field_name]['type'] in [0, 1, 2, 3]:
                 if statistic_type.upper() == 'SUM':
                     statistic_result[i] += feature['attributes'][field_name]
                 elif statistic_type.upper() == 'MEAN':
@@ -102,13 +109,13 @@ def field_statistics(in_layer, statistic_field):
                     if fid == 0:
                         statistic_result[i] = 0
                         mean_value = feature['attributes'][field_name]
-                        save_value = [0] * len(in_layer['features'])
+                        save_value = [0] * len(geolayer['features'])
                         save_value[0] = feature['attributes'][field_name]
                     else:
                         save_value[fid] = feature['attributes'][field_name]
                         mean_value = (mean_value * fid + feature['attributes'][field_name]) / (fid + 1)
                     # if last iteration
-                    if fid == len(in_layer['features']) - 1:
+                    if fid == len(geolayer['features']) - 1:
                         mean_deviation = [(value - mean_value) ** 2 for value in save_value]
                         std_value = (sum(mean_deviation) / len(save_value)) ** 0.5
                         statistic_result[i] = std_value
@@ -130,17 +137,22 @@ def field_statistics(in_layer, statistic_field):
     return statistic_result
 
 
-def group_by_field(in_layer, field_name_list):
+def group_by_field(geolayer, field_name_list):
     """
-    Return a dictionnary with field name list as key and i_feat list from in_layer
+    Return a dictionnary with field name list as key and i_feat list from geolayer
     """
 
     if isinstance(field_name_list, str):
         field_name_list = [field_name_list]
 
     result_dico = {}
-    for i_feat in in_layer['features']:
-        feature = in_layer['features'][i_feat]
+    for i_feat in geolayer['features']:
+        feature = geolayer['features'][i_feat]
+
+        # if feature is serialized
+        if 'feature_serialize' in geolayer['metadata']:
+            if geolayer['metadata']['feature_serialize']:
+                feature = eval(feature)
 
         field_value_tuple = tuple(
             [feature['attributes'][field_name] if field_name in feature['attributes'] else None for field_name in
@@ -312,7 +324,7 @@ def multi_to_single_geom(geometry, bbox=True):
         if geometry['type'] in ['MultiPoint', 'MultiLineString', 'MultiPolygon']:
             if geometry['type'] == 'MultiPoint':
                 new_geometry = {'type': 'Point'}
-            elif geometry['type'] =='MultiLineString':
+            elif geometry['type'] == 'MultiLineString':
                 new_geometry = {'type': 'LineString'}
             elif geometry['type'] == 'MultiPolygon':
                 new_geometry = {'type': 'Polygon'}
@@ -330,30 +342,45 @@ def multi_to_single_geom(geometry, bbox=True):
             yield geometry
 
 
-def multi_to_single_geom_layer(layer_in):
+def multi_to_single_geom_layer(geolayer):
 
     # creation de l'output en copiant les metadata de l'input
-    layer_out = dict(layer_in)
-    del layer_out['features']
-    if layer_in['metadata']['geometry_ref']['type'] == 4:
-        layer_out['metadata']['geometry_ref']['type'] = 1
-    elif layer_in['metadata']['geometry_ref']['type'] == 5:
-        layer_out['metadata']['geometry_ref']['type'] = 2
-    elif layer_in['metadata']['geometry_ref']['type'] == 6:
-        layer_out['metadata']['geometry_ref']['type'] = 3
+    geolayer_out = copy.deepcopy(geolayer)
+
+    del geolayer_out['features']
+    if geolayer['metadata']['geometry_ref']['type'] == 'MultiPoint':
+        geolayer_out['metadata']['geometry_ref']['type'] = 'Point'
+    elif geolayer['metadata']['geometry_ref']['type'] == 'MultiLineString':
+        geolayer_out['metadata']['geometry_ref']['type'] = 'LineString'
+    elif geolayer['metadata']['geometry_ref']['type'] == 'MultiPolygon':
+        geolayer_out['metadata']['geometry_ref']['type'] = 'Polygon'
 
 
     # boucle et transformation des géométries multi part en single part
     new_i_feat = 0
-    layer_out['features'] = {}
-    for i_feat in layer_in['features']:
-        geometry = layer_in['features'][i_feat]['geometry']
+    geolayer_out['features'] = {}
+    for i_feat in geolayer['features']:
+        
+        feature = geolayer['features'][i_feat]
+        # if feature is serialized
+        if 'feature_serialize' in geolayer['metadata']:
+            if geolayer['metadata']['feature_serialize']:
+                feature = eval(feature)
+                
+        geometry = feature['geometry']
         for new_geometry in multi_to_single_geom(geometry):
-            layer_out['features'][new_i_feat] = {'attributes': layer_in['features'][i_feat]['attributes'],
+            new_feature = {'attributes': feature['attributes'],
                                                  'geometry': new_geometry}
+
+            # if feature is serialized
+            if 'feature_serialize' in geolayer['metadata']:
+                if geolayer['metadata']['feature_serialize']:
+                    new_feature = str(new_feature)
+
+            geolayer_out['features'][new_i_feat] = new_feature
             new_i_feat += 1
 
-    return layer_out
+    return geolayer_out
 
 
 def merge_geometries(geom_a, geom_b, bbox=True):
@@ -986,7 +1013,8 @@ def ogr_layer_to_geolayer(path, layer_id=None, field_name_filter=None, driver_na
                 # new_feature = zlib.compress(cPickle.dumps(new_feature))
                 # new_feature = zlib.compress(str(new_feature))
                 # new_feature = zlib.compress(msgpack.packb(new_feature))
-                new_feature = msgpack.packb(new_feature)
+                # new_feature = msgpack.packb(new_feature)
+                new_feature = str(new_feature)
 
             geolayer['features'][i_feat_writed] = new_feature
             i_feat_writed += 1
@@ -995,9 +1023,9 @@ def ogr_layer_to_geolayer(path, layer_id=None, field_name_filter=None, driver_na
 
 #-----------------------------------------------------------------------------------------------------------------------
 
-def ogr_layers_to_geodatasource(path, field_name_filter = None, driver_name = None, bbox_extent=True, bbox_filter=None, feature_limit=None, feature_serialize=False):
+def ogr_layers_to_geocontainer(path, field_name_filter = None, driver_name = None, bbox_extent=True, bbox_filter=None, feature_limit=None, feature_serialize=False):
     """
-    'ogr_layers_to_geodatasource' crée une géodatasource comprenant des géolayers (format geoformat). Elle requiere
+    'ogr_layers_to_geocontainer' crée une géodatasource comprenant des géolayers (format geoformat). Elle requiere
     la fonction layer_to_geoformat car elle boucle sur la fonction layer_to_geoformat, ce qui permet de récupérer les
     différentes géolayer et de les encapsuler dans une datasource.
 
@@ -1037,7 +1065,7 @@ def ogr_layers_to_geodatasource(path, field_name_filter = None, driver_name = No
             yield geolayer
 
     # création du conteneur de layers
-    geodatasource = {'layers': {}}
+    geocontainer = {'layers': {}}
 
     # init parameters
     temp_layer_path, temp_field_name_filter, temp_driver_name, temp_bbox_extent, temp_bbox_filter = None, None, None, None, None
@@ -1078,20 +1106,20 @@ def ogr_layers_to_geodatasource(path, field_name_filter = None, driver_name = No
             for geolayer in loop_list_layer(temp_layer_path, temp_field_name_filter, temp_driver_name, temp_bbox_extent, temp_bbox_filter, feature_serialize):
                 # stockage des returns yield de la fonction loop
                 geolayer_name = geolayer['metadata']['name']
-                geodatasource['layers'][geolayer_name] = geolayer
+                geocontainer['layers'][geolayer_name] = geolayer
 
     # test si path est en string, on lance le loop mais elle tournera qu'une fois
     elif isinstance(path, str):
         for geolayer in loop_list_layer(path, field_name_filter, driver_name, bbox_extent, bbox_filter, feature_serialize):
             # stockage du return yield de la fonction loop
             geolayer_name = geolayer['metadata']['name']
-            geodatasource['layers'][geolayer_name] = geolayer
+            geocontainer['layers'][geolayer_name] = geolayer
 
     # message d'erreur
     else:
         sys.exit('erreur format path non valide')
 
-    return geodatasource
+    return geocontainer
 
 #-----------------------------------------------------------------------------------------------------------------------
 
@@ -1227,7 +1255,8 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, option=None, field_order=
 
         feature_geoformat = geolayer['features'][i_feat]
         if feature_serialize:
-            feature_geoformat = msgpack.unpackb(feature_geoformat)
+            # feature_geoformat = msgpack.unpackb(feature_geoformat)
+            feature_geoformat = eval(feature_geoformat)
 
         # # création de la liste des champs de la layer
         # list_dico_feature = [field_name for field_name in geolayer['features'][i_feat].keys()]
@@ -1263,13 +1292,13 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, option=None, field_order=
 
 #-----------------------------------------------------------------------------------------------------------------------
 
-def geodatasource_to_ogr_format(geodatasource, path, driver_name, export_layer_list=None, option=None, field_order=False, feature_serialize=False):
+def geodatasource_to_ogr_format(geocontainer, path, driver_name, export_layer_list=None, option=None, field_order=False, feature_serialize=False):
     """
     'geodatasource_to_ogr_format' est une procedure qui permet d'exporter une sélection ou l'ensemble des layers d'une
     datasource aux formats voulus. Le path renseignée peut être un dossier, une datasource, ou un fichier. On peut
     renseigner une liste ou un nom de layer pour filtrer l'export.
 
-    :param geodatasource: la géodatasource complete
+    :param geocontainer: la géodatasource complete
     :param path: chemin où aller sauvegarder (il peut être une liste ou un str)
     :param driver_name: le nom du drive peut etre une liste ou un seul qu'on applique à tous
     :param export_layer_list: liste des layers de la datasource a exporter, peut être list ou str. Si export_layer_list
@@ -1282,8 +1311,8 @@ def geodatasource_to_ogr_format(geodatasource, path, driver_name, export_layer_l
         if isinstance(export_layer_list, list):
             for i_layer, export_layer_name in enumerate(export_layer_list):
                 # test si la layer fait partie de la liste des layers à sauvegarder
-                if export_layer_name in geodatasource['layers'].keys():
-                    geolayer = geodatasource['layers'][export_layer_name]
+                if export_layer_name in geocontainer['layers'].keys():
+                    geolayer = geocontainer['layers'][export_layer_name]
                     if isinstance(path, list):
                         # path = fichier en dur
                         if isinstance(driver_name, list):
@@ -1299,14 +1328,14 @@ def geodatasource_to_ogr_format(geodatasource, path, driver_name, export_layer_l
 
         # si export_layer_list n'est pas une liste, elle contient qu'une valeur
         elif isinstance(export_layer_list, str):
-            geolayer = geodatasource['layers'][export_layer_list]
+            geolayer = geocontainer['layers'][export_layer_list]
             geolayer_to_ogr_layer(geolayer, path, driver_name, option=option, field_order=field_order, feature_serialize=feature_serialize) # il y aura alors que 1 path et 1 driver name
 
 
-    # si export_layer_list=None alors on exporte l'ensemble des layers de la geodatasource
+    # si export_layer_list=None alors on exporte l'ensemble des layers de la geocontainer
     else:
-        for i_layer, layer_name in enumerate(geodatasource['layers']):
-            geolayer = geodatasource['layers'][layer_name]
+        for i_layer, layer_name in enumerate(geocontainer['layers']):
+            geolayer = geocontainer['layers'][layer_name]
             # si le path est une liste :
             if isinstance(path, list):
                 # et si le driver_name est une liste
@@ -1338,7 +1367,14 @@ def create_pk(geolayer, pk_field_name):
 
     # récupération de la value du champs à indexer
     for i_feat in geolayer['features']:
-        pk_field_value = geolayer['features'][i_feat]['attributes'][pk_field_name]
+        feature = geolayer['features'][i_feat]
+        
+        # if feature is serialized
+        if 'feature_serialize' in geolayer['metadata']:
+            if geolayer['metadata']['feature_serialize']:
+                feature = eval(feature)
+                
+        pk_field_value = feature['attributes'][pk_field_name]
         # vérification que les valeurs sont uniques
         if pk_field_value in pk_dico:
             sys.exit('le champ indiqué contient des valeurs non unique')
@@ -1352,13 +1388,21 @@ def create_pk(geolayer, pk_field_name):
 
     return pk_dico
 
-def create_index(geolayer, field_name):
+def create_attribute_index(geolayer, field_name):
 
     index_dico = {'type': 'hashtable', 'index': {}}
 
     # récupération de la valeur du champs à indexer
     for i_feat in geolayer['features']:
-        field_value = geolayer['features'][i_feat]['attributes'][field_name]
+        feature = geolayer['features'][i_feat]
+
+        # if feature is serialized
+        if 'feature_serialize' in geolayer['metadata']:
+            if geolayer['metadata']['feature_serialize']:
+                feature = eval(feature)
+        
+        field_value = feature['attributes'][field_name]
+        
         try:
             index_dico['index'][field_value].append(i_feat)
         except:
@@ -1631,16 +1675,23 @@ def create_grid_index(geo_layer, mesh_size=None, x_grid_origin=0, y_grid_origin=
         size_x, size_y = 0, 0
         first_point = False
         for i, i_feat in enumerate(geo_layer['features']):
+            feature = geo_layer['features'][i_feat]
+
+            # if feature is serialized
+            if 'feature_serialize' in geo_layer['metadata']:
+                if geo_layer['metadata']['feature_serialize']:
+                    # feature = msgpack.unpackb(feature)
+                    feature = eval(feature)
 
             try:
-                bbox = geo_layer['features'][i_feat]['geometry']['bbox']
+                bbox = feature['geometry']['bbox']
             except:
-                bbox = coordinates_to_bbox(geo_layer['features'][i_feat]['geometry']['coordinates'])
-                geo_layer['features'][i_feat]['geometry']['bbox'] = bbox
+                bbox = coordinates_to_bbox(feature['geometry']['coordinates'])
+                feature['geometry']['bbox'] = bbox
 
             # if geometry type is point there is no dimension in same bbox (no lenght / no width) we have to compare
             #  with others points bbox
-            if geo_layer['features'][i_feat]['geometry']['type'] == 'Point':
+            if feature['geometry']['type'] == 'Point':
                 if not first_point:
                     old_point_bbox = bbox
                     first_point = True
@@ -1667,7 +1718,8 @@ def create_grid_index(geo_layer, mesh_size=None, x_grid_origin=0, y_grid_origin=
         # if feature is serialized
         if 'feature_serialize' in geo_layer['metadata']:
             if geo_layer['metadata']['feature_serialize']:
-                feature = msgpack.unpackb(feature)
+                # feature = msgpack.unpackb(feature)
+                feature = eval(feature)
 
         # transform json to ogr
         geom = feature['geometry']
@@ -1689,7 +1741,7 @@ def create_grid_index(geo_layer, mesh_size=None, x_grid_origin=0, y_grid_origin=
     return index_dico
 
 
-def i_feat_to_adjacency_neighbor(i_feat, adjacency_matrix, neighbor_set=None):
+def i_feat_to_adjacency_neighbor(i_feat, matrix_adjacency, neighbor_set=None):
     """
     Use adjacency matrix to find all i_feat neighbor's
     """
@@ -1698,7 +1750,7 @@ def i_feat_to_adjacency_neighbor(i_feat, adjacency_matrix, neighbor_set=None):
         neighbor_set = set([i_feat])
 
     # set store i_feat neighbor's
-    i_feat_neighbor_set = set(adjacency_matrix[i_feat])
+    i_feat_neighbor_set = set(matrix_adjacency[i_feat])
     # difference result between the list of neighbors already scanned and i_feat neighbors
     # Anyway, it's the list of new neighbors we haven't scanned yet.
     new_neighbor_set = set(i_feat_neighbor_set.difference(neighbor_set))
@@ -1710,7 +1762,7 @@ def i_feat_to_adjacency_neighbor(i_feat, adjacency_matrix, neighbor_set=None):
         # Loop scan every new neighbor
         for neighbor in new_neighbor_set:
             # set store i_feat neighbor's
-            i_feat_neighbor_set = set(adjacency_matrix[neighbor])
+            i_feat_neighbor_set = set(matrix_adjacency[neighbor])
             # new set of neighbors who have never been scanned before
             new_new_neighbor_set = i_feat_neighbor_set.difference(neighbor_set)
             # add the neighbor to the result list
@@ -1728,7 +1780,7 @@ def i_feat_to_adjacency_neighbor(i_feat, adjacency_matrix, neighbor_set=None):
     return list(neighbor_set)
 
 
-def adjacency_matrix(input_layer, mesh_size=None):
+def matrix_adjacency(geolayer, mesh_size=None):
     """
         Creation d'une matrice de proximité
 
@@ -1737,17 +1789,22 @@ def adjacency_matrix(input_layer, mesh_size=None):
     matrix_dict = {}
 
     try:
-        input_grid_idx = input_layer['metadata']['constraints']['index']['geometry']
+        input_grid_idx = geolayer['metadata']['constraints']['index']['geometry']
     except:
-        input_grid_idx = create_grid_index(input_layer, mesh_size=mesh_size)
+        input_grid_idx = create_grid_index(geolayer, mesh_size=mesh_size)
 
     mesh_size = input_grid_idx['metadata']['mesh_size']
 
     # Création de la clé unique du dictionnaire de résultat (préparation du stockage des résultats)
-    matrix_dict['matrix'] = {i_feat: [] for i_feat in input_layer['features']}
+    matrix_dict['matrix'] = {i_feat: [] for i_feat in geolayer['features']}
 
-    for i_feat in input_layer['features']:
-        feature_a = input_layer['features'][i_feat]
+    for i_feat in geolayer['features']:
+        feature_a = geolayer['features'][i_feat]
+        
+        # if feature is serialized
+        if 'feature_serialize' in geolayer['metadata']:
+            if geolayer['metadata']['feature_serialize']:
+                feature_a = eval(feature_a)
 
         # get bbox
         try:
@@ -1778,7 +1835,13 @@ def adjacency_matrix(input_layer, mesh_size=None):
             #  géométries auparavant (car pour avoir un voisin il faut etre deux)
 
             if i_feat not in matrix_dict['matrix'][neighbour_i_feat]:
-                feature_b = input_layer['features'][neighbour_i_feat]
+                feature_b = geolayer['features'][neighbour_i_feat]
+
+                # if feature is serialized
+                if 'feature_serialize' in geolayer['metadata']:
+                    if geolayer['metadata']['feature_serialize']:
+                        feature_b = eval(feature_b)
+                
                 feature_b_ogr_geom = geojson_to_ogr_geom(feature_b['geometry'])
 
                 if feature_a_ogr_geom.Intersects(feature_b_ogr_geom):
@@ -1790,27 +1853,27 @@ def adjacency_matrix(input_layer, mesh_size=None):
     return matrix_dict
 
 
-def create_layer_from_i_feat_list(in_layer, i_feat_list):
+def create_layer_from_i_feat_list(geolayer, i_feat_list):
     """
     Create a new layer with i_feat_list from an input layer
     """
     new_layer = {
-        'metadata': dict(in_layer['metadata'])
+        'metadata': dict(geolayer['metadata'])
         }
 
     new_layer['features'] = {}
     for i_feat in i_feat_list:
-        if i_feat in in_layer['features']:
-            new_layer['features'][i_feat] = in_layer['features'][i_feat]
+        if i_feat in geolayer['features']:
+            new_layer['features'][i_feat] = geolayer['features'][i_feat]
 
     return new_layer
 
 #-----------------------------------------------------------------------------------------------------------------------
 
-# def export_geolayer_to_csv(save_path, geodatasource):
+# def export_geolayer_to_csv(save_path, geocontainer):
 #     """
 #     'export_geolayer_to_csv' permet d'exporter la table de correspondance dans un fichier au format csv.
-#     Elle exporte que la tc de la geodatasource mais on pourrait rajouter aussi l'export dans autres layers.
+#     Elle exporte que la tc de la geocontainer mais on pourrait rajouter aussi l'export dans autres layers.
 #     On peut donner l'ordre des champs pour écrire dans le fichier en sortie.
 #     'wb' et pas 'w' pour supprimer l'interligne vide entre chaque feature.
 #     extrasaction='ignore' : permet d'ignorer si certains champs de la layer ne sont pas compris dans la sélection des
@@ -1818,10 +1881,10 @@ def create_layer_from_i_feat_list(in_layer, i_feat_list):
 #     field_name : permet de donner les champs et leur ordre d'écriture dans la layer_out
 #
 #     :param save_path: chemin + nom du fichier + extension du fichier en sortie
-#     :param geodatasource: datasource de référence
+#     :param geocontainer: datasource de référence
 #     """
 #
-#     layer_tc = geodatasource['layers']['tc']
+#     layer_tc = geocontainer['layers']['tc']
 #
 #     with open(save_path, 'wb') as csvfile:
 #         field_name = ('CODE_REF', 'EXIST_A', 'EXIST_B', 'ETAT_TC', 'REF_A', 'REF_B')
