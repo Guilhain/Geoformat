@@ -21,7 +21,7 @@
 # FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 # DEALINGS IN THE SOFTWARE.
 
-# Alpha version 0.7.2.a
+# Alpha version 0.6.2.b
 # Authors :
 #   Guilhain Averlant
 #   Eliette Catelin
@@ -35,7 +35,7 @@ from osgeo import gdal
 import sys
 import os.path
 import zlib
-# import cPickle
+import cPickle
 import time
 # import msgpack
 import copy
@@ -265,6 +265,23 @@ def multi_geom_to_single_geom(geometry):
 
 def verify_geom_compatibility(driver_name, metadata_geometry_type):
     """
+
+    OGR Geometry Type List :
+        -2147483647: 'Point25D'
+        -2147483646: 'LineString25D'
+        -2147483645: 'Polygon25D'
+        -2147483644: 'MultiPoint25D'
+        -2147483643: 'MultiLineString25D'
+        -2147483642: 'MultiPolygon25D'
+                  0: 'Geometry'
+                  1: 'Point'
+                  2: 'LineString'
+                  3: 'Polygon'
+                  4: 'MultiPoint'
+                  5: 'MultiLineString'
+                  6: 'MultiPolygon'
+                  7: 'GeometryCollection'
+                100: 'No Geometry'
 
     [[0],[1], [2, 5], [3, 6], [4], [100]],  # 'Esri Shapefile'
     [[1, 4], [2, 5], [3, 6], [100]],  # TAB 'Mapinfo File'
@@ -911,11 +928,13 @@ def ogr_layer_to_geolayer(path, layer_id=None, field_name_filter=None, driver_na
     # i_feat : feature_id in input layer
     # i_feat_writed : feature_id in output layer
     # write_feature : True|False say if a feature can or cannot be written this depending on
-    # filters options setting :
+    # filters option setting :
     #                           bbox_filter
     #                           feature_limit
     #                           feature_offset
     i_feat_writed = 0
+    # set who list unique geometry type in layer
+    geom_type_set = set([])
     for i_feat, feature in enumerate(layer):
         # init
         write_feature = True
@@ -941,10 +960,9 @@ def ogr_layer_to_geolayer(path, layer_id=None, field_name_filter=None, driver_na
 
             # test if geom in feature
             geom = feature.GetGeometryRef()
-            geom_type_set = set([])
             if geom:
                 # get geometry type
-                if geom.GetGeometryType() != geoformat_geom_type_to_ogr_geom_type(metadata['geometry_ref']) and ogr_geom_type_to_geoformat_geom_type(geom.GetGeometryType()) not in geom_type_set:
+                if geom.GetGeometryType() != geoformat_geom_type_to_ogr_geom_type(metadata['geometry_ref']['type']) or ogr_geom_type_to_geoformat_geom_type(geom.GetGeometryType()) not in geom_type_set:
                     geom_type_set = set([ogr_geom_type_to_geoformat_geom_type(geom.GetGeometryType())] + list(geom_type_set))
 
                 # recuperation des geometries / ajout dans le dictionnaire des features
@@ -979,13 +997,6 @@ def ogr_layer_to_geolayer(path, layer_id=None, field_name_filter=None, driver_na
                 else:
                     new_feature['geometry'] = geom_json
 
-                # if there is a difference between layer metadata geom type and scan
-                if list(geom_type_set) != metadata['geometry_ref']['type']:
-                    if len(geom_type_set) == 1:
-                        geo_format_geom_type = list(geom_type_set)[0]
-                    else:
-                        geo_format_geom_type
-                    metadata['geometry_ref']['type'] = geo_format_geom_type
 
 
         ################################################################################################################
@@ -1018,6 +1029,20 @@ def ogr_layer_to_geolayer(path, layer_id=None, field_name_filter=None, driver_na
 
             geolayer['features'][i_feat_writed] = new_feature
             i_feat_writed += 1
+
+    ## Check layer metadata
+
+    # GEOMETRY METADATA
+    # if there is a difference between layer metadata geom type and scan
+    if 'geometry_ref' in metadata:
+        if geom_type_set != set(metadata['geometry_ref']['type']):
+            if len(geom_type_set) == 0:
+                metadata['geometry_ref']['type'] = 'No Geometry'
+            elif len(geom_type_set) == 1:
+                metadata['geometry_ref']['type'] = list(geom_type_set)[0]
+            else:
+                metadata['geometry_ref']['type'] = list(geom_type_set)
+
 
     return geolayer
 
@@ -1123,7 +1148,7 @@ def ogr_layers_to_geocontainer(path, field_name_filter = None, driver_name = Non
 
 #-----------------------------------------------------------------------------------------------------------------------
 
-def geolayer_to_ogr_layer(geolayer, path, driver_name, option=None, field_order=False, feature_serialize=False):
+def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, field_order=False, feature_serialize=False):
     """
     'geolayer_to_ogr_layer' est une procedure qui permet d'exporter une géolayer dans plusieurs format : esri shapefile,
     kml, xlsx, postegresql. La layer peut être attributaire et/ou géométrique
@@ -1204,8 +1229,8 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, option=None, field_order=
         feature_serialize = geolayer['metadata']['feature_serialize']
 
     # création réelle de la layer
-    if option:
-        layer = data_source.CreateLayer(layer_name, layer_srs, layer_ogr_geom_type, options=option)
+    if ogr_options:
+        layer = data_source.CreateLayer(layer_name, layer_srs, layer_ogr_geom_type, options=ogr_options)
     else:
         layer = data_source.CreateLayer(layer_name, layer_srs, layer_ogr_geom_type)
 
@@ -1292,7 +1317,7 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, option=None, field_order=
 
 #-----------------------------------------------------------------------------------------------------------------------
 
-def geodatasource_to_ogr_format(geocontainer, path, driver_name, export_layer_list=None, option=None, field_order=False, feature_serialize=False):
+def geodatasource_to_ogr_format(geocontainer, path, driver_name, export_layer_list=None, ogr_options=None, field_order=False, feature_serialize=False):
     """
     'geodatasource_to_ogr_format' est une procedure qui permet d'exporter une sélection ou l'ensemble des layers d'une
     datasource aux formats voulus. Le path renseignée peut être un dossier, une datasource, ou un fichier. On peut
@@ -1316,20 +1341,20 @@ def geodatasource_to_ogr_format(geocontainer, path, driver_name, export_layer_li
                     if isinstance(path, list):
                         # path = fichier en dur
                         if isinstance(driver_name, list):
-                            geolayer_to_ogr_layer(geolayer, path[i_layer], driver_name[i_layer], option=option[i_layer], field_order=field_order, feature_serialize=feature_serialize)
+                            geolayer_to_ogr_layer(geolayer, path[i_layer], driver_name[i_layer], ogr_options=ogr_options[i_layer], field_order=field_order, feature_serialize=feature_serialize)
                         else:
-                            geolayer_to_ogr_layer(geolayer, path[i_layer], driver_name, option=option, field_order=field_order, feature_serialize=feature_serialize)
+                            geolayer_to_ogr_layer(geolayer, path[i_layer], driver_name, ogr_options=ogr_options, field_order=field_order, feature_serialize=feature_serialize)
                     else:
                         # path = dossier ou database
                         if isinstance(driver_name, list):
-                            geolayer_to_ogr_layer(geolayer, path, driver_name[i_layer], option=option[i_layer], field_order=field_order, feature_serialize=feature_serialize)
+                            geolayer_to_ogr_layer(geolayer, path, driver_name[i_layer], ogr_options=ogr_options[i_layer], field_order=field_order, feature_serialize=feature_serialize)
                         else:
-                            geolayer_to_ogr_layer(geolayer, path, driver_name, option=option, field_order=field_order, feature_serialize=feature_serialize)
+                            geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=ogr_options, field_order=field_order, feature_serialize=feature_serialize)
 
         # si export_layer_list n'est pas une liste, elle contient qu'une valeur
         elif isinstance(export_layer_list, str):
             geolayer = geocontainer['layers'][export_layer_list]
-            geolayer_to_ogr_layer(geolayer, path, driver_name, option=option, field_order=field_order, feature_serialize=feature_serialize) # il y aura alors que 1 path et 1 driver name
+            geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=ogr_options, field_order=field_order, feature_serialize=feature_serialize) # il y aura alors que 1 path et 1 driver name
 
 
     # si export_layer_list=None alors on exporte l'ensemble des layers de la geocontainer
@@ -1340,17 +1365,17 @@ def geodatasource_to_ogr_format(geocontainer, path, driver_name, export_layer_li
             if isinstance(path, list):
                 # et si le driver_name est une liste
                 if isinstance(driver_name, list):
-                    geolayer_to_ogr_layer(geolayer, path[i_layer], driver_name[i_layer], option=option[i_layer], field_order=field_order, feature_serialize=feature_serialize)
+                    geolayer_to_ogr_layer(geolayer, path[i_layer], driver_name[i_layer], ogr_options=ogr_options[i_layer], field_order=field_order, feature_serialize=feature_serialize)
                 # si non utiliser toujours le même driver
                 else:
-                    geolayer_to_ogr_layer(geolayer, path[i_layer], driver_name, option=option, field_order=field_order, feature_serialize=feature_serialize)
+                    geolayer_to_ogr_layer(geolayer, path[i_layer], driver_name, ogr_options=ogr_options, field_order=field_order, feature_serialize=feature_serialize)
             # sinon utiliser le même dossier
             else:
                 # test sur le driver_name pour voir lequel on donne
                 if isinstance(driver_name, list):
-                    geolayer_to_ogr_layer(geolayer, path, driver_name[i_layer], option=option[i_layer], field_order=field_order, feature_serialize=feature_serialize)
+                    geolayer_to_ogr_layer(geolayer, path, driver_name[i_layer], ogr_options=ogr_options[i_layer], field_order=field_order, feature_serialize=feature_serialize)
                 else:
-                    geolayer_to_ogr_layer(geolayer, path, driver_name, option=option, field_order=field_order, feature_serialize=feature_serialize)
+                    geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=ogr_options, field_order=field_order, feature_serialize=feature_serialize)
 
 #-----------------------------------------------------------------------------------------------------------------------
 
