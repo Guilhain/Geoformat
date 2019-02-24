@@ -323,6 +323,9 @@ def verify_geom_compatibility(driver_name, metadata_geometry_type):
         else:
             return geoformat_geom_type_to_ogr_geom_type(metadata_geometry_type[0])
 
+    if driver_name.upper() == 'GEOJSON':
+        return 0
+
 
 
 def multi_to_single_geom(geometry, bbox=True):
@@ -834,6 +837,7 @@ def ogr_layer_to_geolayer(path, layer_id=None, field_name_filter=None, driver_na
 
     :return: geolayer : layer au format geoformat basé sur le fichier path renseigné en entrée filtrées par field_name_filter
     """
+
     # création de la layer geolayer (conteneur de base)
     geolayer = {}
 
@@ -1183,6 +1187,8 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, field_o
                 new_ext = '.xlsx'
             elif driver_name.upper() == 'CSV':
                 new_ext = '.csv'
+            elif driver_name.upper() == 'GEOJSON':
+                new_ext = '.geojson'
             else:
                 sys.exit('format non pris en compte')
             new_path = root + layer_name + new_ext
