@@ -21,7 +21,7 @@
 # FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 # DEALINGS IN THE SOFTWARE.
 
-# Alpha version 0.6.2.b
+# Alpha version 0.6.2.c
 # Authors :
 #   Guilhain Averlant
 #   Eliette Catelin
