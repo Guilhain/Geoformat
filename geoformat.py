@@ -1009,17 +1009,15 @@ def ogr_layer_to_geolayer(path, layer_id=None, field_name_filter=None, driver_na
         #
         ################################################################################################################
         if write_feature:
+            # ajout des données attributaires
+            new_feature['attributes'] = {}
             # recuperation des informations attributaires pour les features
             # si option filtre sur champ
             if field_name_filter:
-                new_feature['attributes'] = {}
                 for field_name in field_name_ori:
                     new_feature['attributes'][field_name] = feature.GetField(field_name)
 
             else:
-                # ajout des données attributaires
-                new_feature['attributes'] = {}
-
                 # récupérer la valeur du nom des champs
                 for field_name in geolayer['metadata']['fields']:
                     new_feature['attributes'][field_name] = feature.GetField(field_name)
@@ -1313,7 +1311,11 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, field_o
                 true_field_name = ct_field_name[field_name]
                 if field_name in feature_geoformat['attributes']:
                     value_field = feature_geoformat['attributes'][field_name]
-                    feature_ogr.SetField(true_field_name, value_field)
+                    # write data if error change field_value to string
+                    try:
+                        feature_ogr.SetField(true_field_name, value_field)
+                    except NotImplementedError:
+                        feature_ogr.SetField(true_field_name, str(value_field))
                 else:
                     feature_ogr.SetField(true_field_name, None)
 
