@@ -1,4 +1,4 @@
-# coding=utf-8
+# coding: utf-8
 
 # In general Geoformat is licensed under an MIT/X style license with the
 # following terms:
@@ -21,7 +21,7 @@
 # FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 # DEALINGS IN THE SOFTWARE.
 
-# Alpha version 0.6.2.c
+# Alpha version 0.6.2.d
 # Authors :
 #   Guilhain Averlant
 #   Eliette Catelin
@@ -39,6 +39,207 @@ import cPickle
 import time
 # import msgpack
 import copy
+
+##############
+#
+# DATA PRINTING
+#
+##############
+def print_line(field_name_list, max_len_value_list, separator='|'):
+
+    line = separator + separator.join([(' ' * (len_value + 2))[:1] + str(field_name_list[i_field]) + (' ' * (
+                len_value + 2))[len(str(field_name_list[i_field])) + 1:] for i_field, len_value in
+                                       enumerate(max_len_value_list)]) + separator
+
+    return line
+
+
+def print_header_separator(max_len_value_list, table_type='RST'):
+
+    if table_type == 'RST':
+        separator = '+'
+        header = '='
+
+
+    elif table_type == 'MD':
+        separator = '|'
+        header = '-'
+    else:
+        print ('error table type valye {} not valid')
+
+    combi = header + separator + header
+
+    return separator + header + combi.join([header * len_value for len_value in max_len_value_list]) + header + separator
+
+
+def print_line_separator(max_len_value_list):
+
+    return '+-'+'-+-'.join(['-' * len_value for len_value in max_len_value_list])+'-+'
+
+
+def print_features_data_table(geolayer, field_name_list=None, print_i_feat=True, table_type='RST', light=True, display_geo_data=False, max_len_coordinates=30):
+
+
+    if not field_name_list:
+        # create field name
+        field_name_list = [None] * len(geolayer['metadata']['fields'])
+        for i_field, field_name in enumerate(geolayer['metadata']['fields']):
+            idx_field = geolayer['metadata']['fields'][field_name]['index']
+            field_name_list[idx_field] = field_name
+
+    max_len_value_list = [len(field_name) for field_name in field_name_list]
+
+    if print_i_feat:
+        key_max_len = len('i_feat')
+
+    if display_geo_data:
+        max_len_value_list += [len('type'), len('coordinates')]
+
+
+    for i_feat in geolayer['features']:
+        len_value_list = [len(str(geolayer['features'][i_feat]['attributes'][field_name])) for field_name in field_name_list]
+
+        if display_geo_data:
+            len_coordinates = len(str(geolayer['features'][i_feat]['geometry']['coordinates']))
+            if max_len_coordinates:
+                if len_coordinates > max_len_coordinates:
+                    len_coordinates = max_len_coordinates
+
+            len_value_list += [len(str(geolayer['features'][i_feat]['geometry']['type'])), len_coordinates]
+
+        # compute len data_value
+        for i_len_value, len_value in enumerate(len_value_list):
+            if len_value > max_len_value_list[i_len_value]:
+                max_len_value_list[i_len_value] = len_value
+
+            # compute key len
+            if print_i_feat:
+                if len(str(i_feat)) > key_max_len:
+                    key_max_len = len(str(i_feat))
+
+
+    if print_i_feat:
+        # add key_field_name to field_name_list
+        max_len_value_list = [key_max_len] + max_len_value_list
+        # add max key len to key len value list
+        complete_field_name_list = ['i_feat'] + field_name_list
+    else:
+        complete_field_name_list = field_name_list
+
+    # add field type and coordinates at the end
+    if display_geo_data:
+        complete_field_name_list = field_name_list + ['type', 'coordinates']
+
+
+    if table_type == 'RST':
+        yield print_line_separator(max_len_value_list)
+    yield print_line(complete_field_name_list, max_len_value_list)
+    yield print_header_separator(max_len_value_list, table_type=table_type)
+
+
+    for i_feat in geolayer['features']:
+
+        field_value_list = [geolayer['features'][i_feat]['attributes'][field_name] for field_name in field_name_list]
+
+        if print_i_feat:
+            field_value_list = [i_feat] + field_value_list
+
+        if display_geo_data:
+            geometry_type = geolayer['features'][i_feat]['geometry']['type']
+            field_value_list += [geometry_type]
+
+            if geometry_type == 'GeometryCollection':
+                coordinates_value = str(geolayer['features'][i_feat]['geometry']['geometries'])
+            else:
+                coordinates_value = str(geolayer['features'][i_feat]['geometry']['coordinates'])
+
+            if max_len_coordinates:
+                coordinates_value = coordinates_value[:max_len_coordinates]
+
+                if len(coordinates_value) == max_len_coordinates:
+                    if geometry_type in ['Point', 'GeometryCollection']:
+                        coordinates_value = coordinates_value[:-5] + ' ...]'
+                    elif geometry_type in ['Linestring', 'MultiPoint']:
+                        coordinates_value = coordinates_value[:-6] + ' ...]]'
+                    elif geometry_type in ['Polygon', 'MultiLinestring']:
+                        coordinates_value = coordinates_value[:-7] + ' ...]]]'
+                    elif geometry_type in ['MultiPolygon']:
+                        coordinates_value = coordinates_value[:-8] + ' ...]]]]'
+
+            field_value_list += [coordinates_value]
+
+
+        yield print_line(field_value_list, max_len_value_list)
+        if table_type == 'RST':
+            if not light:
+                yield print_line_separator(max_len_value_list)
+
+
+def print_metadata_field_table(geolayer, field_name_list=None, key_field_name='name', order_value=True, table_type='RST', light=True):
+    """
+    Return a generator
+    :param geolayer:
+    :param field_name_list:
+    :param key_field_name:
+    :param order_value:
+    :return:
+    """
+
+    dict_data = geolayer['metadata']['fields']
+    if not field_name_list:
+        field_name_list = dict_data.items()[0][1].keys()
+
+
+    max_len_value_list = [len(str(field_name)) for field_name in field_name_list]
+
+    # create a calling list who is
+    call_feature_order = dict_data.keys()
+
+    # compute max len for data_value
+    key_max_len = 0
+    for i_field, key in enumerate(dict_data):
+        len_value_list = [len(str(dict_data[key][field_name])) for field_name in field_name_list]
+        # compute len data_value
+        for i_len_value, len_value in enumerate(len_value_list):
+            if len_value > max_len_value_list[i_len_value]:
+                max_len_value_list[i_len_value] = len_value
+        # compute key len
+        if len(str(key)) > key_max_len:
+            key_max_len = len(str(key))
+
+        if order_value:
+            idx = dict_data[key]['index']
+            call_feature_order[idx] = key
+
+    # add max key len to key len value list
+    max_len_value_list = [key_max_len] + max_len_value_list
+
+    # add key_field_name to field_name_list
+    complete_field_name_list = [key_field_name] + field_name_list
+
+    # create line separator
+    # line_separator = '+-'+'-+-'.join(['-' * len_value for len_value in max_len_value_list])+'-+'
+    line_separator = print_line_separator(max_len_value_list)
+
+    # create fields name line
+    line_field_name = print_line(complete_field_name_list, max_len_value_list)
+
+    # generate table to print
+    if table_type == 'RST':
+        yield line_separator
+    yield line_field_name
+    yield print_header_separator(max_len_value_list, table_type=table_type)
+
+    # for i_field, key in enumerate(dict_data):
+    for i_feat in call_feature_order:
+        field_value_list = [i_feat] + [dict_data[i_feat][field_name] for field_name in field_name_list]
+        yield print_line(field_value_list, max_len_value_list)
+        if not light:
+            yield line_separator
+
+    if light:
+        yield line_separator
+
 
 
 ####
@@ -843,6 +1044,7 @@ def ogr_layer_to_geolayer(path, layer_id=None, field_name_filter=None, driver_na
 
     # ouvert la data source avec ou sans driver défini
     if driver_name:
+        print 'la'
         driver = ogr.GetDriverByName(driver_name)
         data_source = driver.Open(path)
     else:
@@ -1886,7 +2088,7 @@ def matrix_adjacency(geolayer, mesh_size=None):
     return matrix_dict
 
 
-def create_layer_from_i_feat_list(geolayer, i_feat_list):
+def create_layer_from_i_feat_list(geolayer, i_feat_list, feature_serialize=False):
     """
     Create a new layer with i_feat_list from an input layer
     """
@@ -1894,10 +2096,16 @@ def create_layer_from_i_feat_list(geolayer, i_feat_list):
         'metadata': dict(geolayer['metadata'])
         }
 
+    if feature_serialize:
+        geolayer['metadata']['feature_serialize'] = True
+
     new_layer['features'] = {}
     for i_feat in i_feat_list:
         if i_feat in geolayer['features']:
-            new_layer['features'][i_feat] = geolayer['features'][i_feat]
+            if feature_serialize:
+                new_layer['features'][i_feat] = str(geolayer['features'][i_feat])
+            else:
+                new_layer['features'][i_feat] = geolayer['features'][i_feat]
 
     return new_layer
 
