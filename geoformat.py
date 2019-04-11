@@ -21,7 +21,7 @@
 # FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 # DEALINGS IN THE SOFTWARE.
 
-# Alpha version 0.6.2.d
+# Alpha version 0.6.2.e
 # Authors :
 #   Guilhain Averlant
 #   Eliette Catelin
@@ -128,11 +128,12 @@ def print_features_data_table(geolayer, field_name_list=None, print_i_feat=True,
 
     # add field type and coordinates at the end
     if display_geo_data:
-        complete_field_name_list = field_name_list + ['type', 'coordinates']
+        complete_field_name_list = complete_field_name_list + ['type', 'coordinates']
 
 
     if table_type == 'RST':
         yield print_line_separator(max_len_value_list)
+
     yield print_line(complete_field_name_list, max_len_value_list)
     yield print_header_separator(max_len_value_list, table_type=table_type)
 
@@ -159,9 +160,9 @@ def print_features_data_table(geolayer, field_name_list=None, print_i_feat=True,
                 if len(coordinates_value) == max_len_coordinates:
                     if geometry_type in ['Point', 'GeometryCollection']:
                         coordinates_value = coordinates_value[:-5] + ' ...]'
-                    elif geometry_type in ['Linestring', 'MultiPoint']:
+                    elif geometry_type in ['LineString', 'MultiPoint']:
                         coordinates_value = coordinates_value[:-6] + ' ...]]'
-                    elif geometry_type in ['Polygon', 'MultiLinestring']:
+                    elif geometry_type in ['Polygon', 'MultiLineString']:
                         coordinates_value = coordinates_value[:-7] + ' ...]]]'
                     elif geometry_type in ['MultiPolygon']:
                         coordinates_value = coordinates_value[:-8] + ' ...]]]]'
