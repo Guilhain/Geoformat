@@ -21,24 +21,23 @@
 # FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 # DEALINGS IN THE SOFTWARE.
 
-# Alpha version 0.6.2.e
+# Alpha version 0.6.2.f
 # Authors :
 #   Guilhain Averlant
 #   Eliette Catelin
 #   Quentin Lecuire
 #   Charlotte Montesinos Chevalley
 
-from osgeo import ogr
-from osgeo import osr
-from osgeo import gdal
+import copy
+import os.path
 # import json
 import sys
-import os.path
-import zlib
-import cPickle
 import time
-# import msgpack
-import copy
+import zlib
+
+from osgeo import ogr
+from osgeo import osr
+
 
 ##############
 #
@@ -241,7 +240,127 @@ def print_metadata_field_table(geolayer, field_name_list=None, key_field_name='n
     if light:
         yield line_separator
 
+####
+#
+# CLAUSE
+#
+# The CLAUSE functions return a directly a list of i_feat or a dict with a list associates to each key of i_feat
+###
 
+
+
+
+def clause_order_by(geolayer, field_name, field_order='ASC'):
+    """
+
+
+    :param geolayer:
+    :param field_name:
+    :param order:
+    :return:
+
+    https://docs.python.org/fr/3/howto/sorting.html
+    http://sametmax.com/ordonner-en-python/
+    """
+
+
+    dico_i_feat_value = {}
+    for i_feat in geolayer['features']:
+        feature_value = [geolayer['features'][i_feat]['attributes'][field_name]]
+        dico_i_feat_value[i_feat] = feature_value
+
+    tuple_value = tuple([tuple(value) for value in tuple([[i_feat] + [value for value in dico_i_feat_value[i_feat]] for i_feat in dico_i_feat_value])])
+
+    if field_order == 'ASC':
+        order_values = sorted(tuple_value, key=lambda data: data[1])
+    else:
+        order_values = sorted(tuple_value, key=lambda data: data[1], reverse=True)
+
+
+    i_feat_list = [order[0] for order in order_values]
+
+
+    return i_feat_list
+
+
+def clause_where(geolayer, clause_where_dict, field_combination=None):
+
+    def field_predicate(geolayer, field_predicate_dict, field_combination=None):
+
+        i_feat_predicate = {}
+        for field_name in field_predicate_dict['field_predicate']:
+            field_predicate = field_predicate_dict['field_predicate'][field_name]
+            predicate = field_predicate['predicate'].upper()
+            if 'values' in field_predicate.keys():
+                values = field_predicate['values']
+                if not isinstance(values, (list, tuple)):
+                    if isinstance(values, tuple):
+                        values = list(values)
+                    else:
+                        values = [field_predicate['values']]
+
+            i_feat_list = []
+
+            for i_feat in geolayer['features']:
+                feature = geolayer['features'][i_feat]
+                feature_value = feature['attributes'][field_name]
+
+                save_i_feat = False
+                if '=' in predicate or 'IN' in predicate or predicate == 'LIKE' or predicate == 'BETWEEN':
+                    if feature_value in values:
+                        save_i_feat = True
+
+                if predicate in '<>' or predicate == 'BETWEEN':
+                    if predicate == '<>':
+                        if feature_value not in values:
+                            save_i_feat = True
+                    else:
+                        if (predicate == '>' or predicate == 'BETWEEN') and feature_value > values[0]:
+                            save_i_feat = True
+                        if (predicate == '<' or predicate == 'BETWEEN') and feature_value < values[-1]:
+                            save_i_feat = True
+
+                if 'IS' in predicate:
+                    if 'NOT' in predicate:
+                        if feature_value:
+                            save_i_feat = True
+                    else:
+                        if not feature_value:
+                            save_i_feat = True
+
+                if save_i_feat:
+                    i_feat_list.append(i_feat)
+
+            # save i_feat
+            i_feat_predicate[field_name] = i_feat_list
+
+        if field_combination:
+            final_i_feat_set = set([])
+            for field_name in i_feat_predicate:
+                field_name_i_feat_set = set(i_feat_predicate[field_name])
+                if field_combination == 'OR':
+                    final_i_feat_set.update(field_name_i_feat_set)
+                if field_combination == 'AND':
+                    if len(final_i_feat_set) == 0:
+                        final_i_feat_set = field_name_i_feat_set
+                    else:
+                        final_i_feat_set.intersection_update(field_name_i_feat_set)
+                        
+            final_i_feat_list = list(final_i_feat_set)
+            return final_i_feat_list
+        else:
+            return i_feat_list
+
+    if 'field_combination' in clause_where_dict.keys():
+        if isinstance(clause_where_dict['field_combination'], str):
+            field_combination = clause_where_dict['field_combination']
+            i_feat_list = field_predicate(geolayer, clause_where_dict, field_combination)
+
+    # just field_predicate in  clause_where_dict
+    else:
+        i_feat_list = field_predicate(geolayer, clause_where_dict)
+
+    return i_feat_list
 
 ####
 #
@@ -1228,8 +1347,6 @@ def ogr_layer_to_geolayer(path, layer_id=None, field_name_filter=None, driver_na
             if feature_serialize:
                 # new_feature = zlib.compress(cPickle.dumps(new_feature))
                 # new_feature = zlib.compress(str(new_feature))
-                # new_feature = zlib.compress(msgpack.packb(new_feature))
-                # new_feature = msgpack.packb(new_feature)
                 new_feature = str(new_feature)
 
             geolayer['features'][i_feat_writed] = new_feature
@@ -1487,7 +1604,6 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, field_o
 
         feature_geoformat = geolayer['features'][i_feat]
         if feature_serialize:
-            # feature_geoformat = msgpack.unpackb(feature_geoformat)
             feature_geoformat = eval(feature_geoformat)
 
         # # création de la liste des champs de la layer
@@ -1916,7 +2032,6 @@ def create_grid_index(geo_layer, mesh_size=None, x_grid_origin=0, y_grid_origin=
             # if feature is serialized
             if 'feature_serialize' in geo_layer['metadata']:
                 if geo_layer['metadata']['feature_serialize']:
-                    # feature = msgpack.unpackb(feature)
                     feature = eval(feature)
 
             try:
@@ -1954,7 +2069,6 @@ def create_grid_index(geo_layer, mesh_size=None, x_grid_origin=0, y_grid_origin=
         # if feature is serialized
         if 'feature_serialize' in geo_layer['metadata']:
             if geo_layer['metadata']['feature_serialize']:
-                # feature = msgpack.unpackb(feature)
                 feature = eval(feature)
 
         # transform json to ogr
@@ -2089,7 +2203,7 @@ def matrix_adjacency(geolayer, mesh_size=None):
     return matrix_dict
 
 
-def create_layer_from_i_feat_list(geolayer, i_feat_list, feature_serialize=False):
+def create_layer_from_i_feat_list(geolayer, i_feat_list, feature_serialize=False, reset_i_feat=True):
     """
     Create a new layer with i_feat_list from an input layer
     """
@@ -2101,12 +2215,17 @@ def create_layer_from_i_feat_list(geolayer, i_feat_list, feature_serialize=False
         geolayer['metadata']['feature_serialize'] = True
 
     new_layer['features'] = {}
-    for i_feat in i_feat_list:
+    for new_i_feat, i_feat in enumerate(i_feat_list):
         if i_feat in geolayer['features']:
             if feature_serialize:
-                new_layer['features'][i_feat] = str(geolayer['features'][i_feat])
+                new_feature = str(geolayer['features'][i_feat])
             else:
-                new_layer['features'][i_feat] = geolayer['features'][i_feat]
+                new_feature = geolayer['features'][i_feat]
+
+        if reset_i_feat:
+            new_layer['features'][new_i_feat] = new_feature
+        else:
+            new_layer['feaures'][i_feat] = new_feature
 
     return new_layer
 
