@@ -21,7 +21,7 @@
 # FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 # DEALINGS IN THE SOFTWARE.
 
-# Alpha version 0.6.2.f
+# Alpha version 0.6.2.g
 # Authors :
 #   Guilhain Averlant
 #   Eliette Catelin
@@ -247,42 +247,6 @@ def print_metadata_field_table(geolayer, field_name_list=None, key_field_name='n
 # The CLAUSE functions return a directly a list of i_feat or a dict with a list associates to each key of i_feat
 ###
 
-
-
-
-def clause_order_by(geolayer, field_name, field_order='ASC'):
-    """
-
-
-    :param geolayer:
-    :param field_name:
-    :param order:
-    :return:
-
-    https://docs.python.org/fr/3/howto/sorting.html
-    http://sametmax.com/ordonner-en-python/
-    """
-
-
-    dico_i_feat_value = {}
-    for i_feat in geolayer['features']:
-        feature_value = [geolayer['features'][i_feat]['attributes'][field_name]]
-        dico_i_feat_value[i_feat] = feature_value
-
-    tuple_value = tuple([tuple(value) for value in tuple([[i_feat] + [value for value in dico_i_feat_value[i_feat]] for i_feat in dico_i_feat_value])])
-
-    if field_order == 'ASC':
-        order_values = sorted(tuple_value, key=lambda data: data[1])
-    else:
-        order_values = sorted(tuple_value, key=lambda data: data[1], reverse=True)
-
-
-    i_feat_list = [order[0] for order in order_values]
-
-
-    return i_feat_list
-
-
 def clause_where(geolayer, clause_where_dict, field_combination=None):
 
     def field_predicate(geolayer, field_predicate_dict, field_combination=None):
@@ -361,6 +325,70 @@ def clause_where(geolayer, clause_where_dict, field_combination=None):
         i_feat_list = field_predicate(geolayer, clause_where_dict)
 
     return i_feat_list
+
+
+def clause_group_by(geolayer, field_name_list):
+    """
+    Return a dictionnary with field name list as key and i_feat list from geolayer
+    """
+
+    if isinstance(field_name_list, str):
+        field_name_list = [field_name_list]
+
+    result_dico = {}
+    for i_feat in geolayer['features']:
+        feature = geolayer['features'][i_feat]
+
+        # if feature is serialized
+        if 'feature_serialize' in geolayer['metadata']:
+            if geolayer['metadata']['feature_serialize']:
+                feature = eval(feature)
+
+        field_value_tuple = tuple(
+            [feature['attributes'][field_name] if field_name in feature['attributes'] else None for field_name in
+             field_name_list])
+
+        if field_value_tuple in result_dico:
+            result_dico[field_value_tuple].append(i_feat)
+        else:
+            result_dico[field_value_tuple] = [i_feat]
+
+    return result_dico
+
+
+def clause_order_by(geolayer, field_name, field_order='ASC'):
+    """
+
+
+    :param geolayer:
+    :param field_name:
+    :param order:
+    :return:
+
+    https://docs.python.org/fr/3/howto/sorting.html
+    http://sametmax.com/ordonner-en-python/
+    """
+
+
+    dico_i_feat_value = {}
+    for i_feat in geolayer['features']:
+        feature_value = [geolayer['features'][i_feat]['attributes'][field_name]]
+        dico_i_feat_value[i_feat] = [feature_value]
+
+    tuple_value = tuple([tuple(value) for value in tuple([[i_feat] + [value for value in dico_i_feat_value[i_feat]] for i_feat in dico_i_feat_value])])
+
+    if field_order == 'ASC':
+        order_values = sorted(tuple_value, key=lambda data: data[1])
+    else:
+        order_values = sorted(tuple_value, key=lambda data: data[1], reverse=True)
+
+
+    i_feat_list = [order[0] for order in order_values]
+
+
+    return i_feat_list
+
+
 
 ####
 #
@@ -457,34 +485,6 @@ def field_statistics(geolayer, statistic_field):
 
     return statistic_result
 
-
-def group_by_field(geolayer, field_name_list):
-    """
-    Return a dictionnary with field name list as key and i_feat list from geolayer
-    """
-
-    if isinstance(field_name_list, str):
-        field_name_list = [field_name_list]
-
-    result_dico = {}
-    for i_feat in geolayer['features']:
-        feature = geolayer['features'][i_feat]
-
-        # if feature is serialized
-        if 'feature_serialize' in geolayer['metadata']:
-            if geolayer['metadata']['feature_serialize']:
-                feature = eval(feature)
-
-        field_value_tuple = tuple(
-            [feature['attributes'][field_name] if field_name in feature['attributes'] else None for field_name in
-             field_name_list])
-
-        if field_value_tuple in result_dico:
-            result_dico[field_value_tuple].append(i_feat)
-        else:
-            result_dico[field_value_tuple] = [i_feat]
-
-    return result_dico
 
 
 def ogr_geom_type_to_geoformat_geom_type(ogr_geom_type):
