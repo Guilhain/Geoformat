@@ -21,12 +21,13 @@
 # FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 # DEALINGS IN THE SOFTWARE.
 
-# Alpha version 0.6.2.g
+# Alpha version 0.6.2.i
 # Authors :
 #   Guilhain Averlant
 #   Eliette Catelin
 #   Quentin Lecuire
 #   Charlotte Montesinos Chevalley
+#   Coralie Rabiniaux
 
 import copy
 import os.path
@@ -247,7 +248,24 @@ def print_metadata_field_table(geolayer, field_name_list=None, key_field_name='n
 # The CLAUSE functions return a directly a list of i_feat or a dict with a list associates to each key of i_feat
 ###
 
-def clause_where(geolayer, clause_where_dict, field_combination=None):
+def clause_where(geolayer, clause_where_dict):
+    """
+
+    example for claus_where_dict :
+           claus_where_dict= {'field_predicate': {
+                                    'foo_field_name': {
+                                        'predicate': '=',
+                                        'values': [0, 1, 2]
+                                    }
+                                }
+                            }
+
+
+    :param geolayer:
+    :param clause_where_dict:
+    :param field_combination:
+    :return:
+    """
 
     def field_predicate(geolayer, field_predicate_dict, field_combination=None):
 
@@ -862,6 +880,29 @@ def merge_geometries(geom_a, geom_b, bbox=True):
 
     return new_geom
 
+def reproject_geometry(geometry, in_srs, out_srs):
+
+    ogr_geometry = geojson_to_ogr_geom(geometry)
+
+    in_proj = osr.SpatialReference()
+    in_proj.ImportFromEPSG(in_srs)
+
+    out_proj = osr.SpatialReference()
+    out_proj.ImportFromEPSG(out_srs)
+
+    ogr_geometry.AssignSpatialReference()
+    ogr_geometry.TransformTo(out_proj)
+
+    geometry = ogr_geom_to_geojson(ogr_geometry)
+
+    return geometry
+
+
+def reproject_geolayer(geolayer,  out_srs, in_srs=None):
+
+
+    return new_geolayer
+
 
 def extent_bbox(bbox, extent):
 
@@ -1412,59 +1453,75 @@ def ogr_layers_to_geocontainer(path, field_name_filter = None, driver_name = Non
             yield geolayer
 
     # création du conteneur de layers
-    geocontainer = {'layers': {}}
+    geocontainer = {'layers': {}, 'metadata':{}}
 
     # init parameters
     temp_layer_path, temp_field_name_filter, temp_driver_name, temp_bbox_extent, temp_bbox_filter = None, None, None, None, None
     # test si le path est une liste, si oui : boucle pour chaque élément de la liste
-    if isinstance(path, list):
-        for i_path, temp_layer_path in enumerate(path):
-            temp_field_name_filter = None
-            # test si field_name_filter renseigné
-            if field_name_filter:
-                if isinstance(field_name_filter[i_path], str):
-                    temp_field_name_filter = field_name_filter
-                else:
-                    temp_field_name_filter = field_name_filter[i_path]
-            temp_driver_name = None
+    if isinstance(path, str):
+        path = [path]
 
-            # test si driver_name renseigné
-            if driver_name:
+    for i_path, temp_layer_path in enumerate(path):
+
+        if not isinstance(temp_layer_path, str):
+            sys.exit('path must be a string')
+
+        temp_field_name_filter = None
+        # test si field_name_filter renseigné
+        if field_name_filter:
+            if isinstance(field_name_filter[i_path], str):
+                temp_field_name_filter = field_name_filter
+            else:
+                temp_field_name_filter = field_name_filter[i_path]
+        temp_driver_name = None
+
+        # test driver_name
+        if driver_name:
+            temp_driver_name = driver_name[i_path]
+            if isinstance(driver_name, list):
                 temp_driver_name = driver_name[i_path]
-                if isinstance(driver_name, list):
-                    temp_driver_name = driver_name[i_path]
-                else:
-                    temp_driver_name = driver_name
+            else:
+                temp_driver_name = driver_name
 
-            # test on bbox extent
-            if bbox_extent:
-                if isinstance(bbox_extent, list):
-                    temp_bbox_extent = bbox_extent[i_path]
-                else:
-                    temp_bbox_extent = bbox_extent
-            # si bbox filter
-            if bbox_filter:
-                if isinstance(bbox_extent, list):
-                    temp_bbox_filter = bbox_extent[i_path]
-                else:
-                    temp_bbox_filter = bbox_filter
+        # test bbox extent
+        if bbox_extent:
+            if isinstance(bbox_extent, list):
+                temp_bbox_extent = bbox_extent[i_path]
+            else:
+                temp_bbox_extent = bbox_extent
 
-            # lancement de la fonction loop_list_layer
-            for geolayer in loop_list_layer(temp_layer_path, temp_field_name_filter, temp_driver_name, temp_bbox_extent, temp_bbox_filter, feature_serialize):
-                # stockage des returns yield de la fonction loop
-                geolayer_name = geolayer['metadata']['name']
-                geocontainer['layers'][geolayer_name] = geolayer
+        # si bbox filter
+        if bbox_filter:
+            if isinstance(bbox_extent, list):
+                temp_bbox_filter = bbox_extent[i_path]
+            else:
+                temp_bbox_filter = bbox_filter
 
-    # test si path est en string, on lance le loop mais elle tournera qu'une fois
-    elif isinstance(path, str):
-        for geolayer in loop_list_layer(path, field_name_filter, driver_name, bbox_extent, bbox_filter, feature_serialize):
-            # stockage du return yield de la fonction loop
+        # lancement de la fonction loop_list_layer
+        for i_geolayer, geolayer in enumerate(loop_list_layer(temp_layer_path, temp_field_name_filter, temp_driver_name, temp_bbox_extent, temp_bbox_filter, feature_serialize)):
+            # stockage des returns yield de la fonction loop
             geolayer_name = geolayer['metadata']['name']
             geocontainer['layers'][geolayer_name] = geolayer
+            if temp_bbox_extent:
+                geolayer_extent = geolayer['metadata']['geometry_ref']['extent']
+                if i_geolayer == 0:
+                    geocontainer_extent = geolayer_extent
+                else:
+                    geocontainer_extent = bbox_union(geocontainer_extent, geolayer_extent)
+                geocontainer['metadata']['extent'] = geocontainer_extent
 
-    # message d'erreur
-    else:
-        sys.exit('erreur format path non valide')
+
+
+    # # test si path est en string, on lance le loop mais elle tournera qu'une fois
+    # elif isinstance(path, str):
+    #     for geolayer in loop_list_layer(path, field_name_filter, driver_name, bbox_extent, bbox_filter, feature_serialize):
+    #         # stockage du return yield de la fonction loop
+    #         geolayer_name = geolayer['metadata']['name']
+    #         geocontainer['layers'][geolayer_name] = geolayer
+
+    # # message d'erreur
+    # else:
+    #     sys.exit('erreur format path non valide')
 
     return geocontainer
 
@@ -1644,9 +1701,9 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, field_o
 
 #-----------------------------------------------------------------------------------------------------------------------
 
-def geodatasource_to_ogr_format(geocontainer, path, driver_name, export_layer_list=None, ogr_options=None, field_order=False, feature_serialize=False):
+def geocontainer_to_ogr_format(geocontainer, path, driver_name, export_layer_list=None, ogr_options=None, field_order=False, feature_serialize=False):
     """
-    'geodatasource_to_ogr_format' est une procedure qui permet d'exporter une sélection ou l'ensemble des layers d'une
+    'geocontainer_to_ogr_format' est une procedure qui permet d'exporter une sélection ou l'ensemble des layers d'une
     datasource aux formats voulus. Le path renseignée peut être un dossier, une datasource, ou un fichier. On peut
     renseigner une liste ou un nom de layer pour filtrer l'export.
 
@@ -1801,6 +1858,48 @@ def coordinates_to_bbox(coordinates):
             bbox[i_coord + len(point)] = max(bbox[i_coord + len(point)], pt_coord)
 
     return tuple(bbox)
+
+def get_geocontainer_extent(geocontainer):
+    
+    
+    if 'metadata' in geocontainer.keys():
+        if 'extent' in geocontainer['metadata']:
+            return geocontainer['metadata']['extent']
+    else:
+        for i_layer, geolayer in enumerate(geocontainer['layers']):
+            geolayer_bbox = None
+            if 'geometry_ref' in geolayer['metadata']:
+                if 'extent' in geolayer['metadata']['geometry_ref']:
+                    geolayer_bbox = geolayer['metadata']['geometry_ref']['extent']
+            else:
+                # no geometry in geolayer
+                return None
+
+            if not geolayer_bbox:
+                for i_feat in geolayer['features']:
+                    feature_bbox = None
+                    if 'geometry' in geolayer['features'][i_feat].keys():
+                        if 'bbox' in geolayer['features'][i_feat]['geometry']:
+                            feature_bbox = geolayer['features'][i_feat]['geometry']['bbox']
+
+                        else:
+                            feature_bbox = coordinates_to_bbox(geolayer['features'][i_feat]['geometry'])
+                    else:
+                        # no geometry in geolayer
+                        return None
+
+                    if i_feat == 0:
+                        geolayer_bbox = feature_bbox
+                    else:
+                        geolayer_bbox = bbox_union(geolayer_bbox, feature_bbox)
+
+            if i_layer == 0:
+                geocontainer_extent = geolayer_bbox
+            else:
+                geocontainer_extent = bbox_union(geocontainer_extent, geolayer_bbox)
+                
+        
+    return geocontainer_extent
 
 
 def envelope_to_g_id(envelope, mesh_size):
