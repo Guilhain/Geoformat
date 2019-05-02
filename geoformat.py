@@ -880,29 +880,29 @@ def merge_geometries(geom_a, geom_b, bbox=True):
 
     return new_geom
 
-def reproject_geometry(geometry, in_csr, out_csr):
+def reproject_geometry(geometry, in_crs, out_crs):
 
 
     ogr_geometry = geojson_to_ogr_geom(geometry)
 
     # Assign spatial ref
     ## Input
-    if isinstance(in_csr, int):
+    if isinstance(in_crs, int):
         in_proj = osr.SpatialReference()
-        in_proj.ImportFromEPSG(in_csr)
-    elif isinstance(in_csr, str):
-        in_proj = osr.SpatialReference(in_csr)
+        in_proj.ImportFromEPSG(in_crs)
+    elif isinstance(in_crs, str):
+        in_proj = osr.SpatialReference(in_crs)
     else:
-        print 'csr value must be a ESPG code or a  OGC WKT projection'
+        print 'crs value must be a ESPG code or a  OGC WKT projection'
 
     ## Output
-    if isinstance(out_csr, int):
+    if isinstance(out_crs, int):
         out_proj = osr.SpatialReference()
-        out_proj.ImportFromEPSG(out_csr)
-    elif isinstance(out_csr, str):
-        out_proj = osr.SpatialReference(out_csr)
+        out_proj.ImportFromEPSG(out_crs)
+    elif isinstance(out_crs, str):
+        out_proj = osr.SpatialReference(out_crs)
     else:
-        print 'csr value must be a ESPG code or a  OGC WKT projection'
+        print 'crs value must be a ESPG code or a  OGC WKT projection'
 
 
     ogr_geometry.AssignSpatialReference(in_proj)
@@ -913,13 +913,13 @@ def reproject_geometry(geometry, in_csr, out_csr):
     return geometry
 
 
-def reproject_geolayer(geolayer,  out_csr, in_csr=None):
+def reproject_geolayer(geolayer,  out_crs, in_crs=None):
 
-    if not in_csr:
-        in_csr = geolayer['metadata']['geometry_ref']['csr']
+    if not in_crs:
+        in_crs = geolayer['metadata']['geometry_ref']['crs']
 
     # change metadata
-    geolayer['metadata']['geometry_ref']['csr'] = out_csr
+    geolayer['metadata']['geometry_ref']['crs'] = out_crs
 
     # reproject geometry
     for i_feat in geolayer['features']:
@@ -928,7 +928,7 @@ def reproject_geolayer(geolayer,  out_csr, in_csr=None):
         # if geometry in feature
         if 'geometry' in feature.keys():
             feature_geometry = feature['geometry']
-            new_geometry = reproject_geometry(feature_geometry, in_csr, out_csr)
+            new_geometry = reproject_geometry(feature_geometry, in_crs, out_crs)
             # assign new geometry
             feature['geometry'] = new_geometry
 
@@ -1301,9 +1301,9 @@ def ogr_layer_to_geolayer(path, layer_id=None, field_name_filter=None, driver_na
         # add geometry metadata
         metadata['geometry_ref'] = {'type': ogr_geom_type_to_geoformat_geom_type(layer.GetGeomType())}
         if layer.GetSpatialRef():
-            metadata['geometry_ref']['csr'] = layer.GetSpatialRef().ExportToWkt()
+            metadata['geometry_ref']['crs'] = layer.GetSpatialRef().ExportToWkt()
         else:
-            metadata['geometry_ref']['csr'] = None
+            metadata['geometry_ref']['crs'] = None
 
         if bbox_extent:
             metadata['geometry_ref']['extent'] = None
@@ -1622,25 +1622,25 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, field_o
 
     # récupération dans geolayer des informations nécessaire à la création d'une layer : nom, projection, geometry_type
     layer_name = geolayer['metadata']['name']
-    layer_csr = None
+    layer_crs = None
     layer_ogr_geom_type = 100
 
     if 'geometry_ref' in geolayer['metadata']:
-        if 'csr'in geolayer['metadata']['geometry_ref']:
-            csr_data = geolayer['metadata']['geometry_ref']['csr']
+        if 'crs'in geolayer['metadata']['geometry_ref']:
+            crs_data = geolayer['metadata']['geometry_ref']['crs']
             # from EPSG
-            if isinstance(csr_data, int):
-                layer_csr = osr.SpatialReference()
-                layer_csr.ImportFromEPSG(csr_data)
+            if isinstance(crs_data, int):
+                layer_crs = osr.SpatialReference()
+                layer_crs.ImportFromEPSG(crs_data)
             # from OGC WKT
-            elif isinstance(csr_data, str):
+            elif isinstance(crs_data, str):
                 try:
-                    layer_csr = osr.SpatialReference(csr_data)
+                    layer_crs = osr.SpatialReference(crs_data)
                 except:
                     # si le format n'est pas reconnu tant pis pas de ref spatiale
                     print 'warning projection not recognize'
             else:
-                print 'csr value must be a ESPG code or a  OGC WKT projection'
+                print 'crs value must be a ESPG code or a  OGC WKT projection'
 
         if 'type' in geolayer['metadata']['geometry_ref']:
             layer_ogr_geom_type = verify_geom_compatibility(driver_name, geolayer['metadata']['geometry_ref']['type'])
@@ -1650,9 +1650,9 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, field_o
 
     # création réelle de la layer
     if ogr_options:
-        layer = data_source.CreateLayer(layer_name, layer_csr, layer_ogr_geom_type, options=ogr_options)
+        layer = data_source.CreateLayer(layer_name, layer_crs, layer_ogr_geom_type, options=ogr_options)
     else:
-        layer = data_source.CreateLayer(layer_name, layer_csr, layer_ogr_geom_type)
+        layer = data_source.CreateLayer(layer_name, layer_crs, layer_ogr_geom_type)
 
     # création des fields (structure du fichier)
     # si l'on souhaite que l'ordre d'apparition des champs soit conservée
