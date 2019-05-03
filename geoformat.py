@@ -21,7 +21,7 @@
 # FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 # DEALINGS IN THE SOFTWARE.
 
-# Alpha version 0.6.2.k
+# Alpha version 0.6.2.l
 # Authors :
 #   Guilhain Averlant
 #   Eliette Catelin
@@ -571,7 +571,7 @@ def geoformat_geom_type_to_ogr_geom_type(geoformat_geom_type):
         return 0
     if geoformat_geom_type == 'Point':
         return 1
-    if geoformat_geom_type == 'Line':
+    if geoformat_geom_type == 'LineString':
         return 2
     if geoformat_geom_type == 'Polygon':
         return 3
@@ -1613,9 +1613,8 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, field_o
                 sys.exit('format non pris en compte')
             new_path = root + layer_name + new_ext
         else:
-            # on suppose ici que l'on a accès à une datasource
+            # Then we suppose that is a datasource
             if ogr.Open(root) is not None:
-                # c'est bien une datasource existante
                 if driver_name.upper() == 'POSTGRESQL':
                     new_path = path
             else:
@@ -1664,9 +1663,9 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, field_o
 
     # création réelle de la layer
     if ogr_options:
-        layer = data_source.CreateLayer(layer_name, layer_crs, layer_ogr_geom_type, options=ogr_options)
+        layer = data_source.CreateLayer(layer_name, srs=layer_crs, geom_type=layer_ogr_geom_type, options=ogr_options)
     else:
-        layer = data_source.CreateLayer(layer_name, layer_crs, layer_ogr_geom_type)
+        layer = data_source.CreateLayer(layer_name, srs=layer_crs, geom_type=layer_ogr_geom_type)
 
     # création des fields (structure du fichier)
     # si l'on souhaite que l'ordre d'apparition des champs soit conservée
