@@ -21,7 +21,7 @@
 # FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 # DEALINGS IN THE SOFTWARE.
 
-# Alpha version 0.6.2.j
+# Alpha version 0.6.2.k
 # Authors :
 #   Guilhain Averlant
 #   Eliette Catelin
@@ -287,28 +287,37 @@ def clause_where(geolayer, clause_where_dict):
                 feature = geolayer['features'][i_feat]
                 feature_value = feature['attributes'][field_name]
 
+                # save feature_value in list by default
+                if isinstance(feature_value, (list, tuple, set)):
+                    feature_value_list = feature_value
+                else:
+                    feature_value_list = [feature_value]
+
                 save_i_feat = False
-                if '=' in predicate or 'IN' in predicate or predicate == 'LIKE' or predicate == 'BETWEEN':
-                    if feature_value in values:
-                        save_i_feat = True
+                # loop on feature_value_list
+                for feature_value in feature_value_list:
+                    if '=' in predicate or 'IN' in predicate or predicate == 'LIKE' or predicate == 'BETWEEN':
+                        if feature_value in values:
+                            save_i_feat = True
+                            break
 
-                if predicate in '<>' or predicate == 'BETWEEN':
-                    if predicate == '<>':
-                        if feature_value not in values:
-                            save_i_feat = True
-                    else:
-                        if (predicate == '>' or predicate == 'BETWEEN') and feature_value > values[0]:
-                            save_i_feat = True
-                        if (predicate == '<' or predicate == 'BETWEEN') and feature_value < values[-1]:
-                            save_i_feat = True
+                    if predicate in '<>' or predicate == 'BETWEEN':
+                        if predicate == '<>':
+                            if feature_value not in values:
+                                save_i_feat = True
+                        else:
+                            if (predicate == '>' or predicate == 'BETWEEN') and feature_value > values[0]:
+                                save_i_feat = True
+                            if (predicate == '<' or predicate == 'BETWEEN') and feature_value < values[-1]:
+                                save_i_feat = True
 
-                if 'IS' in predicate:
-                    if 'NOT' in predicate:
-                        if feature_value:
-                            save_i_feat = True
-                    else:
-                        if not feature_value:
-                            save_i_feat = True
+                    if 'IS' in predicate:
+                        if 'NOT' in predicate:
+                            if feature_value:
+                                save_i_feat = True
+                        else:
+                            if not feature_value:
+                                save_i_feat = True
 
                 if save_i_feat:
                     i_feat_list.append(i_feat)
@@ -365,6 +374,9 @@ def clause_group_by(geolayer, field_name_list):
         field_value_tuple = tuple(
             [feature['attributes'][field_name] if field_name in feature['attributes'] else None for field_name in
              field_name_list])
+
+        # convert list value to tuple (if exists) very rare
+        field_value_tuple = tuple([tuple(value) if isinstance(value, list) else value for value in field_value_tuple])
 
         if field_value_tuple in result_dico:
             result_dico[field_value_tuple].append(i_feat)
@@ -1562,9 +1574,12 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, field_o
     'geolayer_to_ogr_layer' est une procedure qui permet d'exporter une géolayer dans plusieurs format : esri shapefile,
     kml, xlsx, postegresql. La layer peut être attributaire et/ou géométrique
 
+    Example ogr_options : ogr_options=['OVERWRITE=YES']
+
     :param geolayer: layer au géoformat
     :param path: le chemin où aller l'exporter
     :param driver_name: le format dans laquelle l'exporter
+
     """
 
 
@@ -1604,8 +1619,7 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, field_o
                 if driver_name.upper() == 'POSTGRESQL':
                     new_path = path
             else:
-                sys.exit("votre chemin de sortie n'existe pas ou n'est pas valide")
-
+                sys.exit("your path does not exists or is invalid")
         data_source = driver.CreateDataSource(new_path)
     else:
         if driver_name == 'XLSX':
