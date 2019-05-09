@@ -26,9 +26,7 @@ Basic manipulations
 Geoformat structure
 -------------------
 
-.. image:: images/geoformat.png
-
-
+.. image:: https://framagit.org/Guilhain/Geoformat/raw/master/images/geoformat.png
 
 Open a container
 ----------------
