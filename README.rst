@@ -43,7 +43,7 @@ geometry.
 
 
 Print data geolayer
-----------------
+-------------------
 
 Sometime it can be uselful to print in terminal geolayer's attributes.
 
