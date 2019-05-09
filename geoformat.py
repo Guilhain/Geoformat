@@ -21,7 +21,7 @@
 # FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 # DEALINGS IN THE SOFTWARE.
 
-# Alpha version 20190509
+# Alpha version 20190509-2
 # Authors :
 #   Guilhain Averlant
 #   Eliette Catelin
@@ -65,7 +65,7 @@ def print_header_separator(max_len_value_list, table_type='RST'):
         separator = '|'
         header = '-'
     else:
-        print ('error table type valye {} not valid')
+        print('error table type valye {} not valid')
 
     combi = header + separator + header
 
@@ -905,7 +905,7 @@ def reproject_geometry(geometry, in_crs, out_crs):
     elif isinstance(in_crs, str):
         in_proj = osr.SpatialReference(in_crs)
     else:
-        print 'crs value must be a ESPG code or a  OGC WKT projection'
+        print('crs value must be a ESPG code or a  OGC WKT projection')
 
     ## Output
     if isinstance(out_crs, int):
@@ -914,7 +914,7 @@ def reproject_geometry(geometry, in_crs, out_crs):
     elif isinstance(out_crs, str):
         out_proj = osr.SpatialReference(out_crs)
     else:
-        print 'crs value must be a ESPG code or a  OGC WKT projection'
+        print('crs value must be a ESPG code or a  OGC WKT projection')
 
 
     ogr_geometry.AssignSpatialReference(in_proj)
@@ -986,7 +986,7 @@ def union_by_split(geometry_list, split_factor=2):
     len_list = len(geometry_list)
     if len_list > split_factor:
         union_geom_list = []
-        for i in xrange(split_factor):
+        for i in range(split_factor):
             # first iteration
             if i == 0:
                 split_geometry_list = geometry_list[:len_list / split_factor]
@@ -1108,7 +1108,7 @@ def ogr_geom_to_geojson(ogr_geometry, bbox=True):
             # iterate over points
             if geom.GetPointCount() > 0:
                 coordinates_list = [0] * geom.GetPointCount()
-                for i in xrange(geom.GetPointCount()):
+                for i in range(geom.GetPointCount()):
                     # coordinates
                     point = geom.GetPoint(i)
                     coordinates_list[i] = [point[0], point[1]]
@@ -1282,7 +1282,7 @@ def ogr_layer_to_geolayer(path, layer_id=None, field_name_filter=None, driver_na
     if field_name_filter:
         # si field_name_filter on réinitialize l'ordre d'apparition des champs à 0
         i_field_filter = 0
-    for i_field in xrange(layer_defn.GetFieldCount()):
+    for i_field in range(layer_defn.GetFieldCount()):
         field_defn = layer_defn.GetFieldDefn(i_field)
         field_name = field_defn.GetName()
         field_type = field_defn.GetType()
@@ -1485,6 +1485,7 @@ def ogr_layers_to_geocontainer(path, field_name_filter = None, driver_name = Non
             driver = ogr.GetDriverByName(driver_name)
             data_source = driver.Open(path)
 
+
         else:
             # détection interne du driver via la fonction ogr.open()
             data_source = ogr.Open(path)
@@ -1495,10 +1496,11 @@ def ogr_layers_to_geocontainer(path, field_name_filter = None, driver_name = Non
             yield geolayer
 
     # création du conteneur de layers
-    geocontainer = {'layers': {}, 'metadata':{}}
+    geocontainer = {'layers': {}, 'metadata': {}}
 
     # init parameters
     temp_layer_path, temp_field_name_filter, temp_driver_name, temp_bbox_extent, temp_bbox_filter = None, None, None, None, None
+
     # test si le path est une liste, si oui : boucle pour chaque élément de la liste
     if isinstance(path, str):
         path = [path]
@@ -1625,10 +1627,10 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, field_o
             # on test s'il existe
             data_source = driver.Open(path, 1)
             if not data_source:
-                print 'create'
+                print('create')
                 data_source = driver.CreateDataSource(path)
             else:
-                print 'exist'
+                print('exist')
         else:
             # alors c'est un fichier
             data_source = driver.CreateDataSource(path)
@@ -1651,9 +1653,9 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, field_o
                     layer_crs = osr.SpatialReference(crs_data)
                 except:
                     # si le format n'est pas reconnu tant pis pas de ref spatiale
-                    print 'warning projection not recognize'
+                    print('warning projection not recognize')
             else:
-                print 'crs value must be a ESPG code or a  OGC WKT projection'
+                print('crs value must be a ESPG code or a  OGC WKT projection')
 
         if 'type' in geolayer['metadata']['geometry_ref']:
             layer_ogr_geom_type = verify_geom_compatibility(driver_name, geolayer['metadata']['geometry_ref']['type'])
@@ -1696,7 +1698,7 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, field_o
         # if layerDefn() is define
         try:
             ct_field_name = {}
-            for i in xrange(layer.GetLayerDefn().GetFieldCount()):
+            for i in range(layer.GetLayerDefn().GetFieldCount()):
                 ct_field_name[field_name_list[i]] = layer.GetLayerDefn().GetFieldDefn(i).GetName()
         except:
             ct_field_name = {field_name: field_name for field_name in field_name_list}
@@ -1969,8 +1971,8 @@ def envelope_to_g_id(envelope, mesh_size):
     id_y_min = int(y_min / mesh_size)
     id_y_max = int(y_max / mesh_size)
 
-    for xStep in xrange(id_x_min, id_x_max + 1):
-        for yStep in xrange(id_y_min, id_y_max + 1):
+    for xStep in range(id_x_min, id_x_max + 1):
+        for yStep in range(id_y_min, id_y_max + 1):
             yield str(xStep) + "_" + str(yStep)
 
 def point_bbox_position(point, bbox):
@@ -2103,8 +2105,8 @@ def bbox_to_g_id(bbox, mesh_size, x_grid_origin=0., y_grid_origin=0.):
             id_x_max += 1
 
     # double loop sendind all g_id intersecting bbox
-    for x_step in xrange(id_x_min, id_x_max + 1):
-        for y_step in xrange(id_y_min, id_y_max + 1):
+    for x_step in range(id_x_min, id_x_max + 1):
+        for y_step in range(id_y_min, id_y_max + 1):
             yield str(x_step) + "_" + str(y_step)
 
 
@@ -2466,7 +2468,7 @@ def load(path, input_type = 'TXT'):
 
     # message d'erreur
     except:
-        print 'Error : savefile_type and input are not same'
+        print('Error : savefile_type and input are not same')
 
 
     return eval(file_load)
