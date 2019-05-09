@@ -26,7 +26,7 @@ Basic manipulations
 Geoformat structure
 -------------------
 
-.. image:: Geoformat/images
+.. image:: images/geoformat.png
 
 
 
