@@ -21,7 +21,7 @@
 # FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 # DEALINGS IN THE SOFTWARE.
 
-# Alpha version 190508
+# Alpha version 20190509
 # Authors :
 #   Guilhain Averlant
 #   Eliette Catelin
