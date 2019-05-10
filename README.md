@@ -38,7 +38,7 @@ geocontainer = geoformat.ogr_layers_to_geocontainer(layer_list)
 
 print(geocontainer['layers'].keys())
 
-# >>dict_keys(['COMMUNE_2016_MPO_L93', 'GARES_PT_L93'])
+# >>>dict_keys(['COMMUNE_2016_MPO_L93', 'GARES_PT_L93'])
 ```
 
 ### Open a geolayer

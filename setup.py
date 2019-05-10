@@ -1,18 +1,21 @@
 from setuptools import setup
 
-with open('README.md', encoding='utf-8') as read_me_file:
-    read_me_txt = read_me_file.read()
+
+markdown_path = 'README.md'
+
+with open(markdown_path, encoding='utf-8') as read_me_file:
+    read_me_file_txt = read_me_file.read()
 
 setup(
     name='geoformat',
-    version='20190509.post16',
+    version='20190510.post5',
     url='https://framagit.org/Guilhain/Geoformat',
     license='MIT',
     author='Guilhain Averlant',
     author_email='g.averlant@mailfence.com',
     description='Geoformat is a GDAL/OGR library overlayer',
-    long_description=read_me_txt,
-    # long_description_content_type='text/markdown',
+    long_description=read_me_file_txt,
+    long_description_content_type='text/markdown',
     py_modules=['geoformat'],
     classifiers=[
         'Development Status :: 2 - Pre-Alpha',
