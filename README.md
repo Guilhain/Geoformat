@@ -11,7 +11,7 @@ full oriented object compatible.
 
 
 ```sh
-$ pip install osm2geojson
+$ pip install geoformat
 ```
 
 ## Basic manipulations
