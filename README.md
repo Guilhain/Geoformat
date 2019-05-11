@@ -50,6 +50,10 @@ geometry.
 
 Sometime it can be uselful to print in terminal geolayer's attributes.
 
+### Change geolayer coordinate reference system [CRS]
+
+It can be usefull to change the projection for a layer.  In this example we will transform a geolayer in projection Lambert93 [EPSG:2154] to coordinates system WGS84 [EPSG:4326]
+
 ### Write geolayer in a OGR compatible GIS file
 
 You can obviously convert a geolayer in a compatible OGR file format.
