@@ -136,4 +136,24 @@ geoformat.geolayer_to_ogr_layer(geolayer, gares_geojson_path, 'GEOJSON')
 ### Write a container in OGR compatible dataSource
 
 Like geolayer you can write a geoformat container in a folder or a GRG compatible datasource.
+Here we have a geocontainer with a lot of layers and we want to save all of this in an other folder (but it can be also a 'POSTGRESQL' database).
+
+```py
+import geoformat
+
+# INPUT
+commune_path = 'data/FRANCE_IGN/COMMUNE_2016_MPO_L93.shp'
+gare_path = 'data/FRANCE_IGN/GARES_PT_L93.shp'
+
+# OUTPUT
+output_folder = 'data/'
+
+layer_list = [commune_path, gare_path]
+
+geocontainer = geoformat.ogr_layers_to_geocontainer(layer_list)
+
+geoformat.geocontainer_to_ogr_format(geocontainer, output_folder, 'kml')
+
+```
+
 
