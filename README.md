@@ -70,16 +70,48 @@ region_path = 'data/FRANCE_IGN/REGION_2016_L93.shp'
 
 geolayer = geoformat.ogr_layer_to_geolayer(region_path)
 
-for line in geoformat.print_features(geolayer):
+for line in geoformat.print_features_data_table(geolayer):
     print(line)
     
 ### >>>
++--------+-------------------------------------+------------+----------+------------+
+| i_feat | NOM_REG                             | POPULATION | CODE_REG | SUPERFICIE |
++========+=====================================+============+==========+============+
+| 0      | AUVERGNE-RHONE-ALPES                | None       | 84       | None       |
+| 1      | CENTRE-VAL DE LOIRE                 | None       | 24       | None       |
+| 2      | PAYS DE LA LOIRE                    | None       | 52       | None       |
+| 3      | NORMANDIE                           | None       | 28       | None       |
+| 4      | ALSACE-CHAMPAGNE-ARDENNE-LORRAINE   | None       | 44       | None       |
+| 5      | PROVENCE-ALPES-COTE D'AZUR          | None       | 93       | None       |
+| 6      | LANGUEDOC-ROUSSILLON-MIDI-PYRENEES  | None       | 76       | None       |
+| 7      | ILE-DE-FRANCE                       | None       | 11       | None       |
+| 8      | AQUITAINE-LIMOUSIN-POITOU-CHARENTES | None       | 75       | None       |
+| 9      | CORSE                               | None       | 94       | None       |
+| 10     | BOURGOGNE-FRANCHE-COMTE             | None       | 27       | None       |
+| 11     | BRETAGNE                            | None       | 53       | None       |
+| 12     | NORD-PAS-DE-CALAIS-PICARDIE         | None       | 32       | None       |
 
 ```
 
 ### Change geolayer coordinate reference system [CRS]
 
 It can be usefull to change the projection for a layer.  In this example we will transform a geolayer in projection Lambert93 [EPSG:2154] to coordinates system WGS84 [EPSG:4326]
+
+```py
+import geoformat
+
+region_path = 'data/FRANCE_IGN/REGION_2016_L93.shp'
+
+geolayer = geoformat.ogr_layer_to_geolayer(region_path)
+
+geolayer = geoformat.reproject_geolayer(geolayer, out_crs=4326)
+
+print(geolayer['metadata']['geometry_ref']['crs'])
+
+# >>> 
+
+```
+
 
 ### Write geolayer in a OGR compatible GIS file
 
