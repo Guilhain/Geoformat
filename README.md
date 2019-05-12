@@ -91,11 +91,12 @@ for line in geoformat.print_features_data_table(geolayer):
 | 11     | BRETAGNE                            | None       | 53       | None       |
 | 12     | NORD-PAS-DE-CALAIS-PICARDIE         | None       | 32       | None       |
 
+
 ```
 
 ### Change geolayer coordinate reference system [CRS]
 
-It can be usefull to change the projection for a layer.  In this example we will transform a geolayer in projection Lambert93 [EPSG:2154] to coordinates system WGS84 [EPSG:4326]
+It can be usefull to change the projection for a layer.  In this example we will transform a geolayer in projection Lambert93 [EPSG:2154] to coordinates system WGS84 [EPSG:4326].
 
 ```py
 import geoformat
@@ -108,7 +109,7 @@ geolayer = geoformat.reproject_geolayer(geolayer, out_crs=4326)
 
 print(geolayer['metadata']['geometry_ref']['crs'])
 
-# >>> 
+# >>>4326
 
 ```
 
@@ -116,6 +117,21 @@ print(geolayer['metadata']['geometry_ref']['crs'])
 ### Write geolayer in a OGR compatible GIS file
 
 You can obviously convert a geolayer in a compatible OGR file format.
+In this case ye put a geolayer in 'ESRi SHAPEFILE' format and we create a new file in 'GEOJSON' (we add a reprojection because geojson should be in WGS84 coordinates system).
+
+```py
+import geoformat
+
+gares_shp_path = 'data/FRANCE_IGN/GARES_L93.shp'
+gares_geojson_path =  'data/FRANCE_IGN/GARES_L93.geojson'
+
+geolayer = geoformat.ogr_layer_to_geolayer(gares_shp_path)
+
+geolayer = geoformat.reproject_geolayer(geolayer, out_crs=4326)
+
+geoformat.geolayer_to_ogr_layer(geolayer, gares_geojson_path, 'GEOJSON')
+
+```
 
 ### Write a container in OGR compatible dataSource
 
