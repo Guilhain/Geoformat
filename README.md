@@ -53,7 +53,7 @@ departement_path = 'data/FRANCE_IGN/DEPARTEMENT_2016_L93.shp'
 
 geolayer = geoformat.ogr_layer_to_geolayer(departement_path)
 
-print(len(geolayer['featuures']))
+print(len(geolayer['features']))
 
 # >>>96
 ```
@@ -62,6 +62,20 @@ print(len(geolayer['featuures']))
 ### Print data geolayer
 
 Sometime it can be uselful to print in terminal geolayer's attributes.
+
+```py
+import geoformat
+
+region_path = 'data/FRANCE_IGN/REGION_2016_L93.shp'
+
+geolayer = geoformat.ogr_layer_to_geolayer(region_path)
+
+for line in geoformat.print_features(geolayer):
+    print(line)
+    
+### >>>
+
+```
 
 ### Change geolayer coordinate reference system [CRS]
 
