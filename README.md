@@ -46,6 +46,19 @@ print(geocontainer['layers'].keys())
 A geolayer is an equivalent to a file or a table in database containing one or several features with attibutes and/or
 geometry.
 
+```py
+import geoformat
+
+departement_path = 'data/FRANCE_IGN/DEPARTEMENT_2016_L93.shp'
+
+geolayer = geoformat.ogr_layer_to_geolayer(departement_path)
+
+print(len(geolayer['featuures']))
+
+# >>>96
+```
+
+
 ### Print data geolayer
 
 Sometime it can be uselful to print in terminal geolayer's attributes.
