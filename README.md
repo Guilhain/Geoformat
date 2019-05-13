@@ -74,23 +74,23 @@ for line in geoformat.print_features_data_table(geolayer):
     print(line)
     
 ### >>>
-+--------+-------------------------------------+------------+----------+------------+
-| i_feat | NOM_REG                             | POPULATION | CODE_REG | SUPERFICIE |
-+========+=====================================+============+==========+============+
-| 0      | AUVERGNE-RHONE-ALPES                | None       | 84       | None       |
-| 1      | CENTRE-VAL DE LOIRE                 | None       | 24       | None       |
-| 2      | PAYS DE LA LOIRE                    | None       | 52       | None       |
-| 3      | NORMANDIE                           | None       | 28       | None       |
-| 4      | ALSACE-CHAMPAGNE-ARDENNE-LORRAINE   | None       | 44       | None       |
-| 5      | PROVENCE-ALPES-COTE D'AZUR          | None       | 93       | None       |
-| 6      | LANGUEDOC-ROUSSILLON-MIDI-PYRENEES  | None       | 76       | None       |
-| 7      | ILE-DE-FRANCE                       | None       | 11       | None       |
-| 8      | AQUITAINE-LIMOUSIN-POITOU-CHARENTES | None       | 75       | None       |
-| 9      | CORSE                               | None       | 94       | None       |
-| 10     | BOURGOGNE-FRANCHE-COMTE             | None       | 27       | None       |
-| 11     | BRETAGNE                            | None       | 53       | None       |
-| 12     | NORD-PAS-DE-CALAIS-PICARDIE         | None       | 32       | None       |
-
++--------+----------+-------------------------------------+------------+------------+
+| i_feat | CODE_REG | NOM_REG                             | POPULATION | SUPERFICIE |
++========+==========+=====================================+============+============+
+| 0      | 76       | LANGUEDOC-ROUSSILLON-MIDI-PYRENEES  | 5683878    | 7243041    |
+| 1      | 75       | AQUITAINE-LIMOUSIN-POITOU-CHARENTES | 5844177    | 8466821    |
+| 2      | 84       | AUVERGNE-RHONE-ALPES                | 7757595    | 7014795    |
+| 3      | 32       | NORD-PAS-DE-CALAIS-PICARDIE         | 5987883    | 3187435    |
+| 4      | 44       | ALSACE-CHAMPAGNE-ARDENNE-LORRAINE   | 5552388    | 5732928    |
+| 5      | 93       | PROVENCE-ALPES-COTE D'AZUR          | 4953675    | 3155736    |
+| 6      | 27       | BOURGOGNE-FRANCHE-COMTE             | 2819783    | 4746283    |
+| 7      | 52       | PAYS DE LA LOIRE                    | 3660852    | 2997777    |
+| 8      | 28       | NORMANDIE                           | 3328364    | 2728511    |
+| 9      | 11       | ILE-DE-FRANCE                       | 11959807   | 1205191    |
+| 10     | 24       | CENTRE-VAL DE LOIRE                 | 2570548    | 3905914    |
+| 11     | 53       | BRETAGNE                            | 3258707    | 2702269    |
+| 12     | 94       | CORSE                               | 320208     | 875982     |
++--------+----------+-------------------------------------+------------+------------+
 
 ```
 

@@ -21,7 +21,6 @@
 # FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 # DEALINGS IN THE SOFTWARE.
 
-# Alpha version 201905013
 # Authors :
 #   Guilhain Averlant
 #   Eliette Catelin
@@ -140,6 +139,10 @@ from osgeo import osr
 # wkbXDR = 0
 
 
+def version():
+    return 'Alpha version 201905013'
+
+
 ##############
 #
 # DATA PRINTING
@@ -178,7 +181,6 @@ def print_line_separator(max_len_value_list):
 
 
 def print_features_data_table(geolayer, field_name_list=None, print_i_feat=True, table_type='RST', light=True, display_geo_data=False, max_len_coordinates=30):
-
 
     if not field_name_list:
         # create field name
@@ -271,9 +273,13 @@ def print_features_data_table(geolayer, field_name_list=None, print_i_feat=True,
 
 
         yield print_line(field_value_list, max_len_value_list)
+
         if table_type == 'RST':
-            if not light:
+            if light is False:
                 yield print_line_separator(max_len_value_list)
+
+    if table_type == 'RST':
+        yield print_line_separator(max_len_value_list)
 
 
 def print_metadata_field_table(geolayer, field_name_list=None, key_field_name='name', order_value=True, table_type='RST', light=True):
@@ -339,8 +345,8 @@ def print_metadata_field_table(geolayer, field_name_list=None, key_field_name='n
         if not light:
             yield line_separator
 
-    if light:
-        yield line_separator
+    if table_type == 'RST':
+        yield print_line_separator(max_len_value_list)
 
 ####
 #
