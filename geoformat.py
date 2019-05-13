@@ -21,7 +21,7 @@
 # FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 # DEALINGS IN THE SOFTWARE.
 
-# Alpha version 201905010
+# Alpha version 201905013
 # Authors :
 #   Guilhain Averlant
 #   Eliette Catelin
@@ -38,6 +38,106 @@ import zlib
 
 from osgeo import ogr
 from osgeo import osr
+
+## OGR METADATA
+
+####  Data Type
+# OFSTBoolean = 1
+# OFSTFloat32 = 3
+# OFSTInt16 = 2
+# OFSTNone = 0
+# OFTBinary = 8
+# OFTDate = 9
+# OFTDateTime = 11
+# OFTInteger = 0
+# OFTInteger64 = 12
+# OFTInteger64List = 13
+# OFTIntegerList = 1
+# OFTReal = 2
+# OFTRealList = 3
+# OFTString = 4
+# OFTStringList = 5
+# OFTTime = 10
+# OFTWideString = 6
+# OFTWideStringList = 7
+
+
+#### Geometry Type
+# wkb25Bit = -2147483648
+# wkb25DBit = -2147483648
+# wkbCircularString = 8
+# wkbCircularStringM = 2008
+# wkbCircularStringZ = 1008
+# wkbCircularStringZM = 3008
+# wkbCompoundCurve = 9
+# wkbCompoundCurveM = 2009
+# wkbCompoundCurveZ = 1009
+# wkbCompoundCurveZM = 3009
+# wkbCurve = 13
+# wkbCurveM = 2013
+# wkbCurvePolygon = 10
+# wkbCurvePolygonM = 2010
+# wkbCurvePolygonZ = 1010
+# wkbCurvePolygonZM = 3010
+# wkbCurveZ = 1013
+# wkbCurveZM = 3013
+# wkbGeometryCollection = 7
+# wkbGeometryCollection25D = -2147483641
+# wkbGeometryCollectionM = 2007
+# wkbGeometryCollectionZM = 3007
+# wkbLineString = 2
+# wkbLineString25D = -2147483646
+# wkbLineStringM = 2002
+# wkbLineStringZM = 3002
+# wkbLinearRing = 101
+# wkbMultiCurve = 11
+# wkbMultiCurveM = 2011
+# wkbMultiCurveZ = 1011
+# wkbMultiCurveZM = 3011
+# wkbMultiLineString = 5
+# wkbMultiLineString25D = -2147483643
+# wkbMultiLineStringM = 2005
+# wkbMultiLineStringZM = 3005
+# wkbMultiPoint = 4
+# wkbMultiPoint25D = -2147483644
+# wkbMultiPointM = 2004
+# wkbMultiPointZM = 3004
+# wkbMultiPolygon = 6
+# wkbMultiPolygon25D = -2147483642
+# wkbMultiPolygonM = 2006
+# wkbMultiPolygonZM = 3006
+# wkbMultiSurface = 12
+# wkbMultiSurfaceM = 2012
+# wkbMultiSurfaceZ = 1012
+# wkbMultiSurfaceZM = 3012
+# wkbNDR = 1
+# wkbNone = 100
+# wkbPoint = 1
+# wkbPoint25D = -2147483647
+# wkbPointM = 2001
+# wkbPointZM = 3001
+# wkbPolygon = 3
+# wkbPolygon25D = -2147483645
+# wkbPolygonM = 2003
+# wkbPolygonZM = 3003
+# wkbPolyhedralSurface = 15
+# wkbPolyhedralSurfaceM = 2015
+# wkbPolyhedralSurfaceZ = 1015
+# wkbPolyhedralSurfaceZM = 3015
+# wkbSurface = 14
+# wkbSurfaceM = 2014
+# wkbSurfaceZ = 1014
+# wkbSurfaceZM = 3014
+# wkbTIN = 16
+# wkbTINM = 2016
+# wkbTINZ = 1016
+# wkbTINZM = 3016
+# wkbTriangle = 17
+# wkbTriangleM = 2017
+# wkbTriangleZ = 1017
+# wkbTriangleZM = 3017
+# wkbUnknown = 0
+# wkbXDR = 0
 
 
 ##############
@@ -188,13 +288,14 @@ def print_metadata_field_table(geolayer, field_name_list=None, key_field_name='n
 
     dict_data = geolayer['metadata']['fields']
     if not field_name_list:
-        field_name_list = dict_data.items()[0][1].keys()
-
+        # field_name_list = dict_data.items()[0][1].keys()
+        key_0 = list(dict_data.keys())[0]
+        field_name_list = list(dict_data[key_0].keys())
 
     max_len_value_list = [len(str(field_name)) for field_name in field_name_list]
 
     # create a calling list who is
-    call_feature_order = dict_data.keys()
+    call_feature_order = list(dict_data.keys())
 
     # compute max len for data_value
     key_max_len = 0
@@ -460,7 +561,7 @@ def field_statistics(geolayer, statistic_field):
         
         for i, (field_name, statistic_type) in enumerate(statistic_field):
             # numeric computation on numeric field only
-            if geolayer['metadata']['fields'][field_name]['type'] in [0, 1, 2, 3]:
+            if geolayer['metadata']['fields'][field_name]['type'] in set([0, 1, 2, 3, 10, 11, 12, 13]):
                 if statistic_type.upper() == 'SUM':
                     statistic_result[i] += feature['attributes'][field_name]
                 elif statistic_type.upper() == 'MEAN':
@@ -989,15 +1090,15 @@ def union_by_split(geometry_list, split_factor=2):
         for i in range(split_factor):
             # first iteration
             if i == 0:
-                split_geometry_list = geometry_list[:len_list / split_factor]
+                split_geometry_list = geometry_list[:int(len_list / split_factor)]
             # last iteration
             elif i == split_factor - 1:
-                begin = (len_list / split_factor) * i
+                begin = int(len_list / split_factor) * i
                 split_geometry_list = geometry_list[begin:]
             # others iterations
             else:
-                begin = (len_list / split_factor) * i
-                end = (len_list / split_factor) * (i + 1)
+                begin = int(len_list / split_factor) * i
+                end = (int(len_list / split_factor)) * (i + 1)
                 split_geometry_list = geometry_list[begin:end]
 
             # adding union to geom list
@@ -1908,8 +2009,14 @@ def coordinates_to_bbox(coordinates):
             if i_pt == 0:
                 bbox[i_coord] = pt_coord
 
-            bbox[i_coord] = min(bbox[i_coord], pt_coord)
-            bbox[i_coord + len(point)] = max(bbox[i_coord + len(point)], pt_coord)
+            test_value_min_tuple = (bbox[i_coord], pt_coord)
+            bbox[i_coord] = min(value for value in test_value_min_tuple if value is not None)
+            # print(1, bbox)
+            # print(2, i_coord,  len(point), bbox[i_coord + len(point)], pt_coord)
+            # print(3, bbox[i_coord + len(point)])
+            # print(4, max(bbox[i_coord + len(point)], pt_coord))
+            test_value_max_tuple = (bbox[i_coord + len(point)], pt_coord)
+            bbox[i_coord + len(point)] = max(value for value in test_value_max_tuple if value is not None)
 
     return tuple(bbox)
 
