@@ -30,7 +30,7 @@
 
 import copy
 import os.path
-# import json
+import json
 import sys
 import time
 import zlib
@@ -1859,6 +1859,10 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, field_o
         layer.CreateFeature(feature_ogr)
 
     data_source.Destroy()
+
+
+
+
 
 #-----------------------------------------------------------------------------------------------------------------------
 
