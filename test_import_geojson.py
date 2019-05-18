@@ -159,6 +159,12 @@ def geojson_object_to_geolayer(geojson_object, name):
 def geojson_file_to_geolayer(path):
     import os
 
+    if not os.path.isfile(path):
+        # test relative path
+        dirname = os.path.dirname(__file__)
+        path = os.path.join(dirname, path)
+        print(path)
+
     if os.path.isfile(path):
 
         basename = os.path.basename(path)
@@ -178,5 +184,5 @@ def geojson_file_to_geolayer(path):
         sys.exit('error: your path must be a file path')
 
 
-path = '/home/gaverlant/PycharmProjects/GAV/Geoformat/data/geojson/traces-du-reseau-ferre-idf_merdique.geojson'
+path = 'data/geojson/traces-du-reseau-ferre-idf.geojson'
 geojson_file_to_geolayer(path)
