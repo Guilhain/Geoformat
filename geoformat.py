@@ -1840,21 +1840,21 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, field_o
             # # on affecte la géométrie à la feature_ogr
             feature_ogr.SetGeometry(geom_ogr)
 
-        # test de présence d'attribut dans la feature si oui on l'écrit
+        # test if attributes data in feature
         if 'attributes' in feature_geoformat:
-            # on affecte la valeur de chacun des champs
+            # loop on each layer [metadata] fields
             for field_name in geolayer['metadata']['fields']:
-                # récupére le vrai nom du champ dans la table de correspondance des champs
+                # we recuperate true field name [in case it has been truncated]
                 true_field_name = ct_field_name[field_name]
                 if field_name in feature_geoformat['attributes']:
                     value_field = feature_geoformat['attributes'][field_name]
-                    # write data if error change field_value to string
-                    try:
-                        feature_ogr.SetField(true_field_name, value_field)
-                    except NotImplementedError:
-                        feature_ogr.SetField(true_field_name, str(value_field))
-                else:
-                    feature_ogr.SetField(true_field_name, None)
+                    # if field value is not NULL
+                    if value_field is not None:
+                        # write data if error change field_value to string
+                        try:
+                            feature_ogr.SetField(true_field_name, value_field)
+                        except NotImplementedError:
+                            feature_ogr.SetField(true_field_name, str(value_field))
 
         layer.CreateFeature(feature_ogr)
 
