@@ -140,7 +140,7 @@ from osgeo import osr
 
 
 def version():
-    return 'Alpha version 201905013'
+    return 'Alpha version 20190522'
 
 
 ##############
