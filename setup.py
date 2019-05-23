@@ -4,12 +4,11 @@ from setuptools import setup
 markdown_path = 'README.md'
 
 with open(markdown_path) as read_me_file:
-# with open(markdown_path, encoding='utf-8') as read_me_file:
     read_me_file_txt = read_me_file.read()
 
 setup(
     name='geoformat',
-    version='201905013',
+    version='20190523',
     url='https://framagit.org/Guilhain/Geoformat',
     license='MIT',
     author='Guilhain Averlant',
