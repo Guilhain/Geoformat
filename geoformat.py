@@ -356,37 +356,16 @@ def print_metadata_field_table(geolayer, field_name_list=None, key_field_name='n
 ###
 
 def clause_where(geolayer, field_name, predicate, values):
-    """
 
-    example for claus_where_dict :
-           claus_where_dict= {'field_predicate': {
-                                    'foo_field_name': {
-                                        'predicate': '=',
-                                        'values': [0, 1, 2]
-                                    }
-                                }
-                            }
-
-
-    :param geolayer:
-    :param clause_where_dict:
-    :param field_combination:
-    :return:
-    """
-
-
-
-    # transform value to iterable variable
+    # transform values to iterate variable
     if not isinstance(values, (list, tuple)):
         if isinstance(values, tuple):
             values = list(values)
         else:
             values = [values]
-
-
-    # initialize output
+    # init result list
     i_feat_list = []
-    # loop on each features
+    # loop on geolayer
     for i_feat in geolayer['features']:
         feature = geolayer['features'][i_feat]
         feature_value = feature['attributes'][field_name]
@@ -423,11 +402,10 @@ def clause_where(geolayer, field_name, predicate, values):
                     if not feature_value:
                         save_i_feat = True
 
-                if save_i_feat:
-                    i_feat_list.append(i_feat)
+        if save_i_feat:
+            i_feat_list.append(i_feat)
 
     return i_feat_list
-
 
 
 
@@ -440,8 +418,7 @@ def clause_where_combination(geolayer, clause_where_dict):
                                         'predicate': '=',
                                         'values': [0, 1, 2]
                                     }
-                                },
-                                field_combination: ['OR', 'AND']
+                                }
                             }
 
 
