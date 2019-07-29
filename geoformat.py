@@ -140,7 +140,7 @@ from osgeo import osr
 
 
 def version():
-    return 'Alpha version 201905013'
+    return 'Alpha version 20190523'
 
 
 ##############
@@ -355,7 +355,61 @@ def print_metadata_field_table(geolayer, field_name_list=None, key_field_name='n
 # The CLAUSE functions return a directly a list of i_feat or a dict with a list associates to each key of i_feat
 ###
 
-def clause_where(geolayer, clause_where_dict):
+def clause_where(geolayer, field_name, predicate, values):
+
+    # transform values to iterate variable
+    if not isinstance(values, (list, tuple)):
+        if isinstance(values, tuple):
+            values = list(values)
+        else:
+            values = [values]
+    # init result list
+    i_feat_list = []
+    # loop on geolayer
+    for i_feat in geolayer['features']:
+        feature = geolayer['features'][i_feat]
+        feature_value = feature['attributes'][field_name]
+
+        # save feature_value in list by default
+        if isinstance(feature_value, (list, tuple, set)):
+            feature_value_list = feature_value
+        else:
+            feature_value_list = [feature_value]
+
+        save_i_feat = False
+        # loop on feature_value_list
+        for feature_value in feature_value_list:
+            if '=' in predicate or 'IN' in predicate or predicate == 'LIKE' or predicate == 'BETWEEN':
+                if feature_value in values:
+                    save_i_feat = True
+                    break
+
+            if predicate in '<>' or predicate == 'BETWEEN':
+                if predicate == '<>':
+                    if feature_value not in values:
+                        save_i_feat = True
+                else:
+                    if (predicate == '>' or predicate == 'BETWEEN') and feature_value > values[0]:
+                        save_i_feat = True
+                    if (predicate == '<' or predicate == 'BETWEEN') and feature_value < values[-1]:
+                        save_i_feat = True
+
+            if 'IS' in predicate:
+                if 'NOT' in predicate:
+                    if feature_value:
+                        save_i_feat = True
+                else:
+                    if not feature_value:
+                        save_i_feat = True
+
+        if save_i_feat:
+            i_feat_list.append(i_feat)
+
+    return i_feat_list
+
+
+
+def clause_where_combination(geolayer, clause_where_dict):
     """
 
     example for claus_where_dict :
@@ -443,7 +497,7 @@ def clause_where(geolayer, clause_where_dict):
                         final_i_feat_set = field_name_i_feat_set
                     else:
                         final_i_feat_set.intersection_update(field_name_i_feat_set)
-                        
+
             final_i_feat_list = list(final_i_feat_set)
             return final_i_feat_list
         else:
@@ -1840,21 +1894,21 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, field_o
             # # on affecte la géométrie à la feature_ogr
             feature_ogr.SetGeometry(geom_ogr)
 
-        # test de présence d'attribut dans la feature si oui on l'écrit
+        # test if attributes data in feature
         if 'attributes' in feature_geoformat:
-            # on affecte la valeur de chacun des champs
+            # loop on each layer [metadata] fields
             for field_name in geolayer['metadata']['fields']:
-                # récupére le vrai nom du champ dans la table de correspondance des champs
+                # we recuperate true field name [in case it has been truncated]
                 true_field_name = ct_field_name[field_name]
                 if field_name in feature_geoformat['attributes']:
                     value_field = feature_geoformat['attributes'][field_name]
-                    # write data if error change field_value to string
-                    try:
-                        feature_ogr.SetField(true_field_name, value_field)
-                    except NotImplementedError:
-                        feature_ogr.SetField(true_field_name, str(value_field))
-                else:
-                    feature_ogr.SetField(true_field_name, None)
+                    # if field value is not NULL
+                    if value_field is not None:
+                        # write data if error change field_value to string
+                        try:
+                            feature_ogr.SetField(true_field_name, value_field)
+                        except NotImplementedError:
+                            feature_ogr.SetField(true_field_name, str(value_field))
 
         layer.CreateFeature(feature_ogr)
 

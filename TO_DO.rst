@@ -1,5 +1,13 @@
 
 Clause(s)
 ===========
+
 - Harmonise output
-- add multiple value in order_by
+- use index (if exists)
+- add multiple value (cobminatio)in order_by
+- add multiple combination in where
+
+Other(s)
+========
+
+- create new geolayer skeleton inspire from existing geolayer
