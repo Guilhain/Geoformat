@@ -1,6 +1,5 @@
 from setuptools import setup
 
-
 markdown_path = 'README.md'
 
 with open(markdown_path) as read_me_file:
