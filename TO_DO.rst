@@ -16,3 +16,17 @@ Other(s)
 ========
 
 - create new geolayer skeleton inspire from existing geolayer
+
+
+
+Coding doctrine
+================
+
+variables
+---------
+
+
+KEY format
+----------
+a format key is always test in lower case and resitute in lowercase
+a geometry name must be agnostic. it is always tested in uppercase and is restitute in
