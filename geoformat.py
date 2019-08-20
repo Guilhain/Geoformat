@@ -800,7 +800,7 @@ def verify_geom_compatibility(driver_name, metadata_geometry_type):
 
     """
 
-    if isinstance(metadata_geometry_type, str):
+    if isinstance(metadata_geometry_type, (str, int)):
         metadata_geometry_type = [metadata_geometry_type]
 
     set_geometry_type = set(metadata_geometry_type)
