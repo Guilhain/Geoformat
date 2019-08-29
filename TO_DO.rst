@@ -1,24 +1,3 @@
-Convex Hull
-============
-
-sources : https://en.wikibooks.org/wiki/Algorithm_Implementation/Geometry/Convex_hull/Monotone_chain
-
-
-Clause(s)
-===========
-
-- Harmonise output
-- use index (if exists)
-- add multiple value (cobminatio)in order_by
-- add multiple combination in where
-
-Other(s)
-========
-
-- create new geolayer skeleton inspire from existing geolayer
-
-
-
 Coding doctrine
 ================
 
@@ -29,4 +8,43 @@ variables
 KEY format
 ----------
 a format key is always test in lower case and resitute in lowercase
-a geometry name must be agnostic. it is always tested in uppercase and is restitute in
+a geometry name must be agnostic. it is always tested in uppercase and is restitute in human readable string :
+
+- 'Point',
+- 'LineString',
+- 'Polygon',
+- 'MultiPoint',
+- 'MultiLineString',
+- 'MultiPolygon',
+- 'GeometryCollection'
+
+
+Active Branch
+=============
+
+Convex Hull
+----------
+
+sources : https://en.wikibooks.org/wiki/Algorithm_Implementation/Geometry/Convex_hull/Monotone_chain
+
+
+Idea(s)
+========
+
+- create new geolayer skeleton inspire from existing geolayer
+- add ogr layer in ogr_layer_to geolayer
+- add ogr data source object in ogr_layers_to_geolayer
+
+Old Branch
+==========
+
+Clause(s)
+-------
+
+- Harmonise output
+- use index (if exists)
+- add multiple value (cobminatio)in order_by [CANCEL]
+- add multiple combination in where [CANCEL]
+
+
+
