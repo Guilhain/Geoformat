@@ -1,9 +1,12 @@
 Coding doctrine
 ================
 
+GEOMETRIES
+----------
+When it is possible force geometries coordinates data like input is an MULTI GEOMETRY
+
 variables
 ---------
-
 
 KEY format
 ----------
@@ -30,7 +33,7 @@ sources : https://en.wikibooks.org/wiki/Algorithm_Implementation/Geometry/Convex
 
 Idea(s)
 ========
-
+- add function in MAP-1635 scri
 - create new geolayer skeleton inspire from existing geolayer
 - add ogr layer in ogr_layer_to geolayer
 - add ogr data source object in ogr_layers_to_geolayer
