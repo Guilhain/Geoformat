@@ -18,9 +18,69 @@ $ pip install geoformat
 
 
 
-### Geoformat structure
+## Geoformat structure
 
 ![Strucutre of Geoformat](https://framagit.org/Guilhain/Geoformat/raw/master/images/geoformat.png)
+
+## Geoformat metadata
+
+'metadata' key in geolayer root structure is used to inform the structure of the geolayer.
+
+If geolayer contains attribute data "fields" key must be filled in.
+If geolayer contains geometries data "geometry_ref" key must be filled in.
+
+
+### field type
+
+Each field in geolayer must be filed in "metadata" => "fields" structure.
+
+Is informed : 
+    - field name
+        - field type : you have to give code of field type (see table below)
+        - field width 
+        - field precision
+        - field index
+        
+ 
+| Code | Name           |
+|------|----------------|
+| 0    | Integer        |
+| 1    | Boolean        |
+| 2    | Real           |
+| 3    | RealList       |
+| 4    | String         |
+| 5    | StringList     |
+| 6    | WideString     |
+| 7    | WideStringList |
+| 8    | Binary         |
+| 9    | Date           |
+| 10   | DateList       |
+| 11   | DateTime       |
+| 12   | Integer64      |
+| 13   | Integer64List  |
+
+### Geometry type
+
+Each geometrie in geolayer must be filed in "metadata" => "geometry_ref" structure.
+
+Is informed 
+    - type : each geometries type code present in geolayer (see table below)
+    - crs :  coordinate reference systeme in WKT format or EPSG
+
+| Code | Name               |
+|------|--------------------|
+| 0    | Unknown            |
+| 1    | Point              |
+| 2    | LineString         |
+| 3    | Polygon            |
+| 4    | MultiPoint         |
+| 5    | MultiLinestring    |
+| 6    | MultiPolygon       |
+| 7    | GeometryCollection |
+| 100  | None               |
+
+
+## Examples 
 
 ### Open a geocontainer
 
