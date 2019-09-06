@@ -1041,6 +1041,194 @@ def merge_geometries(geom_a, geom_b, bbox=True):
 
     return new_geom
 
+def euclidean_distance(point_a, point_b):
+    """
+    retunn Euclidean distance between two points
+
+    :param point_a:
+    :param point_b:
+    :return: Euclidean distance between two points
+    """
+    (x_a, y_a) = point_a
+    (x_b, y_b) = point_b
+    return ((x_b - x_a) ** 2 + (y_b - y_a) ** 2) ** 0.5
+
+
+def manhattan_distance(point_a, point_b):
+    """
+    return Manhattan distance between to points
+
+    :param point_a:
+    :param point_b:
+    :return: Manhattan distance between to points
+    """
+    x1, y1 = point_a
+    x2, y2 = point_b
+    return float(abs(x1 - x2) + abs(y1 - y2))
+
+
+def linear_parameter(segment):
+    """ Permet de connaitre les inconnues, pente et origine de la fonction à l'origine, de la fonction affine passant par deux points a et b
+
+    Varialbes en entrée :
+    x_a = coordonnée en X du point a
+    y_a = coordonnée en Y du point a
+    x_b = coordonnée en X du point b
+    y_b = coordonnée en Y du point b
+
+    Valeurs retournées :
+    a = pente (coefficient multiplicateur) de la fonction joignant les deux points
+    b = 'ordonnée à l'origine de la fonction joignant les deux points
+    """
+
+    ((x_a, y_a), (x_b, y_b)) = segment
+    if x_b != x_a:
+        a = (y_b - y_a) / (x_b - x_a)
+        b = y_a - (x_a * a)
+    else:
+        a = 'VERTICAL'
+        b = y_b
+
+    return a, b
+
+def perpendicular_linear_parameter(a, b, point):
+    """Permet d'avoir la fonction perpendiculaire à une fonction à un point donné.
+
+    Variables en entée : 
+    a = pente (coefficient multiplicateur) de la fonction d'origine
+    b = l'ordonnée à l'origine de la fonction
+    x_a  = coordonnée en abscisse du point de fonction où devra passer la fonction perpendiculaire
+    y_a  = coordonnée en ordonnée du point de fonction où devra passer la fonction perpendiculaire
+
+    Valeurs retrournées :
+    a_bis = pente de la nouvelle fonction perpendiculaire
+    b_bis = ordonnée à l'origine de la fonction perpendiculaire
+
+    NB : si les valeurs de retour sont  sont None c'est que la fonction indiquée est de type x = k
+    """
+    x_a, y_a = point
+    if a == 0:
+        a_bis = None
+        b_bis = None
+    else:
+        a_bis = -1 / a
+        b_bis = y_a - (x_a * a_bis)
+        
+    return a_bis, b_bis
+
+
+def point_at_distance_on_line(a, b, point, distance, offset_distance=None):
+    """ Fonction permettant de connaitre l'emplacement en X et Y d'un point situé à une distance donnée d'un point sur une fonction définie
+
+    Variable en entrée :
+    a = pente (coefficient multiplicateur) de la fonction de référence
+    b = ordonnée à l'origine de la fonction de référence
+    x_a = coordonnée du point, en X, sur la fonction à partir duquel on veut calculer une distance
+    y_b = coordonnée du point, en Y, sur la fonction à partir duquel on veut calculer une distance
+    distance  = distance (unité du système de projection) à laquelle on veut aller chercher les coordonnées du points.
+
+    Valeurs retournées :
+    x = coordonnée en X du point sur la fonction de référence à la distance choisie
+    y = coordonnée en Y du point sur la fonction de référence à la distance choisie
+    """
+    x_a, y_a = point
+    if a == 'VERTICAL':
+        x_b = x_a
+        y_b = y_a + distance
+    else:
+        x_b = x_a + (distance / ((1 + a ** 2) ** 0.5))
+        y_b = a * x_b + b
+
+    new_point = x_b, y_b
+
+    if offset_distance:
+        perp_a, perp_b = perpendicular_linear_parameter(a, b, new_point)
+        offset_x, offset_y = point_at_distance_on_line(perp_a, perp_b, new_point, offset_distance, offset_distance=None)
+        new_point = offset_x, offset_y
+
+    return new_point
+
+def point_on_segment_range(segment, step_distance, offset_distance=None):
+    """
+
+    :param segment:
+    :param step_distance:
+    :return:
+    """
+    start_point, end_point = segment
+    native_step_distance = step_distance
+    a, b = linear_parameter((start_point, end_point))
+    # test because direction of the linestring can be different from the direction of an affine line
+    if euclidean_distance(start_point,
+                          point_at_distance_on_line(a, b, end_point, step_distance, offset_distance=offset_distance)) < euclidean_distance(
+            start_point, end_point):
+        step_distance = -step_distance
+
+    distance = euclidean_distance(start_point, end_point)
+
+    while distance > native_step_distance:
+        start_point = point_at_distance_on_line(a, b, start_point, step_distance, offset_distance=offset_distance)
+        yield start_point
+        distance = euclidean_distance(start_point, end_point)
+
+
+def points_on_linestring_distance(linestring, step_distance, offset_distance=None):
+    """
+    Return a generator that is a point on a given linestring at a given step_distance
+
+    :param linestring:
+    :param step_distance:
+    :param offset_distance: if you want you can add an offset to final on point value
+    :return:
+    """
+
+    def points_on_linestring_part(coordinates, step_distance, offset_distance=None):
+
+        # note about remaining_distance
+        # remaining_distance is the distance that remain after a new vertex (because when there is a new vertex we have
+        # to recompute the step_distance remaining
+
+        # loop on each coordinate
+        for i_point, point in enumerate(coordinates):
+            if i_point == 0:
+                yield {'type': 'Point', 'coordinates': point}
+                previous_point = point
+                # init remaining distance
+                remaining_distance = 0
+            else:
+                remaining_step_distance = step_distance - remaining_distance
+                # for just one iteration
+                segment = (previous_point, point)
+                for new_point in point_on_segment_range(segment, remaining_step_distance, offset_distance=offset_distance):
+                    yield {'type': 'Point', 'coordinates': new_point}
+                    # reinit values
+                    remaining_distance = 0
+                    previous_point = new_point
+                    segment = (previous_point, point)
+                    break # just one iteration
+
+                # pass_on_loop check if we iterate on loop below
+                pass_on_loop = False
+                for new_point in point_on_segment_range(segment, step_distance, offset_distance=offset_distance):
+                    yield {'type': 'Point', 'coordinates': new_point}
+                    remaining_distance = euclidean_distance(new_point, point)
+                    pass_on_loop = True
+
+                # if no iteration en loop above we recalculate remaining distance for next point on coordinates
+                if not pass_on_loop:
+                    remaining_distance += euclidean_distance(point, previous_point)
+
+                previous_point = point
+
+    # force coordinates to MULTI
+    coordinates = linestring['coordinates']
+    if 'MULTI' not in linestring['type'].upper():
+        coordinates = [coordinates]
+
+    for linestring_part in coordinates:
+        for point in points_on_linestring_part(linestring_part, step_distance, offset_distance=offset_distance):
+            yield point
+
 
 def reproject_geometry(geometry, in_crs, out_crs):
     ogr_geometry = geojson_to_ogr_geom(geometry)

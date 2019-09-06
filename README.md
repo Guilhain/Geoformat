@@ -30,7 +30,7 @@ If geolayer contains attribute data "fields" key must be filled in.
 If geolayer contains geometries data "geometry_ref" key must be filled in.
 
 
-### field type
+### Field type
 
 Each field in geolayer must be filed in "metadata" => "fields" structure.
 
