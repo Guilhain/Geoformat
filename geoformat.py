@@ -1067,7 +1067,7 @@ def manhattan_distance(point_a, point_b):
     return float(abs(x1 - x2) + abs(y1 - y2))
 
 
-def linear_parameter(segment):
+def line_parameters(segment):
     """ Permet de connaitre les inconnues, pente et origine de la fonction à l'origine, de la fonction affine passant par deux points a et b
 
     Varialbes en entrée :
@@ -1089,9 +1089,9 @@ def linear_parameter(segment):
         a = 'VERTICAL'
         b = y_b
 
-    return a, b
+    return {'slope': a, 'y-intercept': b}
 
-def perpendicular_linear_parameter(a, b, point):
+def perpendicular_line_parameters(line_parameters, point):
     """Permet d'avoir la fonction perpendiculaire à une fonction à un point donné.
 
     Variables en entée : 
@@ -1106,18 +1106,24 @@ def perpendicular_linear_parameter(a, b, point):
 
     NB : si les valeurs de retour sont  sont None c'est que la fonction indiquée est de type x = k
     """
+    a = line_parameters['slope']
+    b = line_parameters['y-intercept']
+
     x_a, y_a = point
     if a == 0:
-        a_bis = None
-        b_bis = None
+        a_bis = 'VERTICAL'
+        b_bis = b
+    elif a == 'VERTICAL':
+        a_bis = 0
+        b_bis = b
     else:
         a_bis = -1 / a
         b_bis = y_a - (x_a * a_bis)
         
-    return a_bis, b_bis
+    return {"slope": a_bis, 'y-intercept': b_bis}
 
 
-def point_at_distance_on_line(a, b, point, distance, offset_distance=None):
+def point_at_distance_on_linestring(line_parameters, point, distance, offset_distance=None):
     """ Fonction permettant de connaitre l'emplacement en X et Y d'un point situé à une distance donnée d'un point sur une fonction définie
 
     Variable en entrée :
@@ -1131,6 +1137,9 @@ def point_at_distance_on_line(a, b, point, distance, offset_distance=None):
     x = coordonnée en X du point sur la fonction de référence à la distance choisie
     y = coordonnée en Y du point sur la fonction de référence à la distance choisie
     """
+    a = line_parameters['slope']
+    b = line_parameters['y-intercept']
+
     x_a, y_a = point
     if a == 'VERTICAL':
         x_b = x_a
@@ -1142,8 +1151,8 @@ def point_at_distance_on_line(a, b, point, distance, offset_distance=None):
     new_point = x_b, y_b
 
     if offset_distance:
-        perp_a, perp_b = perpendicular_linear_parameter(a, b, new_point)
-        offset_x, offset_y = point_at_distance_on_line(perp_a, perp_b, new_point, offset_distance, offset_distance=None)
+        perpendicular_parameter = perpendicular_line_parameters(line_parameters, new_point)
+        offset_x, offset_y = point_at_distance_on_linestring(perpendicular_parameter, new_point, distance=offset_distance, offset_distance=None)
         new_point = offset_x, offset_y
 
     return new_point
@@ -1157,17 +1166,17 @@ def point_on_segment_range(segment, step_distance, offset_distance=None):
     """
     start_point, end_point = segment
     native_step_distance = step_distance
-    a, b = linear_parameter((start_point, end_point))
+    line_parameter = line_parameters((start_point, end_point))
     # test because direction of the linestring can be different from the direction of an affine line
     if euclidean_distance(start_point,
-                          point_at_distance_on_line(a, b, end_point, step_distance, offset_distance=offset_distance)) < euclidean_distance(
+                          point_at_distance_on_linestring(line_parameter, end_point, step_distance, offset_distance=offset_distance)) < euclidean_distance(
             start_point, end_point):
         step_distance = -step_distance
 
     distance = euclidean_distance(start_point, end_point)
 
     while distance > native_step_distance:
-        start_point = point_at_distance_on_line(a, b, start_point, step_distance, offset_distance=offset_distance)
+        start_point = point_at_distance_on_linestring(line_parameter, start_point, step_distance, offset_distance=offset_distance)
         yield start_point
         distance = euclidean_distance(start_point, end_point)
 
@@ -1176,10 +1185,10 @@ def points_on_linestring_distance(linestring, step_distance, offset_distance=Non
     """
     Return a generator that is a point on a given linestring at a given step_distance
 
-    :param linestring:
-    :param step_distance:
+    :param linestring: LineString or MultiLineString geometrie
+    :param step_distance: distance between each steps
     :param offset_distance: if you want you can add an offset to final on point value
-    :return:
+    :return: Point geometrie
     """
 
     def points_on_linestring_part(coordinates, step_distance, offset_distance=None):
@@ -1191,28 +1200,50 @@ def points_on_linestring_distance(linestring, step_distance, offset_distance=Non
         # loop on each coordinate
         for i_point, point in enumerate(coordinates):
             if i_point == 0:
-                yield {'type': 'Point', 'coordinates': point}
                 previous_point = point
                 # init remaining distance
                 remaining_distance = 0
             else:
                 remaining_step_distance = step_distance - remaining_distance
-                # for just one iteration
                 segment = (previous_point, point)
-                for new_point in point_on_segment_range(segment, remaining_step_distance, offset_distance=offset_distance):
-                    yield {'type': 'Point', 'coordinates': new_point}
-                    # reinit values
+                
+                # yield first point
+                if i_point == 1:
+                    if offset_distance:
+                        line_parameter = line_parameters(segment)
+                        perp_parameter = perpendicular_line_parameters(line_parameter, previous_point)
+                        first_point = point_at_distance_on_linestring(perp_parameter, previous_point, distance=offset_distance)
+                        yield {'type': 'Point', 'coordinates': first_point}
+                    else:
+                        yield {'type': 'Point', 'coordinates': previous_point}
+
+                # for just one iteration
+                for new_point in point_on_segment_range(segment, remaining_step_distance, offset_distance=None):
                     remaining_distance = 0
+                    # reinit values
                     previous_point = new_point
                     segment = (previous_point, point)
+                    # here we cannot use offset_distance directly in point_on_segment_range used above because we have
+                    # to keep initial segment direction. Then we recompute offset new_point.
+                    if offset_distance:
+                        line_parameter = line_parameters(segment)
+                        perp_parameter = perpendicular_line_parameters(line_parameter, new_point)
+                        new_point = point_at_distance_on_linestring(perp_parameter, new_point, distance=offset_distance)
+                    yield {'type': 'Point', 'coordinates': new_point}
                     break # just one iteration
 
                 # pass_on_loop check if we iterate on loop below
                 pass_on_loop = False
-                for new_point in point_on_segment_range(segment, step_distance, offset_distance=offset_distance):
-                    yield {'type': 'Point', 'coordinates': new_point}
+                for new_point in point_on_segment_range(segment, step_distance, offset_distance=None):
                     remaining_distance = euclidean_distance(new_point, point)
                     pass_on_loop = True
+                    # here we cannot use offset_distance directly in point_on_segment_range used above because we have
+                    # to calculate the remain distance on non offseted point before. Then we recompute offset new_point
+                    if offset_distance:
+                        line_parameter = line_parameters(segment)
+                        perp_parameter = perpendicular_line_parameters(line_parameter, new_point)
+                        new_point = point_at_distance_on_linestring(perp_parameter, new_point, distance=offset_distance)
+                    yield {'type': 'Point', 'coordinates': new_point}
 
                 # if no iteration en loop above we recalculate remaining distance for next point on coordinates
                 if not pass_on_loop:
@@ -2217,6 +2248,20 @@ def create_attribute_index(geolayer, field_name):
             index_dico['index'][field_value] = [i_feat]
 
     return index_dico
+
+
+def pairwise(iterable):
+    """
+    from https://stackoverflow.com/questions/5764782/iterate-through-pairs-of-items-in-a-python-list?lq=1
+    iterable = [s0, s1, s2, s3, ...]
+    return ((s0,s1), (s1,s2), (s2, s3), ...)
+
+    """
+    from itertools import tee, izip
+
+    a, b = tee(iterable)
+    next(b, None)
+    return izip(a, b)
 
 
 def coordinates_to_point(coordinates):
