@@ -1068,17 +1068,11 @@ def manhattan_distance(point_a, point_b):
 
 
 def line_parameters(segment):
-    """ Permet de connaitre les inconnues, pente et origine de la fonction à l'origine, de la fonction affine passant par deux points a et b
+    """
+    Deduces from a segment lines (slope and  y-intercept) parameters passing through this segment
 
-    Varialbes en entrée :
-    x_a = coordonnée en X du point a
-    y_a = coordonnée en Y du point a
-    x_b = coordonnée en X du point b
-    y_b = coordonnée en Y du point b
-
-    Valeurs retournées :
-    a = pente (coefficient multiplicateur) de la fonction joignant les deux points
-    b = 'ordonnée à l'origine de la fonction joignant les deux points
+    :param segment: input segment
+    :return: a dict with two linears parameters : slope AND y_intercept
     """
 
     ((x_a, y_a), (x_b, y_b)) = segment
@@ -1092,20 +1086,14 @@ def line_parameters(segment):
     return {'slope': a, 'y-intercept': b}
 
 def perpendicular_line_parameters(line_parameters, point):
-    """Permet d'avoir la fonction perpendiculaire à une fonction à un point donné.
-
-    Variables en entée : 
-    a = pente (coefficient multiplicateur) de la fonction d'origine
-    b = l'ordonnée à l'origine de la fonction
-    x_a  = coordonnée en abscisse du point de fonction où devra passer la fonction perpendiculaire
-    y_a  = coordonnée en ordonnée du point de fonction où devra passer la fonction perpendiculaire
-
-    Valeurs retrournées :
-    a_bis = pente de la nouvelle fonction perpendiculaire
-    b_bis = ordonnée à l'origine de la fonction perpendiculaire
-
-    NB : si les valeurs de retour sont  sont None c'est que la fonction indiquée est de type x = k
     """
+    Gives perpendicular lines parameters of a line passing through a point from an original line parameters
+
+    :param line_parameters: original line parameter
+    :param point: point of origin which serves as a pivot for calculating the parameters of perpendicular lines
+    :return:
+    """
+
     a = line_parameters['slope']
     b = line_parameters['y-intercept']
 
@@ -1123,20 +1111,18 @@ def perpendicular_line_parameters(line_parameters, point):
     return {"slope": a_bis, 'y-intercept': b_bis}
 
 
-def point_at_distance_on_linestring(line_parameters, point, distance, offset_distance=None):
-    """ Fonction permettant de connaitre l'emplacement en X et Y d'un point situé à une distance donnée d'un point sur une fonction définie
-
-    Variable en entrée :
-    a = pente (coefficient multiplicateur) de la fonction de référence
-    b = ordonnée à l'origine de la fonction de référence
-    x_a = coordonnée du point, en X, sur la fonction à partir duquel on veut calculer une distance
-    y_b = coordonnée du point, en Y, sur la fonction à partir duquel on veut calculer une distance
-    distance  = distance (unité du système de projection) à laquelle on veut aller chercher les coordonnées du points.
-
-    Valeurs retournées :
-    x = coordonnée en X du point sur la fonction de référence à la distance choisie
-    y = coordonnée en Y du point sur la fonction de référence à la distance choisie
+def point_at_distance_with_line_parameters(point, line_parameters, distance, offset_distance=None):
     """
+    Returns an point at distance to a input_point with a direction define by line parameters
+    optional: add an offset distance (perpendicular to line_parameters value)
+
+    :param point: input point
+    :param line_parameters: line parameter that define direction to the new point
+    :param distance: distance between input point to output point
+    :param offset_distance: in option you can add a perpendicular offset input point
+    :return: output point
+    """
+
     a = line_parameters['slope']
     b = line_parameters['y-intercept']
 
@@ -1148,20 +1134,24 @@ def point_at_distance_on_linestring(line_parameters, point, distance, offset_dis
         x_b = x_a + (distance / ((1 + a ** 2) ** 0.5))
         y_b = a * x_b + b
 
-    new_point = x_b, y_b
+    ouput_point = x_b, y_b
 
     if offset_distance:
-        perpendicular_parameter = perpendicular_line_parameters(line_parameters, new_point)
-        offset_x, offset_y = point_at_distance_on_linestring(perpendicular_parameter, new_point, distance=offset_distance, offset_distance=None)
-        new_point = offset_x, offset_y
+        perpendicular_parameter = perpendicular_line_parameters(line_parameters, ouput_point)
+        offset_x, offset_y = point_at_distance_with_line_parameters(perpendicular_parameter, ouput_point, distance=offset_distance, offset_distance=None)
+        ouput_point = offset_x, offset_y
 
-    return new_point
+    return ouput_point
+
 
 def point_on_segment_range(segment, step_distance, offset_distance=None):
     """
+    Iterator send point coordinates on a segment at a given step distance.
+    optional: add an offset distance (perpendicular to line_parameters value)
 
     :param segment:
     :param step_distance:
+    :param offset_distance:
     :return:
     """
     start_point, end_point = segment
@@ -1169,21 +1159,22 @@ def point_on_segment_range(segment, step_distance, offset_distance=None):
     line_parameter = line_parameters((start_point, end_point))
     # test because direction of the linestring can be different from the direction of an affine line
     if euclidean_distance(start_point,
-                          point_at_distance_on_linestring(line_parameter, end_point, step_distance, offset_distance=offset_distance)) < euclidean_distance(
+                          point_at_distance_with_line_parameters(line_parameter, end_point, step_distance, offset_distance=offset_distance)) < euclidean_distance(
             start_point, end_point):
         step_distance = -step_distance
 
     distance = euclidean_distance(start_point, end_point)
 
     while distance > native_step_distance:
-        start_point = point_at_distance_on_linestring(line_parameter, start_point, step_distance, offset_distance=offset_distance)
+        start_point = point_at_distance_with_line_parameters(line_parameter, start_point, step_distance, offset_distance=offset_distance)
         yield start_point
         distance = euclidean_distance(start_point, end_point)
 
 
 def points_on_linestring_distance(linestring, step_distance, offset_distance=None):
     """
-    Return a generator that is a point on a given linestring at a given step_distance
+    Return a point geometry that is a point on a given linestring at a given step_distance
+    optional: add an offset distance (perpendicular to line_parameters value)
 
     :param linestring: LineString or MultiLineString geometrie
     :param step_distance: distance between each steps
@@ -1212,7 +1203,7 @@ def points_on_linestring_distance(linestring, step_distance, offset_distance=Non
                     if offset_distance:
                         line_parameter = line_parameters(segment)
                         perp_parameter = perpendicular_line_parameters(line_parameter, previous_point)
-                        first_point = point_at_distance_on_linestring(perp_parameter, previous_point, distance=offset_distance)
+                        first_point = point_at_distance_with_line_parameters(perp_parameter, previous_point, distance=offset_distance)
                         yield {'type': 'Point', 'coordinates': first_point}
                     else:
                         yield {'type': 'Point', 'coordinates': previous_point}
@@ -1228,7 +1219,7 @@ def points_on_linestring_distance(linestring, step_distance, offset_distance=Non
                     if offset_distance:
                         line_parameter = line_parameters(segment)
                         perp_parameter = perpendicular_line_parameters(line_parameter, new_point)
-                        new_point = point_at_distance_on_linestring(perp_parameter, new_point, distance=offset_distance)
+                        new_point = point_at_distance_with_line_parameters(perp_parameter, new_point, distance=offset_distance)
                     yield {'type': 'Point', 'coordinates': new_point}
                     break # just one iteration
 
@@ -1242,7 +1233,7 @@ def points_on_linestring_distance(linestring, step_distance, offset_distance=Non
                     if offset_distance:
                         line_parameter = line_parameters(segment)
                         perp_parameter = perpendicular_line_parameters(line_parameter, new_point)
-                        new_point = point_at_distance_on_linestring(perp_parameter, new_point, distance=offset_distance)
+                        new_point = point_at_distance_with_line_parameters(perp_parameter, new_point, distance=offset_distance)
                     yield {'type': 'Point', 'coordinates': new_point}
 
                 # if no iteration en loop above we recalculate remaining distance for next point on coordinates
@@ -1262,6 +1253,14 @@ def points_on_linestring_distance(linestring, step_distance, offset_distance=Non
 
 
 def reproject_geometry(geometry, in_crs, out_crs):
+    """
+    Reproject a geometry with an input coordinate reference system to an output coordinate system
+
+    :param geometry: input geometry
+    :param in_crs: input coordinate reference system
+    :param out_crs: output coordinate system
+    :return: output geometry
+    """
     ogr_geometry = geojson_to_ogr_geom(geometry)
 
     # Assign spatial ref
@@ -1332,7 +1331,7 @@ def bbox_union(bbox_a, bbox_b):
 
 def bbox_to_polygon_coordinates(bbox):
     """
-    This function send polygon coordinates from a give bbox
+    This function send polygon coordinates from a gives bbox
     :param bbox:
     :return:
     """
@@ -2454,7 +2453,7 @@ def bbox_to_g_id(bbox, mesh_size, x_grid_origin=0., y_grid_origin=0.):
     """
 
     (x_min, y_min, x_max, y_max) = bbox
-    # give x_g_id, y_g_id for bbox extremity
+    # gives x_g_id, y_g_id for bbox extremity
     id_x_min = int((x_min - x_grid_origin) / mesh_size)
     id_x_max = int((x_max - x_grid_origin) / mesh_size)
     id_y_min = int((y_min - y_grid_origin) / mesh_size)

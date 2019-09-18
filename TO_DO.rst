@@ -33,6 +33,7 @@ sources : https://en.wikibooks.org/wiki/Algorithm_Implementation/Geometry/Convex
 
 Idea(s)
 ========
+- create a geolayer with a list of features
 - add function in MAP-1635 scri
 - create new geolayer skeleton inspire from existing geolayer
 - add ogr layer in ogr_layer_to geolayer
