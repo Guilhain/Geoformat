@@ -33,6 +33,7 @@ sources : https://en.wikibooks.org/wiki/Algorithm_Implementation/Geometry/Convex
 
 Idea(s)
 ========
+- with Python 3.6 all dictonnary are ordered then "index" key in fields metadata is no need to be supported ?
 - create a geolayer with a list of features
 - review this feature clause_where_combination
 - add function in MAP_1635_2049 inside script.py
