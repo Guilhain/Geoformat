@@ -407,8 +407,8 @@ def clause_where(geolayer, field_name, predicate, values):
 def clause_where_combination(geolayer, clause_where_dict):
     """
 
-    example for claus_where_dict :
-           claus_where_dict= {'field_predicate': {
+    example for clause_where_dict :
+           clause_where_dict= {'field_predicate': {
                                     'foo_field_name': {
                                         'predicate': '=',
                                         'values': [0, 1, 2]
