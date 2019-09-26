@@ -35,7 +35,7 @@ Idea(s)
 ========
 - create a geolayer with a list of features
 - review this feature clause_where_combination
-- add function in MAP_1635_2049 script
+- add function in MAP_1635_2049 inside script.py
 - create new geolayer skeleton inspire from existing geolayer
 - add ogr layer in ogr_layer_to geolayer
 - add ogr data source object in ogr_layers_to_geolayer
