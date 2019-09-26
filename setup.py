@@ -1,6 +1,5 @@
 from setuptools import setup
 
-
 markdown_path = 'README.md'
 
 with open(markdown_path) as read_me_file:
@@ -8,7 +7,7 @@ with open(markdown_path) as read_me_file:
 
 setup(
     name='geoformat',
-    version='20190523',
+    version='20190918',
     url='https://framagit.org/Guilhain/Geoformat',
     license='MIT',
     author='Guilhain Averlant',
