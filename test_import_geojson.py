@@ -3,7 +3,7 @@ import geojson
 import geoformat
 import os
 
-def convert_value_to_field_metadata(field_value, field_metadata):
+def convert_value_to_field_metadata(value, field_metadata):
     """
 
     OFSTBoolean = 1
@@ -25,55 +25,55 @@ def convert_value_to_field_metadata(field_value, field_metadata):
 
 
 
-    :param field_value:
+    :param value:
     :param field_metadata:
     :return:
     """
 
     # empty field
-    if field_value == '':  # or field_value == ' ':
+    if value == '':  # or value == ' ':
         return None
 
     if field_metadata['type'] == 0:
-        return int(field_value)
+        return int(value)
 
     elif field_metadata['type'] == 1:
         new_field_metadata = dict(field_metadata)
         new_field_metadata['type'] = 0
-        return [convert_value_to_field_metadata(value, ) for value in field_value]
+        return [convert_value_to_field_metadata(value, ) for value in value]
 
     elif field_metadata['type'] == 2:
-        return float(field_value)
+        return float(value)
 
     elif field_metadata['type'] == 3:
         new_field_metadata = dict(field_metadata)
         new_field_metadata['type'] = 2
-        return [convert_value_to_field_metadata(value, ) for value in field_value]
+        return [convert_value_to_field_metadata(value, ) for value in value]
 
     elif field_metadata['type'] == 4:
-        return str(field_value)
+        return str(value)
 
     elif field_metadata['type'] == 5:
         new_field_metadata = dict(field_metadata)
         new_field_metadata['type'] = 4
-        return [convert_value_to_field_metadata(value, ) for value in field_value]
+        return [convert_value_to_field_metadata(value, ) for value in value]
 
     elif field_metadata['type'] == 6:
-        return str(field_value)
+        return str(value)
 
     elif field_metadata['type'] == 7:
         new_field_metadata = dict(field_metadata)
         new_field_metadata['type'] = 6
-        return [convert_value_to_field_metadata(value, ) for value in field_value]
+        return [convert_value_to_field_metadata(value, ) for value in value]
 
     elif field_metadata['type'] == 8:
-        return field_value
+        return value
 
     elif field_metadata['type'] == 9:
-        return field_value
+        return value
 
     elif field_metadata['type'] == 10:
-        return field_value
+        return value
 
     else:
         print('ERROR: field type unknown')
@@ -190,7 +190,7 @@ def geolayer_fields_type_scan(geolayer):
     for i_feat in geolayer['features']:
         feature = geolayer['features'][i_feat]
         if 'attributes' in feature:
-            for field_name in feature['attributes']:
+            for i_field, field_name in enumerate(feature['attributes']):
                 # first apparition initialise dico
                 if field_name not in fields_scan:
                     fields_scan[field_name] = {
@@ -208,7 +208,8 @@ def geolayer_fields_type_scan(geolayer):
                         'type_precision': 0,
                         #'type_list': set(),
                         #'type_list_int_bits': 0,  # if there is a int list (necessary to distinguish integer64)
-                        'int_bits': 0
+                        'int_bits': 0,
+                        'index': None
                     }
 
                 ## Test value
@@ -244,6 +245,11 @@ def geolayer_fields_type_scan(geolayer):
                     precision_value = len(str(value).split('.')[-1])
                     if precision_value > fields_scan[field_name]['type_precision']:
                         fields_scan[field_name]['type_precision'] = precision_value
+
+                # add index field
+                if fields_scan[field_name]['index'] is None:
+                    print(field_name, i_field)
+                    fields_scan[field_name]['index'] = i_field
 
     return fields_scan
 
@@ -303,19 +309,30 @@ def feature_list_to_geolayer(feature_list, name, field_order=True, fields_metada
             # Then deduce fields metadata
             fields_metadata = fields_scan_to_fields_metadata(fields_type_scan)
 
-        # clean / haromonize data with fields_metadata
+        # clean / harmonize data with fields_metadata
         if field_order:
-            field_name_list = [0] * len(geolayer['metadata']['fields'])
-            for field_name in geolayer['metadata']['fields']:
-                field_name_list[geolayer['metadata']['fields'][field_name]['index']] = field_name
+            field_name_list = [0] * len(fields_metadata)
+            for field_name in fields_metadata:
+                print(field_name, fields_metadata[field_name]['index'])
+                field_name_list[fields_metadata[field_name]['index']] = field_name
         else:
-            field_name_list = geolayer['metadata']['fields'].keys()
+            field_name_list = fields_metadata.keys()
 
-        for i_feat, feature in enumerate(geolayer['features']):
-            feature_attributes = geolayer['features'][i_feat]['attributes']
+        print(field_name_list)
+
+        # re-scan geolayer
+        for i_feat in geolayer['features']:
+            old_feature_attribute = geolayer['features'][i_feat]['attributes']
             new_feature_attributes = {}
-            for field_name in metadata_field_name_list
-
+            for field_name in field_name_list:
+                if field_name in old_feature_attribute:
+                    old_value = old_feature_attribute[field_name]
+                    new_value = convert_value_to_field_metadata(old_value, fields_metadata[field_name])
+                    new_feature_attributes[field_name] = new_value
+                else:
+                    old_feature_attribute[field_name] = None
+            geolayer['features'][i_feat]['attributes'] = new_feature_attributes
+                
     # geometry metadata
     if len(geometry_type_set) > 0:
         geolayer['metadata']['geometry_ref'] = {"type": list(geometry_type_set)}
