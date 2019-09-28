@@ -2,6 +2,7 @@ import sys
 import geojson
 import geoformat
 import os
+import time
 
 def convert_value_to_field_metadata(value, field_metadata):
     """
@@ -40,7 +41,7 @@ def convert_value_to_field_metadata(value, field_metadata):
     elif field_metadata['type'] == 1:
         new_field_metadata = dict(field_metadata)
         new_field_metadata['type'] = 0
-        return [convert_value_to_field_metadata(value, ) for value in value]
+        return [convert_value_to_field_metadata(value, new_field_metadata) for value in value]
 
     elif field_metadata['type'] == 2:
         return float(value)
@@ -48,7 +49,7 @@ def convert_value_to_field_metadata(value, field_metadata):
     elif field_metadata['type'] == 3:
         new_field_metadata = dict(field_metadata)
         new_field_metadata['type'] = 2
-        return [convert_value_to_field_metadata(value, ) for value in value]
+        return [convert_value_to_field_metadata(value, new_field_metadata) for value in value]
 
     elif field_metadata['type'] == 4:
         return str(value)
@@ -56,7 +57,7 @@ def convert_value_to_field_metadata(value, field_metadata):
     elif field_metadata['type'] == 5:
         new_field_metadata = dict(field_metadata)
         new_field_metadata['type'] = 4
-        return [convert_value_to_field_metadata(value, ) for value in value]
+        return [convert_value_to_field_metadata(value, new_field_metadata) for value in value]
 
     elif field_metadata['type'] == 6:
         return str(value)
@@ -64,7 +65,7 @@ def convert_value_to_field_metadata(value, field_metadata):
     elif field_metadata['type'] == 7:
         new_field_metadata = dict(field_metadata)
         new_field_metadata['type'] = 6
-        return [convert_value_to_field_metadata(value, ) for value in value]
+        return [convert_value_to_field_metadata(value, new_field_metadata) for value in value]
 
     elif field_metadata['type'] == 8:
         return value
@@ -133,6 +134,9 @@ def fields_scan_to_fields_metadata(fields_scan):
             if 'str' in type_list_set:
                 metadata_dict[field_name]['type'] = 5
 
+        # add index value
+        metadata_dict[field_name]['index'] = fields_scan[field_name]['index']
+
     return metadata_dict
 
 
@@ -187,6 +191,7 @@ def geolayer_fields_type_scan(geolayer):
         return dict_type
 
     fields_scan = {}
+    field_index = 0
     for i_feat in geolayer['features']:
         feature = geolayer['features'][i_feat]
         if 'attributes' in feature:
@@ -206,11 +211,11 @@ def geolayer_fields_type_scan(geolayer):
                         'list': {'type_list': set(), 'type_list_int_bits': 0},
                         'type_width': 0,
                         'type_precision': 0,
-                        #'type_list': set(),
-                        #'type_list_int_bits': 0,  # if there is a int list (necessary to distinguish integer64)
                         'int_bits': 0,
-                        'index': None
+                        'index': field_index
                     }
+                    field_index += 1
+
 
                 ## Test value
                 value = feature['attributes'][field_name]
@@ -246,15 +251,10 @@ def geolayer_fields_type_scan(geolayer):
                     if precision_value > fields_scan[field_name]['type_precision']:
                         fields_scan[field_name]['type_precision'] = precision_value
 
-                # add index field
-                if fields_scan[field_name]['index'] is None:
-                    print(field_name, i_field)
-                    fields_scan[field_name]['index'] = i_field
-
     return fields_scan
 
 
-def feature_list_to_geolayer(feature_list, name, field_order=True, fields_metadata=None, extent_bbox=True, feature_serialize=False):
+def feature_list_to_geolayer(feature_list, name, field_order=True, fields_metadata=None, extent_bbox=True, feature_serialize=False, clean_data=False):
     ## steps
     # scan all features
     # create metadata dict
@@ -296,42 +296,38 @@ def feature_list_to_geolayer(feature_list, name, field_order=True, fields_metada
                 else:
                     extent = geoformat.bbox_union(bbox, extent)
 
-    # field metadata
+    # if fields then we have to create fields metadata
     if len(field_name_set) > 0:
-        geolayer['metadata']['fields'] = {}
-        for field_name in field_name_list:
-            geolayer['metadata']['fields'][field_name] = {}
-
         # if no fields_metadata we have to build one
         if not fields_metadata:
             # scan all data to have all data type for each field
             fields_type_scan = geolayer_fields_type_scan(geolayer)
             # Then deduce fields metadata
             fields_metadata = fields_scan_to_fields_metadata(fields_type_scan)
+        # add fields metadata to geolayer
+        geolayer['metadata']['fields'] = fields_metadata
 
         # clean / harmonize data with fields_metadata
         if field_order:
             field_name_list = [0] * len(fields_metadata)
             for field_name in fields_metadata:
-                print(field_name, fields_metadata[field_name]['index'])
                 field_name_list[fields_metadata[field_name]['index']] = field_name
         else:
             field_name_list = fields_metadata.keys()
 
-        print(field_name_list)
-
-        # re-scan geolayer
-        for i_feat in geolayer['features']:
-            old_feature_attribute = geolayer['features'][i_feat]['attributes']
-            new_feature_attributes = {}
-            for field_name in field_name_list:
-                if field_name in old_feature_attribute:
-                    old_value = old_feature_attribute[field_name]
-                    new_value = convert_value_to_field_metadata(old_value, fields_metadata[field_name])
-                    new_feature_attributes[field_name] = new_value
-                else:
-                    old_feature_attribute[field_name] = None
-            geolayer['features'][i_feat]['attributes'] = new_feature_attributes
+        # re-scan geolayer for data cleaning
+        if clean_data:
+            for i_feat in geolayer['features']:
+                old_feature_attribute = geolayer['features'][i_feat]['attributes']
+                new_feature_attributes = {}
+                for field_name in field_name_list:
+                    if field_name in old_feature_attribute:
+                        old_value = old_feature_attribute[field_name]
+                        new_value = convert_value_to_field_metadata(old_value, fields_metadata[field_name])
+                        new_feature_attributes[field_name] = new_value
+                    else:
+                        old_feature_attribute[field_name] = None
+                geolayer['features'][i_feat]['attributes'] = new_feature_attributes
                 
     # geometry metadata
     if len(geometry_type_set) > 0:
@@ -369,6 +365,19 @@ def geojson_object_to_feature(geojson_object, bbox_extent=True):
 
         yield feature
 
+    geojson_geometry_objects = (
+    geojson.geometry.Point,
+    geojson.geometry.MultiPoint,
+    geojson.geometry.LineString,
+    geojson.geometry.MultiLineString,
+    geojson.geometry.Polygon,
+    geojson.geometry.MultiPolygon,
+    geojson.geometry.GeometryCollection
+    )
+    if isinstance(geojson_object, geojson_geometry_objects):
+        feature = {'geometry': dict(geojson_object)}
+        yield feature
+
 def geojson_file_to_geocontainer(path):
     import os
     import glob
@@ -403,10 +412,8 @@ def geojson_file_to_geolayer(path):
         with open(path) as geojson_file:
             geojson_object = geojson.loads(geojson_file.read())
 
-        # features_list = [feature for feature in geojson_object_to_feature(geojson_object)]
         features_list = geojson_object_to_feature(geojson_object)
         geolayer = feature_list_to_geolayer(features_list, name)
-        # geolayer = geojson_object_to_geolayer(geojson_object, name)
 
         return geolayer
     else:
@@ -414,5 +421,41 @@ def geojson_file_to_geolayer(path):
 
 
 path = 'data/geojson/traces-du-reseau-ferre-idf.geojson'
+path = '/home/guilhain/PycharmProjects/Geoformat/data/geojson/traces-du-reseau-ferre-idf.geojson'
 path_directory = 'data/geojson/'
-geojson_file_to_geolayer(path)
+geolayer = geojson_file_to_geolayer(path)
+
+print(geolayer['metadata']['name'])
+print(geolayer['metadata'].keys())
+print(geolayer['metadata']['fields'].keys())
+print(geolayer['metadata']['geometry_ref'])
+print(len(geolayer['features']), 'features')
+
+
+import glob
+
+for file_path in glob.glob('/home/guilhain/PycharmProjects/Geoformat/data/geojson/*'):
+    print(file_path)
+    geojson_file_to_geolayer(file_path)
+
+def test_geojson_file_to_geolayer(path):
+    geolayer = geojson_file_to_geolayer(path)
+    return geolayer
+
+
+def test_geojson_file_with_ogr(path):
+    geolayer = geoformat.ogr_layer_to_geolayer(path)
+    return geolayer
+
+
+
+# number = 1000
+# now = time.time()
+# for i in range(number):
+#     test_geojson_file_to_geolayer(path)['metadata']['name']
+# print(time.time() - now)
+#
+# now = time.time()
+# for i in range(number):
+#     test_geojson_file_with_ogr(path)['metadata']['name']
+# print(time.time() - now)
