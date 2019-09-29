@@ -433,20 +433,20 @@ def geojson_file_to_geolayer(path, bbox_extent=True, clean_data=False):
             name = '.geojson'.join(basename_split[:-1])
         else:
             name = basename
-        now = time.time()
+        #now = time.time()
         with open(path) as geojson_file:
             #geojson_object = geojson.loads(geojson_file.read())
             json_object = json.loads(geojson_file.read())
-        print(round(time.time()-now, 6))
+        #print(round(time.time()-now, 6))
 
 
-        now = time.time()
+        #now = time.time()
         features_list = json_object_to_feature(json_object)
         #features_list = geojson_object_to_feature(geojson_object, bbox_extent=bbox_extent)
-        print(round(time.time() - now, 6))
-        now = time.time()
+        #print(round(time.time() - now, 6))
+        #now = time.time()
         geolayer = feature_list_to_geolayer(features_list, name, bbox_extent=bbox_extent, clean_data=clean_data)
-        print(round(time.time() - now, 6))
+        #print(round(time.time() - now, 6))
         return geolayer
     else:
         sys.exit('error: your path must be a file path')
@@ -482,25 +482,25 @@ file_path_list = glob.glob('/home/guilhain/PycharmProjects/Geoformat/data/geojso
 #     print(geojson_file_to_geolayer(file_path))
 
 def test_geojson_file_to_geolayer(path):
-    geolayer = geojson_file_to_geolayer(path, bbox_extent=False, clean_data=False)
+    geolayer = geojson_file_to_geolayer(path, bbox_extent=True, clean_data=True)
     return geolayer
 
 
 def test_geojson_file_with_ogr(path):
-    geolayer = geoformat.ogr_layer_to_geolayer(path, bbox_extent=False)
+    geolayer = geoformat.ogr_layer_to_geolayer(path, bbox_extent=True)
     return geolayer
 
 
 
-number = 1
+number = 1000
 now = time.time()
 for i in range(number):
     for path in file_path_list:
         test_geojson_file_to_geolayer(path)
 print(time.time() - now)
 
-# now = time.time()
-# for i in range(number):
-#     for path in file_path_list:
-#         test_geojson_file_with_ogr(path)['metadata']['name']
-# print(time.time() - now)
+now = time.time()
+for i in range(number):
+    for path in file_path_list:
+        test_geojson_file_with_ogr(path)['metadata']['name']
+print(time.time() - now)
