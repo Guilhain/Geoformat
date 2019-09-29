@@ -1495,7 +1495,7 @@ def ogr_geom_to_geojson(ogr_geometry, bbox=True):
     dico['type'] = ogr_geom_type_to_geoformat_geom_type(ogr_geom_type)
 
     # adding bbox
-    if bbox == True:
+    if bbox:
         coordinates, bbox = coordinates_loop(ogr_geometry, True)
         dico['bbox'] = bbox
     else:
@@ -2307,6 +2307,29 @@ def coordinates_to_bbox(coordinates):
             bbox[i_coord + len(point)] = max(value for value in test_value_max_tuple if value is not None)
 
     return tuple(bbox)
+
+def geometry_to_bbox(geometry):
+    """
+    Return bbox to given geometry
+    
+    :param geometry: 
+    :return: 
+    """
+    if geometry['type'] == 'Point':
+        bbox = geometry['coordinates'][0], geometry['coordinates'][1], geometry['coordinates'][0], geometry['coordinates'][1]
+        return bbox
+    elif geometry['type'] == 'GeometryCollection':
+        for i_geom, geometry in enumerate(geometry['geometries']):
+            bbox = geometry_to_bbox(geometry)
+            if i_geom == 0:
+                bbox_unioned = bbox
+            else:
+                bbox_unioned = bbox_union(bbox, bbox_unioned)
+            return bbox_unioned
+    else:
+        coordinates = geometry['coordinates']
+        bbox = coordinates_to_bbox(coordinates)
+        return bbox
 
 
 def get_geocontainer_extent(geocontainer):

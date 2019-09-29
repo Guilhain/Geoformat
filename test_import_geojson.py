@@ -331,7 +331,11 @@ def feature_list_to_geolayer(feature_list, name, field_order=True, fields_metada
                 
     # geometry metadata
     if len(geometry_type_set) > 0:
-        geolayer['metadata']['geometry_ref'] = {"type": list(geometry_type_set)}
+        geometry_type_list = list(geometry_type_set)
+        if len(geometry_type_set) == 1:
+            geolayer['metadata']['geometry_ref'] = {"type": geometry_type_list[0]}
+        else:
+            geolayer['metadata']['geometry_ref'] = {"type": geometry_type_list}
         if extent_bbox:
             geolayer['metadata']['geometry_ref']['extent'] = extent
 
@@ -347,8 +351,7 @@ def geojson_object_to_feature(geojson_object, bbox_extent=True):
             for feature in geojson_object_to_feature(geojson_feature):
                 yield feature
 
-    if isinstance(geojson_object, geojson.feature.Feature):
-
+    elif isinstance(geojson_object, geojson.feature.Feature):
         feature = {}
         geojson_key_set = set(geojson_object.keys())
         if 'properties' in geojson_key_set:
@@ -361,20 +364,21 @@ def geojson_object_to_feature(geojson_object, bbox_extent=True):
         if 'geometry' in geojson_key_set:
             feature['geometry'] = dict(geojson_object['geometry'])
             if bbox_extent:
-                feature['geometry']['bbox'] = geoformat.coordinates_to_bbox(geojson_object['geometry']['coordinates'])
+                feature['geometry']['bbox'] = geoformat.geometry_to_bbox(geojson_object['geometry'])
 
         yield feature
 
-    geojson_geometry_objects = (
-    geojson.geometry.Point,
-    geojson.geometry.MultiPoint,
-    geojson.geometry.LineString,
-    geojson.geometry.MultiLineString,
-    geojson.geometry.Polygon,
-    geojson.geometry.MultiPolygon,
-    geojson.geometry.GeometryCollection
-    )
-    if isinstance(geojson_object, geojson_geometry_objects):
+    # geojson_geometry_objects = (
+    # geojson.geometry.Point,
+    # geojson.geometry.MultiPoint,
+    # geojson.geometry.LineString,
+    # geojson.geometry.MultiLineString,
+    # geojson.geometry.Polygon,
+    # geojson.geometry.MultiPolygon,
+    # geojson.geometry.GeometryCollection
+    # )
+    # if isinstance(geojson_object, geojson_geometry_objects):
+    else:
         feature = {'geometry': dict(geojson_object)}
         yield feature
 
@@ -420,23 +424,34 @@ def geojson_file_to_geolayer(path):
         sys.exit('error: your path must be a file path')
 
 
-path = 'data/geojson/traces-du-reseau-ferre-idf.geojson'
-path = '/home/guilhain/PycharmProjects/Geoformat/data/geojson/traces-du-reseau-ferre-idf.geojson'
-path_directory = 'data/geojson/'
-geolayer = geojson_file_to_geolayer(path)
-
-print(geolayer['metadata']['name'])
-print(geolayer['metadata'].keys())
-print(geolayer['metadata']['fields'].keys())
-print(geolayer['metadata']['geometry_ref'])
-print(len(geolayer['features']), 'features')
+# path = 'data/geojson/traces-du-reseau-ferre-idf.geojson'
+# path = '/home/guilhain/PycharmProjects/Geoformat/data/geojson/traces-du-reseau-ferre-idf.geojson'
+# path_directory = 'data/geojson/'
+# geolayer = geojson_file_to_geolayer(path)
+#
+# print(geolayer['metadata']['name'])
+# print(geolayer['metadata'].keys())
+# print(geolayer['metadata']['fields'].keys())
+# print(geolayer['metadata']['geometry_ref'])
+# print(len(geolayer['features']), 'features')
 
 
 import glob
 
-for file_path in glob.glob('/home/guilhain/PycharmProjects/Geoformat/data/geojson/*'):
-    print(file_path)
-    geojson_file_to_geolayer(file_path)
+file_path_list = [
+'/home/guilhain/PycharmProjects/Geoformat/data/geojson/MultiPoint.geojson',
+'/home/guilhain/PycharmProjects/Geoformat/data/geojson/MultiLineString.geojson',
+'/home/guilhain/PycharmProjects/Geoformat/data/geojson/Point.geojson',
+'/home/guilhain/PycharmProjects/Geoformat/data/geojson/MultiPolygon.geojson',
+'/home/guilhain/PycharmProjects/Geoformat/data/geojson/LineString.geojson',
+'/home/guilhain/PycharmProjects/Geoformat/data/geojson/Polygon.geojson'
+]
+file_path_list = glob.glob('/home/guilhain/PycharmProjects/Geoformat/data/geojson/*')
+file_path_list = ['/home/guilhain/PycharmProjects/Geoformat/data/geojson/traces-du-reseau-ferre-idf.geojson']
+
+# for file_path in file_path_list:
+#     print(file_path)
+#     print(geojson_file_to_geolayer(file_path))
 
 def test_geojson_file_to_geolayer(path):
     geolayer = geojson_file_to_geolayer(path)
@@ -449,13 +464,15 @@ def test_geojson_file_with_ogr(path):
 
 
 
-# number = 1000
-# now = time.time()
-# for i in range(number):
-#     test_geojson_file_to_geolayer(path)['metadata']['name']
-# print(time.time() - now)
-#
-# now = time.time()
-# for i in range(number):
-#     test_geojson_file_with_ogr(path)['metadata']['name']
-# print(time.time() - now)
+number = 100
+now = time.time()
+for i in range(number):
+    for path in file_path_list:
+        test_geojson_file_to_geolayer(path)['metadata']['name']
+print(time.time() - now)
+
+now = time.time()
+for i in range(number):
+    for path in file_path_list:
+        test_geojson_file_with_ogr(path)['metadata']['name']
+print(time.time() - now)
