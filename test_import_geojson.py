@@ -254,7 +254,7 @@ def geolayer_fields_type_scan(geolayer):
     return fields_scan
 
 
-def feature_list_to_geolayer(feature_list, name, field_order=True, fields_metadata=None, extent_bbox=True, feature_serialize=False, clean_data=False):
+def feature_list_to_geolayer(feature_list, name, field_order=True, fields_metadata=None, bbox_extent=True, feature_serialize=False, clean_data=False):
     ## steps
     # scan all features
     # create metadata dict
@@ -284,7 +284,7 @@ def feature_list_to_geolayer(feature_list, name, field_order=True, fields_metada
             if geolayer['features'][i_feat]['geometry']['type'] not in geometry_type_set:
                 geometry_type_set.update(set([feature['geometry']['type']]))
 
-            if extent_bbox:
+            if bbox_extent:
                 if not 'bbox' in geolayer['features'][i_feat]['geometry']:
                     bbox = geoformat.coordinates_to_bbox(geolayer['features'][i_feat]['geometry']['coordinates'])
                     geolayer['features'][i_feat]['geometry']['bbox'] = bbox
@@ -336,7 +336,7 @@ def feature_list_to_geolayer(feature_list, name, field_order=True, fields_metada
             geolayer['metadata']['geometry_ref'] = {"type": geometry_type_list[0]}
         else:
             geolayer['metadata']['geometry_ref'] = {"type": geometry_type_list}
-        if extent_bbox:
+        if bbox_extent:
             geolayer['metadata']['geometry_ref']['extent'] = extent
 
     return geolayer
@@ -367,19 +367,11 @@ def geojson_object_to_feature(geojson_object, bbox_extent=True):
                 feature['geometry']['bbox'] = geoformat.geometry_to_bbox(geojson_object['geometry'])
 
         yield feature
-
-    # geojson_geometry_objects = (
-    # geojson.geometry.Point,
-    # geojson.geometry.MultiPoint,
-    # geojson.geometry.LineString,
-    # geojson.geometry.MultiLineString,
-    # geojson.geometry.Polygon,
-    # geojson.geometry.MultiPolygon,
-    # geojson.geometry.GeometryCollection
-    # )
-    # if isinstance(geojson_object, geojson_geometry_objects):
+    # else if it's a geometry object
     else:
         feature = {'geometry': dict(geojson_object)}
+        if bbox_extent:
+            feature['geometry']['bbox'] = geoformat.geometry_to_bbox(feature['geometry'])
         yield feature
 
 def geojson_file_to_geocontainer(path):
@@ -402,7 +394,7 @@ def geojson_file_to_geocontainer(path):
     for path in geojson_path_list:
         geolayer = geojson_file_to_geolayer(path)
 
-def geojson_file_to_geolayer(path):
+def geojson_file_to_geolayer(path, bbox_extent=True, clean_data=False):
 
     # verify that path exist
     if os.path.isfile(path):
@@ -416,8 +408,8 @@ def geojson_file_to_geolayer(path):
         with open(path) as geojson_file:
             geojson_object = geojson.loads(geojson_file.read())
 
-        features_list = geojson_object_to_feature(geojson_object)
-        geolayer = feature_list_to_geolayer(features_list, name)
+        features_list = geojson_object_to_feature(geojson_object, bbox_extent=bbox_extent)
+        geolayer = feature_list_to_geolayer(features_list, name, bbox_extent=bbox_extent, clean_data=clean_data)
 
         return geolayer
     else:
@@ -454,17 +446,17 @@ file_path_list = ['/home/guilhain/PycharmProjects/Geoformat/data/geojson/traces-
 #     print(geojson_file_to_geolayer(file_path))
 
 def test_geojson_file_to_geolayer(path):
-    geolayer = geojson_file_to_geolayer(path)
+    geolayer = geojson_file_to_geolayer(path, bbox_extent=False, clean_data=True)
     return geolayer
 
 
 def test_geojson_file_with_ogr(path):
-    geolayer = geoformat.ogr_layer_to_geolayer(path)
+    geolayer = geoformat.ogr_layer_to_geolayer(path, bbox_extent=False)
     return geolayer
 
 
 
-number = 100
+number = 10
 now = time.time()
 for i in range(number):
     for path in file_path_list:
