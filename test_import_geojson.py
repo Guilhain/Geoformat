@@ -1,5 +1,6 @@
 import sys
 import geojson
+import json
 import geoformat
 import os
 import time
@@ -261,22 +262,17 @@ def feature_list_to_geolayer(feature_list, name, field_order=True, fields_metada
     # make an entire scan of data and make a correction of data if fields_metadata = None
 
     geolayer = {'metadata': {'name': name}, 'features': {}}
-
-    field_name_set = set()
-    field_name_list = []
+    existing_field = False
     geometry_type_set = set()
     extent = ()
-
     for i_feat, feature in enumerate(feature_list):
         geolayer['features'][i_feat] = {}
 
         if 'attributes' in feature:
+            existing_field = True
             geolayer['features'][i_feat]['attributes'] = {}
             for field_name in feature['attributes']:
                 geolayer['features'][i_feat]['attributes'][field_name] = feature['attributes'][field_name]
-                if field_name not in field_name_set:
-                    field_name_set.update(set([field_name]))
-                    field_name_list.append(field_name)
 
         if 'geometry' in feature:
             geolayer['features'][i_feat]['geometry'] = feature['geometry']
@@ -286,7 +282,7 @@ def feature_list_to_geolayer(feature_list, name, field_order=True, fields_metada
 
             if bbox_extent:
                 if not 'bbox' in geolayer['features'][i_feat]['geometry']:
-                    bbox = geoformat.coordinates_to_bbox(geolayer['features'][i_feat]['geometry']['coordinates'])
+                    bbox = geoformat.geometry_to_bbox(geolayer['features'][i_feat]['geometry'])
                     geolayer['features'][i_feat]['geometry']['bbox'] = bbox
                 else:
                     bbox = geolayer['features'][i_feat]['geometry']['bbox']
@@ -297,7 +293,7 @@ def feature_list_to_geolayer(feature_list, name, field_order=True, fields_metada
                     extent = geoformat.bbox_union(bbox, extent)
 
     # if fields then we have to create fields metadata
-    if len(field_name_set) > 0:
+    if existing_field:
         # if no fields_metadata we have to build one
         if not fields_metadata:
             # scan all data to have all data type for each field
@@ -307,16 +303,16 @@ def feature_list_to_geolayer(feature_list, name, field_order=True, fields_metada
         # add fields metadata to geolayer
         geolayer['metadata']['fields'] = fields_metadata
 
-        # clean / harmonize data with fields_metadata
-        if field_order:
-            field_name_list = [0] * len(fields_metadata)
-            for field_name in fields_metadata:
-                field_name_list[fields_metadata[field_name]['index']] = field_name
-        else:
-            field_name_list = fields_metadata.keys()
-
         # re-scan geolayer for data cleaning
         if clean_data:
+            # clean / harmonize data with fields_metadata
+            if field_order:
+                field_name_list = [0] * len(fields_metadata)
+                for field_name in fields_metadata:
+                    field_name_list[fields_metadata[field_name]['index']] = field_name
+            else:
+                field_name_list = fields_metadata.keys()
+
             for i_feat in geolayer['features']:
                 old_feature_attribute = geolayer['features'][i_feat]['attributes']
                 new_feature_attributes = {}
@@ -341,27 +337,60 @@ def feature_list_to_geolayer(feature_list, name, field_order=True, fields_metada
 
     return geolayer
 
+def json_object_to_feature(json_object, bbox_extent=True):
+    #init a geometry set
+    geometry_set = set(('POINT', 'MULTIPOINT', 'LINESTRING', 'MULTILINESTRING', 'POLYGON', 'MULTIPOLYGON', 'GEOMETRYCOLLECTION'))
+
+    # if it's a Feature Collection
+    if json_object['type'] == 'FeatureCollection':
+        for i_feat, json_feature in enumerate(json_object['features']):
+            for feature in json_object_to_feature(json_feature, bbox_extent=bbox_extent):
+                yield feature
+    # if it's a Feature
+    elif json_object['type'] == 'Feature':
+        feature = {}
+        if 'properties' in json_object:
+            for i_field, field_name in enumerate(json_object['properties']):
+                if i_field == 0:
+                    feature['attributes'] = {}
+
+                feature['attributes'][field_name] = json_object['properties'][field_name]
+
+        if 'geometry' in json_object:
+            feature['geometry'] = dict(json_object['geometry'])
+            if bbox_extent:
+                feature['geometry']['bbox'] = geoformat.geometry_to_bbox(json_object['geometry'])
+        yield feature
+    # if it's an geometry
+    elif json_object['type'].upper() in geometry_set:
+        feature = {'geometry': dict(json_object)}
+        if bbox_extent:
+            feature['geometry']['bbox'] = geoformat.geometry_to_bbox(feature['geometry'])
+        yield feature
+    else:
+        sys.exit('no geojson compatible data')
+
+    yield feature
+
 
 def geojson_object_to_feature(geojson_object, bbox_extent=True):
 
     if isinstance(geojson_object, geojson.feature.FeatureCollection):
 
         for i_feat, geojson_feature in enumerate(geojson_object['features']):
-
-            for feature in geojson_object_to_feature(geojson_feature):
+            for feature in geojson_object_to_feature(geojson_feature, bbox_extent=bbox_extent):
                 yield feature
 
     elif isinstance(geojson_object, geojson.feature.Feature):
         feature = {}
-        geojson_key_set = set(geojson_object.keys())
-        if 'properties' in geojson_key_set:
+        if 'properties' in geojson_object:
             for i_field, field_name in enumerate(geojson_object['properties']):
                 if i_field == 0:
                     feature['attributes'] = {}
 
                 feature['attributes'][field_name] = geojson_object['properties'][field_name]
 
-        if 'geometry' in geojson_key_set:
+        if 'geometry' in geojson_object:
             feature['geometry'] = dict(geojson_object['geometry'])
             if bbox_extent:
                 feature['geometry']['bbox'] = geoformat.geometry_to_bbox(geojson_object['geometry'])
@@ -404,13 +433,20 @@ def geojson_file_to_geolayer(path, bbox_extent=True, clean_data=False):
             name = '.geojson'.join(basename_split[:-1])
         else:
             name = basename
-
+        now = time.time()
         with open(path) as geojson_file:
-            geojson_object = geojson.loads(geojson_file.read())
+            #geojson_object = geojson.loads(geojson_file.read())
+            json_object = json.loads(geojson_file.read())
+        print(round(time.time()-now, 6))
 
-        features_list = geojson_object_to_feature(geojson_object, bbox_extent=bbox_extent)
+
+        now = time.time()
+        features_list = json_object_to_feature(json_object)
+        #features_list = geojson_object_to_feature(geojson_object, bbox_extent=bbox_extent)
+        print(round(time.time() - now, 6))
+        now = time.time()
         geolayer = feature_list_to_geolayer(features_list, name, bbox_extent=bbox_extent, clean_data=clean_data)
-
+        print(round(time.time() - now, 6))
         return geolayer
     else:
         sys.exit('error: your path must be a file path')
@@ -430,23 +466,23 @@ def geojson_file_to_geolayer(path, bbox_extent=True, clean_data=False):
 
 import glob
 
-file_path_list = [
-'/home/guilhain/PycharmProjects/Geoformat/data/geojson/MultiPoint.geojson',
-'/home/guilhain/PycharmProjects/Geoformat/data/geojson/MultiLineString.geojson',
-'/home/guilhain/PycharmProjects/Geoformat/data/geojson/Point.geojson',
-'/home/guilhain/PycharmProjects/Geoformat/data/geojson/MultiPolygon.geojson',
-'/home/guilhain/PycharmProjects/Geoformat/data/geojson/LineString.geojson',
-'/home/guilhain/PycharmProjects/Geoformat/data/geojson/Polygon.geojson'
-]
+# file_path_list = [
+# '/home/guilhain/PycharmProjects/Geoformat/data/geojson/MultiPoint.geojson',
+# '/home/guilhain/PycharmProjects/Geoformat/data/geojson/MultiLineString.geojson',
+# '/home/guilhain/PycharmProjects/Geoformat/data/geojson/Point.geojson',
+# '/home/guilhain/PycharmProjects/Geoformat/data/geojson/MultiPolygon.geojson',
+# '/home/guilhain/PycharmProjects/Geoformat/data/geojson/LineString.geojson',
+# '/home/guilhain/PycharmProjects/Geoformat/data/geojson/Polygon.geojson'
+# ]
 file_path_list = glob.glob('/home/guilhain/PycharmProjects/Geoformat/data/geojson/*')
-file_path_list = ['/home/guilhain/PycharmProjects/Geoformat/data/geojson/traces-du-reseau-ferre-idf.geojson']
+#file_path_list = ['/home/guilhain/PycharmProjects/Geoformat/data/geojson/traces-du-reseau-ferre-idf.geojson']
 
 # for file_path in file_path_list:
 #     print(file_path)
 #     print(geojson_file_to_geolayer(file_path))
 
 def test_geojson_file_to_geolayer(path):
-    geolayer = geojson_file_to_geolayer(path, bbox_extent=False, clean_data=True)
+    geolayer = geojson_file_to_geolayer(path, bbox_extent=False, clean_data=False)
     return geolayer
 
 
@@ -456,15 +492,15 @@ def test_geojson_file_with_ogr(path):
 
 
 
-number = 10
+number = 1
 now = time.time()
 for i in range(number):
     for path in file_path_list:
-        test_geojson_file_to_geolayer(path)['metadata']['name']
+        test_geojson_file_to_geolayer(path)
 print(time.time() - now)
 
-now = time.time()
-for i in range(number):
-    for path in file_path_list:
-        test_geojson_file_with_ogr(path)['metadata']['name']
-print(time.time() - now)
+# now = time.time()
+# for i in range(number):
+#     for path in file_path_list:
+#         test_geojson_file_with_ogr(path)['metadata']['name']
+# print(time.time() - now)
