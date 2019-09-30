@@ -38,6 +38,8 @@ import zlib
 from osgeo import ogr
 from osgeo import osr
 
+from driver import geoformat_driver_geojson
+
 
 ## OGR METADATA
 
@@ -142,6 +144,18 @@ from osgeo import osr
 
 def version():
     return 'Alpha version 20190918'
+
+
+##############
+#
+# DRIVERS
+#
+##############
+# GEOJSON
+def geojson_file_to_geocontainer(path, field_name_filter=None, driver_name=None, bbox_extent=True, bbox_filter=None,
+                               feature_limit=None, feature_serialize=False):
+    return geoformat_driver_geojson.geojson_file_to_geocontainer(path, field_name_filter, bbox_extent, bbox_filter,
+                               feature_limit, feature_serialize)
 
 
 ##############

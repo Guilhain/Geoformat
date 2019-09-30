@@ -1,6 +1,8 @@
-bbox_extent=False, clean_data=False 951.7184660434723
-854.1545367240906
+# MAcbook 2010
+bbox_extent=False, clean_data=False 951.7184660434723 854.1545367240906
+bbox_Extent = True, clean_data=True 1070.9498329162598 1222.0286865234375
 
-bbox_Extent = True, clean_data=True 1070.9498329162598
- 1222.0286865234375
 
+# Pc Dev
+bbox_extent=False, clean_data=False 290.680624961853 287.09697246551514
+bbox_Extent = True, clean_data=True 319.96243619918823 305.4224965572357

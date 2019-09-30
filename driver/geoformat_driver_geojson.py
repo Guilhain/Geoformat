@@ -1,9 +1,12 @@
-import sys
-import geojson
+import glob
 import json
-import geoformat
 import os
-import time
+import sys
+
+import geojson
+
+import geoformat
+
 
 def convert_value_to_field_metadata(value, field_metadata):
     """
@@ -403,25 +406,42 @@ def geojson_object_to_feature(geojson_object, bbox_extent=True):
             feature['geometry']['bbox'] = geoformat.geometry_to_bbox(feature['geometry'])
         yield feature
 
-def geojson_file_to_geocontainer(path):
-    import os
-    import glob
+def geojson_file_to_geocontainer(path, field_name_filter=None, bbox_extent=True, bbox_filter=None,
+                               feature_limit=None, feature_serialize=False):
 
     ## verify if path is a file or directory path
-    if not os.path.isfile(path):
+    if isinstance(path, (list, tuple, set)):
+        geojson_path_list = path
+    elif os.path.isdir(path):
         # test relative path
         dirname = os.path.dirname(__file__)
         path = os.path.join(dirname, path)
+        print(dirname, path)
         # recuperate all geojson file in directory
         geojson_path_list = glob.glob(path+'*.geojson')
+    elif os.path.is_file():
+        pass
     else:
-        geojson_path_list = [path]
+        sys.exit('error: your path must be a dir/file path or a list of path')
 
     # init geocontainer
     geocontainer = {'layers': {}, 'metadata': {}}
 
-    for path in geojson_path_list:
-        geolayer = geojson_file_to_geolayer(path)
+    for i_layer, path in enumerate(geojson_path_list):
+        geolayer = geojson_file_to_geolayer(path, bbox_extent=bbox_extent)
+        if bbox_extent:
+            if i_layer == 0:
+                geocontainer_extent = geolayer['metadata']['geometry_ref']['extent']
+            geocontainer_extent = geoformat.bbox_union(geocontainer_extent, geolayer['metadata']['geometry_ref']['extent'])
+        geolayer_name = geolayer['metadata']['name']
+        geocontainer['layers'][geolayer_name] = geolayer
+
+    if bbox_extent:
+        geocontainer['metadata']['extent'] = geocontainer_extent
+
+    return geocontainer
+
+
 
 def geojson_file_to_geolayer(path, bbox_extent=True, clean_data=False):
 
@@ -451,56 +471,3 @@ def geojson_file_to_geolayer(path, bbox_extent=True, clean_data=False):
     else:
         sys.exit('error: your path must be a file path')
 
-
-# path = 'data/geojson/traces-du-reseau-ferre-idf.geojson'
-# path = '/home/guilhain/PycharmProjects/Geoformat/data/geojson/traces-du-reseau-ferre-idf.geojson'
-# path_directory = 'data/geojson/'
-# geolayer = geojson_file_to_geolayer(path)
-#
-# print(geolayer['metadata']['name'])
-# print(geolayer['metadata'].keys())
-# print(geolayer['metadata']['fields'].keys())
-# print(geolayer['metadata']['geometry_ref'])
-# print(len(geolayer['features']), 'features')
-
-
-import glob
-
-# file_path_list = [
-# '/home/guilhain/PycharmProjects/Geoformat/data/geojson/MultiPoint.geojson',
-# '/home/guilhain/PycharmProjects/Geoformat/data/geojson/MultiLineString.geojson',
-# '/home/guilhain/PycharmProjects/Geoformat/data/geojson/Point.geojson',
-# '/home/guilhain/PycharmProjects/Geoformat/data/geojson/MultiPolygon.geojson',
-# '/home/guilhain/PycharmProjects/Geoformat/data/geojson/LineString.geojson',
-# '/home/guilhain/PycharmProjects/Geoformat/data/geojson/Polygon.geojson'
-# ]
-file_path_list = glob.glob('/home/guilhain/PycharmProjects/Geoformat/data/geojson/*')
-#file_path_list = ['/home/guilhain/PycharmProjects/Geoformat/data/geojson/traces-du-reseau-ferre-idf.geojson']
-
-# for file_path in file_path_list:
-#     print(file_path)
-#     print(geojson_file_to_geolayer(file_path))
-
-def test_geojson_file_to_geolayer(path):
-    geolayer = geojson_file_to_geolayer(path, bbox_extent=True, clean_data=True)
-    return geolayer
-
-
-def test_geojson_file_with_ogr(path):
-    geolayer = geoformat.ogr_layer_to_geolayer(path, bbox_extent=True)
-    return geolayer
-
-
-
-number = 1000
-now = time.time()
-for i in range(number):
-    for path in file_path_list:
-        test_geojson_file_to_geolayer(path)
-print(time.time() - now)
-
-now = time.time()
-for i in range(number):
-    for path in file_path_list:
-        test_geojson_file_with_ogr(path)['metadata']['name']
-print(time.time() - now)

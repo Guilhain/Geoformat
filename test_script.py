@@ -1,0 +1,66 @@
+from driver import geoformat_driver_geojson
+import time
+import geoformat
+import glob
+
+# path = 'data/geojson/traces-du-reseau-ferre-idf.geojson'
+# path = '/home/guilhain/PycharmProjects/Geoformat/data/geojson/traces-du-reseau-ferre-idf.geojson'
+# path_directory = 'data/geojson/'
+# geolayer = geojson_file_to_geolayer(path)
+#
+# print(geolayer['metadata']['name'])
+# print(geolayer['metadata'].keys())
+# print(geolayer['metadata']['fields'].keys())
+# print(geolayer['metadata']['geometry_ref'])
+# print(len(geolayer['features']), 'features')
+
+
+# file_path_list = [
+# '/home/guilhain/PycharmProjects/Geoformat/data/geojson/MultiPoint.geojson',
+# '/home/guilhain/PycharmProjects/Geoformat/data/geojson/MultiLineString.geojson',
+# '/home/guilhain/PycharmProjects/Geoformat/data/geojson/Point.geojson',
+# '/home/guilhain/PycharmProjects/Geoformat/data/geojson/MultiPolygon.geojson',
+# '/home/guilhain/PycharmProjects/Geoformat/data/geojson/LineString.geojson',
+# '/home/guilhain/PycharmProjects/Geoformat/data/geojson/Polygon.geojson'
+# ]
+file_path_list = glob.glob('data/geojson/*')
+#file_path_list = ['/home/guilhain/PycharmProjects/Geoformat/data/geojson/traces-du-reseau-ferre-idf.geojson']
+
+# for file_path in file_path_list:
+#     print(file_path)
+#     print(geojson_file_to_geolayer(file_path))
+
+def test_geojson_file_to_geolayer(path):
+    geolayer = geoformat_driver_geojson.geojson_file_to_geolayer(path, bbox_extent=False, clean_data=False)
+    return geolayer
+
+
+def test_geojson_file_with_ogr(path):
+    geolayer = geoformat.ogr_layer_to_geolayer(path, bbox_extent=False)
+    return geolayer
+
+
+#
+# number = 10
+# now = time.time()
+# for i in range(number):
+#     for path in file_path_list:
+#         test_geojson_file_to_geolayer(path)
+# print(time.time() - now)
+#
+# now = time.time()
+# for i in range(number):
+#     for path in file_path_list:
+#         test_geojson_file_with_ogr(path)['metadata']['name']
+# print(time.time() - now)
+
+geocontainer = geoformat.geojson_file_to_geocontainer(file_path_list)
+print(geocontainer.keys())
+print(geocontainer['layers'].keys())
+for layer_name in geocontainer['layers']:
+    geolayer = geocontainer['layers'][layer_name]
+    print(geolayer['metadata']['name'], len(geolayer['features']))
+    for i_feat in geolayer['features']:
+        feature = geolayer['features'][i_feat]
+        print(feature)
+
