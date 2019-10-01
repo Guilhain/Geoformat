@@ -81,7 +81,7 @@ def convert_value_to_field_metadata(value, field_metadata):
         return value
 
     else:
-        print('ERROR: field type unknown')
+        sys.exit('ERROR: field type unknown')
 
 def fields_scan_to_fields_metadata(fields_scan):
     """
@@ -340,40 +340,70 @@ def feature_list_to_geolayer(feature_list, name, field_order=True, fields_metada
 
     return geolayer
 
-def json_object_to_feature(json_object, bbox_extent=True):
+def json_object_to_feature(json_object, bbox_extent=True, field_name_filter=None, bbox_filter=None):
+
     #init a geometry set
     geometry_set = set(('POINT', 'MULTIPOINT', 'LINESTRING', 'MULTILINESTRING', 'POLYGON', 'MULTIPOLYGON', 'GEOMETRYCOLLECTION'))
+    if field_name_filter:
+        if isinstance(field_name_filter, (list, tuple)):
+            field_name_filter = set(field_name_filter)
+    if bbox_filter:
+        bbox_extent = True
 
     # if it's a Feature Collection
     if json_object['type'] == 'FeatureCollection':
         for i_feat, json_feature in enumerate(json_object['features']):
-            for feature in json_object_to_feature(json_feature, bbox_extent=bbox_extent):
+            for feature in json_object_to_feature(json_feature, field_name_filter=field_name_filter, bbox_extent=bbox_extent, bbox_filter=bbox_filter):
                 yield feature
+
     # if it's a Feature
     elif json_object['type'] == 'Feature':
         feature = {}
+        feature_yield = True
         if 'properties' in json_object:
-            for i_field, field_name in enumerate(json_object['properties']):
-                if i_field == 0:
-                    feature['attributes'] = {}
-
-                feature['attributes'][field_name] = json_object['properties'][field_name]
+            feature_attribute = {}
+            for field_name in json_object['properties']:
+                write_field = True
+                if field_name_filter:
+                    if field_name not in field_name_filter:
+                        write_field = False
+                if write_field:
+                    feature_attribute[field_name] = json_object['properties'][field_name]
+            # if value in feature_attribute then write this dict in feature
+            if len(feature_attribute) > 0:
+                feature['attributes'] = feature_attribute
+            feature_yield = True
 
         if 'geometry' in json_object:
             feature['geometry'] = dict(json_object['geometry'])
             if bbox_extent:
                 feature['geometry']['bbox'] = geoformat.geometry_to_bbox(json_object['geometry'])
-        yield feature
+                if bbox_filter:
+                    if geoformat.bbox_intersects_bbox(bbox_filter, feature['geometry']['bbox']):
+                        feature_yield = True
+            else:
+                feature_yield = True
+
+        if feature_yield:
+            yield feature
     # if it's an geometry
     elif json_object['type'].upper() in geometry_set:
         feature = {'geometry': dict(json_object)}
+        feature_yield = False
         if bbox_extent:
             feature['geometry']['bbox'] = geoformat.geometry_to_bbox(feature['geometry'])
-        yield feature
+
+        if bbox_filter:
+            if geoformat.bbox_intersects_bbox(bbox_filter, feature['geometry']['bbox']):
+                feature_yield = True
+        else:
+            feature_yield = True
+
+        if feature_yield:
+            yield feature
     else:
         sys.exit('no geojson compatible data')
 
-    yield feature
 
 
 def geojson_object_to_feature(geojson_object, bbox_extent=True):
@@ -406,7 +436,7 @@ def geojson_object_to_feature(geojson_object, bbox_extent=True):
             feature['geometry']['bbox'] = geoformat.geometry_to_bbox(feature['geometry'])
         yield feature
 
-def geojson_file_to_geocontainer(path, field_name_filter=None, bbox_extent=True, bbox_filter=None,
+def geojson_file_to_geocontainer(path, clean_data=False, field_name_filter=None, bbox_extent=True, bbox_filter=None,
                                feature_limit=None, feature_serialize=False):
 
     ## verify if path is a file or directory path
@@ -416,19 +446,17 @@ def geojson_file_to_geocontainer(path, field_name_filter=None, bbox_extent=True,
         # test relative path
         dirname = os.path.dirname(__file__)
         path = os.path.join(dirname, path)
-        print(dirname, path)
         # recuperate all geojson file in directory
         geojson_path_list = glob.glob(path+'*.geojson')
-    elif os.path.is_file():
-        pass
+    elif os.path.isfile(path):
+        geojson_path_list = [path]
     else:
         sys.exit('error: your path must be a dir/file path or a list of path')
 
     # init geocontainer
     geocontainer = {'layers': {}, 'metadata': {}}
-
     for i_layer, path in enumerate(geojson_path_list):
-        geolayer = geojson_file_to_geolayer(path, bbox_extent=bbox_extent)
+        geolayer = geojson_file_to_geolayer(path, clean_data=clean_data, field_name_filter=field_name_filter, bbox_extent=bbox_extent, )
         if bbox_extent:
             if i_layer == 0:
                 geocontainer_extent = geolayer['metadata']['geometry_ref']['extent']
@@ -443,7 +471,7 @@ def geojson_file_to_geocontainer(path, field_name_filter=None, bbox_extent=True,
 
 
 
-def geojson_file_to_geolayer(path, bbox_extent=True, clean_data=False):
+def geojson_file_to_geolayer(path, clean_data=False, field_name_filter=None,  bbox_extent=True, bbox_filter=None):
 
     # verify that path exist
     if os.path.isfile(path):
@@ -453,20 +481,16 @@ def geojson_file_to_geolayer(path, bbox_extent=True, clean_data=False):
             name = '.geojson'.join(basename_split[:-1])
         else:
             name = basename
-        #now = time.time()
+
         with open(path) as geojson_file:
-            #geojson_object = geojson.loads(geojson_file.read())
             json_object = json.loads(geojson_file.read())
-        #print(round(time.time()-now, 6))
+
+        if bbox_filter is True:
+            bbox_extent = True
 
 
-        #now = time.time()
-        features_list = json_object_to_feature(json_object)
-        #features_list = geojson_object_to_feature(geojson_object, bbox_extent=bbox_extent)
-        #print(round(time.time() - now, 6))
-        #now = time.time()
+        features_list = json_object_to_feature(json_object, bbox_extent=bbox_extent, field_name_filter=field_name_filter)
         geolayer = feature_list_to_geolayer(features_list, name, bbox_extent=bbox_extent, clean_data=clean_data)
-        #print(round(time.time() - now, 6))
         return geolayer
     else:
         sys.exit('error: your path must be a file path')
