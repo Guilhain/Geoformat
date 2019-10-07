@@ -24,7 +24,7 @@ import glob
 # '/home/guilhain/PycharmProjects/Geoformat/data/geojson/Polygon.geojson'
 # ]
 file_path_list = glob.glob('data/geojson/*')
-# file_path_list = ['/home/guilhain/PycharmProjects/Geoformat/data/geojson/traces-du-reseau-ferre-idf.geojson']
+file_path_list = ['data/geojson/traces-du-reseau-ferre-idf.geojson']
 # file_path_list = 'data/geojson/Feature_MultiLineString.geojson'
 
 # for file_path in file_path_list:
@@ -55,7 +55,19 @@ def test_geojson_file_with_ogr(path):
 #         test_geojson_file_with_ogr(path)['metadata']['name']
 # print(time.time() - now)
 
-geocontainer = geoformat.geojson_file_to_geocontainer(file_path_list, field_name_filter=['extcode', 'res_com'])
+
+bbox_filter = [2.255, 48.8, 2.4216, 48.91]
+# bbox_polygon_coordinates = geoformat.bbox_to_polygon_coordinates(bbox_filter)
+# bbox_polygon = {"type": 'Polygon', 'coordinates': bbox_polygon_coordinates}
+# bbox_feature = geometry_to_feature(bbox_polygon)
+# geolayer = features_to_geolayer(bbox_feature, 'bbox')
+#
+# print(geolayer)
+#
+# geoformat.geolayer_to_ogr_layer(geolayer, '/home/gaverlant/PycharmProjects/GAV/Geoformat/', 'geojson')
+
+
+geocontainer = geoformat.geojson_file_to_geocontainer(file_path_list, field_name_filter=['extcode', 'res_com'], bbox_filter=bbox_filter)
 
 for layer_name in geocontainer['layers']:
     geolayer = geocontainer['layers'][layer_name]

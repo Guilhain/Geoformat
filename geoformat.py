@@ -153,7 +153,7 @@ def version():
 ##############
 # GEOJSON
 def geojson_file_to_geocontainer(path, field_name_filter=None, bbox_extent=True, bbox_filter=None,
-                               feature_limit=None, feature_serialize=False):
+                               feature_limit=None, feature_offset=None, feature_serialize=False):
     return geoformat_driver_geojson.geojson_file_to_geocontainer(path=path, field_name_filter=field_name_filter, bbox_extent=bbox_extent, bbox_filter=bbox_filter)
 
 
