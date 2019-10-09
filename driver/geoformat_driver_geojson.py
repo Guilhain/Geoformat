@@ -501,17 +501,34 @@ def geojson_file_to_geocontainer(path, clean_data=False, field_name_filter=None,
     geocontainer = {'layers': {}, 'metadata': {}}
     # is usefull to determine if there is a geometric geolayer in geocontainer (to compute bbox_extent)
     geometry_first = True
-    for i_layer, path in enumerate(geojson_path_list):
+    geocontainer_extent = False
+    geometry_in_geocontainer = False
+    for path in geojson_path_list:
+        # recuperate geolayer
         geolayer = geojson_file_to_geolayer(path, clean_data=clean_data, field_name_filter=field_name_filter, bbox_extent=bbox_extent, bbox_filter=bbox_filter)
-        if bbox_extent and geometry_first and 'geometry_ref' in geolayer['metadata']:
+        geolayer_name = geolayer['metadata']['name']
+
+        # test if geometry is present in geolayer
+        if 'geometry_ref' in geolayer['metadata']:
+            geometry_in_geolayer = True
+            geometry_in_geocontainer = True
+
+        # if bbox_extent and geometry is present in geolayer
+        if bbox_extent and geometry_first and geometry_in_geolayer:
                 geocontainer_extent = geolayer['metadata']['geometry_ref']['extent']
                 geometry_first = False
-        if bbox_extent and not geometry_first:
+        # if bbox_extent and not first
+        if bbox_extent and not geometry_first and geometry_in_geolayer:
             geocontainer_extent = geoformat.bbox_union(geocontainer_extent, geolayer['metadata']['geometry_ref']['extent'])
-        geolayer_name = geolayer['metadata']['name']
+
+        # we cannot write bbox_exent if there is no geometry_ref in any geolayer present in geocontainer
         geocontainer['layers'][geolayer_name] = geolayer
 
-    if bbox_extent and not geometry_first:
+
+        # reinit geometry_in_geolayer
+        geometry_in_geolayer = False
+
+    if bbox_extent and geometry_in_geocontainer:
         geocontainer['metadata']['extent'] = geocontainer_extent
 
     return geocontainer
