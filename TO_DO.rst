@@ -25,6 +25,18 @@ a geometry name must be agnostic. it is always tested in uppercase and is restit
 Active Branch
 =============
 
+add_geojson_lib
+--------------
+
+- Add new homemade driver to read Geojson file
+- Add new homemade driver to write Geojson file
+- Redefine concept of Geolayer and Geocontainer and how options are articulated AND write a documentation
+- create generic function to create geometry on feature
+- create generic function to create attribute on feature
+- create generic function to create geolayer
+- create generic function to create geocontainer
+- compare with ogr function
+
 Convex Hull
 ----------
 
