@@ -26,7 +26,7 @@ Active Branch
 =============
 
 add_geojson_lib
---------------
+---------------
 
 - Add new homemade driver to read Geojson file
 - Add new homemade driver to write Geojson file
@@ -37,8 +37,9 @@ add_geojson_lib
 - create generic function to create geocontainer
 - compare with ogr function
 
+
 Convex Hull
-----------
+-----------
 
 sources : https://en.wikibooks.org/wiki/Algorithm_Implementation/Geometry/Convex_hull/Monotone_chain
 
@@ -57,7 +58,7 @@ Old Branch
 ==========
 
 Clause(s)
--------
+---------
 
 - Harmonise output
 - use index (if exists)
