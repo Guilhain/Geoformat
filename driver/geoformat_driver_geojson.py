@@ -5,15 +5,24 @@ import sys
 import geojson
 import geoformat
 
-def feature_validator(feature, bbox_extent=False, bbox_filter=None):
+def feature_validator(feature, field_name_filter=None, bbox_extent=False, bbox_filter=None, feature_serialize=None):
     """
     This function is here to adapt feature to some parameters at one time with this table of priorities
 
 
     """
-
+    return_feature = True
     if feature:
         # Attribute Part
+        if 'attributes' in feature:
+            if field_name_filter:
+                feature_field_name_list = [str(field_name) for field_name in feature['attributes'].keys()]
+                print(field_name_filter)
+                print(feature_field_name_list)
+                for field_name in feature_field_name_list:
+                    if field_name not in field_name_filter:
+                        del feature['attributes'][field_name]
+
 
         # Geometry Part
         if 'geometry' in feature:
@@ -22,14 +31,22 @@ def feature_validator(feature, bbox_extent=False, bbox_filter=None):
                 feature['bbox'] = bbox_feature
 
             if bbox_filter:
+                return_feature = False
                 if 'bbox' in feature['geometry']:
                     bbox_feature = feature['geometry']['bbox']
                 else:
                     bbox_feature = geoformat.geometry_to_bbox(feature['geometry'])
-                    feature['bbox'] = bbox_feature
 
                 if geoformat.bbox_intersects_bbox(bbox_filter, bbox_feature):
-                    return feature
+                    return_feature = True
+
+        # both
+        if return_feature:
+            if feature_serialize:
+                return str(feature)
+            else:
+                return feature
+
     else:
         return None
 
@@ -301,8 +318,8 @@ def geolayer_fields_type_scan(geolayer):
     return fields_scan
 
 
-def features_to_geolayer(feature_list, name, field_order=True, fields_metadata=None, bbox_extent=True, feature_serialize=False, clean_data=False):
-    
+def features_to_geolayer(feature_list, name, field_order=True, fields_metadata=None, field_name_filter=None, bbox_extent=True, bbox_filter=None, feature_serialize=False, clean_data=False):
+
     # if feature just a single feature inside
     if isinstance(feature_list, dict) and ('attributes' in feature_list or 'geometry' in feature_list):
         feature_list = [feature_list]
@@ -316,32 +333,41 @@ def features_to_geolayer(feature_list, name, field_order=True, fields_metadata=N
     existing_field = False
     geometry_type_set = set()
     extent = ()
-    for i_feat, feature in enumerate(feature_list):
-        geolayer['features'][i_feat] = {}
+    i_feat = 0
+    for feature in feature_list:
 
-        if 'attributes' in feature:
-            existing_field = True
-            geolayer['features'][i_feat]['attributes'] = {}
-            for field_name in feature['attributes']:
-                geolayer['features'][i_feat]['attributes'][field_name] = feature['attributes'][field_name]
+        feature = feature_validator(feature, field_name_filter=field_name_filter, bbox_extent=bbox_extent, bbox_filter=bbox_filter, feature_serialize=feature_serialize)
 
-        if 'geometry' in feature:
-            geolayer['features'][i_feat]['geometry'] = feature['geometry']
-            # add geometry type in geometry_type_set
-            if geolayer['features'][i_feat]['geometry']['type'] not in geometry_type_set:
-                geometry_type_set.update(set([feature['geometry']['type']]))
+        if feature:
+            geolayer['features'][i_feat] = {}
 
-            if bbox_extent:
-                if not 'bbox' in geolayer['features'][i_feat]['geometry']:
-                    bbox = geoformat.geometry_to_bbox(geolayer['features'][i_feat]['geometry'])
-                    geolayer['features'][i_feat]['geometry']['bbox'] = bbox
-                else:
-                    bbox = geolayer['features'][i_feat]['geometry']['bbox']
-                # update extent
-                if len(extent) == 0:
-                    extent = bbox
-                else:
-                    extent = geoformat.bbox_union(bbox, extent)
+            if 'attributes' in feature:
+                existing_field = True
+                geolayer['features'][i_feat]['attributes'] = {}
+                print('feature', type(feature), feature)
+                print('feat att', feature['attributes'])
+                for field_name in feature['attributes']:
+                    print('field_name', field_name)
+                    geolayer['features'][i_feat]['attributes'][field_name] = feature['attributes'][field_name]
+
+            if 'geometry' in feature:
+                geolayer['features'][i_feat]['geometry'] = feature['geometry']
+                # add geometry type in geometry_type_set
+                if geolayer['features'][i_feat]['geometry']['type'] not in geometry_type_set:
+                    geometry_type_set.update(set([feature['geometry']['type']]))
+
+                if bbox_extent:
+                    if not 'bbox' in geolayer['features'][i_feat]['geometry']:
+                        bbox = geoformat.geometry_to_bbox(geolayer['features'][i_feat]['geometry'])
+                    else:
+                        bbox = geolayer['features'][i_feat]['geometry']['bbox']
+                    # update extent
+                    if len(extent) == 0:
+                        extent = bbox
+                    else:
+                        extent = geoformat.bbox_union(bbox, extent)
+
+            i_feat += 1
 
     # if fields then we have to create fields metadata
     if existing_field:
@@ -386,9 +412,15 @@ def features_to_geolayer(feature_list, name, field_order=True, fields_metadata=N
         if bbox_extent:
             geolayer['metadata']['geometry_ref']['extent'] = extent
 
+    # feature serialize
+    if feature_serialize:
+        for i_feat, feature in enumerate(geolayer['features']):
+            geolayer['features'][i_feat] = str(geolayer['features'][i_feat])
+
     return geolayer
 
-def json_object_to_feature(json_object, bbox_extent=True, field_name_filter=None, bbox_filter=None):
+
+def json_object_to_feature(json_object, field_name_filter=None, bbox_extent=True, bbox_filter=None):
 
     #init a geometry set
     geometry_set = set(('POINT', 'MULTIPOINT', 'LINESTRING', 'MULTILINESTRING', 'POLYGON', 'MULTIPOLYGON', 'GEOMETRYCOLLECTION'))
@@ -400,9 +432,12 @@ def json_object_to_feature(json_object, bbox_extent=True, field_name_filter=None
 
     # if it's a Feature Collection
     if json_object['type'] == 'FeatureCollection':
+        # transform field_name_filter option in set if exists [more faster]
+        if field_name_filter:
+            field_name_filter = set(field_name_filter)
         for i_feat, json_feature in enumerate(json_object['features']):
             for feature in json_object_to_feature(json_feature, field_name_filter=field_name_filter, bbox_extent=bbox_extent, bbox_filter=bbox_filter):
-                feature = feature_validator(feature=feature, bbox_extent=bbox_extent, bbox_filter=bbox_filter)
+                feature = feature_validator(feature=feature, field_name_filter=field_name_filter, bbox_extent=bbox_extent, bbox_filter=bbox_filter)
                 if feature:
                     yield feature
 
@@ -410,41 +445,29 @@ def json_object_to_feature(json_object, bbox_extent=True, field_name_filter=None
     elif json_object['type'] == 'Feature':
         feature = {}
         if 'properties' in json_object:
-
-            if field_name_filter:
-                field_name_list = field_name_filter
-            else:
-                field_name_list = json_object['properties'].keys()
-            feature_attribute = {}
-            
-            for field_name in field_name_list:
-                if field_name in json_object['properties']:
-                    feature_attribute[field_name] = json_object['properties'][field_name]
-
-            # if value in feature_attribute then write this dict in feature
-            if len(feature_attribute) > 0:
-                feature['attributes'] = feature_attribute
+            feature['attributes'] = dict(json_object['properties'])
 
         if 'geometry' in json_object:
             feature['geometry'] = dict(json_object['geometry'])
-            feature = feature_validator(feature, bbox_extent, bbox_filter)
 
+        feature = feature_validator(feature, field_name_filter=field_name_filter, bbox_extent=bbox_extent, bbox_filter=bbox_filter)
         if feature:
             yield feature
+
     # if it's an geometry
     elif json_object['type'].upper() in geometry_set:
         feature = {'geometry': dict(json_object)}
-        feature_yield = False
-        if bbox_extent:
-            feature['geometry']['bbox'] = geoformat.geometry_to_bbox(feature['geometry'])
+        feature = feature_validator(feature, field_name_filter=field_name_filter, bbox_extent=bbox_extent, bbox_filter=bbox_filter)
+        # if bbox_extent:
+        #     feature['geometry']['bbox'] = geoformat.geometry_to_bbox(feature['geometry'])
+        #
+        # if bbox_filter:
+        #     if geoformat.bbox_intersects_bbox(bbox_filter, feature['geometry']['bbox']):
+        #         feature_yield = True
+        # else:
+        #     feature_yield = True
 
-        if bbox_filter:
-            if geoformat.bbox_intersects_bbox(bbox_filter, feature['geometry']['bbox']):
-                feature_yield = True
-        else:
-            feature_yield = True
-
-        if feature_yield:
+        if feature:
             yield feature
     else:
         sys.exit('no geojson compatible data')
@@ -480,8 +503,20 @@ def geojson_object_to_feature(geojson_object, bbox_extent=True):
             feature['geometry']['bbox'] = geoformat.geometry_to_bbox(feature['geometry'])
         yield feature
 
-def geojson_file_to_geocontainer(path, clean_data=False, field_name_filter=None, bbox_extent=True, bbox_filter=None,
-                               feature_limit=None, feature_serialize=False):
+def geojson_file_to_geocontainer(path, clean_data=True, field_name_filter=None, bbox_extent=True, bbox_filter=None, feature_serialize=False, feature_limit=None, feature_offset=None):
+    """
+
+    | option name       | obj concern  | attribute | geometry  |
+    |-------------------|--------------|-----------|-----------|
+    | layer_id          | geolayer     | no matter | no matter |
+    | field_name_filter | feature      | True      | False     |
+    | bbox_extent       | feature      | False     | True      |
+    | bbox_filter       | feature      | False     | True      |
+    | feature_serialize | feature      | both      | both      |
+    | feature_limit     | geolayer     | no matter | no matter |
+    | feature_offset    | geolayer     | no matter | no matter |
+
+    """
 
     ## verify if path is a file or directory path
     if isinstance(path, (list, tuple, set)):
@@ -500,42 +535,48 @@ def geojson_file_to_geocontainer(path, clean_data=False, field_name_filter=None,
     # init geocontainer
     geocontainer = {'layers': {}, 'metadata': {}}
     # is usefull to determine if there is a geometric geolayer in geocontainer (to compute bbox_extent)
+
+    # init GEOMETRIC option
     geometry_first = True
     geocontainer_extent = False
     geometry_in_geocontainer = False
+    geometry_in_geolayer = False
     for path in geojson_path_list:
         # recuperate geolayer
-        geolayer = geojson_file_to_geolayer(path, clean_data=clean_data, field_name_filter=field_name_filter, bbox_extent=bbox_extent, bbox_filter=bbox_filter)
+        print('feature_serialize', feature_serialize)
+        geolayer = geojson_file_to_geolayer(path, clean_data=clean_data, field_name_filter=field_name_filter, bbox_extent=bbox_extent, bbox_filter=bbox_filter, feature_serialize=feature_serialize)
         geolayer_name = geolayer['metadata']['name']
-
+        print('ici', len(geolayer['features']))
+        # GEOMETRY TEST
         # test if geometry is present in geolayer
         if 'geometry_ref' in geolayer['metadata']:
             geometry_in_geolayer = True
             geometry_in_geocontainer = True
 
-        # if bbox_extent and geometry is present in geolayer
-        if bbox_extent and geometry_first and geometry_in_geolayer:
-                geocontainer_extent = geolayer['metadata']['geometry_ref']['extent']
-                geometry_first = False
-        # if bbox_extent and not first
-        if bbox_extent and not geometry_first and geometry_in_geolayer:
-            geocontainer_extent = geoformat.bbox_union(geocontainer_extent, geolayer['metadata']['geometry_ref']['extent'])
+            # if bbox_extent and geometry is present in geolayer
+            if bbox_extent and geometry_first and geometry_in_geolayer:
+                    geocontainer_extent = geolayer['metadata']['geometry_ref']['extent']
+                    geometry_first = False
+            # if bbox_extent and not first
+            if bbox_extent and not geometry_first and geometry_in_geolayer:
+                geocontainer_extent = geoformat.bbox_union(geocontainer_extent, geolayer['metadata']['geometry_ref']['extent'])
 
-        # we cannot write bbox_exent if there is no geometry_ref in any geolayer present in geocontainer
         geocontainer['layers'][geolayer_name] = geolayer
-
 
         # reinit geometry_in_geolayer
         geometry_in_geolayer = False
 
+
     if bbox_extent and geometry_in_geocontainer:
         geocontainer['metadata']['extent'] = geocontainer_extent
 
-    return geocontainer
+    # if geolayer in geocontaire
+    if len(geocontainer['layers']) > 0:
+        return geocontainer
 
 
 
-def geojson_file_to_geolayer(path, clean_data=False, field_name_filter=None,  bbox_extent=True, bbox_filter=None):
+def geojson_file_to_geolayer(path, clean_data=False, field_name_filter=None,  bbox_extent=True, bbox_filter=None, feature_serialize=False):
 
     # verify that path exist
     if os.path.isfile(path):
@@ -554,7 +595,9 @@ def geojson_file_to_geolayer(path, clean_data=False, field_name_filter=None,  bb
 
 
         features_list = json_object_to_feature(json_object, bbox_extent=bbox_extent, field_name_filter=field_name_filter, bbox_filter=bbox_filter)
-        geolayer = features_to_geolayer(features_list, name, bbox_extent=bbox_extent, clean_data=clean_data)
+        # apply feature serialize at this step
+        geolayer = features_to_geolayer(features_list, name, clean_data=clean_data, feature_serialize=feature_serialize)
+
         return geolayer
     else:
         sys.exit('error: your path must be a file path')

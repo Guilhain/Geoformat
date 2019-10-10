@@ -56,7 +56,7 @@ def test_geojson_file_with_ogr(path):
 # print(time.time() - now)
 
 
-bbox_filter = [2.255, 48.8, 2.4216, 48.91]
+bbox_filter = [2.3574, 48.8608, 2.373, 48.868]
 # bbox_polygon_coordinates = geoformat.bbox_to_polygon_coordinates(bbox_filter)
 # bbox_polygon = {"type": 'Polygon', 'coordinates': bbox_polygon_coordinates}
 # bbox_feature = geometry_to_feature(bbox_polygon)
@@ -67,12 +67,12 @@ bbox_filter = [2.255, 48.8, 2.4216, 48.91]
 # geoformat.geolayer_to_ogr_layer(geolayer, '/home/gaverlant/PycharmProjects/GAV/Geoformat/', 'geojson')
 
 
-geocontainer = geoformat.geojson_file_to_geocontainer(file_path_list, field_name_filter=['extcode', 'res_com'], bbox_filter=bbox_filter)
+geocontainer = geoformat.geojson_file_to_geocontainer(file_path_list, field_name_filter=['extcode', 'res_com'], bbox_filter=bbox_filter, bbox_extent=False, feature_serialize=True)
 
 for layer_name in geocontainer['layers']:
     geolayer = geocontainer['layers'][layer_name]
     print(geolayer['metadata']['name'], len(geolayer['features']))
     for i_feat in geolayer['features']:
         feature = geolayer['features'][i_feat]
-        print(feature)
+        print(type(feature), feature)
 
