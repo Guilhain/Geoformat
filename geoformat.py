@@ -152,9 +152,9 @@ def version():
 #
 ##############
 # GEOJSON
-def geojson_file_to_geocontainer(path, field_name_filter=None, bbox_extent=True, bbox_filter=None, feature_serialize=False, feature_limit=None, feature_offset=None):
+def geojson_file_to_geocontainer(path, field_name_filter=None, bbox_extent=True, bbox_filter=None, feature_serialize=False, feature_limit=None, feature_offset=None, clean_data=False):
 
-    return geoformat_driver_geojson.geojson_file_to_geocontainer(path=path, field_name_filter=field_name_filter, bbox_extent=bbox_extent, bbox_filter=bbox_filter, feature_serialize=feature_serialize)
+    return geoformat_driver_geojson.geojson_file_to_geocontainer(path=path, field_name_filter=field_name_filter, bbox_extent=bbox_extent, bbox_filter=bbox_filter, feature_serialize=feature_serialize, clean_data=clean_data)
 
 
 ##############
@@ -1831,7 +1831,7 @@ def ogr_layer_to_geolayer(path, layer_id=None, field_name_filter=None, driver_na
 # -----------------------------------------------------------------------------------------------------------------------
 
 def ogr_layers_to_geocontainer(path, field_name_filter=None, driver_name=None, bbox_extent=True, bbox_filter=None,
-                               feature_limit=None, feature_serialize=False):
+                               feature_limit=None, feature_offset=None, feature_serialize=False):
     """
     'ogr_layers_to_geocontainer' crée une géodatasource comprenant des géolayers (format geoformat). Elle requiere
     la fonction layer_to_geoformat car elle boucle sur la fonction layer_to_geoformat, ce qui permet de récupérer les
@@ -1873,7 +1873,7 @@ def ogr_layers_to_geocontainer(path, field_name_filter=None, driver_name=None, b
         for layer_id, layer in enumerate(data_source):
             geolayer = ogr_layer_to_geolayer(path, layer_id, field_name_filter=field_name_filter,
                                              driver_name=driver_name, bbox_extent=bbox_extent, bbox_filter=bbox_filter,
-                                             feature_limit=feature_limit, feature_serialize=feature_serialize)
+                                             feature_limit=feature_limit, feature_offset=feature_offset, feature_serialize=feature_serialize)
             yield geolayer
 
     # création du conteneur de layers

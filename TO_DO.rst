@@ -1,6 +1,35 @@
 Coding doctrine
 ================
 
+Geocontainer / Geolayer options
+--------------------------------
+
+Options doctrine
+
+Default values :
+
+    field_name_filter=None,
+    bbox_extent=True,
+    bbox_filter=None,
+    feature_serialize=False,
+    feature_limit=None,
+    feature_offset=None,
+    clean_data=False
+
+options list with concerned objects and keys
+
+| option name       | obj concern        | attribute | geometry  |
+| ----------------- | ------------------ | --------- | --------- |
+| layer_id          | geolayer           | no matter | no matter |
+| field_name_filter | geolayer / feature | True      | False     |
+| bbox_extent       | geolayer / feature | False     | True      |
+| bbox_filter       | feature            | False     | True      |
+| feature_serialize | feature            | both      | both      |
+| feature_limit     | feature            | no matter | no matter |
+| feature_offset    | geolayer           | no matter | no matter |
+| clean_data        | geolayer/feature   | True      | False     |
+
+
 GEOMETRIES
 ----------
 When it is possible force geometries coordinates data like input is an MULTI GEOMETRY

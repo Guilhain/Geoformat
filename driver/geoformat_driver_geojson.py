@@ -5,7 +5,14 @@ import sys
 import geojson
 import geoformat
 
-def feature_validator(feature, field_name_filter=None, bbox_extent=False, bbox_filter=None, feature_serialize=None):
+
+def feature_validator(
+    feature,
+    field_name_filter=None,
+    bbox_extent=False,
+    bbox_filter=None,
+    feature_serialize=None,
+):
     """
     This function is here to adapt feature to some parameters at one time with this table of priorities
 
@@ -14,28 +21,27 @@ def feature_validator(feature, field_name_filter=None, bbox_extent=False, bbox_f
     return_feature = True
     if feature:
         # Attribute Part
-        if 'attributes' in feature:
+        if "attributes" in feature:
             if field_name_filter:
-                feature_field_name_list = [str(field_name) for field_name in feature['attributes'].keys()]
-                print(field_name_filter)
-                print(feature_field_name_list)
+                feature_field_name_list = [
+                    str(field_name) for field_name in feature["attributes"].keys()
+                ]
                 for field_name in feature_field_name_list:
                     if field_name not in field_name_filter:
-                        del feature['attributes'][field_name]
-
+                        del feature["attributes"][field_name]
 
         # Geometry Part
-        if 'geometry' in feature:
+        if "geometry" in feature:
             if bbox_extent:
-                bbox_feature = geoformat.geometry_to_bbox(feature['geometry'])
-                feature['bbox'] = bbox_feature
+                bbox_feature = geoformat.geometry_to_bbox(feature["geometry"])
+                feature["bbox"] = bbox_feature
 
             if bbox_filter:
                 return_feature = False
-                if 'bbox' in feature['geometry']:
-                    bbox_feature = feature['geometry']['bbox']
+                if "bbox" in feature["geometry"]:
+                    bbox_feature = feature["geometry"]["bbox"]
                 else:
-                    bbox_feature = geoformat.geometry_to_bbox(feature['geometry'])
+                    bbox_feature = geoformat.geometry_to_bbox(feature["geometry"])
 
                 if geoformat.bbox_intersects_bbox(bbox_filter, bbox_feature):
                     return_feature = True
@@ -50,22 +56,22 @@ def feature_validator(feature, field_name_filter=None, bbox_extent=False, bbox_f
     else:
         return None
 
+
 def geometry_to_feature(geometry, attributes=None):
 
-    feature = {'geometry': geometry}
+    feature = {"geometry": geometry}
     if attributes:
-        feature['attributes'] = attributes
+        feature["attributes"] = attributes
 
     return feature
 
 
 def attributes_to_feature(attributes, geometry=None):
-    feature = {'attributes': attributes}
+    feature = {"attributes": attributes}
     if geometry:
-        feature['geometry'] = geometry
+        feature["geometry"] = geometry
 
     return geometry
-
 
 
 def convert_value_to_field_metadata(value, field_metadata):
@@ -96,52 +102,65 @@ def convert_value_to_field_metadata(value, field_metadata):
     """
 
     # empty field
-    if value == '':  # or value == ' ':
+    if value == "":  # or value == ' ':
         return None
 
-    if field_metadata['type'] == 0:
+    if field_metadata["type"] == 0:
         return int(value)
 
-    elif field_metadata['type'] == 1:
+    elif field_metadata["type"] == 1:
         new_field_metadata = dict(field_metadata)
-        new_field_metadata['type'] = 0
-        return [convert_value_to_field_metadata(value, new_field_metadata) for value in value]
+        new_field_metadata["type"] = 0
+        return [
+            convert_value_to_field_metadata(value, new_field_metadata)
+            for value in value
+        ]
 
-    elif field_metadata['type'] == 2:
+    elif field_metadata["type"] == 2:
         return float(value)
 
-    elif field_metadata['type'] == 3:
+    elif field_metadata["type"] == 3:
         new_field_metadata = dict(field_metadata)
-        new_field_metadata['type'] = 2
-        return [convert_value_to_field_metadata(value, new_field_metadata) for value in value]
+        new_field_metadata["type"] = 2
+        return [
+            convert_value_to_field_metadata(value, new_field_metadata)
+            for value in value
+        ]
 
-    elif field_metadata['type'] == 4:
+    elif field_metadata["type"] == 4:
         return str(value)
 
-    elif field_metadata['type'] == 5:
+    elif field_metadata["type"] == 5:
         new_field_metadata = dict(field_metadata)
-        new_field_metadata['type'] = 4
-        return [convert_value_to_field_metadata(value, new_field_metadata) for value in value]
+        new_field_metadata["type"] = 4
+        return [
+            convert_value_to_field_metadata(value, new_field_metadata)
+            for value in value
+        ]
 
-    elif field_metadata['type'] == 6:
+    elif field_metadata["type"] == 6:
         return str(value)
 
-    elif field_metadata['type'] == 7:
+    elif field_metadata["type"] == 7:
         new_field_metadata = dict(field_metadata)
-        new_field_metadata['type'] = 6
-        return [convert_value_to_field_metadata(value, new_field_metadata) for value in value]
+        new_field_metadata["type"] = 6
+        return [
+            convert_value_to_field_metadata(value, new_field_metadata)
+            for value in value
+        ]
 
-    elif field_metadata['type'] == 8:
+    elif field_metadata["type"] == 8:
         return value
 
-    elif field_metadata['type'] == 9:
+    elif field_metadata["type"] == 9:
         return value
 
-    elif field_metadata['type'] == 10:
+    elif field_metadata["type"] == 10:
         return value
 
     else:
-        sys.exit('ERROR: field type unknown')
+        sys.exit("ERROR: field type unknown")
+
 
 def fields_scan_to_fields_metadata(fields_scan):
     """
@@ -152,54 +171,61 @@ def fields_scan_to_fields_metadata(fields_scan):
     :param fields_scan: 
     :return: 
     """
-    
+
     # create final metadata dict
     metadata_dict = {}
     for field_name in fields_scan:
 
         # store all python types in each field
         type_value_list = []
-        for type_value in fields_scan[field_name]['type_data']:
-            if fields_scan[field_name]['type_data'][type_value]:
+        for type_value in fields_scan[field_name]["type_data"]:
+            if fields_scan[field_name]["type_data"][type_value]:
                 type_value_list.append(type_value)
         type_value_set = set(type_value_list)
 
         # initialize sub dict for field_name
-        metadata_dict[field_name] = {'type': None, 'width': 0, 'precision': 0, 'index': 0}
+        metadata_dict[field_name] = {
+            "type": None,
+            "width": 0,
+            "precision": 0,
+            "index": 0,
+        }
 
-        if 'NoneType' in type_value_set:
+        if "NoneType" in type_value_set:
             pass
-        if 'bool' in type_value_set:
-            metadata_dict[field_name]['type'] = 1
-        if 'int' in type_value_set:
-            if fields_scan[field_name]['int_bits'] >= 64:
-                metadata_dict[field_name]['type'] = 12
+        if "bool" in type_value_set:
+            metadata_dict[field_name]["type"] = 1
+        if "int" in type_value_set:
+            if fields_scan[field_name]["int_bits"] >= 64:
+                metadata_dict[field_name]["type"] = 12
             else:
-                metadata_dict[field_name]['type'] = 0
-            metadata_dict[field_name]['width'] = fields_scan[field_name]['int_bits']
-        if 'complex' in type_value_set:
-            metadata_dict[field_name]['type'] = 2
-        if 'float' in type_value_set:
-            metadata_dict[field_name]['type'] = 2
-            metadata_dict[field_name]['width'] = fields_scan[field_name]['type_width']
-            metadata_dict[field_name]['precision'] = fields_scan[field_name]['type_precision']
-        if 'str' in type_value_set:
-            metadata_dict[field_name]['type'] = 4
-            metadata_dict[field_name]['width'] = fields_scan[field_name]['type_width']
-        if 'list' in type_value_set:
-            type_list_set = fields_scan[field_name]['list']['type_list']
-            if 'int' in type_list_set:
-                if fields_scan[field_name]['list']['type_list_int_bits'] >= 64:
-                    metadata_dict[field_name]['type'] = 13
+                metadata_dict[field_name]["type"] = 0
+            metadata_dict[field_name]["width"] = fields_scan[field_name]["int_bits"]
+        if "complex" in type_value_set:
+            metadata_dict[field_name]["type"] = 2
+        if "float" in type_value_set:
+            metadata_dict[field_name]["type"] = 2
+            metadata_dict[field_name]["width"] = fields_scan[field_name]["type_width"]
+            metadata_dict[field_name]["precision"] = fields_scan[field_name][
+                "type_precision"
+            ]
+        if "str" in type_value_set:
+            metadata_dict[field_name]["type"] = 4
+            metadata_dict[field_name]["width"] = fields_scan[field_name]["type_width"]
+        if "list" in type_value_set:
+            type_list_set = fields_scan[field_name]["list"]["type_list"]
+            if "int" in type_list_set:
+                if fields_scan[field_name]["list"]["type_list_int_bits"] >= 64:
+                    metadata_dict[field_name]["type"] = 13
                 else:
-                    metadata_dict[field_name]['type'] = 1
-            if 'float' in type_list_set:
-                metadata_dict[field_name]['type'] = 3
-            if 'str' in type_list_set:
-                metadata_dict[field_name]['type'] = 5
+                    metadata_dict[field_name]["type"] = 1
+            if "float" in type_list_set:
+                metadata_dict[field_name]["type"] = 3
+            if "str" in type_list_set:
+                metadata_dict[field_name]["type"] = 5
 
         # add index value
-        metadata_dict[field_name]['index'] = fields_scan[field_name]['index']
+        metadata_dict[field_name]["index"] = fields_scan[field_name]["index"]
 
     return metadata_dict
 
@@ -233,134 +259,159 @@ def geolayer_fields_type_scan(geolayer):
     :param associate_medata:
     :return:
     """
+
     def define_type_list(values_list, dict_type):
         for value in values_list:
             if isinstance(value, str):
-                dict_type['type_list'].update(set(['str']))
+                dict_type["type_list"].update(set(["str"]))
             if isinstance(value, float):
-                dict_type['type_list'].update(set(['float']))
+                dict_type["type_list"].update(set(["float"]))
             if isinstance(value, int):
-                dict_type['type_list'].update(set(['int']))
+                dict_type["type_list"].update(set(["int"]))
                 int_size = sys.getsizeof(value)
-                if int_size > dict_type['type_list_int_bits']:
-                    dict_type['type_list_int_bits'] = int_size
+                if int_size > dict_type["type_list_int_bits"]:
+                    dict_type["type_list_int_bits"] = int_size
             if isinstance(value, complex):
-                dict_type['type_list'].update(set(['complex']))
+                dict_type["type_list"].update(set(["complex"]))
             if isinstance(value, bool):
-                dict_type['type_list'].update(set(['bool']))
+                dict_type["type_list"].update(set(["bool"]))
             if isinstance(value, (list, tuple, set)):
                 dict_type = define_type_list(value, dict_type=dict_type)
-                dict_type['type_list'].update(dict_type)
-                
+                dict_type["type_list"].update(dict_type)
+
         return dict_type
 
     fields_scan = {}
     field_index = 0
-    for i_feat in geolayer['features']:
-        feature = geolayer['features'][i_feat]
-        if 'attributes' in feature:
-            for i_field, field_name in enumerate(feature['attributes']):
+    for i_feat in geolayer["features"]:
+        feature = geolayer["features"][i_feat]
+        if "attributes" in feature:
+            for i_field, field_name in enumerate(feature["attributes"]):
                 # first apparition initialise dico
                 if field_name not in fields_scan:
                     fields_scan[field_name] = {
-                        'type_data': {
-                            'str': False,
-                            'float': False,
-                            'int': False,
-                            'complex': False,
-                            'NoneType': False,
-                            'bool': False,
-                            'list': False,
+                        "type_data": {
+                            "str": False,
+                            "float": False,
+                            "int": False,
+                            "complex": False,
+                            "NoneType": False,
+                            "bool": False,
+                            "list": False,
                         },
-                        'list': {'type_list': set(), 'type_list_int_bits': 0},
-                        'type_width': 0,
-                        'type_precision': 0,
-                        'int_bits': 0,
-                        'index': field_index
+                        "list": {"type_list": set(), "type_list_int_bits": 0},
+                        "type_width": 0,
+                        "type_precision": 0,
+                        "int_bits": 0,
+                        "index": field_index,
                     }
                     field_index += 1
 
-
                 ## Test value
-                value = feature['attributes'][field_name]
+                value = feature["attributes"][field_name]
 
                 # Define Type
                 if isinstance(value, str):
-                    fields_scan[field_name]['type_data']['str'] = True
+                    fields_scan[field_name]["type_data"]["str"] = True
                 if isinstance(value, float):
-                    fields_scan[field_name]['type_data']['float'] = True
+                    fields_scan[field_name]["type_data"]["float"] = True
                 if isinstance(value, int):
-                    fields_scan[field_name]['type_data']['int'] = True
-                    fields_scan[field_name]['int_bits'] = sys.getsizeof(value)
+                    fields_scan[field_name]["type_data"]["int"] = True
+                    fields_scan[field_name]["int_bits"] = sys.getsizeof(value)
                 if isinstance(value, complex):
-                    fields_scan[field_name]['type_data']['complex'] = True
+                    fields_scan[field_name]["type_data"]["complex"] = True
                 if isinstance(value, bool):
-                    fields_scan[field_name]['type_data']['bool'] = True
+                    fields_scan[field_name]["type_data"]["bool"] = True
                 if value is None:
-                    fields_scan[field_name]['type_data']['NoneType'] = True
+                    fields_scan[field_name]["type_data"]["NoneType"] = True
                 if isinstance(value, (list, tuple, set)):
-                    fields_scan[field_name]['type_data']['list'] = True
+                    fields_scan[field_name]["type_data"]["list"] = True
                     # define type_list
-                    type_list_dict = define_type_list(value, fields_scan[field_name]['list'])
-                    fields_scan[field_name]['list'] = type_list_dict
+                    type_list_dict = define_type_list(
+                        value, fields_scan[field_name]["list"]
+                    )
+                    fields_scan[field_name]["list"] = type_list_dict
 
                 # Define width
                 width_value = len(str(value))
-                if width_value > fields_scan[field_name]['type_width']:
-                    fields_scan[field_name]['type_width'] = width_value
+                if width_value > fields_scan[field_name]["type_width"]:
+                    fields_scan[field_name]["type_width"] = width_value
 
                 # Define precision
                 if isinstance(value, float):
-                    precision_value = len(str(value).split('.')[-1])
-                    if precision_value > fields_scan[field_name]['type_precision']:
-                        fields_scan[field_name]['type_precision'] = precision_value
+                    precision_value = len(str(value).split(".")[-1])
+                    if precision_value > fields_scan[field_name]["type_precision"]:
+                        fields_scan[field_name]["type_precision"] = precision_value
 
     return fields_scan
 
 
-def features_to_geolayer(feature_list, name, field_order=True, fields_metadata=None, field_name_filter=None, bbox_extent=True, bbox_filter=None, feature_serialize=False, clean_data=False):
+def features_to_geolayer(
+    feature_list,
+    name,
+    field_order=True,
+    fields_metadata=None,
+    field_name_filter=None,
+    bbox_extent=True,
+    bbox_filter=None,
+    feature_serialize=False,
+    clean_data=False,
+):
 
     # if feature just a single feature inside
-    if isinstance(feature_list, dict) and ('attributes' in feature_list or 'geometry' in feature_list):
+    if isinstance(feature_list, dict) and (
+        "attributes" in feature_list or "geometry" in feature_list
+    ):
         feature_list = [feature_list]
-    
+
     ## steps
     # scan all features
     # create metadata dict
     # make an entire scan of data and make a correction of data if fields_metadata = None
+    # clean features data if clean_data = True
 
-    geolayer = {'metadata': {'name': name}, 'features': {}}
+    geolayer = {"metadata": {"name": name}, "features": {}}
     existing_field = False
     geometry_type_set = set()
     extent = ()
     i_feat = 0
     for feature in feature_list:
 
-        feature = feature_validator(feature, field_name_filter=field_name_filter, bbox_extent=bbox_extent, bbox_filter=bbox_filter, feature_serialize=feature_serialize)
+        feature = feature_validator(
+            feature,
+            field_name_filter=field_name_filter,
+            bbox_extent=bbox_extent,
+            bbox_filter=bbox_filter,
+            feature_serialize=False,
+        )
 
         if feature:
-            geolayer['features'][i_feat] = {}
+            geolayer["features"][i_feat] = {}
 
-            if 'attributes' in feature:
+            if "attributes" in feature:
                 existing_field = True
-                geolayer['features'][i_feat]['attributes'] = {}
-                print('feature', type(feature), feature)
-                print('feat att', feature['attributes'])
-                for field_name in feature['attributes']:
-                    print('field_name', field_name)
-                    geolayer['features'][i_feat]['attributes'][field_name] = feature['attributes'][field_name]
+                geolayer["features"][i_feat]["attributes"] = {}
+                for field_name in feature["attributes"]:
+                    geolayer["features"][i_feat]["attributes"][field_name] = feature[
+                        "attributes"
+                    ][field_name]
 
-            if 'geometry' in feature:
-                geolayer['features'][i_feat]['geometry'] = feature['geometry']
+            if "geometry" in feature:
+                geolayer["features"][i_feat]["geometry"] = feature["geometry"]
                 # add geometry type in geometry_type_set
-                if geolayer['features'][i_feat]['geometry']['type'] not in geometry_type_set:
-                    geometry_type_set.update(set([feature['geometry']['type']]))
+                if (
+                    geolayer["features"][i_feat]["geometry"]["type"]
+                    not in geometry_type_set
+                ):
+                    geometry_type_set.update(set([feature["geometry"]["type"]]))
 
                 if bbox_extent:
-                    if not 'bbox' in geolayer['features'][i_feat]['geometry']:
-                        bbox = geoformat.geometry_to_bbox(geolayer['features'][i_feat]['geometry'])
+                    if not "bbox" in geolayer["features"][i_feat]["geometry"]:
+                        bbox = geoformat.geometry_to_bbox(
+                            geolayer["features"][i_feat]["geometry"]
+                        )
                     else:
-                        bbox = geolayer['features'][i_feat]['geometry']['bbox']
+                        bbox = geolayer["features"][i_feat]["geometry"]["bbox"]
                     # update extent
                     if len(extent) == 0:
                         extent = bbox
@@ -378,7 +429,7 @@ def features_to_geolayer(feature_list, name, field_order=True, fields_metadata=N
             # Then deduce fields metadata
             fields_metadata = fields_scan_to_fields_metadata(fields_type_scan)
         # add fields metadata to geolayer
-        geolayer['metadata']['fields'] = fields_metadata
+        geolayer["metadata"]["fields"] = fields_metadata
 
         # re-scan geolayer for data cleaning
         if clean_data:
@@ -386,44 +437,60 @@ def features_to_geolayer(feature_list, name, field_order=True, fields_metadata=N
             if field_order:
                 field_name_list = [0] * len(fields_metadata)
                 for field_name in fields_metadata:
-                    field_name_list[fields_metadata[field_name]['index']] = field_name
+                    field_name_list[fields_metadata[field_name]["index"]] = field_name
             else:
                 field_name_list = fields_metadata.keys()
 
-            for i_feat in geolayer['features']:
-                old_feature_attribute = geolayer['features'][i_feat]['attributes']
+            for i_feat in geolayer["features"]:
+                old_feature_attribute = geolayer["features"][i_feat]["attributes"]
                 new_feature_attributes = {}
                 for field_name in field_name_list:
                     if field_name in old_feature_attribute:
                         old_value = old_feature_attribute[field_name]
-                        new_value = convert_value_to_field_metadata(old_value, fields_metadata[field_name])
+                        new_value = convert_value_to_field_metadata(
+                            old_value, fields_metadata[field_name]
+                        )
                         new_feature_attributes[field_name] = new_value
                     else:
                         old_feature_attribute[field_name] = None
-                geolayer['features'][i_feat]['attributes'] = new_feature_attributes
-                
+                geolayer["features"][i_feat]["attributes"] = new_feature_attributes
+
     # geometry metadata
     if len(geometry_type_set) > 0:
         geometry_type_list = list(geometry_type_set)
         if len(geometry_type_set) == 1:
-            geolayer['metadata']['geometry_ref'] = {"type": geometry_type_list[0]}
+            geolayer["metadata"]["geometry_ref"] = {"type": geometry_type_list[0]}
         else:
-            geolayer['metadata']['geometry_ref'] = {"type": geometry_type_list}
+            geolayer["metadata"]["geometry_ref"] = {"type": geometry_type_list}
         if bbox_extent:
-            geolayer['metadata']['geometry_ref']['extent'] = extent
+            geolayer["metadata"]["geometry_ref"]["extent"] = extent
 
     # feature serialize
     if feature_serialize:
-        for i_feat, feature in enumerate(geolayer['features']):
-            geolayer['features'][i_feat] = str(geolayer['features'][i_feat])
+        for i_feat in geolayer["features"]:
+            feature = geolayer["features"][i_feat]
+            feature = feature_validator(feature, feature_serialize=feature_serialize)
+            geolayer["features"][i_feat] = feature
 
     return geolayer
 
 
-def json_object_to_feature(json_object, field_name_filter=None, bbox_extent=True, bbox_filter=None):
+def json_object_to_feature(
+    json_object, field_name_filter=None, bbox_extent=True, bbox_filter=None
+):
 
-    #init a geometry set
-    geometry_set = set(('POINT', 'MULTIPOINT', 'LINESTRING', 'MULTILINESTRING', 'POLYGON', 'MULTIPOLYGON', 'GEOMETRYCOLLECTION'))
+    # init a geometry set
+    geometry_set = set(
+        (
+            "POINT",
+            "MULTIPOINT",
+            "LINESTRING",
+            "MULTILINESTRING",
+            "POLYGON",
+            "MULTIPOLYGON",
+            "GEOMETRYCOLLECTION",
+        )
+    )
     if field_name_filter:
         if isinstance(field_name_filter, (list, tuple)):
             field_name_filter = set(field_name_filter)
@@ -431,33 +498,53 @@ def json_object_to_feature(json_object, field_name_filter=None, bbox_extent=True
         bbox_extent = True
 
     # if it's a Feature Collection
-    if json_object['type'] == 'FeatureCollection':
+    if json_object["type"] == "FeatureCollection":
         # transform field_name_filter option in set if exists [more faster]
         if field_name_filter:
             field_name_filter = set(field_name_filter)
-        for i_feat, json_feature in enumerate(json_object['features']):
-            for feature in json_object_to_feature(json_feature, field_name_filter=field_name_filter, bbox_extent=bbox_extent, bbox_filter=bbox_filter):
-                feature = feature_validator(feature=feature, field_name_filter=field_name_filter, bbox_extent=bbox_extent, bbox_filter=bbox_filter)
+        for i_feat, json_feature in enumerate(json_object["features"]):
+            for feature in json_object_to_feature(
+                json_feature,
+                field_name_filter=field_name_filter,
+                bbox_extent=bbox_extent,
+                bbox_filter=bbox_filter,
+            ):
+                feature = feature_validator(
+                    feature=feature,
+                    field_name_filter=field_name_filter,
+                    bbox_extent=bbox_extent,
+                    bbox_filter=bbox_filter,
+                )
                 if feature:
                     yield feature
 
     # if it's a Feature
-    elif json_object['type'] == 'Feature':
+    elif json_object["type"] == "Feature":
         feature = {}
-        if 'properties' in json_object:
-            feature['attributes'] = dict(json_object['properties'])
+        if "properties" in json_object:
+            feature["attributes"] = dict(json_object["properties"])
 
-        if 'geometry' in json_object:
-            feature['geometry'] = dict(json_object['geometry'])
+        if "geometry" in json_object:
+            feature["geometry"] = dict(json_object["geometry"])
 
-        feature = feature_validator(feature, field_name_filter=field_name_filter, bbox_extent=bbox_extent, bbox_filter=bbox_filter)
+        feature = feature_validator(
+            feature,
+            field_name_filter=field_name_filter,
+            bbox_extent=bbox_extent,
+            bbox_filter=bbox_filter,
+        )
         if feature:
             yield feature
 
     # if it's an geometry
-    elif json_object['type'].upper() in geometry_set:
-        feature = {'geometry': dict(json_object)}
-        feature = feature_validator(feature, field_name_filter=field_name_filter, bbox_extent=bbox_extent, bbox_filter=bbox_filter)
+    elif json_object["type"].upper() in geometry_set:
+        feature = {"geometry": dict(json_object)}
+        feature = feature_validator(
+            feature,
+            field_name_filter=field_name_filter,
+            bbox_extent=bbox_extent,
+            bbox_filter=bbox_filter,
+        )
         # if bbox_extent:
         #     feature['geometry']['bbox'] = geoformat.geometry_to_bbox(feature['geometry'])
         #
@@ -470,51 +557,59 @@ def json_object_to_feature(json_object, field_name_filter=None, bbox_extent=True
         if feature:
             yield feature
     else:
-        sys.exit('no geojson compatible data')
+        sys.exit("no geojson compatible data")
 
 
 def geojson_object_to_feature(geojson_object, bbox_extent=True):
 
     if isinstance(geojson_object, geojson.feature.FeatureCollection):
 
-        for i_feat, geojson_feature in enumerate(geojson_object['features']):
-            for feature in geojson_object_to_feature(geojson_feature, bbox_extent=bbox_extent):
+        for i_feat, geojson_feature in enumerate(geojson_object["features"]):
+            for feature in geojson_object_to_feature(
+                geojson_feature, bbox_extent=bbox_extent
+            ):
                 yield feature
 
     elif isinstance(geojson_object, geojson.feature.Feature):
         feature = {}
-        if 'properties' in geojson_object:
-            for i_field, field_name in enumerate(geojson_object['properties']):
+        if "properties" in geojson_object:
+            for i_field, field_name in enumerate(geojson_object["properties"]):
                 if i_field == 0:
-                    feature['attributes'] = {}
+                    feature["attributes"] = {}
 
-                feature['attributes'][field_name] = geojson_object['properties'][field_name]
+                feature["attributes"][field_name] = geojson_object["properties"][
+                    field_name
+                ]
 
-        if 'geometry' in geojson_object:
-            feature['geometry'] = dict(geojson_object['geometry'])
+        if "geometry" in geojson_object:
+            feature["geometry"] = dict(geojson_object["geometry"])
             if bbox_extent:
-                feature['geometry']['bbox'] = geoformat.geometry_to_bbox(geojson_object['geometry'])
+                feature["geometry"]["bbox"] = geoformat.geometry_to_bbox(
+                    geojson_object["geometry"]
+                )
 
         yield feature
     # else if it's a geometry object
     else:
-        feature = {'geometry': dict(geojson_object)}
+        feature = {"geometry": dict(geojson_object)}
         if bbox_extent:
-            feature['geometry']['bbox'] = geoformat.geometry_to_bbox(feature['geometry'])
+            feature["geometry"]["bbox"] = geoformat.geometry_to_bbox(
+                feature["geometry"]
+            )
         yield feature
 
-def geojson_file_to_geocontainer(path, clean_data=True, field_name_filter=None, bbox_extent=True, bbox_filter=None, feature_serialize=False, feature_limit=None, feature_offset=None):
-    """
 
-    | option name       | obj concern  | attribute | geometry  |
-    |-------------------|--------------|-----------|-----------|
-    | layer_id          | geolayer     | no matter | no matter |
-    | field_name_filter | feature      | True      | False     |
-    | bbox_extent       | feature      | False     | True      |
-    | bbox_filter       | feature      | False     | True      |
-    | feature_serialize | feature      | both      | both      |
-    | feature_limit     | geolayer     | no matter | no matter |
-    | feature_offset    | geolayer     | no matter | no matter |
+def geojson_file_to_geocontainer(
+    path,
+    field_name_filter=None,
+    bbox_extent=True,
+    bbox_filter=None,
+    feature_serialize=False,
+    feature_limit=None,
+    feature_offset=None,
+    clean_data=False
+):
+    """
 
     """
 
@@ -526,14 +621,14 @@ def geojson_file_to_geocontainer(path, clean_data=True, field_name_filter=None, 
         dirname = os.path.dirname(__file__)
         path = os.path.join(dirname, path)
         # recuperate all geojson file in directory
-        geojson_path_list = glob.glob(path+'*.geojson')
+        geojson_path_list = glob.glob(path + "*.geojson")
     elif os.path.isfile(path):
         geojson_path_list = [path]
     else:
-        sys.exit('error: your path must be a dir/file path or a list of path')
+        sys.exit("error: your path must be a dir/file path or a list of path")
 
     # init geocontainer
-    geocontainer = {'layers': {}, 'metadata': {}}
+    geocontainer = {"layers": {}, "metadata": {}}
     # is usefull to determine if there is a geometric geolayer in geocontainer (to compute bbox_extent)
 
     # init GEOMETRIC option
@@ -543,47 +638,61 @@ def geojson_file_to_geocontainer(path, clean_data=True, field_name_filter=None, 
     geometry_in_geolayer = False
     for path in geojson_path_list:
         # recuperate geolayer
-        print('feature_serialize', feature_serialize)
-        geolayer = geojson_file_to_geolayer(path, clean_data=clean_data, field_name_filter=field_name_filter, bbox_extent=bbox_extent, bbox_filter=bbox_filter, feature_serialize=feature_serialize)
-        geolayer_name = geolayer['metadata']['name']
-        print('ici', len(geolayer['features']))
+        geolayer = geojson_file_to_geolayer(
+            path,
+            clean_data=clean_data,
+            field_name_filter=field_name_filter,
+            bbox_extent=bbox_extent,
+            bbox_filter=bbox_filter,
+            feature_serialize=feature_serialize,
+        )
+        geolayer_name = geolayer["metadata"]["name"]
         # GEOMETRY TEST
         # test if geometry is present in geolayer
-        if 'geometry_ref' in geolayer['metadata']:
+        if "geometry_ref" in geolayer["metadata"]:
             geometry_in_geolayer = True
             geometry_in_geocontainer = True
 
             # if bbox_extent and geometry is present in geolayer
             if bbox_extent and geometry_first and geometry_in_geolayer:
-                    geocontainer_extent = geolayer['metadata']['geometry_ref']['extent']
-                    geometry_first = False
+                geocontainer_extent = geolayer["metadata"]["geometry_ref"]["extent"]
+                geometry_first = False
             # if bbox_extent and not first
             if bbox_extent and not geometry_first and geometry_in_geolayer:
-                geocontainer_extent = geoformat.bbox_union(geocontainer_extent, geolayer['metadata']['geometry_ref']['extent'])
+                geocontainer_extent = geoformat.bbox_union(
+                    geocontainer_extent, geolayer["metadata"]["geometry_ref"]["extent"]
+                )
 
-        geocontainer['layers'][geolayer_name] = geolayer
+        geocontainer["layers"][geolayer_name] = geolayer
 
         # reinit geometry_in_geolayer
         geometry_in_geolayer = False
 
-
     if bbox_extent and geometry_in_geocontainer:
-        geocontainer['metadata']['extent'] = geocontainer_extent
+        geocontainer["metadata"]["extent"] = geocontainer_extent
 
     # if geolayer in geocontaire
-    if len(geocontainer['layers']) > 0:
+    if len(geocontainer["layers"]) > 0:
         return geocontainer
 
 
-
-def geojson_file_to_geolayer(path, clean_data=False, field_name_filter=None,  bbox_extent=True, bbox_filter=None, feature_serialize=False):
+def geojson_file_to_geolayer(
+    path,
+    field_name_filter=None,
+    bbox_extent=True,
+    bbox_filter=None,
+    feature_serialize=False,
+    feature_limit=None,
+    feature_offset=None,
+    clean_data=False
+):
 
     # verify that path exist
     if os.path.isfile(path):
         basename = os.path.basename(path)
-        basename_split = basename.split('.geojson')
-        if basename_split[-1] == '':
-            name = '.geojson'.join(basename_split[:-1])
+        basename_split = basename.split(".geojson")
+        if basename_split[-1] == "":
+            name = ".geojson".join(basename_split[:-1])
         else:
             name = basename
 
@@ -593,12 +702,20 @@ def geojson_file_to_geolayer(path, clean_data=False, field_name_filter=None,  bb
         if bbox_filter is True:
             bbox_extent = True
 
-
-        features_list = json_object_to_feature(json_object, bbox_extent=bbox_extent, field_name_filter=field_name_filter, bbox_filter=bbox_filter)
+        features_list = json_object_to_feature(
+            json_object,
+            bbox_extent=bbox_extent,
+            field_name_filter=field_name_filter,
+            bbox_filter=bbox_filter,
+        )
         # apply feature serialize at this step
-        geolayer = features_to_geolayer(features_list, name, clean_data=clean_data, feature_serialize=feature_serialize)
+        geolayer = features_to_geolayer(
+            features_list,
+            name,
+            clean_data=clean_data,
+            feature_serialize=feature_serialize,
+        )
 
         return geolayer
     else:
-        sys.exit('error: your path must be a file path')
-
+        sys.exit("error: your path must be a file path")
