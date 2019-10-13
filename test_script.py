@@ -166,7 +166,7 @@ print("geojson_file_with_ogr", time.time() - now)
 now = time.time()
 for i in range(number):
     test_geojson_file_to_geocontainer(
-        path,
+        file_path_list,
         field_name_filter=field_name_filter,
         bbox_extent=bbox_extent,
         bbox_filter=bbox_filter,
@@ -181,7 +181,7 @@ print("geojson_file_to_geocontainer", time.time() - now)
 now = time.time()
 for i in range(number):
     test_geojson_file_to_geocontainer_with_ogr(
-        path,
+        file_path_list,
         field_name_filter=field_name_filter,
         bbox_extent=bbox_extent,
         bbox_filter=bbox_filter,
@@ -200,15 +200,15 @@ print("geojson_file_to_geocontainer_with_ogr", time.time() - now)
 # print(geolayer)
 #
 # geoformat.geolayer_to_ogr_layer(geolayer, '/home/gaverlant/PycharmProjects/GAV/Geoformat/', 'geojson')
-now = time.time()
-geocontainer = geoformat.geojson_file_to_geocontainer(
-    file_path_list,
-    field_name_filter=["extcode", "res_com"],
-    bbox_filter=bbox_filter,
-    bbox_extent=False,
-    feature_serialize=True,
-)
-print(time.time() - now)
+# now = time.time()
+# geocontainer = geoformat.geojson_file_to_geocontainer(
+#     file_path_list,
+#     field_name_filter=["extcode", "res_com"],
+#     bbox_filter=bbox_filter,
+#     bbox_extent=False,
+#     feature_serialize=True,
+# )
+# print(time.time() - now)
 
 # for layer_name in geocontainer["layers"]:
 #     geolayer = geocontainer["layers"][layer_name]
