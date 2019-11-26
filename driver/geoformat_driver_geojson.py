@@ -4,6 +4,7 @@ import os
 import sys
 import geojson
 import geoformat
+import time
 
 
 def feature_validator(
@@ -374,9 +375,16 @@ def features_to_geolayer(
     existing_field = False
     geometry_type_set = set()
     extent = ()
-    i_feat = 0
-    for feature in feature_list:
 
+    now_feature_validator = 0
+    now_feature = 0
+    now_fields_type_scan = 0
+    now_clean_data = 0
+
+    i_feat = 0
+    now_loop = time.time()
+    for feature in feature_list:
+        now_feat_v = time.time()
         feature = feature_validator(
             feature,
             field_name_filter=field_name_filter,
@@ -384,7 +392,9 @@ def features_to_geolayer(
             bbox_filter=bbox_filter,
             feature_serialize=False,
         )
+        now_feature_validator += time.time() - now_feat_v
 
+        now_feat = time.time()
         if feature:
             geolayer["features"][i_feat] = {}
 
@@ -417,9 +427,13 @@ def features_to_geolayer(
                         extent = bbox
                     else:
                         extent = geoformat.bbox_union(bbox, extent)
-
             i_feat += 1
+        now_feature += time.time() - now_feat
+        print(now_feature)
+    now_time_first_loop = time.time() - now_loop
+    print(now_time_first_loop, now_feature_validator, now_feature)
 
+    now_metadata = time.time()
     # if fields then we have to create fields metadata
     if existing_field:
         # if no fields_metadata we have to build one
@@ -440,7 +454,6 @@ def features_to_geolayer(
                     field_name_list[fields_metadata[field_name]["index"]] = field_name
             else:
                 field_name_list = fields_metadata.keys()
-
             for i_feat in geolayer["features"]:
                 old_feature_attribute = geolayer["features"][i_feat]["attributes"]
                 new_feature_attributes = {}
@@ -454,6 +467,7 @@ def features_to_geolayer(
                     else:
                         old_feature_attribute[field_name] = None
                 geolayer["features"][i_feat]["attributes"] = new_feature_attributes
+    now_geolayer_metadata = time.time() - now_metadata
 
     # geometry metadata
     if len(geometry_type_set) > 0:
@@ -472,7 +486,7 @@ def features_to_geolayer(
             feature = feature_validator(feature, feature_serialize=feature_serialize)
             geolayer["features"][i_feat] = feature
 
-    return geolayer
+    return geolayer, now_time_first_loop, now_fields_type_scan, now_clean_data, now_feature_validator, now_feature, now_geolayer_metadata
 
 
 def json_object_to_feature(
@@ -695,27 +709,31 @@ def geojson_file_to_geolayer(
             name = ".geojson".join(basename_split[:-1])
         else:
             name = basename
-
+        now = time.time()
         with open(path) as geojson_file:
             json_object = json.loads(geojson_file.read())
+        now_loading = time.time() - now
 
-        if bbox_filter is True:
-            bbox_extent = True
-
+        # if bbox_filter is True:
+        #     bbox_extent = True
+        now = time.time()
         features_list = json_object_to_feature(
             json_object,
             bbox_extent=bbox_extent,
             field_name_filter=field_name_filter,
             bbox_filter=bbox_filter,
         )
+        now_feature_list = time.time() - now
+        now = time.time()
         # apply feature serialize at this step
-        geolayer = features_to_geolayer(
+        geolayer, now_time_first_loop, now_fields_type_scan, now_clean_data, now_feature_validator, now_feature, now_geolayer_metadata = features_to_geolayer(
             features_list,
             name,
             clean_data=clean_data,
             feature_serialize=feature_serialize,
         )
+        now_features_to_geolayer = time.time() - now
 
-        return geolayer
+        return geolayer, now_loading, now_feature_list, now_features_to_geolayer, now_time_first_loop, now_fields_type_scan, now_clean_data, now_feature_validator, now_feature, now_geolayer_metadata
     else:
         sys.exit("error: your path must be a file path")

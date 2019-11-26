@@ -24,7 +24,8 @@ import glob
 # '/home/guilhain/PycharmProjects/Geoformat/data/geojson/Polygon.geojson'
 # ]
 file_path_list = glob.glob("data/geojson/*")
-# file_path_list = ["data/geojson/traces-du-reseau-ferre-idf.geojson"]
+folder_path = "/home/gaverlant/PycharmProjects/GAV/Geoformat/data/geojson/"
+file_path_list = ["data/geojson/traces-du-reseau-ferre-idf.geojson"]
 # file_path_list = 'data/geojson/Feature_MultiLineString.geojson'
 
 # for file_path in file_path_list:
@@ -42,7 +43,7 @@ def test_geojson_file_to_geolayer(
     feature_offset=None,
     clean_data=False,
 ):
-    geolayer = geoformat_driver_geojson.geojson_file_to_geolayer(
+    geolayer, now_loading, now_feature_list, now_features_to_geolayer, now_time_first_loop, now_fields_type_scan, now_clean_data, now_feature_validator, now_feature, now_now_geolayer_metadata = geoformat_driver_geojson.geojson_file_to_geolayer(
         path,
         field_name_filter=field_name_filter,
         bbox_extent=bbox_extent,
@@ -52,7 +53,18 @@ def test_geojson_file_to_geolayer(
         feature_offset=feature_offset,
         clean_data=clean_data,
     )
-    return geolayer
+    return (
+        geolayer,
+        now_loading,
+        now_feature_list,
+        now_features_to_geolayer,
+        now_time_first_loop,
+        now_fields_type_scan,
+        now_clean_data,
+        now_feature_validator,
+        now_feature,
+        now_now_geolayer_metadata
+    )
 
 
 def test_geojson_file_with_ogr(
@@ -124,18 +136,31 @@ def test_geojson_file_to_geocontainer_with_ogr(
 
 
 field_name_filter = ["extcode", "res_com", "mode"]
-bbox_extent = True
+bbox_extent = False
 bbox_filter = [2.3574, 48.8608, 2.373, 48.868]
 feature_serialize = False
 feature_limit = None
 feature_offset = None
-clean_data = False
+clean_data = True
 
-number = 100
+
 now = time.time()
+now_now_loading = 0
+now_now_feature_list = 0
+now_now_features_to_geolayer = 0
+now_now_time_first_loop = 0
+now_now_fields_type_scan = 0
+now_now_clean_data = 0
+now_now_feature_validator = 0
+now_now_feature = 0
+now_now_geolayer_metadata = 0
+
+number = 1
+
 for i in range(number):
     for path in file_path_list:
-        test_geojson_file_to_geolayer(
+
+        geolayer, now_loading, now_feature_list, now_features_to_geolayer, now_time_first_loop, now_fields_type_scan, now_clean_data, now_feature_validator, now_feature, now_geolayer_metadata = test_geojson_file_to_geolayer(
             path,
             field_name_filter=field_name_filter,
             bbox_extent=bbox_extent,
@@ -145,7 +170,27 @@ for i in range(number):
             feature_offset=feature_offset,
             clean_data=clean_data,
         )
+        # print(now_time_first_loop)
+        now_now_loading += now_loading
+        now_now_feature_list += now_feature_list
+        now_now_features_to_geolayer += now_features_to_geolayer
+        now_time_first_loop += now_time_first_loop
+        now_now_fields_type_scan += now_fields_type_scan
+        now_now_clean_data += now_clean_data
+        now_now_feature_validator += now_feature_validator
+        now_now_feature += now_feature
+        now_now_geolayer_metadata += now_geolayer_metadata
+
 print("geojson_file_to_geolayer", time.time() - now)
+print("\t loading", now_now_loading)
+print("\t feature_list", now_now_feature_list)
+print("\t features_to_geolayer", now_now_features_to_geolayer)
+print("\t\t first time loop", now_now_time_first_loop)
+print("\t\t\t feature_validator", now_now_feature_validator)
+print("\t\t\t feature", now_now_feature)
+print("\t\t now_geolayer_metadata", now_now_geolayer_metadata)
+print("\t\t fields_type_scan", now_now_fields_type_scan)
+print("\t\t now_clean_data", now_now_clean_data)
 
 now = time.time()
 for i in range(number):
@@ -160,59 +205,34 @@ for i in range(number):
             feature_offset=feature_offset,
             clean_data=clean_data,
         )
-print("geojson_file_with_ogr", time.time() - now)
-
-
-now = time.time()
-for i in range(number):
-    test_geojson_file_to_geocontainer(
-        file_path_list,
-        field_name_filter=field_name_filter,
-        bbox_extent=bbox_extent,
-        bbox_filter=bbox_filter,
-        feature_serialize=feature_serialize,
-        feature_limit=feature_limit,
-        feature_offset=feature_offset,
-        clean_data=clean_data,
-    )
-print("geojson_file_to_geocontainer", time.time() - now)
-
-
-now = time.time()
-for i in range(number):
-    test_geojson_file_to_geocontainer_with_ogr(
-        file_path_list,
-        field_name_filter=field_name_filter,
-        bbox_extent=bbox_extent,
-        bbox_filter=bbox_filter,
-        feature_serialize=feature_serialize,
-        feature_limit=feature_limit,
-        feature_offset=feature_offset,
-    )
-print("geojson_file_to_geocontainer_with_ogr", time.time() - now)
-
-
-# bbox_polygon_coordinates = geoformat.bbox_to_polygon_coordinates(bbox_filter)
-# bbox_polygon = {"type": 'Polygon', 'coordinates': bbox_polygon_coordinates}
-# bbox_feature = geometry_to_feature(bbox_polygon)
-# geolayer = features_to_geolayer(bbox_feature, 'bbox')
+print("\ngeojson_file_with_ogr", time.time() - now)
 #
-# print(geolayer)
 #
-# geoformat.geolayer_to_ogr_layer(geolayer, '/home/gaverlant/PycharmProjects/GAV/Geoformat/', 'geojson')
 # now = time.time()
-# geocontainer = geoformat.geojson_file_to_geocontainer(
-#     file_path_list,
-#     field_name_filter=["extcode", "res_com"],
-#     bbox_filter=bbox_filter,
-#     bbox_extent=False,
-#     feature_serialize=True,
-# )
-# print(time.time() - now)
-
-# for layer_name in geocontainer["layers"]:
-#     geolayer = geocontainer["layers"][layer_name]
-#     print(geolayer["metadata"]["name"], len(geolayer["features"]))
-#     for i_feat in geolayer['features']:
-#         feature = geolayer['features'][i_feat]
-#         print(type(feature), feature)
+# for i in range(number):
+#     test_geojson_file_to_geocontainer(
+#         folder_path,
+#         field_name_filter=field_name_filter,
+#         bbox_extent=bbox_extent,
+#         bbox_filter=bbox_filter,
+#         feature_serialize=feature_serialize,
+#         feature_limit=feature_limit,
+#         feature_offset=feature_offset,
+#         clean_data=clean_data,
+#     )
+# print("geojson_file_to_geocontainer", time.time() - now)
+#
+#
+# now = time.time()
+# field_name_filter = [field_name_filter] * len(file_path_list)
+# for i in range(number):
+#     test_geojson_file_to_geocontainer_with_ogr(
+#         file_path_list,
+#         field_name_filter=field_name_filter,
+#         bbox_extent=bbox_extent,
+#         bbox_filter=bbox_filter,
+#         feature_serialize=feature_serialize,
+#         feature_limit=feature_limit,
+#         feature_offset=feature_offset,
+#     )
+# print("geojson_file_to_geocontainer_with_ogr", time.time() - now)
