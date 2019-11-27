@@ -25,8 +25,17 @@ a geometry name must be agnostic. it is always tested in uppercase and is restit
 Active Branch
 =============
 
+TODO in master
+----------------
+
+clean typo in functions :
+    - segment_intersects_segment
+    - segment_intersects_bbox
+
+
+
 Convex Hull
-----------
+--------------
 
 sources : https://en.wikibooks.org/wiki/Algorithm_Implementation/Geometry/Convex_hull/Monotone_chain
 
