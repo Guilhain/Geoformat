@@ -141,7 +141,7 @@ from osgeo import osr
 
 
 def version():
-    return 'Alpha version 20191126'
+    return 'Alpha version 20191127'
 
 
 ##############
@@ -1041,6 +1041,7 @@ def merge_geometries(geom_a, geom_b, bbox=True):
 
     return new_geom
 
+
 def euclidean_distance(point_a, point_b):
     """
     retunn Euclidean distance between two points
@@ -1085,6 +1086,7 @@ def line_parameters(segment):
 
     return {'slope': a, 'y-intercept': b}
 
+
 def perpendicular_line_parameters(line_parameters, point):
     """
     Gives perpendicular lines parameters of a line passing through a point from an original line parameters
@@ -1107,7 +1109,7 @@ def perpendicular_line_parameters(line_parameters, point):
     else:
         a_bis = -1 / a
         b_bis = y_a - (x_a * a_bis)
-        
+
     return {"slope": a_bis, 'y-intercept': b_bis}
 
 
@@ -1138,7 +1140,8 @@ def point_at_distance_with_line_parameters(point, line_parameters, distance, off
 
     if offset_distance:
         perpendicular_parameter = perpendicular_line_parameters(line_parameters, ouput_point)
-        offset_x, offset_y = point_at_distance_with_line_parameters(ouput_point, perpendicular_parameter, distance=offset_distance, offset_distance=None)
+        offset_x, offset_y = point_at_distance_with_line_parameters(ouput_point, perpendicular_parameter,
+                                                                    distance=offset_distance, offset_distance=None)
         ouput_point = offset_x, offset_y
 
     return ouput_point
@@ -1159,14 +1162,16 @@ def point_on_segment_range(segment, step_distance, offset_distance=None):
     line_parameter = line_parameters((start_point, end_point))
     # test because direction of the linestring can be different from the direction of an affine line
     if euclidean_distance(start_point,
-                          point_at_distance_with_line_parameters(end_point, line_parameter, step_distance, offset_distance=offset_distance)) < euclidean_distance(
-            start_point, end_point):
+                          point_at_distance_with_line_parameters(end_point, line_parameter, step_distance,
+                                                                 offset_distance=offset_distance)) < euclidean_distance(
+        start_point, end_point):
         step_distance = -step_distance
 
     distance = euclidean_distance(start_point, end_point)
 
     while distance > native_step_distance:
-        start_point = point_at_distance_with_line_parameters(start_point, line_parameter, step_distance, offset_distance=offset_distance)
+        start_point = point_at_distance_with_line_parameters(start_point, line_parameter, step_distance,
+                                                             offset_distance=offset_distance)
         yield start_point
         distance = euclidean_distance(start_point, end_point)
 
@@ -1197,13 +1202,14 @@ def points_on_linestring_distance(linestring, step_distance, offset_distance=Non
             else:
                 remaining_step_distance = step_distance - remaining_distance
                 segment = (previous_point, point)
-                
+
                 # yield first point
                 if i_point == 1:
                     if offset_distance:
                         line_parameter = line_parameters(segment)
                         perp_parameter = perpendicular_line_parameters(line_parameter, previous_point)
-                        first_point = point_at_distance_with_line_parameters(previous_point, perp_parameter, distance=offset_distance)
+                        first_point = point_at_distance_with_line_parameters(previous_point, perp_parameter,
+                                                                             distance=offset_distance)
                         yield {'type': 'Point', 'coordinates': first_point}
                     else:
                         yield {'type': 'Point', 'coordinates': previous_point}
@@ -1219,9 +1225,10 @@ def points_on_linestring_distance(linestring, step_distance, offset_distance=Non
                     if offset_distance:
                         line_parameter = line_parameters(segment)
                         perp_parameter = perpendicular_line_parameters(line_parameter, new_point)
-                        new_point = point_at_distance_with_line_parameters(new_point, perp_parameter, distance=offset_distance)
+                        new_point = point_at_distance_with_line_parameters(new_point, perp_parameter,
+                                                                           distance=offset_distance)
                     yield {'type': 'Point', 'coordinates': new_point}
-                    break # just one iteration
+                    break  # just one iteration
 
                 # pass_on_loop check if we iterate on loop below
                 pass_on_loop = False
@@ -1233,7 +1240,8 @@ def points_on_linestring_distance(linestring, step_distance, offset_distance=Non
                     if offset_distance:
                         line_parameter = line_parameters(segment)
                         perp_parameter = perpendicular_line_parameters(line_parameter, new_point)
-                        new_point = point_at_distance_with_line_parameters(new_point, perp_parameter, distance=offset_distance)
+                        new_point = point_at_distance_with_line_parameters(new_point, perp_parameter,
+                                                                           distance=offset_distance)
                     yield {'type': 'Point', 'coordinates': new_point}
 
                 # if no iteration en loop above we recalculate remaining distance for next point on coordinates
@@ -1418,6 +1426,154 @@ def bbox_intersects_bbox(bbox_a, bbox_b):
     (x_min_b, y_min_b, x_max_b, y_max_b) = bbox_b
 
     return x_min_a <= x_max_b and x_max_a >= x_min_b and y_min_a <= y_max_b and y_max_a >= y_min_b
+
+
+def segment_to_bbox(segment):
+    """
+    Send bbox to a given segment
+    """
+    x, y = zip(*segment)
+
+    return min(x), min(y), max(x), max(y)
+
+
+def segment_intersects_segment(segment_a, segment_b):
+    """"
+
+    """
+    (pointA1, pointA2) = segment_a
+    (pointB1, pointB2) = segment_b
+    segment_a_1 = (pointA2, pointB1)
+    segment_a_2 = (pointA2, pointB2)
+    segment_b_1 = (pointB2, pointA1)
+    segment_b_2 = (pointB2, pointA2)
+
+    (ptAx, ptAy) = segment_a[0]
+    (ptBx, ptBy) = segment_a[1]
+    (ptCx, ptCy) = segment_a_1[1]
+
+    a = (ptBx - ptAx) * (ptCy - ptAy)
+    b = (ptBy - ptAy) * (ptCx - ptAx)
+    if a > b:
+        ccw_segment_a_1 = 'CCW'
+    elif a < b:
+        ccw_segment_a_1 = 'CW'
+    else:
+        ccw_segment_a_1 = False
+
+    (ptCx, ptCy) = segment_a_2[1]
+
+    a = (ptBx - ptAx) * (ptCy - ptAy)
+    b = (ptBy - ptAy) * (ptCx - ptAx)
+    if a > b:
+        ccw_segment_a_2 = 'CCW'
+    elif a < b:
+        ccw_segment_a_2 = 'CW'
+    else:
+        ccw_segment_a_2 = False
+
+    (ptAx, ptAy) = segment_b[0]
+    (ptBx, ptBy) = segment_b[1]
+    (ptCx, ptCy) = segment_b_1[1]
+
+    a = (ptBx - ptAx) * (ptCy - ptAy)
+    b = (ptBy - ptAy) * (ptCx - ptAx)
+    if a > b:
+        ccw_segment_b_1 = 'CCW'
+    elif a < b:
+        ccw_segment_b_1 = 'CW'
+    else:
+        ccw_segment_b_1 = False
+
+    (ptCx, ptCy) = segment_b_2[1]
+
+    a = (ptBx - ptAx) * (ptCy - ptAy)
+    b = (ptBy - ptAy) * (ptCx - ptAx)
+    if a > b:
+        ccw_segment_b_2 = 'CCW'
+    elif a < b:
+        ccw_segment_b_2 = 'CW'
+    else:
+        ccw_segment_b_2 = False
+
+    # If segments are parallels
+    if ccw_segment_a_1 is False and ccw_segment_a_2 is False and ccw_segment_b_1 is False and ccw_segment_b_2 is False:
+        segment_a_bbox = segment_to_bbox(segment_a)
+        segment_b_bbox = segment_to_bbox(segment_b)
+        return bbox_intersects_bbox(segment_a_bbox, segment_b_bbox)
+    else:
+        if ccw_segment_a_1 != ccw_segment_a_2:
+            if ccw_segment_b_1 != ccw_segment_b_2:
+                return True
+        return False
+
+
+def segment_intersects_bbox(segment, bbox):
+    """
+        Output :
+            result (boolean) : True or False
+    """
+    (x_min, y_min, x_max, y_max) = bbox
+    # if segment bbox intersect other bbox so segment intersect bbox :)
+    segmentSideE = ((x_min, y_min), (x_min, y_max))
+    segmentSideN = ((x_min, y_max), (x_max, y_max))
+    segmentSideW = ((x_max, y_max), (x_max, y_min))
+    segmentSideS = ((x_max, y_min), (x_min, y_min))
+    sideSegments = (segmentSideE, segmentSideN, segmentSideW, segmentSideS)
+    for side in sideSegments:
+        if segment_intersects_segment(segment, side):
+            return True
+            break
+    return False
+
+
+def coordinates_to_segment(coordinates):
+    """
+    This function yield
+    :param coordinates:
+    :return:
+    """
+
+    for i, point in enumerate(coordinates_to_point(coordinates)):
+        if i == 0:
+            pass
+        else:
+            yield (save_point, point)
+        save_point = point
+
+
+def grid_index_to_geolayer(grid_index, name='grid_index', crs=None, features_serialize=False):
+    geolayer = {'features': {}, 'metadata': {'name': name, 'geometry_ref': {'type': 'Polygon'}, }}
+
+    if crs:
+        geolayer['metadata']['geometry_ref']['crs'] = crs
+
+    # create field
+    geolayer['metadata']['fields'] = {'g_id': {'type': 4, 'width': 254, 'precision': 0, 'index': 0},
+                                      'i_feat_list': {'type': 1, 'width': 0, 'precision': 0, 'index': 1}}
+    # add feature
+    for i_feat, g_id in enumerate(grid_index['index']):
+        feature = {
+            'attributes': {'g_id': g_id, 'i_feat_list': grid_index['index'][g_id]},
+            'geometry': {
+                'type': 'Polygon',
+                'coordinates': bbox_to_polygon_coordinates(
+                    g_id_to_bbox(
+                        g_id,
+                        mesh_size=grid_index['metadata']['mesh_size'],
+                        x_grid_origin=grid_index['metadata']['x_grid_origin'],
+                        y_grid_origin=grid_index['metadata']['y_grid_origin']
+                    )
+                )
+            }
+        }
+
+        if features_serialize:
+            feature = str(feature)
+
+        geolayer['features'][i_feat] = feature
+
+    return geolayer
 
 
 def ogr_geom_to_geojson(ogr_geometry, bbox=True):
@@ -1736,7 +1892,7 @@ def ogr_layer_to_geolayer(path, layer_id=None, field_name_filter=None, driver_na
                 # get geometry type
                 if geom.GetGeometryType() != geoformat_geom_type_to_ogr_geom_type(
                         metadata['geometry_ref']['type']) or ogr_geom_type_to_geoformat_geom_type(
-                        geom.GetGeometryType()) not in geom_type_set:
+                    geom.GetGeometryType()) not in geom_type_set:
                     geom_type_set = set(
                         [ogr_geom_type_to_geoformat_geom_type(geom.GetGeometryType())] + list(geom_type_set))
 
@@ -2256,11 +2412,11 @@ def pairwise(iterable):
     return ((s0,s1), (s1,s2), (s2, s3), ...)
 
     """
-    from itertools import tee, izip
+    import itertools
 
-    a, b = tee(iterable)
+    a, b = itertools.tee(iterable)
     next(b, None)
-    return izip(a, b)
+    return zip(a, b)
 
 
 def coordinates_to_point(coordinates):
