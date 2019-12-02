@@ -231,7 +231,7 @@ def fields_scan_to_fields_metadata(fields_scan):
     return metadata_dict
 
 
-def geolayer_fields_type_scan(geolayer):
+def geolayer_fields_type_scan(geolayer, field_name=None):
     """
     Must be added WideString / Binary / Date
 
@@ -284,10 +284,23 @@ def geolayer_fields_type_scan(geolayer):
 
     fields_scan = {}
     field_index = 0
+
+    if field_name:
+        if isinstance(field_name, str):
+            field_name_list = [field_name]
+        elif isinstance(field_name, (list, tuple, set)):
+            field_name_list = list(field_name)
+        else:
+            print('field_name must be string value or list')
+    else:
+        field_name_list = None
+
     for i_feat in geolayer["features"]:
         feature = geolayer["features"][i_feat]
         if "attributes" in feature:
-            for i_field, field_name in enumerate(feature["attributes"]):
+            if not field_name_list:
+                field_name_list = list(feature["attributes"].keys())
+            for i_field, field_name in enumerate(field_name_list):
                 # first apparition initialise dico
                 if field_name not in fields_scan:
                     fields_scan[field_name] = {
@@ -345,6 +358,7 @@ def geolayer_fields_type_scan(geolayer):
                         fields_scan[field_name]["type_precision"] = precision_value
 
     return fields_scan
+
 
 
 def features_to_geolayer(
