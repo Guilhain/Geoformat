@@ -597,6 +597,10 @@ def field_statistics(geolayer, statistic_field):
         COUNT :  original field type doesn't matter       | output integer
         FIRST : original field type doesn't matter        | output original field type
         LAST : original field type doesn't matter         | output original field type
+
+    statistic_key : SUM, MEAN, MIN, MAX, RANGE, STD, COUNT, FIRST, LAST
+
+    statistic_fields : [[field_name_A, statistic_key], [...], [field_name_X, statistic_key]]
     """
 
     statistic_result = [0] * len(statistic_field)
