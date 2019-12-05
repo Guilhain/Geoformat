@@ -585,7 +585,6 @@ def sql(path, sql_request):
 
 def field_statistics(geolayer, statistic_field):
     """
-
     INPUT / OUTPUT field type table :
 
         SUM : if original field type is real or integer   | output original field type
@@ -603,6 +602,17 @@ def field_statistics(geolayer, statistic_field):
     statistic_fields : [[field_name_A, statistic_key], [...], [field_name_X, statistic_key]]
     """
 
+    valid_field_type = set([0, 1, 2, 3, 10, 11, 12, 13])
+    statistic_keys = set(['SUM', 'MEAN', 'MIN', 'MAX', 'RANGE', 'STD', 'COUNT', 'FIRST', 'LAST'])
+
+    # test if field in statistic_field are valid
+    for i_stat, (field_name, statistic_type) in enumerate(statistic_field):
+        if 'fields' in geolayer['metadata']:
+            field_name_type = geolayer["metadata"]['fields]'][field_name]['type']
+            if not field_name_type in valid_field_type or not statistic_type in statistic_keys:
+                statistic_field[i_stat] = None
+    statistic_field = [value for value in statistic_field if value is not None]
+
     statistic_result = [0] * len(statistic_field)
     field_name_list = [0] * len(statistic_field)
 
@@ -615,45 +625,44 @@ def field_statistics(geolayer, statistic_field):
                 feature = eval(feature)
 
         for i, (field_name, statistic_type) in enumerate(statistic_field):
-            # numeric computation on numeric field only
-            if geolayer['metadata']['fields'][field_name]['type'] in set([0, 1, 2, 3, 10, 11, 12, 13]):
-                if statistic_type.upper() == 'SUM':
-                    statistic_result[i] += feature['attributes'][field_name]
-                elif statistic_type.upper() == 'MEAN':
-                    if fid == 0:
-                        statistic_result[i] = feature['attributes'][field_name]
-                    else:
-                        statistic_result[i] = (statistic_result[i] * fid + feature['attributes'][field_name]) / (
-                                fid + 1)
-                elif statistic_type.upper() == 'MIN':
-                    if fid == 0:
-                        statistic_result[i] = feature['attributes'][field_name]
-                    statistic_result[i] = min(statistic_result[i], feature['attributes'][field_name])
-                elif statistic_type.upper() == 'MAX':
-                    if fid == 0:
-                        statistic_result[i] = feature['attributes'][field_name]
-                    statistic_result[i] = max(statistic_result[i], feature['attributes'][field_name])
-                elif statistic_type.upper() == 'RANGE':
-                    if fid == 0:
-                        save_min = feature['attributes'][field_name]
-                        save_max = feature['attributes'][field_name]
-                    save_min = min(save_min, feature['attributes'][field_name])
-                    save_max = max(save_max, feature['attributes'][field_name])
-                    statistic_result[i] = save_max - save_min
-                elif statistic_type.upper() == 'STD':
-                    if fid == 0:
-                        statistic_result[i] = 0
-                        mean_value = feature['attributes'][field_name]
-                        save_value = [0] * len(geolayer['features'])
-                        save_value[0] = feature['attributes'][field_name]
-                    else:
-                        save_value[fid] = feature['attributes'][field_name]
-                        mean_value = (mean_value * fid + feature['attributes'][field_name]) / (fid + 1)
-                    # if last iteration
-                    if fid == len(geolayer['features']) - 1:
-                        mean_deviation = [(value - mean_value) ** 2 for value in save_value]
-                        std_value = (sum(mean_deviation) / len(save_value)) ** 0.5
-                        statistic_result[i] = std_value
+
+            if statistic_type.upper() == 'SUM':
+                statistic_result[i] += feature['attributes'][field_name]
+            elif statistic_type.upper() == 'MEAN':
+                if fid == 0:
+                    statistic_result[i] = feature['attributes'][field_name]
+                else:
+                    statistic_result[i] = (statistic_result[i] * fid + feature['attributes'][field_name]) / (
+                            fid + 1)
+            elif statistic_type.upper() == 'MIN':
+                if fid == 0:
+                    statistic_result[i] = feature['attributes'][field_name]
+                statistic_result[i] = min(statistic_result[i], feature['attributes'][field_name])
+            elif statistic_type.upper() == 'MAX':
+                if fid == 0:
+                    statistic_result[i] = feature['attributes'][field_name]
+                statistic_result[i] = max(statistic_result[i], feature['attributes'][field_name])
+            elif statistic_type.upper() == 'RANGE':
+                if fid == 0:
+                    save_min = feature['attributes'][field_name]
+                    save_max = feature['attributes'][field_name]
+                save_min = min(save_min, feature['attributes'][field_name])
+                save_max = max(save_max, feature['attributes'][field_name])
+                statistic_result[i] = save_max - save_min
+            elif statistic_type.upper() == 'STD':
+                if fid == 0:
+                    statistic_result[i] = 0
+                    mean_value = feature['attributes'][field_name]
+                    save_value = [0] * len(geolayer['features'])
+                    save_value[0] = feature['attributes'][field_name]
+                else:
+                    save_value[fid] = feature['attributes'][field_name]
+                    mean_value = (mean_value * fid + feature['attributes'][field_name]) / (fid + 1)
+                # if last iteration
+                if fid == len(geolayer['features']) - 1:
+                    mean_deviation = [(value - mean_value) ** 2 for value in save_value]
+                    std_value = (sum(mean_deviation) / len(save_value)) ** 0.5
+                    statistic_result[i] = std_value
 
             # for all field type
             if statistic_type.upper() == 'COUNT':
@@ -665,7 +674,7 @@ def field_statistics(geolayer, statistic_field):
                 statistic_result[i] = feature['attributes'][field_name]
 
             # formatage des résultats
-            field_name_list[i] = statistic_field[i][1] + '_' + statistic_field[i][0]  # [:10]
+            field_name_list[i] = statistic_field[i][1] + '_' + statistic_field[i][0]
 
     statistic_result = {field_name_list[i]: result for i, result in enumerate(statistic_result)}
 

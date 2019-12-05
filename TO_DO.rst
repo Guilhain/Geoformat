@@ -42,6 +42,7 @@ sources : https://en.wikibooks.org/wiki/Algorithm_Implementation/Geometry/Convex
 
 Idea(s)
 ========
+- clause(s) -> i_feat list transform to set (most compatible with combinations and intersections)
 - create a geolayer with a list of features
 - review this feature clause_where_combination
 - add function in MAP_1635_2049 inside script.py
