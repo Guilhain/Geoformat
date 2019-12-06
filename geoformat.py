@@ -2690,15 +2690,15 @@ def g_id_to_point(g_id, mesh_size, position='center', x_grid_origin=0., y_grid_o
 
     x_min, y_min, x_max, y_max = g_id_to_bbox(g_id, mesh_size)
 
-    if position == 'center':
+    if position.upper() == 'CENTER':
         x, y = (x_min + x_max) / 2., (y_min + y_max) / 2.
-    if position == 'NE':
+    if position.upper() == 'NE':
         x, y = x_max, y_max
-    if position == 'NW':
+    if position.upper() == 'NW':
         x, y = x_min, y_max
-    if position == 'SE':
+    if position.upper() == 'SE':
         x, y = x_max, y_min
-    if position == 'SW':
+    if position.upper() == 'SW':
         x, y = x_min, y_min
 
     if x_grid_origin != 0.0 or y_grid_origin != 0.:
