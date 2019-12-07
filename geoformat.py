@@ -802,7 +802,7 @@ def verify_geom_compatibility(driver_name, metadata_geometry_type):
     [[1, 4], [2, 5], [3, 6], [100]],  # TAB 'Mapinfo File'
     [[1, 4], [2, 5], [3, 6], [100]],  # MIF/MID 'Mapinfo File'
     [[1, 2, 3, 4, 5, 6, 7, 100]],  # KML
-    [[1, 2, 3, 4, 5, 6, 7, 100]],  # GML
+    [[1, 2, 3, 4, 5, 6, 7, 100]],  # GMLcreate_grid_index
     [[0, 1, 2, 3, 4, 5, 6, 7, 100]],  # GeoJSON
     [[1], [2], [3, 6], [4], [5], [100]],  # Geoconcept
     [[1], [2, 5], [3, 6], [4], [100]],  # FileGDB
@@ -1273,7 +1273,7 @@ def points_on_linestring_distance(linestring, step_distance, offset_distance=Non
             yield point
 
 
-def reproject_geometry(geometry, in_crs, out_crs):
+def reproject_geometry(geometry, in_crs, out_crs, bbox_extent=True):
     """
     Reproject a geometry with an input coordinate reference system to an output coordinate system
 
@@ -1307,16 +1307,22 @@ def reproject_geometry(geometry, in_crs, out_crs):
     ogr_geometry.TransformTo(out_proj)
 
     geometry = ogr_geom_to_geojson(ogr_geometry)
+    if bbox_extent:
+        geometry['bbox'] = coordinates_to_bbox(geometry['coordinates'])
 
     return geometry
 
 
-def reproject_geolayer(geolayer, out_crs, in_crs=None):
+def reproject_geolayer(geolayer, out_crs, in_crs=None, bbox_extent=True):
+
     if not in_crs:
         in_crs = geolayer['metadata']['geometry_ref']['crs']
 
     # change metadata
     geolayer['metadata']['geometry_ref']['crs'] = out_crs
+
+    if bbox_extent:
+        geolayer['metadata']['geometry_ref']['extent'] = None
 
     # reproject geometry
     for i_feat in geolayer['features']:
@@ -1325,11 +1331,42 @@ def reproject_geolayer(geolayer, out_crs, in_crs=None):
         # if geometry in feature
         if 'geometry' in feature.keys():
             feature_geometry = feature['geometry']
-            new_geometry = reproject_geometry(feature_geometry, in_crs, out_crs)
+            new_geometry = reproject_geometry(feature_geometry, in_crs, out_crs, bbox_extent)
+            if geolayer['metadata']['geometry_ref']['extent'] is None:
+                geolayer['metadata']['geometry_ref']['extent'] = new_geometry['bbox']
+            else:
+                bbox_extent = geolayer['metadata']['geometry_ref']['extent']
+                geolayer['metadata']['geometry_ref']['extent'] = bbox_union(bbox_extent, new_geometry['bbox'])
+
             # assign new geometry
             feature['geometry'] = new_geometry
 
+    if bbox_extent:
+        geolayer['metadata']['geometry_ref']['extent'] = bbox_extent
+
     return geolayer
+
+
+def envelope_to_bbox(envelope):
+    """
+    Convert envelope to bbox
+        format (x_min, y_min, x_max, y_max)
+    :param envelope:
+    :return: (x_min, y_min, x_max, y_max)
+    """
+
+    return envelope[0], envelope[2], envelope[1], envelope[3]
+
+
+def bbox_to_envelope(bbox):
+    """
+    Convert bbox to envelope
+        format (x_min, x_max, y_min, y_max)
+    :param bbox:
+    :return: (x_min, x_max, y_min, y_max)
+    """
+
+    return bbox[0], bbox[2], bbox[1], bbox[3]
 
 
 def extent_bbox(bbox, extent):
@@ -2397,7 +2434,7 @@ def create_pk(geolayer, pk_field_name):
 
 
 def create_attribute_index(geolayer, field_name):
-    index_dico = {'type': 'hashtable', 'index': {}}
+    index_dict = {'type': 'hashtable', 'index': {}}
 
     # récupération de la valeur du champs à indexer
     for i_feat in geolayer['features']:
@@ -2411,11 +2448,11 @@ def create_attribute_index(geolayer, field_name):
         field_value = feature['attributes'][field_name]
 
         try:
-            index_dico['index'][field_value].append(i_feat)
+            index_dict['index'][field_value].append(i_feat)
         except:
-            index_dico['index'][field_value] = [i_feat]
+            index_dict['index'][field_value] = [i_feat]
 
-    return index_dico
+    return index_dict
 
 
 def pairwise(iterable):
@@ -2518,26 +2555,6 @@ def get_geocontainer_extent(geocontainer):
     return geocontainer_extent
 
 
-def envelope_to_g_id(envelope, mesh_size):
-    """
-    Cette fonction permet de trouver au moyen de coordonnées d'une enveloppe d'une géométrie, l'index de la maille de grille
-    à laquelle la géométrie appartient
-    :param envelope [list or tuple]: enveloppe du feature d'un polygone
-    :param mesh_size [int]: taille de la maille choisie
-    :return: g_id_list [str] : Index de la maille dans laquelle se trouve le polygone
-    """
-    x_min, y_min, x_max, y_max = envelope[0], envelope[2], envelope[1], envelope[3]
-
-    id_x_min = int(x_min / mesh_size)
-    id_x_max = int(x_max / mesh_size)
-    id_y_min = int(y_min / mesh_size)
-    id_y_max = int(y_max / mesh_size)
-
-    for xStep in range(id_x_min, id_x_max + 1):
-        for yStep in range(id_y_min, id_y_max + 1):
-            yield str(xStep) + "_" + str(yStep)
-
-
 def point_bbox_position(point, bbox):
     """
     Renvoie la position d'un point par rapport à une bbox
@@ -2608,17 +2625,22 @@ def point_bbox_position(point, bbox):
     return position
 
 
+########################################################################################################################
+#
+# GRID INDEX
+#
+########################################################################################################################
+
 def bbox_to_g_id(bbox, mesh_size, x_grid_origin=0., y_grid_origin=0.):
     """
-    Cette fonction permet de trouver au moyen de coordonnées d'une enveloppe, l'index de la maille de grille
-    à laquelle la bbox appartient
+    This function allow to find, with bbox coordinates, grid index identifier (g_id) to witch it begins.
 
-    :param bbox [list]: enveloppe du feature d'un polygone
-    :param mesh_size [int]: taille de la maille choisie
-    :param x_grid_origin: coordoonée en x du point originel a partir duquel est construit l'index
-    :param y_grid_origin: coordoonée en y du point originel a partir duquel est construit l'index
+    :param bbox [list/tuple]: bbox
+    :param mesh_size [int]: mesh size
+    :param x_grid_origin: x-coordinates of the original point from which the index is constructed
+    :param y_grid_origin: y-coordinates of the original point from which the index is constructed
 
-    :return: g_id [str] : identifiant de la maille intersecté par la bbox
+    :return: g_id [tuple] : identifiant de la maille intersecté par la bbox
     """
 
     (x_min, y_min, x_max, y_max) = bbox
@@ -2629,8 +2651,8 @@ def bbox_to_g_id(bbox, mesh_size, x_grid_origin=0., y_grid_origin=0.):
     id_y_max = int((y_max - y_grid_origin) / mesh_size)
 
     # recuperate g_id and bbox associate
-    g_id_min = str(id_x_min) + '_' + str(id_y_min)
-    g_id_max = str(id_x_max) + '_' + str(id_y_max)
+    g_id_min = (id_x_min, id_y_min) # str(id_x_min) + '_' + str(id_y_min)
+    g_id_max = (id_x_max, id_y_max) # str(id_x_max) + '_' + str(id_y_max)
 
     bbox_g_id_min = g_id_to_bbox(g_id_min, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin)
     bbox_g_id_max = g_id_to_bbox(g_id_max, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin)
@@ -2638,17 +2660,17 @@ def bbox_to_g_id(bbox, mesh_size, x_grid_origin=0., y_grid_origin=0.):
     # test point position for x_min, y_min if point touch boundary we must change id_x_min and/or id_y_min
     point_position, point_direction = point_bbox_position((x_min, y_min), bbox_g_id_min)
 
-    if point_position == 'Boundary':
-        if point_direction == 'S':
+    if point_position.upper() == 'BOUNDARY':  # 'Boundary':
+        if point_direction.upper() == 'S':
             id_y_min += - 1
-        if point_direction == 'W':
+        if point_direction.upper() == 'W':
             id_x_min += - 1
-        if point_direction == "NW":
+        if point_direction.upper() == "NW":
             id_x_min += - 1
-        if point_direction == "SW":
+        if point_direction.upper() == "SW":
             id_x_min += - 1
             id_y_min += - 1
-        if point_direction == "SE":
+        if point_direction.upper() == "SE":
             id_y_min += - 1
 
     # test point position for x_max, y_max if point touch boundary we must change id_x_max and/or id_y_max
@@ -2673,8 +2695,16 @@ def bbox_to_g_id(bbox, mesh_size, x_grid_origin=0., y_grid_origin=0.):
             yield str(x_step) + "_" + str(y_step)
 
 
-def point_to_g_id(point_coordinates, mesh_size, x_grid_origin=0., y_grid_origin=0.):
-    bbox = point_coordinates + point_coordinates
+def point_to_g_id(point, mesh_size, x_grid_origin=0., y_grid_origin=0.):
+    """
+    
+    :param point: 
+    :param mesh_size: 
+    :param x_grid_origin: 
+    :param y_grid_origin: 
+    :return: 
+    """
+    bbox = point + point
 
     for g_id in bbox_to_g_id(bbox, mesh_size, x_grid_origin, y_grid_origin):
         yield g_id
@@ -2713,8 +2743,13 @@ def g_id_to_bbox(g_id, mesh_size, x_grid_origin=0., y_grid_origin=0.):
     This fucntion return the bbox associate to a given g_id (grid id).
     If the grid origin is different to 0. you have to indicate the origin's coordinates (x_grid_origin or y_grid_origin)
 
+    :param g_id:
+    :param mesh_size:
+    :param x_grid_origin:
+    :param y_grid_origin:
+    :return:
     """
-    x_id, y_id = g_id.split('_')
+    (x_id, y_id) = g_id # g_id.split('_')
     x_id, y_id = float(x_id), float(y_id)
     bbox_x_min = x_id * mesh_size
     bbox_x_max = (x_id + 1) * mesh_size
@@ -2730,21 +2765,29 @@ def g_id_to_bbox(g_id, mesh_size, x_grid_origin=0., y_grid_origin=0.):
     return bbox_x_min, bbox_y_min, bbox_x_max, bbox_y_max
 
 
-def create_grid_index(geo_layer, mesh_size=None, x_grid_origin=0, y_grid_origin=0):
+def create_grid_index(geolayer, mesh_size=None, x_grid_origin=0, y_grid_origin=0):
+    """
+    
+    :param geolayer: 
+    :param mesh_size: 
+    :param x_grid_origin: 
+    :param y_grid_origin: 
+    :return: 
+    """
+    
     # first define mesh size if not yet define
     if not mesh_size:
-        # création d'un index avec une maille à définir
-        ## on calcul la hauteur et la largeur de base moyenne des entités pour déduire la taille de l'index
+        # we deduce mean hight and width for all features
         size_x, size_y = 0, 0
         first_point = False
-        for i, i_feat in enumerate(geo_layer['features']):
-            feature = geo_layer['features'][i_feat]
+        for i, i_feat in enumerate(geolayer['features']):
+            feature = geolayer['features'][i_feat]
 
             # if feature is serialized
-            if 'feature_serialize' in geo_layer['metadata']:
-                if geo_layer['metadata']['feature_serialize']:
+            if 'feature_serialize' in geolayer['metadata']:
+                if geolayer['metadata']['feature_serialize']:
                     feature = eval(feature)
-
+            # get bbox
             try:
                 bbox = feature['geometry']['bbox']
             except:
@@ -2766,26 +2809,23 @@ def create_grid_index(geo_layer, mesh_size=None, x_grid_origin=0, y_grid_origin=
                 size_x += bbox[2] - bbox[0]
                 size_y += bbox[3] - bbox[1]
 
-        mesh_size = max(size_x / len(geo_layer['features']), size_y / len(geo_layer['features']))
+        mesh_size = max(size_x / len(geolayer['features']), size_y / len(geolayer['features']))
 
-    index_dico = {}
-    index_dico['metadata'] = {'type': 'grid', 'mesh_size': mesh_size, 'x_grid_origin': x_grid_origin,
+    index_dict = {}
+    index_dict['metadata'] = {'type': 'grid', 'mesh_size': mesh_size, 'x_grid_origin': x_grid_origin,
                               'y_grid_origin': y_grid_origin}
-    index_dico['index'] = {}
+    index_dict['index'] = {}
 
-    for i_feat in geo_layer['features']:
-
-        feature = geo_layer['features'][i_feat]
+    for i_feat in geolayer['features']:
+        feature = geolayer['features'][i_feat]
 
         # if feature is serialized
-        if 'feature_serialize' in geo_layer['metadata']:
-            if geo_layer['metadata']['feature_serialize']:
+        if 'feature_serialize' in geolayer['metadata']:
+            if geolayer['metadata']['feature_serialize']:
                 feature = eval(feature)
 
-        # transform json to ogr
         geom = feature['geometry']
 
-        now_now = time.time()
         if 'bbox' in geom.keys():
             bbox_geom = geom['bbox']
         else:
@@ -2795,12 +2835,18 @@ def create_grid_index(geo_layer, mesh_size=None, x_grid_origin=0, y_grid_origin=
         # Pour chaque identifiant de maille on intègre dans grid_idx_dico la clef primaire de l'entité
         for g_id in bbox_to_g_id(bbox_geom, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin):
             try:
-                index_dico['index'][g_id].append(i_feat)
+                index_dict['index'][g_id].append(i_feat)
             except:
-                index_dico['index'][g_id] = [i_feat]
+                index_dict['index'][g_id] = [i_feat]
 
-    return index_dico
+    return index_dict
 
+
+########################################################################################################################
+#
+# Adjacency matrix
+#
+########################################################################################################################
 
 def i_feat_to_adjacency_neighbor(i_feat, matrix_adjacency, neighbor_set=None):
     """

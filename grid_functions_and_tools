@@ -6,6 +6,8 @@ objectives :
 grid_index_to_geolayer() -> from a grid create a geolayer
 
 create_grid_index() -> create grid index (+ grid metadata)
+    -> bbox_to_g_id
+
 
 point_to_g_id() -> transform point to bbox and call bbox_to_g_id
 bbox_to_g_id() -> basic must be translated to english
