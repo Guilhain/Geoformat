@@ -1277,6 +1277,13 @@ def reproject_geometry(geometry, in_crs, out_crs, bbox_extent=True):
     """
     Reproject a geometry with an input coordinate reference system to an output coordinate system
 
+    * GDAL/OSR dependencie :
+        AssignSpatialReference()
+        ImportFromEPSG()
+        SpatialReference()
+        TransformTo()
+    *
+
     :param geometry: input geometry
     :param in_crs: input coordinate reference system
     :param out_crs: output coordinate system
@@ -2651,8 +2658,8 @@ def bbox_to_g_id(bbox, mesh_size, x_grid_origin=0., y_grid_origin=0.):
     id_y_max = int((y_max - y_grid_origin) / mesh_size)
 
     # recuperate g_id and bbox associate
-    g_id_min = (id_x_min, id_y_min) # str(id_x_min) + '_' + str(id_y_min)
-    g_id_max = (id_x_max, id_y_max) # str(id_x_max) + '_' + str(id_y_max)
+    g_id_min = (id_x_min, id_y_min)  # str(id_x_min) + '_' + str(id_y_min)
+    g_id_max = (id_x_max, id_y_max)  # str(id_x_max) + '_' + str(id_y_max)
 
     bbox_g_id_min = g_id_to_bbox(g_id_min, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin)
     bbox_g_id_max = g_id_to_bbox(g_id_max, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin)
@@ -2692,12 +2699,14 @@ def bbox_to_g_id(bbox, mesh_size, x_grid_origin=0., y_grid_origin=0.):
     # double loop sendind all g_id intersecting bbox
     for x_step in range(id_x_min, id_x_max + 1):
         for y_step in range(id_y_min, id_y_max + 1):
-            yield str(x_step) + "_" + str(y_step)
+            yield (x_step, y_step)
+            # yield str(x_step) + "_" + str(y_step)
 
 
 def point_to_g_id(point, mesh_size, x_grid_origin=0., y_grid_origin=0.):
     """
-    
+    This function return grid id (g_id) for a given point
+
     :param point: 
     :param mesh_size: 
     :param x_grid_origin: 
@@ -2848,7 +2857,7 @@ def create_grid_index(geolayer, mesh_size=None, x_grid_origin=0, y_grid_origin=0
 #
 ########################################################################################################################
 
-def i_feat_to_adjacency_neighbor(i_feat, matrix_adjacency, neighbor_set=None):
+def i_feat_to_adjacency_neighbor(i_feat, adjacency_matrix, neighbor_set=None):
     """
     Use adjacency matrix to find all i_feat neighbor's
     """
@@ -2857,7 +2866,7 @@ def i_feat_to_adjacency_neighbor(i_feat, matrix_adjacency, neighbor_set=None):
         neighbor_set = set([i_feat])
 
     # set store i_feat neighbor's
-    i_feat_neighbor_set = set(matrix_adjacency[i_feat])
+    i_feat_neighbor_set = set(adjacency_matrix[i_feat])
     # difference result between the list of neighbors already scanned and i_feat neighbors
     # Anyway, it's the list of new neighbors we haven't scanned yet.
     new_neighbor_set = set(i_feat_neighbor_set.difference(neighbor_set))
@@ -2869,7 +2878,7 @@ def i_feat_to_adjacency_neighbor(i_feat, matrix_adjacency, neighbor_set=None):
         # Loop scan every new neighbor
         for neighbor in new_neighbor_set:
             # set store i_feat neighbor's
-            i_feat_neighbor_set = set(matrix_adjacency[neighbor])
+            i_feat_neighbor_set = set(adjacency_matrix[neighbor])
             # new set of neighbors who have never been scanned before
             new_new_neighbor_set = i_feat_neighbor_set.difference(neighbor_set)
             # add the neighbor to the result list
@@ -2887,12 +2896,15 @@ def i_feat_to_adjacency_neighbor(i_feat, matrix_adjacency, neighbor_set=None):
     return list(neighbor_set)
 
 
-def matrix_adjacency(geolayer, mesh_size=None):
+def create_adjacency_matrix(geolayer, mesh_size=None):
     """
-        Creation d'une matrice de proximité
+    Creating an adjacency matrix
 
-    * OGR dependencie : Intersects *
+    * GDAL/OGR dependencie :
+        Intersects
+    *
     """
+
     matrix_dict = {}
 
     try:
