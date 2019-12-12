@@ -49,6 +49,26 @@ Idea(s)
 - create new geolayer skeleton inspire from existing geolayer
 - add ogr layer in ogr_layer_to geolayer
 - add ogr data source object in ogr_layers_to_geolayer
+- add translation and rotation geometry :
+    def matrixRotation(x, y , angle):
+        import numpy as np
+        coordinate = np.matrix([[x],[y], [1]])
+        rotation =  np.matrix([[math.cos(angle), math.sin(angle), 0], [-math.sin(angle), math.cos(angle), 0], [0, 0, 1]])
+
+        result = rotation * coordinate
+
+        return result.item(0), result.item(1)
+
+
+    def matrixTranslation(x, y, transX, transY):
+        import numpy as np
+        coordinate = np.matrix([[x],[y], [1]])
+        translation = np.matrix([[1,0, transX],[0,1, transY],[0,0,1]])
+
+        result = translation * coordinate
+
+    return result.item(0), result.item(1)
+
 
 Old Branch
 ==========
