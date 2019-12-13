@@ -197,7 +197,7 @@ def print_features_data_table(geolayer, field_name_list=None, print_i_feat=True,
         max_len_value_list += [len('type'), len('coordinates')]
 
     for i_feat in geolayer['features']:
-        len_value_list = [len(str(geolayer['features'][i_feat]['attributes'][field_name])) for field_name in
+        len_value_list = [len(str(geolayer['features'][i_feat]['attributes'][field_name])) if field_name in geolayer['features'][i_feat]['attributes'] else 0 for field_name in
                           field_name_list]
 
         if display_geo_data:
@@ -238,7 +238,7 @@ def print_features_data_table(geolayer, field_name_list=None, print_i_feat=True,
 
     for i_feat in geolayer['features']:
 
-        field_value_list = [geolayer['features'][i_feat]['attributes'][field_name] for field_name in field_name_list]
+        field_value_list = [geolayer['features'][i_feat]['attributes'][field_name] if field_name in geolayer['features'][i_feat]['attributes'] else None for field_name in field_name_list]
 
         if print_i_feat:
             field_value_list = [i_feat] + field_value_list
@@ -542,35 +542,109 @@ def clause_group_by(geolayer, field_name_list):
     return result_dico
 
 
-def clause_order_by(geolayer, field_name, field_order='ASC'):
-    """
+def clause_order_by(geolayer, field_order_parameters):
+
+    def order_values(dico_value, field_order):
+
+        order_by_list = None
+        none_value_i_feat = []
+        for value in dico_value:
+            i_feat_list = dico_value[value]
+            print(value, i_feat_list)
+            if None in value:
+                none_value_i_feat += i_feat_list
+            else:
+                # first iteration
+                if not order_by_list:
+                    order_by_list = [(value, i_feat_list)]
+                else:
+                    # value is lower of first value in order_by_list
+                    if value <= order_by_list[0][0]:
+                        if value == order_by_list[0][0]:
+                            order_by_list[0][1] = order_by_list[0][0] + i_feat_list
+                        else:
+                            order_by_list = [(value, i_feat_list)] + order_by_list
+                    # value is upper of last value in order_by_list
+                    elif value >= order_by_list[-1][0]:
+                        if value == order_by_list[-1][0]:
+                            order_by_list[-1][1] = order_by_list[-1][0] + i_feat_list
+                        else:
+                            order_by_list = order_by_list + [(value, i_feat_list)]
+                    # value is between
+                    else:
+                        # must do split two by two
+                        edit_list = False
+                        for i_order, (order_value, order_i_feat_list) in enumerate(order_by_list):
+                            if value <= order_value:
+                                if value == order_value:
+                                    order_by_list[i_order][1] = order_by_list[i_order][1] + order_i_feat_list
+                                else:
+                                    order_by_list = order_by_list[:i_order] + [(value, i_feat_list)] + order_by_list[i_order:]
+                                edit_list = True
+                                break
+
+                        if not edit_list:
+                            order_by_list = order_by_list + [(value, i_feat_list)]
+
+        if field_order.upper() == 'DESC':
+            order_by_list = sorted(order_by_list, reverse=True)
+
+        if len(none_value_i_feat) > 0:
+            print('ici', order_by_list)
+            if field_order.upper() == 'ASC':
+                order_by_list += [((None,), none_value_i_feat)]
+            else:
+                order_by_list = [((None,), none_value_i_feat)] + order_by_list
+
+        return order_by_list
 
 
-    :param geolayer:
-    :param field_name:
-    :param order:
-    :return:
+    def field_group_by_then_order(geolayer, field_order_parameters):
 
-    https://docs.python.org/fr/3/howto/sorting.html
-    http://sametmax.com/ordonner-en-python/
-    """
+        (field_name, field_order) = field_order_parameters[0]
+        gb_field_name = clause_group_by(geolayer, field_name)
+        print(gb_field_name)
+        gb_field_name_ordered = order_values(gb_field_name, field_order)
+        print(gb_field_name_ordered)
+        result_i_feat_list = []
+        for value, i_feat_list in gb_field_name_ordered:
+            print(value, i_feat_list)
+            if len(i_feat_list) > 1:
+                if len(field_order_parameters) > 1:
+                    new_field_order_parameters = field_order_parameters[1:]
+                    new_geolayer = create_geolayer_from_i_feat_list(geolayer, i_feat_list, reset_i_feat=False)
+                    result_i_feat_list += field_group_by_then_order(new_geolayer, new_field_order_parameters)
+                else:
+                    result_i_feat_list += i_feat_list
+            else:
+                result_i_feat_list += i_feat_list
 
-    dico_i_feat_value = {}
-    for i_feat in geolayer['features']:
-        feature_value = [geolayer['features'][i_feat]['attributes'][field_name]]
-        dico_i_feat_value[i_feat] = [feature_value]
+        return result_i_feat_list
 
-    tuple_value = tuple([tuple(value) for value in tuple(
-        [[i_feat] + [value for value in dico_i_feat_value[i_feat]] for i_feat in dico_i_feat_value])])
-
-    if field_order == 'ASC':
-        order_values = sorted(tuple_value, key=lambda data: data[1])
+    # verification enters parameters
+    if isinstance(field_order_parameters, (list, tuple)):
+        authorised_order_value = set(['ASC', 'DESC'])
+        for i_field, field in enumerate(field_order_parameters):
+            if len(field) == 1:
+                field_order_parameters[i_field] = (field, 'ASC')
+            elif len(field) == 2:
+                if field[1].upper() not in authorised_order_value:
+                    print('error you must add "ASC" or "DESC" key in second position')
+            else:
+                print('error')
+    elif isinstance(field_order_parameters, str):
+        field_order_parameters = (field_order_parameters, 'ASC')
     else:
-        order_values = sorted(tuple_value, key=lambda data: data[1], reverse=True)
+        print("error: field_order_parameters must be a list / tuple or str value")
 
-    i_feat_list = [order[0] for order in order_values]
+    for (field_name, order_value) in field_order_parameters:
+        if field_name not in geolayer['metadata']['fields']:
+            print('error : {field_name} does not exists in geolayer'.format(field_name))
 
-    return i_feat_list
+    # begin
+    print(field_order_parameters)
+    print(field_group_by_then_order(geolayer, field_order_parameters))
+    return field_group_by_then_order(geolayer, field_order_parameters)
 
 
 ####
@@ -3015,7 +3089,7 @@ def create_geolayer_from_i_feat_list(geolayer, i_feat_list, feature_serialize=Fa
         if reset_i_feat:
             new_layer['features'][new_i_feat] = new_feature
         else:
-            new_layer['feaures'][i_feat] = new_feature
+            new_layer['features'][i_feat] = new_feature
 
     return new_layer
 
