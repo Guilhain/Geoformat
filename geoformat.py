@@ -141,7 +141,7 @@ from osgeo import osr
 
 
 def version():
-    return 'Alpha version 20191209'
+    return 'Alpha version 20191212'
 
 
 ##############
@@ -2989,8 +2989,11 @@ def create_adjacency_matrix(geolayer, mesh_size=None):
 
     return matrix_dict
 
-
 def create_layer_from_i_feat_list(geolayer, i_feat_list, feature_serialize=False, reset_i_feat=True):
+    create_geolayer_from_i_feat_list(geolayer, i_feat_list, feature_serialize=feature_serialize, reset_i_feat=reset_i_feat)
+
+
+def create_geolayer_from_i_feat_list(geolayer, i_feat_list, feature_serialize=False, reset_i_feat=True):
     """
     Create a new layer with i_feat_list from an input layer
     """
