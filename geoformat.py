@@ -551,6 +551,57 @@ def clause_order_by(geolayer, order_parameters):
         order_parameters = ('field_name', 'ASC' or 'DESC')
         order_parameter = [('field_name_a', 'ASC' or 'DESC'), ('field_name_b', 'ASC' or 'DESC'), ..., ('field_name_n', 'ASC' or 'DESC'
     """
+
+    def insert_in_order_list_by_split(value, i_feat_list, order_by_list):
+        # try to insert at extremity of list
+        # value is lower of last value in order_by_list
+        if value <= order_by_list[0][0]:
+            if value == order_by_list[0][0]:
+                order_by_list[0][1] = order_by_list[0][0] + i_feat_list
+            else:
+                order_by_list = [(value, i_feat_list)] + order_by_list
+            return order_by_list
+        # value is upper of last value in order_by_list
+        elif value >= order_by_list[-1][0]:
+            if value == order_by_list[-1][0]:
+                order_by_list[-1][1] = order_by_list[-1][0] + i_feat_list
+            else:
+                order_by_list = order_by_list + [(value, i_feat_list)]
+            return order_by_list
+
+        # if no insertion we have to split in two
+        list_cuter_idx = int(len(order_by_list) / 2)
+        if value <= order_by_list[list_cuter_idx-1][0]:
+            if value == order_by_list[list_cuter_idx-1][0]:
+                order_by_list[list_cuter_idx - 1][1] += i_feat_list
+                return order_by_list
+            else:
+                order_by_list_splited = order_by_list[:list_cuter_idx]
+                result = insert_in_order_list_by_split(value, i_feat_list, order_by_list_splited)
+                #return result + order_by_list[list_cuter_idx+1:]
+                return result + order_by_list[list_cuter_idx:]
+
+        if value >= order_by_list[list_cuter_idx][0]:
+            if value == order_by_list[list_cuter_idx][0]:
+                order_by_list[list_cuter_idx][1] += i_feat_list
+                return order_by_list
+            else:
+                order_by_list_splited = order_by_list[list_cuter_idx:]
+                result = insert_in_order_list_by_split(value, i_feat_list, order_by_list_splited)
+                return order_by_list[:list_cuter_idx] + result
+
+        # then value is between cutted list
+        # print('param', value, i_feat_list)
+        # print('between', order_by_list)
+        # print('value', value)
+        # print('cutter', list_cuter_idx)
+        # print('cutter before', order_by_list[:list_cuter_idx])
+        # print('cutter after', order_by_list[list_cuter_idx:])
+        # print('result', order_by_list[:list_cuter_idx] + [(value, i_feat_list)] + order_by_list[list_cuter_idx:])
+        # print()
+        return order_by_list[:list_cuter_idx] + [(value, i_feat_list)] + order_by_list[list_cuter_idx:]
+
+
     def order_values(dico_value, field_order):
         """
             This function ordered value in function of field order
@@ -566,44 +617,48 @@ def clause_order_by(geolayer, order_parameters):
                 if not order_by_list:
                     order_by_list = [(value, i_feat_list)]
                 else:
-                    # value is lower of first value in order_by_list
-                    if value <= order_by_list[0][0]:
-                        if value == order_by_list[0][0]:
-                            order_by_list[0][1] = order_by_list[0][0] + i_feat_list
-                        else:
-                            order_by_list = [(value, i_feat_list)] + order_by_list
-                    # value is upper of last value in order_by_list
-                    elif value >= order_by_list[-1][0]:
-                        if value == order_by_list[-1][0]:
-                            order_by_list[-1][1] = order_by_list[-1][0] + i_feat_list
-                        else:
-                            order_by_list = order_by_list + [(value, i_feat_list)]
-                    # value is between
-                    else:
-                        # must do split two by two
-                        edit_list = False
-                        for i_order, (order_value, order_i_feat_list) in enumerate(order_by_list):
-                            if value <= order_value:
-                                if value == order_value:
-                                    order_by_list[i_order][1] = order_by_list[i_order][1] + order_i_feat_list
-                                else:
-                                    order_by_list = order_by_list[:i_order] + [(value, i_feat_list)] + order_by_list[i_order:]
-                                edit_list = True
-                                break
-
-                        if not edit_list:
-                            order_by_list = order_by_list + [(value, i_feat_list)]
+                    order_by_list = insert_in_order_list_by_split(value, i_feat_list, order_by_list)
+                    # # value is lower of first value in order_by_list
+                    # if value <= order_by_list[0][0]:
+                    #     if value == order_by_list[0][0]:
+                    #         order_by_list[0][1] = order_by_list[0][0] + i_feat_list
+                    #     else:
+                    #         order_by_list = [(value, i_feat_list)] + order_by_list
+                    # # value is upper of last value in order_by_list
+                    # elif value >= order_by_list[-1][0]:
+                    #     if value == order_by_list[-1][0]:
+                    #         order_by_list[-1][1] = order_by_list[-1][0] + i_feat_list
+                    #     else:
+                    #         order_by_list = order_by_list + [(value, i_feat_list)]
+                    # # value is between
+                    # else:
+                    #
+                    #     # must do split two by two
+                    #     edit_list = False
+                    #     for i_order, (order_value, order_i_feat_list) in enumerate(order_by_list):
+                    #         if value <= order_value:
+                    #             if value == order_value:
+                    #                 order_by_list[i_order][1] = order_by_list[i_order][1] + order_i_feat_list
+                    #             else:
+                    #                 order_by_list = order_by_list[:i_order] + [(value, i_feat_list)] + order_by_list[i_order:]
+                    #             edit_list = True
+                    #             break
+                    #     if not edit_list:
+                    #         order_by_list = order_by_list + [(value, i_feat_list)]
 
         # reverse order if we are DESC
-        if field_order.upper() == 'DESC':
+        if field_order.upper() == 'DESC' and order_by_list:
             order_by_list = sorted(order_by_list, reverse=True)
 
         # add none value (if exists) in function of field_order
         if len(none_value_i_feat) > 0:
-            if field_order.upper() == 'ASC':
-                order_by_list += [((None,), none_value_i_feat)]
+            if order_by_list:
+                if field_order.upper() == 'ASC':
+                    order_by_list += [((None,), none_value_i_feat)]
+                else:
+                    order_by_list = [((None,), none_value_i_feat)] + order_by_list
             else:
-                order_by_list = [((None,), none_value_i_feat)] + order_by_list
+                order_by_list = [(None, none_value_i_feat)]
 
         return order_by_list
 
