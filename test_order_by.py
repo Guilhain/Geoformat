@@ -28,22 +28,26 @@ pg_adress_guilhain = "PG: host={} dbname={} user={} password={} port={} schemas=
 geolayer = geoformat.ogr_layer_to_geolayer(pg_adress_guilhain, layer_id='tc_lines_topo')
 new_geolayer = copy.deepcopy(geolayer)
 
-new_geolayer['metadata']['fields']['timestamp'] = {'type': 2, 'width': 0, 'precision': 0, 'index': len(geolayer['metadata']['fields'])}
+new_geolayer['metadata']['fields']['timestamp'] = {'type': 2, 'width': 0, 'precision': 0, 'index': len(new_geolayer['metadata']['fields'])}
+new_geolayer['metadata']['fields']['random'] = {'type': 2, 'width': 0, 'precision': 0, 'index': len(new_geolayer['metadata']['fields'])}
 
 new_i_feat = len(geolayer['features'])
-
-random_factor = 100000
+random_factor = 1000
 for i_feat in geolayer['features']:
     rand = int(random.random() * random_factor)
-    feature = geolayer['features'][i_feat]
+    feature = new_geolayer['features'][i_feat]
     for i_rand in range(rand):
         feature['attributes']['timestamp'] = time.time()
+        rand2 = random.random()
+        feature['attributes']['random'] = rand2
         new_geolayer['features'][new_i_feat] = copy.deepcopy(feature)
         new_i_feat += 1
 
 # # new_geolayer = geolayer
+# print(new_geolayer['metadata']['fields'].keys())
 # for line in geoformat.print_features_data_table(new_geolayer):
 #     print(line)
+
 print('nb feat', len(new_geolayer['features']))
 order_by_parameters = (('timestamp', 'ASC'), ('id', 'asc'), ('id_line_topo', 'desc'))
 now = time.time()
