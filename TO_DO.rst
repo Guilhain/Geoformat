@@ -42,11 +42,10 @@ sources : https://en.wikibooks.org/wiki/Algorithm_Implementation/Geometry/Convex
 
 Idea(s)
 ========
-- clause(s) -> i_feat list transform to set (most compatible with combinations and intersections)
-- create a geolayer with a list of features
-- review this feature clause_where_combination
+- clause WHERE -> i_feat list transform to set (most compatible with combinations and intersections)
+- create a geolayer with a list of features [WIP in add_geojson_lib branch]
 - create new geolayer skeleton inspire from existing geolayer
-- add ogr layer in ogr_layer_to geolayer
+- add ogr layer in ogr_layer_to geolayer [KML / GML/ MAPINFO FILE /  SQL LITE]
 - add ogr data source object in ogr_layers_to_geolayer
 - add translation and rotation geometry :
     def matrixRotation(x, y , angle):
@@ -66,19 +65,12 @@ Idea(s)
 
         result = translation * coordinate
 
-    return result.item(0), result.item(1)
+        return result.item(0), result.item(1)
 
 
-Old Branch
-==========
+Old active Branch
+=================
 
-Clause(s)
--------
-
-- Harmonise output
-- use index (if exists)
-- add multiple value (cobminatio)in order_by [CANCEL]
-- add multiple combination in where [CANCEL]
-
-
-
+new_order_by_speedup
+--------------------
+Testing branch for ordering a geolayer with a set of values

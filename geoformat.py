@@ -141,7 +141,7 @@ from osgeo import osr
 
 
 def version():
-    return 'Alpha version 20191212'
+    return 'Alpha version 20191215'
 
 
 ##############
@@ -668,7 +668,6 @@ def clause_order_by(geolayer, order_parameters):
         if field_name not in geolayer['metadata']['fields']:
             print('error : {field_name} does not exists in geolayer'.format(field_name))
 
-    # begin
     return field_group_by_then_order(geolayer, order_parameters)
 
 
