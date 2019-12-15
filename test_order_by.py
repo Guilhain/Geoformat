@@ -25,7 +25,7 @@ pg_adress_guilhain = "PG: host={} dbname={} user={} password={} port={} schemas=
                                                                                            port,
                                                                                            schema_guilhain)
 
-random_factor = 10
+random_factor = 25000
 
 geolayer = geoformat.ogr_layer_to_geolayer(pg_adress_guilhain, layer_id='tc_lines_topo')
 new_geolayer = copy.deepcopy(geolayer)
@@ -58,7 +58,7 @@ now = time.time()
 new_geolayer['metadata']['name'] = 'test_order_by'
 geoformat.geolayer_to_ogr_layer(new_geolayer, pg_adress_guilhain, 'postgresql', ogr_options=['OVERWRITE=YES'])
 print('time to write in postgis', time.time() - now)
-
+print('random_factor', random_factor)
 print('nb feat', len(new_geolayer['features']))
 order_by_parameters = (('id', 'asc'), ('id_line_topo', 'desc'), ('random', 'ASC'), ('timestamp', 'DESC'))
 print(order_by_parameters)
@@ -122,8 +122,12 @@ print('time add i_order postgres', time.time() - now)
 #
 #####################
 now = time.time()
+i_feat_list = geoformat.clause_order_by_first_test(new_geolayer, order_parameters=order_by_parameters)
+print('time to order by geoformat first version', time.time() - now)
+
+now = time.time()
 i_feat_list = geoformat.clause_order_by(new_geolayer, order_parameters=order_by_parameters)
-print('time to order by geoformat', time.time() - now)
+print('time to order by geoformat second_version', time.time() - now)
 
 now = time.time()
 new_new_geolayer = geoformat.create_geolayer_from_i_feat_list(new_geolayer, i_feat_list)
