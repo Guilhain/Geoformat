@@ -3087,9 +3087,13 @@ def create_adjacency_matrix(geolayer, mesh_size=None):
 
     return matrix_dict
 
+
 def create_layer_from_i_feat_list(geolayer, i_feat_list, feature_serialize=False, reset_i_feat=True):
     """ DEPRECATED """
-    return create_geolayer_from_i_feat_list(geolayer, i_feat_list, feature_serialize=feature_serialize, reset_i_feat=reset_i_feat)
+    return create_geolayer_from_i_feat_list(geolayer,
+                                            i_feat_list,
+                                            feature_serialize=feature_serialize,
+                                            reset_i_feat=reset_i_feat)
 
 
 def create_geolayer_from_i_feat_list(geolayer, i_feat_list, feature_serialize=False, reset_i_feat=True):
