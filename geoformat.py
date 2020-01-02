@@ -141,7 +141,7 @@ from osgeo import osr
 
 
 def version():
-    return 'Alpha version 20191215'
+    return 'Alpha version 20191224'
 
 
 ##############
@@ -931,7 +931,7 @@ def verify_geom_compatibility(driver_name, metadata_geometry_type):
     [[1, 4], [2, 5], [3, 6], [100]],  # TAB 'Mapinfo File'
     [[1, 4], [2, 5], [3, 6], [100]],  # MIF/MID 'Mapinfo File'
     [[1, 2, 3, 4, 5, 6, 7, 100]],  # KML
-    [[1, 2, 3, 4, 5, 6, 7, 100]],  # GMLcreate_grid_index
+    [[1, 2, 3, 4, 5, 6, 7, 100]],  # GML
     [[0, 1, 2, 3, 4, 5, 6, 7, 100]],  # GeoJSON
     [[1], [2], [3, 6], [4], [5], [100]],  # Geoconcept
     [[1], [2, 5], [3, 6], [4], [100]],  # FileGDB
@@ -3305,8 +3305,13 @@ def create_adjacency_matrix(geolayer, mesh_size=None):
 
     return matrix_dict
 
+
 def create_layer_from_i_feat_list(geolayer, i_feat_list, feature_serialize=False, reset_i_feat=True):
-    create_geolayer_from_i_feat_list(geolayer, i_feat_list, feature_serialize=feature_serialize, reset_i_feat=reset_i_feat)
+    """ DEPRECATED """
+    return create_geolayer_from_i_feat_list(geolayer,
+                                            i_feat_list,
+                                            feature_serialize=feature_serialize,
+                                            reset_i_feat=reset_i_feat)
 
 
 def create_geolayer_from_i_feat_list(geolayer, i_feat_list, feature_serialize=False, reset_i_feat=True):
