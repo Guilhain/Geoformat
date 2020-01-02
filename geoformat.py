@@ -1184,13 +1184,11 @@ def merge_geometries(geom_a, geom_b, bbox=True):
     return new_geom
 
 
-
-
 def line_merge(geometry):
     """
     Just merge when 2 points in extremity of lines are same
     Geometry collection
-    Warning au RING (if we make and autoiterative function)
+    Warning au RING (ok if we make and autoiterative function)
     Precision for floatting number (must be added)
     if linestring overlap ? [POSTGIS : do not do that]
     WARNING line merge can reverse under geom order
@@ -1200,7 +1198,7 @@ def line_merge(geometry):
 
         begin_dict = {}
         end_dict = {}
-        single_geom_list = list(geoformat.multi_to_single_geom(multilinestring, bbox=False))
+        single_geom_list = list(multi_to_single_geom(multilinestring, bbox=False))
 
         for i_part_geom, single_geom in enumerate(single_geom_list):
             # begin
@@ -1334,9 +1332,9 @@ def segment_length(segment, distance_type='EUCLIDEAN'):
     """
     (point_a, point_b) = segment
     if distance_type.upper() == 'EUCLIDEAN':
-        return geoformat.euclidean_distance(point_a, point_b)
+        return euclidean_distance(point_a, point_b)
     elif distance_type.upper() == 'MANHATTAN':
-        return geoformat.manhattan_distance(point_a, point_b)
+        return manhattan_distance(point_a, point_b)
     else:
         print('type of distance : {distance_type} does not exists'.format(distance_type=distance_type))
 
@@ -1347,7 +1345,7 @@ def geometry_length(geometry, distance_type='EUCLIDEAN'):
     if geometry:
         length = 0
         for coordinates_list in geometry_to_coordinates_list(geometry):
-            for segment in geoformat.coordinates_to_segment(coordinates_list):
+            for segment in coordinates_to_segment(coordinates_list):
                 length += segment_length(segment, distance_type=distance_type)
 
         return length
@@ -2820,7 +2818,7 @@ def len_coordinates(coordinates):
     """
 
     coordinates_count = 0
-    for point in geoformat.coordinates_to_point(coordinates):
+    for point in coordinates_to_point(coordinates):
         coordinates_count += 1
 
     return coordinates_count
