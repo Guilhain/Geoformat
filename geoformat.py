@@ -848,6 +848,37 @@ def geoformat_geom_type_to_ogr_geom_type(geoformat_geom_type):
         return 100
 
 
+def geometry_to_geometry_collection(geometry, geometry_type_filter=None):
+    """
+    Transform a geometry to GeometryCollection
+    """
+    if geometry_type_filter:
+        if isinstance(geometry_type_filter, str):
+            geometry_type_filter = {geometry_type_filter.upper()}
+        elif isinstance(geometry_type_filter, (list, tuple, set)):
+            set_geom_type = set([])
+            for geometry_type in geometry_type_filter:
+                set_geom_type.update(set([geometry_type.upper()]))
+            geometry_type_filter = set_geom_type
+        else:
+            print('geometry_type_filter must be a geometry type or a list of geometry type')
+    else:
+        geometry_type_filter = {'POINT', 'LINESTRING', 'POLYGON', 'MULTIPOINT', 'MULTILINESTRING', 'MULTIPOLYGON', 'GEOMETRY', 'GEOMETRYCOLLECTION'}
+
+    geometry_type = geometry['type']
+    if geometry_type.upper() != 'GEOMETRYCOLLECTION':
+        if geometry_type.upper() in geometry_type_filter:
+            return {'type': 'GeometryCollection', 'geometries': [geometry]}
+
+    if geometry_type.upper() == 'GEOMETRYCOLLECTION':
+        geometry_list = []
+        for geometry in geometry['geometries']:
+            if geometry['type'].upper() in geometry_type_filter:
+                geometry_list.append(geometry)
+
+        return {'type': 'GeometryCollection', 'geometries': geometry_list}
+
+
 def multi_geom_to_single_geom(geometry):
     """
     Iterator in given geometry and send single geometry (point, linestring, polygon) if geometry is a multigeometry.
@@ -1153,6 +1184,124 @@ def merge_geometries(geom_a, geom_b, bbox=True):
     return new_geom
 
 
+
+
+def line_merge(geometry):
+    """
+    Just merge when 2 points in extremity of lines are same
+    Geometry collection
+    Warning au RING (if we make and autoiterative function)
+    Precision for floatting number (must be added)
+    if linestring overlap ? [POSTGIS : do not do that]
+    WARNING line merge can reverse under geom order
+    """
+
+    def merge_loop_over_single_linestring(multilinestring):
+
+        begin_dict = {}
+        end_dict = {}
+        single_geom_list = list(geoformat.multi_to_single_geom(multilinestring, bbox=False))
+
+        for i_part_geom, single_geom in enumerate(single_geom_list):
+            # begin
+            begin_point = tuple(single_geom['coordinates'][0])
+            try:
+                begin_dict[begin_point].update({i_part_geom})
+            except:
+                begin_dict[begin_point] = {i_part_geom}
+
+            # end
+            end_point = tuple(single_geom['coordinates'][-1])
+            try:
+                end_dict[end_point].update({i_part_geom})
+            except:
+                end_dict[end_point] = {i_part_geom}
+
+            # count points occurence
+            # if count > 2 then we cannot merge geometries
+            hub_point = {point: len(begin_dict[point]) for point in begin_dict}
+            for end_point in end_dict:
+                if end_point in hub_point:
+                    hub_point[end_point] = hub_point[end_point] + len(end_dict[end_point])
+                else:
+                    hub_point[end_point] = len(end_dict[end_point])
+
+        computed_idx_geom = set([])
+        final_coordinates = []
+        reloop = False
+        for i_point, point in enumerate(hub_point):
+            if hub_point[point] == 2:
+                # here tree configuration are possible
+                # 2 points in begin_dict
+                # 2 points in end_dict
+                # 1 point in begin_dict and 1 point in end_dict
+                # As it possible to have a point in both dict (third configuration) and a point is always located between
+                # end of first geom and begin of second geom we begin with end_dict then begin_dict
+
+                result_part_coordinates = []
+
+                if point in end_dict:
+                    if end_dict[point] & computed_idx_geom:
+                        reloop = True
+                    else:
+                        for i_idx, i_part_geom in enumerate(end_dict[point]):
+                            computed_idx_geom.update({i_part_geom})
+                            geom = multilinestring['coordinates'][i_part_geom]
+                            if i_idx == 0:
+                                result_part_coordinates += geom
+                            else:
+                                # reverse geom
+                                geom.reverse()
+                                # add to result
+                                result_part_coordinates = result_part_coordinates + geom[1:]
+
+                if point in begin_dict:
+                    if begin_dict[point] & computed_idx_geom:
+                        reloop = True
+                    else:
+                        for i_idx, i_part_geom in enumerate(begin_dict[point]):
+                            # add i_part_geom to computed_idx_geom
+                            computed_idx_geom.update({i_part_geom})
+                            geom = multilinestring['coordinates'][i_part_geom]
+                            if i_idx == 0:
+                                result_part_coordinates += geom[1:]
+                            else:
+                                # reverse geom
+                                geom.reverse()
+                                # add to result
+                                result_part_coordinates = geom + result_part_coordinates
+
+                # add result_part_coordinates to final_coordinates
+                if result_part_coordinates:
+                    final_coordinates.append(result_part_coordinates)
+
+        # add non-computed idx geom
+        for i_part_geom, single_geom in enumerate(single_geom_list):
+            if not {i_part_geom} & computed_idx_geom:
+                final_coordinates.append(single_geom['coordinates'])
+
+        if len(final_coordinates) == 1:
+            final_geometry = {'type': 'Linestring', 'coordinates': final_coordinates}
+        else:
+            final_geometry = {'type': 'MultiLinestring', 'coordinates': final_coordinates}
+
+        if reloop:
+            return merge_loop_over_single_linestring(final_geometry)
+        else:
+            return final_geometry
+
+    geometry_collection = geometry_to_geometry_collection(geometry)
+    for i_geom, geometry in enumerate(geometry_collection['geometries']):
+        if "LINESTRING" in geometry['type'].upper():
+            merged_geometry = merge_loop_over_single_linestring(geometry)
+            geometry_collection['geometries'][i_geom] = merged_geometry
+
+    if len(geometry_collection['geometries']) > 1:
+        return geometry_collection
+    else:
+        return geometry_collection['geometries'][0]
+
+
 def euclidean_distance(point_a, point_b):
     """
     retunn Euclidean distance between two points
@@ -1177,6 +1326,31 @@ def manhattan_distance(point_a, point_b):
     x1, y1 = point_a
     x2, y2 = point_b
     return float(abs(x1 - x2) + abs(y1 - y2))
+
+
+def segment_length(segment, distance_type='EUCLIDEAN'):
+    """
+    Calculate length of a given segment
+    """
+    (point_a, point_b) = segment
+    if distance_type.upper() == 'EUCLIDEAN':
+        return geoformat.euclidean_distance(point_a, point_b)
+    elif distance_type.upper() == 'MANHATTAN':
+        return geoformat.manhattan_distance(point_a, point_b)
+    else:
+        print('type of distance : {distance_type} does not exists'.format(distance_type=distance_type))
+
+
+def geometry_length(geometry, distance_type='EUCLIDEAN'):
+
+    geometry = geometry_to_geometry_collection(geometry, geometry_type_filter=['GeometryCollection', 'linestring', 'multilinestring', 'Polygon', 'MultiPolygon'])
+    if geometry:
+        length = 0
+        for coordinates_list in geometry_to_coordinates_list(geometry):
+            for segment in geoformat.coordinates_to_segment(coordinates_list):
+                length += segment_length(segment, distance_type=distance_type)
+
+        return length
 
 
 def line_parameters(segment):
@@ -1678,8 +1852,32 @@ def segment_intersects_bbox(segment, bbox):
     for side in sideSegments:
         if segment_intersects_segment(segment, side):
             return True
-            break
+
     return False
+
+
+def geometry_to_coordinates_list(geometry, geometry_type_filter=None):
+    """
+    Return an iterator as a coordinate list from a given geometry.
+    Each list is a part of geometry
+    """
+
+    def iterate_over_coordinates(coordinates):
+
+        if isinstance(coordinates[0][0], (int, float)):
+            yield coordinates
+        elif isinstance(coordinates, (list, tuple)):
+            for coordinate_list in coordinates:
+                for deeper_coordinates_list in iterate_over_coordinates(coordinate_list):
+                    yield deeper_coordinates_list
+        else:
+            print('error your geometry in input is not correct')
+
+    geometry_collection = geometry_to_geometry_collection(geometry)
+    for geometry in geometry_collection['geometries']:
+        coordinates = geometry['coordinates']
+        for coordinates_list in iterate_over_coordinates(coordinates):
+            yield coordinates_list
 
 
 def coordinates_to_segment(coordinates):
@@ -2610,14 +2808,34 @@ def coordinates_to_bbox(coordinates):
 
             test_value_min_tuple = (bbox[i_coord], pt_coord)
             bbox[i_coord] = min(value for value in test_value_min_tuple if value is not None)
-            # print(1, bbox)
-            # print(2, i_coord,  len(point), bbox[i_coord + len(point)], pt_coord)
-            # print(3, bbox[i_coord + len(point)])
-            # print(4, max(bbox[i_coord + len(point)], pt_coord))
             test_value_max_tuple = (bbox[i_coord + len(point)], pt_coord)
             bbox[i_coord + len(point)] = max(value for value in test_value_max_tuple if value is not None)
 
     return tuple(bbox)
+
+
+def len_coordinates(coordinates):
+    """
+    Return number of coordinates on a coordinates list
+    """
+
+    coordinates_count = 0
+    for point in geoformat.coordinates_to_point(coordinates):
+        coordinates_count += 1
+
+    return coordinates_count
+
+
+def len_coordinates_in_geometry(geometry):
+    """
+    Return number of coordinates on a given geometry
+    """
+    geometry_collection = geometry_to_geometry_collection(geometry)
+    coordinates_count = 0
+    for geometry in geometry_collection['geometries']:
+        coordinates_count += len_coordinates(geometry['coordinates'])
+
+    return coordinates_count
 
 
 def get_geocontainer_extent(geocontainer):

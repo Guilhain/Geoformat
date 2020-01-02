@@ -40,6 +40,12 @@ Convex Hull
 sources : https://en.wikibooks.org/wiki/Algorithm_Implementation/Geometry/Convex_hull/Monotone_chain
 
 
+BUGS
+=====
+- 2 functions seems to do the same thing : multi_geom_to_single_geom AND multi_to_single_geom (who is named compatible
+with multi_to_single_geom_layer)
+
+
 Idea(s)
 ========
 - clause WHERE -> i_feat list transform to set (most compatible with combinations and intersections)
