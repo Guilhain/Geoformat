@@ -1289,8 +1289,6 @@ def line_merge(geometry):
                 # if this point is not passing we add geom part in computed_idx_geom
                 if not pass_point:
                     computed_idx_geom.update(for_point_computed_idx_geom)
-                else:
-                    print('pass point')
 
         # add non-computed idx geom
         for i_part_geom, single_geom in enumerate(single_geom_list):
@@ -1305,7 +1303,6 @@ def line_merge(geometry):
             final_geometry = {'type': 'MultiLinestring', 'coordinates': final_coordinates}
 
         if reloop:
-            print('final_geometry', final_geometry)
             return merge_loop_over_single_linestring(final_geometry)
         else:
             return final_geometry
