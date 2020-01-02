@@ -848,6 +848,38 @@ def geoformat_geom_type_to_ogr_geom_type(geoformat_geom_type):
         return 100
 
 
+def upgrade_geometry(geometry, geometry_type_filter=None):
+    """
+    Transform a given geometry to a GeometryCollection, all inside geometries are transformed to MULTI geometries
+    """
+    if isinstance(geometry, dict):
+        if geometry['type'].upper() == 'GEOMETRYCOLLECTION':
+            geometry_list = geometry['geometries']
+        else:
+            geometry_list = [geometry]
+
+    if geometry_type_filter:
+        if isinstance(geometry_type_filter, str):
+            geometry_type_filter = {geometry_type_filter.upper()}
+        elif isinstance(geometry_type_filter, (list, tuple, set)):
+            geometry_type_filter = set(geometry_type_filter)
+        else:
+            print('geometry_type_filter must be a geometry type or a list of geometry type')
+    else:
+        geometry_type_filter = {'POINT', 'LINESTRING', 'POLYGON', 'MULTIPOINT', 'MULTILINESTRING', 'MULTIPOLYGON', 'GEOMETRY', 'GEOMETRYCOLLECTION'}
+
+    result_geometry_list = []
+    for geometry in geometry_list:
+        if geometry['type'].upper() in geometry_type_filter:
+            result_geometry = dict(geometry)
+            if not 'MULTI' in result_geometry['type'].upper():
+                result_geometry['coordinates'] = [result_geometry['coordinates']]
+                result_geometry['type'] = 'Multi' + result_geometry['type']
+            result_geometry_list.append(result_geometry)
+
+    return {'type': 'GeometryCollection', 'geometries': result_geometry_list}
+
+
 def geometry_to_geometry_collection(geometry, geometry_type_filter=None):
     """
     Transform a geometry to GeometryCollection
