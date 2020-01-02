@@ -1227,8 +1227,11 @@ def line_merge(geometry):
         computed_idx_geom = set([])
         final_coordinates = []
         reloop = False
+        print('hub', hub_point)
         for i_point, point in enumerate(hub_point):
             if hub_point[point] == 2:
+                print(i_point, point, hub_point[point])
+                print('computed', computed_idx_geom)
                 # here tree configuration are possible
                 # 2 points in begin_dict
                 # 2 points in end_dict
@@ -1237,13 +1240,18 @@ def line_merge(geometry):
                 # end of first geom and begin of second geom we begin with end_dict then begin_dict
 
                 result_part_coordinates = []
-
+                pass_point = False
+                for_point_computed_idx_geom = set([])
                 if point in end_dict:
+                    print('end', end_dict[point])
                     if end_dict[point] & computed_idx_geom:
+                        print('pass')
                         reloop = True
+                        pass_point = True
                     else:
                         for i_idx, i_part_geom in enumerate(end_dict[point]):
-                            computed_idx_geom.update({i_part_geom})
+                            for_point_computed_idx_geom.update({i_part_geom})
+                            # computed_idx_geom.update({i_part_geom})
                             geom = multilinestring['coordinates'][i_part_geom]
                             if i_idx == 0:
                                 result_part_coordinates += geom
@@ -1254,12 +1262,16 @@ def line_merge(geometry):
                                 result_part_coordinates = result_part_coordinates + geom[1:]
 
                 if point in begin_dict:
+                    print('begin', begin_dict[point])
                     if begin_dict[point] & computed_idx_geom:
+                        print('pass')
                         reloop = True
+                        pass_point = True
                     else:
                         for i_idx, i_part_geom in enumerate(begin_dict[point]):
                             # add i_part_geom to computed_idx_geom
-                            computed_idx_geom.update({i_part_geom})
+                            for_point_computed_idx_geom.update({i_part_geom})
+                            # computed_idx_geom.update({i_part_geom})
                             geom = multilinestring['coordinates'][i_part_geom]
                             if i_idx == 0:
                                 result_part_coordinates += geom[1:]
@@ -1270,8 +1282,15 @@ def line_merge(geometry):
                                 result_part_coordinates = geom + result_part_coordinates
 
                 # add result_part_coordinates to final_coordinates
-                if result_part_coordinates:
+                if result_part_coordinates and not pass_point:
+                    print('result part', result_part_coordinates)
                     final_coordinates.append(result_part_coordinates)
+
+                # if this point is not passing we add geom part in computed_idx_geom
+                if not pass_point:
+                    computed_idx_geom.update(for_point_computed_idx_geom)
+                else:
+                    print('pass point')
 
         # add non-computed idx geom
         for i_part_geom, single_geom in enumerate(single_geom_list):
@@ -1280,10 +1299,13 @@ def line_merge(geometry):
 
         if len(final_coordinates) == 1:
             final_geometry = {'type': 'Linestring', 'coordinates': final_coordinates}
+            # we do not have to reloop
+            reloop = False
         else:
             final_geometry = {'type': 'MultiLinestring', 'coordinates': final_coordinates}
 
         if reloop:
+            print('final_geometry', final_geometry)
             return merge_loop_over_single_linestring(final_geometry)
         else:
             return final_geometry
