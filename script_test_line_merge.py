@@ -46,5 +46,5 @@ multi_linestring_d = {"type": "MultiLineString",
 # merged_multi_linestring = geoformat.line_merge(multi_linestring_c)
 merged_multi_linestring = geoformat.line_merge(multi_linestring_d)
 
-print(multi_linestring_d)
-print(merged_multi_linestring)# ring with 2 parts
+print('input:', multi_linestring_d)
+print('ouput:', merged_multi_linestring)# ring with 2 parts
