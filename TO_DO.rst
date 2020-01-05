@@ -48,6 +48,7 @@ with multi_to_single_geom_layer)
 
 Idea(s)
 ========
+- in line_merge() function add as option : Precision for floatting number (must be added)
 - clause WHERE -> i_feat list transform to set (most compatible with combinations and intersections)
 - create a geolayer with a list of features [WIP in add_geojson_lib branch]
 - create new geolayer skeleton inspire from existing geolayer
@@ -79,4 +80,14 @@ Old active Branch
 
 new_order_by_speedup
 --------------------
-Testing branch for ordering a geolayer with a set of values
+    Testing branch for ordering a geolayer with a set of values
+
+line_merge
+----------
+    Just merge when 2 points in extremity of lines are same (yes sir' exectp is it's a ring)
+    Geometry collection [we force geometry to geometry collection at beggining)
+    Warning when input geometry under linestring is a ring (she start and end at same point) [it's ok}
+    Precision for floatting number (must be added)
+    if linestring overlap ? [POSTGIS : do not do that, we do not too]
+    WARNING line merge can reverse under geom order {not same order as postgis}
+    what we do when geometry are duplicated in geometry ? [same as postgis]
