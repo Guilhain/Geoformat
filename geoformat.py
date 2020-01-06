@@ -1216,7 +1216,7 @@ def merge_geometries(geom_a, geom_b, bbox=True):
     return new_geom
 
 
-def line_merge(geometry):
+def line_merge(geometry, bbox=True):
     """
     Returns a (set of) LineString(s) formed by sewing together the constituent line work of a MULTILINESTRING.
 
@@ -1357,7 +1357,7 @@ def line_merge(geometry):
                 final_coordinates.append(single_geom['coordinates'])
 
         if len(final_coordinates) == 1:
-            final_geometry = {'type': 'Linestring', 'coordinates': final_coordinates}
+            final_geometry = {'type': 'Linestring', 'coordinates': final_coordinates[0]}
             # we do not have to reloop
             reloop = False
         else:
@@ -1368,20 +1368,31 @@ def line_merge(geometry):
         else:
             return final_geometry
 
+    # save bbox info
+    if bbox and 'bbox' in geometry:
+        bbox = geometry['bbox']
     # force input geometry to geometry collection
     geometry_collection = geometry_to_geometry_collection(geometry)
-    # loop on each geoemetry
+    # loop on each geometry
+    new_geometry_collection = {'type': 'GeometryCollection', 'geometries': list(geometry_collection['geometries'])}
     for i_geom, geometry in enumerate(geometry_collection['geometries']):
         # if there is linestring in geometry type we launch a line_merge
         if "LINESTRING" in geometry['type'].upper():
             merged_geometry = merge_loop_over_single_linestring(geometry)
-            geometry_collection['geometries'][i_geom] = merged_geometry
+            new_geometry_collection['geometries'][i_geom] = merged_geometry
 
     # return output
-    if len(geometry_collection['geometries']) > 1:
-        return geometry_collection
+    if len(new_geometry_collection['geometries']) > 1:
+        if bbox:
+            new_geometry_collection['bbox'] = bbox
+
+        return new_geometry_collection
     else:
-        return geometry_collection['geometries'][0]
+        new_geometry = new_geometry_collection['geometries'][0]
+        if bbox:
+            new_geometry['bbox'] = bbox
+
+        return new_geometry
 
 
 def euclidean_distance(point_a, point_b):
@@ -3030,8 +3041,13 @@ def point_bbox_position(point, bbox):
     return position
 
 
-def coordinates_to_centroid(coordinates):
+def coordinates_to_centroid(coordinates, precision=None):
+    """
+    Return the centroid of given coordinates list or tuple
 
+    :param coordinates:
+    :return: (tuple) centroid
+    """
 
     for i_point, point in enumerate(coordinates_to_point(coordinates)):
         if i_point == 0:
@@ -3039,8 +3055,13 @@ def coordinates_to_centroid(coordinates):
         else:
             mean_point[0] += point[0]
             mean_point[1] += point[1]
-    print(i_point)
-    return (mean_point[0]/ (i_point + 1), mean_point[1]/ (i_point + 1))
+
+    nb_coordinates = i_point + 1
+    centroid = (mean_point[0] / nb_coordinates, mean_point[1] / nb_coordinates)
+    if precision:
+        centroid = (round(centroid[0], precision), round(centroid[1], precision))
+
+    return centroid
 
 
 ########################################################################################################################
