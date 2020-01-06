@@ -49,6 +49,8 @@ with multi_to_single_geom_layer)
 Idea(s)
 ========
 - in line_merge() function add as option : Precision for floatting number (must be added)
+    - add precision to all function with coordinates
+    - thinking globaly precision in coordinates
 - clause WHERE -> i_feat list transform to set (most compatible with combinations and intersections)
 - create a geolayer with a list of features [WIP in add_geojson_lib branch]
 - create new geolayer skeleton inspire from existing geolayer
