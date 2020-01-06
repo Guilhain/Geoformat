@@ -3030,6 +3030,19 @@ def point_bbox_position(point, bbox):
     return position
 
 
+def coordinates_to_centroid(coordinates):
+
+
+    for i_point, point in enumerate(coordinates_to_point(coordinates)):
+        if i_point == 0:
+            mean_point = list(point)
+        else:
+            mean_point[0] += point[0]
+            mean_point[1] += point[1]
+    print(i_point)
+    return (mean_point[0]/ (i_point + 1), mean_point[1]/ (i_point + 1))
+
+
 ########################################################################################################################
 #
 # GRID INDEX
