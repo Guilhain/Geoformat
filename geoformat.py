@@ -3045,7 +3045,8 @@ def coordinates_to_centroid(coordinates, precision=None):
     """
     Return the centroid of given coordinates list or tuple
 
-    :param coordinates:
+    :param coordinates: (list or tuple) coordinates list or tuple
+    :param precision: (int) precision of coordinates (number of decimal places)
     :return: (tuple) centroid
     """
 
