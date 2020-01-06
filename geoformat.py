@@ -1254,8 +1254,8 @@ def line_merge(geometry, bbox=True):
                     - pass_point (bool) : if the geometry to which the point belongs has already been modified,
                      then it is not modified and pass_point is True.
 
-                for each of 3 possibilites we create a new under geometry (result_part_coordinates) that we store step
-                by step in final_coordinates if pass_point is False and for_point_computed_idx_geom.
+                for each of 3ychamr possibilites we create a new under geometry (result_part_coordinates) that we store step
+                by step in final_ordinates if pass_point is False and for_point_computed_idx_geom.
 
             * Then we recreate a new geometry with data in final_coordinates and we non concerned geometries (geometries
             that are'nt in computed_idx_geom.
@@ -1270,14 +1270,14 @@ def line_merge(geometry, bbox=True):
             start_point = tuple(single_geom['coordinates'][0])
             try:
                 start_dict[start_point].update({i_part_geom})
-            except:
+            except KeyError:
                 start_dict[start_point] = {i_part_geom}
 
             # end
             end_point = tuple(single_geom['coordinates'][-1])
             try:
                 end_dict[end_point].update({i_part_geom})
-            except:
+            except KeyError:
                 end_dict[end_point] = {i_part_geom}
 
             # count points occurrence
@@ -1295,7 +1295,7 @@ def line_merge(geometry, bbox=True):
 
         for i_point, point in enumerate(hub_point):
             if hub_point[point] == 2:
-                # here tree configuration are possible
+                # here three configuration are possible
                 # 2 points in start_dict
                 # 2 points in end_dict
                 # 1 point in start_dict and 1 point in end_dict
@@ -2845,7 +2845,7 @@ def create_attribute_index(geolayer, field_name):
 
         try:
             index_dict['index'][field_value].append(i_feat)
-        except:
+        except KeyError:
             index_dict['index'][field_value] = [i_feat]
 
     return index_dict
@@ -3232,7 +3232,7 @@ def create_grid_index(geolayer, mesh_size=None, x_grid_origin=0, y_grid_origin=0
             # get bbox
             try:
                 bbox = feature['geometry']['bbox']
-            except:
+            except KeyError:
                 bbox = coordinates_to_bbox(feature['geometry']['coordinates'])
                 feature['geometry']['bbox'] = bbox
 
@@ -3278,7 +3278,7 @@ def create_grid_index(geolayer, mesh_size=None, x_grid_origin=0, y_grid_origin=0
         for g_id in bbox_to_g_id(bbox_geom, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin):
             try:
                 index_dict['index'][g_id].append(i_feat)
-            except:
+            except KeyError:
                 index_dict['index'][g_id] = [i_feat]
 
     return index_dict
@@ -3379,7 +3379,7 @@ def create_adjacency_matrix(geolayer, mesh_size=None):
         # get bbox
         try:
             feature_a_bbox = feature_a['geometry']['bbox']
-        except:
+        except KeyError:
             feature_a_bbox = coordinates_to_bbox(feature_a['geometry']['coordinates'])
             feature_a['geometry']['bbox'] = feature_a_bbox
 
