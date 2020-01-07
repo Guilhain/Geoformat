@@ -30,9 +30,9 @@ def coordinates_to_2d_coordinates(coordinates):
 
     def convert_to_2d(coordinates):
 
-        if isinstance(coordinates[0], (int, float)):
-            return ((coordinate[0], coordinate[1]) for coordinate in coordinates)
-        elif isinstance(coordinates[0], (tuple, list)):
+        if isinstance(coordinates[0][0], (int, float)):
+            return tuple((coordinate[0], coordinate[1]) for coordinate in coordinates)
+        elif isinstance(coordinates[0][0], (tuple, list)):
             new_coordinates = [None] * len(coordinates)
             for i_coord, under_coordinates in enumerate(coordinates):
                 new_coordinates[i_coord] = convert_to_2d(under_coordinates)
@@ -104,4 +104,14 @@ feature = geolayer['features'][0]
 geometry = feature['geometry']
 coordinates = geometry['coordinates']
 print(coordinates)
-print(coordinates_to_2d_coordinates(coordinates))
+new_coord = coordinates_to_2d_coordinates(coordinates)
+multinlinestring = [
+[(3.75, 9.25), (-130.95, 1.52)],
+[(23.15, -34.25), (-1.35, -4.65), (3.45, 77.95)]
+]
+print(coordinates_to_2d_coordinates(multinlinestring))
+
+
+print(geometry_type_to_2d_geometry_type('MultiLinestring 2D'))
+print(bbox_extent_to_2d_bbox_extent((456, 5433, 666, 789, 43221, 666)))
+print(geometry_to_2d_geometry(geometry))

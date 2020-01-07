@@ -880,7 +880,7 @@ def upgrade_geometry(geometry, geometry_type_filter=None):
     return {'type': 'GeometryCollection', 'geometries': result_geometry_list}
 
 
-def geometry_to_geometry_collection(geometry, geometry_type_filter=None):
+def geometry_to_geometry_collection(geometry, geometry_type_filter=None, bbox=True):
     """
     Transform a geometry to GeometryCollection
     """
@@ -900,15 +900,37 @@ def geometry_to_geometry_collection(geometry, geometry_type_filter=None):
     geometry_type = geometry['type']
     if geometry_type.upper() != 'GEOMETRYCOLLECTION':
         if geometry_type.upper() in geometry_type_filter:
-            return {'type': 'GeometryCollection', 'geometries': [geometry]}
+            geometry_collection = {'type': 'GeometryCollection', 'geometries': [geometry]}
+            if bbox:
+                if 'bbox' in geometry:
+                    bbox = geometry['bbox']
+                else:
+                    bbox = coordinates_to_bbox(geometry['coordinates'])
+                geometry_collection['bbox'] = bbox
+
+            return geometry_collection
 
     if geometry_type.upper() == 'GEOMETRYCOLLECTION':
         geometry_list = []
+        if bbox:
+            bbox_geometry_collection = None
         for geometry in geometry['geometries']:
             if geometry['type'].upper() in geometry_type_filter:
-                geometry_list.append(geometry)
+                if bbox:
+                    if not 'bbox' in geometry:
+                        bbox = coordinates_to_bbox(geometry['coordinates'])
+                        if not bbox_geometry_collection:
+                            bbox_geometry_collection = bbox
+                        else:
+                            bbox_geometry_collection = bbox_union(bbox_geometry_collection, bbox)
+                        geometry['bbox'] = bbox
 
-        return {'type': 'GeometryCollection', 'geometries': geometry_list}
+                geometry_list.append(geometry)
+        geometry_collection = {'type': 'GeometryCollection', 'geometries': geometry_list}
+        if bbox:
+            geometry_collection['bbox'] = bbox_geometry_collection
+
+        return geometry_collection
 
 
 def multi_geom_to_single_geom(geometry):
