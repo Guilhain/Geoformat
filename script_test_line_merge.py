@@ -78,6 +78,7 @@ geolayer['metadata']['name'] = input_layer_name
 
 
 
+
 pg_adress_guilhain = "PG: host={} dbname={} user={} password={} port={} schemas={}".format(host,
                                                                                            database,
                                                                                            user,
@@ -164,7 +165,8 @@ for i_feat in geolayer_geoformat['features']:
         print('diff centroid !')
         print(geoformat_centroid_set)
         print(postgis_centroid_set)
-        print('geoformat : ', geoformat_geometry)
+        print('original: ', geolayer['features'][i_feat]['geometry'])
+        print('geoformat: ', geoformat_geometry)
         print('postgis: ', postgis_geometry)
     # else:
     #     print(len(geoformat_geometry['coordinates']), len(geoformat_centroid_set))
