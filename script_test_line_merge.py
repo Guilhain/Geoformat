@@ -68,13 +68,13 @@ multi_linestring_e = {"type": "MultiLineString",
 path = '/home/guilhain/PycharmProjects/tc_data_processes/src/tools/algo_collision/data/tc_lines.geojson'
 path = '/home/guilhain/PycharmProjects/MAP_1635_2049/data/input/tc_lines_14.geojson'
 # path = '/home/guilhain/PycharmProjects/Geoformat/data/FRANCE_IGN/TRONCON_VOIE_FERREE.shp'
-# path = '/home/guilhain/PycharmProjects/Geoformat/data/FRANCE_IGN/TRONCON_ROUTE.shp'
-id_field_name = 'id'
+path = 'data/FRANCE_IGN/TRONCON_ROUTE_UTF8.shp'
+id_field_name = 'ID_RTE120'
+id_filed_name_postgis = id_field_name.lower()
 input_layer_name = 'test'
 
 geolayer = geoformat.ogr_layer_to_geolayer(path)
 geolayer['metadata']['name'] = input_layer_name
-
 
 
 
@@ -87,9 +87,12 @@ pg_adress_guilhain = "PG: host={} dbname={} user={} password={} port={} schemas=
 
 ogr_options = ['OVERWRITE=YES', 'GEOMETRY_NAME=geom']
 print('nb entitees', len(geolayer['features']))
+print(pg_adress_guilhain)
+print('geolayer name', geolayer['metadata']['name'])
 print('geom metadata', geolayer['metadata']['geometry_ref'])
+print(geolayer['features'][0]['attributes'])
 geoformat.geolayer_to_ogr_layer(geolayer, pg_adress_guilhain, 'postgresql', ogr_options=ogr_options)
-
+print('copy in db ok')
 sql_request = """
 DROP TABLE IF EXISTS test_merge_postgis;
 CREATE TABLE test_merge_postgis AS 
@@ -99,7 +102,7 @@ SELECT
 FROM
     {input_layer_name}
 ;""".format(id_field_name=id_field_name, input_layer_name=input_layer_name)
-
+print(sql_request)
 geoformat.sql(pg_adress_guilhain, sql_request)
 
 # create postgis line_merge
@@ -122,7 +125,7 @@ print(hash(str(geolayer_postgis)))
 
 print(len(geolayer_geoformat['features']), len(geolayer_postgis['features']))
 
-postgis_pk = geoformat.create_pk(geolayer_postgis, id_field_name)
+postgis_pk = geoformat.create_pk(geolayer_postgis, id_filed_name_postgis)
 
 def return_centroid_set(geometry, geom_precision):
 

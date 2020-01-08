@@ -2697,8 +2697,6 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, field_o
 
     # création des features
     for i_feat in geolayer['features']:
-
-        # if layerDefn() is define
         try:
             feature_ogr = ogr.Feature(layer.GetLayerDefn())
         except:
