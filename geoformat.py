@@ -1276,7 +1276,7 @@ def line_merge(geometry, bbox=True):
                     - pass_point (bool) : if the geometry to which the point belongs has already been modified,
                      then it is not modified and pass_point is True.
 
-                for each of 3ychamr possibilites we create a new under geometry (result_part_coordinates) that we store step
+                for each of 3 possibilites we create a new under geometry (result_part_coordinates) that we store step
                 by step in final_ordinates if pass_point is False and for_point_computed_idx_geom.
 
             * Then we recreate a new geometry with data in final_coordinates and we non concerned geometries (geometries
@@ -1314,7 +1314,7 @@ def line_merge(geometry, bbox=True):
         computed_idx_geom = set([])
         final_coordinates = []
         reloop = False
-
+        print('hub_point', hub_point)
         for i_point, point in enumerate(hub_point):
             if hub_point[point] == 2:
                 # here three configuration are possible
@@ -1328,6 +1328,7 @@ def line_merge(geometry, bbox=True):
                 pass_point = False
                 for_point_computed_idx_geom = set([])
                 if point in end_dict:
+                    print('end', end_dict[point])
                     if end_dict[point] & computed_idx_geom:
                         reloop = True
                         pass_point = True
@@ -1344,6 +1345,7 @@ def line_merge(geometry, bbox=True):
                                 result_part_coordinates = result_part_coordinates + geom[1:]
 
                 if point in start_dict:
+                    print('start', start_dict[point])
                     if start_dict[point] & computed_idx_geom:
                         reloop = True
                         pass_point = True
