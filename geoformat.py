@@ -1279,10 +1279,10 @@ def line_merge(geometry, bbox=True):
                 for each of 3 possibilites we create a new under geometry (result_part_coordinates) that we store step
                 by step in final_ordinates if pass_point is False and for_point_computed_idx_geom.
 
-            * Then we recreate a new geometry with data in final_coordinates and we non concerned geometries (geometries
+            * Then we recreate a new geometry with data in final_coordinates and we add non concerned, by merging, geometries (geometries
             that are'nt in computed_idx_geom.
         """
-
+        print('INPUT', multilinestring)
         start_dict = {}
         end_dict = {}
         single_geom_list = list(multi_to_single_geom(multilinestring, bbox=False))
@@ -1327,6 +1327,7 @@ def line_merge(geometry, bbox=True):
                 result_part_coordinates = []
                 pass_point = False
                 for_point_computed_idx_geom = set([])
+                print(for_point_computed_idx_geom)
                 if point in end_dict:
                     print('end', end_dict[point])
                     if end_dict[point] & computed_idx_geom:
@@ -1336,6 +1337,7 @@ def line_merge(geometry, bbox=True):
                         for i_idx, i_part_geom in enumerate(end_dict[point]):
                             for_point_computed_idx_geom.update({i_part_geom})
                             geom = multilinestring['coordinates'][i_part_geom]
+                            print('geom', geom)
                             if i_idx == 0:
                                 result_part_coordinates += geom
                             else:
@@ -1343,7 +1345,8 @@ def line_merge(geometry, bbox=True):
                                 geom.reverse()
                                 # add to result
                                 result_part_coordinates = result_part_coordinates + geom[1:]
-
+                print('for_point_computed_idx_geom', for_point_computed_idx_geom)
+                print('end res', result_part_coordinates)
                 if point in start_dict:
                     print('start', start_dict[point])
                     if start_dict[point] & computed_idx_geom:
@@ -1361,7 +1364,8 @@ def line_merge(geometry, bbox=True):
                                 geom.reverse()
                                 # add to result
                                 result_part_coordinates = geom + result_part_coordinates
-
+                print(computed_idx_geom)
+                print('begin res', result_part_coordinates)
                 # add result_part_coordinates to final_coordinates
                 if result_part_coordinates and not pass_point:
                     if len(for_point_computed_idx_geom) == 2:
@@ -1402,7 +1406,11 @@ def line_merge(geometry, bbox=True):
     for i_geom, geometry in enumerate(geometry_collection['geometries']):
         # if there is linestring in geometry type we launch a line_merge
         if "LINESTRING" in geometry['type'].upper():
-            merged_geometry = merge_loop_over_single_linestring(geometry)
+            # linemerging just if you are in multilinesting
+            if "MULTI" in geometry['type'].upper():
+                merged_geometry = merge_loop_over_single_linestring(geometry)
+            else:
+                merged_geometry = geometry
             new_geometry_collection['geometries'][i_geom] = merged_geometry
 
     # return output
