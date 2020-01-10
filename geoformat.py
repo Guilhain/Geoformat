@@ -1405,13 +1405,11 @@ def line_merge(geometry, bbox=True):
     new_geometry_collection = {'type': 'GeometryCollection', 'geometries': list(geometry_collection['geometries'])}
     for i_geom, geometry in enumerate(geometry_collection['geometries']):
         # if there is linestring in geometry type we launch a line_merge
-        if "LINESTRING" in geometry['type'].upper():
-            # linemerging just if you are in multilinesting
-            if "MULTI" in geometry['type'].upper():
-                merged_geometry = merge_loop_over_single_linestring(geometry)
-            else:
-                merged_geometry = geometry
-            new_geometry_collection['geometries'][i_geom] = merged_geometry
+        if "MULTILINESTRING" in geometry['type'].upper():
+            merged_geometry = merge_loop_over_single_linestring(geometry)
+        else:
+            merged_geometry = geometry
+        new_geometry_collection['geometries'][i_geom] = merged_geometry
 
     # return output
     if len(new_geometry_collection['geometries']) > 1:
