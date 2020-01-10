@@ -139,6 +139,7 @@ from osgeo import osr
 # wkbUnknown = 0
 # wkbXDR = 0
 
+GEOFORMAT_GEOMETRY_TYPE = {'LINESTRING', 'MULTIPOINT', 'GEOMETRYCOLLECTION', 'POINT', 'GEOMETRY', 'POLYGON', 'MULTIPOLYGON', 'MULTILINESTRING'}
 
 def version():
     return 'Alpha version 20191224'
@@ -895,7 +896,7 @@ def geometry_to_geometry_collection(geometry, geometry_type_filter=None, bbox=Tr
         else:
             print('geometry_type_filter must be a geometry type or a list of geometry type')
     else:
-        geometry_type_filter = {'POINT', 'LINESTRING', 'POLYGON', 'MULTIPOINT', 'MULTILINESTRING', 'MULTIPOLYGON', 'GEOMETRY', 'GEOMETRYCOLLECTION'}
+        geometry_type_filter = GEOFORMAT_GEOMETRY_TYPE
 
     geometry_type = geometry['type']
     if geometry_type.upper() != 'GEOMETRYCOLLECTION':
@@ -909,6 +910,8 @@ def geometry_to_geometry_collection(geometry, geometry_type_filter=None, bbox=Tr
                 geometry_collection['bbox'] = bbox
 
             return geometry_collection
+        else:
+            print('geometry type non compatible with geometry in geoformat :', geometry_type_filter )
 
     if geometry_type.upper() == 'GEOMETRYCOLLECTION':
         geometry_list = []
@@ -935,7 +938,7 @@ def geometry_to_geometry_collection(geometry, geometry_type_filter=None, bbox=Tr
 
 def multi_geom_to_single_geom(geometry):
     """
-    Iterator in given geometry and send single geometry (point, linestring, polygon) if geometry is a multigeometry.
+    Iterator in given geometry and send single geometry (Point, LineString, Polygon) if geometry is a multigeometry.
     Works with GeometryCollection
     """
 
@@ -997,21 +1000,23 @@ def verify_geom_compatibility(driver_name, metadata_geometry_type):
     """
 
     if isinstance(metadata_geometry_type, str):
-        metadata_geometry_type = [metadata_geometry_type]
+        metadata_geometry_type = [metadata_geometry_type.upper()]
+    elif isinstance(metadata_geometry_type, (tuple, list, set)):
+        metadata_geometry_type = [value.upper() for value in metadata_geometry_type]
 
     set_geometry_type = set(metadata_geometry_type)
 
     if driver_name.upper() == 'ESRI SHAPEFILE':
         # POLYGON
-        set_polygon = set(['No Geometry', 'Polygon', 'MultiPolygon'])
+        set_polygon = {'NO GEOMETRY', 'POLYGON' 'MULTIPOLYGON'} #set(['No Geometry', 'Polygon', 'MultiPolygon'])
         if len(metadata_geometry_type) <= 3 and len(set_geometry_type.difference(set_polygon)) == 0:
             return 3
         # LINESTRING
-        set_linestring = set(['No Geometry', 'LineString', 'MultiLineString'])
+        set_linestring = {'NO GEOMETRY', 'LINESTRING', 'MULTILINESTRING'} #set(['No Geometry', 'LineString', 'MultiLineString'])
         if len(metadata_geometry_type) <= 3 and len(set_geometry_type.difference(set_linestring)) == 0:
             return 2
         # POINT
-        set_point = set(['No Geometry', 'Point', 'MultiPoint'])
+        set_point = {'NO GEOMETRY', 'POINT', 'MULTIPOINT'}# set(['No Geometry', 'Point', 'MultiPoint'])
         if len(metadata_geometry_type) <= 3 and len(set_geometry_type.difference(set_point)) == 0:
             return 1
 
@@ -1282,7 +1287,7 @@ def line_merge(geometry, bbox=True):
             * Then we recreate a new geometry with data in final_coordinates and we add non concerned, by merging, geometries (geometries
             that are'nt in computed_idx_geom.
         """
-        print('INPUT', multilinestring)
+
         start_dict = {}
         end_dict = {}
         single_geom_list = list(multi_to_single_geom(multilinestring, bbox=False))
@@ -1314,7 +1319,7 @@ def line_merge(geometry, bbox=True):
         computed_idx_geom = set([])
         final_coordinates = []
         reloop = False
-        print('hub_point', hub_point)
+
         for i_point, point in enumerate(hub_point):
             if hub_point[point] == 2:
                 # here three configuration are possible
@@ -1327,9 +1332,7 @@ def line_merge(geometry, bbox=True):
                 result_part_coordinates = []
                 pass_point = False
                 for_point_computed_idx_geom = set([])
-                print(for_point_computed_idx_geom)
                 if point in end_dict:
-                    print('end', end_dict[point])
                     if end_dict[point] & computed_idx_geom:
                         reloop = True
                         pass_point = True
@@ -1337,7 +1340,6 @@ def line_merge(geometry, bbox=True):
                         for i_idx, i_part_geom in enumerate(end_dict[point]):
                             for_point_computed_idx_geom.update({i_part_geom})
                             geom = multilinestring['coordinates'][i_part_geom]
-                            print('geom', geom)
                             if i_idx == 0:
                                 result_part_coordinates += geom
                             else:
@@ -1345,10 +1347,8 @@ def line_merge(geometry, bbox=True):
                                 geom.reverse()
                                 # add to result
                                 result_part_coordinates = result_part_coordinates + geom[1:]
-                print('for_point_computed_idx_geom', for_point_computed_idx_geom)
-                print('end res', result_part_coordinates)
+
                 if point in start_dict:
-                    print('start', start_dict[point])
                     if start_dict[point] & computed_idx_geom:
                         reloop = True
                         pass_point = True
@@ -1364,8 +1364,7 @@ def line_merge(geometry, bbox=True):
                                 geom.reverse()
                                 # add to result
                                 result_part_coordinates = geom + result_part_coordinates
-                print(computed_idx_geom)
-                print('begin res', result_part_coordinates)
+
                 # add result_part_coordinates to final_coordinates
                 if result_part_coordinates and not pass_point:
                     if len(for_point_computed_idx_geom) == 2:
@@ -1385,11 +1384,11 @@ def line_merge(geometry, bbox=True):
                 final_coordinates.append(single_geom['coordinates'])
 
         if len(final_coordinates) == 1:
-            final_geometry = {'type': 'Linestring', 'coordinates': final_coordinates[0]}
+            final_geometry = {'type': 'LineString', 'coordinates': final_coordinates[0]}
             # we do not have to reloop
             reloop = False
         else:
-            final_geometry = {'type': 'MultiLinestring', 'coordinates': final_coordinates}
+            final_geometry = {'type': 'MultiLineString', 'coordinates': final_coordinates}
 
         if reloop:
             return merge_loop_over_single_linestring(final_geometry)
@@ -1466,7 +1465,7 @@ def segment_length(segment, distance_type='EUCLIDEAN'):
 
 def geometry_length(geometry, distance_type='EUCLIDEAN'):
 
-    geometry = geometry_to_geometry_collection(geometry, geometry_type_filter=['GeometryCollection', 'linestring', 'multilinestring', 'Polygon', 'MultiPolygon'])
+    geometry = geometry_to_geometry_collection(geometry, geometry_type_filter=GEOFORMAT_GEOMETRY_TYPE)
     if geometry:
         length = 0
         for coordinates_list in geometry_to_coordinates_list(geometry):
