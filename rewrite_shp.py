@@ -45,7 +45,7 @@ def coordinates_to_2d_coordinates(coordinates):
 
 def geometry_to_2d_geometry(geometry, bbox=True):
 
-    geometry_collection = geoformat.geometry_to_geometry_collection(geometry, bbox=bbox)
+    geometry_collection = geoformat.geometry_to_geometry_collection(geometry, bbox=bbox, geometry_type_filter=geometry['type'])
     for i_geom, geom in enumerate(geometry_collection['geometries']):
         new_geometry_type = geometry_type_to_2d_geometry_type(geom['type'])
         new_geometry = {'type': new_geometry_type}
@@ -68,7 +68,7 @@ def geometry_to_2d_geometry(geometry, bbox=True):
 
 def geolayer_to_2d_geolayer(input_geolayer):
     new_geolayer = {'features': {}, 'metadata': copy.deepcopy(input_geolayer['metadata'])}
-    input_geometry_type = geolayer['metadata']['geometry_ref']['geometry_type']
+    input_geometry_type = geolayer['metadata']['geometry_ref']['type']
     if isinstance(input_geometry_type, (list, tuple)):
         new_geometry_type = []
         for geom_type in input_geometry_type:
@@ -84,7 +84,7 @@ def geolayer_to_2d_geolayer(input_geolayer):
         bbox_extent = False
 
 
-    for i_feat in input_geolayer:
+    for i_feat in input_geolayer['features']:
         input_feature = input_geolayer['features'][i_feat]
         output_feature = copy.deepcopy(input_feature)
 
@@ -97,13 +97,13 @@ def geolayer_to_2d_geolayer(input_geolayer):
 
     return new_geolayer
 
-path = '/home/guilhain/PycharmProjects/Geoformat/data/FRANCE_IGN/TRONCON_VOIE_FERREE.shp'
+path = 'data/FRANCE_IGN/TRONCON_HYDROGRAPHIQUE.shp'
+output_path = "data/FRANCE_IGN/TRONCON_HYDROGRAPHIQUE_clean.shp"
 geolayer = geoformat.ogr_layer_to_geolayer(path)
 
 feature = geolayer['features'][0]
 geometry = feature['geometry']
 coordinates = geometry['coordinates']
-print(coordinates)
 new_coord = coordinates_to_2d_coordinates(coordinates)
 multinlinestring = [
 [(3.75, 9.25), (-130.95, 1.52)],
@@ -112,6 +112,14 @@ multinlinestring = [
 print(coordinates_to_2d_coordinates(multinlinestring))
 
 
-print(geometry_type_to_2d_geometry_type('MultiLinestring 2D'))
-print(bbox_extent_to_2d_bbox_extent((456, 5433, 666, 789, 43221, 666)))
-print(geometry_to_2d_geometry(geometry))
+# print(geometry_type_to_2d_geometry_type('MultiLinestring 2D'))
+# print(bbox_extent_to_2d_bbox_extent((456, 5433, 666, 789, 43221, 666)))
+# print(geometry_to_2d_geometry(geometry))
+print(coordinates_to_2d_coordinates(geometry['coordinates']))
+output_geolayer = geolayer_to_2d_geolayer(geolayer)
+
+print(output_geolayer['metadata']['geometry_ref'])
+print(output_geolayer['features'][0]['geometry'])
+
+geoformat.geolayer_to_ogr_layer(output_geolayer, output_path, 'ESRI SHAPEFILE')
+
