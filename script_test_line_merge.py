@@ -1,5 +1,6 @@
 import geoformat
 import copy
+import time
 
 # basique multilinestring
 multi_linestring_a = {"type": "MultiLineString",
@@ -87,13 +88,6 @@ for line in geoformat.print_metadata_field_table(geolayer):
 geolayer['metadata']['name'] = input_layer_name
 
 
-host = 'db-prod-tc-001.mappy.priv'
-database = 'tcdev'
-user = 'tc'
-pwd = 'tc1234'
-port = 5432
-schema_map = 'map'
-schema_guilhain = 'guilhain'
 
 
 
@@ -127,8 +121,9 @@ FROM
     {input_layer_name}
 ;""".format(id_field_name=id_field_name, input_layer_name=input_layer_name)
 print(sql_request)
+now = time.time()
 geoformat.sql(pg_adress_guilhain, sql_request)
-
+print('postgis time execution', time.time() - now)
 # create postgis line_merge
 geolayer_postgis = geoformat.ogr_layer_to_geolayer(pg_adress_guilhain, layer_id='test_merge_postgis')
 
