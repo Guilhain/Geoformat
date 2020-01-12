@@ -139,9 +139,10 @@ from osgeo import osr
 # wkbUnknown = 0
 # wkbXDR = 0
 
+GEOFORMAT_GEOMETRY_TYPE = {'LINESTRING', 'MULTIPOINT', 'GEOMETRYCOLLECTION', 'POINT', 'GEOMETRY', 'POLYGON', 'MULTIPOLYGON', 'MULTILINESTRING'}
 
 def version():
-    return 'Alpha version 20191127'
+    return 'Alpha version 20200110'
 
 
 ##############
@@ -197,7 +198,7 @@ def print_features_data_table(geolayer, field_name_list=None, print_i_feat=True,
         max_len_value_list += [len('type'), len('coordinates')]
 
     for i_feat in geolayer['features']:
-        len_value_list = [len(str(geolayer['features'][i_feat]['attributes'][field_name])) for field_name in
+        len_value_list = [len(str(geolayer['features'][i_feat]['attributes'][field_name])) if field_name in geolayer['features'][i_feat]['attributes'] else 0 for field_name in
                           field_name_list]
 
         if display_geo_data:
@@ -238,7 +239,7 @@ def print_features_data_table(geolayer, field_name_list=None, print_i_feat=True,
 
     for i_feat in geolayer['features']:
 
-        field_value_list = [geolayer['features'][i_feat]['attributes'][field_name] for field_name in field_name_list]
+        field_value_list = [geolayer['features'][i_feat]['attributes'][field_name] if field_name in geolayer['features'][i_feat]['attributes'] else None for field_name in field_name_list]
 
         if print_i_feat:
             field_value_list = [i_feat] + field_value_list
@@ -542,35 +543,133 @@ def clause_group_by(geolayer, field_name_list):
     return result_dico
 
 
-def clause_order_by(geolayer, field_name, field_order='ASC'):
+def clause_order_by(geolayer, order_parameters):
+    """
+    Send i_feat list in order define in order_parameters
+
+    order_parameters format : 3 poosibilities :
+        order_parameters = 'field_name' (order by default is ASC)
+        order_parameters = ('field_name', 'ASC' or 'DESC')
+        order_parameter = [('field_name_a', 'ASC' or 'DESC'), ('field_name_b', 'ASC' or 'DESC'), ..., ('field_name_n', 'ASC' or 'DESC'
     """
 
+    def insert_in_order_list_by_split(value, i_feat_list, order_by_list):
+        # try to insert at extremity of list
+        # value is lower of last value in order_by_list
+        if value <= order_by_list[0][0]:
+            if value == order_by_list[0][0]:
+                order_by_list[0][1] = order_by_list[0][0] + i_feat_list
+            else:
+                order_by_list = [(value, i_feat_list)] + order_by_list
+            return order_by_list
+        # value is upper of last value in order_by_list
+        elif value >= order_by_list[-1][0]:
+            if value == order_by_list[-1][0]:
+                order_by_list[-1][1] = order_by_list[-1][0] + i_feat_list
+            else:
+                order_by_list = order_by_list + [(value, i_feat_list)]
+            return order_by_list
 
-    :param geolayer:
-    :param field_name:
-    :param order:
-    :return:
+        # if no insertion we have to split in two
+        list_cuter_idx = int(len(order_by_list) / 2)
+        if value <= order_by_list[list_cuter_idx-1][0]:
+            if value == order_by_list[list_cuter_idx-1][0]:
+                order_by_list[list_cuter_idx - 1][1] += i_feat_list
+                return order_by_list
+            else:
+                order_by_list_splited = order_by_list[:list_cuter_idx]
+                result = insert_in_order_list_by_split(value, i_feat_list, order_by_list_splited)
+                return result + order_by_list[list_cuter_idx:]
 
-    https://docs.python.org/fr/3/howto/sorting.html
-    http://sametmax.com/ordonner-en-python/
-    """
+        if value >= order_by_list[list_cuter_idx][0]:
+            if value == order_by_list[list_cuter_idx][0]:
+                order_by_list[list_cuter_idx][1] += i_feat_list
+                return order_by_list
+            else:
+                order_by_list_splited = order_by_list[list_cuter_idx:]
+                result = insert_in_order_list_by_split(value, i_feat_list, order_by_list_splited)
+                return order_by_list[:list_cuter_idx] + result
 
-    dico_i_feat_value = {}
-    for i_feat in geolayer['features']:
-        feature_value = [geolayer['features'][i_feat]['attributes'][field_name]]
-        dico_i_feat_value[i_feat] = [feature_value]
+        return order_by_list[:list_cuter_idx] + [(value, i_feat_list)] + order_by_list[list_cuter_idx:]
 
-    tuple_value = tuple([tuple(value) for value in tuple(
-        [[i_feat] + [value for value in dico_i_feat_value[i_feat]] for i_feat in dico_i_feat_value])])
 
-    if field_order == 'ASC':
-        order_values = sorted(tuple_value, key=lambda data: data[1])
+    def order_values(dico_value, field_order):
+        """
+            This function ordered value in function of field order
+        """
+        order_by_list = None
+        none_value_i_feat = []
+        for value in dico_value:
+            i_feat_list = dico_value[value]
+            if None in value:
+                none_value_i_feat += i_feat_list
+            else:
+                # first iteration
+                if not order_by_list:
+                    order_by_list = [(value, i_feat_list)]
+                else:
+                    order_by_list = insert_in_order_list_by_split(value, i_feat_list, order_by_list)
+
+        # reverse order if we are DESC
+        if field_order.upper() == 'DESC' and order_by_list:
+            order_by_list = sorted(order_by_list, reverse=True)
+
+        # add none value (if exists) in function of field_order
+        if len(none_value_i_feat) > 0:
+            if order_by_list:
+                if field_order.upper() == 'ASC':
+                    order_by_list += [((None,), none_value_i_feat)]
+                else:
+                    order_by_list = [((None,), none_value_i_feat)] + order_by_list
+            else:
+                order_by_list = [(None, none_value_i_feat)]
+
+        return order_by_list
+
+
+    def field_group_by_then_order(geolayer, order_parameters):
+        """
+        This function is used to realise first a group by and reorder result
+        Then it recall it if there is an other field_order_paramenters
+        """
+        (field_name, field_order) = order_parameters[0]
+        gb_field_name = clause_group_by(geolayer, field_name)
+        gb_field_name_ordered = order_values(gb_field_name, field_order)
+        result_i_feat_list = []
+        for value, i_feat_list in gb_field_name_ordered:
+            if len(i_feat_list) > 1:
+                if len(order_parameters) > 1:
+                    new_order_parameters = order_parameters[1:]
+                    new_geolayer = create_geolayer_from_i_feat_list(geolayer, i_feat_list, reset_i_feat=False)
+                    result_i_feat_list += field_group_by_then_order(new_geolayer, new_order_parameters)
+                else:
+                    result_i_feat_list += i_feat_list
+            else:
+                result_i_feat_list += i_feat_list
+
+        return result_i_feat_list
+
+    # verification enters parameters
+    if isinstance(order_parameters, (list, tuple)):
+        authorised_order_value = set(['ASC', 'DESC'])
+        for i_field, field in enumerate(order_parameters):
+            if len(field) == 1:
+                order_parameters[i_field] = (field, 'ASC')
+            elif len(field) == 2:
+                if field[1].upper() not in authorised_order_value:
+                    print('error you must add "ASC" or "DESC" key in second position')
+            else:
+                print('error')
+    elif isinstance(order_parameters, str):
+        order_parameters = [(order_parameters, 'ASC')]
     else:
-        order_values = sorted(tuple_value, key=lambda data: data[1], reverse=True)
+        print("error: order_parameters must be a list / tuple or str value")
 
-    i_feat_list = [order[0] for order in order_values]
+    for (field_name, order_value) in order_parameters:
+        if field_name not in geolayer['metadata']['fields']:
+            print('error : {field_name} does not exists in geolayer'.format(field_name))
 
-    return i_feat_list
+    return field_group_by_then_order(geolayer, order_parameters)
 
 
 ####
@@ -750,9 +849,96 @@ def geoformat_geom_type_to_ogr_geom_type(geoformat_geom_type):
         return 100
 
 
+def upgrade_geometry(geometry, geometry_type_filter=None):
+    """
+    Transform a given geometry to a GeometryCollection, all inside geometries are transformed to MULTI geometries
+    """
+    if isinstance(geometry, dict):
+        if geometry['type'].upper() == 'GEOMETRYCOLLECTION':
+            geometry_list = geometry['geometries']
+        else:
+            geometry_list = [geometry]
+
+    if geometry_type_filter:
+        if isinstance(geometry_type_filter, str):
+            geometry_type_filter = {geometry_type_filter.upper()}
+        elif isinstance(geometry_type_filter, (list, tuple, set)):
+            geometry_type_filter = set(geometry_type_filter)
+        else:
+            print('geometry_type_filter must be a geometry type or a list of geometry type')
+    else:
+        geometry_type_filter = {'POINT', 'LINESTRING', 'POLYGON', 'MULTIPOINT', 'MULTILINESTRING', 'MULTIPOLYGON', 'GEOMETRY', 'GEOMETRYCOLLECTION'}
+
+    result_geometry_list = []
+    for geometry in geometry_list:
+        if geometry['type'].upper() in geometry_type_filter:
+            result_geometry = dict(geometry)
+            if not 'MULTI' in result_geometry['type'].upper():
+                result_geometry['coordinates'] = [result_geometry['coordinates']]
+                result_geometry['type'] = 'Multi' + result_geometry['type']
+            result_geometry_list.append(result_geometry)
+
+    return {'type': 'GeometryCollection', 'geometries': result_geometry_list}
+
+
+def geometry_to_geometry_collection(geometry, geometry_type_filter=None, bbox=True):
+    """
+    Transform a geometry to GeometryCollection
+    """
+    if geometry_type_filter:
+        if isinstance(geometry_type_filter, str):
+            geometry_type_filter = {geometry_type_filter.upper()}
+        elif isinstance(geometry_type_filter, (list, tuple, set)):
+            set_geom_type = set([])
+            for geometry_type in geometry_type_filter:
+                set_geom_type.update(set([geometry_type.upper()]))
+            geometry_type_filter = set_geom_type
+        else:
+            print('geometry_type_filter must be a geometry type or a list of geometry type')
+    else:
+        geometry_type_filter = GEOFORMAT_GEOMETRY_TYPE
+
+    geometry_type = geometry['type']
+    if geometry_type.upper() != 'GEOMETRYCOLLECTION':
+        if geometry_type.upper() in geometry_type_filter:
+            geometry_collection = {'type': 'GeometryCollection', 'geometries': [geometry]}
+            if bbox:
+                if 'bbox' in geometry:
+                    bbox = geometry['bbox']
+                else:
+                    bbox = coordinates_to_bbox(geometry['coordinates'])
+                geometry_collection['bbox'] = bbox
+
+            return geometry_collection
+        else:
+            print('geometry type non compatible with geometry in geoformat :', geometry_type_filter )
+
+    if geometry_type.upper() == 'GEOMETRYCOLLECTION':
+        geometry_list = []
+        if bbox:
+            bbox_geometry_collection = None
+        for geometry in geometry['geometries']:
+            if geometry['type'].upper() in geometry_type_filter:
+                if bbox:
+                    if not 'bbox' in geometry:
+                        bbox = coordinates_to_bbox(geometry['coordinates'])
+                        if not bbox_geometry_collection:
+                            bbox_geometry_collection = bbox
+                        else:
+                            bbox_geometry_collection = bbox_union(bbox_geometry_collection, bbox)
+                        geometry['bbox'] = bbox
+
+                geometry_list.append(geometry)
+        geometry_collection = {'type': 'GeometryCollection', 'geometries': geometry_list}
+        if bbox:
+            geometry_collection['bbox'] = bbox_geometry_collection
+
+        return geometry_collection
+
+
 def multi_geom_to_single_geom(geometry):
     """
-    Iterator in given geometry and send single geometry (point, linestring, polygon) if geometry is a multigeometry.
+    Iterator in given geometry and send single geometry (Point, LineString, Polygon) if geometry is a multigeometry.
     Works with GeometryCollection
     """
 
@@ -802,7 +988,7 @@ def verify_geom_compatibility(driver_name, metadata_geometry_type):
     [[1, 4], [2, 5], [3, 6], [100]],  # TAB 'Mapinfo File'
     [[1, 4], [2, 5], [3, 6], [100]],  # MIF/MID 'Mapinfo File'
     [[1, 2, 3, 4, 5, 6, 7, 100]],  # KML
-    [[1, 2, 3, 4, 5, 6, 7, 100]],  # GMLcreate_grid_index
+    [[1, 2, 3, 4, 5, 6, 7, 100]],  # GML
     [[0, 1, 2, 3, 4, 5, 6, 7, 100]],  # GeoJSON
     [[1], [2], [3, 6], [4], [5], [100]],  # Geoconcept
     [[1], [2, 5], [3, 6], [4], [100]],  # FileGDB
@@ -814,21 +1000,23 @@ def verify_geom_compatibility(driver_name, metadata_geometry_type):
     """
 
     if isinstance(metadata_geometry_type, str):
-        metadata_geometry_type = [metadata_geometry_type]
+        metadata_geometry_type = [metadata_geometry_type.upper()]
+    elif isinstance(metadata_geometry_type, (tuple, list, set)):
+        metadata_geometry_type = [value.upper() for value in metadata_geometry_type]
 
     set_geometry_type = set(metadata_geometry_type)
 
     if driver_name.upper() == 'ESRI SHAPEFILE':
         # POLYGON
-        set_polygon = set(['No Geometry', 'Polygon', 'MultiPolygon'])
+        set_polygon = {'NO GEOMETRY', 'POLYGON' 'MULTIPOLYGON'} #set(['No Geometry', 'Polygon', 'MultiPolygon'])
         if len(metadata_geometry_type) <= 3 and len(set_geometry_type.difference(set_polygon)) == 0:
             return 3
         # LINESTRING
-        set_linestring = set(['No Geometry', 'LineString', 'MultiLineString'])
+        set_linestring = {'NO GEOMETRY', 'LINESTRING', 'MULTILINESTRING'} #set(['No Geometry', 'LineString', 'MultiLineString'])
         if len(metadata_geometry_type) <= 3 and len(set_geometry_type.difference(set_linestring)) == 0:
             return 2
         # POINT
-        set_point = set(['No Geometry', 'Point', 'MultiPoint'])
+        set_point = {'NO GEOMETRY', 'POINT', 'MULTIPOINT'}# set(['No Geometry', 'Point', 'MultiPoint'])
         if len(metadata_geometry_type) <= 3 and len(set_geometry_type.difference(set_point)) == 0:
             return 1
 
@@ -1055,6 +1243,187 @@ def merge_geometries(geom_a, geom_b, bbox=True):
     return new_geom
 
 
+def line_merge(geometry, bbox=True):
+    """
+    Returns a (set of) LineString(s) formed by sewing together the constituent line work of a MULTILINESTRING.
+
+    """
+
+    def merge_loop_over_single_linestring(multilinestring):
+        """
+        This function define :
+            * start_dict store each start point of a line part -> at each point you store the geom position in
+            coordinates list.
+            * end_dict store each end point point of a line part -> at each point you store the geom position in
+            coordinates list.
+
+            * hub_point with this two dictionaries we create hub_point that store for each unique point the counting
+            number of times this point appears in the multinlinestring.
+
+            * we loop on each point in hub point and we try to know, if this point appears in two line, its position
+            (start / end) for each of the lines to which it belongs. At this time you have 3 possibilities :
+                # 2 points in start_dict
+                # 2 points in end_dict
+                # 1 point in start_dict and 1 point in end_dict
+
+                * we initialize some variables :
+                    [before loop}
+                    - final_coordinates (list) [before loop] : store each part to create a new geometry in output.
+                    - computed_idx_geom (set) [before loop] : for each point on which we loop we store the under
+                     geometry index.
+                    - reloop (bool) [before loop] : if condition above (pass_point is True) then reloop is True.
+
+                    [reinitialize at each loop step's]
+                    - for_point_computed_idx_geom : store for each of two points the under geometry index. If we have
+                    just one index inside it means we've processed a line that starts and ends at the same place
+                    (a loop). In this case we do not in this case we don't change the geometry.
+                    - result_part_coordinates (list) : store part new geometry.
+                    - pass_point (bool) : if the geometry to which the point belongs has already been modified,
+                     then it is not modified and pass_point is True.
+
+                for each of 3 possibilites we create a new under geometry (result_part_coordinates) that we store step
+                by step in final_ordinates if pass_point is False and for_point_computed_idx_geom.
+
+            * Then we recreate a new geometry with data in final_coordinates and we add non concerned, by merging, geometries (geometries
+            that are'nt in computed_idx_geom.
+        """
+
+        start_dict = {}
+        end_dict = {}
+        single_geom_list = list(multi_to_single_geom(multilinestring, bbox=False))
+
+        for i_part_geom, single_geom in enumerate(single_geom_list):
+            # begin
+            start_point = tuple(single_geom['coordinates'][0])
+            try:
+                start_dict[start_point].update({i_part_geom})
+            except KeyError:
+                start_dict[start_point] = {i_part_geom}
+
+            # end
+            end_point = tuple(single_geom['coordinates'][-1])
+            try:
+                end_dict[end_point].update({i_part_geom})
+            except KeyError:
+                end_dict[end_point] = {i_part_geom}
+
+            # count points occurrence
+            # if count > 2 then we cannot merge geometries
+            hub_point = {point: len(start_dict[point]) for point in start_dict}
+            for end_point in end_dict:
+                if end_point in hub_point:
+                    hub_point[end_point] = hub_point[end_point] + len(end_dict[end_point])
+                else:
+                    hub_point[end_point] = len(end_dict[end_point])
+
+        computed_idx_geom = set([])
+        final_coordinates = []
+        reloop = False
+
+        for i_point, point in enumerate(hub_point):
+            if hub_point[point] == 2:
+                # here three configuration are possible
+                # 2 points in start_dict
+                # 2 points in end_dict
+                # 1 point in start_dict and 1 point in end_dict
+                # As it possible to have a point in both dict (third configuration) and a point is always located between
+                # end of first geom and begin of second geom we begin with end_dict then start_dict
+
+                result_part_coordinates = []
+                pass_point = False
+                for_point_computed_idx_geom = set([])
+                if point in end_dict:
+                    if end_dict[point] & computed_idx_geom:
+                        reloop = True
+                        pass_point = True
+                    else:
+                        for i_idx, i_part_geom in enumerate(end_dict[point]):
+                            for_point_computed_idx_geom.update({i_part_geom})
+                            geom = multilinestring['coordinates'][i_part_geom]
+                            if i_idx == 0:
+                                result_part_coordinates += geom
+                            else:
+                                # reverse geom
+                                geom.reverse()
+                                # add to result
+                                result_part_coordinates = result_part_coordinates + geom[1:]
+
+                if point in start_dict:
+                    if start_dict[point] & computed_idx_geom:
+                        reloop = True
+                        pass_point = True
+                    else:
+                        for i_idx, i_part_geom in enumerate(start_dict[point]):
+                            # add i_part_geom to computed_idx_geom
+                            for_point_computed_idx_geom.update({i_part_geom})
+                            geom = multilinestring['coordinates'][i_part_geom]
+                            if i_idx == 0:
+                                result_part_coordinates += geom[1:]
+                            else:
+                                # reverse geom
+                                geom.reverse()
+                                # add to result
+                                result_part_coordinates = geom + result_part_coordinates
+
+                # add result_part_coordinates to final_coordinates
+                if result_part_coordinates and not pass_point:
+                    if len(for_point_computed_idx_geom) == 2:
+                        final_coordinates.append(result_part_coordinates)
+                    else:
+                        i_part_geom = list(for_point_computed_idx_geom)[0]
+                        geom = multilinestring['coordinates'][i_part_geom]
+                        final_coordinates.append(geom)
+
+                # if this point is not passing we add geom part in computed_idx_geom
+                if not pass_point:
+                    computed_idx_geom.update(for_point_computed_idx_geom)
+
+        # add non-computed idx geom
+        for i_part_geom, single_geom in enumerate(single_geom_list):
+            if not {i_part_geom} & computed_idx_geom:
+                final_coordinates.append(single_geom['coordinates'])
+
+        if len(final_coordinates) == 1:
+            final_geometry = {'type': 'LineString', 'coordinates': final_coordinates[0]}
+            # we do not have to reloop
+            reloop = False
+        else:
+            final_geometry = {'type': 'MultiLineString', 'coordinates': final_coordinates}
+
+        if reloop:
+            return merge_loop_over_single_linestring(final_geometry)
+        else:
+            return final_geometry
+
+    # save bbox info
+    if bbox and 'bbox' in geometry:
+        bbox = geometry['bbox']
+    # force input geometry to geometry collection
+    geometry_collection = geometry_to_geometry_collection(geometry)
+    # loop on each geometry
+    new_geometry_collection = {'type': 'GeometryCollection', 'geometries': list(geometry_collection['geometries'])}
+    for i_geom, geometry in enumerate(geometry_collection['geometries']):
+        # if there is linestring in geometry type we launch a line_merge
+        if "MULTILINESTRING" in geometry['type'].upper():
+            merged_geometry = merge_loop_over_single_linestring(geometry)
+        else:
+            merged_geometry = geometry
+        new_geometry_collection['geometries'][i_geom] = merged_geometry
+
+    # return output
+    if len(new_geometry_collection['geometries']) > 1:
+        if bbox:
+            new_geometry_collection['bbox'] = bbox
+
+        return new_geometry_collection
+    else:
+        new_geometry = new_geometry_collection['geometries'][0]
+        if bbox:
+            new_geometry['bbox'] = bbox
+
+        return new_geometry
+
+
 def euclidean_distance(point_a, point_b):
     """
     retunn Euclidean distance between two points
@@ -1079,6 +1448,31 @@ def manhattan_distance(point_a, point_b):
     x1, y1 = point_a
     x2, y2 = point_b
     return float(abs(x1 - x2) + abs(y1 - y2))
+
+
+def segment_length(segment, distance_type='EUCLIDEAN'):
+    """
+    Calculate length of a given segment
+    """
+    (point_a, point_b) = segment
+    if distance_type.upper() == 'EUCLIDEAN':
+        return euclidean_distance(point_a, point_b)
+    elif distance_type.upper() == 'MANHATTAN':
+        return manhattan_distance(point_a, point_b)
+    else:
+        print('type of distance : {distance_type} does not exists'.format(distance_type=distance_type))
+
+
+def geometry_length(geometry, distance_type='EUCLIDEAN'):
+
+    geometry = geometry_to_geometry_collection(geometry, geometry_type_filter=GEOFORMAT_GEOMETRY_TYPE)
+    if geometry:
+        length = 0
+        for coordinates_list in geometry_to_coordinates_list(geometry):
+            for segment in coordinates_to_segment(coordinates_list):
+                length += segment_length(segment, distance_type=distance_type)
+
+        return length
 
 
 def line_parameters(segment):
@@ -1580,8 +1974,32 @@ def segment_intersects_bbox(segment, bbox):
     for side in sideSegments:
         if segment_intersects_segment(segment, side):
             return True
-            break
+
     return False
+
+
+def geometry_to_coordinates_list(geometry, geometry_type_filter=None):
+    """
+    Return an iterator as a coordinate list from a given geometry.
+    Each list is a part of geometry
+    """
+
+    def iterate_over_coordinates(coordinates):
+
+        if isinstance(coordinates[0][0], (int, float)):
+            yield coordinates
+        elif isinstance(coordinates, (list, tuple)):
+            for coordinate_list in coordinates:
+                for deeper_coordinates_list in iterate_over_coordinates(coordinate_list):
+                    yield deeper_coordinates_list
+        else:
+            print('error your geometry in input is not correct')
+
+    geometry_collection = geometry_to_geometry_collection(geometry)
+    for geometry in geometry_collection['geometries']:
+        coordinates = geometry['coordinates']
+        for coordinates_list in iterate_over_coordinates(coordinates):
+            yield coordinates_list
 
 
 def coordinates_to_segment(coordinates):
@@ -2286,8 +2704,6 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, field_o
 
     # création des features
     for i_feat in geolayer['features']:
-
-        # if layerDefn() is define
         try:
             feature_ogr = ogr.Feature(layer.GetLayerDefn())
         except:
@@ -2456,7 +2872,7 @@ def create_attribute_index(geolayer, field_name):
 
         try:
             index_dict['index'][field_value].append(i_feat)
-        except:
+        except KeyError:
             index_dict['index'][field_value] = [i_feat]
 
     return index_dict
@@ -2512,14 +2928,34 @@ def coordinates_to_bbox(coordinates):
 
             test_value_min_tuple = (bbox[i_coord], pt_coord)
             bbox[i_coord] = min(value for value in test_value_min_tuple if value is not None)
-            # print(1, bbox)
-            # print(2, i_coord,  len(point), bbox[i_coord + len(point)], pt_coord)
-            # print(3, bbox[i_coord + len(point)])
-            # print(4, max(bbox[i_coord + len(point)], pt_coord))
             test_value_max_tuple = (bbox[i_coord + len(point)], pt_coord)
             bbox[i_coord + len(point)] = max(value for value in test_value_max_tuple if value is not None)
 
     return tuple(bbox)
+
+
+def len_coordinates(coordinates):
+    """
+    Return number of coordinates on a coordinates list
+    """
+
+    coordinates_count = 0
+    for point in coordinates_to_point(coordinates):
+        coordinates_count += 1
+
+    return coordinates_count
+
+
+def len_coordinates_in_geometry(geometry):
+    """
+    Return number of coordinates on a given geometry
+    """
+    geometry_collection = geometry_to_geometry_collection(geometry)
+    coordinates_count = 0
+    for geometry in geometry_collection['geometries']:
+        coordinates_count += len_coordinates(geometry['coordinates'])
+
+    return coordinates_count
 
 
 def get_geocontainer_extent(geocontainer):
@@ -2630,6 +3066,30 @@ def point_bbox_position(point, bbox):
         position = ('Interior', None)
 
     return position
+
+
+def coordinates_to_centroid(coordinates, precision=None):
+    """
+    Return the centroid of given coordinates list or tuple
+
+    :param coordinates: (list or tuple) coordinates list or tuple
+    :param precision: (int) precision of coordinates (number of decimal places)
+    :return: (tuple) centroid
+    """
+
+    for i_point, point in enumerate(coordinates_to_point(coordinates)):
+        if i_point == 0:
+            mean_point = list(point)
+        else:
+            mean_point[0] += point[0]
+            mean_point[1] += point[1]
+
+    nb_coordinates = i_point + 1
+    centroid = (mean_point[0] / nb_coordinates, mean_point[1] / nb_coordinates)
+    if precision:
+        centroid = (round(centroid[0], precision), round(centroid[1], precision))
+
+    return centroid
 
 
 ########################################################################################################################
@@ -2799,7 +3259,7 @@ def create_grid_index(geolayer, mesh_size=None, x_grid_origin=0, y_grid_origin=0
             # get bbox
             try:
                 bbox = feature['geometry']['bbox']
-            except:
+            except KeyError:
                 bbox = coordinates_to_bbox(feature['geometry']['coordinates'])
                 feature['geometry']['bbox'] = bbox
 
@@ -2845,10 +3305,28 @@ def create_grid_index(geolayer, mesh_size=None, x_grid_origin=0, y_grid_origin=0
         for g_id in bbox_to_g_id(bbox_geom, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin):
             try:
                 index_dict['index'][g_id].append(i_feat)
-            except:
+            except KeyError:
                 index_dict['index'][g_id] = [i_feat]
 
     return index_dict
+
+
+def g_id_neighbor_in_grid_index(g_id, grid_index, nb_mesh=1):
+    """
+    Return g_id neigbhor if exists in given grid index at a distance of n mesh
+    """
+
+    (x_g_id, y_g_id) = g_id
+
+    x_min = x_g_id - nb_mesh
+    x_max = x_g_id + nb_mesh + 1
+    y_min = y_g_id - nb_mesh
+    y_max = y_g_id + nb_mesh + 1
+    for x_g_id in range(x_min, x_max):
+        for y_g_id in range(y_min, y_max):
+            neighbor_g_id = x_g_id, y_g_id
+            if neighbor_g_id in grid_index['index']:
+                yield neighbor_g_id
 
 
 ########################################################################################################################
@@ -2928,7 +3406,7 @@ def create_adjacency_matrix(geolayer, mesh_size=None):
         # get bbox
         try:
             feature_a_bbox = feature_a['geometry']['bbox']
-        except:
+        except KeyError:
             feature_a_bbox = coordinates_to_bbox(feature_a['geometry']['coordinates'])
             feature_a['geometry']['bbox'] = feature_a_bbox
 
@@ -2973,6 +3451,14 @@ def create_adjacency_matrix(geolayer, mesh_size=None):
 
 
 def create_layer_from_i_feat_list(geolayer, i_feat_list, feature_serialize=False, reset_i_feat=True):
+    """ DEPRECATED """
+    return create_geolayer_from_i_feat_list(geolayer,
+                                            i_feat_list,
+                                            feature_serialize=feature_serialize,
+                                            reset_i_feat=reset_i_feat)
+
+
+def create_geolayer_from_i_feat_list(geolayer, i_feat_list, feature_serialize=False, reset_i_feat=True):
     """
     Create a new layer with i_feat_list from an input layer
     """
@@ -2994,7 +3480,7 @@ def create_layer_from_i_feat_list(geolayer, i_feat_list, feature_serialize=False
         if reset_i_feat:
             new_layer['features'][new_i_feat] = new_feature
         else:
-            new_layer['feaures'][i_feat] = new_feature
+            new_layer['features'][i_feat] = new_feature
 
     return new_layer
 

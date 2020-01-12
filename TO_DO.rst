@@ -40,26 +40,56 @@ Convex Hull
 sources : https://en.wikibooks.org/wiki/Algorithm_Implementation/Geometry/Convex_hull/Monotone_chain
 
 
+BUGS
+=====
+- 2 functions seems to do the same thing : multi_geom_to_single_geom AND multi_to_single_geom (who is named compatible
+with multi_to_single_geom_layer)
+- expertise this function : upgrade_geometry()
+
 Idea(s)
 ========
-- clause(s) -> i_feat list transform to set (most compatible with combinations and intersections)
-- create a geolayer with a list of features
-- review this feature clause_where_combination
-- add function in MAP_1635_2049 inside script.py
+- in line_merge() function add as option : Precision for floatting number (must be added)
+    - add precision to all function with coordinates
+    - thinking globaly precision in coordinates
+- clause WHERE -> i_feat list transform to set (most compatible with combinations and intersections)
+- create a geolayer with a list of features [WIP in add_geojson_lib branch]
 - create new geolayer skeleton inspire from existing geolayer
-- add ogr layer in ogr_layer_to geolayer
+- add ogr layer in ogr_layer_to geolayer [KML / GML/ MAPINFO FILE /  SQL LITE]
 - add ogr data source object in ogr_layers_to_geolayer
+- add translation and rotation geometry :
+    def matrixRotation(x, y , angle):
+        import numpy as np
+        coordinate = np.matrix([[x],[y], [1]])
+        rotation =  np.matrix([[math.cos(angle), math.sin(angle), 0], [-math.sin(angle), math.cos(angle), 0], [0, 0, 1]])
 
-Old Branch
-==========
+        result = rotation * coordinate
 
-Clause(s)
--------
-
-- Harmonise output
-- use index (if exists)
-- add multiple value (cobminatio)in order_by [CANCEL]
-- add multiple combination in where [CANCEL]
+        return result.item(0), result.item(1)
 
 
+    def matrixTranslation(x, y, transX, transY):
+        import numpy as np
+        coordinate = np.matrix([[x],[y], [1]])
+        translation = np.matrix([[1,0, transX],[0,1, transY],[0,0,1]])
 
+        result = translation * coordinate
+
+        return result.item(0), result.item(1)
+
+
+Old active Branch
+=================
+
+new_order_by_speedup
+--------------------
+    Testing branch for ordering a geolayer with a set of values
+
+line_merge
+----------
+    Just merge when 2 points in extremity of lines are same (yes sir' exectp is it's a ring)
+    Geometry collection [we force geometry to geometry collection at beggining)
+    Warning when input geometry under linestring is a ring (she start and end at same point) [it's ok}
+    Precision for floatting number (must be added)
+    if linestring overlap ? [POSTGIS : do not do that, we do not too]
+    WARNING line merge can reverse under geom order {not same order as postgis}
+    what we do when geometry are duplicated in geometry ? [same as postgis]
