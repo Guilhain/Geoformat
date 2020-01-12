@@ -70,11 +70,11 @@ path = '/home/guilhain/PycharmProjects/tc_data_processes/src/tools/algo_collisio
 path = '/home/guilhain/PycharmProjects/MAP_1635_2049/data/input/tc_lines_14.geojson'
 # path = '/home/guilhain/PycharmProjects/Geoformat/data/FRANCE_IGN/TRONCON_VOIE_FERREE.shp'
 path = 'data/FRANCE_IGN/TRONCON_ROUTE_UTF8.shp'
-path = 'data/FRANCE_IGN/TRONCON_VOIE_FERREE_clean.shp'
+#path = 'data/FRANCE_IGN/TRONCON_VOIE_FERREE_clean.shp'
 path = "data/FRANCE_IGN/TRONCON_ROUTE_clean.shp"
-path = "data/NATURAL_EARTH_DATA/ne_110m_coastline/ne_110m_coastline.shp"
+#path = "data/NATURAL_EARTH_DATA/ne_110m_coastline/ne_110m_coastline.shp"
 
-id_field_name = 'fid'
+id_field_name = 'ID_RTE500'
 id_filed_name_postgis = id_field_name.lower()
 input_layer_name = 'test'
 
@@ -86,8 +86,6 @@ for line in geoformat.print_metadata_field_table(geolayer):
 
 
 geolayer['metadata']['name'] = input_layer_name
-
-
 
 
 
@@ -123,13 +121,14 @@ FROM
 print(sql_request)
 now = time.time()
 geoformat.sql(pg_adress_guilhain, sql_request)
-print('postgis time execution', time.time() - now)
+print('postgis line merge', time.time() - now)
 # create postgis line_merge
 geolayer_postgis = geoformat.ogr_layer_to_geolayer(pg_adress_guilhain, layer_id='test_merge_postgis')
 
 geolayer_geoformat = {'features': {},
                       'metadata': copy.deepcopy(geolayer['metadata'])}
 
+now = time.time()
 for i_feat in geolayer['features']:
     feature = geolayer['features'][i_feat]
     feature_geometry = feature['geometry']
@@ -138,6 +137,7 @@ for i_feat in geolayer['features']:
     new_feature = copy.deepcopy(feature)
     new_feature['geometry'] = merged_geometry
     geolayer_geoformat['features'][i_feat] = new_feature
+print('geoformat linemerge', time.time() - now)
 
 print(hash(str(geolayer_geoformat)))
 print(hash(str(geolayer_postgis)))
