@@ -142,7 +142,7 @@ from osgeo import osr
 GEOFORMAT_GEOMETRY_TYPE = {'LINESTRING', 'MULTIPOINT', 'GEOMETRYCOLLECTION', 'POINT', 'GEOMETRY', 'POLYGON', 'MULTIPOLYGON', 'MULTILINESTRING'}
 
 def version():
-    return 'Alpha version 20200110'
+    return 'Alpha version 20200113'
 
 
 ##############
