@@ -88,14 +88,6 @@ for line in geoformat.print_metadata_field_table(geolayer):
 geolayer['metadata']['name'] = input_layer_name
 
 
-host = 'db-prod-tc-001.mappy.priv'
-database = 'tcdev'
-user = 'tc'
-pwd = 'tc1234'
-port = 5432
-schema_map = 'map'
-schema_guilhain = 'guilhain'
-
 
 pg_adress_guilhain = "PG: host={} dbname={} user={} password={} port={} schemas={}".format(host,
                                                                                            database,
