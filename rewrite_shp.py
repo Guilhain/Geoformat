@@ -73,7 +73,6 @@ def geolayer_to_2d_geolayer(input_geolayer):
         new_geometry_type = []
         for geom_type in input_geometry_type:
             new_geometry_type.append(geometry_type_to_2d_geometry_type(geom_type))
-
     else:
         new_geometry_type = geometry_type_to_2d_geometry_type(input_geometry_type)
     new_geolayer['metadata']['geometry_ref']['type'] = new_geometry_type
@@ -83,9 +82,12 @@ def geolayer_to_2d_geolayer(input_geolayer):
     else:
         bbox_extent = False
 
-
     for i_feat in input_geolayer['features']:
         input_feature = input_geolayer['features'][i_feat]
+        if 'feature_serialize' in geolayer['metadata']:
+            if geolayer['metadata']['feature_serialize'] == True:
+                input_feature = eval(input_feature)
+
         output_feature = copy.deepcopy(input_feature)
 
         if 'geometry' in input_feature:
@@ -93,15 +95,22 @@ def geolayer_to_2d_geolayer(input_geolayer):
             new_geometry = geometry_to_2d_geometry(input_geometry, bbox=bbox_extent)
             output_feature['geometry'] = new_geometry
 
+        if 'feature_serialize' in geolayer['metadata']:
+            if geolayer['metadata']['feature_serialize'] == True:
+                output_feature = str(output_feature)
+
         new_geolayer['features'][i_feat] = output_feature
 
     return new_geolayer
 
 path = 'data/FRANCE_IGN/TRONCON_HYDROGRAPHIQUE.shp'
 output_path = "data/FRANCE_IGN/TRONCON_HYDROGRAPHIQUE_clean.shp"
-geolayer = geoformat.ogr_layer_to_geolayer(path)
+geolayer = geoformat.ogr_layer_to_geolayer(path, feature_serialize=True)
 
 feature = geolayer['features'][0]
+if 'feature_serialize' in geolayer['metadata']:
+    if geolayer['metadata']['feature_serialize'] == True:
+        feature = eval(feature)
 geometry = feature['geometry']
 coordinates = geometry['coordinates']
 new_coord = coordinates_to_2d_coordinates(coordinates)
@@ -121,5 +130,5 @@ output_geolayer = geolayer_to_2d_geolayer(geolayer)
 print(output_geolayer['metadata']['geometry_ref'])
 print(output_geolayer['features'][0]['geometry'])
 
-geoformat.geolayer_to_ogr_layer(output_geolayer, output_path, 'ESRI SHAPEFILE')
+geoformat.geolayer_to_ogr_layer(output_geolayer, output_path, 'ESRI SHAPEFILE', feature_serialize=True)
 
