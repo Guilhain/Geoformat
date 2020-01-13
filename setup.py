@@ -7,7 +7,7 @@ with open(markdown_path) as read_me_file:
 
 setup(
     name='geoformat',
-    version='20191224',
+    version='20200110',
     url='https://framagit.org/Guilhain/Geoformat',
     license='MIT',
     author='Guilhain Averlant',
