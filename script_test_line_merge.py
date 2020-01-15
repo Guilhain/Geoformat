@@ -73,20 +73,19 @@ path = 'data/FRANCE_IGN/TRONCON_ROUTE_UTF8.shp'
 #path = 'data/FRANCE_IGN/TRONCON_VOIE_FERREE_clean.shp'
 path = "data/FRANCE_IGN/TRONCON_ROUTE_clean.shp"
 #path = "data/NATURAL_EARTH_DATA/ne_110m_coastline/ne_110m_coastline.shp"
+path = "data/FRANCE_IGN/TRONCON_HYDROGRAPHIQUE_clean.shp"
 
-id_field_name = 'ID_RTE500'
+id_field_name = 'ID'
 id_filed_name_postgis = id_field_name.lower()
 input_layer_name = 'test'
 
-geolayer = geoformat.ogr_layer_to_geolayer(path)
+geolayer = geoformat.ogr_layer_to_geolayer(path, field_name_filter=['ID'], feature_serialize=True) # , feature_limit=2000000)
+print(len(geolayer['features']))
 
 for line in geoformat.print_metadata_field_table(geolayer):
     print(line)
 
-
-
 geolayer['metadata']['name'] = input_layer_name
-
 
 
 pg_adress_guilhain = "PG: host={} dbname={} user={} password={} port={} schemas={}".format(host,
@@ -123,21 +122,29 @@ now = time.time()
 geoformat.sql(pg_adress_guilhain, sql_request)
 print('postgis line merge', time.time() - now)
 # create postgis line_merge
-geolayer_postgis = geoformat.ogr_layer_to_geolayer(pg_adress_guilhain, layer_id='test_merge_postgis')
+geolayer_postgis = geoformat.ogr_layer_to_geolayer(pg_adress_guilhain, layer_id='test_merge_postgis', feature_serialize=True)
 
 geolayer_geoformat = {'features': {},
                       'metadata': copy.deepcopy(geolayer['metadata'])}
 
 now = time.time()
+time_line_merge = 0.
 for i_feat in geolayer['features']:
     feature = geolayer['features'][i_feat]
+    if 'feature_serialize' in geolayer['metadata']:
+        feature = eval(feature)
     feature_geometry = feature['geometry']
+    now_line_merge = time.time()
     merged_geometry = geoformat.line_merge(feature_geometry)
+    time_line_merge += time.time() - now_line_merge
 
     new_feature = copy.deepcopy(feature)
     new_feature['geometry'] = merged_geometry
+    if 'feature_serialize' in geolayer['metadata']:
+        new_feature = str(new_feature)
     geolayer_geoformat['features'][i_feat] = new_feature
 print('geoformat linemerge', time.time() - now)
+print('time line merge', time_line_merge)
 
 print(hash(str(geolayer_geoformat)))
 print(hash(str(geolayer_postgis)))
@@ -162,10 +169,18 @@ def return_centroid_set(geometry, geom_precision):
 
 
 for i_feat in geolayer_geoformat['features']:
+
     geoformat_feature = geolayer_geoformat['features'][i_feat]
+    if 'feature_serialize' in geolayer_geoformat['metadata']:
+        if geolayer_geoformat['metadata']['feature_serialize']:
+            geoformat_feature = eval(geoformat_feature)
+
     geoformat_feature_id = geoformat_feature['attributes'][id_field_name]
     postgis_i_feat = postgis_pk[geoformat_feature_id]
     postgis_feature = geolayer_postgis['features'][postgis_i_feat]
+    if 'feature_serialize' in geolayer_postgis['metadata']:
+        if geolayer_postgis['metadata']['feature_serialize']:
+            postgis_feature = eval(postgis_feature)
 
     geoformat_geometry = geoformat_feature['geometry']
     postgis_geometry = postgis_feature['geometry']

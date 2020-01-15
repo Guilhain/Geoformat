@@ -105,7 +105,7 @@ def geolayer_to_2d_geolayer(input_geolayer):
 
 path = 'data/FRANCE_IGN/TRONCON_HYDROGRAPHIQUE.shp'
 output_path = "data/FRANCE_IGN/TRONCON_HYDROGRAPHIQUE_clean.shp"
-geolayer = geoformat.ogr_layer_to_geolayer(path, feature_serialize=True)
+geolayer = geoformat.ogr_layer_to_geolayer(path, field_name_filter=['ID'] ,feature_serialize=True)
 
 feature = geolayer['features'][0]
 if 'feature_serialize' in geolayer['metadata']:
@@ -128,7 +128,7 @@ print(coordinates_to_2d_coordinates(geometry['coordinates']))
 output_geolayer = geolayer_to_2d_geolayer(geolayer)
 
 print(output_geolayer['metadata']['geometry_ref'])
-print(output_geolayer['features'][0]['geometry'])
+
 
 geoformat.geolayer_to_ogr_layer(output_geolayer, output_path, 'ESRI SHAPEFILE', feature_serialize=True)
 
