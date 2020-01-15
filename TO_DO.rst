@@ -3,7 +3,7 @@ Coding doctrine
 
 GEOMETRIES
 ----------
-When it is possible force geometries coordinates data like input is an MULTI GEOMETRY
+When it is possible force geometries coordinates data like input is a GEOMETRY COLLECTION
 
 variables
 ---------
