@@ -1,0 +1,53 @@
+Appliquer pep-8
+
+Faire une revue du code pour voir les bugs qui sautent aux yeux (ex: ligne 173)
+
+Faire les docstring
+
+Renseigner les dépendances (osgeo)
+
+Analyse du code pour :
+    Diviser en sous-modules au lieu d'avoir 1 fichier de 3600 lignes avec 74 fonctions en vrac
+    Voir à utiliser de la POO (c'est dommage d'utiliser des dict, et d'utiliser des entiers pour représenter les types)
+
+Avoir une campagne de tests qui valide chaque fonction
+
+
+
+ANALYSE DU CODE
+
+version() : le standard c'est plutôt __version__
+
+print_line
+print_header_separator
+print_line_separator
+print_features_data_table
+print_metadata_field_table
+    docstring
+    Pourquoi c'est des yield ????
+    Devrait s'appeler autrement parce qu'elle ne print rien
+    mises dans un module "geoprint"
+
+clauses:
+    docstring
+    mises dans un module "clauses"
+    Voir comment on peut rendre ça plus robuste. par exemple, clause_where_combination nécessite de vraiment savoir
+        comment faire le dict en argument. Il faut trouver qqch qui guide mieux l'utilisateur.
+    Eviter à tout prix les grosses fonctions imbriquées comme dans clause_where_combination, clause_order_by
+
+ogr_geom_type_to_geoformat_geom_type
+geoformat_geom_type_to_ogr_geom_type
+    Pourquoi il n'y a pas tous les types ?
+    typo : "plygon25d" au lieu de "polygon25d"
+    utilisation d'un dico plus global
+    Mises dans "geotransforms"
+
+upgrade_geometry
+    utilisation de GEOFORMAT_GEOMETRY_TYPE au lieu de redéfinir le set
+    à renommer
+
+fonctions liées aux bbox :
+    réparties entre tranformations.bbox et commons
+
+
+
