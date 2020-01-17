@@ -87,7 +87,13 @@ for line in geoformat.print_metadata_field_table(geolayer):
 
 geolayer['metadata']['name'] = input_layer_name
 
-
+host = 'db-prod-tc-001.mappy.priv'
+database = 'tcdev'
+user = 'tc'
+pwd = 'tc1234'
+port = 5432
+schema_map = 'map'
+schema_guilhain = 'guilhain'
 pg_adress_guilhain = "PG: host={} dbname={} user={} password={} port={} schemas={}".format(host,
                                                                                            database,
                                                                                            user,
@@ -200,7 +206,11 @@ for i_feat in geolayer_geoformat['features']:
         print('postgis i_feat', postgis_i_feat)
         print(geoformat_centroid_set)
         print(postgis_centroid_set)
-        print('original: ', geolayer['features'][i_feat]['geometry'])
+        original_feature = geolayer['features'][i_feat]
+        if 'feature_serialize' in geolayer['metadata']:
+            if geolayer['metadata']['feature_serialize']:
+                original_feature = eval(original_feature)
+        print('original: ', original_feature['geometry'])
         print('geoformat: ', geoformat_geometry)
         print('postgis: ', postgis_geometry)
     # else:
