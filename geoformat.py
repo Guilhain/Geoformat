@@ -141,8 +141,13 @@ from osgeo import osr
 
 GEOFORMAT_GEOMETRY_TYPE = {'LINESTRING', 'MULTIPOINT', 'GEOMETRYCOLLECTION', 'POINT', 'GEOMETRY', 'POLYGON', 'MULTIPOLYGON', 'MULTILINESTRING'}
 
-def version():
-    return 'Alpha version 20200113'
+def version(verbose=True):
+    type = 'Alpha'
+    version_number = 20200118
+    if verbose:
+        return '{type} version {version_number}'.format(type=type, version_number=version_number)
+    else:
+        return version_number
 
 
 ##############
@@ -2683,7 +2688,12 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, field_o
             # récupération de l'extension suivant le driver_name
             # attention rajouter d'autres driver name
             if driver_name.upper() == 'ESRI SHAPEFILE':
-                new_ext = '.shp'
+                # if geometry in geolayer
+                if 'geometry_ref' in geolayer["metadata"]:
+                    new_ext = '.shp'
+                # else we write only dbf
+                else:
+                    new_ext = '.dbf'
             elif driver_name.upper() == 'KML':
                 new_ext = '.kml'
             elif driver_name.upper() == 'XLSX':
@@ -2758,7 +2768,7 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, field_o
             for field_name in geolayer['metadata']['fields']:
                 field_name_list[geolayer['metadata']['fields'][field_name]['index']] = field_name
         else:
-            field_name_list = geolayer['metadata']['fields'].keys()
+            field_name_list = list(geolayer['metadata']['fields'].keys())
 
         for field_name in field_name_list:
             # récupération des informations nécessaire à la création des champs
