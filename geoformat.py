@@ -3005,55 +3005,15 @@ def bbox_to_g_id(bbox, mesh_size, x_grid_origin=0., y_grid_origin=0.):
 
     (x_min, y_min, x_max, y_max) = bbox
     # gives x_g_id, y_g_id for bbox extremity
-    id_x_min = int((x_min - x_grid_origin) / mesh_size)
+    id_x_min = int((x_min - x_grid_origin) / mesh_size) - 1
     id_x_max = int((x_max - x_grid_origin) / mesh_size)
-    id_y_min = int((y_min - y_grid_origin) / mesh_size)
+    id_y_min = int((y_min - y_grid_origin) / mesh_size) - 1
     id_y_max = int((y_max - y_grid_origin) / mesh_size)
-
-    # recuperate g_id and bbox associate
-    g_id_min = (id_x_min, id_y_min)  # str(id_x_min) + '_' + str(id_y_min)
-    g_id_max = (id_x_max, id_y_max)  # str(id_x_max) + '_' + str(id_y_max)
-
-    bbox_g_id_min = g_id_to_bbox(g_id_min, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin)
-    bbox_g_id_max = g_id_to_bbox(g_id_max, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin)
-
-    # test point position for x_min, y_min if point touch boundary we must change id_x_min and/or id_y_min
-    point_position, point_direction = point_bbox_position((x_min, y_min), bbox_g_id_min)
-
-    if point_position.upper() == 'BOUNDARY':  # 'Boundary':
-        if point_direction.upper() == 'S':
-            id_y_min += - 1
-        if point_direction.upper() == 'W':
-            id_x_min += - 1
-        if point_direction.upper() == "NW":
-            id_x_min += - 1
-        if point_direction.upper() == "SW":
-            id_x_min += - 1
-            id_y_min += - 1
-        if point_direction.upper() == "SE":
-            id_y_min += - 1
-
-    # test point position for x_max, y_max if point touch boundary we must change id_x_max and/or id_y_max
-    point_position, point_direction = point_bbox_position((x_max, y_max), bbox_g_id_max)
-
-    if point_position == 'Boundary':
-        if point_direction == 'N':
-            id_y_max += 1
-        if point_direction == 'E':
-            id_x_max += 1
-        if point_direction == "NE":
-            id_x_max += 1
-            id_y_max += 1
-        if point_direction == "NW":
-            id_y_max += 1
-        if point_direction == "SE":
-            id_x_max += 1
 
     # double loop sendind all g_id intersecting bbox
     for x_step in range(id_x_min, id_x_max + 1):
         for y_step in range(id_y_min, id_y_max + 1):
             yield (x_step, y_step)
-            # yield str(x_step) + "_" + str(y_step)
 
 
 def point_to_g_id(point, mesh_size, x_grid_origin=0., y_grid_origin=0.):
