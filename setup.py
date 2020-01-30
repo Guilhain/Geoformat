@@ -17,7 +17,7 @@ setup(
     description='Geoformat is a GDAL/OGR library overlayer',
     long_description=read_me_file_txt,
     long_description_content_type='text/markdown',
-    py_modules=['geoformat'],
+    py_modules=['geoformat', 'lib.conversion.geometry_conversion', 'lib.explore_data.print_data'],
     classifiers=[
         'Development Status :: 2 - Pre-Alpha',
         "Intended Audience :: Developers",
