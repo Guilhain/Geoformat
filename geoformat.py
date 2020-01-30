@@ -3089,12 +3089,25 @@ def g_id_to_bbox(g_id, mesh_size, x_grid_origin=0., y_grid_origin=0.):
 
 def create_grid_index(geolayer, mesh_size=None, x_grid_origin=0, y_grid_origin=0):
     """
-    
-    :param geolayer: 
-    :param mesh_size: 
-    :param x_grid_origin: 
-    :param y_grid_origin: 
-    :return: 
+    Create a grid index for a geolayer at a mesh size (deduce automatically or given in input).
+    You have also possibility to determine the origin point of the frame on which the grid is constructed (by default
+    0, 0).
+
+    This function return a dictionnary with this structure : {
+        'metadata : {
+            'type' :  type of index
+            'mesh_size': size of mesh (like in parameters or computed by this function if uninformed)
+            'x_grid_origin': grid frame x origin coordinates
+            'y_grid_origin': grid frame y origin coordinates
+        'index' : {
+            (coordinates of mesh): [list with geolayer i_feat where bbox intersects mesh]
+        }
+
+    :param geolayer:
+    :param mesh_size: size of mesh
+    :param x_grid_origin: x origin of grid frame
+    :param y_grid_origin: y origin of grid frame
+    :return: grid index dict (structure describe above)
     """
     
     # first define mesh size if not yet define
@@ -3134,7 +3147,9 @@ def create_grid_index(geolayer, mesh_size=None, x_grid_origin=0, y_grid_origin=0
         mesh_size = max(size_x / len(geolayer['features']), size_y / len(geolayer['features']))
 
     index_dict = {}
-    index_dict['metadata'] = {'type': 'grid', 'mesh_size': mesh_size, 'x_grid_origin': x_grid_origin,
+    index_dict['metadata'] = {'type': 'grid',
+                              'mesh_size': mesh_size,
+                              'x_grid_origin': x_grid_origin,
                               'y_grid_origin': y_grid_origin}
     index_dict['index'] = {}
 
@@ -3154,7 +3169,7 @@ def create_grid_index(geolayer, mesh_size=None, x_grid_origin=0, y_grid_origin=0
             coordinates = geom['coordinates']
             bbox_geom = coordinates_to_bbox(coordinates)
 
-        # Pour chaque identifiant de maille on intègre dans grid_idx_dico la clef primaire de l'entité
+        # for each grid identifier (g_id) we add in grid_idx_dico entity identifier (i_feat)
         for g_id in bbox_to_g_id(bbox_geom, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin):
             try:
                 index_dict['index'][g_id].append(i_feat)
