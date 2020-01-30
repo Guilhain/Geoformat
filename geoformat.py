@@ -38,7 +38,6 @@ import zlib
 from osgeo import ogr
 from osgeo import osr
 
-
 ## OGR METADATA
 
 ####  Data Type
@@ -141,210 +140,17 @@ from osgeo import osr
 
 GEOFORMAT_GEOMETRY_TYPE = {'LINESTRING', 'MULTIPOINT', 'GEOMETRYCOLLECTION', 'POINT', 'GEOMETRY', 'POLYGON', 'MULTIPOLYGON', 'MULTILINESTRING'}
 
-def version():
-    return 'Alpha version 20200110'
 
-
-##############
-#
-# DATA PRINTING
-#
-##############
-def print_line(field_name_list, max_len_value_list, separator='|'):
-    line = separator + separator.join([(' ' * (len_value + 2))[:1] + str(field_name_list[i_field]) + (' ' * (
-            len_value + 2))[len(str(field_name_list[i_field])) + 1:] for i_field, len_value in
-                                       enumerate(max_len_value_list)]) + separator
-
-    return line
-
-
-def print_header_separator(max_len_value_list, table_type='RST'):
-    if table_type == 'RST':
-        separator = '+'
-        header = '='
-
-
-    elif table_type == 'MD':
-        separator = '|'
-        header = '-'
+def version(verbose=True):
+    type = 'Alpha'
+    __version__ = 20200130
+    if verbose:
+        return '{type} version {version_number}'.format(type=type, version_number=__version__)
     else:
-        print('error table type valye {} not valid')
-
-    combi = header + separator + header
-
-    return separator + header + combi.join(
-        [header * len_value for len_value in max_len_value_list]) + header + separator
+        return __version__
 
 
-def print_line_separator(max_len_value_list):
-    return '+-' + '-+-'.join(['-' * len_value for len_value in max_len_value_list]) + '-+'
-
-
-def print_features_data_table(geolayer, field_name_list=None, print_i_feat=True, table_type='RST', light=True,
-                              display_geo_data=False, max_len_coordinates=30):
-    if not field_name_list:
-        # create field name
-        field_name_list = [None] * len(geolayer['metadata']['fields'])
-        for i_field, field_name in enumerate(geolayer['metadata']['fields']):
-            idx_field = geolayer['metadata']['fields'][field_name]['index']
-            field_name_list[idx_field] = field_name
-
-    max_len_value_list = [len(field_name) for field_name in field_name_list]
-
-    if print_i_feat:
-        key_max_len = len('i_feat')
-
-    if display_geo_data:
-        max_len_value_list += [len('type'), len('coordinates')]
-
-    for i_feat in geolayer['features']:
-        len_value_list = [len(str(geolayer['features'][i_feat]['attributes'][field_name])) if field_name in geolayer['features'][i_feat]['attributes'] else 0 for field_name in
-                          field_name_list]
-
-        if display_geo_data:
-            len_coordinates = len(str(geolayer['features'][i_feat]['geometry']['coordinates']))
-            if max_len_coordinates:
-                if len_coordinates > max_len_coordinates:
-                    len_coordinates = max_len_coordinates
-
-            len_value_list += [len(str(geolayer['features'][i_feat]['geometry']['type'])), len_coordinates]
-
-        # compute len data_value
-        for i_len_value, len_value in enumerate(len_value_list):
-            if len_value > max_len_value_list[i_len_value]:
-                max_len_value_list[i_len_value] = len_value
-
-            # compute key len
-            if print_i_feat:
-                if len(str(i_feat)) > key_max_len:
-                    key_max_len = len(str(i_feat))
-
-    if print_i_feat:
-        # add key_field_name to field_name_list
-        max_len_value_list = [key_max_len] + max_len_value_list
-        # add max key len to key len value list
-        complete_field_name_list = ['i_feat'] + field_name_list
-    else:
-        complete_field_name_list = field_name_list
-
-    # add field type and coordinates at the end
-    if display_geo_data:
-        complete_field_name_list = complete_field_name_list + ['type', 'coordinates']
-
-    if table_type == 'RST':
-        yield print_line_separator(max_len_value_list)
-
-    yield print_line(complete_field_name_list, max_len_value_list)
-    yield print_header_separator(max_len_value_list, table_type=table_type)
-
-    for i_feat in geolayer['features']:
-
-        field_value_list = [geolayer['features'][i_feat]['attributes'][field_name] if field_name in geolayer['features'][i_feat]['attributes'] else None for field_name in field_name_list]
-
-        if print_i_feat:
-            field_value_list = [i_feat] + field_value_list
-
-        if display_geo_data:
-            geometry_type = geolayer['features'][i_feat]['geometry']['type']
-            field_value_list += [geometry_type]
-
-            if geometry_type == 'GeometryCollection':
-                coordinates_value = str(geolayer['features'][i_feat]['geometry']['geometries'])
-            else:
-                coordinates_value = str(geolayer['features'][i_feat]['geometry']['coordinates'])
-
-            if max_len_coordinates:
-                coordinates_value = coordinates_value[:max_len_coordinates]
-
-                if len(coordinates_value) == max_len_coordinates:
-                    if geometry_type.upper() in ['POINT', 'GEOMETRYCOLLECTION']:  # ['Point', 'GeometryCollection']
-                        coordinates_value = coordinates_value[:-5] + ' ...]'
-                    elif geometry_type.upper() in ['LINESTRING', 'MULTIPOINT']:  # ['LineString', 'MultiPoint']
-                        coordinates_value = coordinates_value[:-6] + ' ...]]'
-                    elif geometry_type.upper() in ['POLYGON', 'MULTILINESTRING']:  # ['Polygon', 'MultiLineString']
-                        coordinates_value = coordinates_value[:-7] + ' ...]]]'
-                    elif geometry_type.upper() in ['MULTIPOLYGON']:  # ['MultiPolygon']
-                        coordinates_value = coordinates_value[:-8] + ' ...]]]]'
-
-            field_value_list += [coordinates_value]
-
-        yield print_line(field_value_list, max_len_value_list)
-
-        if table_type == 'RST':
-            if light is False:
-                yield print_line_separator(max_len_value_list)
-
-    if table_type == 'RST':
-        yield print_line_separator(max_len_value_list)
-
-
-def print_metadata_field_table(geolayer, field_name_list=None, key_field_name='name', order_value=True,
-                               table_type='RST', light=True):
-    """
-    Return a generator
-    :param geolayer:
-    :param field_name_list:
-    :param key_field_name:
-    :param order_value:
-    :return:
-    """
-
-    dict_data = geolayer['metadata']['fields']
-    if not field_name_list:
-        # field_name_list = dict_data.items()[0][1].keys()
-        key_0 = list(dict_data.keys())[0]
-        field_name_list = list(dict_data[key_0].keys())
-
-    max_len_value_list = [len(str(field_name)) for field_name in field_name_list]
-
-    # create a calling list who is
-    call_feature_order = list(dict_data.keys())
-
-    # compute max len for data_value
-    key_max_len = 0
-    for i_field, key in enumerate(dict_data):
-        len_value_list = [len(str(dict_data[key][field_name])) for field_name in field_name_list]
-        # compute len data_value
-        for i_len_value, len_value in enumerate(len_value_list):
-            if len_value > max_len_value_list[i_len_value]:
-                max_len_value_list[i_len_value] = len_value
-        # compute key len
-        if len(str(key)) > key_max_len:
-            key_max_len = len(str(key))
-
-        if order_value:
-            idx = dict_data[key]['index']
-            call_feature_order[idx] = key
-
-    # add max key len to key len value list
-    max_len_value_list = [key_max_len] + max_len_value_list
-
-    # add key_field_name to field_name_list
-    complete_field_name_list = [key_field_name] + field_name_list
-
-    # create line separator
-    # line_separator = '+-'+'-+-'.join(['-' * len_value for len_value in max_len_value_list])+'-+'
-    line_separator = print_line_separator(max_len_value_list)
-
-    # create fields name line
-    line_field_name = print_line(complete_field_name_list, max_len_value_list)
-
-    # generate table to print
-    if table_type == 'RST':
-        yield line_separator
-    yield line_field_name
-    yield print_header_separator(max_len_value_list, table_type=table_type)
-
-    # for i_field, key in enumerate(dict_data):
-    for i_feat in call_feature_order:
-        field_value_list = [i_feat] + [dict_data[i_feat][field_name] for field_name in field_name_list]
-        yield print_line(field_value_list, max_len_value_list)
-        if not light:
-            yield line_separator
-
-    if table_type == 'RST':
-        yield print_line_separator(max_len_value_list)
-
+from lib.explore_data.print_data import print_features_data_table, print_metadata_field_table
 
 ####
 #
@@ -682,38 +488,70 @@ def sql(path, sql_request):
     return data_source.ExecuteSQL(sql_request)
 
 
-def field_statistics(geolayer, statistic_field):
+def field_statistics(geolayer, statistic_field, bessel_correction=True):
     """
+    This function return a dictionary with statistics result in it.
+
+        statistic_key : SUM, MEAN, MIN, MAX, RANGE, STD, COUNT, FIRST, LAST, VARIANCE, WEIGHTED_MEAN, COVARIANCE
+
     INPUT / OUTPUT field type table :
+         One field is required :
+            SUM : if original field type is real or integer       | output original field type
+            MEAN : if original field type is real or integer      | output real
+            MIN : if original field type is real or integer       | output original field type
+            MAX : if original field type is real or integer       | output original field type
+            RANGE : if original field type is real or integer     | output original field type
+            STD : if original field type is real or integer       | output real
+            COUNT :  original field type doesn't matter           | output integer
+            FIRST : original field type doesn't matter            | output original field type
+            LAST : original field type doesn't matter             | output original field type
+            VARIANCE : if original field type is real or integer  | output real
 
-        SUM : if original field type is real or integer   | output original field type
-        MEAN : if original field type is real or integer  | output real
-        MIN : if original field type is real or integer   | output original field type
-        MAX : if original field type is real or integer   | output original field type
-        RANGE : if original field type is real or integer | output original field type
-        STD : if original field type is real or integer   | output real
-        COUNT :  original field type doesn't matter       | output integer
-        FIRST : original field type doesn't matter        | output original field type
-        LAST : original field type doesn't matter         | output original field type
+        Two fields are required :
+            WEIGHTED_MEAN : fields type is real or integer        | output real
+            COVARIANCE : fields type is real or integer           | output real
 
-    statistic_key : SUM, MEAN, MIN, MAX, RANGE, STD, COUNT, FIRST, LAST
 
-    statistic_fields : [[field_name_A, statistic_key], [...], [field_name_X, statistic_key]]
+    statistic_fields :
+        structure example [(field_name_A, statistic_key), ((field_name_a, field_name_c), stastistic_key) ,(...),
+                            (field_name_X, statistic_key_1), (field_name_X, statistic_key_2)]
+
+    bassel_correction : if True in case of VARIANCE calculation apply bessel correction :
+        https://en.wikipedia.org/wiki/Bessel%27s_correction
+
+
+    output structure : dict 
+        output example : {  field_name_a: {statistic_key: statistic value}
+                            (field_name_a, field_name_c) : {statistic_key: statistic value}
+                            field_name_x {statistic_key_1: statistic value,
+                                         {statistic_key_2: statistic value}
+                        }
+        
     """
 
     valid_field_type = set([0, 1, 2, 3, 10, 11, 12, 13])
-    statistic_keys = set(['SUM', 'MEAN', 'MIN', 'MAX', 'RANGE', 'STD', 'COUNT', 'FIRST', 'LAST'])
+    statistic_keys = set(['SUM', 'MEAN', 'MIN', 'MAX', 'RANGE', 'STD', 'COUNT', 'FIRST', 'LAST', 'VARIANCE', 'WEIGHTED_MEAN', 'COVARIANCE'])
 
     # test if field in statistic_field are valid
-    for i_stat, (field_name, statistic_type) in enumerate(statistic_field):
-        if 'fields' in geolayer['metadata']:
-            field_name_type = geolayer["metadata"]['fields]'][field_name]['type']
-            if not field_name_type in valid_field_type or not statistic_type in statistic_keys:
-                statistic_field[i_stat] = None
+    for i_stat, (field_value, statistic_type) in enumerate(statistic_field):
+        if isinstance(field_value, str):
+            if 'fields' in geolayer['metadata']:
+                field_name_type = geolayer["metadata"]['fields'][field_value]['type']
+                if not field_name_type in valid_field_type or not statistic_type in statistic_keys:
+                    statistic_field[i_stat] = None
+        elif isinstance(field_value, (list, tuple, set)):
+            for field_name in field_value:
+                if isinstance(field_name, str):
+                    if 'fields' in geolayer['metadata']:
+                        field_name_type = geolayer["metadata"]['fields'][field_name]['type']
+                        if not field_name_type in valid_field_type or not statistic_type in statistic_keys:
+                            statistic_field[i_stat] = None
+        else:
+            print('error : field_name type is not correct')
+
     statistic_field = [value for value in statistic_field if value is not None]
 
     statistic_result = [0] * len(statistic_field)
-    field_name_list = [0] * len(statistic_field)
 
     for fid, i_feat in enumerate(geolayer['features']):
         feature = geolayer['features'][i_feat]
@@ -733,6 +571,34 @@ def field_statistics(geolayer, statistic_field):
                 else:
                     statistic_result[i] = (statistic_result[i] * fid + feature['attributes'][field_name]) / (
                             fid + 1)
+            elif statistic_type.upper() == 'WEIGHTED_MEAN':
+                (field_name_a, field_name_b) = field_name
+                value_field_a = feature['attributes'][field_name_a]
+                value_field_b = feature['attributes'][field_name_b]
+                if fid == 0:
+                    statistic_result[i] = (value_field_a * value_field_b, value_field_b)
+                else:
+                    statistic_result[i] = (statistic_result[i][0] + value_field_a * value_field_b, statistic_result[i][1] +value_field_b)
+                # last iteration
+                if fid == len(geolayer['features']) - 1:
+                    statistic_result[i] = statistic_result[i][0] / statistic_result[i][1]
+            elif statistic_type.upper() == 'COVARIANCE':
+                (field_name_a, field_name_b) = field_name
+                value_a = feature['attributes'][field_name_a]
+                value_b = feature['attributes'][field_name_b]
+                if fid == 0:
+                    product_sum = 0.
+                    means = field_statistics(geolayer, [(field_name_a, 'MEAN'), (field_name_b, 'MEAN')])
+                    mean_a = means[field_name_a]['MEAN']
+                    mean_b = means[field_name_b]['MEAN']
+                product = (value_a - mean_a) * (value_b - mean_b)
+                product_sum += product
+
+                # if last iteration
+                if fid == len(geolayer['features']) - 1:
+                    result_value = product_sum / (len(geolayer['features']))
+                    statistic_result[i] = result_value
+
             elif statistic_type.upper() == 'MIN':
                 if fid == 0:
                     statistic_result[i] = feature['attributes'][field_name]
@@ -748,20 +614,30 @@ def field_statistics(geolayer, statistic_field):
                 save_min = min(save_min, feature['attributes'][field_name])
                 save_max = max(save_max, feature['attributes'][field_name])
                 statistic_result[i] = save_max - save_min
-            elif statistic_type.upper() == 'STD':
+
+            elif statistic_type.upper() in ['STD', 'VARIANCE']:
                 if fid == 0:
-                    statistic_result[i] = 0
-                    mean_value = feature['attributes'][field_name]
-                    save_value = [0] * len(geolayer['features'])
-                    save_value[0] = feature['attributes'][field_name]
+                    # saving values in a list
+                    statistic_result[i] = [0] * len(geolayer['features'])
+                    statistic_result[i][0] = feature['attributes'][field_name]
                 else:
-                    save_value[fid] = feature['attributes'][field_name]
-                    mean_value = (mean_value * fid + feature['attributes'][field_name]) / (fid + 1)
+                    statistic_result[i][fid] = feature['attributes'][field_name]
                 # if last iteration
                 if fid == len(geolayer['features']) - 1:
-                    mean_deviation = [(value - mean_value) ** 2 for value in save_value]
-                    std_value = (sum(mean_deviation) / len(save_value)) ** 0.5
-                    statistic_result[i] = std_value
+                    nb_value = len(statistic_result[i])
+                    mean_value = sum(statistic_result[i]) / nb_value
+                    mean_deviation = [(value - mean_value) ** 2 for value in statistic_result[i]]
+                    if statistic_type.upper() == 'STD':
+                        if bessel_correction:
+                            result_value = (sum(mean_deviation) / (nb_value - 1)) ** 0.5
+                        else:
+                            result_value = (sum(mean_deviation) / (nb_value)) ** 0.5
+                    else:
+                        if bessel_correction:
+                            result_value = (sum(mean_deviation) / (nb_value - 1))
+                        else:
+                            result_value = (sum(mean_deviation) / nb_value)
+                    statistic_result[i] = result_value
 
             # for all field type
             if statistic_type.upper() == 'COUNT':
@@ -772,17 +648,23 @@ def field_statistics(geolayer, statistic_field):
             elif statistic_type.upper() == 'LAST':
                 statistic_result[i] = feature['attributes'][field_name]
 
-            # formatage des résultats
-            field_name_list[i] = statistic_field[i][1] + '_' + statistic_field[i][0]
+    # write results in dico result
+    dico_result = {}
+    for i_stat, (field_name, statistic_type) in enumerate(statistic_field):
+        try:
+            dico_result[field_name][statistic_type] = statistic_result[i_stat]
+        except:
+            dico_result[field_name] = {statistic_type: statistic_result[i_stat]}
 
-    statistic_result = {field_name_list[i]: result for i, result in enumerate(statistic_result)}
-
-    return statistic_result
+    return dico_result
 
 
 def ogr_geom_type_to_geoformat_geom_type(ogr_geom_type):
     """
+    Make transformation between OGR to Geoformat geometry type
 
+    :param ogr_geom_type: (int) OGR geometry type
+    :return: (str) Geoformat geometry type
     """
     if ogr_geom_type == -2147483647:
         return 'Point25D'
@@ -817,11 +699,17 @@ def ogr_geom_type_to_geoformat_geom_type(ogr_geom_type):
 
 
 def geoformat_geom_type_to_ogr_geom_type(geoformat_geom_type):
+    """
+    Make transformation between Geoformat geometry type to OGR geometry type
+
+    :param geoformat_geom_type: (str) Geoformat geometry type
+    :return: (int) ogr geom type correspondance
+    """
     if geoformat_geom_type.upper() == 'POINT25D':  # Point25D
         return -2147483647
     if geoformat_geom_type.upper() == 'LINESTRING25D':  # LineString25D
         return -2147483646
-    if geoformat_geom_type.upper() == 'PLYGON25D':  # Polygon25D
+    if geoformat_geom_type.upper() == 'POLYGON25D':  # Polygon25D
         return -2147483645
     if geoformat_geom_type.upper() == 'MULTIPOINT25D':  # MultiPoint25D
         return -2147483644
@@ -2601,7 +2489,12 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, field_o
             # récupération de l'extension suivant le driver_name
             # attention rajouter d'autres driver name
             if driver_name.upper() == 'ESRI SHAPEFILE':
-                new_ext = '.shp'
+                # if geometry in geolayer
+                if 'geometry_ref' in geolayer["metadata"]:
+                    new_ext = '.shp'
+                # else we write only dbf
+                else:
+                    new_ext = '.dbf'
             elif driver_name.upper() == 'KML':
                 new_ext = '.kml'
             elif driver_name.upper() == 'XLSX':
@@ -2676,7 +2569,7 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, field_o
             for field_name in geolayer['metadata']['fields']:
                 field_name_list[geolayer['metadata']['fields'][field_name]['index']] = field_name
         else:
-            field_name_list = geolayer['metadata']['fields'].keys()
+            field_name_list = list(geolayer['metadata']['fields'].keys())
 
         for field_name in field_name_list:
             # récupération des informations nécessaire à la création des champs
