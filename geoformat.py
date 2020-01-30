@@ -30,9 +30,7 @@
 
 import copy
 import os.path
-# import json
 import sys
-import time
 import zlib
 
 from osgeo import ogr
@@ -40,7 +38,7 @@ from osgeo import osr
 
 from lib.explore_data.print_data import print_features_data_table, print_metadata_field_table
 
-## OGR METADATA
+__version__ = 20200130
 
 DATA_TYPE = {
     "OFSTBoolean": 1,
@@ -153,13 +151,11 @@ GEOFORMAT_GEOMETRY_TYPE = {
 
 
 def version(verbose=True):
-    type = 'Alpha'
-    __version__ = 20200130
+    release_type = 'Alpha'
     if verbose:
-        return '{type} version {version_number}'.format(type=type, version_number=__version__)
+        return '{type} version {version_number}'.format(type=release_type, version_number=__version__)
     else:
         return __version__
-
 
 
 ####
