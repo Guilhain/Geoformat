@@ -1,25 +1,24 @@
+"""
+DATA PRINTING
+"""
 
-
-
-##############
-#
-# DATA PRINTING
-#
-##############
 
 def get_line(fields_value_list, max_width_value_list, separator='|'):
     """
-    Return a string with values contains in fields_value_list separate by seperator and with for column width the
-    informations contained in max_width_value_list
+    Return a string with values contained in fields_value_list separated by separator and with, as column "width", the
+    data contained in max_width_value_list
 
     :param fields_value_list: list of values that we want print
     :param max_width_value_list: list of width column for each values that we want print
     :param separator: separator character between each column
     :return: the formated values contain in fields_value_list
     """
-    line = separator + separator.join([(' ' * (width_value + 2))[:1] + str(fields_value_list[i_field]) + (' ' * (
-            width_value + 2))[len(str(fields_value_list[i_field])) + 1:] for i_field, width_value in
-                                       enumerate(max_width_value_list)]) + separator
+    line = separator \
+           + separator.join([(' ' * (width_value + 2))[:1]
+                             + str(fields_value_list[i_field])
+                             + (' ' * (width_value + 2))[len(str(fields_value_list[i_field])) + 1:]
+                             for i_field, width_value in enumerate(max_width_value_list)]) \
+           + separator
 
     return line
 
@@ -35,17 +34,19 @@ def get_header_separator(width_column_list, table_type='RST'):
     if table_type == 'RST':
         separator = '+'
         header = '='
-
     elif table_type == 'MD':
         separator = '|'
         header = '-'
     else:
-        raise ValueError('error table type value {} not valid'.format(table_type))
+        raise ValueError('Table type value "{}" not valid'.format(table_type))
 
     combi = header + separator + header
 
-    return separator + header + combi.join(
-        [header * width_value for width_value in width_column_list]) + header + separator
+    return separator \
+           + header \
+           + combi.join([header * width_value for width_value in width_column_list]) \
+           + header \
+           + separator
 
 
 def get_line_separator(width_column_list):
@@ -89,8 +90,9 @@ def print_features_data_table(geolayer, field_name_list=None, print_i_feat=True,
         max_width_value_list += [len('type'), len('coordinates')]
 
     for i_feat in geolayer['features']:
-        width_value_list = [len(str(geolayer['features'][i_feat]['attributes'][field_name])) if field_name in geolayer['features'][i_feat]['attributes'] else 0 for field_name in
-                          field_name_list]
+        width_value_list = [len(str(geolayer['features'][i_feat]['attributes'][field_name]))
+                            if field_name in geolayer['features'][i_feat]['attributes'] else 0
+                            for field_name in field_name_list]
 
         if display_geo_data:
             width_coordinates = len(str(geolayer['features'][i_feat]['geometry']['coordinates']))
@@ -186,7 +188,6 @@ def print_metadata_field_table(geolayer, field_name_list=None, key_field_name='f
 
     dict_data = geolayer['metadata']['fields']
     if not field_name_list:
-        # field_name_list = dict_data.items()[0][1].keys()
         key_0 = list(dict_data.keys())[0]
         field_name_list = list(dict_data[key_0].keys())
 
