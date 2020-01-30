@@ -30,13 +30,15 @@
 
 import copy
 import os.path
-# import json
 import sys
-import time
 import zlib
 
 from osgeo import ogr
 from osgeo import osr
+
+from lib.conversion.geometry_conversion import bbox_extent_to_2d_bbox_extent, geometry_type_to_2d_geometry_type, geometry_to_2d_geometry, geolayer_to_2d_geolayer
+from lib.explore_data.print_data import print_features_data_table, print_metadata_field_table
+
 
 ## OGR METADATA
 
@@ -149,8 +151,6 @@ def version(verbose=True):
     else:
         return __version__
 
-
-from lib.explore_data.print_data import print_features_data_table, print_metadata_field_table
 
 ####
 #
