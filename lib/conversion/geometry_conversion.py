@@ -1,4 +1,3 @@
-import geoformat
 import copy
 
 
