@@ -83,7 +83,7 @@ def print_features_data_table(geolayer, field_name_list=None, print_i_feat=True,
     max_width_value_list = [len(field_name) for field_name in field_name_list]
 
     if print_i_feat:
-        key_max_len = len('i_feat')
+        key_max_width = len('i_feat')
 
     if display_geo_data:
         max_width_value_list += [len('type'), len('coordinates')]
@@ -93,27 +93,27 @@ def print_features_data_table(geolayer, field_name_list=None, print_i_feat=True,
                           field_name_list]
 
         if display_geo_data:
-            len_coordinates = len(str(geolayer['features'][i_feat]['geometry']['coordinates']))
+            width_coordinates = len(str(geolayer['features'][i_feat]['geometry']['coordinates']))
             if max_width_coordinates_printing:
-                if len_coordinates > max_width_coordinates_printing:
-                    len_coordinates = max_width_coordinates_printing
+                if width_coordinates > max_width_coordinates_printing:
+                    width_coordinates = max_width_coordinates_printing
 
-            width_value_list += [len(str(geolayer['features'][i_feat]['geometry']['type'])), len_coordinates]
+            width_value_list += [len(str(geolayer['features'][i_feat]['geometry']['type'])), width_coordinates]
 
-        # compute len data_value
+        # compute width data_value
         for i_width_value, width_value in enumerate(width_value_list):
             if width_value > max_width_value_list[i_width_value]:
                 max_width_value_list[i_width_value] = width_value
 
-            # compute key len
+            # compute key width
             if print_i_feat:
-                if len(str(i_feat)) > key_max_len:
-                    key_max_len = len(str(i_feat))
+                if len(str(i_feat)) > key_max_width:
+                    key_max_width = len(str(i_feat))
 
     if print_i_feat:
-        # add key_field_name to field_name_list
-        max_width_value_list = [key_max_len] + max_width_value_list
-        # add max key len to key len value list
+        # add i_feat max wisth to field_name_list
+        max_width_value_list = [key_max_width] + max_width_value_list
+        # add 'i_feat' value to complete_field_name_list
         complete_field_name_list = ['i_feat'] + field_name_list
     else:
         complete_field_name_list = field_name_list
@@ -195,24 +195,24 @@ def print_metadata_field_table(geolayer, field_name_list=None, key_field_name='f
     # create a calling list who is
     call_feature_order = list(dict_data.keys())
 
-    # compute max len for data_value
-    key_max_len = 0
+    # compute max width for data_value
+    key_max_width = 0
     for i_field, key in enumerate(dict_data):
         width_value_list = [len(str(dict_data[key][field_name])) for field_name in field_name_list]
-        # compute len data_value
+        # compute width data_value
         for i_width_value, width_value in enumerate(width_value_list):
             if width_value > max_width_value_list[i_width_value]:
                 max_width_value_list[i_width_value] = width_value
-        # compute key len
-        if len(str(key)) > key_max_len:
-            key_max_len = len(str(key))
+        # compute key width
+        if len(str(key)) > key_max_width:
+            key_max_width = len(str(key))
 
         if order_value:
             idx = dict_data[key]['index']
             call_feature_order[idx] = key
 
-    # add max key len to key len value list
-    max_width_value_list = [key_max_len] + max_width_value_list
+    # add max key width to key width value list
+    max_width_value_list = [key_max_width] + max_width_value_list
 
     # add key_field_name to field_name_list
     complete_field_name_list = [key_field_name] + field_name_list
