@@ -42,105 +42,114 @@ from lib.explore_data.print_data import print_features_data_table, print_metadat
 
 ## OGR METADATA
 
-####  Data Type
-# OFSTBoolean = 1
-# OFSTFloat32 = 3
-# OFSTInt16 = 2
-# OFSTNone = 0
-# OFTBinary = 8
-# OFTDate = 9
-# OFTDateTime = 11
-# OFTInteger = 0
-# OFTInteger64 = 12
-# OFTInteger64List = 13
-# OFTIntegerList = 1
-# OFTReal = 2
-# OFTRealList = 3
-# OFTString = 4
-# OFTStringList = 5
-# OFTTime = 10
-# OFTWideString = 6
-# OFTWideStringList = 7
+DATA_TYPE = {
+    "OFSTBoolean": 1,
+    "OFSTFloat32": 3,
+    "OFSTInt16": 2,
+    "OFSTNone": 0,
+    "OFTBinary": 8,
+    "OFTDate": 9,
+    "OFTDateTime": 11,
+    "OFTInteger": 0,
+    "OFTInteger64": 12,
+    "OFTInteger64List": 13,
+    "OFTIntegerList": 1,
+    "OFTReal": 2,
+    "OFTRealList": 3,
+    "OFTString": 4,
+    "OFTStringList": 5,
+    "OFTTime": 10,
+    "OFTWideString": 6,
+    "OFTWideStringList": 7
+}
 
+GEOMETRY_TYPE = {
+    "25Bit": -2147483648,
+    "25DBit": -2147483648,
+    "CircularString": 8,
+    "CircularStringM": 2008,
+    "CircularStringZ": 1008,
+    "CircularStringZM": 3008,
+    "CompoundCurve": 9,
+    "CompoundCurveM": 2009,
+    "CompoundCurveZ": 1009,
+    "CompoundCurveZM": 3009,
+    "Curve": 13,
+    "CurveM": 2013,
+    "CurvePolygon": 10,
+    "CurvePolygonM": 2010,
+    "CurvePolygonZ": 1010,
+    "CurvePolygonZM": 3010,
+    "CurveZ": 1013,
+    "CurveZM": 3013,
+    "GeometryCollection": 7,
+    "GeometryCollection25D": -2147483641,
+    "GeometryCollectionM": 2007,
+    "GeometryCollectionZM": 3007,
+    "LineString": 2,
+    "LineString25D": -2147483646,
+    "LineStringM": 2002,
+    "LineStringZM": 3002,
+    "LinearRing": 101,
+    "MultiCurve": 11,
+    "MultiCurveM": 2011,
+    "MultiCurveZ": 1011,
+    "MultiCurveZM": 3011,
+    "MultiLineString": 5,
+    "MultiLineString25D": -2147483643,
+    "MultiLineStringM": 2005,
+    "MultiLineStringZM": 3005,
+    "MultiPoint": 4,
+    "MultiPoint25D": -2147483644,
+    "MultiPointM": 2004,
+    "MultiPointZM": 3004,
+    "MultiPolygon": 6,
+    "MultiPolygon25D": -2147483642,
+    "MultiPolygonM": 2006,
+    "MultiPolygonZM": 3006,
+    "MultiSurface": 12,
+    "MultiSurfaceM": 2012,
+    "MultiSurfaceZ": 1012,
+    "MultiSurfaceZM": 3012,
+    "NDR": 1,
+    "None": 100,
+    "Point": 1,
+    "Point25D": -2147483647,
+    "PointM": 2001,
+    "PointZM": 3001,
+    "Polygon": 3,
+    "Polygon25D": -2147483645,
+    "PolygonM": 2003,
+    "PolygonZM": 3003,
+    "PolyhedralSurface": 15,
+    "PolyhedralSurfaceM": 2015,
+    "PolyhedralSurfaceZ": 1015,
+    "PolyhedralSurfaceZM": 3015,
+    "Surface": 14,
+    "SurfaceM": 2014,
+    "SurfaceZ": 1014,
+    "SurfaceZM": 3014,
+    "TIN": 16,
+    "TINM": 2016,
+    "TINZ": 1016,
+    "TINZM": 3016,
+    "Triangle": 17,
+    "TriangleM": 2017,
+    "TriangleZ": 1017,
+    "TriangleZM": 3017,
+    "Unknown": 0,
+    "XDR": 0,
+}
 
-#### Geometry Type
-# wkb25Bit = -2147483648
-# wkb25DBit = -2147483648
-# wkbCircularString = 8
-# wkbCircularStringM = 2008
-# wkbCircularStringZ = 1008
-# wkbCircularStringZM = 3008
-# wkbCompoundCurve = 9
-# wkbCompoundCurveM = 2009
-# wkbCompoundCurveZ = 1009
-# wkbCompoundCurveZM = 3009
-# wkbCurve = 13
-# wkbCurveM = 2013
-# wkbCurvePolygon = 10
-# wkbCurvePolygonM = 2010
-# wkbCurvePolygonZ = 1010
-# wkbCurvePolygonZM = 3010
-# wkbCurveZ = 1013
-# wkbCurveZM = 3013
-# wkbGeometryCollection = 7
-# wkbGeometryCollection25D = -2147483641
-# wkbGeometryCollectionM = 2007
-# wkbGeometryCollectionZM = 3007
-# wkbLineString = 2
-# wkbLineString25D = -2147483646
-# wkbLineStringM = 2002
-# wkbLineStringZM = 3002
-# wkbLinearRing = 101
-# wkbMultiCurve = 11
-# wkbMultiCurveM = 2011
-# wkbMultiCurveZ = 1011
-# wkbMultiCurveZM = 3011
-# wkbMultiLineString = 5
-# wkbMultiLineString25D = -2147483643
-# wkbMultiLineStringM = 2005
-# wkbMultiLineStringZM = 3005
-# wkbMultiPoint = 4
-# wkbMultiPoint25D = -2147483644
-# wkbMultiPointM = 2004
-# wkbMultiPointZM = 3004
-# wkbMultiPolygon = 6
-# wkbMultiPolygon25D = -2147483642
-# wkbMultiPolygonM = 2006
-# wkbMultiPolygonZM = 3006
-# wkbMultiSurface = 12
-# wkbMultiSurfaceM = 2012
-# wkbMultiSurfaceZ = 1012
-# wkbMultiSurfaceZM = 3012
-# wkbNDR = 1
-# wkbNone = 100
-# wkbPoint = 1
-# wkbPoint25D = -2147483647
-# wkbPointM = 2001
-# wkbPointZM = 3001
-# wkbPolygon = 3
-# wkbPolygon25D = -2147483645
-# wkbPolygonM = 2003
-# wkbPolygonZM = 3003
-# wkbPolyhedralSurface = 15
-# wkbPolyhedralSurfaceM = 2015
-# wkbPolyhedralSurfaceZ = 1015
-# wkbPolyhedralSurfaceZM = 3015
-# wkbSurface = 14
-# wkbSurfaceM = 2014
-# wkbSurfaceZ = 1014
-# wkbSurfaceZM = 3014
-# wkbTIN = 16
-# wkbTINM = 2016
-# wkbTINZ = 1016
-# wkbTINZM = 3016
-# wkbTriangle = 17
-# wkbTriangleM = 2017
-# wkbTriangleZ = 1017
-# wkbTriangleZM = 3017
-# wkbUnknown = 0
-# wkbXDR = 0
-
-GEOFORMAT_GEOMETRY_TYPE = {'LINESTRING', 'MULTIPOINT', 'GEOMETRYCOLLECTION', 'POINT', 'GEOMETRY', 'POLYGON', 'MULTIPOLYGON', 'MULTILINESTRING'}
+GEOFORMAT_GEOMETRY_TYPE = {
+    'LINESTRING',
+    'MULTIPOINT',
+    'GEOMETRYCOLLECTION',
+    'POINT',
+    'GEOMETRY',
+    'POLYGON',
+    'MULTIPOLYGON',
+    'MULTILINESTRING'}
 
 
 def version(verbose=True):
