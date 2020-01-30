@@ -149,6 +149,20 @@ GEOFORMAT_GEOMETRY_TYPE = {
     'MULTIPOLYGON',
     'MULTILINESTRING'}
 
+# OGR driver names
+OGR_FORMAT_ESRI_SHAPEFILE = "ESRI SHAPEFILE"
+OGR_FORMAT_POSTGRESQL = "OGR_FORMAT_POSTGRESQL"
+OGR_FORMAT_KML = "OGR_FORMAT_KML"
+OGR_FORMAT_XLSX = "OGR_FORMAT_XLSX"
+OGR_FORMAT_CSV = "CSV"
+OGR_FORMAT_GEOJSON = "OGR_FORMAT_GEOJSON"
+OGR_DRIVER_NAMES = (OGR_FORMAT_ESRI_SHAPEFILE,
+                    OGR_FORMAT_POSTGRESQL,
+                    OGR_FORMAT_KML,
+                    OGR_FORMAT_XLSX,
+                    OGR_FORMAT_CSV,
+                    OGR_FORMAT_GEOJSON)
+
 
 def version(verbose=True):
     release_type = 'Alpha'
@@ -426,7 +440,7 @@ def clause_order_by(geolayer, order_parameters):
         if field_order.upper() == 'DESC' and order_by_list:
             order_by_list = sorted(order_by_list, reverse=True)
 
-        # add none value (if exists) in function of field_order
+        # add none value (if exists) in function of order_fields
         if len(none_value_i_feat) > 0:
             if order_by_list:
                 if field_order.upper() == 'ASC':
@@ -739,7 +753,7 @@ def geoformat_geom_type_to_ogr_geom_type(geoformat_geom_type):
         return GEOMETRY_TYPE["MultiPolygon"]
     if geoformat_geom_type.upper() == 'GEOMETRYCOLLECTION':  # GeometryCollection
         return GEOMETRY_TYPE["GeometryCollection"]
-    if geoformat_geom_type.upper() == 'NO GEOMETRY':  # No Geometry
+    if geoformat_geom_type.upper() == 'NO GEOMETRY' or geoformat_geom_type is None:  # No Geometry
         return GEOMETRY_TYPE["None"]
 
 
@@ -881,13 +895,13 @@ def verify_geom_compatibility(driver_name, metadata_geometry_type):
     [[0],[1], [2, 5], [3, 6], [4], [100]],  # 'Esri Shapefile'
     [[1, 4], [2, 5], [3, 6], [100]],  # TAB 'Mapinfo File'
     [[1, 4], [2, 5], [3, 6], [100]],  # MIF/MID 'Mapinfo File'
-    [[1, 2, 3, 4, 5, 6, 7, 100]],  # KML
+    [[1, 2, 3, 4, 5, 6, 7, 100]],  # OGR_FORMAT_KML
     [[1, 2, 3, 4, 5, 6, 7, 100]],  # GML
     [[0, 1, 2, 3, 4, 5, 6, 7, 100]],  # GeoJSON
     [[1], [2], [3, 6], [4], [5], [100]],  # Geoconcept
     [[1], [2, 5], [3, 6], [4], [100]],  # FileGDB
     [[1, 2, 3, 4, 5, 6, 7, 100]],  # SQLite
-    [[1, 2, 3, 4, 5, 6, 7, 100]],  # POSTGRESQL
+    [[1, 2, 3, 4, 5, 6, 7, 100]],  # OGR_FORMAT_POSTGRESQL
     [[1, 2, 3, 4, 5, 6, 7, 100]]   # CSV
     ],
 
@@ -900,7 +914,7 @@ def verify_geom_compatibility(driver_name, metadata_geometry_type):
 
     set_geometry_type = set(metadata_geometry_type)
 
-    if driver_name.upper() == 'ESRI SHAPEFILE':
+    if driver_name.upper() == OGR_FORMAT_ESRI_SHAPEFILE:
         # POLYGON
         set_polygon = {'NO GEOMETRY', 'POLYGON' 'MULTIPOLYGON'} #set(['No Geometry', 'Polygon', 'MultiPolygon'])
         if len(metadata_geometry_type) <= 3 and len(set_geometry_type.difference(set_polygon)) == 0:
@@ -914,13 +928,13 @@ def verify_geom_compatibility(driver_name, metadata_geometry_type):
         if len(metadata_geometry_type) <= 3 and len(set_geometry_type.difference(set_point)) == 0:
             return 1
 
-    if driver_name.upper() == 'POSTGRESQL':
+    if driver_name.upper() == OGR_FORMAT_POSTGRESQL:
         if len(set_geometry_type) > 1:
             return 0
         else:
             return geoformat_geom_type_to_ogr_geom_type(metadata_geometry_type[0])
 
-    if driver_name.upper() == 'GEOJSON':
+    if driver_name.upper() == OGR_FORMAT_GEOJSON:
         return 0
 
 
@@ -2465,21 +2479,31 @@ def ogr_layers_to_geocontainer(path, field_name_filter=None, driver_name=None, b
 
 # -----------------------------------------------------------------------------------------------------------------------
 
-def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, field_order=False, feature_serialize=False):
+def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, order_fields=False, feature_serialize=False):
     """
-    'geolayer_to_ogr_layer' est une procedure qui permet d'exporter une géolayer dans plusieurs format : esri shapefile,
-    kml, xlsx, postegresql. La layer peut être attributaire et/ou géométrique
+    'geolayer_to_ogr_layer' exports a geolayer to several formats:
+        - esri shapefile
+        - kml
+        - xlsx
+        - postgresql
+        - geojson
+
+    The geolayer can be #TODO translate "attributaire et/ou géométrique"
 
     Example ogr_options : ogr_options=['OVERWRITE=YES']
 
-    :param geolayer: layer au géoformat
-    :param path: le chemin où aller l'exporter
-    :param driver_name: le format dans laquelle l'exporter
-
+    :param geolayer: layer
+    :param path: export path
+    :param driver_name: output format
+    :param ogr_options: TODO
+    :param order_fields: TODO
+    :param feature_serialize: TODO
     """
 
     # création de l'ensemble des informations pour créer un fichier au format SIG
     # création d'un driver
+    if driver_name.upper() not in OGR_DRIVER_NAMES:
+        raise ValueError("The given driver name {} is not correct.".format(driver_name))
     driver = ogr.GetDriverByName(driver_name)
 
     # récupération du path en 2 parties : la racine et l'extension
@@ -2487,27 +2511,27 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, field_o
 
     # test si il y a pas une extension
     if ext == '':
-        # alors c'est un dossier ou un l'adresse d'une base de données
+        # alors c'est un dossier ou l'adresse d'une base de données
         # recupération du nom de la layer
         layer_name = geolayer['metadata']['name']
         # si le chemin est bien un dossier existant
         if os.path.isdir(root):
             # récupération de l'extension suivant le driver_name
-            # attention rajouter d'autres driver name
-            if driver_name.upper() == 'ESRI SHAPEFILE':
+            # TODO add other drivers
+            if driver_name.upper() == OGR_FORMAT_ESRI_SHAPEFILE:
                 # if geometry in geolayer
                 if 'geometry_ref' in geolayer["metadata"]:
                     new_ext = '.shp'
                 # else we write only dbf
                 else:
                     new_ext = '.dbf'
-            elif driver_name.upper() == 'KML':
+            elif driver_name.upper() == OGR_FORMAT_KML:
                 new_ext = '.kml'
-            elif driver_name.upper() == 'XLSX':
+            elif driver_name.upper() == OGR_FORMAT_XLSX:
                 new_ext = '.xlsx'
-            elif driver_name.upper() == 'CSV':
+            elif driver_name.upper() == OGR_FORMAT_CSV:
                 new_ext = '.csv'
-            elif driver_name.upper() == 'GEOJSON':
+            elif driver_name.upper() == OGR_FORMAT_GEOJSON:
                 new_ext = '.geojson'
             else:
                 sys.exit('format non pris en compte')
@@ -2515,30 +2539,30 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, field_o
         else:
             # Then we suppose that is a datasource
             if ogr.Open(root) is not None:
-                if driver_name.upper() == 'POSTGRESQL':
+                if driver_name.upper() == OGR_FORMAT_POSTGRESQL:
                     new_path = path
+                else:
+                    raise ValueError("Given file is a datasource but the driver_name is not {}".format(OGR_FORMAT_POSTGRESQL))
             else:
-                sys.exit("your path does not exists or is invalid")
+                raise FileNotFoundError("Your path does not exists or is invalid")
         data_source = driver.CreateDataSource(new_path)
     else:
-        if driver_name == 'XLSX':
+        if driver_name == OGR_FORMAT_XLSX:
             # on test s'il existe
             data_source = driver.Open(path, 1)
             if not data_source:
-                print('create')
                 data_source = driver.CreateDataSource(path)
-            else:
-                print('exist')
         else:
             # alors c'est un fichier
             data_source = driver.CreateDataSource(path)
 
-    # récupération dans geolayer des informations nécessaire à la création d'une layer : nom, projection, geometry_type
+    # récupération dans geolayer des informations nécessaires à la création d'une layer : nom, projection, geometry_type
     layer_name = geolayer['metadata']['name']
     layer_crs = None
-    layer_ogr_geom_type = 100
+    layer_ogr_geom_type = geoformat_geom_type_to_ogr_geom_type(geoformat_geom_type=None)
 
     if 'geometry_ref' in geolayer['metadata']:
+        layer_crs = None
         if 'crs' in geolayer['metadata']['geometry_ref']:
             crs_data = geolayer['metadata']['geometry_ref']['crs']
             # from EPSG
@@ -2551,26 +2575,28 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, field_o
                     layer_crs = osr.SpatialReference(crs_data)
                 except:
                     # si le format n'est pas reconnu tant pis pas de ref spatiale
-                    print('warning projection not recognize')
+                    print('WARNING: projection not recognized')
             else:
-                print('crs value must be a ESPG code or a  OGC WKT projection')
+                print('WARNING: crs value must be an ESPG code or a OGC WKT projection')
 
         if 'type' in geolayer['metadata']['geometry_ref']:
             layer_ogr_geom_type = verify_geom_compatibility(driver_name, geolayer['metadata']['geometry_ref']['type'])
+        else:
+            raise ValueError("A type shall be found in geometry_ref.")
 
-    if 'feature_serialize' in geolayer['metadata'].keys():
+    if 'feature_serialize' in geolayer['metadata']:
         feature_serialize = geolayer['metadata']['feature_serialize']
 
     # création réelle de la layer
-    if ogr_options:
-        layer = data_source.CreateLayer(layer_name, srs=layer_crs, geom_type=layer_ogr_geom_type, options=ogr_options)
-    else:
-        layer = data_source.CreateLayer(layer_name, srs=layer_crs, geom_type=layer_ogr_geom_type)
+    layer = data_source.CreateLayer(layer_name,
+                                    srs=layer_crs,
+                                    geom_type=layer_ogr_geom_type,
+                                    options=ogr_options)
 
     # création des fields (structure du fichier)
     # si l'on souhaite que l'ordre d'apparition des champs soit conservée
     if 'fields' in geolayer['metadata']:
-        if field_order:
+        if order_fields:
             field_name_list = [0] * len(geolayer['metadata']['fields'])
             for field_name in geolayer['metadata']['fields']:
                 field_name_list[geolayer['metadata']['fields'][field_name]['index']] = field_name
@@ -2593,7 +2619,11 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, field_o
 
         # creation table de correspondance [au cas où la taille des champs est réduite lors de la création de la layer]
         # example DBF = 10 char maximum
-        # if layerDefn() is define
+        # if layerDefn() is defined
+        # TODO @guilhain : j'ai rien compris à cette table de correspondance. on se retouve un dico avec
+        # {<field_name_geolayer>: <field_name_OGR>,
+        #  ...}
+        #  ?
         try:
             ct_field_name = {}
             for i in range(layer.GetLayerDefn().GetFieldCount()):
@@ -2625,17 +2655,17 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, field_o
         if 'attributes' in feature_geoformat:
             # loop on each layer [metadata] fields
             for field_name in geolayer['metadata']['fields']:
+                # TODO @guilhain : ici on part du principe qu'on a un champ "fields" alors que ligne.2598 ya un "if"
                 # we recuperate true field name [in case it has been truncated]
                 true_field_name = ct_field_name[field_name]
-                if field_name in feature_geoformat['attributes']:
-                    value_field = feature_geoformat['attributes'][field_name]
-                    # if field value is not NULL
-                    if value_field is not None:
-                        # write data if error change field_value to string
-                        try:
-                            feature_ogr.SetField(true_field_name, value_field)
-                        except NotImplementedError:
-                            feature_ogr.SetField(true_field_name, str(value_field))
+                value_field = feature_geoformat['attributes'].get(field_name)
+                # if field value exists and is not NULL
+                if value_field is not None:
+                    # write data if error change field_value to string
+                    try:
+                        feature_ogr.SetField(true_field_name, value_field)
+                    except NotImplementedError:
+                        feature_ogr.SetField(true_field_name, str(value_field))
 
         layer.CreateFeature(feature_ogr)
 
@@ -2670,25 +2700,25 @@ def geocontainer_to_ogr_format(geocontainer, path, driver_name, export_layer_lis
                         # path = fichier en dur
                         if isinstance(driver_name, list):
                             geolayer_to_ogr_layer(geolayer, path[i_layer], driver_name[i_layer],
-                                                  ogr_options=ogr_options[i_layer], field_order=field_order,
+                                                  ogr_options=ogr_options[i_layer], order_fields=field_order,
                                                   feature_serialize=feature_serialize)
                         else:
                             geolayer_to_ogr_layer(geolayer, path[i_layer], driver_name, ogr_options=ogr_options,
-                                                  field_order=field_order, feature_serialize=feature_serialize)
+                                                  order_fields=field_order, feature_serialize=feature_serialize)
                     else:
                         # path = dossier ou database
                         if isinstance(driver_name, list):
                             geolayer_to_ogr_layer(geolayer, path, driver_name[i_layer],
-                                                  ogr_options=ogr_options[i_layer], field_order=field_order,
+                                                  ogr_options=ogr_options[i_layer], order_fields=field_order,
                                                   feature_serialize=feature_serialize)
                         else:
                             geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=ogr_options,
-                                                  field_order=field_order, feature_serialize=feature_serialize)
+                                                  order_fields=field_order, feature_serialize=feature_serialize)
 
         # si export_layer_list n'est pas une liste, elle contient qu'une valeur
         elif isinstance(export_layer_list, str):
             geolayer = geocontainer['layers'][export_layer_list]
-            geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=ogr_options, field_order=field_order,
+            geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=ogr_options, order_fields=field_order,
                                   feature_serialize=feature_serialize)  # il y aura alors que 1 path et 1 driver name
 
 
@@ -2701,20 +2731,20 @@ def geocontainer_to_ogr_format(geocontainer, path, driver_name, export_layer_lis
                 # et si le driver_name est une liste
                 if isinstance(driver_name, list):
                     geolayer_to_ogr_layer(geolayer, path[i_layer], driver_name[i_layer],
-                                          ogr_options=ogr_options[i_layer], field_order=field_order,
+                                          ogr_options=ogr_options[i_layer], order_fields=field_order,
                                           feature_serialize=feature_serialize)
                 # si non utiliser toujours le même driver
                 else:
                     geolayer_to_ogr_layer(geolayer, path[i_layer], driver_name, ogr_options=ogr_options,
-                                          field_order=field_order, feature_serialize=feature_serialize)
+                                          order_fields=field_order, feature_serialize=feature_serialize)
             # sinon utiliser le même dossier
             else:
                 # test sur le driver_name pour voir lequel on donne
                 if isinstance(driver_name, list):
                     geolayer_to_ogr_layer(geolayer, path, driver_name[i_layer], ogr_options=ogr_options[i_layer],
-                                          field_order=field_order, feature_serialize=feature_serialize)
+                                          order_fields=field_order, feature_serialize=feature_serialize)
                 else:
-                    geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=ogr_options, field_order=field_order,
+                    geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=ogr_options, order_fields=field_order,
                                           feature_serialize=feature_serialize)
 
 
