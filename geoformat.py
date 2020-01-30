@@ -38,6 +38,8 @@ import zlib
 from osgeo import ogr
 from osgeo import osr
 
+from lib.explore_data.print_data import print_features_data_table, print_metadata_field_table
+
 ## OGR METADATA
 
 ####  Data Type
@@ -150,7 +152,6 @@ def version(verbose=True):
         return __version__
 
 
-from lib.explore_data.print_data import print_features_data_table, print_metadata_field_table
 
 ####
 #
