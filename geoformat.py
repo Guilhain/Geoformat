@@ -672,35 +672,35 @@ def ogr_geom_type_to_geoformat_geom_type(ogr_geom_type):
     :param ogr_geom_type: (int) OGR geometry type
     :return: (str) Geoformat geometry type
     """
-    if ogr_geom_type == -2147483647:
-        return 'Point25D'
-    if ogr_geom_type == -2147483646:
-        return 'LineString25D'
-    if ogr_geom_type == -2147483645:
-        return 'Polygon25D'
-    if ogr_geom_type == -2147483644:
-        return 'MultiPoint25D'
-    if ogr_geom_type == -2147483643:
-        return 'MultiLineString25D'
-    if ogr_geom_type == -2147483642:
-        return 'MultiPolygon25D'
     if ogr_geom_type == 0:
         return 'Geometry'
-    if ogr_geom_type == 1:
+    if ogr_geom_type == GEOMETRY_TYPE['Point25D']:
+        return 'Point25D'
+    if ogr_geom_type == GEOMETRY_TYPE['LineString25D']:
+        return 'LineString25D'
+    if ogr_geom_type == -GEOMETRY_TYPE['Polygon25D']:
+        return 'Polygon25D'
+    if ogr_geom_type == GEOMETRY_TYPE['MultiPoint25D']:
+        return 'MultiPoint25D'
+    if ogr_geom_type == GEOMETRY_TYPE['MultiLineString25D']:
+        return 'MultiLineString25D'
+    if ogr_geom_type == GEOMETRY_TYPE['MultiPolygon25D']:
+        return 'MultiPolygon25D'
+    if ogr_geom_type == GEOMETRY_TYPE['Point']:
         return 'Point'
-    if ogr_geom_type == 2:
+    if ogr_geom_type == GEOMETRY_TYPE['LineString']:
         return 'LineString'
-    if ogr_geom_type == 3:
+    if ogr_geom_type == GEOMETRY_TYPE['Polygon']:
         return 'Polygon'
-    if ogr_geom_type == 4:
+    if ogr_geom_type == GEOMETRY_TYPE['MultiPoint']:
         return 'MultiPoint'
-    if ogr_geom_type == 5:
+    if ogr_geom_type == GEOMETRY_TYPE['MultiLineString']:
         return 'MultiLineString'
-    if ogr_geom_type == 6:
+    if ogr_geom_type == GEOMETRY_TYPE['MultiPolygon']:
         return 'MultiPolygon'
-    if ogr_geom_type == 7:
+    if ogr_geom_type == GEOMETRY_TYPE['GeometryCollection']:
         return 'GeometryCollection'
-    if ogr_geom_type == 100:
+    if ogr_geom_type == GEOMETRY_TYPE['None']:
         return 'No Geometry'
 
 
@@ -711,36 +711,36 @@ def geoformat_geom_type_to_ogr_geom_type(geoformat_geom_type):
     :param geoformat_geom_type: (str) Geoformat geometry type
     :return: (int) ogr geom type correspondance
     """
-    if geoformat_geom_type.upper() == 'POINT25D':  # Point25D
-        return -2147483647
-    if geoformat_geom_type.upper() == 'LINESTRING25D':  # LineString25D
-        return -2147483646
-    if geoformat_geom_type.upper() == 'POLYGON25D':  # Polygon25D
-        return -2147483645
-    if geoformat_geom_type.upper() == 'MULTIPOINT25D':  # MultiPoint25D
-        return -2147483644
-    if geoformat_geom_type.upper() == 'MULTILINESTRING25D':  # MultiLineString25D
-        return -2147483643
-    if geoformat_geom_type.upper() == 'MULTIPOLYGON25D':  # MultiPolygon25D
-        return -2147483642
     if geoformat_geom_type.upper() == 'GEOMETRY':  # Geometry
         return 0
+    if geoformat_geom_type.upper() == 'POINT25D':  # Point25D
+        return GEOMETRY_TYPE["Point25D"]
+    if geoformat_geom_type.upper() == 'LINESTRING25D':  # LineString25D
+        return GEOMETRY_TYPE["LineString25D"]
+    if geoformat_geom_type.upper() == 'POLYGON25D':  # Polygon25D
+        return GEOMETRY_TYPE["Polygon25D"]
+    if geoformat_geom_type.upper() == 'MULTIPOINT25D':  # MultiPoint25D
+        return GEOMETRY_TYPE["MultiPoint25D"]
+    if geoformat_geom_type.upper() == 'MULTILINESTRING25D':  # MultiLineString25D
+        return GEOMETRY_TYPE["MultiLineString25D"]
+    if geoformat_geom_type.upper() == 'MULTIPOLYGON25D':  # MultiPolygon25D
+        return GEOMETRY_TYPE["MultiPolygon25D"]
     if geoformat_geom_type.upper() == 'POINT':  # Point
-        return 1
+        return GEOMETRY_TYPE["Point"]
     if geoformat_geom_type.upper() == 'LINESTRING':  # LineString
-        return 2
+        return GEOMETRY_TYPE["LineString"]
     if geoformat_geom_type.upper() == 'POLYGON':  # Polygon
-        return 3
+        return GEOMETRY_TYPE["Polygon"]
     if geoformat_geom_type.upper() == 'MULTIPOINT':  # MultiPoint
-        return 4
+        return GEOMETRY_TYPE["MultiPoint"]
     if geoformat_geom_type.upper() == 'MULTILINESTRING':  # MultiLineString
-        return 5
+        return GEOMETRY_TYPE["MultiLineString"]
     if geoformat_geom_type.upper() == 'MULTIPOLYGON':  # MultiPolygon
-        return 6
+        return GEOMETRY_TYPE["MultiPolygon"]
     if geoformat_geom_type.upper() == 'GEOMETRYCOLLECTION':  # GeometryCollection
-        return 7
+        return GEOMETRY_TYPE["GeometryCollection"]
     if geoformat_geom_type.upper() == 'NO GEOMETRY':  # No Geometry
-        return 100
+        return GEOMETRY_TYPE["None"]
 
 
 def upgrade_geometry(geometry, geometry_type_filter=None):
