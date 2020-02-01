@@ -142,47 +142,10 @@ def test_point_to_g_id():
         return False
 
 
-def test_create_grid_index():
-    geolayer = {
-        "metadata": {
-            "geometry_ref": {"type": "Polygon"},
-            "name": "Feature_MultiPolygon_2",
-        },
-        "features": {
-            0: {
-                "geometry": {
-                    "type": "Polygon",
-                    "coordinates": [
-                        (
-                            (3.78, 10.0),
-                            (-14.0, 1.52),
-                            (3.78, 6.5),
-                            (8.0, 3.0),
-                            (3.78, 10.0),
-                        )
-                    ],
-                }
-            },
-            1: {
-                "geometry": {
-                    "type": "Polygon",
-                    "coordinates": [
-                        ((3.0, 3.0), (8.0, -2.0), (-3.0, -3.0), (3.0, 3.0))
-                    ],
-                }
-            },
-            2: {
-                "geometry": {
-                    "type": "Polygon",
-                    "coordinates": [
-                        ((-13.28, -5.0), (-9.0, -2.2), (-1.0, -8.0), (-13.28, -5.0))
-                    ],
-                }
-            },
-        },
-    }
+def test_create_grid_index(geolayer):
 
-    grid_idx = geoformat.create_grid_index(geolayer, x_grid_origin=8, y_grid_origin=10)
+    # grid_idx = geoformat.create_grid_index(geolayer, x_grid_origin=8, y_grid_origin=10)
+    grid_idx = geoformat.create_grid_index(geolayer, x_grid_origin=0, y_grid_origin=0)
     geolayer = geoformat.grid_index_to_geolayer(grid_idx)
     geoformat.geolayer_to_ogr_layer(geolayer, 'data/geojson/', 'geojson')
     print(grid_idx["metadata"])
@@ -252,5 +215,51 @@ def test_create_grid_index():
 
 
 if __name__ == "__main__":
+    geolayer = {
+        "metadata": {
+            "geometry_ref": {"type": "Polygon"},
+            "name": "Feature_MultiPolygon_2",
+        },
+        "features": {
+            0: {
+                "geometry": {
+                    "type": "Polygon",
+                    "coordinates": [
+                        (
+                            (3.78, 10.0),
+                            (-14.0, 1.52),
+                            (3.78, 6.5),
+                            (8.0, 3.0),
+                            (3.78, 10.0),
+                        )
+                    ],
+                }
+            },
+            1: {
+                "geometry": {
+                    "type": "Polygon",
+                    "coordinates": [
+                        ((3.0, 3.0), (8.0, -2.0), (-3.0, -3.0), (3.0, 3.0))
+                    ],
+                }
+            },
+            2: {
+                "geometry": {
+                    "type": "Polygon",
+                    "coordinates": [
+                        ((-13.28, -5.0), (-9.0, -2.2), (-1.0, -8.0), (-13.28, -5.0))
+                    ],
+                }
+            },
+        },
+    }
+
     print(test_point_to_g_id())
-    print(test_create_grid_index())
+    # print(test_create_grid_index(geolayer))
+
+
+
+#geolayer = geoformat.ogr_layer_to_geolayer("data/geojson/Feature_MultiPolygon_2.geojson")
+grid = geoformat.create_grid_index(geolayer, x_grid_origin=8, y_grid_origin=10)
+grid_geolayer = geoformat.grid_index_to_geolayer(grid)
+geoformat.geolayer_to_ogr_layer(grid_geolayer, 'data/geojson/', 'geojson')

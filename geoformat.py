@@ -3008,11 +3008,15 @@ def bbox_to_g_id(bbox, mesh_size, x_grid_origin=0., y_grid_origin=0.):
     id_x_max = int((x_max - x_grid_origin) / mesh_size)
     id_y_min = int((y_min - y_grid_origin) / mesh_size) - 1
     id_y_max = int((y_max - y_grid_origin) / mesh_size)
-
+    print(bbox)
+    print('mesh_size', mesh_size)
+    print(x_max - x_min)
+    print(y_max - y_min)
+    print(id_x_min, id_y_min, id_x_max, id_y_max)
     # this test allow to avoid to have g_id when width and height of bbox is inferior to mesh size
     # testing width
     if x_max - x_min < mesh_size:
-        point = x_min, y_min
+        point = x_min, y_max
         g_id = (id_x_min, id_y_max)
         g_id_bbox = g_id_to_bbox(g_id, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin)
         point_position, point_direction = point_bbox_position(point, g_id_bbox)
@@ -3020,13 +3024,16 @@ def bbox_to_g_id(bbox, mesh_size, x_grid_origin=0., y_grid_origin=0.):
             id_x_min = id_x_max
     # testing height
     if y_max - y_min < mesh_size:
-        point = x_min, y_min
+        print('la')
+        point = x_max, y_min
         g_id = (id_x_max, id_y_min)
+        print(g_id)
         g_id_bbox = g_id_to_bbox(g_id, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin)
         point_position, point_direction = point_bbox_position(point, g_id_bbox)
+        print(point_position, point_direction)
         if point_position == 'Exterior':
             id_y_min = id_y_max
-
+    print(id_x_min, id_y_min, id_x_max, id_y_max)
     # double loop sending all g_id intersecting bbox
     for x_step in range(id_x_min, id_x_max + 1):
         for y_step in range(id_y_min, id_y_max + 1):
