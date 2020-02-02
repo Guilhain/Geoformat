@@ -142,14 +142,15 @@ from lib.explore_data.print_data import print_features_data_table, print_metadat
 
 GEOFORMAT_GEOMETRY_TYPE = {'LINESTRING', 'MULTIPOINT', 'GEOMETRYCOLLECTION', 'POINT', 'GEOMETRY', 'POLYGON', 'MULTIPOLYGON', 'MULTILINESTRING'}
 
+__version__ = 20200202
 
-def version(verbose=True):
-    type = 'Alpha'
-    __version__ = 20200131
+
+def version(version_value=__version__, verbose=True):
+    version_dev = 'Alpha'
     if verbose:
-        return '{type} version {version_number}'.format(type=type, version_number=__version__)
+        return '{version_dev} version {version_number}'.format(version_dev=version_dev, version_number=version_value)
     else:
-        return __version__
+        return version_value
 
 
 ####
