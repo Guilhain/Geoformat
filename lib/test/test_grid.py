@@ -1,145 +1,111 @@
 import geoformat
 
+point_to_g_id_parameters = {
+    0: {
+        "point": (168158.34003543295, 5388929.476522685),
+        "mesh_size": 30,
+        "x_grid_origin": 0,
+        "y_grid_origin": 0,
+        "return_values_set": {(5605, 179630)},
+    },
+    1: {
+        "point": (10, 10),
+        "mesh_size": 10,
+        "x_grid_origin": 0,
+        "y_grid_origin": 0,
+        "return_values_set": {(0, 1), (1, 0), (0, 0), (1, 1)},
+    },
+    2: {
+        "point": (0, 0),
+        "mesh_size": 10,
+        "x_grid_origin": 0,
+        "y_grid_origin": 0,
+        "return_values_set": {(0, 0), (-1, 0), (-1, -1), (0, -1)},
+    },
+    3: {
+        "point": (0, 10),
+        "mesh_size": 10,
+        "x_grid_origin": 0,
+        "y_grid_origin": 0,
+        "return_values_set": {(0, 0), (0, 1), (-1, 1), (-1, 0)},
+    },
+    4: {
+        "point": (10, 0),
+        "mesh_size": 10,
+        "x_grid_origin": 0,
+        "y_grid_origin": 0,
+        "return_values_set": {(0, 0), (1, 0), (0, -1), (1, -1)},
+    },
+    5: {
+        "point": (5, 10),
+        "mesh_size": 10,
+        "x_grid_origin": 0,
+        "y_grid_origin": 0,
+        "return_values_set": {(0, 0), (0, 1)},
+    },
+    6: {
+        "point": (5, 0),
+        "mesh_size": 10,
+        "x_grid_origin": 0,
+        "y_grid_origin": 0,
+        "return_values_set": {(0, 0), (0, -1)},
+    },
+    7: {
+        "point": (0, 5),
+        "mesh_size": 10,
+        "x_grid_origin": 0,
+        "y_grid_origin": 0,
+        "return_values_set": {(0, 0), (-1, 0)},
+    },
+    8: {
+        "point": (10, 5),
+        "mesh_size": 10,
+        "x_grid_origin": 0,
+        "y_grid_origin": 0,
+        "return_values_set": {(0, 0), (1, 0)},
+    },
+    9: {
+        "point": (5, 5),
+        "mesh_size": 10,
+        "x_grid_origin": 5,
+        "y_grid_origin": 5,
+        "return_values_set": {(0, 0), (0, -1), (-1, -1), (-1, 0)},
+    },
+}
 
-def test_point_to_g_id():
+
+def test_point_to_g_id(parameters):
     """
-    refacto test avec valeur attendu en paramètre du test + test avec x_origin grid et y origin grid
+    Testing function geoformat.point_to_gid()
     :return:
     """
-    point = (168158.34003543295, 5388929.476522685)
-    mesh_size = 30
-    g_id_list = []
-    for g_id in geoformat.point_to_g_id(point, mesh_size):
-        g_id_list.append(g_id)
+    point = parameters["point"]
+    mesh_size = parameters["mesh_size"]
+    return_values_set = parameters["return_values_set"]
+    x_grid_origin = parameters["x_grid_origin"]
+    y_grid_origin = parameters["y_grid_origin"]
+    g_id_set = set()
+    for g_id in geoformat.point_to_g_id(
+        point=point,
+        mesh_size=mesh_size,
+        x_grid_origin=x_grid_origin,
+        y_grid_origin=y_grid_origin,
+    ):
+        g_id_set.update([g_id])
 
-    if len(g_id_list) == 1:
-        g_id_list_value = True
-    else:
-        g_id_list_value = False
-
-    if g_id_list[0] == (5605, 179630):
+    if g_id_set == return_values_set:
         g_id_value = True
     else:
         g_id_value = False
 
-    # testing points at frontier to g_id with mesh_size = 10
-    # NE to g_id bbox
-    mesh_size = 10
-    point = (10, 10)
-    g_id_set = set()
-    for g_id in geoformat.point_to_g_id(point, mesh_size):
-        g_id_set.update(set([g_id]))
-
-    if g_id_set == {(0, 1), (1, 0), (0, 0), (1, 1)}:
-        g_id_set_NE_value = True
-    else:
-        g_id_set_NE_value = False
-
-    # SW to g_id bbox
-    point = (0, 0)
-    g_id_set = set()
-    for g_id in geoformat.point_to_g_id(point, mesh_size):
-        g_id_set.update(set([g_id]))
-
-    if g_id_set == {(0, 0), (-1, 0), (-1, -1), (0, -1)}:
-        g_id_set_SW_value = True
-    else:
-        g_id_set_SW_value = False
-
-    # NW to g_id_bbox
-    point = (0, 10)
-    g_id_set = set()
-    for g_id in geoformat.point_to_g_id(point, mesh_size):
-        g_id_set.update(set([g_id]))
-
-    if g_id_set == {(0, 0), (0, 1), (-1, 1), (-1, 0)}:
-        g_id_set_NW_value = True
-    else:
-        g_id_set_NW_value = False
-
-    # SE to g_id_bbox
-    point = (10, 0)
-    g_id_set = set()
-    for g_id in geoformat.point_to_g_id(point, mesh_size):
-        g_id_set.update(set([g_id]))
-
-    if g_id_set == {(0, 0), (1, 0), (0, -1), (1, -1)}:
-        g_id_set_SE_value = True
-    else:
-        g_id_set_SE_value = False
-
-    # N  to g_id_bbox
-    point = (5, 10)
-    g_id_set = set()
-    for g_id in geoformat.point_to_g_id(point, mesh_size):
-        g_id_set.update(set([g_id]))
-
-    if g_id_set == {(0, 0), (0, 1)}:
-        g_id_set_N_value = True
-    else:
-        g_id_set_N_value = False
-
-    # S  to g_id_bbox
-    point = (5, 0)
-    g_id_set = set()
-    for g_id in geoformat.point_to_g_id(point, mesh_size):
-        g_id_set.update(set([g_id]))
-
-    if g_id_set == {(0, 0), (0, -1)}:
-        g_id_set_S_value = True
-    else:
-        g_id_set_S_value = False
-
-    # E to g_id_bbox
-    point = (0, 5)
-    g_id_set = set()
-    for g_id in geoformat.point_to_g_id(point, mesh_size):
-        g_id_set.update(set([g_id]))
-
-    if g_id_set == {(0, 0), (-1, 0)}:
-        g_id_set_E_value = True
-    else:
-        g_id_set_E_value = False
-
-    # W to g_id_bbox
-    point = (10, 5)
-    g_id_set = set()
-    for g_id in geoformat.point_to_g_id(point, mesh_size):
-        g_id_set.update(set([g_id]))
-
-    if g_id_set == {(0, 0), (1, 0)}:
-        g_id_set_W_value = True
-    else:
-        g_id_set_W_value = False
-
-    # x_grid_origin 5 / y_grid_origin 5
-    point = (5, 5)
-    g_id_set = set()
-    for g_id in geoformat.point_to_g_id(point, mesh_size, x_grid_origin=5, y_grid_origin=5):
-        g_id_set.update(set([g_id]))
-
-    if g_id_set == {(0, 0), (0, -1), (-1, -1), (-1, 0)}:
-        g_id_set_xy_grid_origin_value = True
-    else:
-        g_id_set_xy_grid_origin_value = False
-
-
-    if (
-        g_id_list_value
-        and g_id_value
-        and g_id_set_NE_value
-        and g_id_set_SW_value
-        and g_id_set_NW_value
-        and g_id_set_SE_value
-        and g_id_set_N_value
-        and g_id_set_S_value
-        and g_id_set_E_value
-        and g_id_set_W_value
-        and g_id_set_xy_grid_origin_value
-    ):
+    if g_id_value is True:
         return True
     else:
-        return False
+        g_id_missing = return_values_set.difference(g_id_set)
+        g_id_missing = str(g_id_missing)
+        raise ValueError(
+            "{g_id_missing) is/are missing".format(g_id_missing=g_id_missing)
+        )
 
 
 def test_create_grid_index(geolayer):
@@ -147,9 +113,9 @@ def test_create_grid_index(geolayer):
     # grid_idx = geoformat.create_grid_index(geolayer, x_grid_origin=8, y_grid_origin=10)
     grid_idx = geoformat.create_grid_index(geolayer, x_grid_origin=0, y_grid_origin=0)
     geolayer = geoformat.grid_index_to_geolayer(grid_idx)
-    geoformat.geolayer_to_ogr_layer(geolayer, 'data/geojson/', 'geojson')
+    geoformat.geolayer_to_ogr_layer(geolayer, "data/geojson/", "geojson")
     print(grid_idx["metadata"])
-    print(len(grid_idx['index']))
+    print(len(grid_idx["index"]))
     if "metadata" in grid_idx:
         if "type" in grid_idx["metadata"]:
             if grid_idx["metadata"]["type"] == "grid":
@@ -254,12 +220,8 @@ if __name__ == "__main__":
         },
     }
 
-    print(test_point_to_g_id())
+    for i_param in point_to_g_id_parameters:
+        parameters = point_to_g_id_parameters[i_param]
+        print(test_point_to_g_id(parameters))
+
     # print(test_create_grid_index(geolayer))
-
-
-
-#geolayer = geoformat.ogr_layer_to_geolayer("data/geojson/Feature_MultiPolygon_2.geojson")
-grid = geoformat.create_grid_index(geolayer, x_grid_origin=8, y_grid_origin=10)
-grid_geolayer = geoformat.grid_index_to_geolayer(grid)
-geoformat.geolayer_to_ogr_layer(grid_geolayer, 'data/geojson/', 'geojson')
