@@ -896,10 +896,8 @@ def verify_geom_compatibility(driver_name, metadata_geometry_type):
     set_geometry_type = set(metadata_geometry_type)
 
     if driver_name.upper() == 'ESRI SHAPEFILE':
-        print('hello', metadata_geometry_type, set_geometry_type)
         # POLYGON
         set_polygon = {'NO GEOMETRY', 'POLYGON', 'MULTIPOLYGON'} #set(['No Geometry', 'Polygon', 'MultiPolygon'])
-        print('ici', set_geometry_type.difference(set_polygon))
         if len(set_geometry_type) <= 3 and len(set_geometry_type.difference(set_polygon)) == 0:
             return 3
         # LINESTRING
@@ -2553,7 +2551,6 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, field_o
                 print('crs value must be a ESPG code or a  OGC WKT projection')
 
         if 'type' in geolayer['metadata']['geometry_ref']:
-            print('oui',geolayer['metadata']['geometry_ref']['type'])
             layer_ogr_geom_type = verify_geom_compatibility(driver_name, geolayer['metadata']['geometry_ref']['type'])
 
     if 'feature_serialize' in geolayer['metadata'].keys():
@@ -2563,7 +2560,6 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, field_o
     if ogr_options:
         layer = data_source.CreateLayer(layer_name, srs=layer_crs, geom_type=layer_ogr_geom_type, options=ogr_options)
     else:
-        print(layer_name, layer_crs, layer_ogr_geom_type)
         layer = data_source.CreateLayer(layer_name, srs=layer_crs, geom_type=layer_ogr_geom_type)
 
     # création des fields (structure du fichier)
