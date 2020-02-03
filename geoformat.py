@@ -896,17 +896,19 @@ def verify_geom_compatibility(driver_name, metadata_geometry_type):
     set_geometry_type = set(metadata_geometry_type)
 
     if driver_name.upper() == 'ESRI SHAPEFILE':
+        print('hello', metadata_geometry_type, set_geometry_type)
         # POLYGON
-        set_polygon = {'NO GEOMETRY', 'POLYGON' 'MULTIPOLYGON'} #set(['No Geometry', 'Polygon', 'MultiPolygon'])
-        if len(metadata_geometry_type) <= 3 and len(set_geometry_type.difference(set_polygon)) == 0:
+        set_polygon = {'NO GEOMETRY', 'POLYGON', 'MULTIPOLYGON'} #set(['No Geometry', 'Polygon', 'MultiPolygon'])
+        print('ici', set_geometry_type.difference(set_polygon))
+        if len(set_geometry_type) <= 3 and len(set_geometry_type.difference(set_polygon)) == 0:
             return 3
         # LINESTRING
         set_linestring = {'NO GEOMETRY', 'LINESTRING', 'MULTILINESTRING'} #set(['No Geometry', 'LineString', 'MultiLineString'])
-        if len(metadata_geometry_type) <= 3 and len(set_geometry_type.difference(set_linestring)) == 0:
+        if len(set_geometry_type) <= 3 and len(set_geometry_type.difference(set_linestring)) == 0:
             return 2
         # POINT
         set_point = {'NO GEOMETRY', 'POINT', 'MULTIPOINT'}# set(['No Geometry', 'Point', 'MultiPoint'])
-        if len(metadata_geometry_type) <= 3 and len(set_geometry_type.difference(set_point)) == 0:
+        if len(set_geometry_type) <= 3 and len(set_geometry_type.difference(set_point)) == 0:
             return 1
 
     if driver_name.upper() == 'POSTGRESQL':
@@ -2551,6 +2553,7 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, field_o
                 print('crs value must be a ESPG code or a  OGC WKT projection')
 
         if 'type' in geolayer['metadata']['geometry_ref']:
+            print('oui',geolayer['metadata']['geometry_ref']['type'])
             layer_ogr_geom_type = verify_geom_compatibility(driver_name, geolayer['metadata']['geometry_ref']['type'])
 
     if 'feature_serialize' in geolayer['metadata'].keys():
@@ -2560,6 +2563,7 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, field_o
     if ogr_options:
         layer = data_source.CreateLayer(layer_name, srs=layer_crs, geom_type=layer_ogr_geom_type, options=ogr_options)
     else:
+        print(layer_name, layer_crs, layer_ogr_geom_type)
         layer = data_source.CreateLayer(layer_name, srs=layer_crs, geom_type=layer_ogr_geom_type)
 
     # création des fields (structure du fichier)
@@ -3187,6 +3191,7 @@ def create_grid_index(geolayer, mesh_size=None, x_grid_origin=0, y_grid_origin=0
 
         # for each grid identifier (g_id) we add in grid_idx_dico entity identifier (i_feat)
         for g_id in bbox_to_g_id(bbox_geom, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin):
+            print(g_id)
             try:
                 index_dict['index'][g_id].append(i_feat)
             except KeyError:
