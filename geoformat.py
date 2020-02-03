@@ -142,7 +142,7 @@ from lib.explore_data.print_data import print_features_data_table, print_metadat
 
 GEOFORMAT_GEOMETRY_TYPE = {'LINESTRING', 'MULTIPOINT', 'GEOMETRYCOLLECTION', 'POINT', 'GEOMETRY', 'POLYGON', 'MULTIPOLYGON', 'MULTILINESTRING'}
 
-__version__ = 20200202
+__version__ = 20200203
 
 
 def version(version_value=__version__, verbose=True):
@@ -3017,7 +3017,7 @@ def bbox_to_g_id(bbox, mesh_size, x_grid_origin=0., y_grid_origin=0.):
         g_id_bbox = g_id_to_bbox(g_id, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin)
         point_position, point_direction = point_bbox_position(point, g_id_bbox)
         if point_position == 'Exterior':
-            id_x_min = id_x_max
+            id_x_min += 1
     # testing height
     if y_max - y_min < mesh_size:
         point = x_max, y_min
@@ -3025,7 +3025,7 @@ def bbox_to_g_id(bbox, mesh_size, x_grid_origin=0., y_grid_origin=0.):
         g_id_bbox = g_id_to_bbox(g_id, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin)
         point_position, point_direction = point_bbox_position(point, g_id_bbox)
         if point_position == 'Exterior':
-            id_y_min = id_y_max
+            id_y_min += 1
     # double loop sending all g_id intersecting bbox
     for x_step in range(id_x_min, id_x_max + 1):
         for y_step in range(id_y_min, id_y_max + 1):
@@ -3087,7 +3087,7 @@ def g_id_to_bbox(g_id, mesh_size, x_grid_origin=0., y_grid_origin=0.):
     :param y_grid_origin:
     :return:
     """
-    (x_id, y_id) = g_id # g_id.split('_')
+    (x_id, y_id) = g_id
     x_id, y_id = float(x_id), float(y_id)
     bbox_x_min = x_id * mesh_size
     bbox_x_max = (x_id + 1) * mesh_size
@@ -3099,7 +3099,6 @@ def g_id_to_bbox(g_id, mesh_size, x_grid_origin=0., y_grid_origin=0.):
         bbox_x_max = x_grid_origin + bbox_x_max
         bbox_y_min = y_grid_origin + bbox_y_min
         bbox_y_max = y_grid_origin + bbox_y_max
-
     return bbox_x_min, bbox_y_min, bbox_x_max, bbox_y_max
 
 
