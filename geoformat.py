@@ -36,8 +36,8 @@ import zlib
 from osgeo import ogr
 from osgeo import osr
 
-from geoformat.conversion.geometry_conversion import bbox_extent_to_2d_bbox_extent, geometry_type_to_2d_geometry_type, geometry_to_2d_geometry, geolayer_to_2d_geolayer
-from geoformat.explore_data.print_data import print_features_data_table, print_metadata_field_table
+from geoformat_lib.conversion.geometry_conversion import bbox_extent_to_2d_bbox_extent, geometry_type_to_2d_geometry_type, geometry_to_2d_geometry, geolayer_to_2d_geolayer
+from geoformat_lib.explore_data.print_data import print_features_data_table, print_metadata_field_table
 
 
 ## OGR METADATA
@@ -800,7 +800,7 @@ def geometry_to_geometry_collection(geometry, geometry_type_filter=None, bbox=Tr
 
             return geometry_collection
         else:
-            print('geometry type non compatible with geometry in geoformat :', geometry_type_filter )
+            print('geometry type non compatible with geometry in geoformat_lib :', geometry_type_filter )
 
     if geometry_type.upper() == 'GEOMETRYCOLLECTION':
         geometry_list = []
@@ -2122,7 +2122,7 @@ def ogr_layer_to_geolayer(path, layer_id=None, field_name_filter=None, driver_na
     :param bbox_filter if wout want make a bbox filter when you import data
 
 
-    :return: geolayer : layer au format geoformat basé sur le fichier path renseigné en entrée filtrées par field_name_filter
+    :return: geolayer : layer au format geoformat_lib basé sur le fichier path renseigné en entrée filtrées par field_name_filter
     """
 
     # création de la layer geolayer (conteneur de base)
@@ -2340,7 +2340,7 @@ def ogr_layer_to_geolayer(path, layer_id=None, field_name_filter=None, driver_na
 def ogr_layers_to_geocontainer(path, field_name_filter=None, driver_name=None, bbox_extent=True, bbox_filter=None,
                                feature_limit=None, feature_serialize=False):
     """
-    'ogr_layers_to_geocontainer' crée une géodatasource comprenant des géolayers (format geoformat). Elle requiere
+    'ogr_layers_to_geocontainer' crée une géodatasource comprenant des géolayers (format geoformat_lib). Elle requiere
     la fonction layer_to_geoformat car elle boucle sur la fonction layer_to_geoformat, ce qui permet de récupérer les
     différentes géolayer et de les encapsuler dans une datasource.
 
@@ -2351,7 +2351,7 @@ def ogr_layers_to_geocontainer(path, field_name_filter=None, driver_name=None, b
     :param bbox_filter: if you want filter input feature with a given bbox
 
 
-    :return: géodatasource : un conteneur de layer au geoformat, filtrées par le fiel_name_filter
+    :return: géodatasource : un conteneur de layer au geoformat_lib, filtrées par le fiel_name_filter
     """
 
     # fonction qui permet de boucler sur la 'layer_to_geoformat'
@@ -3402,7 +3402,7 @@ def create_geolayer_from_i_feat_list(geolayer, i_feat_list, feature_serialize=Fa
 
 def save(geolayer, path, output_type='TXT'):
     """
-    'save' est une procedure de sauvegarde des layers au geoformat. Elle prend en compte plusieurs formats (txt, bin ou
+    'save' est une procedure de sauvegarde des layers au geoformat_lib. Elle prend en compte plusieurs formats (txt, bin ou
     zip). Pour autant, le binaire proposé ici n'est pas exactement du binaire, cela reste à vérifier.
 
     :param geolayer: nom du directionnaire / géolayer à enregistrer
@@ -3435,7 +3435,7 @@ def save(geolayer, path, output_type='TXT'):
 
 def load(path, input_type='TXT'):
     """
-    'load' est une fonction de téléchargement de layers au geoformat. Elle permet de lire plusieurs formats (txt, bin ou
+    'load' est une fonction de téléchargement de layers au geoformat_lib. Elle permet de lire plusieurs formats (txt, bin ou
     zip). Pour autant, le binaire proposé ici n'est pas exactement du binaire, cela reste à vérifier.
 
     :param load_path: chemin du fichier à télécharger
