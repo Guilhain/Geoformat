@@ -1,8 +1,0 @@
-{
-"type": "FeatureCollection",
-"name": "test",
-"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:EPSG::3857" } },
-"features": [
-{ "type": "Feature", "properties": { "ogc_fid": 8, "id": "11821949021891678:1:15", "route_id": "11821949021891678", "route_short_name": "202", "id_seg": "11821949021891678:1:15", "id_line": "11821949021891678:1:15", "id_line_topo": "11821949021891678:1:15:1", "length": 1838.5998668197001, "nb_coordinates": 2.0, "centroid_x": 168736.97094953631, "centroid_y": 5388235.8361007497, "id_line_topo_seg": "11821949021891678:1:15:1:0" }, "geometry": { "type": "LineString", "coordinates": [ [ 168148.090843239740934, 5388941.762858972884715 ], [ 169325.85105583287077, 5387529.909342526458204 ] ] } }
-]
-}
