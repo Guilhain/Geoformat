@@ -36,9 +36,10 @@ import zlib
 from osgeo import ogr
 from osgeo import osr
 
-from lib.explore_data.print_data import print_features_data_table, print_metadata_field_table
+from geoformat_lib.conversion.geometry_conversion import bbox_extent_to_2d_bbox_extent, geometry_type_to_2d_geometry_type, geometry_to_2d_geometry, geolayer_to_2d_geolayer
+from geoformat_lib.explore_data.print_data import print_features_data_table, print_metadata_field_table
 
-__version__ = 20200130
+__version__ = 20200213
 
 DATA_TYPE = {
     "OFSTBoolean": 1,
@@ -139,6 +140,27 @@ GEOMETRY_TYPE = {
     "XDR": 0,
 }
 
+DATA_TYPE = {
+    "OFSTBoolean": 1,
+    "OFSTFloat32": 3,
+    "OFSTInt16": 2,
+    "OFSTNone": 0,
+    "OFTBinary": 8,
+    "OFTDate": 9,
+    "OFTDateTime": 11,
+    "OFTInteger": 0,
+    "OFTInteger64": 12,
+    "OFTInteger64List": 13,
+    "OFTIntegerList": 1,
+    "OFTReal": 2,
+    "OFTRealList": 3,
+    "OFTString": 4,
+    "OFTStringList": 5,
+    "OFTTime": 10,
+    "OFTWideString": 6,
+    "OFTWideStringList": 7
+}
+
 GEOFORMAT_GEOMETRY_TYPE = {
     'LINESTRING',
     'MULTIPOINT',
@@ -164,12 +186,13 @@ OGR_DRIVER_NAMES = (OGR_FORMAT_ESRI_SHAPEFILE,
                     OGR_FORMAT_GEOJSON)
 
 
-def version(verbose=True):
-    release_type = 'Alpha'
+def version(version_value=__version__, verbose=True):
+    version_dev = 'Alpha'
     if verbose:
-        return '{type} version {version_number}'.format(type=release_type, version_number=__version__)
+        return '{version_dev} version {version_number}'.format(version_dev=version_dev, version_number=version_value)
     else:
-        return __version__
+        return version_value
+
 
 
 ####
@@ -533,12 +556,14 @@ def field_statistics(geolayer, statistic_field, bessel_correction=True):
 
 
     statistic_fields :
-        structure example [(field_name_A, statistic_key), ((field_name_a, field_name_c), stastistic_key) ,(...),
-                            (field_name_X, statistic_key_1), (field_name_X, statistic_key_2)]
+        structure example [(field_name_A, statistic_key),
+                           ((field_name_a, field_name_c), statistic_key),
+                           (...),
+                           (field_name_X, statistic_key_1),
+                           (field_name_X, statistic_key_2)]
 
     bassel_correction : if True in case of VARIANCE calculation apply bessel correction :
         https://en.wikipedia.org/wiki/Bessel%27s_correction
-
 
     output structure : dict 
         output example : {  field_name_a: {statistic_key: statistic value}
@@ -546,25 +571,30 @@ def field_statistics(geolayer, statistic_field, bessel_correction=True):
                             field_name_x {statistic_key_1: statistic value,
                                          {statistic_key_2: statistic value}
                         }
-        
+
+    :param geolayer:
+    :param statistic_field: list of tuples
+    :param bessel_correction: boolean
+    :return: dict
     """
 
-    valid_field_type = set([0, 1, 2, 3, 10, 11, 12, 13])
-    statistic_keys = set(['SUM', 'MEAN', 'MIN', 'MAX', 'RANGE', 'STD', 'COUNT', 'FIRST', 'LAST', 'VARIANCE', 'WEIGHTED_MEAN', 'COVARIANCE'])
+    valid_field_type = {0, 1, 2, 3, 10, 11, 12, 13}
+    statistic_keys = {'SUM', 'MEAN', 'MIN', 'MAX', 'RANGE', 'STD', 'COUNT', 'FIRST', 'LAST', 'VARIANCE',
+                      'WEIGHTED_MEAN', 'COVARIANCE'}
 
     # test if field in statistic_field are valid
     for i_stat, (field_value, statistic_type) in enumerate(statistic_field):
         if isinstance(field_value, str):
             if 'fields' in geolayer['metadata']:
                 field_name_type = geolayer["metadata"]['fields'][field_value]['type']
-                if not field_name_type in valid_field_type or not statistic_type in statistic_keys:
+                if field_name_type not in valid_field_type or statistic_type not in statistic_keys:
                     statistic_field[i_stat] = None
         elif isinstance(field_value, (list, tuple, set)):
             for field_name in field_value:
                 if isinstance(field_name, str):
                     if 'fields' in geolayer['metadata']:
                         field_name_type = geolayer["metadata"]['fields'][field_name]['type']
-                        if not field_name_type in valid_field_type or not statistic_type in statistic_keys:
+                        if field_name_type not in valid_field_type or statistic_type not in statistic_keys:
                             statistic_field[i_stat] = None
         else:
             print('error : field_name type is not correct')
@@ -673,7 +703,7 @@ def field_statistics(geolayer, statistic_field, bessel_correction=True):
     for i_stat, (field_name, statistic_type) in enumerate(statistic_field):
         try:
             dico_result[field_name][statistic_type] = statistic_result[i_stat]
-        except:
+        except KeyError:
             dico_result[field_name] = {statistic_type: statistic_result[i_stat]}
 
     return dico_result
@@ -819,7 +849,7 @@ def geometry_to_geometry_collection(geometry, geometry_type_filter=None, bbox=Tr
 
             return geometry_collection
         else:
-            print('geometry type non compatible with geometry in geoformat :', geometry_type_filter )
+            print('geometry type non compatible with geometry in geoformat_lib :', geometry_type_filter )
 
     if geometry_type.upper() == 'GEOMETRYCOLLECTION':
         geometry_list = []
@@ -916,16 +946,16 @@ def verify_geom_compatibility(driver_name, metadata_geometry_type):
 
     if driver_name.upper() == OGR_FORMAT_ESRI_SHAPEFILE:
         # POLYGON
-        set_polygon = {'NO GEOMETRY', 'POLYGON' 'MULTIPOLYGON'} #set(['No Geometry', 'Polygon', 'MultiPolygon'])
-        if len(metadata_geometry_type) <= 3 and len(set_geometry_type.difference(set_polygon)) == 0:
+        set_polygon = {'NO GEOMETRY', 'POLYGON', 'MULTIPOLYGON'} #set(['No Geometry', 'Polygon', 'MultiPolygon'])
+        if len(set_geometry_type) <= 3 and len(set_geometry_type.difference(set_polygon)) == 0:
             return 3
         # LINESTRING
         set_linestring = {'NO GEOMETRY', 'LINESTRING', 'MULTILINESTRING'} #set(['No Geometry', 'LineString', 'MultiLineString'])
-        if len(metadata_geometry_type) <= 3 and len(set_geometry_type.difference(set_linestring)) == 0:
+        if len(set_geometry_type) <= 3 and len(set_geometry_type.difference(set_linestring)) == 0:
             return 2
         # POINT
         set_point = {'NO GEOMETRY', 'POINT', 'MULTIPOINT'}# set(['No Geometry', 'Point', 'MultiPoint'])
-        if len(metadata_geometry_type) <= 3 and len(set_geometry_type.difference(set_point)) == 0:
+        if len(set_geometry_type) <= 3 and len(set_geometry_type.difference(set_point)) == 0:
             return 1
 
     if driver_name.upper() == OGR_FORMAT_POSTGRESQL:
@@ -2929,7 +2959,9 @@ def get_geocontainer_extent(geocontainer):
 
 def point_bbox_position(point, bbox):
     """
-    Renvoie la position d'un point par rapport à une bbox
+    Return point position and sector (NW, N, NE, W, E, SW, S, SE) in regard to given bbox.
+
+    Diagram showing sectors's position around a bbox :
 
        NW  |   N  |  NE
     -------+------+-------
@@ -2937,18 +2969,23 @@ def point_bbox_position(point, bbox):
     -------+------+-------
        SW  |   S  |  SE
 
+    3 position possibilities and sectors configuration :
+        * Boundary : and side of bbox boundary (N, S, E, W) or corner (NW, NE, SW, SE)
+        * Exterior : (NW, N, NE, W, E, SW, S, SE)
+        * Interior : None
+
     """
 
     (pt_x, pt_y) = point
     (x_min, y_min, x_max, y_max) = bbox
 
-    # Nord
+    # North
     if (pt_x > x_min and pt_x < x_max) and (pt_y >= y_max):
         if pt_y == y_max:
             position = ('Boundary', 'N')
         else:
             position = ('Exterior', 'N')
-    # Sud
+    # South
     elif (pt_x > x_min and pt_x < x_max) and (pt_y <= y_min):
         if pt_y == y_min:
             position = ('Boundary', 'S')
@@ -2960,31 +2997,31 @@ def point_bbox_position(point, bbox):
             position = ('Boundary', 'E')
         else:
             position = ('Exterior', 'E')
-    # Ouest
+    # West
     elif pt_x <= x_min and (pt_y > y_min and pt_y < y_max):
         if pt_x == x_min:
             position = ('Boundary', 'W')
         else:
             position = ('Exterior', 'W')
-    # Nord-Ouest
+    # North-West
     elif pt_x <= x_min and pt_y >= y_max:
         if pt_x == x_min and pt_y == y_max:
             position = ('Boundary', 'NW')
         else:
             position = ('Exterior', 'NW')
-    # Nord-Est
+    # North-Est
     elif pt_x >= x_max and pt_y >= y_max:
         if pt_x == x_max and pt_y == y_max:
             position = ('Boundary', 'NE')
         else:
             position = ('Exterior', 'NE')
-    # Sud-Est
+    # South-Est
     elif pt_x >= x_max and pt_y <= y_min:
         if pt_x == x_max and pt_y == y_min:
             position = ('Boundary', 'SE')
         else:
             position = ('Exterior', 'SE')
-    # Sud-Ouest
+    # South-West
     elif pt_x <= x_min and pt_y <= y_min:
         if pt_x == x_min and pt_y == y_min:
             position = ('Boundary', 'SW')
@@ -3026,7 +3063,6 @@ def coordinates_to_centroid(coordinates, precision=None):
 # GRID INDEX
 #
 ########################################################################################################################
-
 def bbox_to_g_id(bbox, mesh_size, x_grid_origin=0., y_grid_origin=0.):
     """
     This function allow to find, with bbox coordinates, grid index identifier (g_id) to witch it begins.
@@ -3036,60 +3072,34 @@ def bbox_to_g_id(bbox, mesh_size, x_grid_origin=0., y_grid_origin=0.):
     :param x_grid_origin: x-coordinates of the original point from which the index is constructed
     :param y_grid_origin: y-coordinates of the original point from which the index is constructed
 
-    :return: g_id [tuple] : identifiant de la maille intersecté par la bbox
+    :return: g_id [tuple] : grid id of grid mesh intersecting given bbox
     """
-
+    # split bbox coordinates
     (x_min, y_min, x_max, y_max) = bbox
-    # gives x_g_id, y_g_id for bbox extremity
-    id_x_min = int((x_min - x_grid_origin) / mesh_size)
+    # deduc g_id of bbox extremity
+    id_x_min = int((x_min - x_grid_origin) / mesh_size) - 1
     id_x_max = int((x_max - x_grid_origin) / mesh_size)
-    id_y_min = int((y_min - y_grid_origin) / mesh_size)
+    id_y_min = int((y_min - y_grid_origin) / mesh_size) - 1
     id_y_max = int((y_max - y_grid_origin) / mesh_size)
-
-    # recuperate g_id and bbox associate
-    g_id_min = (id_x_min, id_y_min)  # str(id_x_min) + '_' + str(id_y_min)
-    g_id_max = (id_x_max, id_y_max)  # str(id_x_max) + '_' + str(id_y_max)
-
-    bbox_g_id_min = g_id_to_bbox(g_id_min, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin)
-    bbox_g_id_max = g_id_to_bbox(g_id_max, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin)
-
-    # test point position for x_min, y_min if point touch boundary we must change id_x_min and/or id_y_min
-    point_position, point_direction = point_bbox_position((x_min, y_min), bbox_g_id_min)
-
-    if point_position.upper() == 'BOUNDARY':  # 'Boundary':
-        if point_direction.upper() == 'S':
-            id_y_min += - 1
-        if point_direction.upper() == 'W':
-            id_x_min += - 1
-        if point_direction.upper() == "NW":
-            id_x_min += - 1
-        if point_direction.upper() == "SW":
-            id_x_min += - 1
-            id_y_min += - 1
-        if point_direction.upper() == "SE":
-            id_y_min += - 1
-
-    # test point position for x_max, y_max if point touch boundary we must change id_x_max and/or id_y_max
-    point_position, point_direction = point_bbox_position((x_max, y_max), bbox_g_id_max)
-
-    if point_position == 'Boundary':
-        if point_direction == 'N':
-            id_y_max += 1
-        if point_direction == 'E':
-            id_x_max += 1
-        if point_direction == "NE":
-            id_x_max += 1
-            id_y_max += 1
-        if point_direction == "NW":
-            id_y_max += 1
-        if point_direction == "SE":
-            id_x_max += 1
-
-    # double loop sendind all g_id intersecting bbox
+    # beacuse integer rounding testing if id_x_min and id_y_min are in given bbox
+    # testing id_x_min
+    point = x_min, y_max
+    g_id = (id_x_min, id_y_max)
+    g_id_bbox = g_id_to_bbox(g_id, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin)
+    point_position, point_direction = point_bbox_position(point, g_id_bbox)
+    if point_position == 'Exterior':
+        id_x_min += 1
+    # testing id_y_min
+    point = x_max, y_min
+    g_id = (id_x_max, id_y_min)
+    g_id_bbox = g_id_to_bbox(g_id, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin)
+    point_position, point_direction = point_bbox_position(point, g_id_bbox)
+    if point_position == 'Exterior':
+        id_y_min += 1
+    # double loop sending all g_id intersecting bbox
     for x_step in range(id_x_min, id_x_max + 1):
         for y_step in range(id_y_min, id_y_max + 1):
-            yield (x_step, y_step)
-            # yield str(x_step) + "_" + str(y_step)
+            yield x_step, y_step
 
 
 def point_to_g_id(point, mesh_size, x_grid_origin=0., y_grid_origin=0.):
@@ -3147,7 +3157,7 @@ def g_id_to_bbox(g_id, mesh_size, x_grid_origin=0., y_grid_origin=0.):
     :param y_grid_origin:
     :return:
     """
-    (x_id, y_id) = g_id # g_id.split('_')
+    (x_id, y_id) = g_id
     x_id, y_id = float(x_id), float(y_id)
     bbox_x_min = x_id * mesh_size
     bbox_x_max = (x_id + 1) * mesh_size
@@ -3159,18 +3169,30 @@ def g_id_to_bbox(g_id, mesh_size, x_grid_origin=0., y_grid_origin=0.):
         bbox_x_max = x_grid_origin + bbox_x_max
         bbox_y_min = y_grid_origin + bbox_y_min
         bbox_y_max = y_grid_origin + bbox_y_max
-
     return bbox_x_min, bbox_y_min, bbox_x_max, bbox_y_max
 
 
 def create_grid_index(geolayer, mesh_size=None, x_grid_origin=0, y_grid_origin=0):
     """
-    
-    :param geolayer: 
-    :param mesh_size: 
-    :param x_grid_origin: 
-    :param y_grid_origin: 
-    :return: 
+    Create a grid index for a geolayer at a mesh size (deduce automatically or given in input).
+    You have also possibility to determine the origin point of the frame on which the grid is constructed (by default
+    0, 0).
+
+    This function return a dictionnary with this structure : {
+        'metadata : {
+            'type' :  type of index
+            'mesh_size': size of mesh (like in parameters or computed by this function if uninformed)
+            'x_grid_origin': grid frame x origin coordinates
+            'y_grid_origin': grid frame y origin coordinates
+        'index' : {
+            (coordinates of mesh): [list with geolayer i_feat where bbox intersects mesh]
+        }
+
+    :param geolayer:
+    :param mesh_size: size of mesh
+    :param x_grid_origin: x origin of grid frame
+    :param y_grid_origin: y origin of grid frame
+    :return: grid index dict (structure describe above)
     """
     
     # first define mesh size if not yet define
@@ -3210,7 +3232,9 @@ def create_grid_index(geolayer, mesh_size=None, x_grid_origin=0, y_grid_origin=0
         mesh_size = max(size_x / len(geolayer['features']), size_y / len(geolayer['features']))
 
     index_dict = {}
-    index_dict['metadata'] = {'type': 'grid', 'mesh_size': mesh_size, 'x_grid_origin': x_grid_origin,
+    index_dict['metadata'] = {'type': 'grid',
+                              'mesh_size': mesh_size,
+                              'x_grid_origin': x_grid_origin,
                               'y_grid_origin': y_grid_origin}
     index_dict['index'] = {}
 
@@ -3230,7 +3254,7 @@ def create_grid_index(geolayer, mesh_size=None, x_grid_origin=0, y_grid_origin=0
             coordinates = geom['coordinates']
             bbox_geom = coordinates_to_bbox(coordinates)
 
-        # Pour chaque identifiant de maille on intègre dans grid_idx_dico la clef primaire de l'entité
+        # for each grid identifier (g_id) we add in grid_idx_dico entity identifier (i_feat)
         for g_id in bbox_to_g_id(bbox_geom, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin):
             try:
                 index_dict['index'][g_id].append(i_feat)
@@ -3443,7 +3467,7 @@ def create_geolayer_from_i_feat_list(geolayer, i_feat_list, feature_serialize=Fa
 
 def save(geolayer, path, output_type='TXT'):
     """
-    'save' est une procedure de sauvegarde des layers au geoformat. Elle prend en compte plusieurs formats (txt, bin ou
+    'save' est une procedure de sauvegarde des layers au geoformat_lib. Elle prend en compte plusieurs formats (txt, bin ou
     zip). Pour autant, le binaire proposé ici n'est pas exactement du binaire, cela reste à vérifier.
 
     :param geolayer: nom du directionnaire / géolayer à enregistrer

@@ -32,7 +32,17 @@ clean typo in functions :
     - segment_intersects_segment
     - segment_intersects_bbox
 
+grid_index_origin
+----------------
 
+Concern this functions :
+
+To do :
+- transform parameter x_grid_origin and y_grid_origin to a simple point named grid_origin_point
+- allow to have an mesh size different for height and width (allow rectangular grid) and update process to
+compute automatically mesh size
+- update test
+- put all concerned functions in a separate module
 
 Convex Hull
 --------------
