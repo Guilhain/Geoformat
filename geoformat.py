@@ -36,6 +36,8 @@ import zlib
 from osgeo import ogr
 from osgeo import osr
 
+__version__ = 20200213
+
 from geoformat_lib.conversion.geometry_conversion import bbox_extent_to_2d_bbox_extent, geometry_type_to_2d_geometry_type, geometry_to_2d_geometry, geolayer_to_2d_geolayer
 from geoformat_lib.explore_data.print_data import print_features_data_table, print_metadata_field_table
 
@@ -139,10 +141,36 @@ from geoformat_lib.explore_data.print_data import print_features_data_table, pri
 # wkbTriangleZM = 3017
 # wkbUnknown = 0
 # wkbXDR = 0
+DATA_TYPE = {
+    "OFSTBoolean": 1,
+    "OFSTFloat32": 3,
+    "OFSTInt16": 2,
+    "OFSTNone": 0,
+    "OFTBinary": 8,
+    "OFTDate": 9,
+    "OFTDateTime": 11,
+    "OFTInteger": 0,
+    "OFTInteger64": 12,
+    "OFTInteger64List": 13,
+    "OFTIntegerList": 1,
+    "OFTReal": 2,
+    "OFTRealList": 3,
+    "OFTString": 4,
+    "OFTStringList": 5,
+    "OFTTime": 10,
+    "OFTWideString": 6,
+    "OFTWideStringList": 7
+}
 
-GEOFORMAT_GEOMETRY_TYPE = {'LINESTRING', 'MULTIPOINT', 'GEOMETRYCOLLECTION', 'POINT', 'GEOMETRY', 'POLYGON', 'MULTIPOLYGON', 'MULTILINESTRING'}
-
-__version__ = 20200203
+GEOFORMAT_GEOMETRY_TYPE = {
+    'LINESTRING',
+    'MULTIPOINT',
+    'GEOMETRYCOLLECTION',
+    'POINT',
+    'GEOMETRY',
+    'POLYGON',
+    'MULTIPOLYGON',
+    'MULTILINESTRING'}
 
 
 def version(version_value=__version__, verbose=True):
@@ -514,12 +542,14 @@ def field_statistics(geolayer, statistic_field, bessel_correction=True):
 
 
     statistic_fields :
-        structure example [(field_name_A, statistic_key), ((field_name_a, field_name_c), stastistic_key) ,(...),
-                            (field_name_X, statistic_key_1), (field_name_X, statistic_key_2)]
+        structure example [(field_name_A, statistic_key),
+                           ((field_name_a, field_name_c), statistic_key),
+                           (...),
+                           (field_name_X, statistic_key_1),
+                           (field_name_X, statistic_key_2)]
 
     bassel_correction : if True in case of VARIANCE calculation apply bessel correction :
         https://en.wikipedia.org/wiki/Bessel%27s_correction
-
 
     output structure : dict 
         output example : {  field_name_a: {statistic_key: statistic value}
@@ -527,25 +557,30 @@ def field_statistics(geolayer, statistic_field, bessel_correction=True):
                             field_name_x {statistic_key_1: statistic value,
                                          {statistic_key_2: statistic value}
                         }
-        
+
+    :param geolayer:
+    :param statistic_field: list of tuples
+    :param bessel_correction: boolean
+    :return: dict
     """
 
-    valid_field_type = set([0, 1, 2, 3, 10, 11, 12, 13])
-    statistic_keys = set(['SUM', 'MEAN', 'MIN', 'MAX', 'RANGE', 'STD', 'COUNT', 'FIRST', 'LAST', 'VARIANCE', 'WEIGHTED_MEAN', 'COVARIANCE'])
+    valid_field_type = {0, 1, 2, 3, 10, 11, 12, 13}
+    statistic_keys = {'SUM', 'MEAN', 'MIN', 'MAX', 'RANGE', 'STD', 'COUNT', 'FIRST', 'LAST', 'VARIANCE',
+                      'WEIGHTED_MEAN', 'COVARIANCE'}
 
     # test if field in statistic_field are valid
     for i_stat, (field_value, statistic_type) in enumerate(statistic_field):
         if isinstance(field_value, str):
             if 'fields' in geolayer['metadata']:
                 field_name_type = geolayer["metadata"]['fields'][field_value]['type']
-                if not field_name_type in valid_field_type or not statistic_type in statistic_keys:
+                if field_name_type not in valid_field_type or statistic_type not in statistic_keys:
                     statistic_field[i_stat] = None
         elif isinstance(field_value, (list, tuple, set)):
             for field_name in field_value:
                 if isinstance(field_name, str):
                     if 'fields' in geolayer['metadata']:
                         field_name_type = geolayer["metadata"]['fields'][field_name]['type']
-                        if not field_name_type in valid_field_type or not statistic_type in statistic_keys:
+                        if field_name_type not in valid_field_type or statistic_type not in statistic_keys:
                             statistic_field[i_stat] = None
         else:
             print('error : field_name type is not correct')
@@ -654,7 +689,7 @@ def field_statistics(geolayer, statistic_field, bessel_correction=True):
     for i_stat, (field_name, statistic_type) in enumerate(statistic_field):
         try:
             dico_result[field_name][statistic_type] = statistic_result[i_stat]
-        except:
+        except KeyError:
             dico_result[field_name] = {statistic_type: statistic_result[i_stat]}
 
     return dico_result
@@ -2122,7 +2157,7 @@ def ogr_layer_to_geolayer(path, layer_id=None, field_name_filter=None, driver_na
     :param bbox_filter if wout want make a bbox filter when you import data
 
 
-    :return: geolayer : layer au format geoformat_lib basé sur le fichier path renseigné en entrée filtrées par field_name_filter
+    :return: geolayer : layer au format geoformat basé sur le fichier path renseigné en entrée filtrées par field_name_filter
     """
 
     # création de la layer geolayer (conteneur de base)
@@ -2340,7 +2375,7 @@ def ogr_layer_to_geolayer(path, layer_id=None, field_name_filter=None, driver_na
 def ogr_layers_to_geocontainer(path, field_name_filter=None, driver_name=None, bbox_extent=True, bbox_filter=None,
                                feature_limit=None, feature_serialize=False):
     """
-    'ogr_layers_to_geocontainer' crée une géodatasource comprenant des géolayers (format geoformat_lib). Elle requiere
+    'ogr_layers_to_geocontainer' crée une géodatasource comprenant des géolayers (format geoformat). Elle requiere
     la fonction layer_to_geoformat car elle boucle sur la fonction layer_to_geoformat, ce qui permet de récupérer les
     différentes géolayer et de les encapsuler dans une datasource.
 
@@ -2351,7 +2386,7 @@ def ogr_layers_to_geocontainer(path, field_name_filter=None, driver_name=None, b
     :param bbox_filter: if you want filter input feature with a given bbox
 
 
-    :return: géodatasource : un conteneur de layer au geoformat_lib, filtrées par le fiel_name_filter
+    :return: géodatasource : un conteneur de layer au geoformat, filtrées par le fiel_name_filter
     """
 
     # fonction qui permet de boucler sur la 'layer_to_geoformat'
@@ -3435,7 +3470,7 @@ def save(geolayer, path, output_type='TXT'):
 
 def load(path, input_type='TXT'):
     """
-    'load' est une fonction de téléchargement de layers au geoformat_lib. Elle permet de lire plusieurs formats (txt, bin ou
+    'load' est une fonction de téléchargement de layers au geoformat. Elle permet de lire plusieurs formats (txt, bin ou
     zip). Pour autant, le binaire proposé ici n'est pas exactement du binaire, cela reste à vérifier.
 
     :param load_path: chemin du fichier à télécharger
