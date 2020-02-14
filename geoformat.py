@@ -756,7 +756,7 @@ def geoformat_geom_type_to_ogr_geom_type(geoformat_geom_type):
     :return: (int) ogr geom type correspondance
     """
     if geoformat_geom_type.upper() == 'GEOMETRY':  # Geometry
-        return 0
+        return GEOMETRY_TYPE['Unknown']
     if geoformat_geom_type.upper() == 'POINT25D':  # Point25D
         return GEOMETRY_TYPE["Point25D"]
     if geoformat_geom_type.upper() == 'LINESTRING25D':  # LineString25D
