@@ -39,110 +39,151 @@ from osgeo import osr
 from geoformat_lib.conversion.geometry_conversion import bbox_extent_to_2d_bbox_extent, geometry_type_to_2d_geometry_type, geometry_to_2d_geometry, geolayer_to_2d_geolayer
 from geoformat_lib.explore_data.print_data import print_features_data_table, print_metadata_field_table
 
+__version__ = 20200213
 
-## OGR METADATA
+DATA_TYPE = {
+    "OFSTBoolean": 1,
+    "OFSTFloat32": 3,
+    "OFSTInt16": 2,
+    "OFSTNone": 0,
+    "OFTBinary": 8,
+    "OFTDate": 9,
+    "OFTDateTime": 11,
+    "OFTInteger": 0,
+    "OFTInteger64": 12,
+    "OFTInteger64List": 13,
+    "OFTIntegerList": 1,
+    "OFTReal": 2,
+    "OFTRealList": 3,
+    "OFTString": 4,
+    "OFTStringList": 5,
+    "OFTTime": 10,
+    "OFTWideString": 6,
+    "OFTWideStringList": 7
+}
 
-####  Data Type
-# OFSTBoolean = 1
-# OFSTFloat32 = 3
-# OFSTInt16 = 2
-# OFSTNone = 0
-# OFTBinary = 8
-# OFTDate = 9
-# OFTDateTime = 11
-# OFTInteger = 0
-# OFTInteger64 = 12
-# OFTInteger64List = 13
-# OFTIntegerList = 1
-# OFTReal = 2
-# OFTRealList = 3
-# OFTString = 4
-# OFTStringList = 5
-# OFTTime = 10
-# OFTWideString = 6
-# OFTWideStringList = 7
+GEOMETRY_TYPE = {
+    "25Bit": -2147483648,
+    "25DBit": -2147483648,
+    "CircularString": 8,
+    "CircularStringM": 2008,
+    "CircularStringZ": 1008,
+    "CircularStringZM": 3008,
+    "CompoundCurve": 9,
+    "CompoundCurveM": 2009,
+    "CompoundCurveZ": 1009,
+    "CompoundCurveZM": 3009,
+    "Curve": 13,
+    "CurveM": 2013,
+    "CurvePolygon": 10,
+    "CurvePolygonM": 2010,
+    "CurvePolygonZ": 1010,
+    "CurvePolygonZM": 3010,
+    "CurveZ": 1013,
+    "CurveZM": 3013,
+    "GeometryCollection": 7,
+    "GeometryCollection25D": -2147483641,
+    "GeometryCollectionM": 2007,
+    "GeometryCollectionZM": 3007,
+    "LineString": 2,
+    "LineString25D": -2147483646,
+    "LineStringM": 2002,
+    "LineStringZM": 3002,
+    "LinearRing": 101,
+    "MultiCurve": 11,
+    "MultiCurveM": 2011,
+    "MultiCurveZ": 1011,
+    "MultiCurveZM": 3011,
+    "MultiLineString": 5,
+    "MultiLineString25D": -2147483643,
+    "MultiLineStringM": 2005,
+    "MultiLineStringZM": 3005,
+    "MultiPoint": 4,
+    "MultiPoint25D": -2147483644,
+    "MultiPointM": 2004,
+    "MultiPointZM": 3004,
+    "MultiPolygon": 6,
+    "MultiPolygon25D": -2147483642,
+    "MultiPolygonM": 2006,
+    "MultiPolygonZM": 3006,
+    "MultiSurface": 12,
+    "MultiSurfaceM": 2012,
+    "MultiSurfaceZ": 1012,
+    "MultiSurfaceZM": 3012,
+    "NDR": 1,
+    "None": 100,
+    "Point": 1,
+    "Point25D": -2147483647,
+    "PointM": 2001,
+    "PointZM": 3001,
+    "Polygon": 3,
+    "Polygon25D": -2147483645,
+    "PolygonM": 2003,
+    "PolygonZM": 3003,
+    "PolyhedralSurface": 15,
+    "PolyhedralSurfaceM": 2015,
+    "PolyhedralSurfaceZ": 1015,
+    "PolyhedralSurfaceZM": 3015,
+    "Surface": 14,
+    "SurfaceM": 2014,
+    "SurfaceZ": 1014,
+    "SurfaceZM": 3014,
+    "TIN": 16,
+    "TINM": 2016,
+    "TINZ": 1016,
+    "TINZM": 3016,
+    "Triangle": 17,
+    "TriangleM": 2017,
+    "TriangleZ": 1017,
+    "TriangleZM": 3017,
+    "Unknown": 0,
+    "XDR": 0,
+}
 
+DATA_TYPE = {
+    "OFSTBoolean": 1,
+    "OFSTFloat32": 3,
+    "OFSTInt16": 2,
+    "OFSTNone": 0,
+    "OFTBinary": 8,
+    "OFTDate": 9,
+    "OFTDateTime": 11,
+    "OFTInteger": 0,
+    "OFTInteger64": 12,
+    "OFTInteger64List": 13,
+    "OFTIntegerList": 1,
+    "OFTReal": 2,
+    "OFTRealList": 3,
+    "OFTString": 4,
+    "OFTStringList": 5,
+    "OFTTime": 10,
+    "OFTWideString": 6,
+    "OFTWideStringList": 7
+}
 
-#### Geometry Type
-# wkb25Bit = -2147483648
-# wkb25DBit = -2147483648
-# wkbCircularString = 8
-# wkbCircularStringM = 2008
-# wkbCircularStringZ = 1008
-# wkbCircularStringZM = 3008
-# wkbCompoundCurve = 9
-# wkbCompoundCurveM = 2009
-# wkbCompoundCurveZ = 1009
-# wkbCompoundCurveZM = 3009
-# wkbCurve = 13
-# wkbCurveM = 2013
-# wkbCurvePolygon = 10
-# wkbCurvePolygonM = 2010
-# wkbCurvePolygonZ = 1010
-# wkbCurvePolygonZM = 3010
-# wkbCurveZ = 1013
-# wkbCurveZM = 3013
-# wkbGeometryCollection = 7
-# wkbGeometryCollection25D = -2147483641
-# wkbGeometryCollectionM = 2007
-# wkbGeometryCollectionZM = 3007
-# wkbLineString = 2
-# wkbLineString25D = -2147483646
-# wkbLineStringM = 2002
-# wkbLineStringZM = 3002
-# wkbLinearRing = 101
-# wkbMultiCurve = 11
-# wkbMultiCurveM = 2011
-# wkbMultiCurveZ = 1011
-# wkbMultiCurveZM = 3011
-# wkbMultiLineString = 5
-# wkbMultiLineString25D = -2147483643
-# wkbMultiLineStringM = 2005
-# wkbMultiLineStringZM = 3005
-# wkbMultiPoint = 4
-# wkbMultiPoint25D = -2147483644
-# wkbMultiPointM = 2004
-# wkbMultiPointZM = 3004
-# wkbMultiPolygon = 6
-# wkbMultiPolygon25D = -2147483642
-# wkbMultiPolygonM = 2006
-# wkbMultiPolygonZM = 3006
-# wkbMultiSurface = 12
-# wkbMultiSurfaceM = 2012
-# wkbMultiSurfaceZ = 1012
-# wkbMultiSurfaceZM = 3012
-# wkbNDR = 1
-# wkbNone = 100
-# wkbPoint = 1
-# wkbPoint25D = -2147483647
-# wkbPointM = 2001
-# wkbPointZM = 3001
-# wkbPolygon = 3
-# wkbPolygon25D = -2147483645
-# wkbPolygonM = 2003
-# wkbPolygonZM = 3003
-# wkbPolyhedralSurface = 15
-# wkbPolyhedralSurfaceM = 2015
-# wkbPolyhedralSurfaceZ = 1015
-# wkbPolyhedralSurfaceZM = 3015
-# wkbSurface = 14
-# wkbSurfaceM = 2014
-# wkbSurfaceZ = 1014
-# wkbSurfaceZM = 3014
-# wkbTIN = 16
-# wkbTINM = 2016
-# wkbTINZ = 1016
-# wkbTINZM = 3016
-# wkbTriangle = 17
-# wkbTriangleM = 2017
-# wkbTriangleZ = 1017
-# wkbTriangleZM = 3017
-# wkbUnknown = 0
-# wkbXDR = 0
+GEOFORMAT_GEOMETRY_TYPE = {
+    'LINESTRING',
+    'MULTIPOINT',
+    'GEOMETRYCOLLECTION',
+    'POINT',
+    'GEOMETRY',
+    'POLYGON',
+    'MULTIPOLYGON',
+    'MULTILINESTRING'}
 
-GEOFORMAT_GEOMETRY_TYPE = {'LINESTRING', 'MULTIPOINT', 'GEOMETRYCOLLECTION', 'POINT', 'GEOMETRY', 'POLYGON', 'MULTIPOLYGON', 'MULTILINESTRING'}
-
-__version__ = 20200203
+# OGR driver names
+OGR_FORMAT_ESRI_SHAPEFILE = "ESRI SHAPEFILE"
+OGR_FORMAT_POSTGRESQL = "OGR_FORMAT_POSTGRESQL"
+OGR_FORMAT_KML = "OGR_FORMAT_KML"
+OGR_FORMAT_XLSX = "OGR_FORMAT_XLSX"
+OGR_FORMAT_CSV = "CSV"
+OGR_FORMAT_GEOJSON = "OGR_FORMAT_GEOJSON"
+OGR_DRIVER_NAMES = (OGR_FORMAT_ESRI_SHAPEFILE,
+                    OGR_FORMAT_POSTGRESQL,
+                    OGR_FORMAT_KML,
+                    OGR_FORMAT_XLSX,
+                    OGR_FORMAT_CSV,
+                    OGR_FORMAT_GEOJSON)
 
 
 def version(version_value=__version__, verbose=True):
@@ -151,6 +192,7 @@ def version(version_value=__version__, verbose=True):
         return '{version_dev} version {version_number}'.format(version_dev=version_dev, version_number=version_value)
     else:
         return version_value
+
 
 
 ####
@@ -421,7 +463,7 @@ def clause_order_by(geolayer, order_parameters):
         if field_order.upper() == 'DESC' and order_by_list:
             order_by_list = sorted(order_by_list, reverse=True)
 
-        # add none value (if exists) in function of field_order
+        # add none value (if exists) in function of order_fields
         if len(none_value_i_feat) > 0:
             if order_by_list:
                 if field_order.upper() == 'ASC':
@@ -514,12 +556,14 @@ def field_statistics(geolayer, statistic_field, bessel_correction=True):
 
 
     statistic_fields :
-        structure example [(field_name_A, statistic_key), ((field_name_a, field_name_c), stastistic_key) ,(...),
-                            (field_name_X, statistic_key_1), (field_name_X, statistic_key_2)]
+        structure example [(field_name_A, statistic_key),
+                           ((field_name_a, field_name_c), statistic_key),
+                           (...),
+                           (field_name_X, statistic_key_1),
+                           (field_name_X, statistic_key_2)]
 
     bassel_correction : if True in case of VARIANCE calculation apply bessel correction :
         https://en.wikipedia.org/wiki/Bessel%27s_correction
-
 
     output structure : dict 
         output example : {  field_name_a: {statistic_key: statistic value}
@@ -527,25 +571,30 @@ def field_statistics(geolayer, statistic_field, bessel_correction=True):
                             field_name_x {statistic_key_1: statistic value,
                                          {statistic_key_2: statistic value}
                         }
-        
+
+    :param geolayer:
+    :param statistic_field: list of tuples
+    :param bessel_correction: boolean
+    :return: dict
     """
 
-    valid_field_type = set([0, 1, 2, 3, 10, 11, 12, 13])
-    statistic_keys = set(['SUM', 'MEAN', 'MIN', 'MAX', 'RANGE', 'STD', 'COUNT', 'FIRST', 'LAST', 'VARIANCE', 'WEIGHTED_MEAN', 'COVARIANCE'])
+    valid_field_type = {0, 1, 2, 3, 10, 11, 12, 13}
+    statistic_keys = {'SUM', 'MEAN', 'MIN', 'MAX', 'RANGE', 'STD', 'COUNT', 'FIRST', 'LAST', 'VARIANCE',
+                      'WEIGHTED_MEAN', 'COVARIANCE'}
 
     # test if field in statistic_field are valid
     for i_stat, (field_value, statistic_type) in enumerate(statistic_field):
         if isinstance(field_value, str):
             if 'fields' in geolayer['metadata']:
                 field_name_type = geolayer["metadata"]['fields'][field_value]['type']
-                if not field_name_type in valid_field_type or not statistic_type in statistic_keys:
+                if field_name_type not in valid_field_type or statistic_type not in statistic_keys:
                     statistic_field[i_stat] = None
         elif isinstance(field_value, (list, tuple, set)):
             for field_name in field_value:
                 if isinstance(field_name, str):
                     if 'fields' in geolayer['metadata']:
                         field_name_type = geolayer["metadata"]['fields'][field_name]['type']
-                        if not field_name_type in valid_field_type or not statistic_type in statistic_keys:
+                        if field_name_type not in valid_field_type or statistic_type not in statistic_keys:
                             statistic_field[i_stat] = None
         else:
             print('error : field_name type is not correct')
@@ -654,7 +703,7 @@ def field_statistics(geolayer, statistic_field, bessel_correction=True):
     for i_stat, (field_name, statistic_type) in enumerate(statistic_field):
         try:
             dico_result[field_name][statistic_type] = statistic_result[i_stat]
-        except:
+        except KeyError:
             dico_result[field_name] = {statistic_type: statistic_result[i_stat]}
 
     return dico_result
@@ -667,35 +716,35 @@ def ogr_geom_type_to_geoformat_geom_type(ogr_geom_type):
     :param ogr_geom_type: (int) OGR geometry type
     :return: (str) Geoformat geometry type
     """
-    if ogr_geom_type == -2147483647:
-        return 'Point25D'
-    if ogr_geom_type == -2147483646:
-        return 'LineString25D'
-    if ogr_geom_type == -2147483645:
-        return 'Polygon25D'
-    if ogr_geom_type == -2147483644:
-        return 'MultiPoint25D'
-    if ogr_geom_type == -2147483643:
-        return 'MultiLineString25D'
-    if ogr_geom_type == -2147483642:
-        return 'MultiPolygon25D'
     if ogr_geom_type == 0:
         return 'Geometry'
-    if ogr_geom_type == 1:
+    if ogr_geom_type == GEOMETRY_TYPE['Point25D']:
+        return 'Point25D'
+    if ogr_geom_type == GEOMETRY_TYPE['LineString25D']:
+        return 'LineString25D'
+    if ogr_geom_type == -GEOMETRY_TYPE['Polygon25D']:
+        return 'Polygon25D'
+    if ogr_geom_type == GEOMETRY_TYPE['MultiPoint25D']:
+        return 'MultiPoint25D'
+    if ogr_geom_type == GEOMETRY_TYPE['MultiLineString25D']:
+        return 'MultiLineString25D'
+    if ogr_geom_type == GEOMETRY_TYPE['MultiPolygon25D']:
+        return 'MultiPolygon25D'
+    if ogr_geom_type == GEOMETRY_TYPE['Point']:
         return 'Point'
-    if ogr_geom_type == 2:
+    if ogr_geom_type == GEOMETRY_TYPE['LineString']:
         return 'LineString'
-    if ogr_geom_type == 3:
+    if ogr_geom_type == GEOMETRY_TYPE['Polygon']:
         return 'Polygon'
-    if ogr_geom_type == 4:
+    if ogr_geom_type == GEOMETRY_TYPE['MultiPoint']:
         return 'MultiPoint'
-    if ogr_geom_type == 5:
+    if ogr_geom_type == GEOMETRY_TYPE['MultiLineString']:
         return 'MultiLineString'
-    if ogr_geom_type == 6:
+    if ogr_geom_type == GEOMETRY_TYPE['MultiPolygon']:
         return 'MultiPolygon'
-    if ogr_geom_type == 7:
+    if ogr_geom_type == GEOMETRY_TYPE['GeometryCollection']:
         return 'GeometryCollection'
-    if ogr_geom_type == 100:
+    if ogr_geom_type == GEOMETRY_TYPE['None']:
         return 'No Geometry'
 
 
@@ -706,36 +755,36 @@ def geoformat_geom_type_to_ogr_geom_type(geoformat_geom_type):
     :param geoformat_geom_type: (str) Geoformat geometry type
     :return: (int) ogr geom type correspondance
     """
-    if geoformat_geom_type.upper() == 'POINT25D':  # Point25D
-        return -2147483647
-    if geoformat_geom_type.upper() == 'LINESTRING25D':  # LineString25D
-        return -2147483646
-    if geoformat_geom_type.upper() == 'POLYGON25D':  # Polygon25D
-        return -2147483645
-    if geoformat_geom_type.upper() == 'MULTIPOINT25D':  # MultiPoint25D
-        return -2147483644
-    if geoformat_geom_type.upper() == 'MULTILINESTRING25D':  # MultiLineString25D
-        return -2147483643
-    if geoformat_geom_type.upper() == 'MULTIPOLYGON25D':  # MultiPolygon25D
-        return -2147483642
     if geoformat_geom_type.upper() == 'GEOMETRY':  # Geometry
-        return 0
+        return GEOMETRY_TYPE['Unknown']
+    if geoformat_geom_type.upper() == 'POINT25D':  # Point25D
+        return GEOMETRY_TYPE["Point25D"]
+    if geoformat_geom_type.upper() == 'LINESTRING25D':  # LineString25D
+        return GEOMETRY_TYPE["LineString25D"]
+    if geoformat_geom_type.upper() == 'POLYGON25D':  # Polygon25D
+        return GEOMETRY_TYPE["Polygon25D"]
+    if geoformat_geom_type.upper() == 'MULTIPOINT25D':  # MultiPoint25D
+        return GEOMETRY_TYPE["MultiPoint25D"]
+    if geoformat_geom_type.upper() == 'MULTILINESTRING25D':  # MultiLineString25D
+        return GEOMETRY_TYPE["MultiLineString25D"]
+    if geoformat_geom_type.upper() == 'MULTIPOLYGON25D':  # MultiPolygon25D
+        return GEOMETRY_TYPE["MultiPolygon25D"]
     if geoformat_geom_type.upper() == 'POINT':  # Point
-        return 1
+        return GEOMETRY_TYPE["Point"]
     if geoformat_geom_type.upper() == 'LINESTRING':  # LineString
-        return 2
+        return GEOMETRY_TYPE["LineString"]
     if geoformat_geom_type.upper() == 'POLYGON':  # Polygon
-        return 3
+        return GEOMETRY_TYPE["Polygon"]
     if geoformat_geom_type.upper() == 'MULTIPOINT':  # MultiPoint
-        return 4
+        return GEOMETRY_TYPE["MultiPoint"]
     if geoformat_geom_type.upper() == 'MULTILINESTRING':  # MultiLineString
-        return 5
+        return GEOMETRY_TYPE["MultiLineString"]
     if geoformat_geom_type.upper() == 'MULTIPOLYGON':  # MultiPolygon
-        return 6
+        return GEOMETRY_TYPE["MultiPolygon"]
     if geoformat_geom_type.upper() == 'GEOMETRYCOLLECTION':  # GeometryCollection
-        return 7
-    if geoformat_geom_type.upper() == 'NO GEOMETRY':  # No Geometry
-        return 100
+        return GEOMETRY_TYPE["GeometryCollection"]
+    if geoformat_geom_type.upper() == 'NO GEOMETRY' or geoformat_geom_type is None:  # No Geometry
+        return GEOMETRY_TYPE["None"]
 
 
 def upgrade_geometry(geometry, geometry_type_filter=None):
@@ -895,7 +944,7 @@ def verify_geom_compatibility(driver_name, metadata_geometry_type):
 
     set_geometry_type = set(metadata_geometry_type)
 
-    if driver_name.upper() == 'ESRI SHAPEFILE':
+    if driver_name.upper() == OGR_FORMAT_ESRI_SHAPEFILE:
         # POLYGON
         set_polygon = {'NO GEOMETRY', 'POLYGON', 'MULTIPOLYGON'} #set(['No Geometry', 'Polygon', 'MultiPolygon'])
         if len(set_geometry_type) <= 3 and len(set_geometry_type.difference(set_polygon)) == 0:
@@ -909,13 +958,13 @@ def verify_geom_compatibility(driver_name, metadata_geometry_type):
         if len(set_geometry_type) <= 3 and len(set_geometry_type.difference(set_point)) == 0:
             return 1
 
-    if driver_name.upper() == 'POSTGRESQL':
+    if driver_name.upper() == OGR_FORMAT_POSTGRESQL:
         if len(set_geometry_type) > 1:
             return 0
         else:
             return geoformat_geom_type_to_ogr_geom_type(metadata_geometry_type[0])
 
-    if driver_name.upper() == 'GEOJSON':
+    if driver_name.upper() == OGR_FORMAT_GEOJSON:
         return 0
 
 
@@ -2122,7 +2171,7 @@ def ogr_layer_to_geolayer(path, layer_id=None, field_name_filter=None, driver_na
     :param bbox_filter if wout want make a bbox filter when you import data
 
 
-    :return: geolayer : layer au format geoformat_lib basé sur le fichier path renseigné en entrée filtrées par field_name_filter
+    :return: geolayer : layer au format geoformat basé sur le fichier path renseigné en entrée filtrées par field_name_filter
     """
 
     # création de la layer geolayer (conteneur de base)
@@ -2340,7 +2389,7 @@ def ogr_layer_to_geolayer(path, layer_id=None, field_name_filter=None, driver_na
 def ogr_layers_to_geocontainer(path, field_name_filter=None, driver_name=None, bbox_extent=True, bbox_filter=None,
                                feature_limit=None, feature_serialize=False):
     """
-    'ogr_layers_to_geocontainer' crée une géodatasource comprenant des géolayers (format geoformat_lib). Elle requiere
+    'ogr_layers_to_geocontainer' crée une géodatasource comprenant des géolayers (format geoformat). Elle requiere
     la fonction layer_to_geoformat car elle boucle sur la fonction layer_to_geoformat, ce qui permet de récupérer les
     différentes géolayer et de les encapsuler dans une datasource.
 
@@ -2351,7 +2400,7 @@ def ogr_layers_to_geocontainer(path, field_name_filter=None, driver_name=None, b
     :param bbox_filter: if you want filter input feature with a given bbox
 
 
-    :return: géodatasource : un conteneur de layer au geoformat_lib, filtrées par le fiel_name_filter
+    :return: géodatasource : un conteneur de layer au geoformat, filtrées par le fiel_name_filter
     """
 
     # fonction qui permet de boucler sur la 'layer_to_geoformat'
@@ -2460,21 +2509,31 @@ def ogr_layers_to_geocontainer(path, field_name_filter=None, driver_name=None, b
 
 # -----------------------------------------------------------------------------------------------------------------------
 
-def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, field_order=False, feature_serialize=False):
+def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, order_fields=False, feature_serialize=False):
     """
-    'geolayer_to_ogr_layer' est une procedure qui permet d'exporter une géolayer dans plusieurs format : esri shapefile,
-    kml, xlsx, postegresql. La layer peut être attributaire et/ou géométrique
+    'geolayer_to_ogr_layer' exports a geolayer to several formats:
+        - esri shapefile
+        - kml
+        - xlsx
+        - postgresql
+        - geojson
+
+    The geolayer can be #TODO translate "attributaire et/ou géométrique"
 
     Example ogr_options : ogr_options=['OVERWRITE=YES']
 
-    :param geolayer: layer au géoformat
-    :param path: le chemin où aller l'exporter
-    :param driver_name: le format dans laquelle l'exporter
-
+    :param geolayer: layer
+    :param path: export path
+    :param driver_name: output format
+    :param ogr_options: TODO
+    :param order_fields: TODO
+    :param feature_serialize: TODO
     """
 
     # création de l'ensemble des informations pour créer un fichier au format SIG
     # création d'un driver
+    if driver_name.upper() not in OGR_DRIVER_NAMES:
+        raise ValueError("The given driver name {} is not correct.".format(driver_name))
     driver = ogr.GetDriverByName(driver_name)
 
     # récupération du path en 2 parties : la racine et l'extension
@@ -2482,27 +2541,27 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, field_o
 
     # test si il y a pas une extension
     if ext == '':
-        # alors c'est un dossier ou un l'adresse d'une base de données
+        # alors c'est un dossier ou l'adresse d'une base de données
         # recupération du nom de la layer
         layer_name = geolayer['metadata']['name']
         # si le chemin est bien un dossier existant
         if os.path.isdir(root):
             # récupération de l'extension suivant le driver_name
-            # attention rajouter d'autres driver name
-            if driver_name.upper() == 'ESRI SHAPEFILE':
+            # TODO add other drivers
+            if driver_name.upper() == OGR_FORMAT_ESRI_SHAPEFILE:
                 # if geometry in geolayer
                 if 'geometry_ref' in geolayer["metadata"]:
                     new_ext = '.shp'
                 # else we write only dbf
                 else:
                     new_ext = '.dbf'
-            elif driver_name.upper() == 'KML':
+            elif driver_name.upper() == OGR_FORMAT_KML:
                 new_ext = '.kml'
-            elif driver_name.upper() == 'XLSX':
+            elif driver_name.upper() == OGR_FORMAT_XLSX:
                 new_ext = '.xlsx'
-            elif driver_name.upper() == 'CSV':
+            elif driver_name.upper() == OGR_FORMAT_CSV:
                 new_ext = '.csv'
-            elif driver_name.upper() == 'GEOJSON':
+            elif driver_name.upper() == OGR_FORMAT_GEOJSON:
                 new_ext = '.geojson'
             else:
                 sys.exit('format non pris en compte')
@@ -2510,30 +2569,30 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, field_o
         else:
             # Then we suppose that is a datasource
             if ogr.Open(root) is not None:
-                if driver_name.upper() == 'POSTGRESQL':
+                if driver_name.upper() == OGR_FORMAT_POSTGRESQL:
                     new_path = path
+                else:
+                    raise ValueError("Given file is a datasource but the driver_name is not {}".format(OGR_FORMAT_POSTGRESQL))
             else:
-                sys.exit("your path does not exists or is invalid")
+                raise FileNotFoundError("Your path does not exists or is invalid")
         data_source = driver.CreateDataSource(new_path)
     else:
-        if driver_name == 'XLSX':
+        if driver_name == OGR_FORMAT_XLSX:
             # on test s'il existe
             data_source = driver.Open(path, 1)
             if not data_source:
-                print('create')
                 data_source = driver.CreateDataSource(path)
-            else:
-                print('exist')
         else:
             # alors c'est un fichier
             data_source = driver.CreateDataSource(path)
 
-    # récupération dans geolayer des informations nécessaire à la création d'une layer : nom, projection, geometry_type
+    # récupération dans geolayer des informations nécessaires à la création d'une layer : nom, projection, geometry_type
     layer_name = geolayer['metadata']['name']
     layer_crs = None
-    layer_ogr_geom_type = 100
+    layer_ogr_geom_type = geoformat_geom_type_to_ogr_geom_type(geoformat_geom_type=None)
 
     if 'geometry_ref' in geolayer['metadata']:
+        layer_crs = None
         if 'crs' in geolayer['metadata']['geometry_ref']:
             crs_data = geolayer['metadata']['geometry_ref']['crs']
             # from EPSG
@@ -2546,26 +2605,28 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, field_o
                     layer_crs = osr.SpatialReference(crs_data)
                 except:
                     # si le format n'est pas reconnu tant pis pas de ref spatiale
-                    print('warning projection not recognize')
+                    print('WARNING: projection not recognized')
             else:
-                print('crs value must be a ESPG code or a  OGC WKT projection')
+                print('WARNING: crs value must be an ESPG code or a OGC WKT projection')
 
         if 'type' in geolayer['metadata']['geometry_ref']:
             layer_ogr_geom_type = verify_geom_compatibility(driver_name, geolayer['metadata']['geometry_ref']['type'])
+        else:
+            raise ValueError("A type shall be found in geometry_ref.")
 
-    if 'feature_serialize' in geolayer['metadata'].keys():
+    if 'feature_serialize' in geolayer['metadata']:
         feature_serialize = geolayer['metadata']['feature_serialize']
 
     # création réelle de la layer
-    if ogr_options:
-        layer = data_source.CreateLayer(layer_name, srs=layer_crs, geom_type=layer_ogr_geom_type, options=ogr_options)
-    else:
-        layer = data_source.CreateLayer(layer_name, srs=layer_crs, geom_type=layer_ogr_geom_type)
+    layer = data_source.CreateLayer(layer_name,
+                                    srs=layer_crs,
+                                    geom_type=layer_ogr_geom_type,
+                                    options=ogr_options)
 
     # création des fields (structure du fichier)
     # si l'on souhaite que l'ordre d'apparition des champs soit conservée
     if 'fields' in geolayer['metadata']:
-        if field_order:
+        if order_fields:
             field_name_list = [0] * len(geolayer['metadata']['fields'])
             for field_name in geolayer['metadata']['fields']:
                 field_name_list[geolayer['metadata']['fields'][field_name]['index']] = field_name
@@ -2622,15 +2683,14 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, field_o
             for field_name in geolayer['metadata']['fields']:
                 # we recuperate true field name [in case it has been truncated]
                 true_field_name = ct_field_name[field_name]
-                if field_name in feature_geoformat['attributes']:
-                    value_field = feature_geoformat['attributes'][field_name]
-                    # if field value is not NULL
-                    if value_field is not None:
-                        # write data if error change field_value to string
-                        try:
-                            feature_ogr.SetField(true_field_name, value_field)
-                        except NotImplementedError:
-                            feature_ogr.SetField(true_field_name, str(value_field))
+                value_field = feature_geoformat['attributes'].get(field_name)
+                # if field value exists and is not NULL
+                if value_field is not None:
+                    # write data if error change field_value to string
+                    try:
+                        feature_ogr.SetField(true_field_name, value_field)
+                    except NotImplementedError:
+                        feature_ogr.SetField(true_field_name, str(value_field))
 
         layer.CreateFeature(feature_ogr)
 
@@ -3435,7 +3495,7 @@ def save(geolayer, path, output_type='TXT'):
 
 def load(path, input_type='TXT'):
     """
-    'load' est une fonction de téléchargement de layers au geoformat_lib. Elle permet de lire plusieurs formats (txt, bin ou
+    'load' est une fonction de téléchargement de layers au geoformat. Elle permet de lire plusieurs formats (txt, bin ou
     zip). Pour autant, le binaire proposé ici n'est pas exactement du binaire, cela reste à vérifier.
 
     :param load_path: chemin du fichier à télécharger
