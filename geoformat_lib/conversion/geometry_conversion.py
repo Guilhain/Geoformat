@@ -101,3 +101,25 @@ def geolayer_to_2d_geolayer(input_geolayer):
         new_geolayer['features'][i_feat] = output_feature
 
     return new_geolayer
+
+
+def envelope_to_bbox(envelope):
+    """
+    Convert envelope to bbox
+        format (x_min, y_min, x_max, y_max)
+    :param envelope:
+    :return: (x_min, y_min, x_max, y_max)
+    """
+
+    return envelope[0], envelope[2], envelope[1], envelope[3]
+
+
+def bbox_to_envelope(bbox):
+    """
+    Convert bbox to envelope
+        format (x_min, x_max, y_min, y_max)
+    :param bbox:
+    :return: (x_min, x_max, y_min, y_max)
+    """
+
+    return bbox[0], bbox[2], bbox[1], bbox[3]

@@ -36,10 +36,24 @@ import zlib
 from osgeo import ogr
 from osgeo import osr
 
-from geoformat_lib.conversion.geometry_conversion import bbox_extent_to_2d_bbox_extent, geometry_type_to_2d_geometry_type, geometry_to_2d_geometry, geolayer_to_2d_geolayer
+# predicates
+from geoformat_lib.geoprocessing.connectors.predicates import point_intersects_point, point_intersects_segment, \
+    point_intersects_bbox, segment_intersects_bbox, segment_intersects_segment, bbox_intersects_bbox, \
+    point_position_segment, point_position_segment, ccw_or_cw_segments
+
+# operations
+from geoformat_lib.geoprocessing.connectors.operations import coordinates_to_point, segment_to_bbox, coordinates_to_bbox
+
+# conversions
+from geoformat_lib.conversion.geometry_conversion import bbox_extent_to_2d_bbox_extent, \
+    geometry_type_to_2d_geometry_type, geometry_to_2d_geometry, geolayer_to_2d_geolayer,\
+    envelope_to_bbox, bbox_to_envelope
+
+# data printing
 from geoformat_lib.explore_data.print_data import print_features_data_table, print_metadata_field_table
 
-__version__ = 20200213
+
+__version__ = 20200216
 
 DATA_TYPE = {
     "OFSTBoolean": 1,
@@ -1686,28 +1700,6 @@ def reproject_geolayer(geolayer, out_crs, in_crs=None, bbox_extent=True):
     return geolayer
 
 
-def envelope_to_bbox(envelope):
-    """
-    Convert envelope to bbox
-        format (x_min, y_min, x_max, y_max)
-    :param envelope:
-    :return: (x_min, y_min, x_max, y_max)
-    """
-
-    return envelope[0], envelope[2], envelope[1], envelope[3]
-
-
-def bbox_to_envelope(bbox):
-    """
-    Convert bbox to envelope
-        format (x_min, x_max, y_min, y_max)
-    :param bbox:
-    :return: (x_min, x_max, y_min, y_max)
-    """
-
-    return bbox[0], bbox[2], bbox[1], bbox[3]
-
-
 def extent_bbox(bbox, extent):
     (x_min, y_min, x_max, y_max) = bbox
     x_min = x_min - extent
@@ -1790,130 +1782,6 @@ def union_by_split(geometry_list, split_factor=2):
 
         else:
             return geometry_list[0]
-
-
-def bbox_intersects_bbox(bbox_a, bbox_b):
-    """
-    This function return a Truth Value Testing (True False) that qualifies the rectangle intersection
-
-
-    True : bbox intersects
-    False : bbox doesn't intersects
-
-    The algorithm is inspired from : http://stackoverflow.com/questions/13390333/two-rectangles-intersection
-                                    IA  : https://web.archive.org/web/*/http://stackoverflow.com/questions/13390333/two-rectangles-intersection
-
-        Input :
-            bbox_a : first boundary box
-            bbox_b : second boundary box
-
-        Output :
-            result (boolean) : True or False
-
-    """
-    (x_min_a, y_min_a, x_max_a, y_max_a) = bbox_a
-    (x_min_b, y_min_b, x_max_b, y_max_b) = bbox_b
-
-    return x_min_a <= x_max_b and x_max_a >= x_min_b and y_min_a <= y_max_b and y_max_a >= y_min_b
-
-
-def segment_to_bbox(segment):
-    """
-    Send bbox to a given segment
-    """
-    x, y = zip(*segment)
-
-    return min(x), min(y), max(x), max(y)
-
-
-def segment_intersects_segment(segment_a, segment_b):
-    """"
-
-    """
-    (pointA1, pointA2) = segment_a
-    (pointB1, pointB2) = segment_b
-    segment_a_1 = (pointA2, pointB1)
-    segment_a_2 = (pointA2, pointB2)
-    segment_b_1 = (pointB2, pointA1)
-    segment_b_2 = (pointB2, pointA2)
-
-    (ptAx, ptAy) = segment_a[0]
-    (ptBx, ptBy) = segment_a[1]
-    (ptCx, ptCy) = segment_a_1[1]
-
-    a = (ptBx - ptAx) * (ptCy - ptAy)
-    b = (ptBy - ptAy) * (ptCx - ptAx)
-    if a > b:
-        ccw_segment_a_1 = 'CCW'
-    elif a < b:
-        ccw_segment_a_1 = 'CW'
-    else:
-        ccw_segment_a_1 = False
-
-    (ptCx, ptCy) = segment_a_2[1]
-
-    a = (ptBx - ptAx) * (ptCy - ptAy)
-    b = (ptBy - ptAy) * (ptCx - ptAx)
-    if a > b:
-        ccw_segment_a_2 = 'CCW'
-    elif a < b:
-        ccw_segment_a_2 = 'CW'
-    else:
-        ccw_segment_a_2 = False
-
-    (ptAx, ptAy) = segment_b[0]
-    (ptBx, ptBy) = segment_b[1]
-    (ptCx, ptCy) = segment_b_1[1]
-
-    a = (ptBx - ptAx) * (ptCy - ptAy)
-    b = (ptBy - ptAy) * (ptCx - ptAx)
-    if a > b:
-        ccw_segment_b_1 = 'CCW'
-    elif a < b:
-        ccw_segment_b_1 = 'CW'
-    else:
-        ccw_segment_b_1 = False
-
-    (ptCx, ptCy) = segment_b_2[1]
-
-    a = (ptBx - ptAx) * (ptCy - ptAy)
-    b = (ptBy - ptAy) * (ptCx - ptAx)
-    if a > b:
-        ccw_segment_b_2 = 'CCW'
-    elif a < b:
-        ccw_segment_b_2 = 'CW'
-    else:
-        ccw_segment_b_2 = False
-
-    # If segments are parallels
-    if ccw_segment_a_1 is False and ccw_segment_a_2 is False and ccw_segment_b_1 is False and ccw_segment_b_2 is False:
-        segment_a_bbox = segment_to_bbox(segment_a)
-        segment_b_bbox = segment_to_bbox(segment_b)
-        return bbox_intersects_bbox(segment_a_bbox, segment_b_bbox)
-    else:
-        if ccw_segment_a_1 != ccw_segment_a_2:
-            if ccw_segment_b_1 != ccw_segment_b_2:
-                return True
-        return False
-
-
-def segment_intersects_bbox(segment, bbox):
-    """
-        Output :
-            result (boolean) : True or False
-    """
-    (x_min, y_min, x_max, y_max) = bbox
-    # if segment bbox intersect other bbox so segment intersect bbox :)
-    segmentSideE = ((x_min, y_min), (x_min, y_max))
-    segmentSideN = ((x_min, y_max), (x_max, y_max))
-    segmentSideW = ((x_max, y_max), (x_max, y_min))
-    segmentSideS = ((x_max, y_min), (x_min, y_min))
-    sideSegments = (segmentSideE, segmentSideN, segmentSideW, segmentSideS)
-    for side in sideSegments:
-        if segment_intersects_segment(segment, side):
-            return True
-
-    return False
 
 
 def geometry_to_coordinates_list(geometry, geometry_type_filter=None):
@@ -2844,48 +2712,6 @@ def pairwise(iterable):
     a, b = itertools.tee(iterable)
     next(b, None)
     return zip(a, b)
-
-
-def coordinates_to_point(coordinates):
-    """
-    With geometry coordinates this function return each point individually in iterator
-    :param coordinates
-    :yield point coordinate
-    """
-
-    if isinstance(coordinates[0], (int, float)):
-        yield coordinates
-    else:
-        for inner_coordinates in coordinates:
-            for point in coordinates_to_point(inner_coordinates):
-                yield point
-
-
-def coordinates_to_bbox(coordinates):
-    """
-    This function return boundaries box (bbox) from geometry coordinates.
-    It's works with 2 to n-dimentional data.
-    (x_min, y_min, n_min, x_max, y_max, n_max)
-
-    """
-
-    # loop on each coordinates
-    for i_pt, point in enumerate(coordinates_to_point(coordinates)):
-        # create empty bbox at first iteration
-        if i_pt == 0:
-            bbox = [None] * (len(point) * 2)
-        # loop on dimension of coordinate
-        for i_coord, pt_coord in enumerate(point):
-            # add data at firt iteration
-            if i_pt == 0:
-                bbox[i_coord] = pt_coord
-
-            test_value_min_tuple = (bbox[i_coord], pt_coord)
-            bbox[i_coord] = min(value for value in test_value_min_tuple if value is not None)
-            test_value_max_tuple = (bbox[i_coord + len(point)], pt_coord)
-            bbox[i_coord + len(point)] = max(value for value in test_value_max_tuple if value is not None)
-
-    return tuple(bbox)
 
 
 def len_coordinates(coordinates):

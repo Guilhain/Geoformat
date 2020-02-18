@@ -273,32 +273,30 @@ def test_create_grid_index(parameters):
     return to_return
 
 
-if __name__ == "__main__":
+# testing point_to_g_id
+point_to_g_id_error = False
+for id_parameters in point_to_g_id_parameters:
+    in_error = test_point_to_g_id(point_to_g_id_parameters[id_parameters])
+    if in_error:
+        point_to_g_id_error = True
+        print("The parameters #{} returned errors: ".format(id_parameters))
 
-    # testing point_to_g_id
-    point_to_g_id_error = False
-    for id_parameters in point_to_g_id_parameters:
-        in_error = test_point_to_g_id(point_to_g_id_parameters[id_parameters])
-        if in_error:
-            point_to_g_id_error = True
-            print("The parameters #{} returned errors: ".format(id_parameters))
+if point_to_g_id_error is False:
+    print('point_to_g_id is OK')
+else:
+    print('point_to_g_id is KO')
 
-    if point_to_g_id_error is False:
-        print('point_to_g_id is OK')
-    else:
-        print('point_to_g_id is KO')
+# testing create_grid_index
+create_grid_index_parameters_error = False
+for id_parameters in create_grid_index_parameters:
+    in_error = test_create_grid_index(create_grid_index_parameters[id_parameters])
+    if in_error:
+        create_grid_index_parameters_error = True
+        print("The parameters #{} returned errors: ".format(id_parameters))
+        for error in in_error:
+            print("\t", error)
 
-    # testing create_grid_index
-    create_grid_index_parameters_error = False
-    for id_parameters in create_grid_index_parameters:
-        in_error = test_create_grid_index(create_grid_index_parameters[id_parameters])
-        if in_error:
-            create_grid_index_parameters_error = True
-            print("The parameters #{} returned errors: ".format(id_parameters))
-            for error in in_error:
-                print("\t", error)
-
-    if create_grid_index_parameters_error is False:
-        print('create_grid_index OK')
-    else:
-        print('create_grid_index KO')
+if create_grid_index_parameters_error is False:
+    print('create_grid_index OK')
+else:
+    print('create_grid_index KO')
