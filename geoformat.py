@@ -802,7 +802,9 @@ def geoformat_geom_type_to_ogr_geom_type(geoformat_geom_type):
 
 def upgrade_geometry(geometry, geometry_type_filter=None):
     """
-    Transform a given geometry to a GeometryCollection, all inside geometries are transformed to MULTI geometries
+    Transform a given geometry to a GeometryCollection, all inside geometries are transformed to MULTI geometries.
+    Optionally you can add a geometry_type_filter (if you'r geometry input is an GeometryCollection) in this case only 
+    filtred geometry type will be return
     """
     if isinstance(geometry, dict):
         if geometry['type'].upper() == 'GEOMETRYCOLLECTION':
@@ -1016,7 +1018,7 @@ def multi_to_single_geom(geometry, bbox=True):
             yield geometry
 
 
-def multi_to_single_geom_layer(geolayer):
+def multi_to_single_geom_geolayer(geolayer):
     # creation de l'output en copiant les metadata de l'input
     geolayer_out = copy.deepcopy(geolayer)
 
