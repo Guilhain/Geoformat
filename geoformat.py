@@ -208,7 +208,6 @@ def version(version_value=__version__, verbose=True):
         return version_value
 
 
-
 ####
 #
 # CLAUSE
