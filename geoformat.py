@@ -53,7 +53,7 @@ from geoformat_lib.conversion.geometry_conversion import bbox_extent_to_2d_bbox_
 from geoformat_lib.explore_data.print_data import print_features_data_table, print_metadata_field_table
 
 
-__version__ = 20200218
+__version__ = 20200219
 
 DATA_TYPE = {
     "OFSTBoolean": 1,
