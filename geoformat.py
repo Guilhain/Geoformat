@@ -1350,7 +1350,10 @@ def line_merge(geometry, bbox=True):
 
     # save bbox info
     if bbox and 'bbox' in geometry:
-        bbox = geometry['bbox']
+        bbox_output = geometry['bbox']
+    else:
+        bbox_ouput = None
+
     # force input geometry to geometry collection
     geometry_collection = geometry_to_geometry_collection(geometry)
     # loop on each geometry
@@ -1361,20 +1364,27 @@ def line_merge(geometry, bbox=True):
             merged_geometry = merge_loop_over_single_linestring(geometry)
         else:
             merged_geometry = geometry
+
+        # add bbox geometry if required
+        if bbox:
+            if not 'bbox' in merged_geometry:
+                merged_geometry['bbox'] = coordinates_to_bbox(merged_geometry['coordinates'])
+            if i_geom == 0:
+                bbox_geometry_collection = merged_geometry['bbox']
+            else:
+                bbox_geometry_collection = bbox_union(bbox_geometry_collection, merged_geometry['bbox'])
+
         new_geometry_collection['geometries'][i_geom] = merged_geometry
+
+
+    if bbox:
+        new_geometry_collection['bbox'] = bbox_geometry_collection
 
     # return output
     if len(new_geometry_collection['geometries']) > 1:
-        if bbox:
-            new_geometry_collection['bbox'] = bbox
-
         return new_geometry_collection
     else:
-        new_geometry = new_geometry_collection['geometries'][0]
-        if bbox:
-            new_geometry['bbox'] = bbox
-
-        return new_geometry
+        return new_geometry_collection['geometries'][0]
 
 
 def euclidean_distance(point_a, point_b):
