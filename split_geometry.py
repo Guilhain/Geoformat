@@ -1,5 +1,6 @@
 import geoformat
 import copy
+import json
 from operator import itemgetter
 
 
@@ -15,7 +16,8 @@ def split_segment_by_point(segment, point):
         point_begin_segment = segment[0]
         point_end_segment = segment[0]
         if point == point_begin_segment or point == point_end_segment:
-            yield segment
+            pass
+            #yield segment
         else:
             segment_a = point_begin_segment, point
             segment_b = point, point_end_segment
@@ -47,7 +49,6 @@ def segment_list_to_linestring(segment_list, bbox=True):
 
     # transform segment to fake linestring
     fake_multi_linestring = {'type': 'MultiLinestring', 'coordinates': segment_list}
-    print(fake_multi_linestring)
     return geoformat.line_merge(geometry=fake_multi_linestring, bbox=bbox)
 
 
@@ -66,7 +67,9 @@ def linestring_split_by_point(linestring, point, bbox=True):
                 point_to_cut = []
                 if geoformat.point_intersects_segment(_point, segment):
                     point_to_cut.append(_point)
+
             if point_to_cut:
+                print('coin', point_to_cut)
                 # if more than 1 point we have to order points with distance begin point of segment
                 if len(point_to_cut) > 1:
                     begin_point = segment[0]
@@ -79,23 +82,22 @@ def linestring_split_by_point(linestring, point, bbox=True):
                 # TODO (WIP) a same segment can be cut by different points
                 for ___point in point_to_cut:
                     for i_split, splited_segment in enumerate(split_segment_by_point(segment, ___point)):
-                        segment_list[-1].append(splited_segment)
+                        segment_list_splited[-1].append(splited_segment)
                         if i_split == 0:
-                            segment_list.append([])
+                            segment_list_splited.append([])
+                            # TODO question when point in split segment by point is begin or end of segment do you have
+                            #  to return a new segment ?
                     segment = splited_segment
             else:
-                segment_list[-1].append(segment)
+                segment_list_splited[-1].append(segment)
+
+        print(len(segment_list_splited))
         for segment_list in segment_list_splited:
+            print(segment_list)
             linestring = segment_list_to_linestring(segment_list, bbox=bbox)
             geometries_to_return.append(linestring)
 
-    return {'type': 'GeometryCollection', 'coordinates':geometries_to_return}
-
-
-
-
-
-
+    return {'type': 'GeometryCollection', 'geometries': geometries_to_return}
 
 
 segment = ((-10, -10), (10, 10))
@@ -120,20 +122,36 @@ from tests.data.geometries import LINESTRING, POINT, MULTILINESTRING, MULTIPOINT
 #             max_i_feat = i_feat
 
 
-testing_linestring = {'type': 'LineString', 'coordinates': [[641630.0, 6779369.0], [644087.0, 6779457.0], [645285.0, 6779558.0], [647006.0, 6779454.0], [648096.0, 6779214.0], [650977.0, 6778104.0], [651810.0, 6777866.0], [652669.0, 6777691.0], [656031.0, 6777581.0], [658330.0, 6776346.0], [661523.0, 6776041.0], [665111.0, 6776876.0], [667756.0, 6777208.0], [675574.0, 6773514.0]], 'bbox': (641630.0, 6773514.0, 675574.0, 6779558.0)}
 
-# print(MULTILINESTRING)
+testing_linestring = {"type": "LineString", "coordinates": [[641630, 6779369], [644087, 6779457], [645285, 6779558], [647006, 6779454], [648096, 6779214], [650977, 6778104], [651810, 6777866], [652669, 6777691], [656031, 6777581], [658330, 6776346], [661523, 6776041], [665111, 6776876], [667756, 6777208], [675574, 6773514]]}
+testing_point = {"type": "MultiPoint", "coordinates": [[644087, 6779457]]}
+
+sql_request = """
+with geom as (
+SELECT 
+ST_GeomFromGeoJSON('{linestring}') linestring,
+ST_GeomFromGeoJSON('{point}') point
+
+)
+
+SELECT 
+ST_AsGeoJSON(st_split(linestring, point)) FROM geom
+
+""".format(linestring=json.dumps(testing_linestring), point=json.dumps(testing_point))
+print(sql_request)
+
 
 segment_list = []
 for segment in geoformat.coordinates_to_segment(testing_linestring['coordinates']):
     segment_list.append(segment)
 
-print(testing_linestring)
-# TODO : seems to have a problem with bbox in line_merge
-print(segment_list_to_linestring(segment_list))
+test_geom = {"type":"GeometryCollection","geometries":[{"type":"LineString","coordinates":[[644087,6779457],[645285,6779558],[647006,6779454],[648096,6779214],[650977,6778104],[651810,6777866],[652669,6777691],[656031,6777581],[658330,6776346],[661523,6776041],[665111,6776876],[667756,6777208],[675574,6773514]]}, {"type":"LineString","coordinates":[[641630,6779369],[644087,6779457]]}]}
+print(hash(str(test_geom)))
 
-#linestring_split_by_point(linestring=MULTILINESTRING, point=MULTIPOINT)
-
+# print('input', testing_linestring)
+output = linestring_split_by_point(linestring=testing_linestring, point=testing_point)
+print(hash(str(output)))
+# print('output', output)
 
 
 
