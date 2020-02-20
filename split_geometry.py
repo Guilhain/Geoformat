@@ -4,7 +4,7 @@ import json
 from operator import itemgetter
 
 
-def split_segment_by_point(segment, point):
+def segment_split_by_point(segment, point):
     """
     This function return a generator with splited segments if point intersects it. If not the full segment is yield
 
@@ -12,19 +12,16 @@ def split_segment_by_point(segment, point):
     :param point:
     :return:
     """
+    # if point intersects segment
     if geoformat.point_intersects_segment(point, segment):
         point_begin_segment = segment[0]
-        point_end_segment = segment[0]
-        if point == point_begin_segment or point == point_end_segment:
-            pass
-            #yield segment
-        else:
+        point_end_segment = segment[1]
+        # if point is not in segment extremities
+        if point != point_begin_segment and point != point_end_segment:
             segment_a = point_begin_segment, point
             segment_b = point, point_end_segment
             yield segment_a
             yield segment_b
-    else:
-        yield segment
 
 
 def single_geom_to_multi_geom(geometry):
@@ -63,6 +60,7 @@ def linestring_split_by_point(linestring, point, bbox=True):
         # TODO filter point intersection bbox linestring
         segment_list_splited = [[]]
         for segment in geoformat.coordinates_to_segment(linestring['coordinates']):
+            print(segment)
             for _point in geoformat.coordinates_to_point(multi_point['coordinates']):
                 point_to_cut = []
                 if geoformat.point_intersects_segment(_point, segment):
@@ -81,29 +79,49 @@ def linestring_split_by_point(linestring, point, bbox=True):
                     point_to_cut = [__point for _point_distance_to_begin, __point in sorted(non_sorted_point_list, key=itemgetter(0))]
                 # TODO (WIP) a same segment can be cut by different points
                 for ___point in point_to_cut:
-                    for i_split, splited_segment in enumerate(split_segment_by_point(segment, ___point)):
+                    point_at_extremity = True
+                    for i_split, splited_segment in enumerate(segment_split_by_point(segment, ___point)):
+                        point_at_extremity = False
+                        print(i_split, 'splited_segment', splited_segment)
                         segment_list_splited[-1].append(splited_segment)
                         if i_split == 0:
                             segment_list_splited.append([])
-                            # TODO question when point in split segment by point is begin or end of segment do you have
-                            #  to return a new segment ?
+                    # TODO (WIP) question when point in split segment by point is begin or end of segment do you have
+                    #  to return a new segment ?
+                    if point_at_extremity is True:
+                        splited_segment = segment
+                        if splited_segment != segment_list_splited[-1]:
+                            segment_list_splited[-1].append(splited_segment)
+                            segment_list_splited.append([])
+                    print(segment_list_splited)
                     segment = splited_segment
             else:
                 segment_list_splited[-1].append(segment)
-
-        print(len(segment_list_splited))
+        print("_________________________________________________________")
+        print('nb split part', len(segment_list_splited))
         for segment_list in segment_list_splited:
             print(segment_list)
-            linestring = segment_list_to_linestring(segment_list, bbox=bbox)
+            linestring = segment_list_to_linestring(segment_list, bbox=False)
+            print('oui', linestring)
             geometries_to_return.append(linestring)
 
     return {'type': 'GeometryCollection', 'geometries': geometries_to_return}
 
 
-segment = ((-10, -10), (10, 10))
-point = (1, 1)
-for segment in split_segment_by_point(segment, point):
-    print(segment)
+def coordinates_list_to_tuple(coordinates_list):
+    """convert list coordinates to tuple"""
+    tmp_list = [None] * len(coordinates_list)
+    for i_coord, coordinates in enumerate(coordinates_list):
+        if isinstance(coordinates, (int, float)):
+            coord_tuple = coordinates
+        elif isinstance(coordinates, (list, tuple)):
+            coord_tuple = coordinates_list_to_tuple(coordinates)
+        else:
+            raise TypeError('must be list or tuple containing int or float')
+        tmp_list[i_coord] = coord_tuple
+
+    return tuple(tmp_list)
+
 
 
 from tests.data.geometries import LINESTRING, POINT, MULTILINESTRING, MULTIPOINT
@@ -123,8 +141,8 @@ from tests.data.geometries import LINESTRING, POINT, MULTILINESTRING, MULTIPOINT
 
 
 
-testing_linestring = {"type": "LineString", "coordinates": [[641630, 6779369], [644087, 6779457], [645285, 6779558], [647006, 6779454], [648096, 6779214], [650977, 6778104], [651810, 6777866], [652669, 6777691], [656031, 6777581], [658330, 6776346], [661523, 6776041], [665111, 6776876], [667756, 6777208], [675574, 6773514]]}
-testing_point = {"type": "MultiPoint", "coordinates": [[644087, 6779457]]}
+testing_linestring = {"type": "LineString", "coordinates": ((641630, 6779369), (644087, 6779457), (645285, 6779558), (647006, 6779454), (648096, 6779214), (650977, 6778104), (651810, 6777866), (652669, 6777691), (656031, 6777581), (658330, 6776346), (661523, 6776041), (665111, 6776876), (667756, 6777208), (675574, 6773514))}
+testing_point = {"type": "MultiPoint", "coordinates": ((644087, 6779457))}
 
 sql_request = """
 with geom as (
@@ -138,7 +156,7 @@ SELECT
 ST_AsGeoJSON(st_split(linestring, point)) FROM geom
 
 """.format(linestring=json.dumps(testing_linestring), point=json.dumps(testing_point))
-print(sql_request)
+# print(sql_request)
 
 
 segment_list = []
@@ -146,11 +164,14 @@ for segment in geoformat.coordinates_to_segment(testing_linestring['coordinates'
     segment_list.append(segment)
 
 test_geom = {"type":"GeometryCollection","geometries":[{"type":"LineString","coordinates":[[644087,6779457],[645285,6779558],[647006,6779454],[648096,6779214],[650977,6778104],[651810,6777866],[652669,6777691],[656031,6777581],[658330,6776346],[661523,6776041],[665111,6776876],[667756,6777208],[675574,6773514]]}, {"type":"LineString","coordinates":[[641630,6779369],[644087,6779457]]}]}
-print(hash(str(test_geom)))
+# print(hash(str(test_geom)))
+
+set_result = set(tuple([coordinates_list_to_tuple(geom['coordinates']) for geom in test_geom['geometries']]))
 
 # print('input', testing_linestring)
 output = linestring_split_by_point(linestring=testing_linestring, point=testing_point)
-print(hash(str(output)))
+print(output)
+# print(hash(str(output)))
 # print('output', output)
 
 
