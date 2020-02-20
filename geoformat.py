@@ -1892,7 +1892,7 @@ def ogr_geom_to_geojson(ogr_geometry, bbox=True):
 
         # if point
         elif geom.GetGeometryType() == 1:
-            return [geom.GetX(), geom.GetY()], (geom.GetX(), geom.GetY(), geom.GetX(), geom.GetY())
+            return (geom.GetX(), geom.GetY()), (geom.GetX(), geom.GetY(), geom.GetX(), geom.GetY())
 
         # for linestring, polygon, multipoint, multilinestring, multipolygon
         else:
@@ -1923,7 +1923,7 @@ def ogr_geom_to_geojson(ogr_geometry, bbox=True):
                 for i in range(geom.GetPointCount()):
                     # coordinates
                     point = geom.GetPoint(i)
-                    coordinates_list[i] = [point[0], point[1]]
+                    coordinates_list[i] = (point[0], point[1])
                     # bbox
                     if bbox_launch:
                         if i == 0:
