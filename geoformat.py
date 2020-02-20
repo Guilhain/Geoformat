@@ -2490,7 +2490,6 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, order_f
                     # si le format n'est pas reconnu tant pis pas de ref spatiale
                     print('WARNING: projection not recognized')
             else:
-                print(crs_data)
                 print('WARNING: crs value must be an ESPG code or a OGC WKT projection')
 
         if 'type' in geolayer['metadata']['geometry_ref']:
