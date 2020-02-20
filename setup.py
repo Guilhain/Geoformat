@@ -18,7 +18,7 @@ setup(
     long_description=read_me_file_txt,
     long_description_content_type='text/markdown',
     py_modules=['geoformat', 'geoformat_lib.conversion.geometry_conversion', 'geoformat_lib.explore_data.print_data',
-                'geoformat_lib.geoprocessing.connectors.operations', 'geoformat_lib.geoprocessing.connectors.predicates'
+                'geoformat_lib.geoprocessing.connectors.predicates', 'geoformat_lib.geoprocessing.connectors.operations'
                 ],
     classifiers=[
         'Development Status :: 2 - Pre-Alpha',
