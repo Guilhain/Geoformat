@@ -173,7 +173,7 @@ set_result = set(tuple([coordinates_list_to_tuple(geom['coordinates']) for geom 
 output = linestring_split_by_point(linestring=testing_linestring, point=testing_point)
 print(output)
 set_output = set(tuple([coordinates_list_to_tuple(geom['coordinates']) for geom in output['geometries']]))
-
+# TODO launch request automatically on postgis for testing
 if set_result == set_output:
     print('OK')
 else:
