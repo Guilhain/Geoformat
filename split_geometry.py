@@ -143,6 +143,12 @@ from tests.data.geometries import LINESTRING, POINT, MULTILINESTRING, MULTIPOINT
 testing_linestring = {"type": "LineString", "coordinates": ((641630, 6779369), (644087, 6779457), (645285, 6779558), (647006, 6779454), (648096, 6779214), (650977, 6778104), (651810, 6777866), (652669, 6777691), (656031, 6777581), (658330, 6776346), (661523, 6776041), (665111, 6776876), (667756, 6777208), (675574, 6773514))}
 testing_point = {"type": "MultiPoint", "coordinates": ((644087, 6779457), (656031, 6777581))}
 
+host = 'db-prod-tc-001.mappy.priv'
+database = 'tcdev'
+user = 'tc'
+pwd = 'tc1234'
+port = 5432
+
 sql_request = """
 DROP TABLE IF EXISTS test_split;
 CREATE TABLE test_split AS
