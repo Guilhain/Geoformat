@@ -122,6 +122,30 @@ def coordinates_list_to_tuple(coordinates_list):
     return tuple(tmp_list)
 
 
+def sql_select_to_geolayer(pg_adress, select_request):
+    """
+    Return a geolayer that is result to SQL request
+
+    :param pg_adress: connexion database parameters
+    :param select_request: sql request that we want to return
+    :return: a geolayer that is result to given SQL request.
+    """
+    # create view request
+    sql_create_view = """CREATE OR REPLACE VIEW geoformat_temporary_view AS (
+    {select_request}
+    );""".format(select_request=select_request)
+    # execute request
+    geoformat.sql(pg_adress, sql_create_view)
+    # recuperate geolayer
+    # TODO add geolayers parameters
+    geolayer = geoformat.ogr_layer_to_geolayer(pg_adress, layer_id='geoformat_temporary_view')
+    # drop the view
+    sql_drop_view = """DROP VIEW geoformat_temporary_view;"""
+    geoformat.sql(pg_adress, sql_drop_view)
+
+    return geolayer
+
+
 
 from tests.data.geometries import LINESTRING, POINT, MULTILINESTRING, MULTIPOINT
 
@@ -148,22 +172,39 @@ database = 'tcdev'
 user = 'tc'
 pwd = 'tc1234'
 port = 5432
+schema = 'guilhain'
+pg = "PG: host={} dbname={} user={} password={} port={} schemas={}".format(host,
+                                                                           database,
+                                                                           user,
+                                                                           pwd,
+                                                                           port,
+                                                                           schema)
 
-sql_request = """
-DROP TABLE IF EXISTS test_split;
-CREATE TABLE test_split AS
-with geom as (
-SELECT 
-ST_GeomFromGeoJSON('{linestring}') linestring,
-ST_GeomFromGeoJSON('{point}') point
+sql_select_request = """
+WITH
+    geom as (
+        SELECT 
+        ST_GeomFromGeoJSON('{linestring}') linestring,
+        ST_GeomFromGeoJSON('{point}') point
 )
 
 SELECT 
-ST_AsGeoJSON(st_split(linestring, point)) FROM geom
+ST_AsGeoJSON(st_split(linestring, point)) FROM geom""".format(linestring=json.dumps(testing_linestring), point=json.dumps(testing_point))
 
-""".format(linestring=json.dumps(testing_linestring), point=json.dumps(testing_point))
-geoformat.sql()
-print(sql_request)
+
+sql_create_table_request = """
+DROP TABLE IF EXISTS test_split;
+CREATE TABLE test_split AS
+{sql_select_request}
+""".format(sql_select_request=sql_select_request)
+
+# geoformat.sql(pg, sql_create_table_request)
+# geolayer = geoformat.ogr_layer_to_geolayer(pg, "test_split")
+
+geolayer = sql_select_to_geolayer(pg, sql_select_request)
+
+print(geolayer['metadata']['name'])
+print(len(geolayer['features']))
 
 
 segment_list = []
@@ -186,6 +227,5 @@ else:
     print('NOK')
 # print(hash(str(output)))
 # print('output', output)
-
 
 
