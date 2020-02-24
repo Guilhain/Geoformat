@@ -1582,9 +1582,9 @@ def points_on_linestring_distance(linestring, step_distance, offset_distance=Non
                         perp_parameter = perpendicular_line_parameters(line_parameter, previous_point)
                         first_point = point_at_distance_with_line_parameters(previous_point, perp_parameter,
                                                                              distance=offset_distance)
-                        yield {'type': 'Point', 'coordinates': first_point}
+                        yield {'type': 'Point', 'coordinates': list(first_point)}
                     else:
-                        yield {'type': 'Point', 'coordinates': previous_point}
+                        yield {'type': 'Point', 'coordinates': list(previous_point)}
 
                 # for just one iteration
                 for new_point in point_on_segment_range(segment, remaining_step_distance, offset_distance=None):
@@ -1599,7 +1599,7 @@ def points_on_linestring_distance(linestring, step_distance, offset_distance=Non
                         perp_parameter = perpendicular_line_parameters(line_parameter, new_point)
                         new_point = point_at_distance_with_line_parameters(new_point, perp_parameter,
                                                                            distance=offset_distance)
-                    yield {'type': 'Point', 'coordinates': new_point}
+                    yield {'type': 'Point', 'coordinates': list(new_point)}
                     break  # just one iteration
 
                 # pass_on_loop check if we iterate on loop below
@@ -1614,7 +1614,7 @@ def points_on_linestring_distance(linestring, step_distance, offset_distance=Non
                         perp_parameter = perpendicular_line_parameters(line_parameter, new_point)
                         new_point = point_at_distance_with_line_parameters(new_point, perp_parameter,
                                                                            distance=offset_distance)
-                    yield {'type': 'Point', 'coordinates': new_point}
+                    yield {'type': 'Point', 'coordinates': list(new_point)}
 
                 # if no iteration en loop above we recalculate remaining distance for next point on coordinates
                 if not pass_on_loop:
@@ -1892,7 +1892,7 @@ def ogr_geom_to_geojson(ogr_geometry, bbox=True):
 
         # if point
         elif geom.GetGeometryType() == 1:
-            return (geom.GetX(), geom.GetY()), (geom.GetX(), geom.GetY(), geom.GetX(), geom.GetY())
+            return [geom.GetX(), geom.GetY()], (geom.GetX(), geom.GetY(), geom.GetX(), geom.GetY())
 
         # for linestring, polygon, multipoint, multilinestring, multipolygon
         else:
@@ -1923,7 +1923,7 @@ def ogr_geom_to_geojson(ogr_geometry, bbox=True):
                 for i in range(geom.GetPointCount()):
                     # coordinates
                     point = geom.GetPoint(i)
-                    coordinates_list[i] = (point[0], point[1])
+                    coordinates_list[i] = [point[0], point[1]]
                     # bbox
                     if bbox_launch:
                         if i == 0:
