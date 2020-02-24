@@ -1,4 +1,5 @@
 import geoformat
+import random
 
 point_to_g_id_parameters = {
     0: {
@@ -71,6 +72,13 @@ point_to_g_id_parameters = {
         "y_grid_origin": 5,
         "return_values_set": {(0, 0), (0, -1), (-1, -1), (-1, 0)},
     },
+    10: {
+        "point": (-76226, 5597112),
+        "mesh_size": 30,
+        "x_grid_origin": 0,
+        "y_grid_origin": 0,
+        "return_values_set": {(-2541, 186570)}
+    }
 }
 
 
@@ -273,6 +281,34 @@ def test_create_grid_index(parameters):
     return to_return
 
 
+def test_alea_point_to_g_id_to_bbox(nb_iteration):
+    bbox = (-10, -10, 10, 10)
+    for i in range(nb_iteration):
+        test_point = geoformat.random_point(bbox=bbox, nb_round=6)
+        mesh_size = round(random.random() * 10, 6)
+        # print(test_point, mesh_size)
+        if mesh_size != 0:
+            for g_id in geoformat.point_to_g_id(test_point, mesh_size):
+                test_bbox = geoformat.g_id_to_bbox(g_id, mesh_size)
+                if not geoformat.point_intersects_bbox(test_point, test_bbox):
+                    return False
+    return True
+
+def test_alea_bbox_to_g_id_to_bbox(nb_iteration):
+    bbox = (-100, -100, 100, 100)
+    for i in range(nb_iteration):
+        test_bbox_a = geoformat.random_bbox(bbox=bbox, nb_round=6)
+        mesh_size = round(random.random() * 100, 6)
+        # print(test_point, mesh_size)
+        if mesh_size != 0:
+            for g_id in geoformat.bbox_to_g_id(test_bbox_a, mesh_size):
+                test_bbox_b = geoformat.g_id_to_bbox(g_id, mesh_size)
+                if not geoformat.bbox_intersects_bbox(test_bbox_a, test_bbox_b):
+                    print(test_bbox_a, test_bbox_b, g_id, mesh_size)
+                    return False
+    return True
+
+
 # testing point_to_g_id
 point_to_g_id_error = False
 for id_parameters in point_to_g_id_parameters:
@@ -299,4 +335,20 @@ for id_parameters in create_grid_index_parameters:
 if create_grid_index_parameters_error is False:
     print('create_grid_index OK')
 else:
-    print('create_grid_index KO')
+    print('create_grid_index alea_point_to_g_id_to_bboxKO')
+
+
+iteration = 100000
+alea_point_to_g_id_to_bbox = test_alea_point_to_g_id_to_bbox(nb_iteration=iteration)
+if alea_point_to_g_id_to_bbox:
+    print('Func test point_to_g_id / g_id_to_bbox / point_intersect_bbox OK')
+else:
+    print('Func test point_to_g_id / g_id_to_bbox / point_intersect_bbox NOK')
+
+
+iteration = 100000
+alea_bbox_to_g_id_to_bbox = test_alea_bbox_to_g_id_to_bbox(nb_iteration=iteration)
+if alea_bbox_to_g_id_to_bbox:
+    print('Func test bbox_to_g_id / g_id_to_bbox / point_intersect_bbox OK')
+else:
+    print('Func test bbox_to_g_id / g_id_to_bbox / bbox_intersect_bbox NOK')
