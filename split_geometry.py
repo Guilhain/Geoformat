@@ -56,13 +56,17 @@ def linestring_split_by_point(linestring, point, bbox=True):
     multi_point = single_geom_to_multi_geom(point)  # TODO delete duplicate points (if exists)
 
     for _point in geoformat.coordinates_to_point(multi_point['coordinates']):
-        segment_list_splited = [[]]
+        segment_list_splited = []
         for _linestring in geoformat.multi_geom_to_single_geom(multilinestring):
+            # create a separation for new linestring
+            segment_list_splited.append([])
+            print('_linestring', _linestring)
             # TODO filter point intersection bbox _linestring
             for segment in geoformat.coordinates_to_segment(_linestring['coordinates']):
                 point_to_cut = []  # unecessary
                 if geoformat.point_intersects_segment(_point, segment):
                     point_to_cut.append(_point)
+                    print('intersection', _point, segment, segment_list_splited)
 
                 if point_to_cut:
                     # unecessary
@@ -94,16 +98,25 @@ def linestring_split_by_point(linestring, point, bbox=True):
                             if segment_list_splited[-1]:
                                 # if first point to segment is equal to last point to last segment in segment_list_splited
                                 # we create a new split
-                                if segment[0] == segment_list_splited[-1][-1][1]:
+                                print('ici', segment, segment_list_splited)
+                                print('param', segment[0], segment_list_splited[-1][-1][1])
+                                if ___point == segment[0] and segment[0] == segment_list_splited[-1][-1][1]:
                                     segment_list_splited.append([])
+                                    print('la', segment_list_splited)
                             segment_list_splited[-1].append(segment)
                 else:
                     segment_list_splited[-1].append(segment)
 
+                print('segment_list_splited', len(segment_list_splited), segment_list_splited)
+
+
         multilinestring = {'type': 'MultiLinestring', 'coordinates': []}
+        print('segment_list_splited', len(segment_list_splited), segment_list_splited)
         for segment_list in segment_list_splited:
             __linestring = segment_list_to_linestring(segment_list, bbox=False)
+            print('__linestring', __linestring)
             multilinestring['coordinates'].append(__linestring['coordinates'])
+
 
     if linestring['type'].upper() == 'LINESTRING':
         geometries_to_return = []
@@ -164,11 +177,45 @@ def sql_select_to_geolayer(pg_adress, select_request, geolayer_name=None, field_
     return geolayer
 
 
+# segment_test = ([645285, 6779558], [647006, 6779454])
+# print(segment_test[1][0] - segment_test[0][0])
+# line_param = geoformat.line_parameters(segment_test)
+# print(line_param)
+# distance_x = 16.5481
+# point_1 = segment_test[0][0] + distance_x, round(line_param['slope'] * (segment_test[0][0] + distance_x) + line_param['y-intercept'], 4)
+# distance_x = 198.5772
+# point_2 = segment_test[0][0] + distance_x, round(line_param['slope'] * (segment_test[0][0] + distance_x) + line_param['y-intercept'], 4)
+# distance_x = 992.886
+# point_3 = segment_test[0][0] + distance_x, round(line_param['slope'] * (segment_test[0][0] + distance_x) + line_param['y-intercept'], 4)
+# print(point_1)
+# print(point_2)
+# print(point_3)
 
 
-testing_linestring = {"type": "LineString", "coordinates": ((641630, 6779369), (644087, 6779457), (645285, 6779558), (647006, 6779454), (648096, 6779214), (650977, 6778104), (651810, 6777866), (652669, 6777691), (656031, 6777581), (658330, 6776346), (661523, 6776041), (665111, 6776876), (667756, 6777208), (675574, 6773514))}
-testing_point = {"type": "Point", "coordinates": (644087, 6779457)}
-#testing_point = {"type": "MultiPoint", "coordinates": ((644087, 6779457), (656031, 6777581))}
+
+testing_linestring_1 = {"type": "LineString", "coordinates": [[641630, 6779369], [644087, 6779457], [645285, 6779558], [647006, 6779454], [648096, 6779214], [650977, 6778104], [651810, 6777866], [652669, 6777691], [656031, 6777581], [658330, 6776346], [661523, 6776041], [665111, 6776876], [667756, 6777208], [675574, 6773514]]}
+testing_linestring_2 = {"type": "LineString", "coordinates": [[-10, -10], [-10, 10], [10, 10]]}
+for i_seg, segment in enumerate(geoformat.coordinates_to_segment(testing_linestring_2['coordinates'])):
+    print(i_seg, geoformat.line_parameters(segment))
+
+for i_point, point in enumerate(geoformat.points_on_linestring_distance(testing_linestring_2, 5)):
+    print(i_point, point)
+
+
+testing_point_0 = {"type": "Point", "coordinates": [644086, 6779458]}  # NON INTERSECT
+testing_point_1 = {"type": "Point", "coordinates": [644087, 6779457]}
+testing_point_2 = {"type": "MultiPoint", "coordinates": [[644087, 6779457], [656031, 6777581]]}
+testing_point_3 = {"type": "MultiPoint", "coordinates": [[644087, 6779457], [656031, 6777581], [658330, 6776346]]}
+testing_point_4 = {"type": "MultiPoint", "coordinates": [[644087, 6779457], [656031, 6777581], [658330, 6776346], [675574, 6773514]]}
+testing_point_5 = {"type": "MultiPoint", "coordinates": [[641630, 6779369], [644087, 6779457], [656031, 6777581], [658330, 6776346], [675574, 6773514]]}
+
+
+testing_linestring = testing_linestring_2
+testing_point_6 = {"type": "Point", "coordinates": [-10, -5]}
+testing_point = testing_point_6
+
+
+
 
 host = 'db-prod-tc-001.mappy.priv'
 database = 'tcdev'
