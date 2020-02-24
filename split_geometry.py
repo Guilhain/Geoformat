@@ -210,6 +210,7 @@ geolayer = sql_select_to_geolayer(pg, sql_select_request, bbox_extent=False)
 
 result_geom = geolayer['features'][0]['geometry']
 print('postgis return', result_geom)
+# TODO delete forcing coordinates to tuple (she must be in list)
 set_result = set(tuple([coordinates_list_to_tuple(geom['coordinates']) for geom in result_geom['geometries']]))
 
 output = linestring_split_by_point(linestring=testing_linestring, point=testing_point)
