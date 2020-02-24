@@ -2927,7 +2927,11 @@ def bbox_to_g_id(bbox, mesh_size, x_grid_origin=0., y_grid_origin=0.):
     point = x_min, y_max
     g_id = (id_x_min, id_y_max)
     g_id_bbox = g_id_to_bbox(g_id, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin)
+    print('g_id', g_id)
+    print('bbox', g_id_bbox)
     point_position, point_direction = point_bbox_position(point, g_id_bbox)
+    print(id_x_min, id_x_max, point, x_grid_origin, y_grid_origin)
+    print(point_position, point_direction)
     if point_position == 'Exterior':
         id_x_min += 1
     # testing id_y_min
@@ -2935,6 +2939,7 @@ def bbox_to_g_id(bbox, mesh_size, x_grid_origin=0., y_grid_origin=0.):
     g_id = (id_x_max, id_y_min)
     g_id_bbox = g_id_to_bbox(g_id, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin)
     point_position, point_direction = point_bbox_position(point, g_id_bbox)
+    print(point_position, point_direction)
     if point_position == 'Exterior':
         id_y_min += 1
     # double loop sending all g_id intersecting bbox
