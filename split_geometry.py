@@ -130,7 +130,7 @@ def coordinates_list_to_tuple(coordinates_list):
     return tuple(tmp_list)
 
 
-def sql_select_to_geolayer(pg_adress, select_request):
+def sql_select_to_geolayer(pg_adress, select_request, geolayer_name=None, field_name_filter=None, bbox_extent=True, bbox_filter=None,  feature_serialize=False, feature_limit=None, feature_offset=None):
     """
     Return a geolayer that is result to SQL request
 
@@ -146,7 +146,17 @@ def sql_select_to_geolayer(pg_adress, select_request):
     geoformat.sql(pg_adress, sql_create_view)
     # recuperate geolayer
     # TODO add geolayers parameters
-    geolayer = geoformat.ogr_layer_to_geolayer(pg_adress, layer_id='geoformat_temporary_view')
+    geolayer = geoformat.ogr_layer_to_geolayer(pg_adress,
+                                               layer_id='geoformat_temporary_view',
+                                               field_name_filter=field_name_filter,
+                                               bbox_extent=bbox_extent,
+                                               bbox_filter=bbox_filter,
+                                               feature_serialize=feature_serialize,
+                                               feature_limit=feature_limit,
+                                               feature_offset=feature_offset
+                                               )
+    if geolayer_name:
+        geolayer['metadata']['name'] = geolayer_name
     # drop the view
     sql_drop_view = """DROP VIEW geoformat_temporary_view;"""
     geoformat.sql(pg_adress, sql_drop_view)
@@ -157,8 +167,8 @@ def sql_select_to_geolayer(pg_adress, select_request):
 
 
 testing_linestring = {"type": "LineString", "coordinates": ((641630, 6779369), (644087, 6779457), (645285, 6779558), (647006, 6779454), (648096, 6779214), (650977, 6778104), (651810, 6777866), (652669, 6777691), (656031, 6777581), (658330, 6776346), (661523, 6776041), (665111, 6776876), (667756, 6777208), (675574, 6773514))}
-#testing_point = {"type": "MultiPoint", "coordinates": ((644087, 6779457))}
-testing_point = {"type": "MultiPoint", "coordinates": ((644087, 6779457), (656031, 6777581))}
+testing_point = {"type": "Point", "coordinates": (644087, 6779457)}
+#testing_point = {"type": "MultiPoint", "coordinates": ((644087, 6779457), (656031, 6777581))}
 
 host = 'db-prod-tc-001.mappy.priv'
 database = 'tcdev'
@@ -191,10 +201,12 @@ CREATE TABLE test_split AS
 {sql_select_request}
 """.format(sql_select_request=sql_select_request)
 
+print(sql_select_request)
+
 # geoformat.sql(pg, sql_create_table_request)
 # geolayer = geoformat.ogr_layer_to_geolayer(pg, "test_split")
 
-geolayer = sql_select_to_geolayer(pg, sql_select_request)
+geolayer = sql_select_to_geolayer(pg, sql_select_request, bbox_extent=False)
 
 result_geom = geolayer['features'][0]['geometry']
 print('postgis return', result_geom)
@@ -204,8 +216,8 @@ output = linestring_split_by_point(linestring=testing_linestring, point=testing_
 print('geoform return', output)
 set_output = set(tuple([coordinates_list_to_tuple(geom['coordinates']) for geom in output['geometries']]))
 
-print(len(set_result), set_result)
-print(len(set_output), set_output)
+print('postgis set', len(set_result), set_result)
+print('geoformat set', len(set_output), set_output)
 if set_result == set_output:
     print('OK')
 else:
