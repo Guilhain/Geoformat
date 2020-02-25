@@ -3023,11 +3023,12 @@ def g_id_to_bbox(g_id, mesh_size, x_grid_origin=0., y_grid_origin=0., precision=
     This fucntion return the bbox associate to a given g_id (grid id).
     If the grid origin is different to 0. you have to indicate the origin's coordinates (x_grid_origin or y_grid_origin)
 
-    :param g_id:
-    :param mesh_size:
-    :param x_grid_origin:
-    :param y_grid_origin:
-    :return:
+    :param g_id: grid mesh identifier
+    :param mesh_size: size of mesh
+    :param x_grid_origin: coordinate in x of grid origin point
+    :param y_grid_origin: coordinate in y of grid origin point
+    :param precision: is the number of digits after the decimal point that we want keep.
+    :return: bbox of g_id
     """
     (x_id, y_id) = g_id
     x_id, y_id = float(x_id), float(y_id)
