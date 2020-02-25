@@ -3,13 +3,13 @@ import random
 
 print(geoformat.version())
 point = (-76226, 5597112)
-bbox = (10.576183, -55.606308, 89.030024, -44.682274)
+bbox = (-67.03, -96.81, 81.03, -54.51)
 
-mesh_size = 30
+mesh_size = 9.84
 
-for g_id in geoformat.bbox_to_g_id(bbox, mesh_size):
-    print(g_id)
-
+# for g_id in geoformat.bbox_to_g_id(bbox, mesh_size):
+#     print(g_id)
+#
 
 geolayer_point = {'metadata': {
                 'name': 'test_g_d',
@@ -32,7 +32,7 @@ geolayer_polygon = {'metadata': {
             'features': {}
 }
 
-for i_g_id, g_id in enumerate(geoformat.point_to_g_id(point, mesh_size)):
+for i_g_id, g_id in enumerate(geoformat.bbox_to_g_id(bbox, mesh_size)):
     print('g_id', g_id)
     bbox = geoformat.g_id_to_bbox(g_id, mesh_size=mesh_size)
     polygon = {'type': 'Polygon', 'coordinates': geoformat.bbox_to_polygon_coordinates(bbox)}
