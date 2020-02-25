@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "test_g_d",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:EPSG::3857" } },
+"features": [
+{ "type": "Feature", "properties": { }, "geometry": { "type": "Polygon", "coordinates": [ [ [ -67.03, -96.81 ], [ -67.03, -54.51 ], [ 81.03, -54.51 ], [ 81.03, -96.81 ], [ -67.03, -96.81 ] ] ] } }
+]
+}
