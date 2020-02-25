@@ -53,7 +53,7 @@ from geoformat_lib.conversion.geometry_conversion import bbox_extent_to_2d_bbox_
 from geoformat_lib.explore_data.print_data import print_features_data_table, print_metadata_field_table
 from geoformat_lib.explore_data.random_geometry import random_point, random_segment, random_bbox
 
-__version__ = 20200220
+__version__ = 20200225
 
 DATA_TYPE = {
     "OFSTBoolean": 1,
