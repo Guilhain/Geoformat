@@ -2922,35 +2922,101 @@ def bbox_to_g_id(bbox, mesh_size, x_grid_origin=0., y_grid_origin=0.):
     id_x_max = int((x_max - x_grid_origin) / mesh_size)
     id_y_min = int((y_min - y_grid_origin) / mesh_size) - 1
     id_y_max = int((y_max - y_grid_origin) / mesh_size)
-    # beacuse integer rounding testing if id_x_min and id_y_min are in given bbox
-    # testing id_x_min
-    point = x_min, y_max
-    g_id = (id_x_min, id_y_max)
+    # test id_x_min and id_y_min
+    point = x_min, y_min
+    g_id = id_x_min, id_y_min
     g_id_bbox = g_id_to_bbox(g_id, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin)
     point_position, point_direction = point_bbox_position(point, g_id_bbox)
-    print('id_x_min', point_position)
-    if point_position == 'Exterior':
-        id_x_min += 1
-    # testing id_x_max
+    print('id_x_min and id_y_min')
+    print(point)
+    print(point_position, point_direction)
+    print(id_x_min, id_y_min)
+    if point_position.upper() == 'EXTERIOR':
+        if 'N' in point_direction.upper():
+            id_y_min += 1
+        if 'S' in point_direction.upper():
+            id_y_min -= 1
+        if 'E' in point_direction.upper():
+            id_x_min += 1
+        if 'W' in point_direction.upper():
+            id_x_min -= 1
+    elif point_position.upper() == 'BOUNDARY':
+        if 'N' in point_direction.upper() and id_y_max == id_y_min:
+            id_y_max += 1
+        if 'S' in point_direction.upper():
+            id_y_min -= 1
+        if 'E' in point_direction.upper():
+            id_x_min -= 1
+        if 'W' in point_direction.upper() and id_x_min == id_x_max:
+            id_x_max += 1
+    print(id_x_min, id_y_min)
+    print()
+    # test id_x_max and id_y_max
     point = x_max, y_max
-    g_id = (id_x_max, id_y_max)
+    g_id = id_x_max, id_y_max
     g_id_bbox = g_id_to_bbox(g_id, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin)
     point_position, point_direction = point_bbox_position(point, g_id_bbox)
-    print('id_x_max', point_position)
-    if point_position == 'Exterior':
-        id_x_max -= 1
-    # testing id_y_min
-    point = x_max, y_min
-    g_id = (id_x_max, id_y_min)
-    g_id_bbox = g_id_to_bbox(g_id, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin)
-    point_position, point_direction = point_bbox_position(point, g_id_bbox)
-    print('id_y_min', point_position)
-    if point_position == 'Exterior':
-        id_y_min += 1
+    print('id_x_max and id_y_max')
+    print(point)
+    print(g_id_bbox)
+    print(point_position, point_direction)
+    print(id_x_max, id_y_max)
+    if point_position.upper() == 'EXTERIOR':
+        if 'N' in point_direction.upper():
+            id_y_max += 1
+        if 'S' in point_direction.upper():
+            id_y_max -= 1
+        if 'E' in point_direction.upper():
+            id_x_max += 1
+        if 'W' in point_direction.upper():
+            id_x_max -= 1
+    elif point_position.upper() == 'BOUNDARY':
+        if 'N' in point_direction.upper():
+            id_y_max += 1
+        if 'S' in point_direction.upper() and id_y_min == id_y_max:
+            id_y_min -= 1
+        if 'E' in point_direction.upper() and id_x_min == id_x_max:
+            id_x_min -= 1
+        if 'W' in point_direction.upper():
+            id_x_max += 1
+
+    print(id_x_min, id_x_max)
+    print(list(range(id_x_min, id_x_max + 1)))
+    print(id_y_min, id_y_max)
+    print(list(range(id_y_min, id_y_max + 1)))
+
+    # # beacuse integer rounding testing if id_x_min and id_y_min are in given bbox
+    # # testing id_x_min
+    # point = x_min, y_max
+    # g_id = (id_x_min, id_y_max)
+    # g_id_bbox = g_id_to_bbox(g_id, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin)
+    # point_position, point_direction = point_bbox_position(point, g_id_bbox)
+    # print('id_x_min', point_position)
+    # if point_position == 'Exterior':
+    #     id_x_min += 1
+    # # testing id_x_max
+    # point = x_max, y_max
+    # g_id = (id_x_max, id_y_max)
+    # g_id_bbox = g_id_to_bbox(g_id, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin)
+    # point_position, point_direction = point_bbox_position(point, g_id_bbox)
+    # print(point, g_id_bbox)
+    # print('id_x_max', point_position, point_direction)
+    # if point_position == 'Exterior':
+    #     id_x_max -= 1
+    # # testing id_y_min
+    # point = x_max, y_min
+    # g_id = (id_x_max, id_y_min)
+    # g_id_bbox = g_id_to_bbox(g_id, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin)
+    # point_position, point_direction = point_bbox_position(point, g_id_bbox)
+    # print('id_y_min', point_position)
+    # if point_position == 'Exterior':
+    #     id_y_min += 1
+
     # double loop sending all g_id intersecting bbox
     for x_step in range(id_x_min, id_x_max + 1):
         for y_step in range(id_y_min, id_y_max + 1):
             yield x_step, y_step
+
 
 
 def point_to_g_id(point, mesh_size, x_grid_origin=0., y_grid_origin=0.):

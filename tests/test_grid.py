@@ -346,7 +346,7 @@ else:
     print('Func test point_to_g_id / g_id_to_bbox / point_intersect_bbox NOK')
 
 
-iteration = 100000
+iteration = 1000
 alea_bbox_to_g_id_to_bbox = test_alea_bbox_to_g_id_to_bbox(nb_iteration=iteration)
 if alea_bbox_to_g_id_to_bbox:
     print('Func test bbox_to_g_id / g_id_to_bbox / point_intersect_bbox OK')
