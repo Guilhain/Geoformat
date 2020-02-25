@@ -78,6 +78,76 @@ point_to_g_id_parameters = {
         "x_grid_origin": 0,
         "y_grid_origin": 0,
         "return_values_set": {(-2541, 186570)}
+    },
+    11: {
+        "point": (-33.07, 28.2),
+        "mesh_size": 2.35,
+        "x_grid_origin": 0,
+        "y_grid_origin": 0,
+        "return_values_set": {(-15, 11), (-15, 12)}
+    },
+    12: {
+        "point": (0, 0),
+        "mesh_size": 2,
+        "x_grid_origin": 0,
+        "y_grid_origin": 0,
+        "return_values_set": {(-1, 0), (-1, -1), (0, 0), (0, -1)}
+    },
+    13: {
+        "point": (0, 1),
+        "mesh_size": 2,
+        "x_grid_origin": 0,
+        "y_grid_origin": 0,
+        "return_values_set": {(-1, 0), (0, 0)}
+    },
+    14: {
+        "point": (1, 1),
+        "mesh_size": 2,
+        "x_grid_origin": 0,
+        "y_grid_origin": 0,
+        "return_values_set": {(0, 0)}
+    },
+    15: {
+        "point": (1, 0),
+        "mesh_size": 2,
+        "x_grid_origin": 0,
+        "y_grid_origin": 0,
+        "return_values_set": {(0, -1), (0, 0)}
+    },
+    16: {
+        "point": (1, -1),
+        "mesh_size": 2,
+        "x_grid_origin": 0,
+        "y_grid_origin": 0,
+        "return_values_set": {(0, -1)}
+    },
+    17: {
+        "point": (0, -1),
+        "mesh_size": 2,
+        "x_grid_origin": 0,
+        "y_grid_origin": 0,
+        "return_values_set": {(-1, -1), (0, -1)}
+    },
+    18: {
+        "point": (-1, -1),
+        "mesh_size": 2,
+        "x_grid_origin": 0,
+        "y_grid_origin": 0,
+        "return_values_set": {(-1, -1)}
+    },
+    19: {
+        "point": (-1, 0),
+        "mesh_size": 2,
+        "x_grid_origin": 0,
+        "y_grid_origin": 0,
+        "return_values_set": {(-1, 0), (-1, -1)}
+    },
+    20: {
+        "point": (-1, 1),
+        "mesh_size": 2,
+        "x_grid_origin": 0,
+        "y_grid_origin": 0,
+        "return_values_set": {(-1, 0)}
     }
 }
 
@@ -282,30 +352,41 @@ def test_create_grid_index(parameters):
 
 
 def test_alea_point_to_g_id_to_bbox(nb_iteration):
-    bbox = (-10, -10, 10, 10)
+    cnt_loop = 0
+    bbox = (-100, -100, 100, 100)
+    nb_round = 2
     for i in range(nb_iteration):
-        test_point = geoformat.random_point(bbox=bbox, nb_round=6)
-        mesh_size = round(random.random() * 10, 6)
+        test_point = geoformat.random_point(bbox=bbox, nb_round=nb_round)
+        mesh_size = round(random.random() * 10, 2)
         # print(test_point, mesh_size)
-        if mesh_size != 0:
-            for g_id in geoformat.point_to_g_id(test_point, mesh_size):
-                test_bbox = geoformat.g_id_to_bbox(g_id, mesh_size)
-                if not geoformat.point_intersects_bbox(test_point, test_bbox):
-                    return False
+        if mesh_size < 1:
+            mesh_size = 1
+        for g_id in geoformat.point_to_g_id(test_point, mesh_size):
+            test_bbox = geoformat.g_id_to_bbox(g_id, mesh_size, precision=nb_round+1)
+            cnt_loop += 1
+            if not geoformat.point_intersects_bbox(test_point, test_bbox):
+                print(test_point, mesh_size)
+                return False
+    print('nb g_id tested', cnt_loop)
     return True
 
 def test_alea_bbox_to_g_id_to_bbox(nb_iteration):
     bbox = (-100, -100, 100, 100)
+    cnt_loop = 0
+    nb_round = 2
     for i in range(nb_iteration):
-        test_bbox_a = geoformat.random_bbox(bbox=bbox, nb_round=6)
-        mesh_size = round(random.random() * 100, 6)
+        test_bbox_a = geoformat.random_bbox(bbox=bbox, nb_round=nb_round)
+        mesh_size = round(random.random() * 100, 2)
         # print(test_point, mesh_size)
-        if mesh_size != 0:
-            for g_id in geoformat.bbox_to_g_id(test_bbox_a, mesh_size):
-                test_bbox_b = geoformat.g_id_to_bbox(g_id, mesh_size)
-                if not geoformat.bbox_intersects_bbox(test_bbox_a, test_bbox_b):
-                    print(test_bbox_a, test_bbox_b, g_id, mesh_size)
-                    return False
+        if mesh_size < 1:
+            mesh_size = 1.
+        for g_id in geoformat.bbox_to_g_id(test_bbox_a, mesh_size):
+            test_bbox_b = geoformat.g_id_to_bbox(g_id, mesh_size, precision=nb_round+1)
+            cnt_loop += 1
+            if not geoformat.bbox_intersects_bbox(test_bbox_a, test_bbox_b):
+                print(test_bbox_a, test_bbox_b, g_id, mesh_size)
+                return False
+    print('nb g_id tested', cnt_loop)
     return True
 
 
@@ -335,10 +416,10 @@ for id_parameters in create_grid_index_parameters:
 if create_grid_index_parameters_error is False:
     print('create_grid_index OK')
 else:
-    print('create_grid_index alea_point_to_g_id_to_bboxKO')
+    print('create_grid_index KO')
 
 
-iteration = 100000
+iteration = 10000000
 alea_point_to_g_id_to_bbox = test_alea_point_to_g_id_to_bbox(nb_iteration=iteration)
 if alea_point_to_g_id_to_bbox:
     print('Func test point_to_g_id / g_id_to_bbox / point_intersect_bbox OK')
@@ -346,7 +427,7 @@ else:
     print('Func test point_to_g_id / g_id_to_bbox / point_intersect_bbox NOK')
 
 
-iteration = 1000
+iteration = 100000
 alea_bbox_to_g_id_to_bbox = test_alea_bbox_to_g_id_to_bbox(nb_iteration=iteration)
 if alea_bbox_to_g_id_to_bbox:
     print('Func test bbox_to_g_id / g_id_to_bbox / point_intersect_bbox OK')

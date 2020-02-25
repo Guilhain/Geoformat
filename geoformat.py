@@ -2904,71 +2904,6 @@ def coordinates_to_centroid(coordinates, precision=None):
 # GRID INDEX
 #
 ########################################################################################################################
-# def bbox_to_g_id(bbox, mesh_size, x_grid_origin=0., y_grid_origin=0.):
-#     """
-#     This function allow to find, with bbox coordinates, grid index identifier (g_id) to witch it begins.
-#
-#     :param bbox [list/tuple]: bbox
-#     :param mesh_size [int]: mesh size
-#     :param x_grid_origin: x-coordinates of the original point from which the index is constructed
-#     :param y_grid_origin: y-coordinates of the original point from which the index is constructed
-#
-#     :return: g_id [tuple] : identifiant de la maille intersecté par la bbox
-#     """
-#
-#     (x_min, y_min, x_max, y_max) = bbox
-#     # gives x_g_id, y_g_id for bbox extremity
-#     id_x_min = int((x_min - x_grid_origin) / mesh_size)
-#     id_x_max = int((x_max - x_grid_origin) / mesh_size)
-#     id_y_min = int((y_min - y_grid_origin) / mesh_size)
-#     id_y_max = int((y_max - y_grid_origin) / mesh_size)
-#
-#     # recuperate g_id and bbox associate
-#     g_id_min = (id_x_min, id_y_min)  # str(id_x_min) + '_' + str(id_y_min)
-#     g_id_max = (id_x_max, id_y_max)  # str(id_x_max) + '_' + str(id_y_max)
-#
-#     bbox_g_id_min = g_id_to_bbox(g_id_min, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin)
-#     bbox_g_id_max = g_id_to_bbox(g_id_max, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin)
-#
-#     # test point position for x_min, y_min if point touch boundary we must change id_x_min and/or id_y_min
-#     point_position, point_direction = point_bbox_position((x_min, y_min), bbox_g_id_min)
-#
-#     if point_position.upper() == 'BOUNDARY':  # 'Boundary':
-#         if point_direction.upper() == 'S':
-#             id_y_min += - 1
-#         if point_direction.upper() == 'W':
-#             id_x_min += - 1
-#         if point_direction.upper() == "NW":
-#             id_x_min += - 1
-#         if point_direction.upper() == "SW":
-#             id_x_min += - 1
-#             id_y_min += - 1
-#         if point_direction.upper() == "SE":
-#             id_y_min += - 1
-#
-#     # test point position for x_max, y_max if point touch boundary we must change id_x_max and/or id_y_max
-#     point_position, point_direction = point_bbox_position((x_max, y_max), bbox_g_id_max)
-#
-#     if point_position == 'Boundary':
-#         if point_direction == 'N':
-#             id_y_max += 1
-#         if point_direction == 'E':
-#             id_x_max += 1
-#         if point_direction == "NE":
-#             id_x_max += 1
-#             id_y_max += 1
-#         if point_direction == "NW":
-#             id_y_max += 1
-#         if point_direction == "SE":
-#             id_x_max += 1
-#
-#     # double loop sendind all g_id intersecting bbox
-#     for x_step in range(id_x_min, id_x_max + 1):
-#         for y_step in range(id_y_min, id_y_max + 1):
-#             yield (x_step, y_step)
-#             # yield str(x_step) + "_" + str(y_step)
-
-
 def bbox_to_g_id(bbox, mesh_size, x_grid_origin=0., y_grid_origin=0.):
     """
     This function allow to find, with bbox coordinates, grid index identifier (g_id) to witch it begins.
@@ -2978,110 +2913,65 @@ def bbox_to_g_id(bbox, mesh_size, x_grid_origin=0., y_grid_origin=0.):
     :param x_grid_origin: x-coordinates of the original point from which the index is constructed
     :param y_grid_origin: y-coordinates of the original point from which the index is constructed
 
-    :return: g_id [tuple] : grid id of grid mesh intersecting given bbox
+    :return: g_id [tuple] : identifiant de la maille intersecté par la bbox
     """
-    # split bbox coordinates
+
     (x_min, y_min, x_max, y_max) = bbox
-    # deduc g_id of bbox extremity
-    id_x_min = int((x_min - x_grid_origin) / mesh_size) - 1
+    # gives x_g_id, y_g_id for bbox extremity
+    id_x_min = int((x_min - x_grid_origin) / mesh_size)
+    if x_min - x_grid_origin < 0:
+        id_x_min -= 1
     id_x_max = int((x_max - x_grid_origin) / mesh_size)
-    id_y_min = int((y_min - y_grid_origin) / mesh_size) - 1
+    if x_max - x_grid_origin < 0:
+        id_x_max -= 1
+    id_y_min = int((y_min - y_grid_origin) / mesh_size)
+    if y_min - y_grid_origin < 0:
+        id_y_min -= 1
     id_y_max = int((y_max - y_grid_origin) / mesh_size)
-    # test id_x_min and id_y_min
-    point = x_min, y_min
-    g_id = id_x_min, id_y_min
-    g_id_bbox = g_id_to_bbox(g_id, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin)
-    point_position, point_direction = point_bbox_position(point, g_id_bbox)
-    print('id_x_min and id_y_min')
-    print(point)
-    print(point_position, point_direction)
-    print(id_x_min, id_y_min)
-    if point_position.upper() == 'EXTERIOR':
-        if 'N' in point_direction.upper():
-            id_y_min += 1
-        if 'S' in point_direction.upper():
-            id_y_min -= 1
-        if 'E' in point_direction.upper():
-            id_x_min += 1
-        if 'W' in point_direction.upper():
-            id_x_min -= 1
-    elif point_position.upper() == 'BOUNDARY':
-        if 'N' in point_direction.upper() and id_y_max == id_y_min:
+    if y_max - y_grid_origin < 0:
+        id_y_max -= 1
+
+    # recuperate g_id and bbox associate
+    g_id_min = (id_x_min, id_y_min)
+    g_id_max = (id_x_max, id_y_max)
+    bbox_g_id_min = g_id_to_bbox(g_id_min, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin)
+    bbox_g_id_max = g_id_to_bbox(g_id_max, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin)
+
+    # test point position for x_min, y_min if point touch boundary we must change id_x_min and/or id_y_min
+    point_position, point_direction = point_bbox_position((x_min, y_min), bbox_g_id_min)
+    if point_position.upper() == 'BOUNDARY':  # 'Boundary':
+        if point_direction.upper() == 'S':
+            id_y_min += - 1
+        if point_direction.upper() == 'W':
+            id_x_min += - 1
+        if point_direction.upper() == "NW":
+            id_x_min += - 1
+        if point_direction.upper() == "SW":
+            id_x_min += - 1
+            id_y_min += - 1
+        if point_direction.upper() == "SE":
+            id_y_min += - 1
+
+    # test point position for x_max, y_max if point touch boundary we must change id_x_max and/or id_y_max
+    point_position, point_direction = point_bbox_position((x_max, y_max), bbox_g_id_max)
+
+    if point_position == 'Boundary':
+        if point_direction == 'N':
             id_y_max += 1
-        if 'S' in point_direction.upper():
-            id_y_min -= 1
-        if 'E' in point_direction.upper():
-            id_x_min -= 1
-        if 'W' in point_direction.upper() and id_x_min == id_x_max:
+        if point_direction == 'E':
             id_x_max += 1
-    print(id_x_min, id_y_min)
-    print()
-    # test id_x_max and id_y_max
-    point = x_max, y_max
-    g_id = id_x_max, id_y_max
-    g_id_bbox = g_id_to_bbox(g_id, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin)
-    point_position, point_direction = point_bbox_position(point, g_id_bbox)
-    print('id_x_max and id_y_max')
-    print(point)
-    print(g_id_bbox)
-    print(point_position, point_direction)
-    print(id_x_max, id_y_max)
-    if point_position.upper() == 'EXTERIOR':
-        if 'N' in point_direction.upper():
-            id_y_max += 1
-        if 'S' in point_direction.upper():
-            id_y_max -= 1
-        if 'E' in point_direction.upper():
+        if point_direction == "NE":
             id_x_max += 1
-        if 'W' in point_direction.upper():
-            id_x_max -= 1
-    elif point_position.upper() == 'BOUNDARY':
-        if 'N' in point_direction.upper():
             id_y_max += 1
-        if 'S' in point_direction.upper() and id_y_min == id_y_max:
-            id_y_min -= 1
-        if 'E' in point_direction.upper() and id_x_min == id_x_max:
-            id_x_min -= 1
-        if 'W' in point_direction.upper():
+        if point_direction == "NW":
+            id_y_max += 1
+        if point_direction == "SE":
             id_x_max += 1
 
-    print(id_x_min, id_x_max)
-    print(list(range(id_x_min, id_x_max + 1)))
-    print(id_y_min, id_y_max)
-    print(list(range(id_y_min, id_y_max + 1)))
-
-    # # beacuse integer rounding testing if id_x_min and id_y_min are in given bbox
-    # # testing id_x_min
-    # point = x_min, y_max
-    # g_id = (id_x_min, id_y_max)
-    # g_id_bbox = g_id_to_bbox(g_id, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin)
-    # point_position, point_direction = point_bbox_position(point, g_id_bbox)
-    # print('id_x_min', point_position)
-    # if point_position == 'Exterior':
-    #     id_x_min += 1
-    # # testing id_x_max
-    # point = x_max, y_max
-    # g_id = (id_x_max, id_y_max)
-    # g_id_bbox = g_id_to_bbox(g_id, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin)
-    # point_position, point_direction = point_bbox_position(point, g_id_bbox)
-    # print(point, g_id_bbox)
-    # print('id_x_max', point_position, point_direction)
-    # if point_position == 'Exterior':
-    #     id_x_max -= 1
-    # # testing id_y_min
-    # point = x_max, y_min
-    # g_id = (id_x_max, id_y_min)
-    # g_id_bbox = g_id_to_bbox(g_id, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin)
-    # point_position, point_direction = point_bbox_position(point, g_id_bbox)
-    # print('id_y_min', point_position)
-    # if point_position == 'Exterior':
-    #     id_y_min += 1
-
-    # double loop sending all g_id intersecting bbox
+    # double loop sendind all g_id intersecting bbox
     for x_step in range(id_x_min, id_x_max + 1):
         for y_step in range(id_y_min, id_y_max + 1):
-            yield x_step, y_step
-
+            yield (x_step, y_step)
 
 
 def point_to_g_id(point, mesh_size, x_grid_origin=0., y_grid_origin=0.):
@@ -3128,7 +3018,7 @@ def g_id_to_point(g_id, mesh_size, position='center', x_grid_origin=0., y_grid_o
     return x, y
 
 
-def g_id_to_bbox(g_id, mesh_size, x_grid_origin=0., y_grid_origin=0.):
+def g_id_to_bbox(g_id, mesh_size, x_grid_origin=0., y_grid_origin=0., precision=8):
     """
     This fucntion return the bbox associate to a given g_id (grid id).
     If the grid origin is different to 0. you have to indicate the origin's coordinates (x_grid_origin or y_grid_origin)
@@ -3151,7 +3041,11 @@ def g_id_to_bbox(g_id, mesh_size, x_grid_origin=0., y_grid_origin=0.):
         bbox_x_max = x_grid_origin + bbox_x_max
         bbox_y_min = y_grid_origin + bbox_y_min
         bbox_y_max = y_grid_origin + bbox_y_max
-    return bbox_x_min, bbox_y_min, bbox_x_max, bbox_y_max
+
+    if precision:
+        return round(bbox_x_min, precision), round(bbox_y_min, precision), round(bbox_x_max, precision), round(bbox_y_max, precision)
+    else:
+        return round(bbox_x_min), round(bbox_y_min), round(bbox_x_max), round(bbox_y_max)
 
 
 def create_grid_index(geolayer, mesh_size=None, x_grid_origin=0, y_grid_origin=0):
