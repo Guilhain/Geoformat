@@ -367,8 +367,30 @@ def test_alea_point_to_g_id_to_bbox(nb_iteration):
             if not geoformat.point_intersects_bbox(test_point, test_bbox):
                 print(test_point, mesh_size)
                 return False
-    print('nb g_id tested', cnt_loop)
+    print('\tnb g_id tested', cnt_loop)
     return True
+
+
+def test_alea_segment_to_g_id_to_bbox(nb_iteration):
+    bbox = (-100, -100, 100, 100)
+    cnt_loop = 0
+    nb_round = 2
+    for i in range(nb_iteration):
+        segment = geoformat.random_segment(bbox=bbox, nb_round=nb_round)
+        mesh_size = round(random.random() * 100, 2)
+        # print(test_point, mesh_size)
+        if mesh_size < 1:
+            mesh_size = 1.
+        segment_bbox = geoformat.segment_to_bbox(segment)
+        for g_id in geoformat.bbox_to_g_id(segment_bbox, mesh_size):
+            test_bbox = geoformat.g_id_to_bbox(g_id, mesh_size, precision=nb_round+1)
+            cnt_loop += 1
+            if not geoformat.bbox_intersects_bbox(segment_bbox, test_bbox):
+                print(segment, segment_bbox, test_bbox, g_id, mesh_size)
+                return False
+    print('\tnb g_id tested', cnt_loop)
+    return True
+
 
 def test_alea_bbox_to_g_id_to_bbox(nb_iteration):
     bbox = (-100, -100, 100, 100)
@@ -386,7 +408,7 @@ def test_alea_bbox_to_g_id_to_bbox(nb_iteration):
             if not geoformat.bbox_intersects_bbox(test_bbox_a, test_bbox_b):
                 print(test_bbox_a, test_bbox_b, g_id, mesh_size)
                 return False
-    print('nb g_id tested', cnt_loop)
+    print('\tnb g_id tested', cnt_loop)
     return True
 
 
@@ -419,17 +441,24 @@ else:
     print('create_grid_index KO')
 
 
-iteration = 10000000
+iteration = 1000000
 alea_point_to_g_id_to_bbox = test_alea_point_to_g_id_to_bbox(nb_iteration=iteration)
 if alea_point_to_g_id_to_bbox:
     print('Func test point_to_g_id / g_id_to_bbox / point_intersect_bbox OK')
 else:
     print('Func test point_to_g_id / g_id_to_bbox / point_intersect_bbox NOK')
 
+iteration = 10000
+alea_bbox_to_g_id_to_bbox = test_alea_segment_to_g_id_to_bbox(nb_iteration=iteration)
+if alea_bbox_to_g_id_to_bbox:
+    print('Func test segment_to_bbox / bbox_to_g_id / g_id_to_bbox / bbox_intersects_bbox OK')
+else:
+    print('Func segment_to_bbox/ test bbox_to_g_id / g_id_to_bbox / bbox_intersects_bbox NOK')
 
-iteration = 100000
+
+iteration = 10000
 alea_bbox_to_g_id_to_bbox = test_alea_bbox_to_g_id_to_bbox(nb_iteration=iteration)
 if alea_bbox_to_g_id_to_bbox:
-    print('Func test bbox_to_g_id / g_id_to_bbox / point_intersect_bbox OK')
+    print('Func test bbox_to_g_id / g_id_to_bbox / bbox_intersects_bbox OK')
 else:
-    print('Func test bbox_to_g_id / g_id_to_bbox / bbox_intersect_bbox NOK')
+    print('Func test bbox_to_g_id / g_id_to_bbox / bbox_intersects_bbox NOK')

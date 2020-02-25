@@ -44,7 +44,6 @@ compute automatically mesh size
 - update test
 - put all concerned functions in a separate module
 
-
 Convex Hull
 --------------
 
