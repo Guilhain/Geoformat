@@ -203,6 +203,39 @@ bbox_intersects_bbox_parameters = {
     }
 }
 
+ccw_or_cw_segments_parameters = {
+    0: {
+        'segment_a': ((-5, -5), (5, 5)),
+        'segment_b':  ((5, 5), (-1, 2)),
+        'return_value': 'CCW'
+    },
+    1: {
+        'segment_a': ((-5, -5), (5, 5)),
+        'segment_b': ((5, 5), (5, -5)),
+        'return_value': 'CW'
+    },
+    2: {
+        'segment_a': ((-5, -5), (5, 5)),
+        'segment_b': ((5, 5), (10, 10)),
+        'return_value': False
+    },
+    3: {
+        'segment_a': ((5, 5), (-5, -5)),
+        'segment_b': ((-5, -5), (-1, 2)),
+        'return_value': 'CW'
+    },
+    4: {
+        'segment_a': ((5, 5), (-5, -5)),
+        'segment_b': ((-5, -5), (5, -5)),
+        'return_value': 'CCW'
+    },
+    5: {
+        'segment_a': ((5, 5), (-5, -5)),
+        'segment_b': ((-5, -5), (10, 10)),
+        'return_value': False
+    },
+}
+
 
 def test_point_intersects_point(parameters):
 
@@ -285,6 +318,21 @@ def test_bbox_intersects_bbox(parameters):
     return_value = parameters['return_value']
 
     result_value = geoformat.bbox_intersects_bbox(bbox_a=bbox_a, bbox_b=bbox_b)
+
+    to_return = []
+    if result_value != return_value:
+        to_return.append('ERROR: return value must be {return_value}'.format(return_value=return_value))
+
+    return to_return
+
+
+def test_ccw_or_cw_segments(parameters):
+
+    segment_a = parameters['segment_a']
+    segment_b = parameters['segment_b']
+    return_value = parameters['return_value']
+
+    result_value = geoformat.ccw_or_cw_segments(segment_a, segment_b)
 
     to_return = []
     if result_value != return_value:
