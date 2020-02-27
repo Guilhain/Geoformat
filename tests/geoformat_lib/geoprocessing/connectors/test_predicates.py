@@ -218,7 +218,7 @@ ccw_or_cw_segments_parameters = {
     2: {
         'segment_a': ((-5, -5), (5, 5)),
         'segment_b': ((5, 5), (10, 10)),
-        'return_value': False
+        'return_value': 'NEITHER'
     },
     3: {
         'segment_a': ((5, 5), (-5, -5)),
@@ -233,7 +233,7 @@ ccw_or_cw_segments_parameters = {
     5: {
         'segment_a': ((5, 5), (-5, -5)),
         'segment_b': ((-5, -5), (10, 10)),
-        'return_value': False
+        'return_value': 'NEITHER'
     },
 }
 
@@ -251,23 +251,33 @@ point_position_segment_parameters = {
     2: {
         'segment': ((-5, -5), (5, 5)),
         'point': (10, 10),
-        'return_value': 'ON'
+        'return_value': 'NEITHER'
     },
     3: {
+        'segment': ((-5, -5), (5, 5)),
+        'point': (0, 0),
+        'return_value': 'ON'
+    },
+    4: {
         'segment': ((5, 5), (-5, -5)),
         'point': (-1, 2),
         'return_value': 'RIGHT'
     },
-    4: {
+    5: {
         'segment': ((5, 5), (-5, -5)),
         'point': (5, -5),
         'return_value': 'LEFT'
     },
-    5: {
+    6: {
         'segment': ((5, 5), (-5, -5)),
         'point': (10, 10),
-        'return_value': 'ON'
+        'return_value': 'NEITHER'
     },
+    7: {
+        'segment': ((5, 5), (-5, -5)),
+        'point': (0, 0),
+        'return_value': 'ON'
+    }
 }
 
 
