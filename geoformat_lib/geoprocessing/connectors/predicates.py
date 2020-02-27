@@ -131,23 +131,34 @@ def segment_intersects_segment(segment_a, segment_b):
 
 def segment_intersects_bbox(segment, bbox):
     """
-
         Output :
             result (boolean) : True or False
     """
+    point_start = segment[0]
+    point_end = segment[1]
     (x_min, y_min, x_max, y_max) = bbox
-    # if segment bbox intersect other bbox so segment intersect bbox :)
-    segment_side_est = ((x_min, y_min), (x_min, y_max))
-    segment_side_north = ((x_min, y_max), (x_max, y_max))
-    segment_side_west = ((x_max, y_max), (x_max, y_min))
-    segment_side_south = ((x_max, y_min), (x_min, y_min))
-    
-    side_degments = (segment_side_est, segment_side_north, segment_side_west, segment_side_south)
-    for side in side_degments:
-        if segment_intersects_segment(segment, side):
-            return True
 
-    return False
+    segment_bbox = segment_to_bbox(segment)
+    # the bbox of segment and bbox must intersects
+    if bbox_intersects_bbox(segment_bbox, bbox):
+        # if begin or end point of segment is on bbox
+        if point_intersects_bbox(point_start, bbox) or point_intersects_bbox(point_end, bbox):
+            return True
+        # if segment bbox intersect other bbox so segment intersect bbox :)
+        else:
+            segment_est = ((x_min, y_min), (x_min, y_max))
+            segment_north = ((x_min, y_max), (x_max, y_max))
+            segment_west = ((x_max, y_max), (x_max, y_min))
+            segment_south = ((x_max, y_min), (x_min, y_min))
+            # Each segment is test while result is true
+            segments_list = (segment_est, segment_north, segment_west, segment_south)
+            for segment in segments_list:
+                if segment_intersects_segment(segment, segment):
+                    return True
+            return False
+    else:
+        return False
+
 
 
 def bbox_intersects_bbox(bbox_a, bbox_b):
@@ -195,11 +206,11 @@ def ccw_or_cw_segments(segment_a, segment_b):
     (pt_c_x, pt_c_y) = segment_b[1]
 
     if (pt_b_x - pt_a_x) * (pt_c_y - pt_a_y) > (pt_b_y - pt_a_y) * (pt_c_x - pt_a_x):
-        return 'CCW'
+        return 'CCW'  # ↺
     elif (pt_b_x - pt_a_x) * (pt_c_y - pt_a_y) == (pt_b_y - pt_a_y) * (pt_c_x - pt_a_x):
         return False
     else:
-        return 'CW'
+        return 'CW'  # ↻
 
 
 def point_position_segment(point, segment):

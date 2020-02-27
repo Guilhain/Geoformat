@@ -189,7 +189,7 @@ bbox_intersects_bbox_parameters = {
     },
     2: {
         'bbox_a': (-10, -10, 10, 10),
-        'bbox_b': (20, 20, 0, 0),
+        'bbox_b': (-20, -20, 0, 0),
         'return_value': True
     },
     3: {
@@ -251,7 +251,7 @@ point_position_segment_parameters = {
     2: {
         'segment': ((-5, -5), (5, 5)),
         'point': (10, 10),
-        'return_value': False
+        'return_value': 'ON'
     },
     3: {
         'segment': ((5, 5), (-5, -5)),
@@ -266,7 +266,7 @@ point_position_segment_parameters = {
     5: {
         'segment': ((5, 5), (-5, -5)),
         'point': (10, 10),
-        'return_value': False
+        'return_value': 'ON'
     },
 }
 
