@@ -221,19 +221,29 @@ ccw_or_cw_segments_parameters = {
         'return_value': 'NEITHER'
     },
     3: {
+        'segment_a': ((-5, -5), (5, 5)),
+        'segment_b': ((4, 4), (10, 10)),
+        'return_value': None
+    },
+    4: {
         'segment_a': ((5, 5), (-5, -5)),
         'segment_b': ((-5, -5), (-1, 2)),
         'return_value': 'CW'
     },
-    4: {
+    5: {
         'segment_a': ((5, 5), (-5, -5)),
         'segment_b': ((-5, -5), (5, -5)),
         'return_value': 'CCW'
     },
-    5: {
+    6: {
         'segment_a': ((5, 5), (-5, -5)),
         'segment_b': ((-5, -5), (10, 10)),
         'return_value': 'NEITHER'
+    },
+    7: {
+        'segment_a':  ((5, 5), (-5, -5)),
+        'segment_b':  ((-4, -4), (10, 10)),
+        'return_value': None
     },
 }
 
