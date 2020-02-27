@@ -1,4 +1,5 @@
 import geoformat
+from tests.test_all import test_function
 
 point_intersects_point_parameters = {
     0: {
@@ -40,56 +41,56 @@ point_intersects_bbox_parameters = {
     0: {
         'point': (0, 0),
         'bbox': (-10, -10, 10, 10),
-        'result': True
+        'return_value': True
     },
     1: {
         'point': (-10, -10),
         'bbox': (-10, -10, 10, 10),
-        'result': True
+        'return_value': True
     },
     2: {
         'point': (-10, 10),
         'bbox': (-10, -10, 10, 10),
-        'result': True
+        'return_value': True
     },
     3: {
         'point': (10, 10),
         'bbox': (-10, -10, 10, 10),
-        'result': True
+        'return_value': True
     },
     4: {
         'point': (10, -10),
         'bbox': (-10, -10, 10, 10),
-        'result': True
+        'return_value': True
     },
     5: {
         'point': (-10, 0),
         'bbox': (-10, -10, 10, 10),
-        'result': True
+        'return_value': True
     },
     6: {
         'point': (0, 10),
         'bbox': (-10, -10, 10, 10),
-        'result': True
+        'return_value': True
     },
     7: {
         'point': (10, 0),
         'bbox': (-10, -10, 10, 10),
-        'result': True
+        'return_value': True
     },
     8: {
         'point': (0, -10),
         'bbox': (-10, -10, 10, 10),
-        'result': True
+        'return_value': True
     },
     9: {
         'point': (-10, -20),
         'bbox': (-10, -10, 10, 10),
-        'result': False
+        'return_value': False
     }
 }
 
-segment_intersects_segment_parameter = {
+segment_intersects_segment_parameters = {
     0: {
         'segment_a': ((10, 10), (-10, -10)),
         'segment_b': ((-10, 10), (10, -10)),
@@ -188,7 +189,7 @@ bbox_intersects_bbox_parameters = {
     },
     2: {
         'bbox_a': (-10, -10, 10, 10),
-        'bbox_b': (20, 20, 0, 0),
+        'bbox_b': (-20, -20, 0, 0),
         'return_value': True
     },
     3: {
@@ -203,91 +204,113 @@ bbox_intersects_bbox_parameters = {
     }
 }
 
+ccw_or_cw_segments_parameters = {
+    0: {
+        'segment_a': ((-5, -5), (5, 5)),
+        'segment_b':  ((5, 5), (-1, 2)),
+        'return_value': 'CCW'
+    },
+    1: {
+        'segment_a': ((-5, -5), (5, 5)),
+        'segment_b': ((5, 5), (5, -5)),
+        'return_value': 'CW'
+    },
+    2: {
+        'segment_a': ((-5, -5), (5, 5)),
+        'segment_b': ((5, 5), (10, 10)),
+        'return_value': 'NEITHER'
+    },
+    3: {
+        'segment_a': ((-5, -5), (5, 5)),
+        'segment_b': ((4, 4), (10, 10)),
+        'return_value': None
+    },
+    4: {
+        'segment_a': ((5, 5), (-5, -5)),
+        'segment_b': ((-5, -5), (-1, 2)),
+        'return_value': 'CW'
+    },
+    5: {
+        'segment_a': ((5, 5), (-5, -5)),
+        'segment_b': ((-5, -5), (5, -5)),
+        'return_value': 'CCW'
+    },
+    6: {
+        'segment_a': ((5, 5), (-5, -5)),
+        'segment_b': ((-5, -5), (10, 10)),
+        'return_value': 'NEITHER'
+    },
+    7: {
+        'segment_a':  ((5, 5), (-5, -5)),
+        'segment_b':  ((-4, -4), (10, 10)),
+        'return_value': None
+    },
+}
 
-def test_point_intersects_point(parameters):
-
-    point_a = parameters['point_a']
-    point_b = parameters['point_b']
-    return_value = parameters['return_value']
-
-    result_value = geoformat.point_intersects_point(point_a=point_a, point_b=point_b)
-    
-    to_return = []
-    if result_value != return_value:
-        to_return.append('ERROR: return value must be {return_value}'.format(return_value=return_value))
-    return to_return
-        
-        
-def test_point_intersects_segment(parameters):
-    
-    point = parameters['point']
-    segment = parameters['segment']
-    return_value = parameters['return value']
-    
-    result_value = geoformat.point_intersects_segment(point, segment)
-    
-    to_return = []
-    if result_value != return_value:
-        to_return.append('ERROR: retunr value must be {return_value}'.format(return_value=return_value))
-    
-    return to_return
-
-
-def test_point_intersects_bbox(parameters):
-
-    point = parameters['point']
-    bbox = parameters['bbox']
-    return_value = parameters['return_value']
-
-    result_value = geoformat.point_intersects_bbox(point=point, bbox=bbox)
-
-    to_return = []
-    if result_value != return_value:
-        to_return.append('ERROR: return value must be {return_value}'.format(return_value=return_value))
-
-    return to_return
-
-
-def test_segment_intersects_segment(parameters):
-
-    segment_a = parameters['segment_a']
-    segment_b = parameters['segment_b']
-    return_value = parameters['return_value']
-
-    result_value = geoformat.segment_intersects_segment(segment_a=segment_a, segment_b=segment_b)
-
-    to_return = []
-    if result_value != return_value:
-        to_return.append('ERROR: return value must be {return_value}'.format(return_value=return_value))
-
-    return to_return
+point_position_segment_parameters = {
+    0: {
+        'segment': ((-5, -5), (5, 5)),
+        'point':  (-1, 2),
+        'return_value': 'LEFT'
+    },
+    1: {
+        'segment': ((-5, -5), (5, 5)),
+        'point':  (5, -5),
+        'return_value': 'RIGHT'
+    },
+    2: {
+        'segment': ((-5, -5), (5, 5)),
+        'point': (10, 10),
+        'return_value': 'NEITHER'
+    },
+    3: {
+        'segment': ((-5, -5), (5, 5)),
+        'point': (0, 0),
+        'return_value': 'ON'
+    },
+    4: {
+        'segment': ((5, 5), (-5, -5)),
+        'point': (-1, 2),
+        'return_value': 'RIGHT'
+    },
+    5: {
+        'segment': ((5, 5), (-5, -5)),
+        'point': (5, -5),
+        'return_value': 'LEFT'
+    },
+    6: {
+        'segment': ((5, 5), (-5, -5)),
+        'point': (10, 10),
+        'return_value': 'NEITHER'
+    },
+    7: {
+        'segment': ((5, 5), (-5, -5)),
+        'point': (0, 0),
+        'return_value': 'ON'
+    }
+}
 
 
-def test_segment_intersects_bbox(parameters):
+# point_intersects_point_parameters
+print(test_function(geoformat.point_intersects_point, point_intersects_point_parameters))
 
-    segment = parameters['segment']
-    bbox = parameters['bbox']
-    return_value = parameters['return_value']
+# point_intersects_segment_parameters
+print(test_function(geoformat.point_intersects_segment, point_intersects_segment_parameters))
 
-    result_value = geoformat.segment_intersects_bbox(segment=segment, bbox=bbox)
+# point_intersects_bbox_parameters
+print(test_function(geoformat.point_intersects_bbox, point_intersects_bbox_parameters))
 
-    to_return = []
-    if result_value != return_value:
-        to_return.append('ERROR: return value must be {return_value}'.format(return_value=return_value))
+# segment_intersects_segment_parameters
+print(test_function(geoformat.segment_intersects_segment, segment_intersects_segment_parameters))
 
-    return to_return
+# segment_intersects_bbox
+print(test_function(geoformat.segment_intersects_bbox, segment_intersects_bbox_parameters))
 
+# bbox_intersects_bbox
+print(test_function(geoformat.bbox_intersects_bbox, bbox_intersects_bbox_parameters))
 
-def test_bbox_intersects_bbox(parameters):
+# ccw_or_cw_segments
+print(test_function(geoformat.ccw_or_cw_segments, ccw_or_cw_segments_parameters))
 
-    bbox_a = parameters['bbox_a']
-    bbox_b = parameters['bbox_b']
-    return_value = parameters['return_value']
-
-    result_value = geoformat.bbox_intersects_bbox(bbox_a=bbox_a, bbox_b=bbox_b)
-
-    to_return = []
-    if result_value != return_value:
-        to_return.append('ERROR: return value must be {return_value}'.format(return_value=return_value))
-
-    return to_return
+# point_position_segment
+print(test_function(geoformat.point_position_segment, point_position_segment_parameters))

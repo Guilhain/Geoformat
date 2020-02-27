@@ -34,8 +34,7 @@ def point_intersects_segment(point, segment):
     Test if point intersects a segment
     """
     if point_position_segment(point, segment) == 'ON':
-        seg_bbox = segment_to_bbox(segment)
-        return point_intersects_bbox(point, seg_bbox)
+        return True
     else:
         return False
 
@@ -60,21 +59,26 @@ def point_intersects_bbox(point, bbox):
 
 def segment_intersects_segment(segment_a, segment_b):
     """"
+    function that return True if two given segment intersects or False if not
 
+    :param
+    :segment_a: first segment to compare with second segment (segment_b)
+    :segment_b: second segment to compare with first segment (segment_a)
+    :return: True if intersects / False if not intersects
     """
-    (pointA1, pointA2) = segment_a
-    (pointB1, pointB2) = segment_b
-    segment_a_1 = (pointA2, pointB1)
-    segment_a_2 = (pointA2, pointB2)
-    segment_b_1 = (pointB2, pointA1)
-    segment_b_2 = (pointB2, pointA2)
+    (point_a_1, point_a_2) = segment_a
+    (point_b_1, point_b_2) = segment_b
+    segment_a_1 = (point_a_2, point_b_1)
+    segment_a_2 = (point_a_2, point_b_2)
+    segment_b_1 = (point_b_2, point_a_1)
+    segment_b_2 = (point_b_2, point_a_2)
 
-    (ptAx, ptAy) = segment_a[0]
-    (ptBx, ptBy) = segment_a[1]
-    (ptCx, ptCy) = segment_a_1[1]
+    (pt_a_x, pt_a_y) = segment_a[0]
+    (pt_b_x, pt_b_y) = segment_a[1]
+    (pt_c_x, pt_c_y) = segment_a_1[1]
 
-    a = (ptBx - ptAx) * (ptCy - ptAy)
-    b = (ptBy - ptAy) * (ptCx - ptAx)
+    a = (pt_b_x - pt_a_x) * (pt_c_y - pt_a_y)
+    b = (pt_b_y - pt_a_y) * (pt_c_x - pt_a_x)
     if a > b:
         ccw_segment_a_1 = 'CCW'
     elif a < b:
@@ -82,10 +86,10 @@ def segment_intersects_segment(segment_a, segment_b):
     else:
         ccw_segment_a_1 = False
 
-    (ptCx, ptCy) = segment_a_2[1]
+    (pt_c_x, pt_c_y) = segment_a_2[1]
 
-    a = (ptBx - ptAx) * (ptCy - ptAy)
-    b = (ptBy - ptAy) * (ptCx - ptAx)
+    a = (pt_b_x - pt_a_x) * (pt_c_y - pt_a_y)
+    b = (pt_b_y - pt_a_y) * (pt_c_x - pt_a_x)
     if a > b:
         ccw_segment_a_2 = 'CCW'
     elif a < b:
@@ -93,12 +97,12 @@ def segment_intersects_segment(segment_a, segment_b):
     else:
         ccw_segment_a_2 = False
 
-    (ptAx, ptAy) = segment_b[0]
-    (ptBx, ptBy) = segment_b[1]
-    (ptCx, ptCy) = segment_b_1[1]
+    (pt_a_x, pt_a_y) = segment_b[0]
+    (pt_b_x, pt_b_y) = segment_b[1]
+    (pt_c_x, pt_c_y) = segment_b_1[1]
 
-    a = (ptBx - ptAx) * (ptCy - ptAy)
-    b = (ptBy - ptAy) * (ptCx - ptAx)
+    a = (pt_b_x - pt_a_x) * (pt_c_y - pt_a_y)
+    b = (pt_b_y - pt_a_y) * (pt_c_x - pt_a_x)
     if a > b:
         ccw_segment_b_1 = 'CCW'
     elif a < b:
@@ -106,10 +110,10 @@ def segment_intersects_segment(segment_a, segment_b):
     else:
         ccw_segment_b_1 = False
 
-    (ptCx, ptCy) = segment_b_2[1]
+    (pt_c_x, pt_c_y) = segment_b_2[1]
 
-    a = (ptBx - ptAx) * (ptCy - ptAy)
-    b = (ptBy - ptAy) * (ptCx - ptAx)
+    a = (pt_b_x - pt_a_x) * (pt_c_y - pt_a_y)
+    b = (pt_b_y - pt_a_y) * (pt_c_x - pt_a_x)
     if a > b:
         ccw_segment_b_2 = 'CCW'
     elif a < b:
@@ -131,23 +135,34 @@ def segment_intersects_segment(segment_a, segment_b):
 
 def segment_intersects_bbox(segment, bbox):
     """
-
         Output :
             result (boolean) : True or False
     """
+    point_start = segment[0]
+    point_end = segment[1]
     (x_min, y_min, x_max, y_max) = bbox
-    # if segment bbox intersect other bbox so segment intersect bbox :)
-    segment_side_est = ((x_min, y_min), (x_min, y_max))
-    segment_side_north = ((x_min, y_max), (x_max, y_max))
-    segment_side_west = ((x_max, y_max), (x_max, y_min))
-    segment_side_south = ((x_max, y_min), (x_min, y_min))
-    
-    side_degments = (segment_side_est, segment_side_north, segment_side_west, segment_side_south)
-    for side in side_degments:
-        if segment_intersects_segment(segment, side):
-            return True
 
-    return False
+    segment_bbox = segment_to_bbox(segment)
+    # the bbox of segment and bbox must intersects
+    if bbox_intersects_bbox(segment_bbox, bbox):
+        # if begin or end point of segment is on bbox
+        if point_intersects_bbox(point_start, bbox) or point_intersects_bbox(point_end, bbox):
+            return True
+        # if segment bbox intersect other bbox so segment intersect bbox :)
+        else:
+            segment_est = ((x_min, y_min), (x_min, y_max))
+            segment_north = ((x_min, y_max), (x_max, y_max))
+            segment_west = ((x_max, y_max), (x_max, y_min))
+            segment_south = ((x_max, y_min), (x_min, y_min))
+            # Each segment is test while result is true
+            segments_list = (segment_est, segment_north, segment_west, segment_south)
+            for segment in segments_list:
+                if segment_intersects_segment(segment, segment):
+                    return True
+            return False
+    else:
+        return False
+
 
 
 def bbox_intersects_bbox(bbox_a, bbox_b):
@@ -177,45 +192,53 @@ def bbox_intersects_bbox(bbox_a, bbox_b):
 
 def ccw_or_cw_segments(segment_a, segment_b):
     """
-    Return orientation for two consecutives segments. The second coordinate in segment A must be the same
+    Return orientation for two consecutive segments. The second coordinate in segment A must be the same
     that the first segment B coordinate.
+    This orientation is given in relation to a north-south-east-west oriented axis.
 
     This function is inspired from  : https://www.toptal.com/python/computational-geometry-in-python-from-theory-to-implementation
 
-        Input:
-            segment_a(list/tuple) : linestring with two coordinates pairs.
-            segment_b(list/tuple) : linestring with two coordinates pairs
-
-        Output:
-            sens: 'CCW': counter clock wise / CW: clock wise OR FALSE if segments are parallels
+    :param:
+    :segment_a: (list/tuple) first segment (last point must be same that second segment (segment_b))
+    :segment_b: (list/tuple) second segment (first point must be same that first segment (segment_a))
+    :return: - 'CCW': counter clock wise
+             - 'CW': clock wise
+             - 'NEITHER' : same direction
     """
+    if segment_a[1][0] == segment_b[0][0] and segment_a[1][1] == segment_b[0][1]:
+        (pt_a_x, pt_a_y) = segment_a[0]
+        (pt_b_x, pt_b_y) = segment_a[1]
+        (pt_c_x, pt_c_y) = segment_b[1]
 
-    (pt_a_x, pt_a_y) = segment_a[0]
-    (pt_b_x, pt_b_y) = segment_a[1]
-    (pt_c_x, pt_c_y) = segment_b[1]
-
-    if (pt_b_x - pt_a_x) * (pt_c_y - pt_a_y) > (pt_b_y - pt_a_y) * (pt_c_x - pt_a_x):
-        return 'CCW'
-    elif (pt_b_x - pt_a_x) * (pt_c_y - pt_a_y) == (pt_b_y - pt_a_y) * (pt_c_x - pt_a_x):
-        return False
-    else:
-        return 'CW'
+        if (pt_b_x - pt_a_x) * (pt_c_y - pt_a_y) > (pt_b_y - pt_a_y) * (pt_c_x - pt_a_x):
+            return 'CCW'  # ↺
+        elif (pt_b_x - pt_a_x) * (pt_c_y - pt_a_y) == (pt_b_y - pt_a_y) * (pt_c_x - pt_a_x):
+            return 'NEITHER'  # |
+        else:
+            return 'CW'  # ↻
 
 
 def point_position_segment(point, segment):
     """
-        Input:
-
-        Output:
-            possible values : 'LEFT', 'RIGHT', 'ON'
+    Return position of point regarding a segment
+    :param:
+    :point: point that we position
+    :segment: segment that
+    :return: - 'LEFT'
+             - 'RIGHT'
+             - 'ON'
+             - 'NEITHER'
     """
-
     segment_b = (segment[1], point)
     orientation = ccw_or_cw_segments(segment, segment_b)
-    if orientation:
+    if orientation in {"CW", 'CCW'}:
         if orientation == 'CCW':
             return 'LEFT'
         else:
             return 'RIGHT'
     else:
-        return 'ON'
+        seg_bbox = segment_to_bbox(segment)
+        if point_intersects_bbox(point, seg_bbox):
+            return 'ON'
+        else:
+            return 'NEITHER'

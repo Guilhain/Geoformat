@@ -1,4 +1,5 @@
 import geoformat
+import random
 
 point_to_g_id_parameters = {
     0: {
@@ -71,6 +72,83 @@ point_to_g_id_parameters = {
         "y_grid_origin": 5,
         "return_values_set": {(0, 0), (0, -1), (-1, -1), (-1, 0)},
     },
+    10: {
+        "point": (-76226, 5597112),
+        "mesh_size": 30,
+        "x_grid_origin": 0,
+        "y_grid_origin": 0,
+        "return_values_set": {(-2541, 186570)}
+    },
+    11: {
+        "point": (-33.07, 28.2),
+        "mesh_size": 2.35,
+        "x_grid_origin": 0,
+        "y_grid_origin": 0,
+        "return_values_set": {(-15, 11), (-15, 12)}
+    },
+    12: {
+        "point": (0, 0),
+        "mesh_size": 2,
+        "x_grid_origin": 0,
+        "y_grid_origin": 0,
+        "return_values_set": {(-1, 0), (-1, -1), (0, 0), (0, -1)}
+    },
+    13: {
+        "point": (0, 1),
+        "mesh_size": 2,
+        "x_grid_origin": 0,
+        "y_grid_origin": 0,
+        "return_values_set": {(-1, 0), (0, 0)}
+    },
+    14: {
+        "point": (1, 1),
+        "mesh_size": 2,
+        "x_grid_origin": 0,
+        "y_grid_origin": 0,
+        "return_values_set": {(0, 0)}
+    },
+    15: {
+        "point": (1, 0),
+        "mesh_size": 2,
+        "x_grid_origin": 0,
+        "y_grid_origin": 0,
+        "return_values_set": {(0, -1), (0, 0)}
+    },
+    16: {
+        "point": (1, -1),
+        "mesh_size": 2,
+        "x_grid_origin": 0,
+        "y_grid_origin": 0,
+        "return_values_set": {(0, -1)}
+    },
+    17: {
+        "point": (0, -1),
+        "mesh_size": 2,
+        "x_grid_origin": 0,
+        "y_grid_origin": 0,
+        "return_values_set": {(-1, -1), (0, -1)}
+    },
+    18: {
+        "point": (-1, -1),
+        "mesh_size": 2,
+        "x_grid_origin": 0,
+        "y_grid_origin": 0,
+        "return_values_set": {(-1, -1)}
+    },
+    19: {
+        "point": (-1, 0),
+        "mesh_size": 2,
+        "x_grid_origin": 0,
+        "y_grid_origin": 0,
+        "return_values_set": {(-1, 0), (-1, -1)}
+    },
+    20: {
+        "point": (-1, 1),
+        "mesh_size": 2,
+        "x_grid_origin": 0,
+        "y_grid_origin": 0,
+        "return_values_set": {(-1, 0)}
+    }
 }
 
 
@@ -273,6 +351,67 @@ def test_create_grid_index(parameters):
     return to_return
 
 
+def test_alea_point_to_g_id_to_bbox(nb_iteration):
+    cnt_loop = 0
+    bbox = (-100, -100, 100, 100)
+    nb_round = 2
+    for i in range(nb_iteration):
+        test_point = geoformat.random_point(bbox=bbox, nb_round=nb_round)
+        mesh_size = round(random.random() * 10, 2)
+        # print(test_point, mesh_size)
+        if mesh_size < 1:
+            mesh_size = 1
+        for g_id in geoformat.point_to_g_id(test_point, mesh_size):
+            test_bbox = geoformat.g_id_to_bbox(g_id, mesh_size, precision=nb_round+1)
+            cnt_loop += 1
+            if not geoformat.point_intersects_bbox(test_point, test_bbox):
+                print(test_point, mesh_size)
+                return False
+    print('\tnb g_id tested', cnt_loop)
+    return True
+
+
+def test_alea_segment_to_g_id_to_bbox(nb_iteration):
+    bbox = (-100, -100, 100, 100)
+    cnt_loop = 0
+    nb_round = 2
+    for i in range(nb_iteration):
+        segment = geoformat.random_segment(bbox=bbox, nb_round=nb_round)
+        mesh_size = round(random.random() * 100, 2)
+        # print(test_point, mesh_size)
+        if mesh_size < 1:
+            mesh_size = 1.
+        segment_bbox = geoformat.segment_to_bbox(segment)
+        for g_id in geoformat.bbox_to_g_id(segment_bbox, mesh_size):
+            test_bbox = geoformat.g_id_to_bbox(g_id, mesh_size, precision=nb_round+1)
+            cnt_loop += 1
+            if not geoformat.bbox_intersects_bbox(segment_bbox, test_bbox):
+                print(segment, segment_bbox, test_bbox, g_id, mesh_size)
+                return False
+    print('\tnb g_id tested', cnt_loop)
+    return True
+
+
+def test_alea_bbox_to_g_id_to_bbox(nb_iteration):
+    bbox = (-100, -100, 100, 100)
+    cnt_loop = 0
+    nb_round = 2
+    for i in range(nb_iteration):
+        test_bbox_a = geoformat.random_bbox(bbox=bbox, nb_round=nb_round)
+        mesh_size = round(random.random() * 100, 2)
+        # print(test_point, mesh_size)
+        if mesh_size < 1:
+            mesh_size = 1.
+        for g_id in geoformat.bbox_to_g_id(test_bbox_a, mesh_size):
+            test_bbox_b = geoformat.g_id_to_bbox(g_id, mesh_size, precision=nb_round+1)
+            cnt_loop += 1
+            if not geoformat.bbox_intersects_bbox(test_bbox_a, test_bbox_b):
+                print(test_bbox_a, test_bbox_b, g_id, mesh_size)
+                return False
+    print('\tnb g_id tested', cnt_loop)
+    return True
+
+
 # testing point_to_g_id
 point_to_g_id_error = False
 for id_parameters in point_to_g_id_parameters:
@@ -300,3 +439,26 @@ if create_grid_index_parameters_error is False:
     print('create_grid_index OK')
 else:
     print('create_grid_index KO')
+
+
+iteration = 1000000
+alea_point_to_g_id_to_bbox = test_alea_point_to_g_id_to_bbox(nb_iteration=iteration)
+if alea_point_to_g_id_to_bbox:
+    print('Func test point_to_g_id / g_id_to_bbox / point_intersect_bbox OK')
+else:
+    print('Func test point_to_g_id / g_id_to_bbox / point_intersect_bbox NOK')
+
+iteration = 10000
+alea_bbox_to_g_id_to_bbox = test_alea_segment_to_g_id_to_bbox(nb_iteration=iteration)
+if alea_bbox_to_g_id_to_bbox:
+    print('Func test segment_to_bbox / bbox_to_g_id / g_id_to_bbox / bbox_intersects_bbox OK')
+else:
+    print('Func segment_to_bbox/ test bbox_to_g_id / g_id_to_bbox / bbox_intersects_bbox NOK')
+
+
+iteration = 10000
+alea_bbox_to_g_id_to_bbox = test_alea_bbox_to_g_id_to_bbox(nb_iteration=iteration)
+if alea_bbox_to_g_id_to_bbox:
+    print('Func test bbox_to_g_id / g_id_to_bbox / bbox_intersects_bbox OK')
+else:
+    print('Func test bbox_to_g_id / g_id_to_bbox / bbox_intersects_bbox NOK')

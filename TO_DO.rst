@@ -30,7 +30,7 @@ TODO in master
 
 clean typo in functions :
     - segment_intersects_segment
-    - segment_intersects_bbox
+    ✔ segment_intersects_bbox
 
 grid_index_origin
 ----------------

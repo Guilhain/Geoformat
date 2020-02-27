@@ -1,11 +1,39 @@
-import tests.test_grid
-import tests.geoformat_lib.geoprocessing.connectors.test_operations
 
-def print_errors(in_error, id_parameters):
+
+def print_errors(in_error):
     if in_error:
-        print("The parameters #{} returned errors: ".format(id_parameters))
+        sentence = ''
         for error in in_error:
-            print("\t", error)
-        return True
+            (id_parameters, error_message) = error
+            sentence += "\tThe parameters #{} returned errors: \n".format(id_parameters)
+            sentence += "\t\t" + error_message + '\n'
+        return sentence
     else:
         return False
+
+
+def test_function(function, test_parameters):
+
+    in_error = []
+    for id_parameters, parameters in test_parameters.items():
+        return_value = parameters['return_value']
+        del parameters['return_value']
+        result_value = function(**parameters)
+        if result_value != return_value:
+            in_error.append((id_parameters, 'ERROR: return value must be {return_value}'.format(return_value=return_value)))
+
+    error_value = print_errors(in_error)
+    if error_value:
+        sentence = '{function_name} KO\n'.format(function_name=function.__name__)
+        sentence += error_value
+    else:
+        sentence = '{function_name} OK'.format(function_name=function.__name__)
+
+    return sentence
+
+
+
+if __name__ == '__main__':
+    import tests.test_grid
+    import tests.geoformat_lib.geoprocessing.connectors.test_operations
+
