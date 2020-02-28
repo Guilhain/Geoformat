@@ -60,50 +60,25 @@ def linestring_split_by_point(linestring, point, bbox=True):
         for _linestring in geoformat.multi_geom_to_single_geom(multilinestring):
             # create a separation for new linestring
             segment_list_splited.append([])
-            print('_linestring', _linestring)
             # TODO filter point intersection bbox _linestring
             for segment in geoformat.coordinates_to_segment(_linestring['coordinates']):
-                point_to_cut = []  # unecessary
                 if geoformat.point_intersects_segment(_point, segment):
-                    point_to_cut.append(_point)
-                    print('intersection', _point, segment, segment_list_splited)
-
-                if point_to_cut:
-                    # unecessary
-                    # if more than 1 point we have to order points with distance begin point of segment
-                    if len(point_to_cut) > 1:
-                        begin_point = segment[0]
-                        non_sorted_point_list = [None] * len(point_to_cut)
-                        for i, _point in enumerate(point_to_cut):
-                            point_distance_to_begin = geoformat.euclidean_distance(begin_point, _point)
-                            non_sorted_point_list[i] = (point_distance_to_begin, _point)
-                        # reorder point by distance
-                        point_to_cut = [__point for _point_distance_to_begin, __point in sorted(non_sorted_point_list, key=itemgetter(0))]
-
-                    for ___point in point_to_cut:
-                        # point to cut can be :
-                        #   1. on segment (we split the segment and create a cutting separation in segment_list_splited )
-                        #   2. at extremity point of segment (segment is preserve but a cutting sepration must be done with
-                        #   next segment)
-                        point_at_extremity = True
-                        for i_split, splited_segment in enumerate(segment_split_by_point(segment, ___point)):
-                            # if retrun splited segment we validate condition 1.
-                            point_at_extremity = False
-                            segment_list_splited[-1].append(splited_segment)
-                            if i_split == 0:
+                    point_at_extremity = True
+                    for i_split, splited_segment in enumerate(segment_split_by_point(segment, _point)):
+                        # if retrun splited segment we validate condition 1.
+                        point_at_extremity = False
+                        segment_list_splited[-1].append(splited_segment)
+                        if i_split == 0:
+                            segment_list_splited.append([])
+                    # if point_at_extremity we validate condition 2.
+                    if point_at_extremity is True:
+                        # test if there is data in segment_list_splited
+                        if segment_list_splited[-1]:
+                            # if first point to segment is equal to last point to last segment in segment_list_splited
+                            # we create a new split
+                            if _point == segment[0] and segment[0] == segment_list_splited[-1][-1][1]:
                                 segment_list_splited.append([])
-                        # if point_at_extremity we validate condition 2.
-                        if point_at_extremity is True:
-                            # test if there is data in segment_list_splited
-                            if segment_list_splited[-1]:
-                                # if first point to segment is equal to last point to last segment in segment_list_splited
-                                # we create a new split
-                                print('ici', segment, segment_list_splited)
-                                print('param', segment[0], segment_list_splited[-1][-1][1])
-                                if ___point == segment[0] and segment[0] == segment_list_splited[-1][-1][1]:
-                                    segment_list_splited.append([])
-                                    print('la', segment_list_splited)
-                            segment_list_splited[-1].append(segment)
+                        segment_list_splited[-1].append(segment)
                 else:
                     segment_list_splited[-1].append(segment)
 
@@ -231,8 +206,10 @@ testing_point_9 = {"type":  "MultiPoint", "coordinates": [[-10, -5], [-10, 2], [
 testing_point_10 = {"type": "Point", "coordinates": [-10, 10]}
 testing_point_11 = {"type": "MultiPoint", "coordinates": [[-10, -10], [-10, 10]]}
 testing_point_12 = {"type": "MultiPoint", "coordinates": [[-10, -10], [-10, 10], [10, 10]]}
-# mix of linestring 1 and linestring 2
+# point on segment and extrimity
 testing_point_13 = {"type": "MultiPoint", "coordinates": [[-10, -5], [-10, 10]]}
+# mix of linestring 1 and linestring 2
+testing_point_14 = {"type": "MultiPoint", "coordinates": [[-10, -5], [-10, 10]]}
 
 testing_linestring = testing_linestring_2
 testing_point = testing_point_13
