@@ -63,6 +63,10 @@ def linestring_split_by_point(linestring, point, bbox=True):
             # TODO filter point intersection bbox _linestring
             for segment in geoformat.coordinates_to_segment(_linestring['coordinates']):
                 if geoformat.point_intersects_segment(_point, segment):
+                    # point to cut can be :
+                    #   1. on segment (we split the segment and create a cutting separation in segment_list_splited )
+                    #   2. at extremity point of segment (segment is preserve but a cutting sepration must be done with
+                    #   next segment)
                     point_at_extremity = True
                     for i_split, splited_segment in enumerate(segment_split_by_point(segment, _point)):
                         # if retrun splited segment we validate condition 1.
@@ -84,13 +88,12 @@ def linestring_split_by_point(linestring, point, bbox=True):
 
                 print('segment_list_splited', len(segment_list_splited), segment_list_splited)
 
-
         multilinestring = {'type': 'MultiLinestring', 'coordinates': []}
-        print('segment_list_splited', len(segment_list_splited), segment_list_splited)
+
         for segment_list in segment_list_splited:
             __linestring = segment_list_to_linestring(segment_list, bbox=False)
-            print('__linestring', __linestring)
             multilinestring['coordinates'].append(__linestring['coordinates'])
+
     # prepare return
     if linestring['type'].upper() == 'LINESTRING':
         geometries_to_return = []
