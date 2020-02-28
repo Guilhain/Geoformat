@@ -190,7 +190,7 @@ def bbox_intersects_bbox(bbox_a, bbox_b):
     return x_min_a <= x_max_b and x_max_a >= x_min_b and y_min_a <= y_max_b and y_max_a >= y_min_b
 
 
-def ccw_or_cw_segments(segment_a, segment_b):
+def ccw_or_cw_segments(segment_a, segment_b, precision=None):
     """
     Return orientation for two consecutive segments. The second coordinate in segment A must be the same
     that the first segment B coordinate.
@@ -218,7 +218,7 @@ def ccw_or_cw_segments(segment_a, segment_b):
             return 'CW'  # ↻
 
 
-def point_position_segment(point, segment):
+def point_position_segment(point, segment, precision=None):
     """
     Return position of point regarding a segment
     :param:

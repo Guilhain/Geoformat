@@ -166,19 +166,20 @@ pg = "PG: host={} dbname={} user={} password={} port={} schemas={}".format(host,
                                                                            schema)
 
 
-# segment_test = ([645285, 6779558], [647006, 6779454])
-# print(segment_test[1][0] - segment_test[0][0])
-# line_param = geoformat.line_parameters(segment_test)
-# print(line_param)
-# distance_x = 16.5481
-# point_1 = segment_test[0][0] + distance_x, round(line_param['slope'] * (segment_test[0][0] + distance_x) + line_param['y-intercept'], 4)
-# distance_x = 198.5772
-# point_2 = segment_test[0][0] + distance_x, round(line_param['slope'] * (segment_test[0][0] + distance_x) + line_param['y-intercept'], 4)
-# distance_x = 992.886
-# point_3 = segment_test[0][0] + distance_x, round(line_param['slope'] * (segment_test[0][0] + distance_x) + line_param['y-intercept'], 4)
-# print(point_1)
-# print(point_2)
-# print(point_3)
+segment_test = ([645285, 6779558], [647006, 6779454])
+print(segment_test[1][0] - segment_test[0][0])
+line_param = geoformat.line_parameters(segment_test)
+print(line_param)
+precision = 7
+distance_x = 16
+point_1 = segment_test[0][0] + distance_x, round(line_param['slope'] * (segment_test[0][0] + distance_x) + line_param['y-intercept'], precision)
+distance_x = 189.98748
+point_2 = segment_test[0][0] + distance_x, round(line_param['slope'] * (segment_test[0][0] + distance_x) + line_param['y-intercept'], precision)
+distance_x = 950.88654656
+point_3 = segment_test[0][0] + distance_x, round(line_param['slope'] * (segment_test[0][0] + distance_x) + line_param['y-intercept'], precision)
+print(point_1)
+print(point_2)
+print(point_3)
 
 testing_linestring_1 = {"type": "LineString", "coordinates": [[641630, 6779369], [644087, 6779457], [645285, 6779558], [647006, 6779454], [648096, 6779214], [650977, 6778104], [651810, 6777866], [652669, 6777691], [656031, 6777581], [658330, 6776346], [661523, 6776041], [665111, 6776876], [667756, 6777208], [675574, 6773514]]}
 testing_linestring_2 = {"type": "LineString", "coordinates": [[-10, -10], [-10, 10], [10, 10]]}
@@ -197,6 +198,11 @@ testing_point_2 = {"type": "MultiPoint", "coordinates": [[644087, 6779457], [656
 testing_point_3 = {"type": "MultiPoint", "coordinates": [[644087, 6779457], [656031, 6777581], [658330, 6776346]]}
 testing_point_4 = {"type": "MultiPoint", "coordinates": [[644087, 6779457], [656031, 6777581], [658330, 6776346], [675574, 6773514]]}
 testing_point_5 = {"type": "MultiPoint", "coordinates": [[641630, 6779369], [644087, 6779457], [656031, 6777581], [658330, 6776346], [675574, 6773514]]}
+# point on segment
+testing_point_6 = {"type": "Point",  "coordinates": [645301, 6779557.0331]}  # precision 4
+testing_point_7 = {"type": "Point",  "coordinates": [645301, 6779557.03312]}  # precision 5
+testing_point_8 = {"type": "Point",  "coordinates": [646235.88654656, 6779500.537943]}  # precision 6
+
 # for testing_linestring_2
 # point on segment
 testing_point_6 = {"type": "Point", "coordinates": [-10, -5]}
@@ -212,7 +218,7 @@ testing_point_13 = {"type": "MultiPoint", "coordinates": [[-10, -5], [-10, 10]]}
 # mix of linestring 1 and linestring 2
 testing_point_14 = {"type": "MultiPoint", "coordinates": [[-10, -5], [-10, 10]]}
 
-testing_linestring = testing_linestring_3
+testing_linestring = testing_linestring_1
 testing_point = testing_point_14
 
 ### FUNCTION
