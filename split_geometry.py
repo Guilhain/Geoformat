@@ -50,20 +50,23 @@ def segment_list_to_linestring(segment_list, bbox=True):
 
 
 def linestring_split_by_point(linestring, point, bbox=True):
+    # TODO 1/ add precision consideration
+    # TODO 2/ delete duplicate points (if exists)
+    # TODO 3/ optimize filter point intersection bbox _linestring
+    # TODO 4/ optimize with segment that intersects points
 
     # transform point and linestring to multipoint and multilinestring
     multilinestring = single_geom_to_multi_geom(linestring)
-    multi_point = single_geom_to_multi_geom(point)  # TODO delete duplicate points (if exists)
+    multi_point = single_geom_to_multi_geom(point)
 
     for _point in geoformat.coordinates_to_point(multi_point['coordinates']):
         segment_list_splited = []
         for _linestring in geoformat.multi_geom_to_single_geom(multilinestring):
             # create a separation for new linestring
             segment_list_splited.append([])
-            # TODO optimize filter point intersection bbox _linestring
-            # TODO optimize with segment that intersects points
+
             for segment in geoformat.coordinates_to_segment(_linestring['coordinates']):
-                if geoformat.point_intersects_segment(_point, segment):  # TODO add precision consideration
+                if geoformat.point_intersects_segment(_point, segment):
                     # point to cut can be :
                     #   1. on segment (we split the segment and create a cutting separation in segment_list_splited )
                     #   2. at extremity point of segment (segment is preserve but a cutting sepration must be done with
