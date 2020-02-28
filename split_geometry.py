@@ -60,9 +60,10 @@ def linestring_split_by_point(linestring, point, bbox=True):
         for _linestring in geoformat.multi_geom_to_single_geom(multilinestring):
             # create a separation for new linestring
             segment_list_splited.append([])
-            # TODO filter point intersection bbox _linestring
+            # TODO optimize filter point intersection bbox _linestring
+            # TODO optimize with segment that intersects points
             for segment in geoformat.coordinates_to_segment(_linestring['coordinates']):
-                if geoformat.point_intersects_segment(_point, segment):
+                if geoformat.point_intersects_segment(_point, segment):  # TODO add precision consideration
                     # point to cut can be :
                     #   1. on segment (we split the segment and create a cutting separation in segment_list_splited )
                     #   2. at extremity point of segment (segment is preserve but a cutting sepration must be done with
@@ -86,21 +87,16 @@ def linestring_split_by_point(linestring, point, bbox=True):
                 else:
                     segment_list_splited[-1].append(segment)
 
-                print('segment_list_splited', len(segment_list_splited), segment_list_splited)
-
+        # rebuild new multilinestring with cutted linestring
         multilinestring = {'type': 'MultiLinestring', 'coordinates': []}
-
         for segment_list in segment_list_splited:
             __linestring = segment_list_to_linestring(segment_list, bbox=False)
             multilinestring['coordinates'].append(__linestring['coordinates'])
 
     # prepare return
-    if linestring['type'].upper() == 'LINESTRING':
-        geometries_to_return = []
-        for ___linestring in geoformat.multi_geom_to_single_geom(multilinestring):
-            geometries_to_return.append(___linestring)
-    else:
-        geometries_to_return = [multilinestring]
+    geometries_to_return = []
+    for ___linestring in geoformat.multi_geom_to_single_geom(multilinestring):
+        geometries_to_return.append(___linestring)
 
     return {'type': 'GeometryCollection', 'geometries': geometries_to_return}
 
@@ -135,7 +131,6 @@ def sql_select_to_geolayer(pg_adress, select_request, geolayer_name=None, field_
     # execute request
     geoformat.sql(pg_adress, sql_create_view)
     # recuperate geolayer
-    # TODO add geolayers parameters
     geolayer = geoformat.ogr_layer_to_geolayer(pg_adress,
                                                layer_id='geoformat_temporary_view',
                                                field_name_filter=field_name_filter,
@@ -214,8 +209,8 @@ testing_point_13 = {"type": "MultiPoint", "coordinates": [[-10, -5], [-10, 10]]}
 # mix of linestring 1 and linestring 2
 testing_point_14 = {"type": "MultiPoint", "coordinates": [[-10, -5], [-10, 10]]}
 
-testing_linestring = testing_linestring_2
-testing_point = testing_point_13
+testing_linestring = testing_linestring_3
+testing_point = testing_point_14
 
 ### FUNCTION
 output = linestring_split_by_point(linestring=testing_linestring, point=testing_point)
@@ -260,6 +255,10 @@ result_geom = geolayer['features'][0]['geometry']
 set_result = set(tuple([coordinates_list_to_tuple(geom['coordinates']) for geom in result_geom['geometries']]))
 print('postgis return', result_geom)
 print('geoform return', output)
+# for geom in output['geometries']:
+#     print(geom)
+#     coordinates_list_to_tuple(geom['coordinates'])
+print(tuple([coordinates_list_to_tuple(geom['coordinates']) for geom in output['geometries']]))
 set_output = set(tuple([coordinates_list_to_tuple(geom['coordinates']) for geom in output['geometries']]))
 print()
 print('postgis set', len(set_result), set_result)
