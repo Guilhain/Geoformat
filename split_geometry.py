@@ -169,6 +169,7 @@ pg = "PG: host={} dbname={} user={} password={} port={} schemas={}".format(host,
 segment_test = ([645285, 6779558], [647006, 6779454])
 print(segment_test[1][0] - segment_test[0][0])
 line_param = geoformat.line_parameters(segment_test)
+
 print(line_param)
 precision = 7
 distance_x = 16
