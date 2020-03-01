@@ -45,7 +45,8 @@ from geoformat_lib.geoprocessing.connectors.predicates import point_intersects_p
 from geoformat_lib.geoprocessing.connectors.operations import coordinates_to_point, segment_to_bbox, coordinates_to_bbox
 
 # geoparameters -> lines
-from geoformat_lib.geoprocessing.geoparameters.lines import line_parameters, perpendicular_line_parameters
+from geoformat_lib.geoprocessing.geoparameters.lines import line_parameters, perpendicular_line_parameters, \
+    point_at_distance_with_line_parameters
 
 # conversions
 from geoformat_lib.conversion.geometry_conversion import bbox_extent_to_2d_bbox_extent, \
@@ -1441,41 +1442,6 @@ def geometry_length(geometry, distance_type='EUCLIDEAN'):
                 length += segment_length(segment, distance_type=distance_type)
 
         return length
-
-
-
-def point_at_distance_with_line_parameters(point, line_parameters, distance, offset_distance=None):
-    """
-    Returns an point at distance to a input_point with a direction define by line parameters
-    optional: add an offset distance (perpendicular to line_parameters value)
-
-    :param point: input point
-    :param line_parameters: line parameter that define direction to the new point
-    :param distance: distance between input point to output point
-    :param offset_distance: in option you can add a perpendicular offset input point
-    :return: output point
-    """
-
-    a = line_parameters['slope']
-    b = line_parameters['y-intercept']
-
-    x_a, y_a = point
-    if a == 'VERTICAL':
-        x_b = x_a
-        y_b = y_a + distance
-    else:
-        x_b = x_a + (distance / ((1 + a ** 2) ** 0.5))
-        y_b = a * x_b + b
-
-    ouput_point = x_b, y_b
-
-    if offset_distance:
-        perpendicular_parameter = perpendicular_line_parameters(line_parameters, ouput_point)
-        offset_x, offset_y = point_at_distance_with_line_parameters(ouput_point, perpendicular_parameter,
-                                                                    distance=offset_distance, offset_distance=None)
-        ouput_point = offset_x, offset_y
-
-    return ouput_point
 
 
 def point_on_segment_range(segment, step_distance, offset_distance=None):
