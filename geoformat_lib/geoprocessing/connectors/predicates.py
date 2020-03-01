@@ -209,16 +209,16 @@ def ccw_or_cw_segments(segment_a, segment_b, precision=None):
         (pt_a_x, pt_a_y) = segment_a[0]
         (pt_b_x, pt_b_y) = segment_a[1]
         (pt_c_x, pt_c_y) = segment_b[1]
-        print((pt_a_x, pt_a_y))
-        print((pt_b_x, pt_b_y))
-        print((pt_c_x, pt_c_y))
-        print((pt_b_x - pt_a_x) * (pt_c_y - pt_a_y), (pt_b_y - pt_a_y) * (pt_c_x - pt_a_x))
+
+        slope_a = (pt_b_x - pt_a_x) * (pt_c_y - pt_a_y)
+        slope_b = (pt_b_y - pt_a_y) * (pt_c_x - pt_a_x)
+
+        print(abs((pt_b_x - pt_a_x) * (pt_c_y - pt_a_y) - (pt_b_y - pt_a_y) * (pt_c_x - pt_a_x)))
         # TODO make a comparaison betwwen mutliplication values and precision
-        if (pt_b_x - pt_a_x) * (pt_c_y - pt_a_y) > (pt_b_y - pt_a_y) * (pt_c_x - pt_a_x):
-            #print((pt_b_x - pt_a_x) * (pt_c_y - pt_a_y),  (pt_b_y - pt_a_y) * (pt_c_x - pt_a_x))
-            return 'CCW'  # ↺
-        elif (pt_b_x - pt_a_x) * (pt_c_y - pt_a_y) == (pt_b_y - pt_a_y) * (pt_c_x - pt_a_x):
+        if slope_a == slope_b:
             return 'NEITHER'  # |
+        elif slope_a > slope_b:
+            return 'CCW'  # ↺
         else:
             return 'CW'  # ↻
 
