@@ -29,6 +29,8 @@ Pour résumer, nous y reviendrons dans un prochain billet, on les regroupe en 3 
 
 C'est donc sur ces septs types de géométries que nous nous baserons pour répondre à la question auquel nous allons 
 répondre ici.
+TODO : integretion la notion de point segment bbox qui sont les éléments constitufis des géométries (permet de faire le 
+distingo entre l'input/ouput attendu et les géométries avec lesquelles on va réellement travailler)
 
 ## paramètre en entrée
 

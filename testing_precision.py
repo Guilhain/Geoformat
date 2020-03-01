@@ -1,7 +1,8 @@
 import geoformat
 
+
 def format_coordinates(coordinates_list, format_type=None, precision=None):
-    """convert list coordinates to tuple"""
+    """convert list coordinates to tuple and change precision of coordinates"""
     tmp_list = [None] * len(coordinates_list)
     for i_coord, coordinates in enumerate(coordinates_list):
         if isinstance(coordinates, (int, float)):
@@ -22,21 +23,35 @@ def format_coordinates(coordinates_list, format_type=None, precision=None):
 
     return tmp_list
 
-testing_point_6_a = {"type": "Point",  "coordinates": [645301, 6779557]}  # precision 4
-testing_point_6 = {"type": "Point",  "coordinates": [645301, 6779557.0331]}  # precision 4
-testing_point_7 = {"type": "Point",  "coordinates": [645301, 6779557.03312]}  # precision 5
-testing_point_8 = {"type": "Point",  "coordinates": [646235.88654656, 6779500.537943]}
 
 segment_a = ([645285, 6779558], [647006, 6779454])
-line_param = geoformat.line_parameters(segment_a)
+point_a_a = [645285, 6779558]  # True
+point_a_b = [645584.4537282761, 6779539.904016419]  # False
 
-point_a = testing_point_6['coordinates']
-point_a_a = testing_point_6_a['coordinates']
-point_b = testing_point_7['coordinates']
-point_c = testing_point_8['coordinates']
 
-point = (format_coordinates(point_a_a, format_type=tuple, precision=0))
-segment = (format_coordinates(segment_a, format_type=tuple, precision=0))
-print(point, segment)
-print(geoformat.ccw_or_cw_segments(segment, (segment[1], point_a)))
+segment_b = ((10, 10), (100, 20))
+point_b_a = [54.72476806031286, 14.969418673368095]  # False
+point_b_b = [59.69418673368096, 15.521576303742329]  # True
+
+segment = segment_a
+point = point_a_a
+print('without precision verdict', geoformat.point_intersects_segment(point, segment))
+
+segment_parameters = geoformat.line_parameters(segment)
+perpendicular_parameters_at_point = geoformat.perpendicular_line_parameters(segment_parameters, point)
+print(segment_parameters)
+print(perpendicular_parameters_at_point)
+print()
+for i in reversed(range(10)):
+    distance = (1 / 10 ** i)
+    print(distance)
+    perpendicular_point = geoformat.point_at_distance_with_line_parameters(point, perpendicular_parameters_at_point,
+                                                                           distance=distance)
+    geoformat.point_intersects_segment(perpendicular_point, segment)
+
+
+# point = (format_coordinates(point_a_a, format_type=tuple, precision=0))
+# segment = (format_coordinates(segment_a, format_type=tuple, precision=0))
+# print(point, segment)
+# print(geoformat.ccw_or_cw_segments(segment, (segment[1], point_a)))
 
