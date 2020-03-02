@@ -50,11 +50,11 @@ for i in reversed(range(10)):
     geoformat.point_intersects_segment(perpendicular_point, segment)
 
 
-line_parameter = {'slope': 1/3, 'intercept': 1}
+line_parameter_a = {'slope': 1/3, 'intercept': 1}
 point = (2, 5)
-print(geoformat.othogonal_line_parameter_to_point(line_parameter, point))
+line_parameter_b = geoformat.othogonal_line_parameter_to_point(line_parameter_a, point)
 
-
+print(geoformat.crossing_point_from_lines_parameters(line_parameter_a, line_parameter_b))
 # point = (format_coordinates(point_a_a, format_type=tuple, precision=0))
 # segment = (format_coordinates(segment_a, format_type=tuple, precision=0))
 # print(point, segment)

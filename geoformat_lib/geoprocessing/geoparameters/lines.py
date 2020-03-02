@@ -1,4 +1,3 @@
-import geoformat
 
 
 def line_parameters(segment):
@@ -93,7 +92,22 @@ def othogonal_line_parameter_to_point(line_parameter, point):
     return {'slope': orhtogonal_slope, 'intercept': intercept}
 
 
-def lines_parameters_crossing_point(line_parameter_a, line_parameter_b):
-    # https://calculis.net/intersection
-    pass
+def crossing_point_from_lines_parameters(line_parameter_a, line_parameter_b):
+    """
+    Return point coordinates that crossing two lines (if possible: slope must be different)
+    :param line_parameter_a: parameters for line a
+    :param line_parameter_b: parameters for line b
+    :return: intersecting point between two lines
+    """
+    if line_parameter_a['slope'] != line_parameter_b['slope']:
+        if line_parameter_a['slope'] == 'VERTICAL':
+            point_x = line_parameter_a['intercept']
+        elif line_parameter_b['slope'] == 'VERTICAL':
+            point_x = line_parameter_b['intercept']
+        elif line_parameter_b['slope'] - line_parameter_a['slope'] == 0:
+            pass  # TODO update code
+        else:
+            point_x = (line_parameter_a['intercept'] - line_parameter_b['intercept']) / (line_parameter_b['slope'] - line_parameter_a['slope'])
+        point_y = line_parameter_a['slope'] * point_x + line_parameter_a['intercept']
 
+    return point_x, point_y
