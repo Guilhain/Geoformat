@@ -3,7 +3,7 @@ import geoformat
 
 def line_parameters(segment):
     """
-    Deduces from a segment lines (slope and  y-intercept) parameters passing through this segment
+    Deduces from a segment lines (slope and  intercept) parameters passing through this segment
 
     :param segment: input segment
     :return: a dict with two linears parameters : slope AND y_intercept
@@ -17,7 +17,7 @@ def line_parameters(segment):
         a = 'VERTICAL'
         b = y_b
 
-    return {'slope': a, 'y-intercept': b}
+    return {'slope': a, 'intercept': b}
 
 
 def perpendicular_line_parameters(line_parameters, point):
@@ -30,7 +30,7 @@ def perpendicular_line_parameters(line_parameters, point):
     """
 
     a = line_parameters['slope']
-    b = line_parameters['y-intercept']
+    b = line_parameters['intercept']
 
     x_a, y_a = point
     if a == 0:
@@ -43,7 +43,7 @@ def perpendicular_line_parameters(line_parameters, point):
         a_bis = -1 / a
         b_bis = y_a - (x_a * a_bis)
 
-    return {"slope": a_bis, 'y-intercept': b_bis}
+    return {"slope": a_bis, 'intercept': b_bis}
 
 
 def point_at_distance_with_line_parameters(point, line_parameters, distance, offset_distance=None):
@@ -59,7 +59,7 @@ def point_at_distance_with_line_parameters(point, line_parameters, distance, off
     """
 
     a = line_parameters['slope']
-    b = line_parameters['y-intercept']
+    b = line_parameters['intercept']
 
     x_a, y_a = point
     if a == 'VERTICAL':
