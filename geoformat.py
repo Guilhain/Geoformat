@@ -46,7 +46,7 @@ from geoformat_lib.geoprocessing.connectors.operations import coordinates_to_poi
 
 # geoparameters -> lines
 from geoformat_lib.geoprocessing.geoparameters.lines import line_parameters, perpendicular_line_parameters, \
-    point_at_distance_with_line_parameters
+    point_at_distance_with_line_parameters, othogonal_line_parameter_to_point
 
 # conversions
 from geoformat_lib.conversion.geometry_conversion import bbox_extent_to_2d_bbox_extent, \

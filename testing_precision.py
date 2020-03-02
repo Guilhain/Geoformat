@@ -33,8 +33,8 @@ segment_b = ((10, 10), (100, 20))
 point_b_a = [54.72476806031286, 14.969418673368095]  # False
 point_b_b = [59.69418673368096, 15.521576303742329]  # True
 
-segment = segment_a
-point = point_a_a
+segment = segment_b
+point = point_b_a
 print('without precision verdict', geoformat.point_intersects_segment(point, segment))
 
 segment_parameters = geoformat.line_parameters(segment)
@@ -48,6 +48,11 @@ for i in reversed(range(10)):
     perpendicular_point = geoformat.point_at_distance_with_line_parameters(point, perpendicular_parameters_at_point,
                                                                            distance=distance)
     geoformat.point_intersects_segment(perpendicular_point, segment)
+
+
+line_parameter = {'slope': 1/3, 'intercept': 1}
+point = (2, 5)
+print(geoformat.othogonal_line_parameter_to_point(line_parameter, point))
 
 
 # point = (format_coordinates(point_a_a, format_type=tuple, precision=0))
