@@ -19,6 +19,7 @@ def test_function(function, test_parameters):
         return_value = parameters['return_value']
         del parameters['return_value']
         result_value = function(**parameters)
+
         if result_value != return_value:
             in_error.append((id_parameters, 'ERROR: return value must be {return_value}'.format(return_value=return_value)))
 
