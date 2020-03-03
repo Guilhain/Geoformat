@@ -36,5 +36,6 @@ def test_function(function, test_parameters):
 
 if __name__ == '__main__':
     import tests.test_grid
-    import tests.geoformat_lib.geoprocessing.connectors.test_operations
+    import tests.geoformat_lib.geoprocessing.connectors.test_predicates
+    import tests.geoformat_lib.geoprocessing.geoparameters.test_lines
 
