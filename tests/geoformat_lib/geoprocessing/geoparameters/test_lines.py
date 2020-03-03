@@ -26,7 +26,7 @@ line_parameters_parameters = {
 }
 
 
-perpendicular_line_parameters_to_point_parameters = {
+perpendicular_line_parameters_at_point_parameters = {
     0: {
         'line_parameters':{'slope': 1/3, 'intercept': 1.},
         'point': (3, 2),
@@ -48,5 +48,5 @@ perpendicular_line_parameters_to_point_parameters = {
 # line_parameters
 print(test_function(geoformat.line_parameters, line_parameters_parameters))
 
-# perpendicular_line_parameters_to_point
-print(test_function(geoformat.perpendicular_line_parameters_to_point, perpendicular_line_parameters_to_point_parameters))
+# perpendicular_line_parameters_at_point
+print(test_function(geoformat.perpendicular_line_parameters_at_point, perpendicular_line_parameters_at_point_parameters))

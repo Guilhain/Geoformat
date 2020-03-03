@@ -19,7 +19,7 @@ def line_parameters(segment):
     return {'slope': a, 'intercept': b}
 
 
-def perpendicular_line_parameters_to_point(line_parameters, point):
+def perpendicular_line_parameters_at_point(line_parameters, point):
     """
     Gives perpendicular lines parameters of a line passing through a point from an original line parameters
 
@@ -70,7 +70,7 @@ def point_at_distance_with_line_parameters(point, line_parameters, distance, off
     ouput_point = x_b, y_b
 
     if offset_distance:
-        perpendicular_parameter = perpendicular_line_parameters(line_parameters, ouput_point)
+        perpendicular_parameter = perpendicular_line_parameters_at_point(line_parameters, ouput_point)
         offset_x, offset_y = point_at_distance_with_line_parameters(ouput_point, perpendicular_parameter,
                                                                     distance=offset_distance, offset_distance=None)
         ouput_point = offset_x, offset_y

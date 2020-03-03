@@ -52,7 +52,7 @@ for i in reversed(range(10)):
 segment = ((0, 1), (3, 4))
 line_parameter_a = {'slope': 1/3, 'intercept': 1}
 point = (2, 5)
-line_parameter_b = geoformat.perpendicular_line_parameters_to_point(line_parameter_a, point)
+line_parameter_b = geoformat.perpendicular_line_parameters_at_point(line_parameter_a, point)
 print(line_parameter_b)
 
 
