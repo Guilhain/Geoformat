@@ -14,12 +14,12 @@ def line_parameters(segment):
         b = y_a - (x_a * a)
     else:
         a = 'VERTICAL'
-        b = y_b
+        b = x_a
 
     return {'slope': a, 'intercept': b}
 
 
-def perpendicular_line_parameters(line_parameters, point):
+def perpendicular_line_parameters_to_point(line_parameters, point):
     """
     Gives perpendicular lines parameters of a line passing through a point from an original line parameters
 
@@ -29,15 +29,14 @@ def perpendicular_line_parameters(line_parameters, point):
     """
 
     a = line_parameters['slope']
-    b = line_parameters['intercept']
 
     x_a, y_a = point
-    if a == 0:
+    if a == 0.:
         a_bis = 'VERTICAL'
-        b_bis = b
+        b_bis = x_a
     elif a == 'VERTICAL':
-        a_bis = 0
-        b_bis = b
+        a_bis = 0.
+        b_bis = y_a
     else:
         a_bis = -1 / a
         b_bis = y_a - (x_a * a_bis)
@@ -77,19 +76,6 @@ def point_at_distance_with_line_parameters(point, line_parameters, distance, off
         ouput_point = offset_x, offset_y
 
     return ouput_point
-
-
-def othogonal_line_parameter_to_point(line_parameter, point):
-    """
-    Return orthogonal line parameters passing through a point
-    :param line_parameter: line parameter passing to point
-    :param point: point
-    :return: orthogonal line parameters
-    """
-    orhtogonal_slope = (-1/line_parameter['slope'])
-    intercept = point[1] + -1 * (orhtogonal_slope * point[0])
-
-    return {'slope': orhtogonal_slope, 'intercept': intercept}
 
 
 def crossing_point_from_lines_parameters(line_parameter_a, line_parameter_b):

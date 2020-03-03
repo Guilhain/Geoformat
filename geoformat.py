@@ -45,8 +45,8 @@ from geoformat_lib.geoprocessing.connectors.predicates import point_intersects_p
 from geoformat_lib.geoprocessing.connectors.operations import coordinates_to_point, segment_to_bbox, coordinates_to_bbox
 
 # geoparameters -> lines
-from geoformat_lib.geoprocessing.geoparameters.lines import line_parameters, perpendicular_line_parameters, \
-    point_at_distance_with_line_parameters, othogonal_line_parameter_to_point, crossing_point_from_lines_parameters
+from geoformat_lib.geoprocessing.geoparameters.lines import line_parameters, perpendicular_line_parameters_to_point, \
+    point_at_distance_with_line_parameters, crossing_point_from_lines_parameters
 
 # conversions
 from geoformat_lib.conversion.geometry_conversion import bbox_extent_to_2d_bbox_extent, \
@@ -1504,7 +1504,7 @@ def points_on_linestring_distance(linestring, step_distance, offset_distance=Non
                 if i_point == 1:
                     if offset_distance:
                         line_parameter = line_parameters(segment)
-                        perp_parameter = perpendicular_line_parameters(line_parameter, previous_point)
+                        perp_parameter = perpendicular_line_parameters_to_point(line_parameter, previous_point)
                         first_point = point_at_distance_with_line_parameters(previous_point, perp_parameter,
                                                                              distance=offset_distance)
                         yield {'type': 'Point', 'coordinates': list(first_point)}
@@ -1521,7 +1521,7 @@ def points_on_linestring_distance(linestring, step_distance, offset_distance=Non
                     # to keep initial segment direction. Then we recompute offset new_point.
                     if offset_distance:
                         line_parameter = line_parameters(segment)
-                        perp_parameter = perpendicular_line_parameters(line_parameter, new_point)
+                        perp_parameter = perpendicular_line_parameters_to_point(line_parameter, new_point)
                         new_point = point_at_distance_with_line_parameters(new_point, perp_parameter,
                                                                            distance=offset_distance)
                     yield {'type': 'Point', 'coordinates': list(new_point)}
@@ -1536,7 +1536,7 @@ def points_on_linestring_distance(linestring, step_distance, offset_distance=Non
                     # to calculate the remain distance on non offseted point before. Then we recompute offset new_point
                     if offset_distance:
                         line_parameter = line_parameters(segment)
-                        perp_parameter = perpendicular_line_parameters(line_parameter, new_point)
+                        perp_parameter = perpendicular_line_parameters_to_point(line_parameter, new_point)
                         new_point = point_at_distance_with_line_parameters(new_point, perp_parameter,
                                                                            distance=offset_distance)
                     yield {'type': 'Point', 'coordinates': list(new_point)}
