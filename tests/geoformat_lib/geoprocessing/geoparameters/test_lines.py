@@ -45,8 +45,99 @@ perpendicular_line_parameters_at_point_parameters = {
 
 }
 
+
+point_at_distance_with_line_parameters_parameters = {
+    0: {
+        'start_point': (0, 0),
+        'line_parameters':  {'slope': 1, 'intercept': 0},
+        'distance': 5,
+        'offset_distance': None,
+        'return_value': (3.5355339059327373, 3.5355339059327373),
+    },
+    1: {
+        'start_point': (0, 0),
+        'line_parameters': {'slope': 'VERTICAL', 'intercept': 0.},
+        'distance': 5,
+        'offset_distance': None,
+        'return_value': (0, 5),
+    },
+    2: {
+        'start_point': (0, 0),
+        'line_parameters':  {'slope': 0.0, 'intercept': 0.0},
+        'distance': 5,
+        'offset_distance': None,
+        'return_value': (5, 0),
+    },
+    3: {
+        'start_point': (0, 0),
+        'line_parameters': {'slope': 1, 'intercept': 0},
+        'distance': 5,
+        'offset_distance': 2,
+        'return_value': (4.949747468305832, 2.121320343559643),
+    },
+    4: {
+        'start_point': (0, 0),
+        'line_parameters': {'slope': 'VERTICAL', 'intercept': 0.},
+        'distance': 5,
+        'offset_distance': 2,
+        'return_value': (2, 5),
+    },
+    5: {
+        'start_point': (0, 0),
+        'line_parameters': {'slope': 0.0, 'intercept': 0.0},
+        'distance': 5,
+        'offset_distance': 2,
+        'return_value': (5, 2),
+    },
+    6: {
+        'start_point': (0, 0),
+        'line_parameters': {'slope': 1, 'intercept': 0},
+        'distance': -5,
+        'offset_distance': 2,
+        'return_value': (-2.1213203435596424, -4.949747468305832),
+    },
+    7: {
+        'start_point': (0, 0),
+        'line_parameters': {'slope': 'VERTICAL', 'intercept': 0.},
+        'distance': -5,
+        'offset_distance': 2,
+        'return_value': (2, -5),
+    },
+    8: {
+        'start_point': (0, 0),
+        'line_parameters': {'slope': 0.0, 'intercept': 0.0},
+        'distance': -5,
+        'offset_distance': 2,
+        'return_value': (-5, 2),
+    },
+    9: {
+        'start_point': (0, 0),
+        'line_parameters': {'slope': 1, 'intercept': 0},
+        'distance': -5,
+        'offset_distance': -2,
+        'return_value': (-4.949747468305832, -2.121320343559643),
+    },
+    10: {
+        'start_point': (0, 0),
+        'line_parameters': {'slope': 'VERTICAL', 'intercept': 0.},
+        'distance': -5,
+        'offset_distance': -2,
+        'return_value': (-2, -5),
+    },
+    11: {
+        'start_point': (0, 0),
+        'line_parameters': {'slope': 0.0, 'intercept': 0.0},
+        'distance': -5,
+        'offset_distance': -2,
+        'return_value': (-5, -2),
+    },
+}
+
 # line_parameters
 print(test_function(geoformat.line_parameters, line_parameters_parameters))
 
 # perpendicular_line_parameters_at_point
 print(test_function(geoformat.perpendicular_line_parameters_at_point, perpendicular_line_parameters_at_point_parameters))
+
+# point_at_distance_with_line_parameters
+print(test_function(geoformat.point_at_distance_with_line_parameters, point_at_distance_with_line_parameters_parameters))

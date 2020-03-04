@@ -44,22 +44,23 @@ def perpendicular_line_parameters_at_point(line_parameters, point):
     return {"slope": a_bis, 'intercept': b_bis}
 
 
-def point_at_distance_with_line_parameters(point, line_parameters, distance, offset_distance=None):
+def point_at_distance_with_line_parameters(start_point, line_parameters, distance, offset_distance=None):
     """
-    Returns an point at distance to a input_point with a direction define by line parameters
+    Returns a point at distance to a input_point with a direction define by line parameters.
+    Distance can be negative.
     optional: add an offset distance (perpendicular to line_parameters value)
 
-    :param point: input point
-    :param line_parameters: line parameter that define direction to the new point
-    :param distance: distance between input point to output point
-    :param offset_distance: in option you can add a perpendicular offset input point
-    :return: output point
+    :param start_point: input start_point
+    :param line_parameters: line parameter that define direction to the new start_point
+    :param distance: distance between input start_point to output start_point
+    :param offset_distance: in option you can add a perpendicular offset input start_point
+    :return: output start_point
     """
 
     a = line_parameters['slope']
     b = line_parameters['intercept']
 
-    x_a, y_a = point
+    x_a, y_a = start_point
     if a == 'VERTICAL':
         x_b = x_a
         y_b = y_a + distance

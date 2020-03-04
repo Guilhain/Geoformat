@@ -38,7 +38,7 @@ point = point_b_a
 print('without precision verdict', geoformat.point_intersects_segment(point, segment))
 
 segment_parameters = geoformat.line_parameters(segment)
-perpendicular_parameters_at_point = geoformat.perpendicular_line_parameters(segment_parameters, point)
+perpendicular_parameters_at_point = geoformat.perpendicular_line_parameters_at_point(segment_parameters, point)
 print(segment_parameters)
 print(perpendicular_parameters_at_point)
 print()
@@ -57,6 +57,8 @@ print(line_parameter_b)
 
 
 print(geoformat.crossing_point_from_lines_parameters(line_parameter_a, line_parameter_b))
+
+print('oui', geoformat.point_at_distance_with_line_parameters((0, 0), {'slope': 1, 'intercept': 0.}, -5, -2))
 # point = (format_coordinates(point_a_a, format_type=tuple, precision=0))
 # segment = (format_coordinates(segment_a, format_type=tuple, precision=0))
 # print(point, segment)
