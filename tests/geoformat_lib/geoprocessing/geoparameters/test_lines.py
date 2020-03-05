@@ -28,7 +28,7 @@ line_parameters_parameters = {
 
 perpendicular_line_parameters_at_point_parameters = {
     0: {
-        'line_parameters':{'slope': 1/3, 'intercept': 1.},
+        'line_parameters': {'slope': 1/3, 'intercept': 1.},
         'point': (3, 2),
         'return_value': {'slope': -3.0, 'intercept': 11.0}
     },
@@ -133,6 +133,39 @@ point_at_distance_with_line_parameters_parameters = {
     },
 }
 
+crossing_point_from_lines_parameters = {
+    0: {
+        'line_parameter_a': {'slope': 0.0, 'intercept': 0.0},
+        'line_parameter_b': {'slope': 'VERTICAL', 'intercept': 0.},
+        'return_value': (0, 0),
+    },
+    1: {
+        'line_parameter_a': {'slope': 0.0, 'intercept': -2},
+        'line_parameter_b': {'slope': 'VERTICAL', 'intercept': -3.},
+        'return_value': (-3, -2),
+    },
+    2: {
+        'line_parameter_a': {'slope': 1, 'intercept': -2},
+        'line_parameter_b': {'slope': -1, 'intercept': -3.},
+        'return_value': (-0.5, -2.5),
+    },
+    3: {
+        'line_parameter_a': {'slope': 1, 'intercept': -2},
+        'line_parameter_b': {'slope': -1, 'intercept': -3.},
+        'return_value': (-0.5, -2.5),
+    },
+    4: {
+        'line_parameter_a': {'slope': 1 / 3, 'intercept': 1.},
+        'line_parameter_b': {'slope': -3.0, 'intercept': 11.0},
+        'return_value': (3, 2),
+    },
+    5: {
+        'line_parameter_a': {'slope': 1 / 3, 'intercept': 1.},
+        'line_parameter_b': {'slope': -3.0, 'intercept': 11.0},
+        'return_value': (3, 2),
+    },
+}
+
 # line_parameters
 print(test_function(geoformat.line_parameters, line_parameters_parameters))
 
@@ -141,3 +174,6 @@ print(test_function(geoformat.perpendicular_line_parameters_at_point, perpendicu
 
 # point_at_distance_with_line_parameters
 print(test_function(geoformat.point_at_distance_with_line_parameters, point_at_distance_with_line_parameters_parameters))
+
+# crossing_point_from_lines_parameters
+print(test_function(geoformat.crossing_point_from_lines_parameters, crossing_point_from_lines_parameters))

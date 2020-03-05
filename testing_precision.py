@@ -1,29 +1,6 @@
 import geoformat
 
 
-def format_coordinates(coordinates_list, format_type=None, precision=None):
-    """convert list coordinates to tuple and change precision of coordinates"""
-    tmp_list = [None] * len(coordinates_list)
-    for i_coord, coordinates in enumerate(coordinates_list):
-        if isinstance(coordinates, (int, float)):
-            if isinstance(precision, int):
-                # TODO if same coordinates that precedent then don't write coordinates
-                coordinates = round(coordinates, precision)
-            coord_tuple = coordinates
-        elif isinstance(coordinates, (list, tuple)):
-            coord_tuple = format_coordinates(coordinates)
-            if format_type:
-                coord_tuple = format_type(coord_tuple)
-        else:
-            raise TypeError('must be list or tuple containing int or float')
-        tmp_list[i_coord] = coord_tuple
-
-    if format_type:
-        tmp_list = format_type(tmp_list)
-
-    return tmp_list
-
-
 segment_a = ([645285, 6779558], [647006, 6779454])
 point_a_a = [645285, 6779558]  # True
 point_a_b = [645584.4537282761, 6779539.904016419]  # False
@@ -42,6 +19,7 @@ perpendicular_parameters_at_point = geoformat.perpendicular_line_parameters_at_p
 print(segment_parameters)
 print(perpendicular_parameters_at_point)
 print()
+precision = 0.00001
 for i in reversed(range(10)):
     distance = (1 / 10 ** i)
     print(distance)
