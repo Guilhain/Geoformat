@@ -1,5 +1,6 @@
 import copy
 
+import geoformat
 
 def bbox_extent_to_2d_bbox_extent(bbox_extent):
     mid_idx = int(len(bbox_extent) / 2)
@@ -43,7 +44,7 @@ def coordinates_to_2d_coordinates(coordinates):
 
 
 def geometry_to_2d_geometry(geometry, bbox=True):
-    geometry_collection = geoformat.geometry_to_geometry_collection(geometry, bbox=bbox,
+    geometry_collection = geometry_to_geometry_collection(geometry, bbox=bbox,
                                                                     geometry_type_filter=geometry['type'])
     for i_geom, geom in enumerate(geometry_collection['geometries']):
         new_geometry_type = geometry_type_to_2d_geometry_type(geom['type'])
@@ -123,3 +124,81 @@ def bbox_to_envelope(bbox):
     """
 
     return bbox[0], bbox[2], bbox[1], bbox[3]
+
+
+def geometry_to_geometry_collection(geometry, geometry_type_filter=None, bbox=True):
+    """
+    Transform a geometry to GeometryCollection
+    """
+    if geometry_type_filter:
+        if isinstance(geometry_type_filter, str):
+            geometry_type_filter = {geometry_type_filter.upper()}
+        elif isinstance(geometry_type_filter, (list, tuple, set)):
+            set_geom_type = set([])
+            for geometry_type in geometry_type_filter:
+                set_geom_type.update(set([geometry_type.upper()]))
+            geometry_type_filter = set_geom_type
+        else:
+            print('geometry_type_filter must be a geometry type or a list of geometry type')
+    else:
+        geometry_type_filter = geoformat.GEOFORMAT_GEOMETRY_TYPE
+
+    geometry_type = geometry['type']
+    if geometry_type.upper() != 'GEOMETRYCOLLECTION':
+        if geometry_type.upper() in geometry_type_filter:
+            geometry_collection = {'type': 'GeometryCollection', 'geometries': [geometry]}
+            if bbox:
+                if 'bbox' in geometry:
+                    bbox = geometry['bbox']
+                else:
+                    bbox = geoformat.coordinates_to_bbox(geometry['coordinates'])
+                geometry_collection['bbox'] = bbox
+
+            return geometry_collection
+        else:
+            print('geometry type non compatible with geometry in geoformat_lib :', geometry_type_filter )
+
+    if geometry_type.upper() == 'GEOMETRYCOLLECTION':
+        geometry_list = []
+        if bbox:
+            bbox_geometry_collection = None
+        for geometry in geometry['geometries']:
+            if geometry['type'].upper() in geometry_type_filter:
+                if bbox:
+                    if not 'bbox' in geometry:
+                        bbox = geoformat.coordinates_to_bbox(geometry['coordinates'])
+                        if not bbox_geometry_collection:
+                            bbox_geometry_collection = bbox
+                        else:
+                            bbox_geometry_collection = geoformat.bbox_union(bbox_geometry_collection, bbox)
+                        geometry['bbox'] = bbox
+
+                geometry_list.append(geometry)
+        geometry_collection = {'type': 'GeometryCollection', 'geometries': geometry_list}
+        if bbox:
+            geometry_collection['bbox'] = bbox_geometry_collection
+
+        return geometry_collection
+
+
+def format_coordinates(coordinates_list, format_type=None, precision=None):
+    """convert list coordinates to tuple and change precision of coordinates"""
+    tmp_list = [None] * len(coordinates_list)
+    for i_coord, coordinates in enumerate(coordinates_list):
+        if isinstance(coordinates, (int, float)):
+            if isinstance(precision, int):
+                # TODO if same coordinates that precedent then don't write coordinates
+                coordinates = round(coordinates, precision)
+            coord_tuple = coordinates
+        elif isinstance(coordinates, (list, tuple)):
+            coord_tuple = format_coordinates(coordinates)
+            if format_type:
+                coord_tuple = format_type(coord_tuple)
+        else:
+            raise TypeError('must be list or tuple containing int or float')
+        tmp_list[i_coord] = coord_tuple
+
+    if format_type:
+        tmp_list = format_type(tmp_list)
+
+    return tmp_list
