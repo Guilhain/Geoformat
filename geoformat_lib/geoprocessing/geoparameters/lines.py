@@ -81,18 +81,19 @@ def point_at_distance_with_line_parameters(start_point, line_parameters, distanc
 
 def crossing_point_from_lines_parameters(line_parameter_a, line_parameter_b):
     """
-    Return point coordinates that crossing two lines (if possible: slope must be different)
+    Return point coordinates that crossing two lines (if possible: slope must be different).
+    If lines are parallel the function returns None
+
     :param line_parameter_a: parameters for line a
     :param line_parameter_b: parameters for line b
     :return: intersecting point between two lines
     """
+    # slope must be different
     if line_parameter_a['slope'] != line_parameter_b['slope']:
         if line_parameter_a['slope'] == 'VERTICAL':
             point_x = line_parameter_a['intercept']
         elif line_parameter_b['slope'] == 'VERTICAL':
             point_x = line_parameter_b['intercept']
-        elif line_parameter_b['slope'] - line_parameter_a['slope'] == 0:
-            pass  # TODO update code
         else:
             point_x = (line_parameter_a['intercept'] - line_parameter_b['intercept']) / (line_parameter_b['slope'] - line_parameter_a['slope'])
         point_y = line_parameter_a['slope'] * point_x + line_parameter_a['intercept']

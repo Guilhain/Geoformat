@@ -83,7 +83,8 @@ def point_vs_segment_distance(point, segment, distance_function=euclidean_distan
     # get perpendicular parameters to line parameters above
     perpendicular_line_parameters = geoformat.perpendicular_line_parameters_at_point(segment_line_parameters, point)
     # get intersection
-    intersection_point = geoformat.crossing_point_from_lines_parameters(segment_line_parameters, perpendicular_line_parameters)
+    intersection_point = geoformat.crossing_point_from_lines_parameters(segment_line_parameters,
+                                                                        perpendicular_line_parameters)
     # get segment bbox
     segment_bbox = geoformat.segment_to_bbox(segment)
     # if point is in bbox (we use bbox for floating point precision consideration)
