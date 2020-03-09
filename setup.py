@@ -18,8 +18,8 @@ setup(
     long_description=read_me_file_txt,
     long_description_content_type='text/markdown',
     py_modules=['geoformat', 'geoformat_lib.conversion.geometry_conversion', 'geoformat_lib.explore_data.print_data',
-                'geoformat_lib.explore_data.random_geometry', 'geoformat_lib.geoprocessing', 'geoformat_lib.geoprocessing.connectors.predicates',
-                'geoformat_lib.geoprocessing.connectors.operations', 'geoformat_lib.geoprocessing.geoparameters'
+                'geoformat_lib.explore_data.random_geometry', 'geoformat_lib.geoprocessing.distance', 'geoformat_lib.geoprocessing.connectors.predicates',
+                'geoformat_lib.geoprocessing.connectors.operations', 'geoformat_lib.geoprocessing.geoparameters.lines'
                 ],
     classifiers=[
         'Development Status :: 3 - Alpha',
