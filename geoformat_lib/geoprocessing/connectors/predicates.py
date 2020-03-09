@@ -213,8 +213,6 @@ def ccw_or_cw_segments(segment_a, segment_b, precision=None):
         slope_a = (pt_b_x - pt_a_x) * (pt_c_y - pt_a_y)
         slope_b = (pt_b_y - pt_a_y) * (pt_c_x - pt_a_x)
 
-        print(abs((pt_b_x - pt_a_x) * (pt_c_y - pt_a_y) - (pt_b_y - pt_a_y) * (pt_c_x - pt_a_x)))
-        # TODO make a comparaison betwwen mutliplication values and precision
         if slope_a == slope_b:
             return 'NEITHER'  # |
         elif slope_a > slope_b:
