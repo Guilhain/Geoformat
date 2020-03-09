@@ -40,7 +40,6 @@ def test_function(function, test_parameters):
     return sentence
 
 
-
 if __name__ == '__main__':
     import tests.test_grid
     import tests.geoformat_lib.geoprocessing.connectors.test_predicates
