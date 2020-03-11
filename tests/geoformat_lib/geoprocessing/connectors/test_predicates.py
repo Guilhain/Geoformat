@@ -314,3 +314,20 @@ print(test_function(geoformat.ccw_or_cw_segments, ccw_or_cw_segments_parameters)
 
 # point_position_segment
 print(test_function(geoformat.point_position_segment, point_position_segment_parameters))
+
+
+
+bbox = (-61500.0, 5597250.0, -61450.0, 5597300.0)
+segment = ([-62136.394556539126, 5596571.563702659], [-60626.17017134098, 5597872.545653571])
+geolayer = {'metadata': {
+                            'name': 'test',
+                            'geometry_ref': {'type': 'Geometry'},
+                            'fields': {'type': {'type': 4, 'width':50, 'precision': 0}}
+                        },
+            'features': {}
+}
+
+geolayer['features'][0] = {'attributes': {'type': 'bbox'}, 'geometry': {'type': 'Polygon', 'coordinates': geoformat.bbox_to_polygon_coordinates(bbox)}}
+geolayer['features'][1] = {'attributes': {'type': 'segment'}, 'geometry': {'type': 'linestring', 'coordinates': segment}}
+geoformat.geolayer_to_ogr_layer(geolayer, '/home/guilhain/PycharmProjects/Geoformat/data/', 'geojson')
+print(geoformat.segment_intersects_bbox(segment, bbox))
