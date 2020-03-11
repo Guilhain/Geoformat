@@ -156,8 +156,8 @@ def segment_intersects_bbox(segment, bbox):
             segment_south = ((x_max, y_min), (x_min, y_min))
             # Each segment is test while result is true
             segments_list = (segment_est, segment_north, segment_west, segment_south)
-            for segment in segments_list:
-                if segment_intersects_segment(segment, segment):
+            for segment_in_list in segments_list:
+                if segment_intersects_segment(segment_in_list, segment):
                     return True
             return False
     else:
