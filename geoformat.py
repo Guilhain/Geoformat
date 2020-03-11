@@ -45,13 +45,13 @@ from geoformat_lib.geoprocessing.connectors.predicates import point_intersects_p
 from geoformat_lib.geoprocessing.connectors.operations import coordinates_to_point, segment_to_bbox, coordinates_to_bbox
 
 # geoparameters -> lines
-from geoformat_lib.geoprocessing.geoparameters.lines import line_parameters, perpendicular_line_parameters, \
-    point_at_distance_with_line_parameters
+from geoformat_lib.geoprocessing.geoparameters.lines import line_parameters, perpendicular_line_parameters_at_point, \
+    point_at_distance_with_line_parameters, crossing_point_from_lines_parameters
 
 # conversions
 from geoformat_lib.conversion.geometry_conversion import bbox_extent_to_2d_bbox_extent, \
     geometry_type_to_2d_geometry_type, geometry_to_2d_geometry, geolayer_to_2d_geolayer,\
-    envelope_to_bbox, bbox_to_envelope
+    envelope_to_bbox, bbox_to_envelope, geometry_to_geometry_collection, format_coordinates
 
 # data printing
 from geoformat_lib.explore_data.print_data import print_features_data_table, print_metadata_field_table
@@ -840,61 +840,6 @@ def upgrade_geometry(geometry, geometry_type_filter=None):
     return {'type': 'GeometryCollection', 'geometries': result_geometry_list}
 
 
-def geometry_to_geometry_collection(geometry, geometry_type_filter=None, bbox=True):
-    """
-    Transform a geometry to GeometryCollection
-    """
-    if geometry_type_filter:
-        if isinstance(geometry_type_filter, str):
-            geometry_type_filter = {geometry_type_filter.upper()}
-        elif isinstance(geometry_type_filter, (list, tuple, set)):
-            set_geom_type = set([])
-            for geometry_type in geometry_type_filter:
-                set_geom_type.update(set([geometry_type.upper()]))
-            geometry_type_filter = set_geom_type
-        else:
-            print('geometry_type_filter must be a geometry type or a list of geometry type')
-    else:
-        geometry_type_filter = GEOFORMAT_GEOMETRY_TYPE
-
-    geometry_type = geometry['type']
-    if geometry_type.upper() != 'GEOMETRYCOLLECTION':
-        if geometry_type.upper() in geometry_type_filter:
-            geometry_collection = {'type': 'GeometryCollection', 'geometries': [geometry]}
-            if bbox:
-                if 'bbox' in geometry:
-                    bbox = geometry['bbox']
-                else:
-                    bbox = coordinates_to_bbox(geometry['coordinates'])
-                geometry_collection['bbox'] = bbox
-
-            return geometry_collection
-        else:
-            print('geometry type non compatible with geometry in geoformat_lib :', geometry_type_filter )
-
-    if geometry_type.upper() == 'GEOMETRYCOLLECTION':
-        geometry_list = []
-        if bbox:
-            bbox_geometry_collection = None
-        for geometry in geometry['geometries']:
-            if geometry['type'].upper() in geometry_type_filter:
-                if bbox:
-                    if not 'bbox' in geometry:
-                        bbox = coordinates_to_bbox(geometry['coordinates'])
-                        if not bbox_geometry_collection:
-                            bbox_geometry_collection = bbox
-                        else:
-                            bbox_geometry_collection = bbox_union(bbox_geometry_collection, bbox)
-                        geometry['bbox'] = bbox
-
-                geometry_list.append(geometry)
-        geometry_collection = {'type': 'GeometryCollection', 'geometries': geometry_list}
-        if bbox:
-            geometry_collection['bbox'] = bbox_geometry_collection
-
-        return geometry_collection
-
-
 def multi_geom_to_single_geom(geometry):
     """
     Iterator in given geometry and send single geometry (Point, LineString, Polygon) if geometry is a multigeometry.
@@ -1504,7 +1449,7 @@ def points_on_linestring_distance(linestring, step_distance, offset_distance=Non
                 if i_point == 1:
                     if offset_distance:
                         line_parameter = line_parameters(segment)
-                        perp_parameter = perpendicular_line_parameters(line_parameter, previous_point)
+                        perp_parameter = perpendicular_line_parameters_at_point(line_parameter, previous_point)
                         first_point = point_at_distance_with_line_parameters(previous_point, perp_parameter,
                                                                              distance=offset_distance)
                         yield {'type': 'Point', 'coordinates': list(first_point)}
@@ -1521,7 +1466,7 @@ def points_on_linestring_distance(linestring, step_distance, offset_distance=Non
                     # to keep initial segment direction. Then we recompute offset new_point.
                     if offset_distance:
                         line_parameter = line_parameters(segment)
-                        perp_parameter = perpendicular_line_parameters(line_parameter, new_point)
+                        perp_parameter = perpendicular_line_parameters_at_point(line_parameter, new_point)
                         new_point = point_at_distance_with_line_parameters(new_point, perp_parameter,
                                                                            distance=offset_distance)
                     yield {'type': 'Point', 'coordinates': list(new_point)}
@@ -1536,7 +1481,7 @@ def points_on_linestring_distance(linestring, step_distance, offset_distance=Non
                     # to calculate the remain distance on non offseted point before. Then we recompute offset new_point
                     if offset_distance:
                         line_parameter = line_parameters(segment)
-                        perp_parameter = perpendicular_line_parameters(line_parameter, new_point)
+                        perp_parameter = perpendicular_line_parameters_at_point(line_parameter, new_point)
                         new_point = point_at_distance_with_line_parameters(new_point, perp_parameter,
                                                                            distance=offset_distance)
                     yield {'type': 'Point', 'coordinates': list(new_point)}

@@ -173,11 +173,11 @@ line_param = geoformat.line_parameters(segment_test)
 print(line_param)
 precision = 7
 distance_x = 16
-point_1 = segment_test[0][0] + distance_x, round(line_param['slope'] * (segment_test[0][0] + distance_x) + line_param['y-intercept'], precision)
+point_1 = segment_test[0][0] + distance_x, round(line_param['slope'] * (segment_test[0][0] + distance_x) + line_param['intercept'], precision)
 distance_x = 189.98748
-point_2 = segment_test[0][0] + distance_x, round(line_param['slope'] * (segment_test[0][0] + distance_x) + line_param['y-intercept'], precision)
+point_2 = segment_test[0][0] + distance_x, round(line_param['slope'] * (segment_test[0][0] + distance_x) + line_param['intercept'], precision)
 distance_x = 950.88654656
-point_3 = segment_test[0][0] + distance_x, round(line_param['slope'] * (segment_test[0][0] + distance_x) + line_param['y-intercept'], precision)
+point_3 = segment_test[0][0] + distance_x, round(line_param['slope'] * (segment_test[0][0] + distance_x) + line_param['intercept'], precision)
 print(point_1)
 print(point_2)
 print(point_3)

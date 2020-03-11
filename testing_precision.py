@@ -1,29 +1,6 @@
 import geoformat
 
 
-def format_coordinates(coordinates_list, format_type=None, precision=None):
-    """convert list coordinates to tuple and change precision of coordinates"""
-    tmp_list = [None] * len(coordinates_list)
-    for i_coord, coordinates in enumerate(coordinates_list):
-        if isinstance(coordinates, (int, float)):
-            if isinstance(precision, int):
-                # TODO if same coordinates that precedent then don't write coordinates
-                coordinates = round(coordinates, precision)
-            coord_tuple = coordinates
-        elif isinstance(coordinates, (list, tuple)):
-            coord_tuple = format_coordinates(coordinates)
-            if format_type:
-                coord_tuple = format_type(coord_tuple)
-        else:
-            raise TypeError('must be list or tuple containing int or float')
-        tmp_list[i_coord] = coord_tuple
-
-    if format_type:
-        tmp_list = format_type(tmp_list)
-
-    return tmp_list
-
-
 segment_a = ([645285, 6779558], [647006, 6779454])
 point_a_a = [645285, 6779558]  # True
 point_a_b = [645584.4537282761, 6779539.904016419]  # False
@@ -35,22 +12,41 @@ point_b_b = [59.69418673368096, 15.521576303742329]  # True
 segment = segment_a
 point = point_a_a
 print('without precision verdict', geoformat.point_intersects_segment(point, segment))
-
+print('segment', segment)
 segment_parameters = geoformat.line_parameters(segment)
-perpendicular_parameters_at_point = geoformat.perpendicular_line_parameters(segment_parameters, point)
+perpendicular_parameters_at_point = geoformat.perpendicular_line_parameters_at_point(segment_parameters, point)
 print(segment_parameters)
 print(perpendicular_parameters_at_point)
-print()
+print(geoformat.crossing_point_from_lines_parameters(segment_parameters, perpendicular_parameters_at_point))
+precision = 0.00001
 for i in reversed(range(10)):
-    distance = (1 / 10 ** i)
-    print(distance)
-    perpendicular_point = geoformat.point_at_distance_with_line_parameters(point, perpendicular_parameters_at_point,
-                                                                           distance=distance)
-    geoformat.point_intersects_segment(perpendicular_point, segment)
+    offset = (1 / 10 ** i)
+    round_value = i
+    print('round_value', round_value)
+    print('offset', offset)
 
 
-# point = (format_coordinates(point_a_a, format_type=tuple, precision=0))
-# segment = (format_coordinates(segment_a, format_type=tuple, precision=0))
-# print(point, segment)
-# print(geoformat.ccw_or_cw_segments(segment, (segment[1], point_a)))
+    # new segment
+    point_start_segment = geoformat.point_at_distance_with_line_parameters(point, perpendicular_parameters_at_point, offset)
+    point_end_segment = geoformat.point_at_distance_with_line_parameters(point, perpendicular_parameters_at_point, -offset)
 
+    point_start_segment_round = geoformat.format_coordinates(point_start_segment, precision=round_value)
+    point_end_segment_round = geoformat.format_coordinates(point_start_segment, precision=round_value)
+    segment_with_offset = point_start_segment_round, point_end_segment_round
+    print('segment_with_offset', segment_with_offset, geoformat.segment_intersects_segment(segment, segment_with_offset))
+    segment_with_offset_parameter = geoformat.line_parameters(segment_with_offset)
+    print('segment parmaeter', segment_with_offset_parameter)
+    print('crossing point', geoformat.crossing_point_from_lines_parameters(segment_parameters, segment_with_offset_parameter))
+
+    # # create perpendicular point with a offset
+    # perpendicular_point = geoformat.point_at_distance_with_line_parameters(point, perpendicular_parameters_at_point,
+    #                                                                        distance=offset)
+    # print('perp_point', perpendicular_point, geoformat.point_intersects_segment(perpendicular_point, segment))
+    # # new segment with perpendicular point
+    # point_start_segment_perp_point = geoformat.point_at_distance_with_line_parameters(perpendicular_point, perpendicular_parameters_at_point, offset)
+    # point_end_segment_perp_point = geoformat.point_at_distance_with_line_parameters(perpendicular_point, perpendicular_parameters_at_point, -offset)
+    # segment_with_offset_perp_point = point_start_segment_perp_point, point_end_segment_perp_point
+    # print('segment perp point', segment_with_offset_perp_point, geoformat.segment_intersects_segment(segment, segment_with_offset_perp_point))
+    #
+    #
+    #
