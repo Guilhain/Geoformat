@@ -319,3 +319,17 @@ print(test_function(geoformat.ccw_or_cw_segments, ccw_or_cw_segments_parameters)
 
 # point_position_segment
 print(test_function(geoformat.point_position_segment, point_position_segment_parameters))
+
+
+segment_a = ((10, 10), (100, 20))
+segment_b = ([60.0, 15.0], [60.0, 15.0])
+geoformat.segment_intersects_segment(segment_a, segment_b)
+
+geolayer = {'metadata': {'name': 'segment', 'geometry_ref': {'type': 'Geometry'}, 'fields': {'type': {'type':4, 'width':50, 'precision':0}}},
+            'features': {
+    0: {'attributes': {'type': 'segment_a'}, 'geometry': {'type': "linestring", 'coordinates': segment_a}},
+    1: {'attributes': {'type': 'segment_b'}, 'geometry': {'type': "linestring", "coordinates": segment_b}}
+}
+}
+
+geoformat.geolayer_to_ogr_layer(geolayer, 'data/', "geojson")

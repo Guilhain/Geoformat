@@ -30,9 +30,10 @@ for i in reversed(range(10)):
     # new segment
     point_start_segment = geoformat.point_at_distance_with_line_parameters(point, perpendicular_parameters_at_point, offset)
     point_end_segment = geoformat.point_at_distance_with_line_parameters(point, perpendicular_parameters_at_point, -offset)
-
-    point_start_segment_round = geoformat.format_coordinates(point_start_segment, precision=round_value)
-    point_end_segment_round = geoformat.format_coordinates(point_start_segment, precision=round_value)
+    print(point_start_segment)
+    print(point_end_segment)
+    point_start_segment_round = geoformat.format_coordinates(point_start_segment)  #, precision=round_value)
+    point_end_segment_round = geoformat.format_coordinates(point_start_segment)  #, precision=round_value)
     segment_with_offset = point_start_segment_round, point_end_segment_round
     print("segment_a = {segment}".format(segment=segment))
     print("segment_b = {segment}".format(segment=segment_with_offset))
