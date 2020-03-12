@@ -2,7 +2,7 @@
 
 ## Définir les termes et concepts
 Il convient de se mettre d'accord sur les termes que nous allons employer dans ce billet afin d'éviter les confusions.
-On appelle ici "découpage" de géométries le fait de confronter deux géométries l'une par l'autre. Ainsi une géométrie
+On appelle ici "découpage" de géométries le fait de confronter deux géométries l'une avec l'autre. Ainsi une géométrie
  (de référence) est découpée par une autre (que l'on appellera lame).
  
 ### les géométries
@@ -29,10 +29,19 @@ Pour résumer, nous y reviendrons dans un prochain billet, on les regroupe en 3 
 
 C'est donc sur ces septs types de géométries que nous nous baserons pour répondre à la question auquel nous allons 
 répondre ici.
-TODO : integretion la notion de point segment bbox qui sont les éléments constitufis des géométries (permet de faire le 
-distingo entre l'input/ouput attendu et les géométries avec lesquelles on va réellement travailler)
+Ces types de géométries seront donc les *input* et *output* attendus en entrée et sortie de l'outil que nous allons 
+analyser.
+Toutefois dans la rapide descriptions des géométries que nous venons de donner ici on se rend compte que l'information 
+géométrique de base les composants se retrouve dans des notions plus simples : 
+- *le point*
+- *le segment*
 
-OK
+Auquel nous pouvons ajouter la bbox : qui est le rectangle d'emprise ninimum à l'intérieur duquel se situe un point, 
+un segment ou une géométrie.
+
+### la precision / résolution
+https://desktop.arcgis.com/fr/arcmap/10.3/manage-data/coverages/coverage-resolution-precision.htm
+
 ## paramètre en entrée
 
 ## resultat attendus en sortie

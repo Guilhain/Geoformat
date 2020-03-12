@@ -39,7 +39,7 @@ from osgeo import osr
 # predicates
 from geoformat_lib.geoprocessing.connectors.predicates import point_intersects_point, point_intersects_segment, \
     point_intersects_bbox, segment_intersects_bbox, segment_intersects_segment, bbox_intersects_bbox, \
-    point_position_segment, point_position_segment, ccw_or_cw_segments
+    point_position_segment, point_intersects_segment_with_precision, point_position_segment, ccw_or_cw_segments
 
 # operations
 from geoformat_lib.geoprocessing.connectors.operations import coordinates_to_point, segment_to_bbox, coordinates_to_bbox
