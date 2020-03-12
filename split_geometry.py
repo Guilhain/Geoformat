@@ -279,6 +279,8 @@ if set_result == set_output:
     print('OK')
 else:
     print('NOK')
+
+# OK
 # print(hash(str(output)))
 # print('output', output)
 

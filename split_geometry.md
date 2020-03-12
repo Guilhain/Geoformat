@@ -32,6 +32,7 @@ répondre ici.
 TODO : integretion la notion de point segment bbox qui sont les éléments constitufis des géométries (permet de faire le 
 distingo entre l'input/ouput attendu et les géométries avec lesquelles on va réellement travailler)
 
+OK
 ## paramètre en entrée
 
 ## resultat attendus en sortie
