@@ -34,8 +34,8 @@ for i in reversed(range(10)):
     point_start_segment_round = geoformat.format_coordinates(point_start_segment, precision=round_value)
     point_end_segment_round = geoformat.format_coordinates(point_start_segment, precision=round_value)
     segment_with_offset = point_start_segment_round, point_end_segment_round
-    print(segment)
-    print(segment_with_offset)
+    print("segment_a = {segment}".format(segment=segment))
+    print("segment_b = {segment}".format(segment=segment_with_offset))
     print('segment_with_offset', segment_with_offset, geoformat.segment_intersects_segment(segment, segment_with_offset))
     segment_with_offset_parameter = geoformat.line_parameters(segment_with_offset)
     print('segment parmaeter', segment_with_offset_parameter)
