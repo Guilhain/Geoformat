@@ -174,6 +174,11 @@ segment_intersects_bbox_parameters = {
         'bbox': (-10, -10, 10, 10),
         'return_value': False
     },
+    10: {
+        'segment': ([-62136.394556539126, 5596571.563702659], [-60626.17017134098, 5597872.545653571]),
+        'bbox': (-61500.0, 5597250.0, -61450.0, 5597300.0),
+        'return_value': False
+    }
 }
 
 bbox_intersects_bbox_parameters = {

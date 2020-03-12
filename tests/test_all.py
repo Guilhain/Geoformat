@@ -1,5 +1,6 @@
 import types
 
+
 def print_errors(in_error):
     if in_error:
         sentence = ''
@@ -26,7 +27,8 @@ def test_function(function, test_parameters):
             result_value = tuple(result_value)
 
         if result_value != return_value:
-            in_error.append((id_parameters, 'ERROR: return value must be {return_value}'.format(return_value=return_value)))
+            in_error.append(
+                (id_parameters, 'ERROR: return value must be {return_value}'.format(return_value=return_value)))
 
     error_value = print_errors(in_error)
     if error_value:
@@ -38,10 +40,11 @@ def test_function(function, test_parameters):
     return sentence
 
 
-
 if __name__ == '__main__':
     import tests.test_grid
     import tests.geoformat_lib.geoprocessing.connectors.test_predicates
     import tests.geoformat_lib.geoprocessing.connectors.test_operations
     import tests.geoformat_lib.geoprocessing.geoparameters.test_lines
+    import tests.geoformat_lib.geoprocessing.test_distance
+
 

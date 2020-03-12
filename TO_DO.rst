@@ -50,6 +50,13 @@ Convex Hull
 sources : https://en.wikibooks.org/wiki/Algorithm_Implementation/Geometry/Convex_hull/Monotone_chain
 
 
+Distance
+----------
+- create function to calculate distance between (point / segment / bbox)
+- allow to uses different distances types like (Euclidean, Manhattan, Minkowski, Tchebychev ...)
+- create generic function st_distance() between two geometries
+
+
 BUGS
 =====
 - 2 functions seems to do the same thing : multi_geom_to_single_geom AND multi_to_single_geom (who is named compatible
