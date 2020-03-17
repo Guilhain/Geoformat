@@ -39,10 +39,14 @@ from osgeo import osr
 # predicates
 from geoformat_lib.geoprocessing.connectors.predicates import point_intersects_point, point_intersects_segment, \
     point_intersects_bbox, segment_intersects_bbox, segment_intersects_segment, bbox_intersects_bbox, \
-    point_position_segment, point_position_segment, ccw_or_cw_segments
+    point_position_segment, point_intersects_segment_with_precision, point_position_segment, ccw_or_cw_segments
 
 # operations
 from geoformat_lib.geoprocessing.connectors.operations import coordinates_to_point, segment_to_bbox, coordinates_to_bbox
+
+# distance
+from geoformat_lib.geoprocessing.distance import euclidean_distance, manhattan_distance, point_vs_segment_distance, \
+    euclidean_distance_point_vs_segment
 
 # geoparameters -> lines
 from geoformat_lib.geoprocessing.geoparameters.lines import line_parameters, perpendicular_line_parameters_at_point, \
@@ -57,7 +61,7 @@ from geoformat_lib.conversion.geometry_conversion import bbox_extent_to_2d_bbox_
 from geoformat_lib.explore_data.print_data import print_features_data_table, print_metadata_field_table
 from geoformat_lib.explore_data.random_geometry import random_point, random_segment, random_bbox
 
-__version__ = 20200225
+__version__ = 20200311
 
 DATA_TYPE = {
     "OFSTBoolean": 1,
@@ -1336,32 +1340,6 @@ def line_merge(geometry, bbox=True):
         return new_geometry_collection
     else:
         return new_geometry_collection['geometries'][0]
-
-
-def euclidean_distance(point_a, point_b):
-    """
-    retunn Euclidean distance between two points
-
-    :param point_a:
-    :param point_b:
-    :return: Euclidean distance between two points
-    """
-    (x_a, y_a) = point_a
-    (x_b, y_b) = point_b
-    return ((x_b - x_a) ** 2 + (y_b - y_a) ** 2) ** 0.5
-
-
-def manhattan_distance(point_a, point_b):
-    """
-    return Manhattan distance between to points
-
-    :param point_a:
-    :param point_b:
-    :return: Manhattan distance between to points
-    """
-    x1, y1 = point_a
-    x2, y2 = point_b
-    return float(abs(x1 - x2) + abs(y1 - y2))
 
 
 def segment_length(segment, distance_type='EUCLIDEAN'):

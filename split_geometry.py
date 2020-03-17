@@ -49,7 +49,7 @@ def segment_list_to_linestring(segment_list, bbox=True):
     return geoformat.line_merge(geometry=fake_multi_linestring, bbox=bbox)
 
 
-def linestring_split_by_point(linestring, point, bbox=True):
+def linestring_split_by_point(linestring, point, precision=0.00000001, bbox=True):
     # TODO 1/ add precision consideration
     # TODO 2/ delete duplicate points (if exists)
     # TODO 3/ optimize filter point intersection bbox _linestring
@@ -66,7 +66,18 @@ def linestring_split_by_point(linestring, point, bbox=True):
             segment_list_splited.append([])
 
             for segment in geoformat.coordinates_to_segment(_linestring['coordinates']):
-                if geoformat.point_intersects_segment(_point, segment):
+                intersects_parameters = {
+                    'point': _point,
+                    'segment': segment
+                }
+                if precision:
+                    intersects_parameters = {'precision': precision}
+                    intersects_function = geoformat.point_intersects_segment_with_precision
+                else:
+
+                    intersects_function = geoformat.point_intersects_segment
+
+                if intersects_function(**intersects_parameters):
                     # point to cut can be :
                     #   1. on segment (we split the segment and create a cutting separation in segment_list_splited )
                     #   2. at extremity point of segment (segment is preserve but a cutting sepration must be done with
@@ -279,6 +290,8 @@ if set_result == set_output:
     print('OK')
 else:
     print('NOK')
+
+# OK
 # print(hash(str(output)))
 # print('output', output)
 
