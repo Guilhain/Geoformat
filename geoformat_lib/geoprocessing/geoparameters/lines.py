@@ -90,12 +90,18 @@ def crossing_point_from_lines_parameters(line_parameter_a, line_parameter_b):
     """
     # slope must be different
     if line_parameter_a['slope'] != line_parameter_b['slope']:
+        # define x
         if line_parameter_a['slope'] == 'VERTICAL':
             point_x = line_parameter_a['intercept']
         elif line_parameter_b['slope'] == 'VERTICAL':
             point_x = line_parameter_b['intercept']
         else:
             point_x = (line_parameter_a['intercept'] - line_parameter_b['intercept']) / (line_parameter_b['slope'] - line_parameter_a['slope'])
-        point_y = line_parameter_a['slope'] * point_x + line_parameter_a['intercept']
 
-    return point_x, point_y
+        # define y
+        if line_parameter_a['slope'] == 'VERTICAL':
+            point_y = line_parameter_b['slope'] * point_x + line_parameter_b['intercept']
+        else:
+            point_y = line_parameter_a['slope'] * point_x + line_parameter_a['intercept']
+
+        return point_x, point_y

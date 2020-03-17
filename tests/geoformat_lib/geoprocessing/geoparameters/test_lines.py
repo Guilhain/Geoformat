@@ -164,6 +164,16 @@ crossing_point_from_lines_parameters = {
         'line_parameter_b': {'slope': -3.0, 'intercept': 11.0},
         'return_value': (3, 2),
     },
+    6: {
+        'line_parameter_a': {'slope': 'VERTICAL', 'intercept': 1419169.19},
+        'line_parameter_b':  {'slope': 0.0, 'intercept': 4184658.3044332825},
+        'return_value': (1419169.19, 4184658.3044332825)
+    },
+    7: {
+        'line_parameter_a': {'slope': 0.0, 'intercept': 4184658.3044332825},
+        'line_parameter_b': {'slope': 'VERTICAL', 'intercept': 1419169.19},
+        'return_value': (1419169.19, 4184658.3044332825)
+    },
 }
 
 # line_parameters
