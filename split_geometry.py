@@ -71,10 +71,9 @@ def linestring_split_by_point(linestring, point, precision=0.00000001, bbox=True
                     'segment': segment
                 }
                 if precision:
-                    intersects_parameters = {'precision': precision}
+                    intersects_parameters['precision'] = precision
                     intersects_function = geoformat.point_intersects_segment_with_precision
                 else:
-
                     intersects_function = geoformat.point_intersects_segment
 
                 if intersects_function(**intersects_parameters):
@@ -177,22 +176,6 @@ pg = "PG: host={} dbname={} user={} password={} port={} schemas={}".format(host,
                                                                            schema)
 
 
-segment_test = ([645285, 6779558], [647006, 6779454])
-print(segment_test[1][0] - segment_test[0][0])
-line_param = geoformat.line_parameters(segment_test)
-
-print(line_param)
-precision = 7
-distance_x = 16
-point_1 = segment_test[0][0] + distance_x, round(line_param['slope'] * (segment_test[0][0] + distance_x) + line_param['intercept'], precision)
-distance_x = 189.98748
-point_2 = segment_test[0][0] + distance_x, round(line_param['slope'] * (segment_test[0][0] + distance_x) + line_param['intercept'], precision)
-distance_x = 950.88654656
-point_3 = segment_test[0][0] + distance_x, round(line_param['slope'] * (segment_test[0][0] + distance_x) + line_param['intercept'], precision)
-print(point_1)
-print(point_2)
-print(point_3)
-
 testing_linestring_1 = {"type": "LineString", "coordinates": [[641630, 6779369], [644087, 6779457], [645285, 6779558], [647006, 6779454], [648096, 6779214], [650977, 6778104], [651810, 6777866], [652669, 6777691], [656031, 6777581], [658330, 6776346], [661523, 6776041], [665111, 6776876], [667756, 6777208], [675574, 6773514]]}
 testing_linestring_2 = {"type": "LineString", "coordinates": [[-10, -10], [-10, 10], [10, 10]]}
 testing_linestring_3 = {"type": "MultiLineString", "coordinates": [testing_linestring_1['coordinates'], testing_linestring_2['coordinates']]}
@@ -231,25 +214,13 @@ testing_point_13 = {"type": "MultiPoint", "coordinates": [[-10, -5], [-10, 10]]}
 testing_point_14 = {"type": "MultiPoint", "coordinates": [[-10, -5], [-10, 10]]}
 
 testing_linestring = testing_linestring_1
-testing_point = testing_point_14
+testing_point = testing_point_6
 
+print('testing_linestring', testing_linestring)
+print('testing_point', testing_point)
 ### FUNCTION
-output = linestring_split_by_point(linestring=testing_linestring, point=testing_point)
+output = linestring_split_by_point(linestring=testing_linestring, point=testing_point, precision=0.001)
 ### FUNCTION
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 ### COMPARE RESULTS
@@ -290,9 +261,4 @@ if set_result == set_output:
     print('OK')
 else:
     print('NOK')
-
-# OK
-# print(hash(str(output)))
-# print('output', output)
-
 
