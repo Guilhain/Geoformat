@@ -2393,42 +2393,43 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, order_f
         except:
             ct_field_name = {field_name: field_name for field_name in field_name_list}
 
-    # création des features
-    for i_feat in geolayer['features']:
-        try:
-            feature_ogr = ogr.Feature(layer.GetLayerDefn())
-        except:
-            feature_ogr = ogr.Feature()
+    if 'features' in geolayer:
+        # création des features
+        for i_feat in geolayer['features']:
+            try:
+                feature_ogr = ogr.Feature(layer.GetLayerDefn())
+            except:
+                feature_ogr = ogr.Feature()
 
-        feature_geoformat = geolayer['features'][i_feat]
-        if feature_serialize:
-            feature_geoformat = eval(feature_geoformat)
+            feature_geoformat = geolayer['features'][i_feat]
+            if feature_serialize:
+                feature_geoformat = eval(feature_geoformat)
 
-        # if geometry in feature
-        if 'geometry' in feature_geoformat:
-            # get geometry in geojson format like
-            geom_json = feature_geoformat['geometry']
-            # transform geometry to ogr geometry
-            geom_ogr = geojson_to_ogr_geom(geom_json)
-            # add geometry in ogr feature object
-            feature_ogr.SetGeometry(geom_ogr)
+            # if geometry in feature
+            if 'geometry' in feature_geoformat:
+                # get geometry in geojson format like
+                geom_json = feature_geoformat['geometry']
+                # transform geometry to ogr geometry
+                geom_ogr = geojson_to_ogr_geom(geom_json)
+                # add geometry in ogr feature object
+                feature_ogr.SetGeometry(geom_ogr)
 
-        # test if attributes data in feature
-        if 'attributes' in feature_geoformat:
-            # loop on each layer [metadata] fields
-            for field_name in geolayer['metadata']['fields']:
-                # we recuperate true field name [in case it has been truncated]
-                true_field_name = ct_field_name[field_name]
-                value_field = feature_geoformat['attributes'].get(field_name)
-                # if field value exists and is not NULL
-                if value_field is not None:
-                    # write data if error change field_value to string
-                    try:
-                        feature_ogr.SetField(true_field_name, value_field)
-                    except NotImplementedError:
-                        feature_ogr.SetField(true_field_name, str(value_field))
+            # test if attributes data in feature
+            if 'attributes' in feature_geoformat:
+                # loop on each layer [metadata] fields
+                for field_name in geolayer['metadata']['fields']:
+                    # we recuperate true field name [in case it has been truncated]
+                    true_field_name = ct_field_name[field_name]
+                    value_field = feature_geoformat['attributes'].get(field_name)
+                    # if field value exists and is not NULL
+                    if value_field is not None:
+                        # write data if error change field_value to string
+                        try:
+                            feature_ogr.SetField(true_field_name, value_field)
+                        except NotImplementedError:
+                            feature_ogr.SetField(true_field_name, str(value_field))
 
-        layer.CreateFeature(feature_ogr)
+            layer.CreateFeature(feature_ogr)
 
     data_source.Destroy()
 

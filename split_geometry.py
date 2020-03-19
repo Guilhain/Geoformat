@@ -49,7 +49,7 @@ def segment_list_to_linestring(segment_list, bbox=True):
     return geoformat.line_merge(geometry=fake_multi_linestring, bbox=bbox)
 
 
-def linestring_split_by_point(linestring, point, precision=0.00000001, bbox=True):
+def linestring_split_by_point(linestring, point, precision=None, bbox=True):
     # TODO 1/ add precision consideration
     # TODO 2/ delete duplicate points (if exists)
     # TODO 3/ optimize filter point intersection bbox _linestring
@@ -200,26 +200,32 @@ testing_point_8 = {"type": "Point",  "coordinates": [646235.88654656, 6779500.53
 
 # for testing_linestring_2
 # point on segment
-testing_point_6 = {"type": "Point", "coordinates": [-10, -5]}
-testing_point_7 = {"type": "MultiPoint", "coordinates": [[-10, -5], [-10, 2]]}
-testing_point_8 = {"type":  "MultiPoint", "coordinates": [[-10, -5], [-10, 2], [8, 10]]}
-testing_point_9 = {"type":  "MultiPoint", "coordinates": [[-10, -5], [-10, 2], [-6, 10], [8, 10]]}
+testing_point_9 = {"type": "Point", "coordinates": [-10, -5]}
+testing_point_10 = {"type": "MultiPoint", "coordinates": [[-10, -5], [-10, 2]]}
+testing_point_11 = {"type":  "MultiPoint", "coordinates": [[-10, -5], [-10, 2], [8, 10]]}
+testing_point_12 = {"type":  "MultiPoint", "coordinates": [[-10, -5], [-10, 2], [-6, 10], [8, 10]]}
 # point on segment extremity
-testing_point_10 = {"type": "Point", "coordinates": [-10, 10]}
-testing_point_11 = {"type": "MultiPoint", "coordinates": [[-10, -10], [-10, 10]]}
-testing_point_12 = {"type": "MultiPoint", "coordinates": [[-10, -10], [-10, 10], [10, 10]]}
+testing_point_13 = {"type": "Point", "coordinates": [-10, 10]}
+testing_point_14 = {"type": "MultiPoint", "coordinates": [[-10, -10], [-10, 10]]}
+testing_point_15 = {"type": "MultiPoint", "coordinates": [[-10, -10], [-10, 10], [10, 10]]}
 # point on segment and extrimity
-testing_point_13 = {"type": "MultiPoint", "coordinates": [[-10, -5], [-10, 10]]}
+testing_point_16 = {"type": "MultiPoint", "coordinates": [[-10, -5], [-10, 10]]}
 # mix of linestring 1 and linestring 2
-testing_point_14 = {"type": "MultiPoint", "coordinates": [[-10, -5], [-10, 10]]}
+testing_point_17 = {"type": "MultiPoint", "coordinates": [[-10, -5], [-10, 10]]}
 
 testing_linestring = testing_linestring_1
 testing_point = testing_point_6
 
+precision = 1
 print('testing_linestring', testing_linestring)
 print('testing_point', testing_point)
+
+point = testing_point['coordinates']
+for segment in geoformat.coordinates_to_segment(testing_linestring['coordinates']):
+    if geoformat.point_intersects_segment_with_precision(point, segment, precision):
+        print(segment)
 ### FUNCTION
-output = linestring_split_by_point(linestring=testing_linestring, point=testing_point, precision=0.001)
+output = linestring_split_by_point(linestring=testing_linestring, point=testing_point, precision=precision)
 ### FUNCTION
 
 
