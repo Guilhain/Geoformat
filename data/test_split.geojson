@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "test_split",
+"features": [
+{ "type": "Feature", "properties": { "name": "linestring" }, "geometry": null },
+{ "type": "Feature", "properties": { "name": "point" }, "geometry": null }
+]
+}
