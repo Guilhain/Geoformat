@@ -223,7 +223,7 @@ print('testing_point', testing_point)
 point = testing_point['coordinates']
 for segment in geoformat.coordinates_to_segment(testing_linestring['coordinates']):
     if geoformat.point_intersects_segment_with_precision(point, segment, precision):
-        print(segment)
+        print('intersect', segment)
 ### FUNCTION
 output = linestring_split_by_point(linestring=testing_linestring, point=testing_point, precision=precision)
 ### FUNCTION

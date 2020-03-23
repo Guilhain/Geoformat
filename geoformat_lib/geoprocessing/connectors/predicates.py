@@ -254,6 +254,7 @@ def point_intersects_segment_with_precision(point, segment, precision):
         # return result
         before_intersects = segment_intersects_segment(segment, segment_before)
         after_intersects = segment_intersects_segment(segment, segment_after)
+
         if before_intersects is True or after_intersects is True:
             return True
         else:
