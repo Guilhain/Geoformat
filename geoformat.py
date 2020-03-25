@@ -61,7 +61,7 @@ from geoformat_lib.conversion.geometry_conversion import bbox_extent_to_2d_bbox_
 from geoformat_lib.explore_data.print_data import print_features_data_table, print_metadata_field_table
 from geoformat_lib.explore_data.random_geometry import random_point, random_segment, random_bbox
 
-__version__ = 20200317
+__version__ = 20200325
 
 DATA_TYPE = {
     "OFSTBoolean": 1,
@@ -2294,7 +2294,7 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, order_f
                 new_ext = '.geojson'
             else:
                 sys.exit('format non pris en compte')
-            new_path = root + layer_name + new_ext
+            new_path = os.path.join(root, layer_name + new_ext)
         else:
             # Then we suppose that is a datasource
             if ogr.Open(root) is not None:
