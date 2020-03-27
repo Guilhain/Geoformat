@@ -53,6 +53,10 @@ from geoformat_lib.geoprocessing.geoparameters.lines import line_parameters, per
     point_at_distance_with_line_parameters, crossing_point_from_lines_parameters
 
 # conversions
+## fields
+from geoformat_lib.conversion.fields_conversion import geolayer_fields_type_scan
+
+## geometry
 from geoformat_lib.conversion.geometry_conversion import bbox_extent_to_2d_bbox_extent, \
     geometry_type_to_2d_geometry_type, geometry_to_2d_geometry, geolayer_to_2d_geolayer,\
     envelope_to_bbox, bbox_to_envelope, geometry_to_geometry_collection, format_coordinates
