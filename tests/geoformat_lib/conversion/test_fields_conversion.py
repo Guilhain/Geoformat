@@ -50,9 +50,24 @@ geolayer_fields_type_scan_parameters = {
                                                'type_precision': 0, 'NoneValue': False, 'index': 0,
                                                'recast_type': False}}
     },
+    6: {
+        'geolayer': geolayer_attributes_only,
+        'field_name': ['field_integer', 'field_string_list'],
+        'try_to_force_type': False,
+        'return_value': {'field_string_list': {'list': True, 'type_field': {str}, 'type_int_bits': 0, 'type_width': 8,
+                                               'type_precision': 0, 'NoneValue': False, 'index': 1,
+                                               'recast_type': False},
+                         'field_integer': {'list': False, 'type_field': {int}, 'type_int_bits': 28, 'type_width': 3,
+                                           'type_precision': 0, 'NoneValue': False, 'index': 0, 'recast_type': False}
+                         }
+    },
 }
 
-# print(geoformat.geolayer_fields_type_scan(geolayer_attributes_only, field_name='field_string_list', try_to_force_type=False))
+
+
+# print(geoformat.geolayer_fields_type_scan(geolayer_attributes_only, field_name=['field_integer', 'field_string_list'], try_to_force_type=False))
 # geolayer_fields_type_scan
 print(test_function(geoformat.geolayer_fields_type_scan, geolayer_fields_type_scan_parameters))
+
+
 
