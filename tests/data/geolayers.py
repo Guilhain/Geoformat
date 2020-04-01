@@ -22,3 +22,29 @@ geolayer_attributes_only = {
         }
     }
 }
+
+geolayer_attributes_to_force_only = {
+    'metadata': {'name': 'geolayer_attributes_to_force_only'},
+    'features': {
+        0: {"attributes": {
+            "field_integer": "586",
+            "field_integer_list": "[5879, 8557]",
+            "field_real": "8789.98",
+            "field_real_list": "[89798.3654, 8757.97568]",
+            "field_string": None,
+            "field_date": date_value,
+            # missing intentionaly field_string_list
+            "field_binary": "b'\\x00\\x00\\x00\\x00\\x04\\x00\\x00\\x00\\x02\\x00\\x00\\x00\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x01?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00'"
+        }},
+        1: {"attributes": {
+            "field_integer": "586",
+            "field_integer_list": "[5879, 8557]",
+            "field_real": "8789.98",
+            "field_real_list": "[89798.3654, 8757.97568]",
+            "field_string": "salut",
+            "field_string_list": ['hi', 'mister'],
+            # missing intentionaly field_date
+            "field_binary": None
+        }}
+    }
+}
