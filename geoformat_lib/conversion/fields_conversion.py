@@ -47,6 +47,26 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
         :param try_to_force_type:
         :return:
         """
+
+        def force_value(value, force_type):
+            """
+            This function force a given value to a forced type.
+            If type is incompatible function return None
+
+            :param value: value to recast
+            :param force_type:  type that we want to recast value
+            :return: new value
+            """
+
+            try:
+                forced_value = force_type(value)
+                return forced_value
+            except ValueError:
+                return None
+            except TypeError:
+                return None
+
+
         # loop on each value in list
         for value in values_list:
             # test if is None if try to force is True
@@ -61,6 +81,7 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
             else:
                 # determine value type
                 value_type = type(value)
+                print('first', value_type, value)
                 # if try to force activate
                 if try_to_force_type is True:
                     # if not float try to force in float
@@ -83,33 +104,55 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
                         if field_dict["type_int_bits"] < int_size:
                             field_dict["type_int_bits"] = int_size
 
+                    # try to binary
+                    if value_type != bytes:
+                        bin_value = force_value(value, {'bin'})
+                        if bin_value:
+                            field_dict["type_field"].update({bytes})
+                        else:
+                            if field_dict['recast_type'] is False:
+                                field_dict['recast_type'] = True
+                    else:
+                        field_dict["type_field"].update({bytes})
+
+
                     # we try to deduce if value is a list
                     try:
+                        print(type(value), value)
                         list_value = eval(value)
                         if isinstance(list_value, (list, tuple, set)):
                             field_dict['list'] = True
                             field_dict = define_type_list(field_dict=field_dict, values_list=list_value, try_to_force_type=try_to_force_type)
                     except SyntaxError:
                         pass
+                    except ValueError:
+                        # for bytes data
+                        pass
                 # if not try to force
                 else:
+                    # str
                     if isinstance(value, str):
                         field_dict["type_field"].update({str})
+                    # float
                     elif isinstance(value, float):
                         field_dict["type_field"].update({float})
+                    # int
                     elif isinstance(value, int):
                         field_dict["type_field"].update({int})
                         int_size = sys.getsizeof(value)
                         if int_size > field_dict["type_int_bits"]:
                             field_dict["type_int_bits"] = int_size
-                    elif isinstance(value, datetime.date):
-                        field_dict["type_field"].update({datetime.date})
+                    # date
                     elif isinstance(value, datetime.time):
                         field_dict["type_field"].update({datetime.time})
-                    elif isinstance(value, datetime.datetime):
+                    elif isinstance(value, datetime.datetime) and isinstance(value, datetime.date):
                         field_dict["type_field"].update({datetime.datetime})
+                    elif isinstance(value, datetime.date) and not isinstance(value, datetime.datetime):
+                        field_dict["type_field"].update({datetime.date})
+                    # bytes
                     elif isinstance(value, bytes):
                         field_dict["type_field"].update({bytes})
+                    # iterable
                     if isinstance(value, (list, tuple, set)):
                         field_dict = define_type_list(field_dict, value)
 
@@ -131,25 +174,6 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
                         field_dict["type_precision"] = precision_value
 
         return field_dict
-
-
-    def force_value(value, force_type):
-        """
-        This function force a given value to a forced type.
-        If type is incompatible function return None
-
-        :param value: value to recast
-        :param force_type:  type that we want to recast value
-        :return: new value
-        """
-
-        try:
-            forced_value = force_type(value)
-            return forced_value
-        except ValueError:
-            return None
-        except TypeError:
-            return None
 
 
     # init values
@@ -208,11 +232,14 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
         for field_name in fields_scan:
             str_force = True
             type_field_set = {}
+            print('la', fields_scan[field_name]['type_field'])
             if float not in fields_scan[field_name]['type_field'] and int in fields_scan[field_name]['type_field']:
                 type_field_set = {float}
                 str_force = False
             if int not in fields_scan[field_name]['type_field']:
                 type_field_set = {int}
+                str_force = False
+            if bytes in fields_scan[field_name]['type_field'] and len(fields_scan[field_name]['type_field']) == 1:
                 str_force = False
 
             # force in str
