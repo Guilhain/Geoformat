@@ -1,12 +1,14 @@
 import sys
-
+import datetime
 
 def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False):
     """
 
-    # WARNING add date type
 
-    Must be added WideString / Binary / Date
+    WARNING
+        if try_to_force is True : Date, Time and DateTime type cannot be deduce here
+
+    Binary / Date
 
     ####  Data Type
         # OFSTBoolean = 1
@@ -93,13 +95,21 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
                 else:
                     if isinstance(value, str):
                         field_dict["type_field"].update({str})
-                    if isinstance(value, float):
+                    elif isinstance(value, float):
                         field_dict["type_field"].update({float})
-                    if isinstance(value, int):
+                    elif isinstance(value, int):
                         field_dict["type_field"].update({int})
                         int_size = sys.getsizeof(value)
                         if int_size > field_dict["type_int_bits"]:
                             field_dict["type_int_bits"] = int_size
+                    elif isinstance(value, datetime.date):
+                        field_dict["type_field"].update({datetime.date})
+                    elif isinstance(value, datetime.time):
+                        field_dict["type_field"].update({datetime.time})
+                    elif isinstance(value, datetime.datetime):
+                        field_dict["type_field"].update({datetime.datetime})
+                    elif isinstance(value, bytes):
+                        field_dict["type_field"].update({bytes})
                     if isinstance(value, (list, tuple, set)):
                         field_dict = define_type_list(field_dict, value)
 
