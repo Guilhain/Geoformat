@@ -1,4 +1,7 @@
+import datetime
+
 import geoformat
+
 from tests.test_all import test_function
 from tests.data.geolayers import geolayer_attributes_only
 
@@ -40,7 +43,7 @@ geolayer_fields_type_scan_parameters = {
         'try_to_force_type': False,
         'return_value': {'field_string': {'list': False, 'type_field': {str}, 'type_int_bits': 0, 'type_width': 5,
                                         'type_precision': 0, 'NoneValue': False, 'index': 0,
-                                        'recast_type': False}}
+                                        'recast_type': False}},
     },
     5: {
         'geolayer': geolayer_attributes_only,
@@ -52,7 +55,41 @@ geolayer_fields_type_scan_parameters = {
     },
     6: {
         'geolayer': geolayer_attributes_only,
-        'field_name': ['field_integer', 'field_string_list'],
+        'field_name': 'field_date',
+        'try_to_force_type': False,
+        'return_value': {'field_date': {'list': False, 'type_field': {datetime.date}, 'type_int_bits': 0,
+                                        'type_width': 10, 'type_precision': 0, 'NoneValue': False, 'index': 0,
+                                        'recast_type': False}}
+    },
+    7: {
+        'geolayer': geolayer_attributes_only,
+        'field_name': 'field_time',
+        'try_to_force_type': False,
+        'return_value': {'field_time': {'list': False, 'type_field': {datetime.time}, 'type_int_bits': 0,
+                                        'type_width': 15, 'type_precision': 0, 'NoneValue': False, 'index': 0,
+                                        'recast_type': False}}
+
+    },
+    8: {
+        'geolayer': geolayer_attributes_only,
+        'field_name': 'field_datetime',
+        'try_to_force_type': False,
+        'return_value': {'field_datetime': {'list': False, 'type_field': {datetime.datetime}, 'type_int_bits': 0,
+                                            'type_width': 19, 'type_precision': 0, 'NoneValue': False, 'index': 0,
+                                            'recast_type': False}}
+
+    },
+    9: {
+        'geolayer': geolayer_attributes_only,
+        'field_name': 'field_binary',
+        'try_to_force_type': False,
+        'return_value': {'field_binary': {'list': False, 'type_field': bytes, 'type_int_bits': 0,
+                                          'type_width': 201, 'type_precision': 0, 'NoneValue': False, 'index': 0,
+                                          'recast_type': False}}
+    },
+    10: {
+        'geolayer': geolayer_attributes_only,
+        'field_name': ['field_string_list', 'field_integer'],
         'try_to_force_type': False,
         'return_value': {'field_string_list': {'list': True, 'type_field': {str}, 'type_int_bits': 0, 'type_width': 8,
                                                'type_precision': 0, 'NoneValue': False, 'index': 1,
@@ -65,7 +102,7 @@ geolayer_fields_type_scan_parameters = {
 
 
 
-# print(geoformat.geolayer_fields_type_scan(geolayer_attributes_only, field_name=['field_integer', 'field_string_list'], try_to_force_type=False))
+# print(geoformat.geolayer_fields_type_scan(geolayer_attributes_only, field_name='field_date', try_to_force_type=False))
 # geolayer_fields_type_scan
 print(test_function(geoformat.geolayer_fields_type_scan, geolayer_fields_type_scan_parameters))
 
