@@ -2085,17 +2085,15 @@ def ogr_layer_to_geolayer(path, layer_id=None, field_name_filter=None, driver_na
             # recuperation des informations attributaires pour les features
             # si option filtre sur champ
             if field_name_filter:
-                for field_name in field_name_ori:
-                    new_feature['attributes'][field_name] = feature.GetField(field_name)
-
+                field_name_list = field_name_ori
             else:
-                # récupérer la valeur du nom des champs
-                for field_name in geolayer['metadata']['fields']:
-                    new_feature['attributes'][field_name] = feature.GetField(field_name)
+                field_name_list = geolayer['metadata']['fields'].keys()
+
+            for field_name in field_name_list:
+                print(type(feature.GetField(field_name)), len(feature.GetField(field_name)), feature.GetField(field_name))
+                new_feature['attributes'][field_name] = feature.GetField(field_name)
 
             if feature_serialize:
-                # new_feature = zlib.compress(cPickle.dumps(new_feature))
-                # new_feature = zlib.compress(str(new_feature))
                 new_feature = str(new_feature)
 
             geolayer['features'][i_feat_writed] = new_feature
