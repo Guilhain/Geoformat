@@ -1,4 +1,8 @@
+import datetime
 
+date_time_value = datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10, microsecond=999)
+date_value = date_time_value.date()
+time_value = date_time_value.time()
 
 geolayer_attributes_only = {
     'metadata': {'name': 'attributes_only'},
@@ -9,7 +13,12 @@ geolayer_attributes_only = {
             "field_real": 8789.98,
             "field_real_list": [89798.3654, 8757.97568],
             "field_string": "salut",
-            "field_string_list": ["bonjour", "monsieur"]}
+            "field_string_list": ["bonjour", "monsieur"],
+            "field_date": date_value,
+            "field_time": time_value,
+            "field_datetime": date_time_value,
+            "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00'
+            }
         }
     }
 }
