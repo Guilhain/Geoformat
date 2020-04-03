@@ -85,70 +85,86 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
                 print('first', value_type, value)
                 # if try to force activate
                 if try_to_force_type is True:
-                    # datetime / date and time cannot be forced
-                    if isinstance(value, (datetime.datetime, datetime.date, datetime.time)):
-                        if isinstance(value, datetime.datetime) and isinstance(value, datetime.date):
-                            field_dict["type_field"].update({datetime.datetime})
-                        if isinstance(value, datetime.date) and not isinstance(value, datetime.datetime):
-                            field_dict["type_field"].update({datetime.date})
-                        if isinstance(value, datetime.time):
-                            field_dict["type_field"].update({datetime.time})
-                        # initialize float value
-                        float_value = None
-                    else:
-                        # if not float try to force in float
-                        if value_type != float:
-                            float_value = force_value(value, float)
-                            if float_value is None:
-                                field_dict["type_field"].update({float})
-                        else:
-                            float_value = value
-                            # else:
-                            #     # TODO verify because I'm not sure (recast must may be do add the end of the loop)
-                            #     if field_dict['recast_field'] is False:
-                            #         field_dict['recast_field'] = True
-                        # try to int
-                        int_value = force_value(value, int)
-                        if int_value is None:
-                            field_dict["type_field"].update({int})
-                        # if there is a difference between float and int value then value cannot be int
-                        elif abs(float_value - int_value) != 0:
-                            field_dict["type_field"].update({int})
-                        else:
-                            # if field_dict['recast_field'] is False:
-                            #     field_dict['recast_field'] = True
-                            int_size = sys.getsizeof(value)
-                            if field_dict["type_int_bits"] < int_size:
-                                field_dict["type_int_bits"] = int_size
 
-                        # try to binary
-                        print('value_type', value_type)
-                        if value_type != bytes:
-                            bin_value = force_value(value, {'bin'})
-                            if bin_value:
+
+                    # we try to deduce if value is a list
+                    iterable_value = False
+                    if isinstance(value, str):
+                        try:
+                            print(value_type, value)
+                            list_value = eval(value)
+                            if isinstance(list_value, (list, tuple, set)):
+                                print('iterable')
+                                field_dict['list'] = True
+                                saving_native_type = set(field_dict['native_type'])
+                                field_dict = define_type_list(field_dict=field_dict, values_list=list_value,
+                                                              try_to_force_type=try_to_force_type)
+                                #restore native type
+                                field_dict['native_type'] = saving_native_type
+                                field_dict['recast_field'] = True
+                                iterable_value = True
+                                float_value = None
+                        except SyntaxError:
+                            pass
+                        except ValueError:
+                            # for bytes data
+                            pass
+                        except NameError:
+                            pass
+
+                    # if not iterable we can deduce type
+                    if not iterable_value:
+                        # datetime / date and time cannot be forced
+                        if isinstance(value, (datetime.datetime, datetime.date, datetime.time)):
+                            if isinstance(value, datetime.datetime) and isinstance(value, datetime.date):
+                                field_dict["type_field"].update({datetime.datetime})
+                            if isinstance(value, datetime.date) and not isinstance(value, datetime.datetime):
+                                field_dict["type_field"].update({datetime.date})
+                            if isinstance(value, datetime.time):
+                                field_dict["type_field"].update({datetime.time})
+                            # initialize float value
+                            float_value = None
+                        else:
+                            # if not float try to force in float
+                            if value_type != float:
+                                float_value = force_value(value, float)
+                                if float_value is None:
+                                    field_dict["type_field"].update({float})
+                            else:
+                                float_value = value
+                                # else:
+                                #     # TODO verify because I'm not sure (recast must may be do add the end of the loop)
+                                #     if field_dict['recast_field'] is False:
+                                #         field_dict['recast_field'] = True
+                            # try to int
+                            int_value = force_value(value, int)
+                            print('ici', int_value, float_value)
+                            if int_value is None:
+                                field_dict["type_field"].update({int})
+                            # if there is a difference between float and int value then value cannot be int
+                            elif abs(float_value - int_value) != 0:
+                                field_dict["type_field"].update({int})
+                            else:
+                                # if field_dict['recast_field'] is False:
+                                #     field_dict['recast_field'] = True
+                                int_size = sys.getsizeof(value)
+                                if field_dict["type_int_bits"] < int_size:
+                                    field_dict["type_int_bits"] = int_size
+
+                            # try to binary
+                            if value_type != bytes:
+                                print('la', type(value), bytes(value))
+                                bin_value = force_value(value, bytes)
+                                print(bin_value)
+                                if bin_value:
+                                    print('oki')
+                                    field_dict["type_field"].update({bytes})
+                                # else:
+                                #     if field_dict['recast_field'] is False:
+                                #         field_dict['recast_field'] = True
+                            else:
                                 field_dict["type_field"].update({bytes})
-                            # else:
-                            #     if field_dict['recast_field'] is False:
-                            #         field_dict['recast_field'] = True
-                        else:
-                            field_dict["type_field"].update({bytes})
 
-
-                        # we try to deduce if value is a list
-                        if isinstance(value, (str, bytes)):
-                            try:
-                                print(type(value), value)
-                                list_value = eval(value)
-                                if isinstance(list_value, (list, tuple, set)):
-                                    field_dict['list'] = True
-                                    field_dict = define_type_list(field_dict=field_dict, values_list=list_value, try_to_force_type=try_to_force_type)
-                            except SyntaxError:
-                                pass
-                            except ValueError:
-                                # for bytes data
-                                pass
-                            except NameError:
-                                pass
                 # if not try to force
                 else:
                     # str
@@ -177,6 +193,7 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
                     if isinstance(value, (list, tuple, set)):
                         field_dict = define_type_list(field_dict, value)
 
+                # TODO : may be add condition if not iterable
                 # BOOL cannot be force
                 if isinstance(value, bool):
                     field_dict["type_field"].update({bool})
@@ -246,13 +263,16 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
 
 
                 ## Test value
-                value = feature["attributes"][field_name]
+                if field_name in  feature["attributes"]:
+                    value = feature["attributes"][field_name]
 
-                if isinstance(value, (list, tuple, set)):
-                    fields_scan[field_name]['list'] = True
-                    fields_scan[field_name] = define_type_list(fields_scan[field_name], value, try_to_force_type)
+                    if isinstance(value, (list, tuple, set)):
+                        fields_scan[field_name]['list'] = True
+                        fields_scan[field_name] = define_type_list(fields_scan[field_name], value, try_to_force_type)
+                    else:
+                        fields_scan[field_name] = define_type_list(fields_scan[field_name], [value], try_to_force_type)
                 else:
-                    fields_scan[field_name] = define_type_list(fields_scan[field_name], [value], try_to_force_type)
+                    fields_scan[field_name]['NoneValue'] = True
 
     if try_to_force_type:
         # write type correction

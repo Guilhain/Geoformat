@@ -30,20 +30,24 @@ geolayer_attributes_to_force_only = {
             "field_integer": "586",
             "field_integer_list": "[5879, 8557]",
             "field_real": "8789.98",
-            "field_real_list": "[89798.3654, 8757.97568]",
+            "field_real_list": "[89798.3654, 8757.]",
             "field_string": None,
-            "field_date": date_value,
             # missing intentionaly field_string_list
+            "field_date": date_value,
+            "field_time": '18:41:04',
+            # missing intentionaly date_time
             "field_binary": "b'\\x00\\x00\\x00\\x00\\x04\\x00\\x00\\x00\\x02\\x00\\x00\\x00\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x01?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00'"
         }},
         1: {"attributes": {
-            "field_integer": "586",
-            "field_integer_list": "[5879, 8557]",
-            "field_real": "8789.98",
-            "field_real_list": "[89798.3654, 8757.97568]",
+            "field_integer": 1466,
+            "field_integer_list": [987, 2345.],
+            "field_real": 8789,
+            "field_real_list": [2, 5],
             "field_string": "salut",
-            "field_string_list": ['hi', 'mister'],
+            "field_string_list": "['hi', 'mister']",
             # missing intentionaly field_date
+            "field_time": time_value,
+            "field_datetime": date_time_value,
             "field_binary": None
         }}
     }
