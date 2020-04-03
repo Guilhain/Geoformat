@@ -22,7 +22,8 @@ def test_function(function, test_parameters):
 
         result_value = function(**parameters)
 
-        print(result_value)
+        print('result', result_value)
+        print('return', return_value)
         # if return is a generator we transform it to tuple
         if isinstance(result_value,  types.GeneratorType):
             result_value = tuple(result_value)
