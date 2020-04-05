@@ -293,9 +293,9 @@ geolayer_fields_type_scan_parameters = {
         'geolayer': geolayer_attributes_to_force_only,
         'field_name': 'field_string',
         'try_to_force_type': True,
-        'return_value': {'field_string': {'list': False, 'type_field': {str}, 'type_int_bits': 0, 'type_width': 5,
-                                          'type_precision': 0, 'NoneValue': True, 'index': 0, 'recast_field': False,
-                                          'native_type': {str}, 'force_type': True}},
+        'return_value': {'field_string': {'list': False, 'type_field': {str}, 'type_int_bits': 0, 'type_width': 26,
+                                          'type_precision': 0, 'NoneValue': True, 'index': 0, 'recast_field': True,
+                                          'native_type': {str, datetime.datetime}, 'force_type': True}},
     },
     28: {
         'geolayer': geolayer_attributes_to_force_only,
@@ -336,8 +336,8 @@ geolayer_fields_type_scan_parameters = {
         'field_name': 'field_binary',
         'try_to_force_type': True,
         'return_value': {'field_binary': {'list': False, 'type_field': {bytes}, 'type_int_bits': 0, 'type_width': 201,
-                                          'type_precision': 0, 'NoneValue': False, 'index': 0, 'recast_field': True,
-                                          'native_type': {str}, 'force_type': True}}
+                                          'type_precision': 0, 'NoneValue': True, 'index': 0, 'recast_field': True,
+                                          'native_type': {str, bytes}, 'force_type': True}}
     },
 }
 

@@ -48,6 +48,18 @@ geolayer_attributes_to_force_only = {
             # missing intentionaly field_date
             "field_time": time_value,
             "field_datetime": date_time_value,
+            "field_binary": b'\x00\x00\x00\x00\x01@\xef\xf3k\n=p\xa4@\xbd\xe6\x8b\x02\x0cI\xba'
+        }},
+        2: {"attributes": {
+            "field_integer": 1466,
+            "field_integer_list": [987, 2345.],
+            "field_real": 8789,
+            "field_real_list": [2, 5],
+            "field_string": date_time_value,
+            "field_string_list": "['hi', 'mister']",
+            # missing intentionaly field_date
+            "field_time": time_value,
+            "field_datetime": date_time_value,
             "field_binary": None
         }}
     }
