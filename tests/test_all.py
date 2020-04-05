@@ -48,5 +48,6 @@ if __name__ == '__main__':
     import tests.geoformat_lib.geoprocessing.connectors.test_operations
     import tests.geoformat_lib.geoprocessing.geoparameters.test_lines
     import tests.geoformat_lib.geoprocessing.test_distance
+    import tests.geoformat_lib.conversion.test_fields_conversion
 
 
