@@ -1,14 +1,27 @@
 import sys
 import datetime
 
+# {
+#     'String': ,
+#     'StringList': ,
+#     'Real': ,
+#     'RealList': ,
+#     'Integer': ,
+#     'IntegerList': ,
+#     'Date': ,
+#     'Time': ,
+#     'DateTime': ,
+#     'Boolean': ,
+# }
 
 def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False):
     """
     WARNING
         if try_to_force is True : Date, Time and DateTime type cannot be forced
-            # TODO for python 3.7 > we can use fromisoformat
+            # TODO when python 3.7 > we can use fromisoformat
 
-    Binary / Date
+    when try_to_force_type is True type priority :
+             list(str(float(int(bool))
 
     ####  Data Type
         # OFSTBoolean = 1
@@ -38,30 +51,30 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
     :return: dict with field types paramaters
     """
 
-    def define_type_list(field_dict, field_value, try_to_force_type=False):
+    def define_field_type(field_dict, field_value, field_try_to_force_type=False):
         """
         Return from a given list deduce type of data's in it.
         To work this function need field dict that is the summary of all data type for the field
 
 
         :param field_dict: field's dictionary that type you want to know
-        :param field_value: value in field
-        :param try_to_force_type:
+        :param field_value: value_to_force in field
+        :param field_try_to_force_type:
         :return: return edited field_dict with parameters that we deduce from field_value
         """
 
-        def force_value(value, force_type):
+        def force_value(value_to_force, force_type):
             """
-            This function force a given value to a forced type.
+            This function force a given value to an other type.
             If type is incompatible function return None
 
-            :param value: value to recast
+            :param value_to_force: value to recast
             :param force_type:  type that we want to recast value
             :return: new value
             """
 
             try:
-                forced_value = force_type(value)
+                forced_value = force_type(value_to_force)
                 return forced_value
             except ValueError:
                 return None
@@ -74,24 +87,24 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
         else:
             values_list = [field_value]
 
-        # loop on each value in list
+        # loop on each value_to_force in list
         for value in values_list:
             # test if is None if try to force is True
-            if try_to_force_type is True:
+            if field_try_to_force_type is True:
                 if isinstance(value, str):
                     if value == '' or value.upper() == 'NULL' or value.upper() == 'NONE':
                         value = None
 
             if value is None:
                 field_dict["NoneValue"] = True
-            # if value is not None value
+            # if value_to_force is not None value_to_force
             else:
-                # determine value type
+                # determine value_to_force type
                 value_type = type(value)
                 field_dict['native_type'].update({value_type})
                 # if try to force activate
-                if try_to_force_type is True:
-                    # we try to deduce if value is a list
+                if field_try_to_force_type is True:
+                    # we try to deduce if value_to_force is a list
                     iterable_value = False
                     if isinstance(value, str):
                         try:
@@ -99,9 +112,9 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
                             if isinstance(eval_value, (list, tuple, set)):
                                 field_dict['list'] = True
                                 saving_native_type = set(field_dict['native_type'])
-                                field_dict = define_type_list(field_dict=field_dict,
-                                                              field_value=eval_value,
-                                                              try_to_force_type=try_to_force_type)
+                                field_dict = define_field_type(field_dict=field_dict,
+                                                               field_value=eval_value,
+                                                               field_try_to_force_type=field_try_to_force_type)
                                 # restore native type
                                 field_dict['native_type'] = saving_native_type
                                 iterable_value = True
@@ -109,7 +122,7 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
                             if isinstance(eval_value, bytes):
                                 field_dict['type_field'].update({bytes})
 
-                            # for this two new value recast is necessary
+                            # for this two new value_to_force recast is necessary
                             field_dict['recast_field'] = True
                             float_value = None
 
@@ -130,7 +143,7 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
                                 field_dict["type_field"].update({datetime.date})
                             if isinstance(value, datetime.time):
                                 field_dict["type_field"].update({datetime.time})
-                            # initialize float value
+                            # initialize float value_to_force
                             float_value = None
                         else:
                             # if not float try to force in float
@@ -144,7 +157,8 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
                             int_value = force_value(value, int)
                             if int_value is None:
                                 field_dict["type_field"].update({int})
-                            # if there is a difference between float and int value then value cannot be int
+                            # if there is a difference between float and int value_to_force then value_to_force cannot
+                            # be int
                             elif abs(float_value - int_value) != 0:
                                 field_dict["type_field"].update({int})
                             else:
@@ -186,9 +200,9 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
                         field_dict["type_field"].update({bytes})
                     # iterable for iterable values in iterable values
                     if isinstance(value, (list, tuple, set)):
-                        field_dict = define_type_list(field_dict=field_dict,
-                                                      field_value=value,
-                                                      try_to_force_type=try_to_force_type)
+                        field_dict = define_field_type(field_dict=field_dict,
+                                                       field_value=value,
+                                                       field_try_to_force_type=field_try_to_force_type)
                 # BOOL cannot be force
                 if isinstance(value, bool):
                     field_dict["type_field"].update({bool})
@@ -199,7 +213,7 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
                     field_dict["type_width"] = width_value
 
                 # Define precision
-                if try_to_force_type is False:
+                if field_try_to_force_type is False:
                     float_value = value
                 if isinstance(float_value, float):
                     after_comma_values = str(value).split(".")[-1]
@@ -217,7 +231,9 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
     fields_scan = {}
     field_index = 0
 
+    scan_field_name_for_each_feature = True
     if field_name:
+        scan_field_name_for_each_feature = False
         if isinstance(field_name, str):
             field_name_list = [field_name]
         elif isinstance(field_name, (list, tuple, set)):
@@ -228,13 +244,16 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
         field_name_list = None
 
     # loop on each features
-    for i_feat, feature in geolayer["features"].items():
+    fields_name_set = set()
+    for i, i_feat in enumerate(geolayer["features"]):
+        feature = geolayer["features"][i_feat]
         if "attributes" in feature:
-            if not field_name_list:
-                field_name_list = list(feature["attributes"].keys())
+            if scan_field_name_for_each_feature:
+                field_name_list = feature["attributes"].keys()
             for i_field, field_name in enumerate(field_name_list):
                 # first apparition initialise dico
-                if field_name not in fields_scan:
+                if field_name not in fields_name_set:
+                    fields_name_set.update({field_name})
                     fields_scan[field_name] = {
                         "list": False,
                         "type_field": set(),
@@ -248,21 +267,27 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
                     }
                     # if we create a new field_name in dict not at first feature that means
                     # that for the previous entities the value of the field was None.
-                    if i_feat != 0:
+                    if i != 0:
                         fields_scan[field_name]['NoneValue'] = True
                     if try_to_force_type is True:
                         fields_scan[field_name]['force_type'] = True
-
+                    # save field index
                     field_index += 1
 
-                # test value
+                # test feature feature_field_value
                 if field_name in feature["attributes"]:
-                    value = feature["attributes"][field_name]
-                    fields_scan[field_name] = define_type_list(field_dict=fields_scan[field_name],
-                                                               field_value=value,
-                                                               try_to_force_type=try_to_force_type)
+                    feature_field_value = feature["attributes"][field_name]
+                    fields_scan[field_name] = define_field_type(field_dict=fields_scan[field_name],
+                                                                field_value=feature_field_value,
+                                                                field_try_to_force_type=try_to_force_type)
                 else:
                     fields_scan[field_name]['NoneValue'] = True
+
+            # test if missing field name
+            missing_field_name_set = (fields_name_set.difference(field_name_list))
+            if missing_field_name_set:
+                for missing_field_name in missing_field_name_set:
+                    fields_scan[missing_field_name]['NoneValue'] = True
 
     if try_to_force_type:
         # write type correction
@@ -300,73 +325,73 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
             fields_scan[field_name]['type_field'] = type_field_set
     
     # determine if field must be recast    
-    for field_name, field_dict in fields_scan.items():
-        if len(field_dict['native_type']) > 1 or field_dict['native_type'] != field_dict['type_field']:
-            field_dict['recast_field'] = True
+    for field_name, field_name_dict in fields_scan.items():
+        if len(field_name_dict['native_type']) > 1 or field_name_dict['native_type'] != field_name_dict['type_field']:
+            field_name_dict['recast_field'] = True
 
     return fields_scan
 
 
 def fields_scan_to_fields_metadata(fields_scan):
     """
-    Make translation between fields scan and metadata fields
 
-    rules list(str(float(int(bool))
+    Deduce fields metadata from fields scan result
 
     :param fields_scan:
     :return:
     """
-    # create final metadata dict
-    metadata_dict = {}
-    for field_name in fields_scan:
 
-        # store all python types in each field
-        type_value_list = []
-        for type_value in fields_scan[field_name]["type_data"]:
-            if fields_scan[field_name]["type_data"][type_value]:
-                type_value_list.append(type_value)
-        type_value_set = set(type_value_list)
-
-        # initialize sub dict for field_name
-        metadata_dict[field_name] = {
-            "type": None,
-            "width": 0,
-            "precision": 0,
-            "index": 0,
-        }
-
-        if None in type_value_set:
-            pass
-        if bool in type_value_set:
-            metadata_dict[field_name]["type"] = 1
-        if int in type_value_set:
-            if fields_scan[field_name]["int_bits"] >= 64:
-                metadata_dict[field_name]["type"] = 12
-            else:
-                metadata_dict[field_name]["type"] = 0
-            metadata_dict[field_name]["width"] = fields_scan[field_name]["type_width"]
-        if float in type_value_set:
-            metadata_dict[field_name]["type"] = 2
-            metadata_dict[field_name]["width"] = fields_scan[field_name]["type_width"]
-            metadata_dict[field_name]["precision"] = fields_scan[field_name][
-                "type_precision"
-            ]
-        if str in type_value_set:
-            metadata_dict[field_name]["type"] = 4
-            metadata_dict[field_name]["width"] = fields_scan[field_name]["type_width"]
-        if list in type_value_set:
-            type_list_set = fields_scan[field_name]["list"]["type_list"]
-            if int in type_list_set:
-                if fields_scan[field_name]["list"]["type_int_bits"] >= 64:
-                    metadata_dict[field_name]["type"] = 13
-                else:
-                    metadata_dict[field_name]["type"] = 1
-            if float in type_list_set:
-                metadata_dict[field_name]["type"] = 3
-            if str in type_list_set:
-                metadata_dict[field_name]["type"] = 5
-
-        # add index value
-        metadata_dict[field_name]["index"] = fields_scan[field_name]["index"]
-
-    return metadata_dict
+    # # create final metadata dict
+    # metadata_dict = {}
+    # for field_name in fields_scan:
+    #
+    #     # store all python types in each field
+    #     type_value_list = []
+    #     for type_value in fields_scan[field_name]["type_data"]:
+    #         if fields_scan[field_name]["type_data"][type_value]:
+    #             type_value_list.append(type_value)
+    #     type_value_set = set(type_value_list)
+    #
+    #     # initialize sub dict for field_name
+    #     metadata_dict[field_name] = {
+    #         "type": None,
+    #         "width": 0,
+    #         "precision": 0,
+    #         "index": 0,
+    #     }
+    #
+    #     if None in type_value_set:
+    #         pass
+    #     if bool in type_value_set:
+    #         metadata_dict[field_name]["type"] = 1
+    #     if int in type_value_set:
+    #         if fields_scan[field_name]["int_bits"] >= 64:
+    #             metadata_dict[field_name]["type"] = 12
+    #         else:
+    #             metadata_dict[field_name]["type"] = 0
+    #         metadata_dict[field_name]["width"] = fields_scan[field_name]["type_width"]
+    #     if float in type_value_set:
+    #         metadata_dict[field_name]["type"] = 2
+    #         metadata_dict[field_name]["width"] = fields_scan[field_name]["type_width"]
+    #         metadata_dict[field_name]["precision"] = fields_scan[field_name][
+    #             "type_precision"
+    #         ]
+    #     if str in type_value_set:
+    #         metadata_dict[field_name]["type"] = 4
+    #         metadata_dict[field_name]["width"] = fields_scan[field_name]["type_width"]
+    #     if list in type_value_set:
+    #         type_list_set = fields_scan[field_name]["list"]["type_list"]
+    #         if int in type_list_set:
+    #             if fields_scan[field_name]["list"]["type_int_bits"] >= 64:
+    #                 metadata_dict[field_name]["type"] = 13
+    #             else:
+    #                 metadata_dict[field_name]["type"] = 1
+    #         if float in type_list_set:
+    #             metadata_dict[field_name]["type"] = 3
+    #         if str in type_list_set:
+    #             metadata_dict[field_name]["type"] = 5
+    #
+    #     # add index field value
+    #     metadata_dict[field_name]["index"] = fields_scan[field_name]["index"]
+    #
+    # return metadata_dict
