@@ -2,6 +2,7 @@ import struct
 from osgeo import ogr
 from tests.data.geometries import POINT, MULTIPOINT, LINESTRING, MULTILINESTRING, POLYGON, MULTIPOLYGON
 
+from geoformat import multi_geom_to_single_geom
 from geoformat import GEOFORMAT_GEOMETRY_TYPE
 
 geometry_type_to_wkb_type = {
@@ -50,8 +51,8 @@ def coordinates_list_to_bytes(coordinates_list, coordinates_endianness='BIG'):
 
     first_coord = coordinates_list[0]
     if isinstance(first_coord, (list, tuple)):
-        print(coordinates_list)
         bytes_coordinates = integer_to_integer_4_bytes_array(len(coordinates_list), integer_endianness=coordinates_endianness)
+        print('bytes_coordinates', type(bytes_coordinates))
         for coord in coordinates_list:
             bytes_coordinates += coordinates_list_to_bytes(coordinates_list=coord, coordinates_endianness=coordinates_endianness)
     elif isinstance(first_coord, (float, int)):
@@ -66,20 +67,30 @@ def geometry_to_wkb(geometry, endianness='BIG'):
 
     endianness = endianness.upper()
     if endianness == 'BIG':
-        b_endianess = b'\x00'
+        b_endianness = b'\x00'
     elif endianness == 'LITTLE':
-        b_endianess = b'\x01'
+        b_endianness = b'\x01'
     else:
         raise ValueError('endianness value must be "BIG" or "LITTLE"')
 
     geojson_type = geometry['type'].upper()
+    multi = False
+    if 'MULTI' in geojson_type:
+        multi = True
+
     bytes_geo_type = geometry_type_to_wkb_type[geojson_type]
     if endianness == 'LITTLE':
         bytes_geo_type.reverse()
 
     coordinates_list = geometry['coordinates']
-    wkb_coordinates = coordinates_list_to_bytes(coordinates_list, coordinates_endianness=endianness)
-    wkb_bytearray = b_endianess + bytes_geo_type + wkb_coordinates
+    if multi:
+        wkb_coordinates = bytearray()
+        for single_geom in multi_geom_to_single_geom(geometry):
+            print(single_geom)
+            wkb_coordinates += geometry_to_wkb(geometry=single_geom, endianness=endianness)
+    else:
+        wkb_coordinates = coordinates_list_to_bytes(coordinates_list, coordinates_endianness=endianness)
+    wkb_bytearray = b_endianness + bytes_geo_type + wkb_coordinates
 
     return wkb_bytearray
 
@@ -90,20 +101,32 @@ def wkb_to_geojson():
 
 
 if __name__ == '__main__':
-    # point = {"type": "Point", "coordinates": [1.0, 0.0]}
-    # point_wkb = geometry_to_wkb(point, endianness='BIG')
-    # print(point_wkb.hex())
-    # ogr_geom = ogr.CreateGeometryFromWkb(point_wkb)
-    # if ogr.CreateGeometryFromWkb(point_wkb): print(ogr_geom)
 
     print(POINT)
     point_wkb = geometry_to_wkb(POINT)
     point_ogr = ogr.CreateGeometryFromWkb(point_wkb)
     if point_ogr:
-        print('OK', point_ogr)
+        if eval(point_ogr.ExportToJson()) == POINT:
+            print('OK', point_ogr)
 
     print(LINESTRING)
     linestring_wkb = geometry_to_wkb(LINESTRING)
     linestring_ogr = ogr.CreateGeometryFromWkb(linestring_wkb)
     if linestring_ogr:
-        print('OK', linestring_ogr)
+        if eval(linestring_ogr.ExportToJson()) == LINESTRING:
+            print('OK', linestring_ogr)
+
+    print(POLYGON)
+    polygon_wkb = geometry_to_wkb(POLYGON)
+    polygon_ogr = ogr.CreateGeometryFromWkb(polygon_wkb)
+    if polygon_ogr:
+        if eval(polygon_ogr.ExportToJson()) == POLYGON:
+            print('OK', polygon_ogr)
+
+    print(MULTIPOINT)
+    multipoint_wkb = geometry_to_wkb(MULTIPOINT)
+    multipoint_ogr = ogr.CreateGeometryFromWkb(multipoint_wkb)
+    if multipoint_ogr:
+        if eval(multipoint_ogr.ExportToJson()) == MULTIPOINT:
+            print('OK', multipoint_ogr)
+
