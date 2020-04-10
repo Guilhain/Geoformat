@@ -52,10 +52,10 @@ from geoformat_lib.geoprocessing.distance import euclidean_distance, manhattan_d
 from geoformat_lib.geoprocessing.geoparameters.lines import line_parameters, perpendicular_line_parameters_at_point, \
     point_at_distance_with_line_parameters, crossing_point_from_lines_parameters
 
-# conversions
+# geometry conversions
 from geoformat_lib.conversion.geometry_conversion import bbox_extent_to_2d_bbox_extent, \
     geometry_type_to_2d_geometry_type, geometry_to_2d_geometry, geolayer_to_2d_geolayer,\
-    envelope_to_bbox, bbox_to_envelope, geometry_to_geometry_collection, format_coordinates
+    envelope_to_bbox, bbox_to_envelope, geometry_to_geometry_collection, format_coordinates, multi_geometry_to_single_geometry
 
 # data printing
 from geoformat_lib.explore_data.print_data import print_features_data_table, print_metadata_field_table
@@ -842,34 +842,6 @@ def upgrade_geometry(geometry, geometry_type_filter=None):
             result_geometry_list.append(result_geometry)
 
     return {'type': 'GeometryCollection', 'geometries': result_geometry_list}
-
-
-def multi_geom_to_single_geom(geometry):
-    """
-    Iterator in given geometry and send single geometry (Point, LineString, Polygon) if geometry is a multigeometry.
-    Works with GeometryCollection
-    """
-
-    if geometry['type'].upper() == 'GEOMETRYCOLLECTION':  # 'GeometryCollection'
-        for inside_geometry in geometry['geometries']:
-            for single_geom in multi_geom_to_single_geom(inside_geometry):
-                yield single_geom
-
-    elif geometry['type'].upper() in ['MULTIPOINT', 'MULTILINESTRING',
-                                      'MULTIPOLGYON']:  # ['MultiPoint', 'MultiLineString', 'MultiPolygon']
-        if geometry['type'].upper() == 'MULTIPOINT':  # 'MultiPoint'
-            single_geometry_type = 'POINT'  # Point
-        elif geometry['type'].upper() == 'MULTILINESTRING':  # 'MultiLineString'
-            single_geometry_type = 'LINESTRING'  # 'LineString'
-        else:
-            single_geometry_type = 'POLYGON'  # 'Polygon'
-
-        multi_coordinates = geometry['coordinates']
-        for coordinates in multi_coordinates:
-            yield {'type': single_geometry_type, 'coordinates': coordinates}
-
-    else:
-        yield geometry
 
 
 def verify_geom_compatibility(driver_name, metadata_geometry_type):
