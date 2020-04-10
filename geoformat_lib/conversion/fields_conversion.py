@@ -1,18 +1,18 @@
 import sys
 import datetime
 
-# {
-#     'String': ,
-#     'StringList': ,
-#     'Real': ,
-#     'RealList': ,
-#     'Integer': ,
-#     'IntegerList': ,
-#     'Date': ,
-#     'Time': ,
-#     'DateTime': ,
-#     'Boolean': ,
-# }
+python_type_to_field_type = {
+    str: 'String',
+    (str, list): 'StringList',
+    float: 'Real',
+    (float, list): 'RealList',
+    int: 'Integer',
+    (int, list): 'IntegerList',
+    datetime.date: 'Date',
+    datetime.time: 'Time',
+    datetime.datetime: 'DateTime',
+    bool: 'Boolean',
+}
 
 def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False):
     """
@@ -125,7 +125,7 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
                                 iterable_value = True
 
                             if isinstance(eval_value, bytes):
-                                field_dict['type_field'].update({bytes})
+                                field_dict['tmp_type_field'].update({bytes})
 
                             # for this two new value_to_force recast is necessary
                             field_dict['recast_field'] = True
@@ -143,11 +143,11 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
                         # datetime / date and time cannot be forced
                         if isinstance(value, (datetime.datetime, datetime.date, datetime.time)):
                             if isinstance(value, datetime.datetime) and isinstance(value, datetime.date):
-                                field_dict["type_field"].update({datetime.datetime})
+                                field_dict["tmp_type_field"].update({datetime.datetime})
                             if isinstance(value, datetime.date) and not isinstance(value, datetime.datetime):
-                                field_dict["type_field"].update({datetime.date})
+                                field_dict["tmp_type_field"].update({datetime.date})
                             if isinstance(value, datetime.time):
-                                field_dict["type_field"].update({datetime.time})
+                                field_dict["tmp_type_field"].update({datetime.time})
                             # initialize float value_to_force
                             float_value = None
                         else:
@@ -155,17 +155,17 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
                             if value_type != float:
                                 float_value = force_value(value, float)
                                 if float_value is None:
-                                    field_dict["type_field"].update({float})
+                                    field_dict["tmp_type_field"].update({float})
                             else:
                                 float_value = value
                             # try to int
                             int_value = force_value(value, int)
                             if int_value is None:
-                                field_dict["type_field"].update({int})
+                                field_dict["tmp_type_field"].update({int})
                             # if there is a difference between float and int value_to_force then value_to_force cannot
                             # be int
                             elif abs(float_value - int_value) != 0:
-                                field_dict["type_field"].update({int})
+                                field_dict["tmp_type_field"].update({int})
                             else:
                                 int_size = sys.getsizeof(value)
                                 if field_dict["type_int_bits"] < int_size:
@@ -175,34 +175,34 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
                             if value_type != bytes:
                                 bin_value = force_value(value, bytes)
                                 if bin_value:
-                                    field_dict["type_field"].update({bytes})
+                                    field_dict["tmp_type_field"].update({bytes})
                             else:
-                                field_dict["type_field"].update({bytes})
+                                field_dict["tmp_type_field"].update({bytes})
 
                 # if not try to force
                 else:
                     # str
                     if isinstance(value, str):
-                        field_dict["type_field"].update({str})
+                        field_dict["tmp_type_field"].update({str})
                     # float
                     elif isinstance(value, float):
-                        field_dict["type_field"].update({float})
+                        field_dict["tmp_type_field"].update({float})
                     # int
                     elif isinstance(value, int):
-                        field_dict["type_field"].update({int})
+                        field_dict["tmp_type_field"].update({int})
                         int_size = sys.getsizeof(value)
                         if int_size > field_dict["type_int_bits"]:
                             field_dict["type_int_bits"] = int_size
                     # date
                     elif isinstance(value, datetime.time):
-                        field_dict["type_field"].update({datetime.time})
+                        field_dict["tmp_type_field"].update({datetime.time})
                     elif isinstance(value, datetime.datetime) and isinstance(value, datetime.date):
-                        field_dict["type_field"].update({datetime.datetime})
+                        field_dict["tmp_type_field"].update({datetime.datetime})
                     elif isinstance(value, datetime.date) and not isinstance(value, datetime.datetime):
-                        field_dict["type_field"].update({datetime.date})
+                        field_dict["tmp_type_field"].update({datetime.date})
                     # bytes
                     elif isinstance(value, bytes):
-                        field_dict["type_field"].update({bytes})
+                        field_dict["tmp_type_field"].update({bytes})
                     # iterable for iterable values in iterable values
                     if isinstance(value, (list, tuple, set)):
                         values_in_list = True
@@ -212,7 +212,7 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
                                                        field_try_to_force_type=field_try_to_force_type)
                 # BOOL cannot be force
                 if isinstance(value, bool):
-                    field_dict["type_field"].update({bool})
+                    field_dict["tmp_type_field"].update({bool})
 
                 # Define width
                 width_value = len(str(value))
@@ -271,7 +271,9 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
                     fields_scan[field_name] = {
                         "values_in_list": False,
                         "values_out_list": False,
-                        "type_field": set(),
+                        "list_field": False,
+                        "tmp_type_field": set(),
+                        "type_field": None,
                         "type_int_bits": 0,
                         "type_width": 0,
                         "type_precision": 0,
@@ -310,27 +312,27 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
         if try_to_force_type is True:
             str_force = True
             type_field_set = {}
-            if float not in fields_scan[field_name]['type_field'] and int in fields_scan[field_name]['type_field']:
+            if float not in fields_scan[field_name]['tmp_type_field'] and int in fields_scan[field_name]['tmp_type_field']:
                 type_field_set = {float}
                 str_force = False
-            if int not in fields_scan[field_name]['type_field']:
+            if int not in fields_scan[field_name]['tmp_type_field']:
                 type_field_set = {int}
                 fields_scan[field_name]['type_precision'] = 0
                 str_force = False
-            if bytes in fields_scan[field_name]['type_field'] and float in fields_scan[field_name]['type_field'] and \
-                    int in fields_scan[field_name]['type_field'] and len(fields_scan[field_name]['type_field']) == 3:
+            if bytes in fields_scan[field_name]['tmp_type_field'] and float in fields_scan[field_name]['tmp_type_field'] and \
+                    int in fields_scan[field_name]['tmp_type_field'] and len(fields_scan[field_name]['tmp_type_field']) == 3:
                 type_field_set = {bytes}
                 str_force = False
 
             # datetime / date and time type
-            if len(fields_scan[field_name]['type_field']) == 1:
-                if datetime.date in fields_scan[field_name]['type_field']:
+            if len(fields_scan[field_name]['tmp_type_field']) == 1:
+                if datetime.date in fields_scan[field_name]['tmp_type_field']:
                     type_field_set = {datetime.date}
                     str_force = False
-                elif datetime.datetime in fields_scan[field_name]['type_field']:
+                elif datetime.datetime in fields_scan[field_name]['tmp_type_field']:
                     type_field_set = {datetime.datetime}
                     str_force = False
-                elif datetime.time in fields_scan[field_name]['type_field']:
+                elif datetime.time in fields_scan[field_name]['tmp_type_field']:
                     type_field_set = {datetime.time}
                     str_force = False
 
@@ -338,25 +340,42 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
             if str_force is True:
                 type_field_set = {str}
 
-            fields_scan[field_name]['type_field'] = type_field_set
+            fields_scan[field_name]['tmp_type_field'] = type_field_set
 
         # if try_to_force is False
         else:
-            if len(fields_scan[field_name]['type_field']) > 1:
+            if len(fields_scan[field_name]['tmp_type_field']) > 1:
                 fields_scan[field_name]['recast_field'] = True
-                if str in fields_scan[field_name]['type_field']:
-                    fields_scan[field_name]['type_field'] = {str}
+                if str in fields_scan[field_name]['tmp_type_field']:
+                    fields_scan[field_name]['tmp_type_field'] = {str}
                 else:
                     # list(str(float(int(bool))
-                    if float in fields_scan[field_name] and int in fields_scan[field_name] and len(fields_scan[field_name]['type_field']) == 2:
-                        fields_scan[field_name]['type_field'] = {float}
+                    if float in fields_scan[field_name] and int in fields_scan[field_name] and len(fields_scan[field_name]['tmp_type_field']) == 2:
+                        fields_scan[field_name]['tmp_type_field'] = {float}
                     else:
-                        fields_scan[field_name]['type_field'] = {str}
+                        fields_scan[field_name]['tmp_type_field'] = {str}
 
     # determine if field must be recast
     for field_name, field_name_dict in fields_scan.items():
-        if len(field_name_dict['native_type']) > 1 or field_name_dict['native_type'] != field_name_dict['type_field']:
+        if len(field_name_dict['native_type']) > 1 or field_name_dict['native_type'] != field_name_dict['tmp_type_field']:
             field_name_dict['recast_field'] = True
+
+    # write final type field and determine if in list or not
+    for field_name, field_name_dict in fields_scan.items():
+        # field type
+        type_field = list(field_name_dict['tmp_type_field'])[0]
+        field_name_dict['type_field'] = type_field
+        del field_name_dict['tmp_type_field']
+        # list (make it before)
+        type_list = False
+        if type_field in {str, int, float}:
+            if field_name_dict['values_in_list'] is True and field_name_dict['values_out_list'] is False:
+                type_list = True
+            else:
+                if field_name_dict['values_in_list'] is True and field_name_dict['values_out_list'] is True and \
+                   field_name_dict['recast_field']:
+                    type_list = True
+        field_name_dict['list_field'] = type_list
 
     return fields_scan
 
@@ -370,57 +389,153 @@ def fields_scan_to_fields_metadata(fields_scan):
     :return:
     """
 
-    # # create final metadata dict
-    # metadata_dict = {}
-    # for field_name in fields_scan:
-    #
-    #     # store all python types in each field
-    #     type_value_list = []
-    #     for type_value in fields_scan[field_name]["type_data"]:
-    #         if fields_scan[field_name]["type_data"][type_value]:
-    #             type_value_list.append(type_value)
-    #     type_value_set = set(type_value_list)
-    #
-    #     # initialize sub dict for field_name
-    #     metadata_dict[field_name] = {
-    #         "type": None,
-    #         "width": 0,
-    #         "precision": 0,
-    #         "index": 0,
-    #     }
-    #
-    #     if None in type_value_set:
-    #         pass
-    #     if bool in type_value_set:
-    #         metadata_dict[field_name]["type"] = 1
-    #     if int in type_value_set:
-    #         if fields_scan[field_name]["int_bits"] >= 64:
-    #             metadata_dict[field_name]["type"] = 12
-    #         else:
-    #             metadata_dict[field_name]["type"] = 0
-    #         metadata_dict[field_name]["width"] = fields_scan[field_name]["type_width"]
-    #     if float in type_value_set:
-    #         metadata_dict[field_name]["type"] = 2
-    #         metadata_dict[field_name]["width"] = fields_scan[field_name]["type_width"]
-    #         metadata_dict[field_name]["precision"] = fields_scan[field_name][
-    #             "type_precision"
-    #         ]
-    #     if str in type_value_set:
-    #         metadata_dict[field_name]["type"] = 4
-    #         metadata_dict[field_name]["width"] = fields_scan[field_name]["type_width"]
-    #     if list in type_value_set:
-    #         type_list_set = fields_scan[field_name]["values_in_list"]["type_list"]
-    #         if int in type_list_set:
-    #             if fields_scan[field_name]["values_in_list"]["type_int_bits"] >= 64:
-    #                 metadata_dict[field_name]["type"] = 13
-    #             else:
-    #                 metadata_dict[field_name]["type"] = 1
-    #         if float in type_list_set:
-    #             metadata_dict[field_name]["type"] = 3
-    #         if str in type_list_set:
-    #             metadata_dict[field_name]["type"] = 5
-    #
-    #     # add index field value
-    #     metadata_dict[field_name]["index"] = fields_scan[field_name]["index"]
-    #
-    # return metadata_dict
+    fields_metadata = {}
+    # create field_name list ordered by 'index' in field_name data
+    field_name_list = [None] * len(fields_scan)
+    for field_name, field_data in fields_scan.items():
+        field_idx = field_data['index']
+        field_name_list[field_idx] = field_name
+
+    # for field_name in field_name_list:
+    #     field_dict = field_name[field_name]
+    #     # determine field type
+    #     if
+    #     # get index
+    #     index = fields_scan[field_name]['index']
+
+
+def fields_scan_to_geolayers_field_recasting(fields_scan, geolayer):
+    """
+
+    :param fields_scan:
+    :param geolayer:
+    :return:
+    """
+
+
+if __name__ == '__main__':
+
+    field_scan = {
+            "field_integer": {
+                "values_in_list": False,
+                "values_out_list": True,
+                "tmp_type_field": {int},
+                "type_int_bits": 28,
+                "type_width": 3,
+                "type_precision": 0,
+                "NoneValue": False,
+                "index": 0,
+                "recast_field": False,
+                "native_type": {int},
+            },
+            "field_integer_list": {
+                "values_in_list": True,
+                "values_out_list": False,
+                "tmp_type_field": {int},
+                "type_int_bits": 28,
+                "type_width": 4,
+                "type_precision": 0,
+                "NoneValue": False,
+                "index": 1,
+                "recast_field": False,
+                "native_type": {int},
+            },
+            "field_real": {
+                "values_in_list": False,
+                "values_out_list": True,
+                "tmp_type_field": {float},
+                "type_int_bits": 0,
+                "type_width": 6,
+                "type_precision": 0,
+                "NoneValue": False,
+                "index": 2,
+                "recast_field": False,
+                "native_type": {float},
+            },
+            "field_real_list": {
+                "values_in_list": True,
+                "values_out_list": False,
+                "tmp_type_field": {float},
+                "type_int_bits": 0,
+                "type_width": 10,
+                "type_precision": 5,
+                "NoneValue": False,
+                "index": 3,
+                "recast_field": False,
+                "native_type": {float},
+            },
+            "field_string": {
+                "values_in_list": False,
+                "values_out_list": True,
+                "tmp_type_field": {str},
+                "type_int_bits": 0,
+                "type_width": 5,
+                "type_precision": 0,
+                "NoneValue": False,
+                "index": 4,
+                "recast_field": False,
+                "native_type": {str},
+            },
+            "field_string_list": {
+                "values_in_list": True,
+                "values_out_list": False,
+                "tmp_type_field": {str},
+                "type_int_bits": 0,
+                "type_width": 8,
+                "type_precision": 0,
+                "NoneValue": False,
+                "index": 5,
+                "recast_field": False,
+                "native_type": {str},
+            },
+            "field_date": {
+                "values_in_list": False,
+                "values_out_list": True,
+                "tmp_type_field": {datetime.date},
+                "type_int_bits": 0,
+                "type_width": 10,
+                "type_precision": 0,
+                "NoneValue": False,
+                "index": 6,
+                "recast_field": False,
+                "native_type": {datetime.date},
+            },
+            "field_time": {
+                "values_in_list": False,
+                "values_out_list": True,
+                "tmp_type_field": {datetime.time},
+                "type_int_bits": 0,
+                "type_width": 15,
+                "type_precision": 0,
+                "NoneValue": False,
+                "index": 7,
+                "recast_field": False,
+                "native_type": {datetime.time},
+            },
+            "field_datetime": {
+                "values_in_list": False,
+                "values_out_list": True,
+                "tmp_type_field": {datetime.datetime},
+                "type_int_bits": 0,
+                "type_width": 26,
+                "type_precision": 0,
+                "NoneValue": False,
+                "index": 8,
+                "recast_field": False,
+                "native_type": {datetime.datetime},
+            },
+            "field_binary": {
+                "values_in_list": False,
+                "values_out_list": True,
+                "tmp_type_field": {bytes},
+                "type_int_bits": 0,
+                "type_width": 201,
+                "type_precision": 0,
+                "NoneValue": False,
+                "index": 9,
+                "recast_field": False,
+                "native_type": {bytes},
+            },
+        }
+
+    fields_scan_to_fields_metadata(field_scan)
