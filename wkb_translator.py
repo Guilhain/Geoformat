@@ -2,7 +2,7 @@ import struct
 from osgeo import ogr
 from tests.data.geometries import POINT, MULTIPOINT, LINESTRING, MULTILINESTRING, POLYGON, MULTIPOLYGON
 
-from geoformat import multi_geom_to_single_geom
+from geoformat import multi_geometry_to_single_geometry
 from geoformat import GEOFORMAT_GEOMETRY_TYPE
 
 geometry_type_to_wkb_type = {
@@ -84,8 +84,7 @@ def geometry_to_wkb(geometry, endianness='BIG'):
     coordinates_list = geometry['coordinates']
     if multi:
         wkb_coordinates = integer_to_integer_4_bytes_array(integer_value=len(coordinates_list), integer_endianness=endianness)
-        for single_geom in multi_geom_to_single_geom(geometry):
-            print(single_geom)
+        for single_geom in multi_geometry_to_single_geometry(geometry):
             wkb_coordinates += geometry_to_wkb(geometry=single_geom, endianness=endianness)
     else:
         wkb_coordinates = coordinates_list_to_bytes(coordinates_list, coordinates_endianness=endianness)
@@ -138,12 +137,8 @@ if __name__ == '__main__':
     #         print('OK', multilinestring_ogr)
 
     print(MULTIPOLYGON)
-    print(ogr.CreateGeometryFromJson(str(MULTIPOLYGON)))
-    for single_geom in multi_geom_to_single_geom(MULTIPOLYGON):
-        print(single_geom)
-
-    # multipolygon_wkb = geometry_to_wkb(MULTIPOLYGON)
-    # multipolygon_ogr = ogr.CreateGeometryFromWkb(multipolygon_wkb)
-    # if multipolygon_ogr:
-    #     if eval(multipoint_ogr.ExportToJson()) == MULTIPOLYGON:
-    #         print('OK', multipolygon_ogr)
+    multipolygon_wkb = geometry_to_wkb(MULTIPOLYGON)
+    multipolygon_ogr = ogr.CreateGeometryFromWkb(multipolygon_wkb)
+    if multipolygon_ogr:
+        if eval(multipolygon_ogr.ExportToJson()) == MULTIPOLYGON:
+            print('OK', multipolygon_ogr)
