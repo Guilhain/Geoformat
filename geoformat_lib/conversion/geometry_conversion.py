@@ -203,3 +203,30 @@ def format_coordinates(coordinates_list, format_type=None, precision=None):
         tmp_list = format_type(tmp_list)
 
     return tmp_list
+
+
+def multi_geometry_to_single_geometry(geometry):
+    """
+    Iterator in given geometry and send single geometry (Point, LineString, Polygon) if geometry is a multigeometry.
+    Works with GeometryCollection
+    """
+
+    if geometry['type'].upper() == 'GEOMETRYCOLLECTION':  # 'GeometryCollection'
+        for inside_geometry in geometry['geometries']:
+            for single_geom in multi_geometry_to_single_geometry(inside_geometry):
+                yield single_geom
+
+    elif geometry['type'].upper() in ['MULTIPOINT', 'MULTILINESTRING', 'MULTIPOLYGON']:
+        if geometry['type'].upper() == 'MULTIPOINT':
+            single_geometry_type = 'Point'
+        elif geometry['type'].upper() == 'MULTILINESTRING':
+            single_geometry_type = 'LineString'
+        else:
+            single_geometry_type = 'Polygon'
+
+        multi_coordinates = geometry['coordinates']
+        for coordinates in multi_coordinates:
+            yield {'type': single_geometry_type, 'coordinates': coordinates}
+
+    else:
+        yield geometry
