@@ -8,7 +8,6 @@ from tests.data.geometries import \
     POLYGON, \
     MULTIPOLYGON
 
-from tests.test_all import print_errors
 from tests.test_all import test_function
 
 coordinates_to_point_parameters = {
