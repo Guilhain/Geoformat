@@ -122,24 +122,28 @@ if __name__ == '__main__':
     # if polygon_ogr:
     #     if eval(polygon_ogr.ExportToJson()) == POLYGON:
     #         print('OK', polygon_ogr)
-
-    print(MULTIPOINT)
-    multipoint_wkb = geometry_to_wkb(MULTIPOINT)
-    multipoint_ogr = ogr.CreateGeometryFromWkb(multipoint_wkb)
-    if multipoint_ogr:
-        if eval(multipoint_ogr.ExportToJson()) == MULTIPOINT:
-            print('OK', multipoint_ogr)
-
-    print(MULTILINESTRING)
-    multilinestring_wkb = geometry_to_wkb(MULTILINESTRING)
-    multilinestring_ogr = ogr.CreateGeometryFromWkb(multilinestring_wkb)
-    if multipoint_ogr:
-        if eval(multilinestring_ogr.ExportToJson()) == MULTILINESTRING:
-            print('OK', multilinestring_ogr)
+    #
+    # print(MULTIPOINT)
+    # multipoint_wkb = geometry_to_wkb(MULTIPOINT)
+    # multipoint_ogr = ogr.CreateGeometryFromWkb(multipoint_wkb)
+    # if multipoint_ogr:
+    #     if eval(multipoint_ogr.ExportToJson()) == MULTIPOINT:
+    #         print('OK', multipoint_ogr)
+    #
+    # print(MULTILINESTRING)
+    # multilinestring_wkb = geometry_to_wkb(MULTILINESTRING)
+    # multilinestring_ogr = ogr.CreateGeometryFromWkb(multilinestring_wkb)
+    # if multipoint_ogr:
+    #     if eval(multilinestring_ogr.ExportToJson()) == MULTILINESTRING:
+    #         print('OK', multilinestring_ogr)
 
     print(MULTIPOLYGON)
-    multipolygon_wkb = geometry_to_wkb(MULTIPOLYGON)
-    multipolygon_ogr = ogr.CreateGeometryFromWkb(multipolygon_wkb)
-    if multipolygon_ogr:
-        if eval(multipoint_ogr.ExportToJson()) == MULTIPOLYGON:
-            print('OK', multipolygon_ogr)
+    print(ogr.CreateGeometryFromJson(str(MULTIPOLYGON)))
+    for single_geom in multi_geom_to_single_geom(MULTIPOLYGON):
+        print(single_geom)
+
+    # multipolygon_wkb = geometry_to_wkb(MULTIPOLYGON)
+    # multipolygon_ogr = ogr.CreateGeometryFromWkb(multipolygon_wkb)
+    # if multipolygon_ogr:
+    #     if eval(multipoint_ogr.ExportToJson()) == MULTIPOLYGON:
+    #         print('OK', multipolygon_ogr)
