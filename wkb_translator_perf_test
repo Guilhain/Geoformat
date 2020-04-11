@@ -1,0 +1,11 @@
+Perf test ideas :
+
+in wkb_to_geojson test geomtry type not in str but in bytes.
+Example : if geo_type == 'Point' become if geo_type_b == b'\x00\x00\x00\x01' (in case of big endian)
+
+
+# MACBOOK 2010
+ogr geom 38.61789870262146
+shapely geom 84.21582078933716
+shapely wkb 30.26673412322998
+geoformat wkb 37.10073447227478

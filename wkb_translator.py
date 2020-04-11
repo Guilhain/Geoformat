@@ -5,7 +5,7 @@ from tests.data.geometries import POINT, MULTIPOINT, LINESTRING, MULTILINESTRING
 from geoformat import multi_geometry_to_single_geometry
 from geoformat import GEOFORMAT_GEOMETRY_TYPE
 
-geometry_type_to_wkb_type = {
+geometry_type_to_wkb_geometry_type = {
     'POINT': bytearray(b'\x00\x00\x00\x01'),
     'LINESTRING': bytearray(b'\x00\x00\x00\x02'),
     'POLYGON': bytearray(b'\x00\x00\x00\x03'),
@@ -13,6 +13,26 @@ geometry_type_to_wkb_type = {
     'MULTILINESTRING': bytearray(b'\x00\x00\x00\x05'),
     'MULTIPOLYGON': bytearray(b'\x00\x00\x00\x06'),
     'GEOMETRYCOLLECTION': bytearray(b'\x00\x00\x00\x07'),
+}
+
+big_endian_wkb_geometry_type_to_geometry_type = {
+    b'\x00\x00\x00\x01': 'Point',
+    b'\x00\x00\x00\x02': 'LineString',
+    b'\x00\x00\x00\x03': 'Polygon',
+    b'\x00\x00\x00\x04': 'MultiPoint',
+    b'\x00\x00\x00\x05': 'MultiLineString',
+    b'\x00\x00\x00\x06': 'MultiPolygon',
+    b'\x00\x00\x00\x07': 'GeometryCollection',
+}
+
+little_endian_wkb_geometry_type_to_geometry_type = {
+    b'\x01\x00\x00\x00': 'Point',
+    b'\x02\x00\x00\x00': 'LineString',
+    b'\x03\x00\x00\x00': 'Polygon',
+    b'\x04\x00\x00\x00': 'MultiPoint',
+    b'\x05\x00\x00\x00': 'MultiLineString',
+    b'\x06\x00\x00\x00': 'MultiPolygon',
+    b'\x07\x00\x00\x00': 'GeometryCollection',
 }
 
 def integer_to_integer_4_bytes_array(integer_value, integer_endianness):
@@ -38,6 +58,18 @@ def float_to_double_8_bytes_array(float_value, float_endianness):
         raise ValueError('Endianness value must be BIG or LITTLE')
 
     return bytearray(struct.pack(struct_format, float_value))
+
+def double_8_bytes_to_float(double_8_bytes, endianness_big):
+
+    print('len 8 bytes', len(double_8_bytes))
+    if endianness_big is True:
+        struct_format = ">dd"
+    elif endianness_big is False:
+        struct_format = "<dd"
+    else:
+        raise ValueError('big_endianess must be a bool type')
+
+    return struct.unpack(struct_format, double_8_bytes)
 
 def coordinates_list_to_bytes(coordinates_list, coordinates_endianness='BIG'):
 
@@ -81,7 +113,7 @@ def geometry_to_wkb(geometry, endianness='BIG'):
     if geojson_type == 'GEOMETRYCOLLECTION':
         collection = True
 
-    bytes_geo_type = geometry_type_to_wkb_type[geojson_type]
+    bytes_geo_type = geometry_type_to_wkb_geometry_type[geojson_type]
     if endianness == 'LITTLE':
         bytes_geo_type.reverse()
 
@@ -102,9 +134,30 @@ def geometry_to_wkb(geometry, endianness='BIG'):
 
 
 
-def wkb_to_geojson():
-    pass
+def wkb_to_geojson(wkb_geometry):
 
+    endianness_b = wkb_geometry[0]
+    if endianness_b == 0:
+        endianness_big = True
+    elif endianness_b == 1:
+        endianness_big = False
+    else:
+        raise ValueError('wkb format must begin by \x00 for BIG or \x01 for LITTLE endianness')
+
+    geo_type_b = wkb_geometry[1:5]
+    if endianness_big is True:
+        geo_type = big_endian_wkb_geometry_type_to_geometry_type[geo_type_b]
+    else:
+        geo_type = little_endian_wkb_geometry_type_to_geometry_type[geo_type_b]
+
+    return_geometry = {'type': geo_type}
+
+    if geo_type == 'Point':
+        x_y_b = wkb_geometry[5:]
+        coordinates = double_8_bytes_to_float(double_8_bytes=x_y_b, endianness_big=endianness_big)
+        return_geometry['coordinates'] = list(coordinates)
+
+    return return_geometry
 
 if __name__ == '__main__':
     print(POINT)
@@ -112,95 +165,106 @@ if __name__ == '__main__':
     point_ogr = ogr.CreateGeometryFromWkb(point_wkb)
     if point_ogr:
         if eval(point_ogr.ExportToJson()) == POINT:
-            print('OK', point_ogr)
-
-    print(LINESTRING)
-    linestring_wkb = geometry_to_wkb(LINESTRING)
-    linestring_ogr = ogr.CreateGeometryFromWkb(linestring_wkb)
-    if linestring_ogr:
-        if eval(linestring_ogr.ExportToJson()) == LINESTRING:
-            print('OK', linestring_ogr)
-
-    print(POLYGON)
-    polygon_wkb = geometry_to_wkb(POLYGON)
-    polygon_ogr = ogr.CreateGeometryFromWkb(polygon_wkb)
-    if polygon_ogr:
-        if eval(polygon_ogr.ExportToJson()) == POLYGON:
-            print('OK', polygon_ogr)
-
-    print(MULTIPOINT)
-    multipoint_wkb = geometry_to_wkb(MULTIPOINT)
-    multipoint_ogr = ogr.CreateGeometryFromWkb(multipoint_wkb)
-    if multipoint_ogr:
-        if eval(multipoint_ogr.ExportToJson()) == MULTIPOINT:
-            print('OK', multipoint_ogr)
-
-    print(MULTILINESTRING)
-    multilinestring_wkb = geometry_to_wkb(MULTILINESTRING)
-    multilinestring_ogr = ogr.CreateGeometryFromWkb(multilinestring_wkb)
-    if multipoint_ogr:
-        if eval(multilinestring_ogr.ExportToJson()) == MULTILINESTRING:
-            print('OK', multilinestring_ogr)
-
-    print(MULTIPOLYGON)
-    multipolygon_wkb = geometry_to_wkb(MULTIPOLYGON)
-    multipolygon_ogr = ogr.CreateGeometryFromWkb(multipolygon_wkb)
-    if multipolygon_ogr:
-        if eval(multipolygon_ogr.ExportToJson()) == MULTIPOLYGON:
-            print('OK', multipolygon_ogr)
-    print(GEOMETRYCOLLECTION)
-    geometrycollection_wkb = geometry_to_wkb(GEOMETRYCOLLECTION)
-    geometrycollection_ogr = ogr.CreateGeometryFromWkb(geometrycollection_wkb)
-    if geometrycollection_ogr:
-        if eval(geometrycollection_ogr.ExportToJson()) == GEOMETRYCOLLECTION:
-            print('OK', geometrycollection_ogr)
+            print('convert_wkb OK')
+            point_ogr_wkb = point_ogr.ExportToWkb()
+            print(point_ogr_wkb)
+            print(wkb_to_geojson(point_ogr_wkb))
 
 
-
-    import time
-    #import shapely
-    from shapely.geometry import shape
-    from shapely.wkb import dumps
-
-    point_shapely = shape(POINT)
-    linestring_shapely = shape(LINESTRING)
-    polygon_shapely = shape(POLYGON)
-    multipoint_shapely = shape(MULTIPOINT)
-    multilinestring_shapely = shape(MULTILINESTRING)
-    multipolygon_shapely = shape(MULTIPOLYGON)
-    geometrycollecion_shapely = shape(GEOMETRYCOLLECTION)
-
-    it = 100000
-    now = time.time()
-    for i in range(it):
-        point_ogr.ExportToJson()
-        linestring_ogr.ExportToJson()
-        polygon_ogr.ExportToJson()
-        multipoint_ogr.ExportToJson()
-        multilinestring_ogr.ExportToJson()
-        multipolygon_ogr.ExportToJson()
-        geometrycollection_ogr.ExportToJson()
-
-    print('ogr', time.time()-now)
-
-    now = time.time()
-    for i in range(it):
-        dumps(point_shapely)
-        dumps(linestring_shapely)
-        dumps(polygon_shapely)
-        dumps(multipoint_shapely)
-        dumps(multilinestring_shapely)
-        dumps(multipolygon_shapely)
-        dumps(geometrycollecion_shapely)
-    print('shapely', time.time()-now)
-
-    now = time.time()
-    for i in range(it):
-        geometry_to_wkb(POINT)
-        geometry_to_wkb(LINESTRING)
-        geometry_to_wkb(POLYGON)
-        geometry_to_wkb(MULTIPOINT)
-        geometry_to_wkb(MULTILINESTRING)
-        geometry_to_wkb(MULTIPOLYGON)
-        geometry_to_wkb(GEOMETRYCOLLECTION)
-    print('geoformat', time.time()-now)
+    # print(LINESTRING)
+    # linestring_wkb = geometry_to_wkb(LINESTRING)
+    # linestring_ogr = ogr.CreateGeometryFromWkb(linestring_wkb)
+    # if linestring_ogr:
+    #     if eval(linestring_ogr.ExportToJson()) == LINESTRING:
+    #         print('OK', linestring_ogr)
+    #
+    # print(POLYGON)
+    # polygon_wkb = geometry_to_wkb(POLYGON)
+    # polygon_ogr = ogr.CreateGeometryFromWkb(polygon_wkb)
+    # if polygon_ogr:
+    #     if eval(polygon_ogr.ExportToJson()) == POLYGON:
+    #         print('OK', polygon_ogr)
+    #
+    # print(MULTIPOINT)
+    # multipoint_wkb = geometry_to_wkb(MULTIPOINT)
+    # multipoint_ogr = ogr.CreateGeometryFromWkb(multipoint_wkb)
+    # if multipoint_ogr:
+    #     if eval(multipoint_ogr.ExportToJson()) == MULTIPOINT:
+    #         print('OK', multipoint_ogr)
+    #
+    # print(MULTILINESTRING)
+    # multilinestring_wkb = geometry_to_wkb(MULTILINESTRING)
+    # multilinestring_ogr = ogr.CreateGeometryFromWkb(multilinestring_wkb)
+    # if multipoint_ogr:
+    #     if eval(multilinestring_ogr.ExportToJson()) == MULTILINESTRING:
+    #         print('OK', multilinestring_ogr)
+    #
+    # print(MULTIPOLYGON)
+    # multipolygon_wkb = geometry_to_wkb(MULTIPOLYGON)
+    # multipolygon_ogr = ogr.CreateGeometryFromWkb(multipolygon_wkb)
+    # if multipolygon_ogr:
+    #     if eval(multipolygon_ogr.ExportToJson()) == MULTIPOLYGON:
+    #         print('OK', multipolygon_ogr)
+    # print(GEOMETRYCOLLECTION)
+    # geometrycollection_wkb = geometry_to_wkb(GEOMETRYCOLLECTION)
+    # geometrycollection_ogr = ogr.CreateGeometryFromWkb(geometrycollection_wkb)
+    # if geometrycollection_ogr:
+    #     if eval(geometrycollection_ogr.ExportToJson()) == GEOMETRYCOLLECTION:
+    #         print('OK', geometrycollection_ogr)
+    #
+    #
+    #
+    # import time
+    # #import shapely
+    # from shapely.geometry import shape
+    # from shapely.wkb import dumps
+    #
+    #
+    #
+    #
+    #
+    # it = 100000
+    # now = time.time()
+    # for i in range(it):
+    #     point_ogr.ExportToJson()
+    #     linestring_ogr.ExportToJson()
+    #     polygon_ogr.ExportToJson()
+    #     multipoint_ogr.ExportToJson()
+    #     multilinestring_ogr.ExportToJson()
+    #     multipolygon_ogr.ExportToJson()
+    #     geometrycollection_ogr.ExportToJson()
+    #
+    # print('ogr', time.time()-now)
+    #
+    # now = time.time()
+    # for i in range(it):
+    #     point_shapely = shape(POINT)
+    #     linestring_shapely = shape(LINESTRING)
+    #     polygon_shapely = shape(POLYGON)
+    #     multipoint_shapely = shape(MULTIPOINT)
+    #     multilinestring_shapely = shape(MULTILINESTRING)
+    #     multipolygon_shapely = shape(MULTIPOLYGON)
+    #     geometrycollecion_shapely = shape(GEOMETRYCOLLECTION)
+    # print('shapely geom', time.time()-now)
+    #
+    # now = time.time()
+    # for i in range(it):
+    #     dumps(point_shapely)
+    #     dumps(linestring_shapely)
+    #     dumps(polygon_shapely)
+    #     dumps(multipoint_shapely)
+    #     dumps(multilinestring_shapely)
+    #     dumps(multipolygon_shapely)
+    #     dumps(geometrycollecion_shapely)
+    # print('shapely', time.time()-now)
+    #
+    # now = time.time()
+    # for i in range(it):
+    #     geometry_to_wkb(POINT)
+    #     geometry_to_wkb(LINESTRING)
+    #     geometry_to_wkb(POLYGON)
+    #     geometry_to_wkb(MULTIPOINT)
+    #     geometry_to_wkb(MULTILINESTRING)
+    #     geometry_to_wkb(MULTIPOLYGON)
+    #     geometry_to_wkb(GEOMETRYCOLLECTION)
+    # print('geoformat', time.time()-now)
