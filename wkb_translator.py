@@ -59,13 +59,12 @@ def float_to_double_8_bytes_array(float_value, float_endianness):
 
     return bytearray(struct.pack(struct_format, float_value))
 
-def double_8_bytes_to_float(double_8_bytes, endianness_big):
+def double_8_bytes_to_float(double_8_bytes, endianness_big, dimension=2):
 
-    print('len 8 bytes', len(double_8_bytes))
     if endianness_big is True:
-        struct_format = ">dd"
+        struct_format = ">{dim}d".format(dim=dimension)
     elif endianness_big is False:
-        struct_format = "<dd"
+        struct_format = "<{dim}d".format(dim=dimension)
     else:
         raise ValueError('big_endianess must be a bool type')
 
@@ -154,30 +153,37 @@ def wkb_to_geojson(wkb_geometry):
 
     if geo_type == 'Point':
         x_y_b = wkb_geometry[5:]
-        coordinates = double_8_bytes_to_float(double_8_bytes=x_y_b, endianness_big=endianness_big)
+        coordinates = double_8_bytes_to_float(double_8_bytes=x_y_b, endianness_big=endianness_big, dimension=2)
         return_geometry['coordinates'] = list(coordinates)
+    else:
+        if geo_type == 'LineString':
+            nb_coordinates = wkb_geometry[5:13]
+
 
     return return_geometry
 
+
 if __name__ == '__main__':
-    print(POINT)
-    point_wkb = geometry_to_wkb(POINT)
-    point_ogr = ogr.CreateGeometryFromWkb(point_wkb)
-    if point_ogr:
-        if eval(point_ogr.ExportToJson()) == POINT:
-            print('convert_wkb OK')
-            point_ogr_wkb = point_ogr.ExportToWkb()
-            print(point_ogr_wkb)
-            print(wkb_to_geojson(point_ogr_wkb))
+    # print(POINT)
+    # point_wkb = geometry_to_wkb(POINT)
+    # point_ogr = ogr.CreateGeometryFromWkb(point_wkb)
+    # if point_ogr:
+    #     if eval(point_ogr.ExportToJson()) == POINT:
+    #         print('convert to wkb OK')
+    #         point_ogr_wkb = point_ogr.ExportToWkb()
+    #         if wkb_to_geojson(point_ogr_wkb) == POINT:
+    #             print('convert to geometry OK')
 
+    print(LINESTRING)
+    linestring_wkb = geometry_to_wkb(LINESTRING)
+    linestring_ogr = ogr.CreateGeometryFromWkb(linestring_wkb)
+    if linestring_ogr:
+        if eval(linestring_ogr.ExportToJson()) == LINESTRING:
+            print('convert to wkb OK')
+            linestring_ogr_wkb = linestring_ogr.ExportToWkb()
+            if wkb_to_geojson(linestring_wkb) == LINESTRING:
+                print('convert to geometry OK')
 
-    # print(LINESTRING)
-    # linestring_wkb = geometry_to_wkb(LINESTRING)
-    # linestring_ogr = ogr.CreateGeometryFromWkb(linestring_wkb)
-    # if linestring_ogr:
-    #     if eval(linestring_ogr.ExportToJson()) == LINESTRING:
-    #         print('OK', linestring_ogr)
-    #
     # print(POLYGON)
     # polygon_wkb = geometry_to_wkb(POLYGON)
     # polygon_ogr = ogr.CreateGeometryFromWkb(polygon_wkb)
