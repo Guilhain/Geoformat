@@ -143,6 +143,18 @@ def geometry_to_wkb(geometry, endianness='BIG'):
     return wkb_bytearray
 
 
+def under_wkb_geometry_to_coordinates(nb_coord, under_wkb, dimension, endianness_big):
+    coordinates_list = [None] * nb_coord
+    split_idx_list = range(0, nb_coord*dimension*8, dimension*8)
+    for i_coord, start_idx in enumerate(split_idx_list):
+        end_idx = start_idx + 8 * dimension
+        part_coordinates_b = under_wkb[start_idx:end_idx]
+        float_coordinates_list = list(double_8_bytes_to_float(double_8_bytes=part_coordinates_b,
+                                                              endianness_big=endianness_big,
+                                                              dimension=2))
+        coordinates_list[i_coord] = float_coordinates_list
+
+    return coordinates_list
 
 def wkb_to_geojson(wkb_geometry):
 
@@ -158,6 +170,7 @@ def wkb_to_geojson(wkb_geometry):
     if endianness_big is True:
         geo_type = big_endian_wkb_geometry_type_to_geometry_type[geo_type_b]
     else:
+        # TODO use reverse()
         geo_type = little_endian_wkb_geometry_type_to_geometry_type[geo_type_b]
 
     # determine dimension # TODO add other geometries with warning because geoformat just use 7 geometries type
@@ -170,35 +183,66 @@ def wkb_to_geojson(wkb_geometry):
         coordinates = double_8_bytes_to_float(double_8_bytes=x_y_b, endianness_big=endianness_big, dimension=dimension)
         return_geometry['coordinates'] = list(coordinates)
     else:
-        count_b = wkb_geometry[5:9]
-        count = integer_4_bytes_to_int(count_b, endianness_big=endianness_big)
-        coordinates_list = [None] * count
-        coordinates_b = wkb_geometry[9:]
-        split_idx_list = list(range(len(coordinates_b)))[::dimension*8]
-        if geo_type == 'LineString':
-            for i_coord, start_idx in enumerate(split_idx_list):
-                end_idx = start_idx+16
-                part_coordinates_b = coordinates_b[start_idx:end_idx]
-                float_coordinates_list = list(double_8_bytes_to_float(double_8_bytes=part_coordinates_b,
-                                                                       endianness_big=endianness_big,
-                                                                       dimension=2))
-                coordinates_list[i_coord] = float_coordinates_list
-            return_geometry['coordinates'] = coordinates_list
+        wkb_geometry = wkb_geometry[5:]
+        while wkb_geometry:
+            count_b = wkb_geometry[:4]
+            count = integer_4_bytes_to_int(count_b, endianness_big=endianness_big)
+            if geo_type == 'LineString':
+                len_bytes = count * 8 * dimension
+                under_wkb_geometry = wkb_geometry[4:4 + len_bytes]
+                coordinates_list = under_wkb_geometry_to_coordinates(nb_coord=count, under_wkb=under_wkb_geometry,
+                                                                     dimension=dimension, endianness_big=endianness_big)
+                return_geometry['coordinates'] = coordinates_list
+            if geo_type == 'Polygon':
+                ring_list = [None] * count_b
+                for i in range(count_b):
+                    nb_coordinates_b = wkb_geometry[:4]
+                    nb_coordinates = integer_4_bytes_to_int(nb_coordinates_b, endianness_big=endianness_big,
+                                                            dimension=dimension)
+                    len_bytes = nb_coordinates * 8 * dimension
+                    under_wkb_geometry = wkb_geometry[4:4 + len_bytes]
+                    coordinates_list = under_wkb_geometry_to_coordinates(nb_coord=count, under_wkb=under_wkb_geometry,
+                                                                         dimension=dimension,
+                                                                         endianness_big=endianness_big)
+                    ring_list[i] = coordinates_list
+
+                return_geometry['coordinates'] = ring_list
+
+
+
+            wkb_geometry = wkb_geometry[9+len_bytes:]
+
+
+        # count_b = wkb_geometry[5:9]
+        # count = integer_4_bytes_to_int(count_b, endianness_big=endianness_big)
+        # coordinates_list = [None] * count
+        # coordinates_b = wkb_geometry[9:]
+        # split_idx_list = list(range(len(coordinates_b)))[::dimension*8]
+        # if geo_type == 'LineString':
+        #     for i_coord, start_idx in enumerate(split_idx_list):
+        #         end_idx = start_idx+16
+        #         part_coordinates_b = coordinates_b[start_idx:end_idx]
+        #         float_coordinates_list = list(double_8_bytes_to_float(double_8_bytes=part_coordinates_b,
+        #                                                                endianness_big=endianness_big,
+        #                                                                dimension=2))
+        #         coordinates_list[i_coord] = float_coordinates_list
+        #     return_geometry['coordinates'] = coordinates_list
+
 
     return return_geometry
 
 
 if __name__ == '__main__':
-    print(POINT)
-    point_wkb = geometry_to_wkb(POINT)
-    point_ogr = ogr.CreateGeometryFromWkb(point_wkb)
-    if point_ogr:
-        if eval(point_ogr.ExportToJson()) == POINT:
-            print('convert to wkb OK')
-            point_ogr_wkb = point_ogr.ExportToWkb()
-            if wkb_to_geojson(point_ogr_wkb) == POINT:
-                print('convert to geometry OK')
-
+    # print(POINT)
+    # point_wkb = geometry_to_wkb(POINT)
+    # point_ogr = ogr.CreateGeometryFromWkb(point_wkb)
+    # if point_ogr:
+    #     if eval(point_ogr.ExportToJson()) == POINT:
+    #         print('convert to wkb OK')
+    #         point_ogr_wkb = point_ogr.ExportToWkb()
+    #         if wkb_to_geojson(point_ogr_wkb) == POINT:
+    #             print('convert to geometry OK')
+    #
     print(LINESTRING)
     linestring_wkb = geometry_to_wkb(LINESTRING)
     linestring_ogr = ogr.CreateGeometryFromWkb(linestring_wkb)
@@ -214,8 +258,11 @@ if __name__ == '__main__':
     # polygon_ogr = ogr.CreateGeometryFromWkb(polygon_wkb)
     # if polygon_ogr:
     #     if eval(polygon_ogr.ExportToJson()) == POLYGON:
-    #         print('OK', polygon_ogr)
-    #
+    #         print('convert to wkb  OK')
+    #         polygon_ogr_wkb = polygon_ogr.ExportToWkb()
+    #         if wkb_to_geojson(polygon_wkb) == POLYGON:
+    #             print('convert to geometry OK')
+
     # print(MULTIPOINT)
     # multipoint_wkb = geometry_to_wkb(MULTIPOINT)
     # multipoint_ogr = ogr.CreateGeometryFromWkb(multipoint_wkb)
