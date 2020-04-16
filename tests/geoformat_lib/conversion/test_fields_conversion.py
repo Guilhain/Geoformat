@@ -378,6 +378,19 @@ geolayer_fields_type_scan_parameters = {
                 "recast_field": False,
                 "native_type": {bytes},
             },
+            "field_boolean": {
+                "values_in_list": False,
+                "values_out_list": True,
+                "list_field": False,
+                "type_field": bool,
+                "type_int_bits": 0,
+                "type_width": 4,
+                "type_precision": 0,
+                "NoneValue": False,
+                "index": 10,
+                "recast_field": False,
+                "native_type": {bool},
+            }
         },
     },
     12: {
@@ -735,6 +748,20 @@ geolayer_fields_type_scan_parameters = {
                 "native_type": {bytes},
                 "force_type": True,
             },
+            "field_boolean": {
+                "values_in_list": False,
+                "values_out_list": True,
+                "list_field": False,
+                "type_field": bool,
+                "type_int_bits": 0,
+                "type_width": 4,
+                "type_precision": 0,
+                "NoneValue": False,
+                "index": 10,
+                "recast_field": False,
+                "native_type": {bool},
+                "force_type": True
+            }
         },
     },
     23: {
