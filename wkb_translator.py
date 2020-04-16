@@ -240,23 +240,6 @@ def wkb_to_geojson(wkb_geometry):
                 ring_list[i] = coordinates_list
 
             coordinates_list = ring_list
-            # return_geometry['coordinates'] = ring_list
-            # wkb_geometry = False
-
-        # count_b = wkb_geometry[5:9]
-        # count = integer_4_bytes_to_int(count_b, endianness_big=endianness_big)
-        # coordinates_list = [None] * count
-        # coordinates_b = wkb_geometry[9:]
-        # split_idx_list = list(range(len(coordinates_b)))[::dimension*8]
-        # if geo_type == 'LineString':
-        #     for i_coord, start_idx in enumerate(split_idx_list):
-        #         end_idx = start_idx+16
-        #         part_coordinates_b = coordinates_b[start_idx:end_idx]
-        #         float_coordinates_list = list(double_8_bytes_to_float(double_8_bytes=part_coordinates_b,
-        #                                                                endianness_big=endianness_big,
-        #                                                                dimension=2))
-        #         coordinates_list[i_coord] = float_coordinates_list
-        #     return_geometry['coordinates'] = coordinates_list
 
     # add coordines to geom
     return_geometry['coordinates'] = coordinates_list
