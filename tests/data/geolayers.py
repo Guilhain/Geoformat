@@ -17,7 +17,8 @@ geolayer_attributes_only = {
             "field_date": date_value,
             "field_time": time_value,
             "field_datetime": date_time_value,
-            "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00'
+            "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
+            "field_boolean": True
             }
         }
     }
@@ -62,5 +63,14 @@ geolayer_attributes_to_force_only = {
             "field_datetime": date_time_value,
             "field_binary": None
         }}
+    }
+}
+
+geolayer_attributes_to_force_only_2 = {
+    'metadata': {'name': 'geolayer_attributes_to_force_only'},
+    'features': {
+        0: {"attributes": {'test': "['stop', 'covid']"}},
+        1: {"attributes": {'test': ['stop', 'aids']}},
+        2: {"attributes": {'test': [42]}}
     }
 }
