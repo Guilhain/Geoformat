@@ -371,18 +371,23 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
                         fields_scan[field_name]['tmp_type_field'] = {str}
 
     # Rescan all fields data and determine :
-    # - deduce final type of data in field
+    # - deduce final type of data in field and delete field with only None value
     # - are on a list (only for str / int / float datas)
     # - field's data must be recast
 
-    # write final type field
+    # write final type field and delete field with only None value ('reindex other field is necessary')
     for field_name, field_name_dict in fields_scan.items():
         # field type
+        print(field_name, field_name_dict['tmp_type_field'])
+        if len(field_name_dict['tmp_type_field']) == 0:
+            idx = field_name_dict['tmp_type_field']['index']
+            print('None field', field_name, idx)
+
         type_field = list(field_name_dict['tmp_type_field'])[0]
         field_name_dict['type_field'] = type_field
 
 
-    # list (make it before)
+    # list
     for field_name, field_name_dict in fields_scan.items():
         type_list = False
         if field_name_dict['type_field'] in {str, int, float}:

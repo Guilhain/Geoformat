@@ -33,11 +33,13 @@ geolayer_attributes_to_force_only = {
             "field_real": "8789.98",  # 2
             "field_real_list": "[89798.3654, 8757.]",  # 3
             "field_string": None,  # 4
-            # missing intentionaly field_string_list  # 8
+            # missing intentionaly field_string_list  # 9
             "field_date": date_value,  # 5
             "field_time": '18:41:04',  # 6
-            # missing intentionaly date_time  # 9
-            "field_binary": "b'\\x00\\x00\\x00\\x00\\x04\\x00\\x00\\x00\\x02\\x00\\x00\\x00\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x01?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00'"  # 7
+            # missing intentionaly date_time  # 10
+            "field_binary": "b'\\x00\\x00\\x00\\x00\\x04\\x00\\x00\\x00\\x02\\x00\\x00\\x00\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x01?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00'",  # 7
+            "field_boolean": True, # 8
+            #"field_none": None,
         }},
         1: {"attributes": {
             "field_integer": 1466.,
@@ -49,7 +51,9 @@ geolayer_attributes_to_force_only = {
             # missing intentionaly field_date
             "field_time": time_value,
             "field_datetime": date_time_value,
-            "field_binary": b'\x00\x00\x00\x00\x01@\xef\xf3k\n=p\xa4@\xbd\xe6\x8b\x02\x0cI\xba'
+            "field_binary": b'\x00\x00\x00\x00\x01@\xef\xf3k\n=p\xa4@\xbd\xe6\x8b\x02\x0cI\xba',
+            "field_boolean": False,
+            #"field_none": None,
         }},
         2: {"attributes": {
             "field_integer": 149.,
@@ -61,7 +65,9 @@ geolayer_attributes_to_force_only = {
             # missing intentionaly field_date
             "field_time": time_value,
             "field_datetime": date_time_value,
-            "field_binary": None
+            "field_binary": None,
+            "field_boolean": 1,
+            # "field_none": None,
         }}
     }
 }
