@@ -35,6 +35,15 @@ little_endian_wkb_geometry_type_to_geometry_type = {
     b'\x07\x00\x00\x00': 'GeometryCollection',
 }
 
+geo_type_to_dimension = {
+    'Point': 2,
+    'LineString': 2,
+    'Polgyon': 2,
+    'MultiPoint': 2,
+    'MultiLinesting': 2,
+    'MultiPolygon': 2,
+}
+
 def int_to_4_bytes_integer(integer_value, integer_endianness):
 
     if integer_endianness == 'BIG':
@@ -45,7 +54,6 @@ def int_to_4_bytes_integer(integer_value, integer_endianness):
         raise ValueError('Endianness value must be BIG or LITTLE')
 
     return bytearray(struct.pack(struct_format, integer_value))
-
 
 
 def float_to_double_8_bytes_array(float_value, float_endianness):
@@ -59,6 +67,7 @@ def float_to_double_8_bytes_array(float_value, float_endianness):
 
     return bytearray(struct.pack(struct_format, float_value))
 
+
 def double_8_bytes_to_float(double_8_bytes, endianness_big, dimension=2):
 
     if endianness_big is True:
@@ -70,6 +79,7 @@ def double_8_bytes_to_float(double_8_bytes, endianness_big, dimension=2):
 
     return struct.unpack(struct_format, double_8_bytes)
 
+
 def integer_4_bytes_to_int(integer_4_bytes, endianness_big):
     
     if endianness_big is True:
@@ -80,6 +90,7 @@ def integer_4_bytes_to_int(integer_4_bytes, endianness_big):
         raise ValueError('big_endianess must be a bool type')
 
     return struct.unpack(struct_format, integer_4_bytes)[0]
+
 
 def coordinates_list_to_bytes(coordinates_list, coordinates_endianness='BIG'):
 
@@ -156,6 +167,36 @@ def under_wkb_geometry_to_coordinates(nb_coord, under_wkb, dimension, endianness
 
     return coordinates_list
 
+def define_geometry_lenght_in_bytesarray(geometry_b, geometry_start_idx):
+
+    # determine endian
+    endianness_b = geometry_b[geometry_start_idx]
+    part_big_endian = True
+    if endianness_b == 1:
+        part_big_endian = False
+    geometry_start_idx += 1
+    # determine geo type
+    geometry_end_idx = geometry_start_idx + 4
+    geo_type_b = geometry_b[geometry_start_idx:geometry_end_idx]
+    if part_big_endian is False:
+        geo_type_b = bytearray(geo_type_b)
+        geo_type_b.reverse()
+        geo_type_b = bytes(geo_type_b)
+    geo_type = big_endian_wkb_geometry_type_to_geometry_type[geo_type_b]
+    # deduce dimension
+    dimension = geo_type_to_dimension[geo_type]
+    geometry_start_idx = geometry_end_idx
+    geometry_end_idx = geometry_end_idx + 4
+    if 'Point' in geo_type:
+        geometry_idx_length = 5 + dimension * 8
+    if 'LineString' in geo_type:
+        # determine nb coordinates
+        nb_coordinates_b = geometry_b[geometry_start_idx:geometry_end_idx]
+        nb_coordinates = integer_4_bytes_to_int(nb_coordinates_b, endianness_big=part_big_endian)
+        # deduce length of linestring part
+        geometry_idx_length = 9 + dimension * 8 * nb_coordinates
+
+    return geometry_idx_length
 
 def wkb_to_geojson(wkb_geometry):
 
@@ -178,9 +219,7 @@ def wkb_to_geojson(wkb_geometry):
     dimension = 2
 
     return_geometry = {'type': geo_type}
-
     if 'Multi' in geo_type:
-
         # idx for nb geometries (4 bytes)
         start_idx = 5
         end_idx = start_idx + 4
@@ -189,26 +228,22 @@ def wkb_to_geojson(wkb_geometry):
         coordinates_list = [None] * nb_geometries
         # idx for geometroes
         start_idx = end_idx
-        if 'Point' in geo_type:
-            point_idx_length = 5 + dimension * 8
-            for i in range(nb_geometries):
-                end_idx = start_idx + point_idx_length
-                slice_geom_b = wkb_geometry[start_idx:end_idx]
-                slice_geom = wkb_to_geojson(slice_geom_b)
-                coordinates_list[i] = slice_geom['coordinates']
-                start_idx = end_idx
+        for i in range(nb_geometries):
+            # get length of geometry
+            geometry_idx_length = define_geometry_lenght_in_bytesarray(wkb_geometry, geometry_start_idx=start_idx)
+            end_idx = start_idx + geometry_idx_length
+            slice_geom_b = wkb_geometry[start_idx:end_idx]
+            slice_geom = wkb_to_geojson(slice_geom_b)
+            coordinates_list[i] = slice_geom['coordinates']
+            # reset start_idx for next geometry
+            start_idx = end_idx
     elif geo_type == 'Point':
         x_y_b = wkb_geometry[5:]
         coordinates = double_8_bytes_to_float(double_8_bytes=x_y_b, endianness_big=endianness_big, dimension=dimension)
         coordinates_list = list(coordinates)
-        # return_geometry['coordinates'] = list(coordinates)
     else:
-        # wkb_geometry = wkb_geometry[5:]
         start_idx = 5
-
-        # while wkb_geometry:
         end_idx = start_idx + 4
-        # count_b = wkb_geometry[:4]
         count_b = wkb_geometry[start_idx:end_idx]
         count = integer_4_bytes_to_int(count_b, endianness_big=endianness_big)
         if geo_type == 'LineString':
@@ -223,7 +258,6 @@ def wkb_to_geojson(wkb_geometry):
             # wkb_geometry = False
 
         if geo_type == 'Polygon':
-            # print('nb ring', count)
             ring_list = [None] * count
             for i in range(count):
                 start_idx = end_idx
@@ -287,6 +321,7 @@ if __name__ == '__main__':
     #         multipoint_ogr_wkb = multipoint_ogr.ExportToWkb()
     #         if wkb_to_geojson(multipoint_ogr_wkb) == MULTIPOINT:
     #             print('convert to geometry OK')
+
 
     print(MULTILINESTRING)
     multilinestring_wkb = geometry_to_wkb(MULTILINESTRING)
