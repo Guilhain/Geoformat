@@ -11,10 +11,27 @@ python_type_to_field_type = {
     datetime.date: 'Date',
     datetime.time: 'Time',
     datetime.datetime: 'DateTime',
+    bytes: 'Binary',
     bool: 'Boolean',
 }
 
-def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False):
+ogr_integer_to_field_type = {
+    0: 'Integer',
+    1: 'IntegerList',
+    2: 'Real',
+    3: 'RealList',
+    4: 'String',
+    5: 'StringList',
+    6: 'String',  # WideString
+    7: 'StringList',  # WideStringList
+    8: 'Binary',
+    9: 'Date',
+    10: 'Time',
+    11: 'DateTime'
+}
+
+
+def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False, fields_index=True):
     """
     WARNING
         if try_to_force is True : Date, Time and DateTime type cannot be forced
@@ -219,8 +236,8 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
 
                 # Define width
                 width_value = len(str(value))
-                if width_value > field_dict["type_width"]:
-                    field_dict["type_width"] = width_value
+                if width_value > field_dict["field_width"]:
+                    field_dict["field_width"] = width_value
 
                 # Define precision
                 if field_try_to_force_type is False:
@@ -232,8 +249,8 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
                     else:
                         precision_value = len(after_comma_values)
 
-                    if precision_value > field_dict["type_precision"]:
-                        field_dict["type_precision"] = precision_value
+                    if precision_value > field_dict["field_precision"]:
+                        field_dict["field_precision"] = precision_value
 
             # if list or not
             if values_in_list is True and field_dict["values_in_list"] is False:
@@ -278,8 +295,8 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
                         "tmp_type_field": set(),
                         "type_field": None,
                         "type_int_bits": 0,
-                        "type_width": 0,
-                        "type_precision": 0,
+                        "field_width": 0,
+                        "field_precision": 0,
                         "NoneValue": False,
                         "index": field_index,
                         "recast_field": False,
@@ -320,7 +337,7 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
                 str_force = False
             if int not in fields_scan[field_name]['tmp_type_field']:
                 type_field_set = {int}
-                fields_scan[field_name]['type_precision'] = 0
+                fields_scan[field_name]['field_precision'] = 0
                 str_force = False
             if bytes in fields_scan[field_name]['tmp_type_field'] and float in fields_scan[field_name]['tmp_type_field'] and \
                     int in fields_scan[field_name]['tmp_type_field'] and len(fields_scan[field_name]['tmp_type_field']) == 3:
@@ -386,7 +403,6 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
         type_field = list(field_name_dict['tmp_type_field'])[0]
         field_name_dict['type_field'] = type_field
 
-
     # list
     for field_name, field_name_dict in fields_scan.items():
         type_list = False
@@ -415,7 +431,8 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
     # del non output key in dict
     for field_name, field_name_dict in fields_scan.items():
         del field_name_dict['tmp_type_field']
-
+        if fields_index is False:
+            del field_name_dict['index']
 
     return fields_scan
 
@@ -432,16 +449,38 @@ def fields_scan_to_fields_metadata(fields_scan):
     fields_metadata = {}
     # create field_name list ordered by 'index' in field_name data
     field_name_list = [None] * len(fields_scan)
-    for field_name, field_data in fields_scan.items():
-        field_idx = field_data['index']
+    for i_field, (field_name, field_data) in enumerate(fields_scan.items()):
+        if 'index' in field_data:
+            field_idx = field_data['index']
+        else:
+            field_idx = i_field
         field_name_list[field_idx] = field_name
+    # loop on fields and create field metadata dict
+    for field_name in field_name_list:
+        field_metadata_dict = {}
+        field_dict = fields_scan[field_name]
+        # determine field type
+        field_type = field_dict['type_field']
+        field_type_key = field_type
+        if field_dict['list_field'] is True:
+            field_type_key = (field_type_key, list)
+        # add data in field_metadata_dict
+        # get type
+        field_metadata_dict['type'] = python_type_to_field_type[field_type_key]
+        # get width (if necessary)
+        if field_type in {str, float}:
+            field_metadata_dict['width'] = field_dict['field_width']
+        # get precision (if necessary)
+        if field_type == float:
+            field_metadata_dict['precision'] = field_dict['field_precision']
+        # get index (if require)
+        if 'index' in field_dict:
+            field_metadata_dict['index'] = field_dict['index']
 
-    # for field_name in field_name_list:
-    #     field_dict = field_name[field_name]
-    #     # determine field type
-    #     if
-    #     # get index
-    #     index = fields_scan[field_name]['index']
+        # write field metadata in fields metadata
+        fields_metadata[field_name] = field_metadata_dict
+
+    return fields_metadata
 
 
 def fields_scan_to_geolayers_field_recasting(fields_scan, geolayer):
@@ -452,130 +491,153 @@ def fields_scan_to_geolayers_field_recasting(fields_scan, geolayer):
     :return:
     """
 
-#
-# if __name__ == '__main__':
-#
-#     field_scan = {
-#             "field_integer": {
-#                 "values_in_list": False,
-#                 "values_out_list": True,
-#                 "tmp_type_field": {int},
-#                 "type_int_bits": 28,
-#                 "type_width": 3,
-#                 "type_precision": 0,
-#                 "NoneValue": False,
-#                 "index": 0,
-#                 "recast_field": False,
-#                 "native_type": {int},
-#             },
-#             "field_integer_list": {
-#                 "values_in_list": True,
-#                 "values_out_list": False,
-#                 "tmp_type_field": {int},
-#                 "type_int_bits": 28,
-#                 "type_width": 4,
-#                 "type_precision": 0,
-#                 "NoneValue": False,
-#                 "index": 1,
-#                 "recast_field": False,
-#                 "native_type": {int},
-#             },
-#             "field_real": {
-#                 "values_in_list": False,
-#                 "values_out_list": True,
-#                 "tmp_type_field": {float},
-#                 "type_int_bits": 0,
-#                 "type_width": 6,
-#                 "type_precision": 0,
-#                 "NoneValue": False,
-#                 "index": 2,
-#                 "recast_field": False,
-#                 "native_type": {float},
-#             },
-#             "field_real_list": {
-#                 "values_in_list": True,
-#                 "values_out_list": False,
-#                 "tmp_type_field": {float},
-#                 "type_int_bits": 0,
-#                 "type_width": 10,
-#                 "type_precision": 5,
-#                 "NoneValue": False,
-#                 "index": 3,
-#                 "recast_field": False,
-#                 "native_type": {float},
-#             },
-#             "field_string": {
-#                 "values_in_list": False,
-#                 "values_out_list": True,
-#                 "tmp_type_field": {str},
-#                 "type_int_bits": 0,
-#                 "type_width": 5,
-#                 "type_precision": 0,
-#                 "NoneValue": False,
-#                 "index": 4,
-#                 "recast_field": False,
-#                 "native_type": {str},
-#             },
-#             "field_string_list": {
-#                 "values_in_list": True,
-#                 "values_out_list": False,
-#                 "tmp_type_field": {str},
-#                 "type_int_bits": 0,
-#                 "type_width": 8,
-#                 "type_precision": 0,
-#                 "NoneValue": False,
-#                 "index": 5,
-#                 "recast_field": False,
-#                 "native_type": {str},
-#             },
-#             "field_date": {
-#                 "values_in_list": False,
-#                 "values_out_list": True,
-#                 "tmp_type_field": {datetime.date},
-#                 "type_int_bits": 0,
-#                 "type_width": 10,
-#                 "type_precision": 0,
-#                 "NoneValue": False,
-#                 "index": 6,
-#                 "recast_field": False,
-#                 "native_type": {datetime.date},
-#             },
-#             "field_time": {
-#                 "values_in_list": False,
-#                 "values_out_list": True,
-#                 "tmp_type_field": {datetime.time},
-#                 "type_int_bits": 0,
-#                 "type_width": 15,
-#                 "type_precision": 0,
-#                 "NoneValue": False,
-#                 "index": 7,
-#                 "recast_field": False,
-#                 "native_type": {datetime.time},
-#             },
-#             "field_datetime": {
-#                 "values_in_list": False,
-#                 "values_out_list": True,
-#                 "tmp_type_field": {datetime.datetime},
-#                 "type_int_bits": 0,
-#                 "type_width": 26,
-#                 "type_precision": 0,
-#                 "NoneValue": False,
-#                 "index": 8,
-#                 "recast_field": False,
-#                 "native_type": {datetime.datetime},
-#             },
-#             "field_binary": {
-#                 "values_in_list": False,
-#                 "values_out_list": True,
-#                 "tmp_type_field": {bytes},
-#                 "type_int_bits": 0,
-#                 "type_width": 201,
-#                 "type_precision": 0,
-#                 "NoneValue": False,
-#                 "index": 9,
-#                 "recast_field": False,
-#                 "native_type": {bytes},
-#             },
-#         }
-#
-#     fields_scan_to_fields_metadata(field_scan)
+
+if __name__ == '__main__':
+
+    fields_scan = {
+            "field_integer": {
+                "values_in_list": False,
+                "values_out_list": True,
+                "list_field": False,
+                "type_field": float,
+                "type_int_bits": 0,
+                "field_width": 6,
+                "field_precision": 0,
+                "NoneValue": False,
+                "index": 0,
+                "recast_field": False,
+                "native_type": {float},
+            },
+            "field_integer_list": {
+                "values_in_list": True,
+                "values_out_list": True,
+                "list_field": False,
+                "type_field": str,
+                "type_int_bits": 28,
+                "field_width": 12,
+                "field_precision": 0,
+                "NoneValue": False,
+                "index": 1,
+                "recast_field": True,
+                "native_type": {str, int, float},
+            },
+            "field_real": {
+                "values_in_list": False,
+                "values_out_list": True,
+                "list_field": False,
+                "type_field": str,
+                "type_int_bits": 28,
+                "field_width": 7,
+                "field_precision": 0,
+                "NoneValue": False,
+                "index": 2,
+                "recast_field": True,
+                "native_type": {str, int},
+            },
+            "field_real_list": {
+                "values_in_list": True,
+                "values_out_list": True,
+                "list_field": False,
+                "type_field": str,
+                "type_int_bits": 28,
+                "field_width": 19,
+                "field_precision": 0,
+                "NoneValue": False,
+                "index": 3,
+                "recast_field": True,
+                "native_type": {str, int},
+            },
+            "field_string": {
+                "values_in_list": False,
+                "values_out_list": True,
+                "list_field": False,
+                "type_field": str,
+                "type_int_bits": 0,
+                "field_width": 26,
+                "field_precision": 0,
+                "NoneValue": True,
+                "index": 4,
+                "recast_field": True,
+                "native_type": {str, datetime.datetime},
+            },
+            "field_date": {
+                "values_in_list": False,
+                "values_out_list": True,
+                "list_field": False,
+                "type_field": datetime.date,
+                "type_int_bits": 0,
+                "field_width": 10,
+                "field_precision": 0,
+                "NoneValue": True,
+                "index": 5,
+                "recast_field": False,
+                "native_type": {datetime.date},
+            },
+            "field_time": {
+                "values_in_list": False,
+                "values_out_list": True,
+                "list_field": False,
+                "type_field": str,
+                "type_int_bits": 0,
+                "field_width": 15,
+                "field_precision": 0,
+                "NoneValue": False,
+                "index": 6,
+                "recast_field": True,
+                "native_type": {str, datetime.time},
+            },
+            "field_binary": {
+                "values_in_list": False,
+                "values_out_list": True,
+                "list_field": False,
+                "type_field": str,
+                "type_int_bits": 0,
+                "field_width": 201,
+                "field_precision": 0,
+                "NoneValue": True,
+                "index": 7,
+                "recast_field": True,
+                "native_type": {str, bytes},
+            },
+            "field_boolean": {
+                "values_in_list": False,
+                "values_out_list": True,
+                "list_field": False,
+                "type_field": str,
+                "type_int_bits": 28,
+                "field_width": 5,
+                "field_precision": 0,
+                "NoneValue": False,
+                "index": 8,
+                "recast_field": True,
+                "native_type": {bool, int},
+            },
+            "field_string_list": {
+                "values_in_list": False,
+                "values_out_list": True,
+                "list_field": False,
+                "type_field": str,
+                "type_int_bits": 0,
+                "field_width": 16,
+                "field_precision": 0,
+                "NoneValue": True,
+                "index": 9,
+                "recast_field": False,
+                "native_type": {str},
+            },
+            "field_datetime": {
+                "values_in_list": False,
+                "values_out_list": True,
+                "list_field": False,
+                "type_field": datetime.datetime,
+                "type_int_bits": 0,
+                "field_width": 26,
+                "field_precision": 0,
+                "NoneValue": True,
+                "index": 10,
+                "recast_field": False,
+                "native_type": {datetime.datetime},
+            },
+        }
+    fields_metadata = fields_scan_to_fields_metadata(fields_scan)
+    print(fields_metadata)

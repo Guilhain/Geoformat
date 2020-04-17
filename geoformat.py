@@ -54,7 +54,7 @@ from geoformat_lib.geoprocessing.geoparameters.lines import line_parameters, per
 
 # conversions
 ## fields
-from geoformat_lib.conversion.fields_conversion import geolayer_fields_type_scan
+from geoformat_lib.conversion.fields_conversion import geolayer_fields_type_scan, fields_scan_to_fields_metadata
 
 ## geometry
 from geoformat_lib.conversion.geometry_conversion import bbox_extent_to_2d_bbox_extent, \
