@@ -189,11 +189,14 @@ def define_geometry_lenght_in_bytesarray(geometry_b, geometry_start_idx):
         geo_type_b.reverse()
         geo_type_b = bytes(geo_type_b)
     geo_type = big_endian_wkb_geometry_type_to_geometry_type[geo_type_b]
+    print(geo_type)
     # deduce dimension
     dimension = geo_type_to_dimension[geo_type]
     geometry_start_idx = geometry_end_idx
     geometry_end_idx = geometry_end_idx + 4
-    if 'Point' in geo_type:
+    if 'Multi' in geo_type:
+
+    if geo_type == 'Point':
         geometry_idx_length = 5 + dimension * 8
     else:
         # determine nb coordinates or rings
@@ -202,19 +205,19 @@ def define_geometry_lenght_in_bytesarray(geometry_b, geometry_start_idx):
         if 'LineString' in geo_type:
             # deduce length of linestring part
             geometry_idx_length = 9 + dimension * 8 * nb_coordinates_or_rings
-        if 'Polygon' in geo_type:
-            geometry_idx_length = 9
+        elif 'Polygon' in geo_type:
+            geometry_idx_length = 9  # endianess + geo_type + nb_ring
             geometry_start_idx = geometry_end_idx
             # loop on each ring
             for ring in range(nb_coordinates_or_rings):
-                geometry_end_idx = geometry_start_idx + 4
                 # deduce nb coordinates by ring
+                geometry_end_idx = geometry_start_idx + 4
                 nb_coordinates_b = geometry_b[geometry_start_idx:geometry_end_idx]
                 nb_coordinates = integer_4_bytes_to_int(integer_4_bytes=nb_coordinates_b, endianness_big=part_big_endian)
                 # deduce ring length
-                ring_length = 4 + dimension * 8 * nb_coordinates
+                ring_length = 4 + dimension * 8 * nb_coordinates # nb coordinates + length of coordinates
                 geometry_idx_length += ring_length
-                geometry_start_idx = geometry_end_idx + ring_length
+                geometry_start_idx = geometry_start_idx + ring_length
         else:
             raise('geo type not valid')
 
@@ -249,12 +252,15 @@ def wkb_to_geojson(wkb_geometry):
         nb_geometries = integer_4_bytes_to_int(integer_4_bytes=nb_geometries_b, endianness_big=endianness_big)
         start_idx = end_idx
         geometries_list = [None] * nb_geometries
+        print('nb_geometries', nb_geometries)
         for idx_geometry in range(nb_geometries):
+            # get length of geometry in collection (in bytes)
             geometry_in_collection_length = define_geometry_lenght_in_bytesarray(geometry_b=wkb_geometry,
                                                                                  geometry_start_idx=start_idx)
-            print('length', geometry_in_collection_length, wkb_geometry[start_idx:])
+            print('length', geometry_in_collection_length)
             end_idx = start_idx + geometry_in_collection_length
-            print(idx_geometry, start_idx, end_idx)
+            print('start/end idx', start_idx, end_idx)
+            # create geometry in collection
             geometry_in_collection_b = wkb_geometry[start_idx:end_idx]
             geometry_in_collection = wkb_to_geojson(geometry_in_collection_b)
             # add geometry in geometries_list
@@ -283,7 +289,9 @@ def wkb_to_geojson(wkb_geometry):
                 # reset start_idx for next geometry
                 start_idx = end_idx
         elif geo_type == 'Point':
-            x_y_b = wkb_geometry[5:]
+            print(wkb_geometry)
+            x_y_b = wkb_geometry[start_idx:]
+            print(len(x_y_b), x_y_b)
             coordinates = double_8_bytes_to_float(double_8_bytes=x_y_b, endianness_big=endianness_big, dimension=dimension)
             coordinates_list = list(coordinates)
         else:
@@ -360,8 +368,8 @@ if __name__ == '__main__':
     #         multipoint_ogr_wkb = multipoint_ogr.ExportToWkb()
     #         if wkb_to_geojson(multipoint_ogr_wkb) == MULTIPOINT:
     #             print('convert to geometry OK')
-
-
+    #
+    #
     # print(MULTILINESTRING)
     # multilinestring_wkb = geometry_to_wkb(MULTILINESTRING)
     # multilinestring_ogr = ogr.CreateGeometryFromWkb(multilinestring_wkb)
@@ -371,7 +379,7 @@ if __name__ == '__main__':
     #         multilinestring_ogr_wkb = multilinestring_ogr.ExportToWkb()
     #         if wkb_to_geojson(multilinestring_ogr_wkb) == MULTILINESTRING:
     #             print('convert to geometry OK')
-
+    #
     # print(MULTIPOLYGON)
     # multipolygon_wkb = geometry_to_wkb(MULTIPOLYGON)
     # multipolygon_ogr = ogr.CreateGeometryFromWkb(multipolygon_wkb)
