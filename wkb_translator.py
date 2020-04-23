@@ -5,7 +5,6 @@ from osgeo import ogr
 from tests.data.geometries import POINT, MULTIPOINT, LINESTRING, MULTILINESTRING, POLYGON, MULTIPOLYGON, GEOMETRYCOLLECTION, POINT_WKB_BIG_ENDIAN, LINESTRING_WKB_BIG_ENDIAN, POLYGON_WKB_BIG_ENDIAN, MULTIPOINT_WKB_BIG_ENDIAN, MULTILINESTRING_WKB_BIG_ENDIAN, MULTIPOLYGON_WKB_BIG_ENDIAN, GEOMETRYCOLLECTION_WKB_BIG_ENDIAN
 
 from geoformat import multi_geometry_to_single_geometry
-from geoformat import GEOFORMAT_GEOMETRY_TYPE
 
 geometry_type_to_wkb_geometry_type = {
     'POINT': b'\x00\x00\x00\x01',
@@ -383,7 +382,7 @@ if __name__ == '__main__':
     import time
     from shapely.geometry import shape
     from shapely.wkb import dumps as wkb_dumps, loads as wkb_loads
-    it = 10000
+    it = 1000000
     geometry_list = [POINT, LINESTRING, POLYGON, MULTIPOINT, MULTILINESTRING, MULTIPOLYGON, GEOMETRYCOLLECTION]
     geometry_wkb_list = [POINT_WKB_BIG_ENDIAN, LINESTRING_WKB_BIG_ENDIAN, POLYGON_WKB_BIG_ENDIAN, MULTIPOINT_WKB_BIG_ENDIAN, MULTILINESTRING_WKB_BIG_ENDIAN, MULTIPOLYGON_WKB_BIG_ENDIAN, GEOMETRYCOLLECTION_WKB_BIG_ENDIAN]
     geometry_ogr_list = [ogr.CreateGeometryFromJson(str(geometry)) for geometry in geometry_list]
