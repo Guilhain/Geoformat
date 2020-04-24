@@ -1,4 +1,5 @@
 import types
+import warnings
 
 
 def print_errors(in_error):
@@ -34,6 +35,7 @@ def test_function(function, test_parameters):
     if error_value:
         sentence = '{function_name} KO\n'.format(function_name=function.__name__)
         sentence += error_value
+        warnings.warn(sentence)
     else:
         sentence = '{function_name} OK'.format(function_name=function.__name__)
 
@@ -46,5 +48,6 @@ if __name__ == '__main__':
     import tests.geoformat_lib.geoprocessing.connectors.test_operations
     import tests.geoformat_lib.geoprocessing.geoparameters.test_lines
     import tests.geoformat_lib.geoprocessing.test_distance
+    import tests.geoformat_lib.conversion.test_geometry_conversion
 
 
