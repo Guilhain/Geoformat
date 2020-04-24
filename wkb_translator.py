@@ -12,9 +12,6 @@ from shapely.geometry import shape
 from shapely.wkb import dumps as wkb_dumps, loads as wkb_loads
 
 
-
-
-
 def geometry_to_wkb(geometry, endian_big=True):
     """
     Transform geoformat geometry (or geojson like geometry) to wkb geometry.
@@ -151,20 +148,20 @@ def wkb_to_geometry(wkb_geometry):
     :return: geoformat geometry (geojson like)
     """
 
-    def double_8_bytes_to_float(double_8_bytes, double_big_endian, dimension=2):
+    def double_8_bytes_to_float(double_8_bytes, double_big_endian, double_dimension=2):
         """
         Make translation between dimension * 8 bytes value to float type value.
         You have to give the endian of data and dimension of coordinates.
 
         :param double_8_bytes: coordinates value in 8 bytes
         :param double_big_endian: the endian order of your bytes
-        :param dimension: number of dimension (default 2) for your coordinates
+        :param double_dimension: number of dimension (default 2) for your coordinates
         :return: float tuple of coordinates
         """
         if double_big_endian is True:
-            struct_format = ">{dim}d".format(dim=dimension)
+            struct_format = ">{dim}d".format(dim=double_dimension)
         elif double_big_endian is False:
-            struct_format = "<{dim}d".format(dim=dimension)
+            struct_format = "<{dim}d".format(dim=double_dimension)
         else:
             raise ValueError('endian_big must be a bool type')
 
@@ -173,7 +170,7 @@ def wkb_to_geometry(wkb_geometry):
     def integer_4_bytes_to_int(integer_4_bytes, integer_endian_big):
         """
         Make translation between integer 4 bytes value to integer type value.
-        You have to give the endian of data and dimension of coordinates.
+        You have to give the endian of data and double_dimension of coordinates.
 
         :param integer_4_bytes: coordinates value in 8 bytes
         :param integer_endian_big: the endian of your bytes
@@ -187,7 +184,6 @@ def wkb_to_geometry(wkb_geometry):
             raise ValueError('endian_big must be a bool type')
 
         return struct.unpack(struct_format, integer_4_bytes)[0]
-
 
     def define_geometry_lenght_in_bytesarray(geometry_b, geometry_start_idx):
         """
@@ -211,7 +207,7 @@ def wkb_to_geometry(wkb_geometry):
             _geo_type_b.reverse()
             _geo_type_b = bytes(_geo_type_b)
         _geo_type = big_endian_wkb_geometry_type_to_geometry_type[_geo_type_b]
-        # deduce _dimension
+        # deduce double_dimension
         _dimension = geo_type_to_dimension[_geo_type]
         geometry_start_idx = geometry_end_idx
         geometry_end_idx = geometry_end_idx + 4
@@ -231,7 +227,7 @@ def wkb_to_geometry(wkb_geometry):
             # determine nb coordinates or rings
             _nb_coordinates_or_rings_b = geometry_b[geometry_start_idx:geometry_end_idx]
             _nb_coordinates_or_rings = integer_4_bytes_to_int(integer_4_bytes=_nb_coordinates_or_rings_b,
-                                                             integer_endian_big=part_big_endian)
+                                                              integer_endian_big=part_big_endian)
             if 'LineString' in _geo_type:
                 # deduce length of linestring part
                 _geometry_idx_length = 9 + _dimension * 8 * _nb_coordinates_or_rings
@@ -244,36 +240,36 @@ def wkb_to_geometry(wkb_geometry):
                     geometry_end_idx = geometry_start_idx + 4
                     _nb_coordinates_b = geometry_b[geometry_start_idx:geometry_end_idx]
                     _nb_coordinates = integer_4_bytes_to_int(integer_4_bytes=_nb_coordinates_b,
-                                                            integer_endian_big=part_big_endian)
+                                                             integer_endian_big=part_big_endian)
                     # deduce ring length
                     ring_length = 4 + _dimension * 8 * _nb_coordinates  # nb coordinates + length of coordinates
                     _geometry_idx_length += ring_length
                     geometry_start_idx = geometry_start_idx + ring_length
             else:
-                raise 'geo type not valid'
+                raise Exception('geo type not valid')
 
         return _geometry_idx_length
 
-    def get_coordinates_list_from_wkb_geometry(wkb_coordinates, nb_coord, _dimension, _endian_big=True):
+    def get_coordinates_list_from_wkb_geometry(wkb_coordinates, nb_coord, wkb_dimension, wkb_endian_big=True):
         """
-        Determine coordinates list from wkb coordinates. To do that we need the wkb coordinates, the number of coordinates
-        and their number of dimensions.
+        Determine coordinates list from wkb coordinates. To do that we need the wkb coordinates, the number of
+        coordinates and their number of dimensions.
         Optionally you can choose the output endian.
 
         :param wkb_coordinates: coordinates in wkb
         :param nb_coord: number of coordinates
-        :param _dimension: number of dimensions in wkb coordinates
-        :param _endian_big: True if output big endian / False if output little endian.
+        :param wkb_dimension: number of dimensions in wkb coordinates
+        :param wkb_endian_big: True if output big endian / False if output little endian.
         :return: coordinates list
         """
         _coordinates_list = [None] * nb_coord
-        split_idx_list = range(0, nb_coord * _dimension * 8, _dimension * 8)
+        split_idx_list = range(0, nb_coord * wkb_dimension * 8, wkb_dimension * 8)
         for i_coord, _start_idx in enumerate(split_idx_list):
-            _end_idx = _start_idx + 8 * _dimension
+            _end_idx = _start_idx + 8 * wkb_dimension
             part_coordinates_b = wkb_coordinates[_start_idx:_end_idx]
             float_coordinates_list = list(double_8_bytes_to_float(double_8_bytes=part_coordinates_b,
-                                                                  double_big_endian=_endian_big,
-                                                                  dimension=2))
+                                                                  double_big_endian=wkb_endian_big,
+                                                                  double_dimension=2))
             _coordinates_list[i_coord] = float_coordinates_list
 
         return _coordinates_list
@@ -312,9 +308,6 @@ def wkb_to_geometry(wkb_geometry):
         geo_type_b = bytes(geo_type_b)
     geo_type = big_endian_wkb_geometry_type_to_geometry_type[geo_type_b]
 
-    # determine dimension # TODO add other geometries with warning because geoformat just use 7 geometries type
-    dimension = 2
-
     return_geometry = {'type': geo_type}
     start_idx = 5
     end_idx = start_idx + 4
@@ -338,6 +331,7 @@ def wkb_to_geometry(wkb_geometry):
         # add geometries
         return_geometry['geometries'] = geometries_list
     else:
+        dimension = geo_type_to_dimension[geo_type]
         if 'Multi' in geo_type:
             # idx for nb geometries (4 bytes)
             end_idx = start_idx + 4
@@ -359,7 +353,7 @@ def wkb_to_geometry(wkb_geometry):
             x_y_b = wkb_geometry[start_idx:]
             coordinates = double_8_bytes_to_float(double_8_bytes=x_y_b,
                                                   double_big_endian=endian_big,
-                                                  dimension=dimension)
+                                                  double_dimension=dimension)
             coordinates_list = list(coordinates)
         else:
             nb_coordinates_or_rings_b = wkb_geometry[start_idx:end_idx]
@@ -370,10 +364,10 @@ def wkb_to_geometry(wkb_geometry):
                 start_idx = end_idx
                 end_idx = start_idx + len_bytes
                 coordinates_in_wkb = wkb_geometry[start_idx:end_idx]
-                coordinates_list = get_coordinates_list_from_wkb_geometry(nb_coord=nb_coordinates_or_rings, 
+                coordinates_list = get_coordinates_list_from_wkb_geometry(nb_coord=nb_coordinates_or_rings,
                                                                           wkb_coordinates=coordinates_in_wkb,
-                                                                          _dimension=dimension, 
-                                                                          _endian_big=endian_big)
+                                                                          wkb_dimension=dimension,
+                                                                          wkb_endian_big=endian_big)
             elif geo_type == 'Polygon':
                 ring_list = [None] * nb_coordinates_or_rings
                 for i_ring in range(nb_coordinates_or_rings):
@@ -387,14 +381,14 @@ def wkb_to_geometry(wkb_geometry):
                     end_idx = start_idx + len_bytes
                     coordinates_in_wkb = wkb_geometry[start_idx:end_idx]
                     coordinates_list = get_coordinates_list_from_wkb_geometry(nb_coord=nb_coordinates,
-                                                                         wkb_coordinates=coordinates_in_wkb,
-                                                                         _dimension=dimension,
-                                                                         _endian_big=endian_big)
+                                                                              wkb_coordinates=coordinates_in_wkb,
+                                                                              wkb_dimension=dimension,
+                                                                              wkb_endian_big=endian_big)
                     ring_list[i_ring] = coordinates_list
 
                 coordinates_list = ring_list
             else:
-                raise 'error on geometry type'
+                raise Exception'error on geometry type'
 
         # add coordines to geom
         return_geometry['coordinates'] = coordinates_list
