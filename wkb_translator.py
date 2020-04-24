@@ -104,7 +104,7 @@ if __name__ == "__main__":
     print(testing_varying_endian(MULTIPOINT_WKB_VARYING_ENDIAN, MULTIPOINT))
     print(testing_varying_endian(MULTILINESTRING_WKB_VARYING_ENDIAN, MULTILINESTRING))
     print(testing_varying_endian(MULTIPOLYGON_WKB_VARYING_ENDIAN, MULTIPOLYGON))
-    print(testing_varying_endian(GEOMETRYCOLLECTION_WKB_VARYING_ENDIAN))
+    print(testing_varying_endian(GEOMETRYCOLLECTION_WKB_VARYING_ENDIAN, GEOMETRYCOLLECTION))
     print("\n")
     print("PERF TEST")
 
