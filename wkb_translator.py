@@ -388,7 +388,7 @@ def wkb_to_geometry(wkb_geometry):
 
                 coordinates_list = ring_list
             else:
-                raise Exception'error on geometry type'
+                raise Exception('error on geometry type')
 
         # add coordines to geom
         return_geometry['coordinates'] = coordinates_list
