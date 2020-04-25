@@ -37,7 +37,9 @@ if __name__ == '__main__':
     geometry = GEOMETRYCOLLECTION
     print(ogr.CreateGeometryFromJson(str(geometry)))
     print(geometry_to_wkt(geometry))
-
+    geometry_ogr_list = [
+        ogr.CreateGeometryFromJson(str(geometry)) for geometry in geometry_list
+    ]
     it = 1
     now = time.time()
     for i in range(it):
