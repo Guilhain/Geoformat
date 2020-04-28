@@ -3,6 +3,53 @@ import struct
 
 import geoformat
 
+big_endian_wkb_geometry_type_to_geometry_type = {
+    b'\x00\x00\x00\x01': 'Point',
+    b'\x00\x00\x00\x02': 'LineString',
+    b'\x00\x00\x00\x03': 'Polygon',
+    b'\x00\x00\x00\x04': 'MultiPoint',
+    b'\x00\x00\x00\x05': 'MultiLineString',
+    b'\x00\x00\x00\x06': 'MultiPolygon',
+    b'\x00\x00\x00\x07': 'GeometryCollection',
+}
+geometry_type_to_dimension = {
+    'Point': 2,
+    'LineString': 2,
+    'Polygon': 2,
+    'MultiPoint': 2,
+    'MultiLineString': 2,
+    'MultiPolygon': 2,
+}
+geometry_type_to_wkb_geometry_type = {
+    'POINT': b'\x00\x00\x00\x01',
+    'LINESTRING': b'\x00\x00\x00\x02',
+    'POLYGON': b'\x00\x00\x00\x03',
+    'MULTIPOINT': b'\x00\x00\x00\x04',
+    'MULTILINESTRING': b'\x00\x00\x00\x05',
+    'MULTIPOLYGON': b'\x00\x00\x00\x06',
+    'GEOMETRYCOLLECTION': b'\x00\x00\x00\x07',
+}
+geometry_type_to_upper_case = {
+    'Point': 'POINT',
+    'LineString': 'LINESTRING',
+    'Polygon': 'POLYGON',
+    'MultiPoint': 'MULTIPOINT',
+    'MultiLineString': 'MULTILINESTRING',
+    'MultiPolygon': 'MULTIPOLYGON',
+    'GeometryCollection': 'GEOMETRYCOLLECTION'
+}
+upper_case_to_geometry_type = {
+    'POINT': 'Point',
+    'LINESTRING': 'LineString',
+    'POLYGON': 'Polygon',
+    'MULTIPOINT': 'MultiPoint',
+    'MULTILINESTRING': 'MultiLineString',
+    'MULTIPOLYGON': 'MultiPolygon',
+    'GEOMETRYCOLLECTION': 'GeometryCollection'
+}
+
+
+
 
 def bbox_extent_to_2d_bbox_extent(bbox_extent):
     mid_idx = int(len(bbox_extent) / 2)
@@ -315,16 +362,6 @@ def geometry_to_wkb(geometry, endian_big=True):
         return bytes_coordinates
 
     # START geometry_to_wkb
-    geometry_type_to_wkb_geometry_type = {
-        'POINT': b'\x00\x00\x00\x01',
-        'LINESTRING': b'\x00\x00\x00\x02',
-        'POLYGON': b'\x00\x00\x00\x03',
-        'MULTIPOINT': b'\x00\x00\x00\x04',
-        'MULTILINESTRING': b'\x00\x00\x00\x05',
-        'MULTIPOLYGON': b'\x00\x00\x00\x06',
-        'GEOMETRYCOLLECTION': b'\x00\x00\x00\x07',
-    }
-
     if endian_big is True:
         b_endian = b'\x00'
     else:
@@ -429,7 +466,7 @@ def wkb_to_geometry(wkb_geometry):
             _geo_type_b = bytes(_geo_type_b)
         _geo_type = big_endian_wkb_geometry_type_to_geometry_type[_geo_type_b]
         # deduce double_dimension
-        _dimension = geo_type_to_dimension[_geo_type]
+        _dimension = geometry_type_to_dimension[_geo_type]
         geometry_start_idx = geometry_end_idx
         geometry_end_idx = geometry_end_idx + 4
         if 'Multi' in _geo_type:
@@ -496,24 +533,6 @@ def wkb_to_geometry(wkb_geometry):
         return _coordinates_list
 
     # START wkb_to_geometry
-    big_endian_wkb_geometry_type_to_geometry_type = {
-        b'\x00\x00\x00\x01': 'Point',
-        b'\x00\x00\x00\x02': 'LineString',
-        b'\x00\x00\x00\x03': 'Polygon',
-        b'\x00\x00\x00\x04': 'MultiPoint',
-        b'\x00\x00\x00\x05': 'MultiLineString',
-        b'\x00\x00\x00\x06': 'MultiPolygon',
-        b'\x00\x00\x00\x07': 'GeometryCollection',
-    }
-    geo_type_to_dimension = {
-        'Point': 2,
-        'LineString': 2,
-        'Polygon': 2,
-        'MultiPoint': 2,
-        'MultiLineString': 2,
-        'MultiPolygon': 2,
-    }
-
     geometry_endian_b = wkb_geometry[0]
     if geometry_endian_b == 0:
         endian_big = True
@@ -552,7 +571,7 @@ def wkb_to_geometry(wkb_geometry):
         # add geometries
         return_geometry['geometries'] = geometries_list
     else:
-        dimension = geo_type_to_dimension[geo_type]
+        dimension = geometry_type_to_dimension[geo_type]
         if 'Multi' in geo_type:
             # idx for nb geometries (4 bytes)
             end_idx = start_idx + 4
