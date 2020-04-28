@@ -74,23 +74,9 @@ def wkt_to_geometry(wkt):
 
         return coordinate
 
-
     txtGeoType = wkt.split('(')[0].strip().upper()
     coordinates_wkt = wkt.split(wkt.split('(')[0].lstrip())[1]
-    # if txtGeoType == 'POINT':
-    #     txtGeoType = 1
-    # elif txtGeoType == 'LINESTRING':
-    #     txtGeoType = 2
-    # elif txtGeoType == 'POLYGON':
-    #     txtGeoType = 3
-    # elif txtGeoType == 'MULTIPOINT':
-    #     txtGeoType = 4
-    # elif txtGeoType == 'MULTILINESTRING':
-    #     txtGeoType = 5
-    # elif txtGeoType == 'MULTIPOLYGON':
-    #     txtGeoType = 6
-    # else:
-    #     raise Exception('UNKNOW GEOMETRY')
+
     first_deep = {'POINT', 'LINESTRING', 'POLYGON', 'MULTIPOINT', 'MULTILINESTRING'}
     second_deep = {'POINT', 'LINESTRING'}
     if txtGeoType in first_deep:
@@ -103,36 +89,39 @@ def wkt_to_geometry(wkt):
         coordinates_wkt = '(' + coordinates_wkt + ')'
         multipoint_with_extra_parenthesis = True
 
-    print(wkt)
-    print(coordinates_wkt)
     coordinates_wkt = coordinates_wkt.split('(((')[1].split(')))')[0]
-    coordinates_list = []
-    for i in range(len(coordinates_wkt.split('(('))):
-        part = coordinates_wkt.split('((')[i].split('))')[0]
-        coordinates_list.append([])
-        for j in range(len(part.split('('))):
-            underPart = part.split('(')[j].split(')')[0].replace(', ', ',')
-            coordinates_list[i].append([])
-            for k in range(len(underPart.split(','))):
-                coord = underPart.split(',')[k].split(',')[0]
-                coord = coord.split(' ')
-                x = float_or_int_coordinate_str(coord[0])
-                y = float_or_int_coordinate_str(coord[1])
-                coordinates = [x, y]
-                coordinates_list[i][j].append(coordinates)
+    coordinates_part = coordinates_wkt.split('((')
+    geometry_coordinates_list = [None] * len(coordinates_part)
+    for i_part, part in enumerate(coordinates_part):
+        # geometry_coordinates_list.append([])
+        format_part = part.split('))')[0]
+        coordinates_ring = format_part.split('(')
+        geometry_coordinates_list[i_part] = [None] * len(coordinates_ring)
+        for i_ring, ring in enumerate(coordinates_ring):
+            # geometry_coordinates_list[i_part].append([])
+            ring_format = ring.split(')')[0].replace(', ', ',')
+            coordinates_list = ring_format.split(',')
+            geometry_coordinates_list[i_part][i_ring] = [None] * len(coordinates_list)
+            for i_coord, coordinates in enumerate(coordinates_list):
+                coordinates_x_y = coordinates.split(',')[0]
+                coordinates_x_y = coordinates_x_y.split(' ')
+                x = float_or_int_coordinate_str(coordinates_x_y[0])
+                y = float_or_int_coordinate_str(coordinates_x_y[1])
+                coordinates_result = [x, y]
+                geometry_coordinates_list[i_part][i_ring][i_coord] = coordinates_result
 
     if txtGeoType in first_deep:
-        coordinates_list = coordinates_list[0]
+        geometry_coordinates_list = geometry_coordinates_list[0]
         if txtGeoType in second_deep:
-            coordinates_list = coordinates_list[0]
+            geometry_coordinates_list = geometry_coordinates_list[0]
+            if txtGeoType == 'POINT':
+                geometry_coordinates_list = geometry_coordinates_list[0]
     if multipoint_with_extra_parenthesis:
-        coordinates_list = coordinates_list[0]
+        geometry_coordinates_list = geometry_coordinates_list[0]
 
-    return {'type': upper_case_to_geometry_type[txtGeoType], 'coordinates': coordinates_list}
+    return {'type': upper_case_to_geometry_type[txtGeoType], 'coordinates': geometry_coordinates_list}
 
-
-if __name__ == '__main__':
-    wkt_geometry = MULTIPOLYGON_WKT
+def test_wkt_to_geometry(wkt_geometry):
     ogr_gometry_to_json = eval((ogr.CreateGeometryFromWkt(wkt_geometry)).ExportToJson())
     geoformat_geometry = wkt_to_geometry(wkt_geometry)
     if ogr_gometry_to_json != geoformat_geometry:
@@ -141,6 +130,10 @@ if __name__ == '__main__':
         print(geoformat_geometry)
     else:
         print('OK', geoformat_geometry)
+
+if __name__ == '__main__':
+    wkt_geometry = POINT_WKT
+
     #
     # print('PERF TEST')
     # geometry_list = [
