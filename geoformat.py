@@ -1653,7 +1653,7 @@ def coordinates_to_segment(coordinates):
         if i == 0:
             pass
         else:
-            yield (save_point, point)
+            yield [save_point, point]
         save_point = point
 
 
