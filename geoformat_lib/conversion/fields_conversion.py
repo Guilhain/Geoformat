@@ -144,7 +144,7 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
                                 field_dict['tmp_field_type'].update({bytes})
 
                             # for this two new value_to_force recast is necessary
-                            field_dict['recast_field'] = True
+                            field_dict['field_recast'] = True
                             float_value = None
 
                         except SyntaxError:
@@ -299,7 +299,7 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
                         "field_precision": 0,
                         "NoneValue": False,
                         "field_index": field_index,
-                        "recast_field": False,
+                        "field_recast": False,
                         "native_type": set()
                     }
                     # if we create a new field_name in dict not at first feature that means
@@ -371,7 +371,7 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
         # if try_to_force is False
         else:
             if len(fields_scan[field_name]['tmp_field_type']) > 1:
-                fields_scan[field_name]['recast_field'] = True
+                fields_scan[field_name]['field_recast'] = True
 
                 if str in fields_scan[field_name]['tmp_field_type']:
                     fields_scan[field_name]['tmp_field_type'] = {str}
@@ -395,7 +395,6 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
     # write final type field and delete field with only None value ('reindex other field is necessary')
     for field_name, field_name_dict in fields_scan.items():
         # field type
-        print(field_name, field_name_dict['tmp_field_type'])
         if len(field_name_dict['tmp_field_type']) == 0:
             idx = field_name_dict['tmp_field_type']['field_index']
             print('None field', field_name, idx)
@@ -411,7 +410,7 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
                 type_list = True
             # else:
             #     if field_name_dict['values_in_list'] is True and field_name_dict['values_out_list'] is True and \
-            #             field_name_dict['recast_field']:
+            #             field_name_dict['field_recast']:
             #         print(field_name, field_name_dict['field_type'])
             #         print(field_name, '1 LIST', 'tRUE')
             #         type_list = True
@@ -420,10 +419,10 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
     # determine if field must be recast
     for field_name, field_name_dict in fields_scan.items():
         if len(field_name_dict['native_type']) > 1 or field_name_dict['native_type'] != field_name_dict['tmp_field_type']:
-            field_name_dict['recast_field'] = True
+            field_name_dict['field_recast'] = True
         if field_name_dict['field_type'] in {str, int, float}:
             if field_name_dict['values_in_list'] is True and field_name_dict['values_out_list'] is True:
-                field_name_dict['recast_field'] = True
+                field_name_dict['field_recast'] = True
         else:
             if field_name_dict['values_in_list'] is True:
                 raise('field_type must be change to str')
@@ -440,7 +439,7 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
 def fields_scan_to_fields_metadata(fields_scan):
     """
     Deduce fields metadata from fields scan result
-        input fields_scan some of this keys :
+        input fields_scan some of this keys are useful:
             "field_type"
             "field_list"
             "field_width"
@@ -488,161 +487,37 @@ def fields_scan_to_fields_metadata(fields_scan):
     return fields_metadata
 
 
-def fields_scan_to_geolayers_field_recasting(fields_scan, geolayer):
-    """
+def recast_field(geolayer, field_name, recast_to, in_list):
 
-    :param fields_scan:
-    :param geolayer:
-    :return:
-    """
+    print('recast_to', recast_to)
+    print('in_list', in_list)
+    for i_feat, feature in geolayer['features']:
+        if 'attributes' in feature:
+            feature_field_name_value = feature['attributes'][field_name]
+            feature_field_name_type = type(feature_field_name_value)
+            if feature_field_name_type != recast_to:
+                feature_field_name_value = recast_to(feature_field_name_value)
+                feature['attributes'][field_name] = feature_field_name_value
+
+    return geolayer
 
 
 if __name__ == '__main__':
 
-    fields_scan = {
-            "field_integer": {
-                "values_in_list": False,
-                "values_out_list": True,
-                "field_list": False,
-                "field_type": float,
-                "type_int_bits": 0,
-                "field_width": 6,
-                "field_precision": 0,
-                "NoneValue": False,
-                "field_index": 0,
-                "recast_field": False,
-                "native_type": {float},
-            },
-            "field_integer_list": {
-                "values_in_list": True,
-                "values_out_list": True,
-                "field_list": False,
-                "field_type": str,
-                "type_int_bits": 28,
-                "field_width": 12,
-                "field_precision": 0,
-                "NoneValue": False,
-                "field_index": 1,
-                "recast_field": True,
-                "native_type": {str, int, float},
-            },
-            "field_real": {
-                "values_in_list": False,
-                "values_out_list": True,
-                "field_list": False,
-                "field_type": str,
-                "type_int_bits": 28,
-                "field_width": 7,
-                "field_precision": 0,
-                "NoneValue": False,
-                "field_index": 2,
-                "recast_field": True,
-                "native_type": {str, int},
-            },
-            "field_real_list": {
-                "values_in_list": True,
-                "values_out_list": True,
-                "field_list": False,
-                "field_type": str,
-                "type_int_bits": 28,
-                "field_width": 19,
-                "field_precision": 0,
-                "NoneValue": False,
-                "field_index": 3,
-                "recast_field": True,
-                "native_type": {str, int},
-            },
-            "field_string": {
-                "values_in_list": False,
-                "values_out_list": True,
-                "field_list": False,
-                "field_type": str,
-                "type_int_bits": 0,
-                "field_width": 26,
-                "field_precision": 0,
-                "NoneValue": True,
-                "field_index": 4,
-                "recast_field": True,
-                "native_type": {str, datetime.datetime},
-            },
-            "field_date": {
-                "values_in_list": False,
-                "values_out_list": True,
-                "field_list": False,
-                "field_type": datetime.date,
-                "type_int_bits": 0,
-                "field_width": 10,
-                "field_precision": 0,
-                "NoneValue": True,
-                "field_index": 5,
-                "recast_field": False,
-                "native_type": {datetime.date},
-            },
-            "field_time": {
-                "values_in_list": False,
-                "values_out_list": True,
-                "field_list": False,
-                "field_type": str,
-                "type_int_bits": 0,
-                "field_width": 15,
-                "field_precision": 0,
-                "NoneValue": False,
-                "field_index": 6,
-                "recast_field": True,
-                "native_type": {str, datetime.time},
-            },
-            "field_binary": {
-                "values_in_list": False,
-                "values_out_list": True,
-                "field_list": False,
-                "field_type": str,
-                "type_int_bits": 0,
-                "field_width": 201,
-                "field_precision": 0,
-                "NoneValue": True,
-                "field_index": 7,
-                "recast_field": True,
-                "native_type": {str, bytes},
-            },
-            "field_boolean": {
-                "values_in_list": False,
-                "values_out_list": True,
-                "field_list": False,
-                "field_type": str,
-                "type_int_bits": 28,
-                "field_width": 5,
-                "field_precision": 0,
-                "NoneValue": False,
-                "field_index": 8,
-                "recast_field": True,
-                "native_type": {bool, int},
-            },
-            "field_string_list": {
-                "values_in_list": False,
-                "values_out_list": True,
-                "field_list": False,
-                "field_type": str,
-                "type_int_bits": 0,
-                "field_width": 16,
-                "field_precision": 0,
-                "NoneValue": True,
-                "field_index": 9,
-                "recast_field": False,
-                "native_type": {str},
-            },
-            "field_datetime": {
-                "values_in_list": False,
-                "values_out_list": True,
-                "field_list": False,
-                "field_type": datetime.datetime,
-                "type_int_bits": 0,
-                "field_width": 26,
-                "field_precision": 0,
-                "NoneValue": True,
-                "field_index": 10,
-                "recast_field": False,
-                "native_type": {datetime.datetime},
-            },
-        }
-    fields_metadata = fields_scan_to_fields_metadata(fields_scan)
-    print(fields_metadata)
+    from tests.data.geolayers import geolayer_attributes_only
+    import pprint
+    fields_scan = geolayer_fields_type_scan(geolayer=geolayer_attributes_only, try_to_force_type=False)
+    geolayer_metadata = fields_scan_to_fields_metadata(fields_scan)
+    if geolayer_metadata:
+        geolayer_attributes_only['metadata']['fields'] = geolayer_metadata
+        # pprint.pprint(fields_scan)
+        # pprint.pprint(geolayer_metadata)
+        for field_name, field_dict in fields_scan.items():
+            if field_dict['field_recast'] is True:
+                print('TRUE')
+                geolayer_attributes_only = recast_field(geolayer=geolayer_attributes_only,
+                                                        field_name=field_name,
+                                                        recast_to=field_dict['field_type'],
+                                                        in_list=field_dict['field_list'])
+
+        print(geolayer_attributes_only)
