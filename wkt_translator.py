@@ -215,7 +215,7 @@ if __name__ == '__main__':
     geometry_ogr_list = [
         ogr.CreateGeometryFromJson(str(geometry)) for geometry in geometry_list
     ]
-    it = 10000
+    it = 1000000
     now = time.time()
     for i in range(it):
         for geometry in geometry_list:
@@ -239,7 +239,6 @@ if __name__ == '__main__':
         for geometry_wkt in geometry_wkt_list:
             WKT2Guilabs(geometry_wkt)
     print('guilabs wkt to geometry', time.time()-now)
-
 
     now = time.time()
     for i in range(it):
