@@ -22,6 +22,15 @@ upper_case_to_geometry_type = {
     'MULTIPOLYGON': 'MultiPolygon',
     'GEOMETRYCOLLECTION': 'GeometryCollection'
 }
+geometry_type_to_upper_case = {
+    'Point': 'POINT',
+    'LineString': 'LINESTRING',
+    'Polygon': 'POLYGON',
+    'MultiPoint': 'MULTIPOINT',
+    'MultiLineString': 'MULTILINESTRING',
+    'MultiPolygon': 'MULTIPOLYGON',
+    'GeometryCollection': 'GEOMETRYCOLLECTION'
+}
 
 def geometry_to_wkt(geometry):
     def loop_over_coordinates(coordinates_list_or_tuple, dimension=2, _coordinates_pattern=None):
@@ -41,7 +50,7 @@ def geometry_to_wkt(geometry):
 
         return _coordinates_txt
 
-    geo_type_upper = upper_case_to_geometry_type[geometry['type']]
+    geo_type_upper = geometry_type_to_upper_case[geometry['type']]
 
     if geo_type_upper == 'GEOMETRYCOLLECTION':
         coordinates_txt = ''
@@ -59,6 +68,50 @@ def geometry_to_wkt(geometry):
         if geo_type_upper == 'POINT':
             coordinates_txt = '(' + coordinates_txt + ')'
     return geo_type_upper + ' ' + coordinates_txt
+
+
+def WKT2Guilabs(wkt):
+    """
+    Cette fonction permet de transformer une chaine de caractere au format WKT vers Guilabs et d'en dduire son geoType
+    """
+    x, y = [], []
+    txtGeoType, txtCoord = wkt.split('(')[0].strip().upper(), wkt.split(wkt.split('(')[0].lstrip())[1]
+    if txtGeoType == 'POINT':
+        geoType = 1
+    elif txtGeoType == 'LINESTRING':
+        geoType = 2
+    elif txtGeoType == 'POLYGON':
+        geoType = 3
+    elif txtGeoType == 'MULTIPOINT':
+        geoType = 4
+    elif txtGeoType == 'MULTILINESTRING':
+        geoType = 5
+    elif txtGeoType == 'MULTIPOLYGON':
+        geoType = 6
+
+    if geoType == 1 or geoType == 2 or geoType == 3 or geoType == 4 or geoType == 5:
+        txtCoord = '(' + txtCoord + ')'
+        if geoType == 1 or geoType == 2:
+            txtCoord = '(' + txtCoord + ')'
+
+    geom = txtCoord.split('(((')[1].split(')))')[0]
+    xList, yList = [], []
+    for i in range(len(geom.split('(('))):
+        part = geom.split('((')[i].split('))')[0]
+        xList.append([]), yList.append([])
+        for j in range(len(part.split('('))):
+            underPart = part.split('(')[j].split(')')[0].replace(', ', ',')
+            xList[i].append([]), yList[i].append([])
+            for k in range(len(underPart.split(','))):
+                coord = underPart.split(',')[k].split(',')[0]
+                xList[i][j].append(float(coord.split(' ')[0])), yList[i][j].append(float(coord.split(' ')[1]))
+
+    if geoType == 1 or geoType == 2 or geoType == 3 or geoType == 4 or geoType == 5:
+        xList, yList = xList[0], yList[0]
+        if geoType == 1 or geoType == 2:
+            xList, yList = xList[0], yList[0]
+
+    return geoType, xList, yList
 
 
 def wkt_to_geometry(wkt):
@@ -79,15 +132,15 @@ def wkt_to_geometry(wkt):
     coordinates_wkt = wkt.split(wkt.split('(')[0].lstrip())[1]
 
     first_deep = {'POINT', 'LINESTRING', 'POLYGON', 'MULTIPOINT', 'MULTILINESTRING'}
-    second_deep = {'POINT', 'LINESTRING'}
+    second_deep = {'POINT', 'LINESTRING', 'MULTIPOINT'}
     if geo_type_txt in first_deep:
         coordinates_wkt = '(' + coordinates_wkt + ')'
         if geo_type_txt in second_deep:
             coordinates_wkt = '(' + coordinates_wkt + ')'
     # for multi point without extra parenthesis
     multipoint_with_extra_parenthesis = False
-    if geo_type_txt == 'MULTIPOINT' and len(set(coordinates_wkt[-3:])) > 1:
-        coordinates_wkt = '(' + coordinates_wkt + ')'
+    if geo_type_txt == 'MULTIPOINT' and set(coordinates_wkt[-4:]) == set(')'):
+        coordinates_wkt = coordinates_wkt[1:-1]
         multipoint_with_extra_parenthesis = True
 
     coordinates_wkt = coordinates_wkt.split('(((')[1].split(')))')[0]
@@ -109,16 +162,17 @@ def wkt_to_geometry(wkt):
                 x = float_or_int_coordinate_str(coordinates_x_y[0])
                 y = float_or_int_coordinate_str(coordinates_x_y[1])
                 coordinates_result = [x, y]
-                geometry_coordinates_list[i_part][i_ring][i_coord] = coordinates_result
+                if multipoint_with_extra_parenthesis:
+                    geometry_coordinates_list[i_part][i_ring] = coordinates_result
+                else:
+                    geometry_coordinates_list[i_part][i_ring][i_coord] = coordinates_result
 
     if geo_type_txt in first_deep:
         geometry_coordinates_list = geometry_coordinates_list[0]
-        if geo_type_txt in second_deep:
+        if geo_type_txt in second_deep and multipoint_with_extra_parenthesis is False:
             geometry_coordinates_list = geometry_coordinates_list[0]
             if geo_type_txt == 'POINT':
                 geometry_coordinates_list = geometry_coordinates_list[0]
-    if multipoint_with_extra_parenthesis:
-        geometry_coordinates_list = geometry_coordinates_list[0]
 
     return {'type': upper_case_to_geometry_type[geo_type_txt], 'coordinates': geometry_coordinates_list}
 
@@ -127,52 +181,68 @@ def test_wkt_to_geometry(wkt_geometry):
     print(wkt_geometry)
     ogr_gometry_to_json = eval((ogr.CreateGeometryFromWkt(wkt_geometry)).ExportToJson())
     geoformat_geometry = wkt_to_geometry(wkt_geometry)
-    print(ogr_gometry_to_json)
-    print(geoformat_geometry)
     if ogr_gometry_to_json != geoformat_geometry:
-        message = warnings.warn('NOK')
+        message = warnings.warn('{geometry_type} : NOK'.format(geometry_type=ogr_gometry_to_json['type']))
     else:
-        message = '{geometry_type} OK'.format(geometry_type=geoformat_geometry['type'])
+        message = '{geometry_type} : OK'.format(geometry_type=geoformat_geometry['type'])
 
     return message
 
 if __name__ == '__main__':
-
-    # print(test_wkt_to_geometry(POINT_WKT))
-    # print(test_wkt_to_geometry(LINESTRING_WKT))
-    # print(test_wkt_to_geometry(POLYGON_WKT))
+    print(test_wkt_to_geometry(POINT_WKT))
+    print(test_wkt_to_geometry(LINESTRING_WKT))
+    print(test_wkt_to_geometry(POLYGON_WKT))
     print(test_wkt_to_geometry(MULTIPOINT_WKT))
     print(test_wkt_to_geometry(MULTIPOINT_2_WKT))
-    # print(test_wkt_to_geometry(MULTILINESTRING_WKT))
-    # print(test_wkt_to_geometry(MULTIPOLYGON_WKT))
+    print(test_wkt_to_geometry(MULTILINESTRING_WKT))
+    print(test_wkt_to_geometry(MULTIPOLYGON_WKT))
     # print(test_wkt_to_geometry(GEOMETRYCOLLECTION_WKT))
 
-    #
-    # print('PERF TEST')
-    # geometry_list = [
-    #     POINT,
-    #     LINESTRING,
-    #     POLYGON,
-    #     MULTIPOINT,
-    #     MULTILINESTRING,
-    #     MULTIPOLYGON,
-    #     GEOMETRYCOLLECTION,
-    # ]
-    # for geometry in geometry_list:
-    #     print('{geometry_type}_WKT = "{wkt_geometry}"'.format(geometry_type=geometry['type'].upper(),
-    #                                                         wkt_geometry=geometry_to_wkt(geometry)))
-    # geometry_ogr_list = [
-    #     ogr.CreateGeometryFromJson(str(geometry)) for geometry in geometry_list
-    # ]
-    # it = 10000
-    # now = time.time()
-    # for i in range(it):
-    #     for geometry in geometry_list:
-    #         geometry_to_wkt(geometry)
-    # print('geoformat geometry to wkt', time.time() - now)
-    #
-    # now = time.time()
-    # for i in range(it):
-    #     for geometry_ogr in geometry_ogr_list:
-    #         geometry_ogr.ExportToWkt()
-    # print('ogr geometry to wkt', time.time() - now)
+    geometry_wkt_list = [POINT_WKT, LINESTRING_WKT, POLYGON_WKT, MULTIPOINT_2_WKT, MULTILINESTRING_WKT, MULTIPOLYGON_WKT]
+
+
+
+    print('PERF TEST')
+    geometry_list = [
+        POINT,
+        LINESTRING,
+        POLYGON,
+        MULTIPOINT,
+        MULTILINESTRING,
+        MULTIPOLYGON,
+        GEOMETRYCOLLECTION,
+    ]
+    geometry_ogr_list = [
+        ogr.CreateGeometryFromJson(str(geometry)) for geometry in geometry_list
+    ]
+    it = 10000
+    now = time.time()
+    for i in range(it):
+        for geometry in geometry_list:
+            geometry_to_wkt(geometry)
+    print('geoformat geometry to wkt', time.time() - now)
+
+    now = time.time()
+    for i in range(it):
+        for geometry_ogr in geometry_ogr_list:
+            geometry_ogr.ExportToWkt()
+    print('ogr geometry to wkt', time.time() - now)
+
+    now = time.time()
+    for i in range(it):
+        for geometry_wkt in geometry_wkt_list:
+            wkt_to_geometry(geometry_wkt)
+    print('geoformat wkt to geometry', time.time()-now)
+
+    now = time.time()
+    for i in range(it):
+        for geometry_wkt in geometry_wkt_list:
+            WKT2Guilabs(geometry_wkt)
+    print('guilabs wkt to geometry', time.time()-now)
+
+
+    now = time.time()
+    for i in range(it):
+        for geometry_wkt in geometry_wkt_list:
+            ogr.CreateGeometryFromWkt(geometry_wkt)
+    print('ogr wkt to geometry', time.time()-now)
