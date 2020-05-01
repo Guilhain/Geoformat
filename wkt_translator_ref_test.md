@@ -4,6 +4,11 @@
 
 
 # MACBOOK 10
+geoformat geometry to wkt 276.92231607437134
+ogr geometry to wkt 183.0625603199005
+geoformat wkt to geometry 170.15997576713562
+guilabs wkt to geometry 191.86332178115845
+ogr wkt to geometry 71.99556970596313
 
 # WORKSTATION
 iterations: 1 000 000

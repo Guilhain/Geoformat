@@ -1,5 +1,7 @@
 import time
 import warnings
+import ast
+
 
 from tests.data.geometries import POINT, LINESTRING, POLYGON, MULTIPOINT, MULTILINESTRING, MULTIPOLYGON, GEOMETRYCOLLECTION, POINT_WKT, LINESTRING_WKT, POLYGON_WKT, MULTIPOINT_WKT, MULTIPOINT_2_WKT, MULTILINESTRING_WKT, MULTIPOLYGON_WKT, GEOMETRYCOLLECTION_WKT
 
@@ -177,10 +179,26 @@ def wkt_to_geometry(wkt):
     return {'type': upper_case_to_geometry_type[geo_type_txt], 'coordinates': geometry_coordinates_list}
 
 
+def wkt_to_geometry_2(wkt):
+    """
+    Cette fonction permet de transformer une chaine de caractere au format WKT vers Guilabs et d'en dduire son geo_type_txt
+    """
+
+    geo_type_txt = wkt.split('(')[0].strip().upper()
+    geo_type = upper_case_to_geometry_type[geo_type_txt]
+    coordinates_wkt = wkt.split(wkt.split('(')[0].lstrip())[1]
+    coordinates_wkt = coordinates_wkt.replace(' ', ',').replace('(', '[').replace(')', ']')
+    # coordinates_list = eval(coordinates_wkt)
+    coordinates_list = ast.literal_eval(coordinates_wkt)
+    # print(coordinates_list)
+    geometry = {'type': geo_type, 'coordinates': coordinates_list}
+
+    return geometry
+
 def test_wkt_to_geometry(wkt_geometry):
     print(wkt_geometry)
     ogr_gometry_to_json = eval((ogr.CreateGeometryFromWkt(wkt_geometry)).ExportToJson())
-    geoformat_geometry = wkt_to_geometry(wkt_geometry)
+    geoformat_geometry = wkt_to_geometry_2(wkt_geometry)
     if ogr_gometry_to_json != geoformat_geometry:
         message = warnings.warn('{geometry_type} : NOK'.format(geometry_type=ogr_gometry_to_json['type']))
     else:
@@ -215,7 +233,7 @@ if __name__ == '__main__':
     geometry_ogr_list = [
         ogr.CreateGeometryFromJson(str(geometry)) for geometry in geometry_list
     ]
-    it = 1000000
+    it = 10000
     now = time.time()
     for i in range(it):
         for geometry in geometry_list:
@@ -231,17 +249,23 @@ if __name__ == '__main__':
     now = time.time()
     for i in range(it):
         for geometry_wkt in geometry_wkt_list:
-            wkt_to_geometry(geometry_wkt)
-    print('geoformat wkt to geometry', time.time()-now)
-
-    now = time.time()
-    for i in range(it):
-        for geometry_wkt in geometry_wkt_list:
             WKT2Guilabs(geometry_wkt)
     print('guilabs wkt to geometry', time.time()-now)
 
     now = time.time()
     for i in range(it):
         for geometry_wkt in geometry_wkt_list:
-            ogr.CreateGeometryFromWkt(geometry_wkt)
+            wkt_to_geometry(geometry_wkt)
+    print('geoformat wkt to geometry 1', time.time()-now)
+
+    now = time.time()
+    for i in range(it):
+        for geometry_wkt in geometry_wkt_list:
+            wkt_to_geometry_2(geometry_wkt)
+    print('geoformat wkt to geometry 2', time.time()-now)
+
+    now = time.time()
+    for i in range(it):
+        for geometry_wkt in geometry_wkt_list:
+            ogr.CreateGeometryFromWkt(geometry_wkt).ExportToJson()
     print('ogr wkt to geometry', time.time()-now)
