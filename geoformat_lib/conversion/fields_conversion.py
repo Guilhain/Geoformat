@@ -487,37 +487,67 @@ def fields_scan_to_fields_metadata(fields_scan):
     return fields_metadata
 
 
-def recast_field(geolayer, field_name, recast_to, in_list):
+def recast_field(geolayer_to_recast, field_name_to_recast, recast_to, in_list):
+
+    def recast_field_value(field_value_list, _recast_to):
+
+        for i_value, field_value in enumerate(field_value_list):
+            field_value_type = type(field_value)
+            if field_value_type == list:
+                field_value_list[i_value] = recast_field_value(field_value_list=field_value, _recast_to=_recast_to)
+            else:
+                if field_value_type != _recast_to:
+                    field_value = _recast_to(field_value)
+                    field_value_list[i_value] = field_value
+
+        return field_value_list
 
     print('recast_to', recast_to)
     print('in_list', in_list)
-    for i_feat, feature in geolayer['features']:
+    for i_feat, feature in geolayer_to_recast['features'].items():
         if 'attributes' in feature:
-            feature_field_name_value = feature['attributes'][field_name]
-            feature_field_name_type = type(feature_field_name_value)
-            if feature_field_name_type != recast_to:
-                feature_field_name_value = recast_to(feature_field_name_value)
-                feature['attributes'][field_name] = feature_field_name_value
+            if field_name_to_recast in feature['attributes']:
+                feature_field_name_value = feature['attributes'][field_name_to_recast]
+                feature_field_name_type = type(feature_field_name_value)
+                if not feature_field_name_type == list:
+                    # if result must be in list
+                    if in_list is True:
+                        #try:
+                        feature_field_name_value = eval(feature_field_name_value)
+                        if not isinstance(feature_field_name_value, list):
+                            feature_field_name_value = [feature_field_name_value]
+                        # except:
+                        #     feature_field_name_value = [feature_field_name_value]
+                        # recast_field_value()
+                    else:
+                        feature_field_name_value = [feature_field_name_value]
+                print(feature_field_name_value)
+                feature_field_name_value = recast_field_value(field_value_list=feature_field_name_value, _recast_to=recast_to)
+                # if output not in list
+                if not in_list:
+                    feature_field_name_value = feature_field_name_value[0]
+                # saving recasting data
+                feature['attributes'][field_name_to_recast] = feature_field_name_value
 
-    return geolayer
+    return geolayer_to_recast
 
 
 if __name__ == '__main__':
 
     from tests.data.geolayers import geolayer_attributes_only
     import pprint
-    fields_scan = geolayer_fields_type_scan(geolayer=geolayer_attributes_only, try_to_force_type=False)
+    geolayer = geolayer_attributes_only
+    fields_scan = geolayer_fields_type_scan(geolayer=geolayer, try_to_force_type=True)
     geolayer_metadata = fields_scan_to_fields_metadata(fields_scan)
     if geolayer_metadata:
-        geolayer_attributes_only['metadata']['fields'] = geolayer_metadata
-        # pprint.pprint(fields_scan)
-        # pprint.pprint(geolayer_metadata)
+        geolayer['metadata']['fields'] = geolayer_metadata
         for field_name, field_dict in fields_scan.items():
             if field_dict['field_recast'] is True:
-                print('TRUE')
-                geolayer_attributes_only = recast_field(geolayer=geolayer_attributes_only,
-                                                        field_name=field_name,
-                                                        recast_to=field_dict['field_type'],
-                                                        in_list=field_dict['field_list'])
+                print('TRUE', field_name, field_dict)
+                geolayer = recast_field(geolayer_to_recast=geolayer,
+                                        field_name_to_recast=field_name,
+                                        recast_to=field_dict['field_type'],
+                                        in_list=field_dict['field_list'])
 
-        print(geolayer_attributes_only)
+        print(geolayer)
+        pprint.pprint(geolayer['features'])
