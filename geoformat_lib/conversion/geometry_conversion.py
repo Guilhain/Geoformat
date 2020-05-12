@@ -1,18 +1,10 @@
 import copy
-# import struct
 
 import geoformat
-from geoformat_lib.conversion.bytes_conversion import big_endian_wkb_geometry_type_to_geometry_type, geometry_type_to_wkb_geometry_type, int_to_4_bytes_integer,  float_to_double_8_bytes_array,  coordinates_list_to_bytes, integer_4_bytes_to_int, double_8_bytes_to_float
+from geoformat_lib.conversion.bytes_conversion import big_endian_wkb_geometry_type_to_geometry_type, \
+    geometry_type_to_wkb_geometry_type, int_to_4_bytes_integer, coordinates_list_to_bytes, integer_4_bytes_to_int, \
+    double_8_bytes_to_float
 
-# big_endian_wkb_geometry_type_to_geometry_type = {
-#     b'\x00\x00\x00\x01': 'Point',
-#     b'\x00\x00\x00\x02': 'LineString',
-#     b'\x00\x00\x00\x03': 'Polygon',
-#     b'\x00\x00\x00\x04': 'MultiPoint',
-#     b'\x00\x00\x00\x05': 'MultiLineString',
-#     b'\x00\x00\x00\x06': 'MultiPolygon',
-#     b'\x00\x00\x00\x07': 'GeometryCollection',
-# }
 geometry_type_to_dimension = {
     'Point': 2,
     'LineString': 2,
@@ -21,15 +13,7 @@ geometry_type_to_dimension = {
     'MultiLineString': 2,
     'MultiPolygon': 2,
 }
-# geometry_type_to_wkb_geometry_type = {
-#     'POINT': b'\x00\x00\x00\x01',
-#     'LINESTRING': b'\x00\x00\x00\x02',
-#     'POLYGON': b'\x00\x00\x00\x03',
-#     'MULTIPOINT': b'\x00\x00\x00\x04',
-#     'MULTILINESTRING': b'\x00\x00\x00\x05',
-#     'MULTIPOLYGON': b'\x00\x00\x00\x06',
-#     'GEOMETRYCOLLECTION': b'\x00\x00\x00\x07',
-# }
+
 geometry_type_to_upper_case = {
     'Point': 'POINT',
     'LineString': 'LINESTRING',
@@ -92,12 +76,10 @@ def coordinates_to_2d_coordinates(coordinates):
 
 
 def geometry_to_2d_geometry(geometry, bbox=True):
-    geometry_collection = geometry_to_geometry_collection(geometry, bbox=bbox,
-                                                                    geometry_type_filter=geometry['type'])
+    geometry_collection = geometry_to_geometry_collection(geometry, bbox=bbox, geometry_type_filter=geometry['type'])
     for i_geom, geom in enumerate(geometry_collection['geometries']):
         new_geometry_type = geometry_type_to_2d_geometry_type(geom['type'])
-        new_geometry = {'type': new_geometry_type}
-        new_geometry['coordinates'] = coordinates_to_2d_coordinates(geom['coordinates'])
+        new_geometry = {'type': new_geometry_type, 'coordinates': coordinates_to_2d_coordinates(geom['coordinates'])}
         if bbox:
             if 'bbox' in geom:
                 bbox = bbox_extent_to_2d_bbox_extent(geom['bbox'])
@@ -133,7 +115,7 @@ def geolayer_to_2d_geolayer(input_geolayer):
     for i_feat in input_geolayer['features']:
         input_feature = input_geolayer['features'][i_feat]
         if 'feature_serialize' in input_geolayer['metadata']:
-            if input_geolayer['metadata']['feature_serialize'] == True:
+            if input_geolayer['metadata']['feature_serialize'] is True:
                 input_feature = eval(input_feature)
 
         output_feature = copy.deepcopy(input_feature)
@@ -144,7 +126,7 @@ def geolayer_to_2d_geolayer(input_geolayer):
             output_feature['geometry'] = new_geometry
 
         if 'feature_serialize' in input_geolayer['metadata']:
-            if input_geolayer['metadata']['feature_serialize'] == True:
+            if input_geolayer['metadata']['feature_serialize'] is True:
                 output_feature = str(output_feature)
 
         new_geolayer['features'][i_feat] = output_feature
@@ -204,7 +186,7 @@ def geometry_to_geometry_collection(geometry, geometry_type_filter=None, bbox=Tr
 
             return geometry_collection
         else:
-            print('geometry type non compatible with geometry in geoformat_lib :', geometry_type_filter )
+            print('geometry type non compatible with geometry in geoformat_lib :', geometry_type_filter)
 
     if geometry_type.upper() == 'GEOMETRYCOLLECTION':
         geometry_list = []
@@ -213,7 +195,7 @@ def geometry_to_geometry_collection(geometry, geometry_type_filter=None, bbox=Tr
         for geometry in geometry['geometries']:
             if geometry['type'].upper() in geometry_type_filter:
                 if bbox:
-                    if not 'bbox' in geometry:
+                    if 'bbox' not in geometry:
                         bbox = geoformat.coordinates_to_bbox(geometry['coordinates'])
                         if not bbox_geometry_collection:
                             bbox_geometry_collection = bbox
@@ -289,77 +271,6 @@ def geometry_to_wkb(geometry, endian_big=True):
     :return: output bytes geometry in wkb format
     """
 
-    # def int_to_4_bytes_integer(integer_value, integer_endian_big=True):
-    #     """
-    #     make translation between int type value to 4 bytes value.
-    #     Optionally you can choose output bytes endian
-    #
-    #     :param integer_value: integer value
-    #     :param integer_endian_big: True if output big endian / False if output little endian
-    #     :return: input value in 4 bytes
-    #     """
-    #     if integer_endian_big is True:
-    #         struct_format = ">i"
-    #     else:
-    #         struct_format = "<i"
-    #
-    #     return bytearray(struct.pack(struct_format, integer_value))
-    #
-    # def float_to_double_8_bytes_array(float_value, float_big_endian=True):
-    #     """
-    #     Make translation between float type value to 8 bytes value.
-    #     Optionally you can choose output bytes endian
-    #
-    #     :param float_value: float value
-    #     :param float_big_endian: True if output big endian / False if output little endian
-    #     :return: input value in 8 bytes
-    #     """
-    #     if float_big_endian is True:
-    #         struct_format = ">d"
-    #     else:
-    #         struct_format = "<d"
-    #
-    #     return bytearray(struct.pack(struct_format, float_value))
-    #
-    # def coordinates_list_to_bytes(coordinates_list, coordinates_big_endian=True):
-    #     """
-    #     Transform a list of coordinates to bytes value.
-    #     Optionally you can choose the output endian.
-    #
-    #     :param coordinates_list: list of coordinates.
-    #     :param coordinates_big_endian: True if output big endian / False if output little endian.
-    #     :return: coordinates in bytes value.
-    #     """
-    #
-    #     def coordinates_to_bytes(coordinates, float_big_endian=True):
-    #         """
-    #         Transform coordinates to bytes.
-    #         Optionally you can choose the output endian.
-    #
-    #         :param coordinates:
-    #         :param float_big_endian:
-    #         :return: coordinates in bytes value.
-    #         """
-    #         (x, y) = coordinates
-    #         x_bytes = float_to_double_8_bytes_array(float_value=x, float_big_endian=float_big_endian)
-    #         y_bytes = float_to_double_8_bytes_array(float_value=y, float_big_endian=float_big_endian)
-    #
-    #         return x_bytes + y_bytes
-    #
-    #     first_coord = coordinates_list[0]
-    #     if isinstance(first_coord, (list, tuple)):
-    #         bytes_coordinates = int_to_4_bytes_integer(len(coordinates_list), integer_endian_big=coordinates_big_endian)
-    #         for coord in coordinates_list:
-    #             bytes_coordinates += coordinates_list_to_bytes(coordinates_list=coord,
-    #                                                            coordinates_big_endian=coordinates_big_endian)
-    #     elif isinstance(first_coord, (float, int)):
-    #         bytes_coordinates = coordinates_to_bytes(coordinates=coordinates_list,
-    #                                                  float_big_endian=coordinates_big_endian)
-    #     else:
-    #         raise ValueError
-    #
-    #     return bytes_coordinates
-
     # START geometry_to_wkb
     if endian_big is True:
         b_endian = b'\x00'
@@ -404,43 +315,6 @@ def wkb_to_geometry(wkb_geometry):
     :param wkb_geometry: input wkb bytes
     :return: geoformat geometry (geojson like)
     """
-
-    # def double_8_bytes_to_float(double_8_bytes, double_big_endian, double_dimension=2):
-    #     """
-    #     Make translation between dimension * 8 bytes value to float type value.
-    #     You have to give the endian of data and dimension of coordinates.
-    #
-    #     :param double_8_bytes: coordinates value in 8 bytes
-    #     :param double_big_endian: the endian order of your bytes
-    #     :param double_dimension: number of dimension (default 2) for your coordinates
-    #     :return: float tuple of coordinates
-    #     """
-    #     if double_big_endian is True:
-    #         struct_format = ">{dim}d".format(dim=double_dimension)
-    #     elif double_big_endian is False:
-    #         struct_format = "<{dim}d".format(dim=double_dimension)
-    #     else:
-    #         raise ValueError('endian_big must be a bool type')
-    #
-    #     return struct.unpack(struct_format, double_8_bytes)
-    #
-    # def integer_4_bytes_to_int(integer_4_bytes, integer_endian_big):
-    #     """
-    #     Make translation between integer 4 bytes value to integer type value.
-    #     You have to give the endian of data and double_dimension of coordinates.
-    #
-    #     :param integer_4_bytes: coordinates value in 8 bytes
-    #     :param integer_endian_big: the endian of your bytes
-    #     :return: float tuple of coordinates
-    #     """
-    #     if integer_endian_big is True:
-    #         struct_format = ">i"
-    #     elif integer_endian_big is False:
-    #         struct_format = "<i"
-    #     else:
-    #         raise ValueError('endian_big must be a bool type')
-    #
-    #     return struct.unpack(struct_format, integer_4_bytes)[0]
 
     def define_geometry_lenght_in_bytesarray(geometry_b, geometry_start_idx):
         """
