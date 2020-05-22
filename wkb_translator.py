@@ -22,7 +22,6 @@ from tests.data.geometries import (
     GEOMETRYCOLLECTION_WKB_VARYING_ENDIAN,
 )
 
-from geoformat import multi_geometry_to_single_geometry
 from geoformat import wkb_to_geometry, geometry_to_wkb
 
 import time
@@ -107,7 +106,7 @@ if __name__ == "__main__":
     print("\n")
     print("PERF TEST")
 
-    it = 100000
+    it = 1000
     geometry_list = [
         POINT,
         LINESTRING,
