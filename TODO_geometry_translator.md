@@ -1,0 +1,3 @@
+- add creating bbox option for geoformat geometry
+- what we do for EMPTY geometries ?
+- perf test multi change of geometry geojson/wkt/wkb
