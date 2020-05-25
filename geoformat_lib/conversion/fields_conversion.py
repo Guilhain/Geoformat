@@ -61,11 +61,11 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
         # OFTWideStringList = 7
 
 
-    :param geolayer: Input geolayer
+    :param geolayer: input geolayer
     :param field_name: (str/list) field_name that we want to scan. If none we scan all field given in geolayer's
     metadata
     :param try_to_force_type: True if we try to test an other type that given type for field
-    :return: dict with field types paramaters
+    :return: dict with field types parameters
     """
 
     def define_field_type(field_dict, field_value, field_try_to_force_type=False):
@@ -489,18 +489,39 @@ def fields_scan_to_fields_metadata(fields_scan):
 
 def recast_field(geolayer_to_recast, field_name_to_recast, recast_to, in_list):
 
-    def recast_field_value(field_value_list, _recast_to):
+    def recast_value(field_value, recast_to_type):
+        """
+        Recast a typed value (field_value) to another typed (recast_to_type) value.
+        
+        :param field_value: input values in list
+        :param recast_to_type: type to recast
+        :return: value rescasted to new type
+        """
+
+        if isinstance(field_value, list):
+            field_value_list = field_value
+            return_to_list = True
+        else:
+            field_value_list = [field_value]
+            return_to_list = False
 
         for i_value, field_value in enumerate(field_value_list):
             field_value_type = type(field_value)
             if field_value_type == list:
-                field_value_list[i_value] = recast_field_value(field_value_list=field_value, _recast_to=_recast_to)
+                field_value_list[i_value] = recast_value(field_value=field_value, recast_to_type=recast_to_type)
             else:
-                if field_value_type != _recast_to:
-                    field_value = _recast_to(field_value)
+                if field_value_type != recast_to_type:
+                    field_value = recast_to_type(field_value)
                     field_value_list[i_value] = field_value
 
-        return field_value_list
+        if return_to_list:
+            output_value = field_value_list
+        else:
+            output_value = field_value_list[0]
+
+        return output_value
+
+
 
     print('recast_to', recast_to)
     print('in_list', in_list)
@@ -509,38 +530,57 @@ def recast_field(geolayer_to_recast, field_name_to_recast, recast_to, in_list):
             if field_name_to_recast in feature['attributes']:
                 feature_field_name_value = feature['attributes'][field_name_to_recast]
                 feature_field_name_type = type(feature_field_name_value)
-                if not feature_field_name_type == list:
+
+                if feature_field_name_type == list:
+                    # if value in list and output is not in list we have to recast value in str
+                    if in_list is False:
+                        feature_field_name_value = str(feature_field_name_value)
+                else:
                     # if result must be in list
                     if in_list is True:
-                        #try:
-                        feature_field_name_value = eval(feature_field_name_value)
-                        if not isinstance(feature_field_name_value, list):
+                        eval_feature_field_name_value = eval(feature_field_name_value)
+                        if isinstance(eval_feature_field_name_value, list):
+                            feature_field_name_value = eval_feature_field_name_value
+                        else:
                             feature_field_name_value = [feature_field_name_value]
-                        # except:
-                        #     feature_field_name_value = [feature_field_name_value]
-                        # recast_field_value()
-                    else:
-                        feature_field_name_value = [feature_field_name_value]
-                print(feature_field_name_value)
-                feature_field_name_value = recast_field_value(field_value_list=feature_field_name_value, _recast_to=recast_to)
-                # if output not in list
-                if not in_list:
-                    feature_field_name_value = feature_field_name_value[0]
+
+                print('value', feature_field_name_value)
+                # recast value(s)
+                feature_field_name_value = recast_value(field_value=feature_field_name_value, recast_to_type=recast_to)
+                print('recasted value', feature_field_name_value)
+                # # if output not in list
+                # if not in_list:
+                #     feature_field_name_value = feature_field_name_value[0]
                 # saving recasting data
                 feature['attributes'][field_name_to_recast] = feature_field_name_value
 
     return geolayer_to_recast
 
 
+def feature_list_to_geolayer(feature_list):
+    # TODO put in geolayer_conversion.py file
+    # Aims :
+    # get features attributes informations
+    # get features geometries informations
+    pass
+
+
 if __name__ == '__main__':
 
-    from tests.data.geolayers import geolayer_attributes_only
+    from tests.data.geolayers import geolayer_attributes_only, \
+                                     geolayer_attributes_to_force_only, \
+                                     geolayer_attributes_to_force_only_2
     import pprint
     geolayer = geolayer_attributes_only
-    fields_scan = geolayer_fields_type_scan(geolayer=geolayer, try_to_force_type=True)
-    geolayer_metadata = fields_scan_to_fields_metadata(fields_scan)
-    if geolayer_metadata:
-        geolayer['metadata']['fields'] = geolayer_metadata
+    fields_scan = geolayer_fields_type_scan(geolayer=geolayer, try_to_force_type=False)
+    geolayer_fields_metadata = fields_scan_to_fields_metadata(fields_scan)
+    print('METADATA')
+    pprint.pprint(geolayer_fields_metadata)
+    if geolayer_fields_metadata:
+        if not 'metadata' in geolayer:
+            geolayer['metadata'] = {}
+        geolayer['metadata']['fields'] = geolayer_fields_metadata
+        # try to recast fields (if necessary)
         for field_name, field_dict in fields_scan.items():
             if field_dict['field_recast'] is True:
                 print('TRUE', field_name, field_dict)
@@ -548,6 +588,5 @@ if __name__ == '__main__':
                                         field_name_to_recast=field_name,
                                         recast_to=field_dict['field_type'],
                                         in_list=field_dict['field_list'])
-
-        print(geolayer)
+        print('FEATURES')
         pprint.pprint(geolayer['features'])
