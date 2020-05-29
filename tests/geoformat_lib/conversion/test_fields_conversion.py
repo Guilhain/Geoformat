@@ -1796,14 +1796,10 @@ fields_scan_to_fields_metadata_parameters = {
     },
 }
 
+
+
 # geolayer_fields_type_scan
-print(test_function(geoformat.geolayer_fields_type_scan, geolayer_fields_type_scan_parameters)
-)
+print(test_function(geoformat.geolayer_fields_type_scan, geolayer_fields_type_scan_parameters))
 
 # # fields_scan_to_fields_metadata
-# print(
-#     test_function(
-#         geoformat.fields_scan_to_fields_metadata,
-#         fields_scan_to_fields_metadata_parameters,
-#     )
-# )
+print(test_function(geoformat.fields_scan_to_fields_metadata, fields_scan_to_fields_metadata_parameters))
