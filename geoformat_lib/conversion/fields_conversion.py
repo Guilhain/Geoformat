@@ -37,6 +37,15 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
         if try_to_force is True : Date, Time and DateTime type cannot be forced
             # TODO when python 3.7 > we can use fromisoformat
 
+
+    TODO delete bellow key that are not bellow
+    input fields_scan some of this keys are useful (this fields are used in fields_scan_to_fields_metadata()) :
+        "field_type"
+        "field_list"
+        "field_width"
+        "field_precision"
+        "field_index"
+
     when try_to_force_type is True type priority :
              list(str(float(int(bool))
 
@@ -438,27 +447,56 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
 
 def fields_scan_to_fields_metadata(fields_scan):
     """
-    Deduce fields metadata from fields scan result
-        input fields_scan some of this keys are useful:
-            "field_type"
-            "field_list"
-            "field_width"
-            "field_precision"
-            "field_index"
+    Deduce fields metadata from fields scan result.
+
+    list of field's type and  :
+
+        | type          | width    | precision | index    |
+        |---------------|----------|-----------|----------|
+        | 'Integer'     | None     | None      | Optional |
+        | 'IntegerList' | None     | None      | Optional |
+        | 'Real'        | Required | Required  | Optional |
+        | 'RealList'    | Required | Required  | Optional |
+        | 'String'      | Required | None      | Optional |
+        | 'StringList'  | Required | None      | Optional |
+        | 'Binary'      | None     | None      | Optional |
+        | 'Date'        | None     | None      | Optional |
+        | 'Time'        | None     | None      | Optional |
+        | 'DateTime'    | None     | None      | Optional |
+        | 'Boolean'     | None     | None      | Optional |
+
+    structure of fields metadata :
+        dict that contains a dict by fields.
+        fields_metadata = {'field_name' : {}}
+        the field's dict can contains 4 keys
+            type (mandatory):
+            width (optional): required for txt and
+            precision (optional) : required for real
+            index (optional) : field position
+
+        example :
+            field_metadata  = {
+                'field_a': {'type': 'Integer', 'index': 0},
+                'field_b': {'type': 'Real', 'width': 4, 'precision': 2, 'index': 1}
+            }
+
 
     :param fields_scan: result of geolayer_fields_type_scan
     :return: geolayer fields metadata
     """
-
+    # create fields metadata dict
     fields_metadata = {}
+
     # create field_name list ordered by 'field_index' in field_name data
     field_name_list = [None] * len(fields_scan)
     for i_field, (field_name, field_data) in enumerate(fields_scan.items()):
+        # if "field_index" key in field_data we store field_name in field_name_list in 'field_index' order
         if 'field_index' in field_data:
             field_idx = field_data['field_index']
         else:
             field_idx = i_field
         field_name_list[field_idx] = field_name
+
     # loop on fields and create field metadata dict
     for field_name in field_name_list:
         field_metadata_dict = {}
@@ -487,15 +525,34 @@ def fields_scan_to_fields_metadata(fields_scan):
     return fields_metadata
 
 
-def recast_field(geolayer_to_recast, field_name_to_recast, recast_to, in_list):
+def recast_field(geolayer_to_recast, field_name_to_recast, recast_to_type=None, in_list=False, rename_to=None, resize_width=None, resize_precision=None, index=None):
+    """
 
-    def recast_value(field_value, recast_to_type):
+    process :
+        xx. determine if is a list (or must be put in a list)
+        xx. if recast type / width / precision
+            xx.x.
+
+    :param geolayer_to_recast:
+    :param field_name_to_recast:
+    :param recast_to_type:
+    :param in_list:
+    :param rename_to:
+    :param resize_width:
+    :param resize_precision:
+    :param index:
+    :return:
+    """
+
+    def recast_value(field_value, recast_to_type, resize_width, resize_precision):
         """
         Recast a typed value (field_value) to another typed (recast_to_type) value.
-        
-        :param field_value: input values in list
-        :param recast_to_type: type to recast
-        :return: value rescasted to new type
+
+        :param field_value:
+        :param recast_to_type:
+        :param resize_width:
+        :param resize_precision:
+        :return:
         """
 
         if isinstance(field_value, list):
@@ -520,12 +577,45 @@ def recast_field(geolayer_to_recast, field_name_to_recast, recast_to, in_list):
             output_value = field_value_list[0]
 
         return output_value
+        # | type          | width    | precision | index    |
+        # |---------------|----------|-----------|----------|
+        # | 'Integer'     | None     | None      | Optional |
+        # | 'IntegerList' | None     | None      | Optional |
+        # | 'Real'        | Required | Required  | Optional |
+        # | 'RealList'    | Required | Required  | Optional |
+        # | 'String'      | Required | None      | Optional |
+        # | 'StringList'  | Required | None      | Optional |
+        # | 'Binary'      | None     | None      | Optional |
+        # | 'Date'        | None     | None      | Optional |
+        # | 'Time'        | None     | None      | Optional |
+        # | 'DateTime'    | None     | None      | Optional |
+        # | 'Boolean'     | None     | None      | Optional |
 
+    # update metadata
+    # type
+    input_metadata = geolayer_to_recast['metadata'][field_name_to_recast]
+    if recast_to_type:
+        output_metadata = {'type': recast_to_type}
+    else:
+        output_metadata = {'type': input_metadata['type']}
+    # width
+    if recast_to_type not in {'Integer', 'IntegerList', 'Binary', 'Date', 'Time', 'DateTime', 'Boolean'}:
+        if resize_width:
+            output_metadata['width'] = resize_width
+        else:
+            if "width" in input_metadata:
+                output_metadata['width'] = input_metadata['width']
+            else:
+                raise Exception("resize_width must be filled for type : {data_type}".format(data_type=output_metadata['type']))
+    # precision
 
+    # index
 
-    print('recast_to', recast_to)
+    print('recast_to', recast_to_type)
     print('in_list', in_list)
+    # loop over features
     for i_feat, feature in geolayer_to_recast['features'].items():
+        # if attributes in feature
         if 'attributes' in feature:
             if field_name_to_recast in feature['attributes']:
                 feature_field_name_value = feature['attributes'][field_name_to_recast]
@@ -546,7 +636,7 @@ def recast_field(geolayer_to_recast, field_name_to_recast, recast_to, in_list):
 
                 print('value', feature_field_name_value)
                 # recast value(s)
-                feature_field_name_value = recast_value(field_value=feature_field_name_value, recast_to_type=recast_to)
+                feature_field_name_value = recast_value(field_value=feature_field_name_value, recast_to_type=recast_to_type)
                 print('recasted value', feature_field_name_value)
                 # # if output not in list
                 # if not in_list:
@@ -577,7 +667,7 @@ if __name__ == '__main__':
     print('METADATA')
     pprint.pprint(geolayer_fields_metadata)
     if geolayer_fields_metadata:
-        if not 'metadata' in geolayer:
+        if 'metadata' not in geolayer:
             geolayer['metadata'] = {}
         geolayer['metadata']['fields'] = geolayer_fields_metadata
         # try to recast fields (if necessary)
@@ -586,7 +676,7 @@ if __name__ == '__main__':
                 print('TRUE', field_name, field_dict)
                 geolayer = recast_field(geolayer_to_recast=geolayer,
                                         field_name_to_recast=field_name,
-                                        recast_to=field_dict['field_type'],
+                                        recast_to_type=field_dict['field_type'],
                                         in_list=field_dict['field_list'])
         print('FEATURES')
         pprint.pprint(geolayer['features'])
