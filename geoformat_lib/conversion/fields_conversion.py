@@ -525,9 +525,14 @@ def fields_scan_to_fields_metadata(fields_scan):
     return fields_metadata
 
 
-def recast_field(geolayer_to_recast, field_name_to_recast, recast_to_type=None, in_list=False, rename_to=None, resize_width=None, resize_precision=None, index=None):
+def recast_field(geolayer_to_recast,
+                 field_name_to_recast,
+                 recast_to_type=None,
+                 rename_to=None,
+                 resize_width=None,
+                 resize_precision=None,
+                 reindex=None):
     """
-
     process :
         xx. determine if is a list (or must be put in a list)
         xx. if recast type / width / precision
@@ -536,11 +541,10 @@ def recast_field(geolayer_to_recast, field_name_to_recast, recast_to_type=None, 
     :param geolayer_to_recast:
     :param field_name_to_recast:
     :param recast_to_type:
-    :param in_list:
     :param rename_to:
     :param resize_width:
     :param resize_precision:
-    :param index:
+    :param reindex:
     :return:
     """
 
@@ -567,9 +571,21 @@ def recast_field(geolayer_to_recast, field_name_to_recast, recast_to_type=None, 
             if field_value_type == list:
                 field_value_list[i_value] = recast_value(field_value=field_value, recast_to_type=recast_to_type)
             else:
+                # recast value
                 if field_value_type != recast_to_type:
                     field_value = recast_to_type(field_value)
-                    field_value_list[i_value] = field_value
+                # change precision
+                if field_value_type == float and resize_precision:
+                    field_value = round(field_value, resize_precision)
+                # change width
+                if field_value_type in {str, float} and resize_width:
+                    if field_value_type is float:
+                        field_value = str(field_value)
+                    field_value = field_value[:resize_width]
+                    if field_value_type is float:
+                        field_value = float(field_value)
+                # save value
+                field_value_list[i_value] = field_value
 
         if return_to_list:
             output_value = field_value_list
@@ -577,29 +593,16 @@ def recast_field(geolayer_to_recast, field_name_to_recast, recast_to_type=None, 
             output_value = field_value_list[0]
 
         return output_value
-        # | type          | width    | precision | index    |
-        # |---------------|----------|-----------|----------|
-        # | 'Integer'     | None     | None      | Optional |
-        # | 'IntegerList' | None     | None      | Optional |
-        # | 'Real'        | Required | Required  | Optional |
-        # | 'RealList'    | Required | Required  | Optional |
-        # | 'String'      | Required | None      | Optional |
-        # | 'StringList'  | Required | None      | Optional |
-        # | 'Binary'      | None     | None      | Optional |
-        # | 'Date'        | None     | None      | Optional |
-        # | 'Time'        | None     | None      | Optional |
-        # | 'DateTime'    | None     | None      | Optional |
-        # | 'Boolean'     | None     | None      | Optional |
 
     # update metadata
     # type
-    input_metadata = geolayer_to_recast['metadata'][field_name_to_recast]
+    input_metadata = geolayer_to_recast['metadata']['fields'][field_name_to_recast]
     if recast_to_type:
         output_metadata = {'type': recast_to_type}
     else:
         output_metadata = {'type': input_metadata['type']}
     # width
-    if recast_to_type not in {'Integer', 'IntegerList', 'Binary', 'Date', 'Time', 'DateTime', 'Boolean'}:
+    if output_metadata['type'] in {'Real', 'RealList', 'String', 'StringList'}:
         if resize_width:
             output_metadata['width'] = resize_width
         else:
@@ -608,9 +611,40 @@ def recast_field(geolayer_to_recast, field_name_to_recast, recast_to_type=None, 
             else:
                 raise Exception("resize_width must be filled for type : {data_type}".format(data_type=output_metadata['type']))
     # precision
-
+    if output_metadata['type'] in {'Real', 'RealList'}:
+        if resize_precision:
+            output_metadata['precision'] = resize_precision
+        else:
+            if "precision" in input_metadata:
+                output_metadata['precision'] = input_metadata['precision']
+            else:
+                raise Exception(
+                    "resize_precision must be filled for type : {data_type}".format(data_type=output_metadata['type']))
     # index
+    if reindex:
+        output_metadata['index'] = reindex
+    else:
+        if 'index' in input_metadata:
+            output_metadata["index"] = input_metadata['index']
 
+    # write output metadata in geolayer
+    if input_metadata != output_metadata:
+        print("""new metadata : 
+                from {input_metadata}
+                to {output_metadata}""".format(input_metadata=input_metadata, output_metadata=output_metadata))
+        raise
+        geolayer['metadata']['fields'][field_name_to_recast] = output_metadata
+
+    # rename field
+    if rename_to != field_name_to_recast:
+        geolayer['metadata']['fields'][rename_to] = geolayer['metadata']['fields'][field_name_to_recast]
+        del geolayer['metadata']['fields'][field_name_to_recast]
+
+    # value in list or not
+    if output_metadata['type'] in {'IntergerList', 'RealList', 'StringList'}:
+        in_list = True
+    else:
+        in_list = False
     print('recast_to', recast_to_type)
     print('in_list', in_list)
     # loop over features
@@ -636,13 +670,14 @@ def recast_field(geolayer_to_recast, field_name_to_recast, recast_to_type=None, 
 
                 print('value', feature_field_name_value)
                 # recast value(s)
-                feature_field_name_value = recast_value(field_value=feature_field_name_value, recast_to_type=recast_to_type)
+                feature_field_name_value = recast_value(field_value=feature_field_name_value,
+                                                        recast_to_type=recast_to_type,
+                                                        resize_width=resize_width,
+                                                        resize_precision=resize_precision)
                 print('recasted value', feature_field_name_value)
-                # # if output not in list
-                # if not in_list:
-                #     feature_field_name_value = feature_field_name_value[0]
                 # saving recasting data
                 feature['attributes'][field_name_to_recast] = feature_field_name_value
+
 
     return geolayer_to_recast
 
@@ -661,7 +696,7 @@ if __name__ == '__main__':
                                      geolayer_attributes_to_force_only, \
                                      geolayer_attributes_to_force_only_2
     import pprint
-    geolayer = geolayer_attributes_only
+    geolayer = geolayer_attributes_to_force_only
     fields_scan = geolayer_fields_type_scan(geolayer=geolayer, try_to_force_type=False)
     geolayer_fields_metadata = fields_scan_to_fields_metadata(fields_scan)
     print('METADATA')
@@ -676,7 +711,7 @@ if __name__ == '__main__':
                 print('TRUE', field_name, field_dict)
                 geolayer = recast_field(geolayer_to_recast=geolayer,
                                         field_name_to_recast=field_name,
-                                        recast_to_type=field_dict['field_type'],
-                                        in_list=field_dict['field_list'])
+                                        recast_to_type=field_dict['field_type'])
+                                        # in_list=field_dict['field_list']) # TODO remove
         print('FEATURES')
         pprint.pprint(geolayer['features'])
