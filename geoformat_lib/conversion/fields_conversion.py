@@ -545,7 +545,8 @@ def recast_field(geolayer_to_recast,
                  rename_to=None,
                  resize_width=None,
                  resize_precision=None,
-                 reindex=None):
+                 reindex=None,
+                 str_encoding='utf8'):
     """
     process :
         xx. determine if is a list (or must be put in a list)
@@ -562,7 +563,7 @@ def recast_field(geolayer_to_recast,
     :return:
     """
 
-    def recast_value(field_value, recast_to_python_type, resize_width, resize_precision):
+    def recast_value(field_value, recast_to_python_type, resize_width, resize_precision, str_encoding='utf8'):
         """
         Recast a typed value (field_value) to another typed (recast_to_type) value.
 
@@ -586,24 +587,25 @@ def recast_field(geolayer_to_recast,
             if field_value_type == list:
                 field_value_list[i_value] = recast_value(field_value=field_value, recast_to_python_type=recast_to_python_type)
             else:
-                # recast value
-                if field_value_type != recast_to_python_type:
-                    if recast_to_python_type is bytes:
-                        print('type', field_value ,type(field_value))
-                        field_value = bytes(field_value, encoding='utf8')
-                    else:
-                        print('oui', recast_to_python_type, type(field_value), field_value)
-                        field_value = recast_to_python_type(field_value)
-                # change precision
-                if recast_to_python_type == float and resize_precision:
-                    field_value = round(field_value, resize_precision)
-                # change width
-                if recast_to_python_type in {str, float} and resize_width:
-                    if recast_to_python_type is float:
-                        field_value = str(field_value)
-                    field_value = field_value[:resize_width]
-                    if recast_to_python_type is float:
-                        field_value = float(field_value)
+                # we cannot retype a None value
+                if field_value is not None:
+                    # recast value
+                    if field_value_type != recast_to_python_type:
+                        if recast_to_python_type is bytes and field_value_type is str:
+                            field_value = eval(field_value)
+                        else:
+                            field_value = recast_to_python_type(field_value)
+                    # change precision
+                    if recast_to_python_type == float and resize_precision:
+                        field_value = round(field_value, resize_precision)
+                    # change width
+                    if recast_to_python_type in {str, float} and resize_width:
+                        if recast_to_python_type is float:
+                            field_value = str(field_value)
+                        field_value = field_value[:resize_width]
+                        if recast_to_python_type is float:
+                            field_value = float(field_value)
+
                 # save value
                 field_value_list[i_value] = field_value
 
@@ -696,7 +698,8 @@ def recast_field(geolayer_to_recast,
                 feature_field_name_value = recast_value(field_value=feature_field_name_value,
                                                         recast_to_python_type=recast_to_python_type,
                                                         resize_width=resize_width,
-                                                        resize_precision=resize_precision)
+                                                        resize_precision=resize_precision,
+                                                        str_encoding=str_encoding)
                 print('\t\toriginal value', ori_feature_field_name_value)
                 print('\t\trecasted value', feature_field_name_value)
                 if type(ori_feature_field_name_value) != type(feature_field_name_value):
@@ -721,8 +724,8 @@ if __name__ == '__main__':
                                      geolayer_attributes_to_force_only, \
                                      geolayer_attributes_to_force_only_2
     import pprint
-    geolayer = geolayer_attributes_to_force_only
-    fields_scan = geolayer_fields_type_scan(geolayer=geolayer, try_to_force_type=True)
+    geolayer = geolayer_attributes_to_force_only_2
+    fields_scan = geolayer_fields_type_scan(geolayer=geolayer, try_to_force_type=False)
     geolayer_fields_metadata = fields_scan_to_fields_metadata(fields_scan)
     print('METADATA')
     pprint.pprint(geolayer_fields_metadata)

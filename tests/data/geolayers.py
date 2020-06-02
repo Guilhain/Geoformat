@@ -38,7 +38,7 @@ geolayer_attributes_to_force_only = {
             "field_time": '18:41:04',  # 6
             # missing intentionaly date_time  # 10
             "field_binary": "b'\\x00\\x00\\x00\\x00\\x04\\x00\\x00\\x00\\x02\\x00\\x00\\x00\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x01?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00'",  # 7
-            "field_boolean": True, # 8
+            "field_boolean": True,  # 8
             #"field_none": None,
         }},
         1: {"attributes": {
