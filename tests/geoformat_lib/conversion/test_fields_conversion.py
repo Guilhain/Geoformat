@@ -1017,7 +1017,7 @@ geolayer_fields_type_scan_parameters = {
                 "values_in_list": False,
                 "values_out_list": True,
                 "field_list": False,
-                "field_type": int,
+                "field_type": bool,
                 "type_int_bits": 28,
                 "field_width": 5,
                 "field_precision": 0,
@@ -1179,7 +1179,7 @@ geolayer_fields_type_scan_parameters = {
                 "values_in_list": False,
                 "values_out_list": True,
                 "field_list": False,
-                "field_type": int,
+                "field_type": bool,
                 "type_int_bits": 28,
                 "field_width": 5,
                 "field_precision": 0,
@@ -1796,10 +1796,8 @@ fields_scan_to_fields_metadata_parameters = {
     },
 }
 
-
-
 # geolayer_fields_type_scan
 print(test_function(geoformat.geolayer_fields_type_scan, geolayer_fields_type_scan_parameters))
 
-# # fields_scan_to_fields_metadata
+# fields_scan_to_fields_metadata
 print(test_function(geoformat.fields_scan_to_fields_metadata, fields_scan_to_fields_metadata_parameters))
