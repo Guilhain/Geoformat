@@ -1,0 +1,53 @@
+import types
+import warnings
+
+
+def print_errors(in_error):
+    if in_error:
+        sentence = ''
+        for error in in_error:
+            (id_parameters, error_message) = error
+            sentence += "\tThe parameters #{} returned errors: \n".format(id_parameters)
+            sentence += "\t\t" + error_message + '\n'
+        return sentence
+    else:
+        return False
+
+
+def test_function(function, test_parameters):
+
+    in_error = []
+    for id_parameters, parameters in test_parameters.items():
+        return_value = parameters['return_value']
+        del parameters['return_value']
+
+        result_value = function(**parameters)
+
+        # if return is a generator we transform it to tuple
+        if isinstance(result_value,  types.GeneratorType):
+            result_value = tuple(result_value)
+
+        if result_value != return_value:
+            in_error.append(
+                (id_parameters, 'ERROR: return value must be {return_value}'.format(return_value=return_value)))
+
+    error_value = print_errors(in_error)
+    if error_value:
+        sentence = '{function_name} KO\n'.format(function_name=function.__name__)
+        sentence += error_value
+        warnings.warn(sentence)
+    else:
+        sentence = '{function_name} OK'.format(function_name=function.__name__)
+
+    return sentence
+
+
+if __name__ == '__main__':
+    import tests.test_grid
+    import tests.geoformat_lib.geoprocessing.connectors.test_predicates
+    import tests.geoformat_lib.geoprocessing.connectors.test_operations
+    import tests.geoformat_lib.geoprocessing.geoparameters.test_lines
+    import tests.geoformat_lib.geoprocessing.test_distance
+    import tests.geoformat_lib.conversion.test_geometry_conversion
+
+

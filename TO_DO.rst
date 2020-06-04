@@ -30,9 +30,19 @@ TODO in master
 
 clean typo in functions :
     - segment_intersects_segment
-    - segment_intersects_bbox
+    ✔ segment_intersects_bbox
 
+grid_index_origin
+----------------
 
+Concern this functions :
+
+To do :
+- transform parameter x_grid_origin and y_grid_origin to a simple point named grid_origin_point
+- allow to have an mesh size different for height and width (allow rectangular grid) and update process to
+compute automatically mesh size
+- update test
+- put all concerned functions in a separate module
 
 Convex Hull
 --------------
@@ -40,9 +50,16 @@ Convex Hull
 sources : https://en.wikibooks.org/wiki/Algorithm_Implementation/Geometry/Convex_hull/Monotone_chain
 
 
+Distance
+----------
+- create function to calculate distance between (point / segment / bbox)
+- allow to uses different distances types like (Euclidean, Manhattan, Minkowski, Tchebychev ...)
+- create generic function st_distance() between two geometries
+
+
 BUGS
 =====
-- 2 functions seems to do the same thing : multi_geom_to_single_geom AND multi_to_single_geom (who is named compatible
+- 2 functions seems to do the same thing : multi_geometry_to_single_geometry AND multi_to_single_geom (who is named compatible
 with multi_to_single_geom_layer)
 - expertise this function : upgrade_geometry()
 
