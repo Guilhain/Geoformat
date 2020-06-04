@@ -213,12 +213,8 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
                                 if field_dict["type_int_bits"] < int_size:
                                     field_dict["type_int_bits"] = int_size
 
-                            # try to binary
-                            if value_type != bytes:
-                                bin_value = force_value(value, bytes)
-                                if bin_value:
-                                    field_dict["tmp_field_type"].update({bytes})
-                            else:
+                            # for bytes value
+                            if value_type is bytes:
                                 field_dict["tmp_field_type"].update({bytes})
 
                 # if not try to force
@@ -368,7 +364,7 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
                 field_type_set = {int}
                 fields_scan[field_name]['field_precision'] = 0
                 str_force = False
-            # here
+            # bytes
             if bytes in fields_scan[field_name]['tmp_field_type'] and float in fields_scan[field_name][
                 'tmp_field_type'] and int in fields_scan[field_name]['tmp_field_type'] and len(fields_scan[field_name][
                 'tmp_field_type']) == 3:
@@ -396,7 +392,6 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
             # force in str
             if str_force is True:
                 field_type_set = {str}
-
             fields_scan[field_name]['tmp_field_type'] = field_type_set
 
         # if try_to_force is False
@@ -429,7 +424,7 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
         if len(field_name_dict['tmp_field_type']) == 0:
             idx = field_name_dict['tmp_field_type']['field_index']
             print('None field', field_name, idx)
-            # TODO add option for None field
+            # TODO add option for None field /  delete field and reindex field index
 
         field_type = list(field_name_dict['tmp_field_type'])[0]
         field_name_dict['field_type'] = field_type
@@ -440,17 +435,13 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
         if field_name_dict['field_type'] in {str, int, float}:
             if field_name_dict['values_in_list'] is True and field_name_dict['values_out_list'] is False:
                 type_list = True
-            # else:
-            #     if field_name_dict['values_in_list'] is True and field_name_dict['values_out_list'] is True and \
-            #             field_name_dict['field_recast']:
-            #         print(field_name, field_name_dict['field_type'])
-            #         print(field_name, '1 LIST', 'tRUE')
-            #         type_list = True
+
         field_name_dict['field_list'] = type_list
 
     # determine if field must be recast
     for field_name, field_name_dict in fields_scan.items():
-        if len(field_name_dict['native_type']) > 1 or field_name_dict['native_type'] != field_name_dict['tmp_field_type']:
+        if len(field_name_dict['native_type']) > 1 or \
+                field_name_dict['native_type'] != field_name_dict['tmp_field_type']:
             field_name_dict['field_recast'] = True
         if field_name_dict['field_type'] in {str, int, float}:
             if field_name_dict['values_in_list'] is True and field_name_dict['values_out_list'] is True:
@@ -703,9 +694,10 @@ def recast_field(geolayer_to_recast,
                             feature_field_name_value = eval_feature_field_name_value
                         else:
                             feature_field_name_value = [feature_field_name_value]
-                ori_feature_field_name_value = feature_field_name_value
 
                 # recast value(s)
+                import copy
+                ori_feature_field_name_value = copy.deepcopy(feature_field_name_value)
                 feature_field_name_value = recast_value(field_value=feature_field_name_value,
                                                         recast_value_to_python_type=recast_to_python_type,
                                                         resize_value_width=resize_width,
