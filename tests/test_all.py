@@ -6,9 +6,10 @@ def print_errors(in_error):
     if in_error:
         sentence = ''
         for error in in_error:
-            (id_parameters, error_message) = error
+            (id_parameters, error_message, returned_values) = error
             sentence += "\tThe parameters #{} returned errors: \n".format(id_parameters)
             sentence += "\t\t" + error_message + '\n'
+            sentence += "\t\t" + returned_values + '\n'
         return sentence
     else:
         return False
@@ -29,7 +30,9 @@ def test_function(function, test_parameters):
 
         if result_value != return_value:
             in_error.append(
-                (id_parameters, 'ERROR: return value must be {return_value}'.format(return_value=return_value)))
+                (id_parameters,
+                 'ERROR: return value must be {return_value}'.format(return_value=return_value),
+                 'ERROR: function return this {result_value}'.format(result_value=result_value)))
 
     error_value = print_errors(in_error)
     if error_value:
