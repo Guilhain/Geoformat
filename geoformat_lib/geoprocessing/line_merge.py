@@ -1,9 +1,9 @@
-from geoformat_lib.conversion.geometry_conversion import multi_geometry_to_single_geometry, geometry_to_geometry_collection
+from geoformat_lib.conversion.geometry_conversion import multi_geometry_to_single_geometry, \
+                                                         geometry_to_geometry_collection
 from geoformat_lib.geoprocessing.connectors.operations import coordinates_to_bbox
 from geoformat_lib.geoprocessing.geoparameters.bbox import bbox_union
 
 
-# TODO add test in tests section
 def line_merge(geometry, bbox=True):
     """
     Returns a (set of) LineString(s) formed by sewing together the constituent line work of a MULTILINESTRING.
@@ -19,7 +19,7 @@ def line_merge(geometry, bbox=True):
             coordinates list.
 
             * hub_point with this two dictionaries we create hub_point that store for each unique point the counting
-            number of times this point appears in the multinlinestring.
+            number of times this point appears in the multilinestring.
 
             * we loop on each point in hub point and we try to know, if this point appears in two line, its position
             (start / end) for each of the lines to which it belongs. At this time you have 3 possibilities :
@@ -176,7 +176,7 @@ def line_merge(geometry, bbox=True):
 
         # add bbox geometry if required
         if bbox:
-            if not 'bbox' in merged_geometry:
+            if 'bbox' not in merged_geometry:
                 merged_geometry['bbox'] = coordinates_to_bbox(merged_geometry['coordinates'])
             if i_geom == 0:
                 bbox_geometry_collection = merged_geometry['bbox']
