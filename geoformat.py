@@ -44,13 +44,20 @@ from geoformat_lib.geoprocessing.connectors.predicates import point_intersects_p
 # operations
 from geoformat_lib.geoprocessing.connectors.operations import coordinates_to_point, segment_to_bbox, coordinates_to_bbox
 
+# Geoprocessing
 # distance
 from geoformat_lib.geoprocessing.distance import euclidean_distance, manhattan_distance, point_vs_segment_distance, \
     euclidean_distance_point_vs_segment
 
+# line merge
+from geoformat_lib.geoprocessing.line_merge import line_merge
+
 # geoparameters -> lines
 from geoformat_lib.geoprocessing.geoparameters.lines import line_parameters, perpendicular_line_parameters_at_point, \
     point_at_distance_with_line_parameters, crossing_point_from_lines_parameters
+
+# geoparameters -> bbox
+from geoformat_lib.geoprocessing.geoparameters.bbox import bbox_union, extent_bbox
 
 # geometry conversions
 from geoformat_lib.conversion.geometry_conversion import bbox_extent_to_2d_bbox_extent, \
@@ -62,7 +69,7 @@ from geoformat_lib.conversion.geometry_conversion import bbox_extent_to_2d_bbox_
 from geoformat_lib.explore_data.print_data import print_features_data_table, print_metadata_field_table
 from geoformat_lib.explore_data.random_geometry import random_point, random_segment, random_bbox
 
-__version__ = 20200424
+__version__ = 20200605
 
 DATA_TYPE = {
     "OFSTBoolean": 1,
@@ -946,44 +953,6 @@ def multi_to_single_geom(geometry, bbox=True):
             yield geometry
 
 
-def multi_to_single_geom_geolayer(geolayer):
-    # creation de l'output en copiant les metadata de l'input
-    geolayer_out = copy.deepcopy(geolayer)
-
-    del geolayer_out['features']
-    if geolayer['metadata']['geometry_ref']['type'].upper() == 'MULTIPOINT':  # 'MultiPoint'
-        geolayer_out['metadata']['geometry_ref']['type'] = 'Point'
-    elif geolayer['metadata']['geometry_ref']['type'].upper() == 'MULTILINESTRING':  # 'MultiLineString'
-        geolayer_out['metadata']['geometry_ref']['type'] = 'LineString'
-    elif geolayer['metadata']['geometry_ref']['type'].upper() == 'MULTIPOLYGON':  # 'MultiPolygon'
-        geolayer_out['metadata']['geometry_ref']['type'] = 'Polygon'
-
-    # boucle et transformation des géométries multi part en single part
-    new_i_feat = 0
-    geolayer_out['features'] = {}
-    for i_feat in geolayer['features']:
-
-        feature = geolayer['features'][i_feat]
-        # if feature is serialized
-        if 'feature_serialize' in geolayer['metadata']:
-            if geolayer['metadata']['feature_serialize']:
-                feature = eval(feature)
-
-        geometry = feature['geometry']
-        for new_geometry in multi_to_single_geom(geometry):
-            new_feature = {'attributes': feature['attributes'],
-                           'geometry': new_geometry}
-
-            # if feature is serialized
-            if 'feature_serialize' in geolayer['metadata']:
-                if geolayer['metadata']['feature_serialize']:
-                    new_feature = str(new_feature)
-
-            geolayer_out['features'][new_i_feat] = new_feature
-            new_i_feat += 1
-
-    return geolayer_out
-
 
 def merge_geometries(geom_a, geom_b, bbox=True):
     """
@@ -1341,24 +1310,6 @@ def reproject_geolayer(geolayer, out_crs, in_crs=None, bbox_extent=True):
         geolayer['metadata']['geometry_ref']['extent'] = bbox_extent
 
     return geolayer
-
-
-def extent_bbox(bbox, extent):
-    (x_min, y_min, x_max, y_max) = bbox
-    x_min = x_min - extent
-    y_min = y_min - extent
-    x_max = x_max + extent
-    y_max = y_max + extent
-
-    return x_min, y_min, x_max, y_max
-
-
-def bbox_union(bbox_a, bbox_b):
-    """ realize union between to given bbox"""
-    (x_min_a, y_min_a, x_max_a, y_max_a) = bbox_a
-    (x_min_b, y_min_b, x_max_b, y_max_b) = bbox_b
-
-    return min(x_min_a, x_min_b), min(y_min_a, y_min_b), max(x_max_a, x_max_b), max(y_max_a, y_max_b)
 
 
 def bbox_to_polygon_coordinates(bbox):
