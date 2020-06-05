@@ -1,7 +1,11 @@
 import copy
 import struct
 
-import geoformat
+import geoformat  #
+# from geoformat import GEOFORMAT_GEOMETRY_TYPE
+from geoformat_lib.geoprocessing.connectors.operations import coordinates_to_bbox
+from geoformat_lib.geoprocessing.geoparameters.bbox import bbox_union
+
 
 
 def bbox_extent_to_2d_bbox_extent(bbox_extent):
@@ -56,7 +60,7 @@ def geometry_to_2d_geometry(geometry, bbox=True):
             if 'bbox' in geom:
                 bbox = bbox_extent_to_2d_bbox_extent(geom['bbox'])
             else:
-                bbox = geoformat.coordinates_to_bbox(new_geometry['coordinates'])
+                bbox = coordinates_to_bbox(new_geometry['coordinates'])
 
             new_geometry['bbox'] = bbox
 
@@ -153,7 +157,7 @@ def geometry_to_geometry_collection(geometry, geometry_type_filter=None, bbox=Tr
                 if 'bbox' in geometry:
                     bbox = geometry['bbox']
                 else:
-                    bbox = geoformat.coordinates_to_bbox(geometry['coordinates'])
+                    bbox = coordinates_to_bbox(geometry['coordinates'])
                 geometry_collection['bbox'] = bbox
 
             return geometry_collection
@@ -168,11 +172,11 @@ def geometry_to_geometry_collection(geometry, geometry_type_filter=None, bbox=Tr
             if geometry['type'].upper() in geometry_type_filter:
                 if bbox:
                     if not 'bbox' in geometry:
-                        bbox = geoformat.coordinates_to_bbox(geometry['coordinates'])
+                        bbox = coordinates_to_bbox(geometry['coordinates'])
                         if not bbox_geometry_collection:
                             bbox_geometry_collection = bbox
                         else:
-                            bbox_geometry_collection = geoformat.bbox_union(bbox_geometry_collection, bbox)
+                            bbox_geometry_collection = bbox_union(bbox_geometry_collection, bbox)
                         geometry['bbox'] = bbox
 
                 geometry_list.append(geometry)
@@ -206,18 +210,20 @@ def format_coordinates(coordinates_list, format_type=None, precision=None):
     return tmp_list
 
 
-def multi_geometry_to_single_geometry(geometry):
+def multi_geometry_to_single_geometry(geometry, bbox=True):
     """
     Iterator in given geometry and send single geometry (Point, LineString, Polygon) if geometry is a multigeometry.
     Works with GeometryCollection
     """
 
-    if geometry['type'].upper() == 'GEOMETRYCOLLECTION':  # 'GeometryCollection'
+    if geometry['type'].upper() == 'GEOMETRYCOLLECTION':
         for inside_geometry in geometry['geometries']:
-            for single_geom in multi_geometry_to_single_geometry(inside_geometry):
+            for single_geom in multi_geometry_to_single_geometry(inside_geometry, bbox=bbox):
+                if bbox is True:
+                    single_geom['bbox'] = coordinates_to_bbox(single_geom['coordinates'])
                 yield single_geom
 
-    elif geometry['type'].upper() in ['MULTIPOINT', 'MULTILINESTRING', 'MULTIPOLYGON']:
+    elif geometry['type'].upper() in {'MULTIPOINT', 'MULTILINESTRING', 'MULTIPOLYGON'}:
         if geometry['type'].upper() == 'MULTIPOINT':
             single_geometry_type = 'Point'
         elif geometry['type'].upper() == 'MULTILINESTRING':
@@ -227,10 +233,17 @@ def multi_geometry_to_single_geometry(geometry):
 
         multi_coordinates = geometry['coordinates']
         for coordinates in multi_coordinates:
-            yield {'type': single_geometry_type, 'coordinates': coordinates}
+            output_geometry = {'type': single_geometry_type, 'coordinates': coordinates}
+            if bbox is True:
+                output_geometry['bbox'] = coordinates_to_bbox(coordinates)
+            yield output_geometry
 
     else:
-        yield geometry
+        output_geometry = copy.deepcopy(geometry)
+        if bbox is True:
+            if 'bbox' not in geometry:
+                output_geometry['bbox'] = coordinates_to_bbox(output_geometry['coordinates'])
+        yield output_geometry
 
 
 def geometry_to_wkb(geometry, endian_big=True):
