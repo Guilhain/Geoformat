@@ -1,5 +1,9 @@
+from geoformat_lib.conversion.geometry_conversion import multi_geometry_to_single_geometry, geometry_to_geometry_collection
+from geoformat_lib.geoprocessing.connectors.operations import coordinates_to_bbox
+from geoformat_lib.geoprocessing.geoparameters.bbox import bbox_union
 
 
+# TODO add test in tests section
 def line_merge(geometry, bbox=True):
     """
     Returns a (set of) LineString(s) formed by sewing together the constituent line work of a MULTILINESTRING.
@@ -38,7 +42,7 @@ def line_merge(geometry, bbox=True):
                     - pass_point (bool) : if the geometry to which the point belongs has already been modified,
                      then it is not modified and pass_point is True.
 
-                for each of 3 possibilites we create a new under geometry (result_part_coordinates) that we store step
+                for each of 3 possibilities we create a new under geometry (result_part_coordinates) that we store step
                 by step in final_ordinates if pass_point is False and for_point_computed_idx_geom.
 
             * Then we recreate a new geometry with data in final_coordinates and we add non concerned, by merging, geometries (geometries
@@ -47,7 +51,8 @@ def line_merge(geometry, bbox=True):
 
         start_dict = {}
         end_dict = {}
-        single_geom_list = list(multi_to_single_geom(multilinestring, bbox=False))
+        # TODO replace list to generator
+        single_geom_list = list(multi_geometry_to_single_geometry(multilinestring, bbox=False))
 
         for i_part_geom, single_geom in enumerate(single_geom_list):
             # begin
