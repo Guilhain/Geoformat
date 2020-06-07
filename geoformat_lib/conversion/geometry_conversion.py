@@ -6,8 +6,6 @@ import geoformat  #
 from geoformat_lib.geoprocessing.connectors.operations import coordinates_to_bbox
 from geoformat_lib.geoprocessing.geoparameters.bbox import bbox_union
 
-
-
 def bbox_extent_to_2d_bbox_extent(bbox_extent):
     mid_idx = int(len(bbox_extent) / 2)
     bbox = (bbox_extent[0], bbox_extent[1], bbox_extent[mid_idx], bbox_extent[mid_idx + 1])
@@ -70,44 +68,6 @@ def geometry_to_2d_geometry(geometry, bbox=True):
         return geometry_collection
     else:
         return geometry_collection['geometries'][0]
-
-
-def geolayer_to_2d_geolayer(input_geolayer):
-    new_geolayer = {'features': {}, 'metadata': copy.deepcopy(input_geolayer['metadata'])}
-    input_geometry_type = input_geolayer['metadata']['geometry_ref']['type']
-    if isinstance(input_geometry_type, (list, tuple)):
-        new_geometry_type = []
-        for geom_type in input_geometry_type:
-            new_geometry_type.append(geometry_type_to_2d_geometry_type(geom_type))
-    else:
-        new_geometry_type = geometry_type_to_2d_geometry_type(input_geometry_type)
-    new_geolayer['metadata']['geometry_ref']['type'] = new_geometry_type
-
-    if 'extent' in new_geolayer['metadata']['geometry_ref']:
-        bbox_extent = True
-    else:
-        bbox_extent = False
-
-    for i_feat in input_geolayer['features']:
-        input_feature = input_geolayer['features'][i_feat]
-        if 'feature_serialize' in input_geolayer['metadata']:
-            if input_geolayer['metadata']['feature_serialize'] == True:
-                input_feature = eval(input_feature)
-
-        output_feature = copy.deepcopy(input_feature)
-
-        if 'geometry' in input_feature:
-            input_geometry = input_feature['geometry']
-            new_geometry = geometry_to_2d_geometry(input_geometry, bbox=bbox_extent)
-            output_feature['geometry'] = new_geometry
-
-        if 'feature_serialize' in input_geolayer['metadata']:
-            if input_geolayer['metadata']['feature_serialize'] == True:
-                output_feature = str(output_feature)
-
-        new_geolayer['features'][i_feat] = output_feature
-
-    return new_geolayer
 
 
 def envelope_to_bbox(envelope):
@@ -187,27 +147,70 @@ def geometry_to_geometry_collection(geometry, geometry_type_filter=None, bbox=Tr
         return geometry_collection
 
 
-def format_coordinates(coordinates_list, format_type=None, precision=None):
-    """convert list coordinates to tuple and change precision of coordinates"""
-    tmp_list = [None] * len(coordinates_list)
-    for i_coord, coordinates in enumerate(coordinates_list):
+def format_coordinates(coordinates_list_tuple, format_to_type=None, precision=None, delete_duplicated_coordinates=False):
+    """
+    This function allow to :
+        - change type of coordinate's storage : tuple or list
+        - round coordinates
+        - delete duplicate following coordinates in 
+
+    
+    :param coordinates_list_tuple: 
+    :param format_to_type: 
+    :param precision: 
+    :param delete_duplicated_coordinates: 
+    :return: 
+    """
+    
+    output_coordinates_list_tuple = [None] * len(coordinates_list_tuple)
+    for i_coord, coordinates in enumerate(coordinates_list_tuple):
         if isinstance(coordinates, (int, float)):
-            if isinstance(precision, int):
-                # TODO if same coordinates that precedent then don't write coordinates
+            if precision is not None:
                 coordinates = round(coordinates, precision)
             coord_tuple = coordinates
         elif isinstance(coordinates, (list, tuple)):
-            coord_tuple = format_coordinates(coordinates)
-            if format_type:
-                coord_tuple = format_type(coord_tuple)
+            coord_tuple = format_coordinates(coordinates_list_tuple=coordinates,
+                                             format_to_type=format_to_type,
+                                             precision=precision)
+
+            if delete_duplicated_coordinates is True:
+                if not isinstance(coord_tuple[0], (int, float)):
+                    # scan list of coordinates or list of list of coordinates (don't scan coordinate list)
+                    # if coordinates
+                    retype_to_tuple = False
+                    if isinstance(coord_tuple, tuple):
+                        retype_to_tuple = True
+                        coord_tuple = list(coord_tuple)
+
+                    for i_inside_coord, inside_coordinates in enumerate(coord_tuple):
+                        if i_inside_coord == 0:
+                            duplicate_coordinates_idx_list = []
+                        else:
+                            if previous_coordinates == inside_coordinates:
+                                duplicate_coordinates_idx_list.append(i_inside_coord)
+                        previous_coordinates = inside_coordinates
+
+                    # delete duplicate
+                    if len(duplicate_coordinates_idx_list) > 0:
+                        for idx in reversed(duplicate_coordinates_idx_list):
+                            del coord_tuple[idx]
+                            
+                    # retype to tuple if coord_tuple is originaly a tuple
+                    if retype_to_tuple is True:
+                        coord_tuple = tuple(coord_tuple)
+
+
         else:
             raise TypeError('must be list or tuple containing int or float')
-        tmp_list[i_coord] = coord_tuple
 
-    if format_type:
-        tmp_list = format_type(tmp_list)
+        # save result
+        output_coordinates_list_tuple[i_coord] = coord_tuple
+    
+    # reformat coordinates storage type (list or tuple)
+    if format_to_type:
+        output_coordinates_list_tuple = format_to_type(output_coordinates_list_tuple)
 
-    return tmp_list
+    return output_coordinates_list_tuple
 
 
 def multi_geometry_to_single_geometry(geometry, bbox=True):
