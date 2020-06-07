@@ -4,24 +4,24 @@ import time
 
 # basique multilinestring
 multi_linestring_a = {"type": "MultiLineString",
-                    "coordinates": [
-                                    [[2, 8], [4, 6]],
-                                    [[4, 2], [7, 6]],
-                                    [[4, 2], [4, 6]],
-                                    [[2, 8], [1, 4]],
-                                    [[6, 0], [4, 2]],
-                                    [[10, 3], [7, 6]],
-                                    [[5, 10], [7, 8]],
-                                    [[7, 8], [9, 10]]
-                    ]
+                      "coordinates": [
+                                     [[2, 8], [4, 6]],
+                                     [[4, 2], [7, 6]],
+                                     [[4, 2], [4, 6]],
+                                     [[2, 8], [1, 4]],
+                                     [[6, 0], [4, 2]],
+                                     [[10, 3], [7, 6]],
+                                     [[5, 10], [7, 8]],
+                                     [[7, 8], [9, 10]]
+                      ]
                       }
 # ring with 4 parts
 multi_linestring_b = {"type": "MultiLineString",
                       "coordinates": [
-                                        [[2, 3], [5, 2], [8, 4]],
-                                        [[5, 9], [3, 6]],
-                                        [[3, 6], [2, 3]],
-                                        [[8, 4], [9, 7], [5, 9]],
+                                     [[2, 3], [5, 2], [8, 4]],
+                                     [[5, 9], [3, 6]],
+                                     [[3, 6], [2, 3]],
+                                     [[8, 4], [9, 7], [5, 9]],
 
                       ]
                       }
@@ -73,33 +73,34 @@ merged_multi_linestring = geoformat.line_merge(multi_linestring_e)
 # #path = 'data/FRANCE_IGN/TRONCON_VOIE_FERREE_clean.shp'
 # path = "data/FRANCE_IGN/TRONCON_ROUTE_clean.shp"
 # #path = "data/NATURAL_EARTH_DATA/ne_110m_coastline/ne_110m_coastline.shp"
-# path = "data/FRANCE_IGN/TRONCON_HYDROGRAPHIQUE_clean.shp"
-#
-# id_field_name = 'ID'
-# id_filed_name_postgis = id_field_name.lower()
-# input_layer_name = 'test'
-#
-# geolayer = geoformat.ogr_layer_to_geolayer(path, field_name_filter=['ID'], feature_serialize=True) # , feature_limit=2000000)
-# print(len(geolayer['features']))
-#
-# for line in geoformat.print_metadata_field_table(geolayer):
-#     print(line)
-#
-# geolayer['metadata']['name'] = input_layer_name
-#
-# host = 'db-prod-tc-001.mappy.priv'
-# database = 'tcdev'
-# user = 'tc'
-# pwd = 'tc1234'
-# port = 5432
-# schema_map = 'map'
-# schema_guilhain = 'guilhain'
-# pg_adress_guilhain = "PG: host={} dbname={} user={} password={} port={} schemas={}".format(host,
-#                                                                                            database,
-#                                                                                            user,
-#                                                                                            pwd,
-#                                                                                            port,
-#                                                                                            schema_guilhain)
+path = "data/FRANCE_IGN/TRONCON_HYDROGRAPHIQUE_clean.shp"
+
+id_field_name = 'ID'
+id_filed_name_postgis = id_field_name.lower()
+input_layer_name = 'test'
+
+geolayer = geoformat.ogr_layer_to_geolayer(path, field_name_filter=['ID'], feature_serialize=True) # , feature_limit=2000000)
+print(len(geolayer['features']))
+
+for line in geoformat.print_metadata_field_table(geolayer):
+    print(line)
+
+geolayer['metadata']['name'] = input_layer_name
+
+# compare database
+host = 'db-prod-tc-001.mappy.priv'
+database = 'tcdev'
+user = 'tc'
+pwd = 'tc1234'
+port = 5432
+schema_map = 'map'
+schema_guilhain = 'guilhain'
+pg_adress_guilhain = "PG: host={} dbname={} user={} password={} port={} schemas={}".format(host,
+                                                                                           database,
+                                                                                           user,
+                                                                                           pwd,
+                                                                                           port,
+                                                                                           schema_guilhain)
 #
 # ogr_options = ['OVERWRITE=YES', 'GEOMETRY_NAME=geom']
 # print('nb entitees', len(geolayer['features']))
