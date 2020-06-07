@@ -59,11 +59,14 @@ from geoformat_lib.geoprocessing.geoparameters.lines import line_parameters, per
 # geoparameters -> bbox
 from geoformat_lib.geoprocessing.geoparameters.bbox import bbox_union, extent_bbox
 
-# geometry conversions
+# geometry conversion
 from geoformat_lib.conversion.geometry_conversion import bbox_extent_to_2d_bbox_extent, \
-    geometry_type_to_2d_geometry_type, geometry_to_2d_geometry, geolayer_to_2d_geolayer,\
+    geometry_type_to_2d_geometry_type, geometry_to_2d_geometry, \
     envelope_to_bbox, bbox_to_envelope, geometry_to_geometry_collection, format_coordinates, \
     multi_geometry_to_single_geometry, geometry_to_wkb, wkb_to_geometry
+
+# geolayer conversion
+from geoformat_lib.conversion.geolayer_conversion import multi_to_single_geom_geolayer,  multi_geometry_to_single_geometry_geolayer, geolayer_to_2d_geolayer
 
 # data printing
 from geoformat_lib.explore_data.print_data import print_features_data_table, print_metadata_field_table
