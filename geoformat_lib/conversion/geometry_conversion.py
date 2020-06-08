@@ -147,19 +147,19 @@ def geometry_to_geometry_collection(geometry, geometry_type_filter=None, bbox=Tr
         return geometry_collection
 
 
-def format_coordinates(coordinates_list_tuple, format_to_type=None, precision=None, delete_duplicated_coordinates=False):
+def format_coordinates(coordinates_list_tuple, format_to_type=list, precision=None, delete_duplicated_coordinates=False):
     """
     This function allow to :
-        - change type of coordinate's storage : tuple or list
+        - change type of coordinate's storage
         - round coordinates
         - delete duplicate following coordinates in 
 
     
-    :param coordinates_list_tuple: 
-    :param format_to_type: 
-    :param precision: 
-    :param delete_duplicated_coordinates: 
-    :return: 
+    :param coordinates_list_tuple: tuple or list containing coordinates
+    :param format_to_type: coordinate storage data type (list (by default) or tuple)
+    :param precision: desired number of decimal for coordinates
+    :param delete_duplicated_coordinates: option to delete similar coordinates that follow each other
+    :return: formatted coordinates
     """
     
     output_coordinates_list_tuple = [None] * len(coordinates_list_tuple)
@@ -198,7 +198,6 @@ def format_coordinates(coordinates_list_tuple, format_to_type=None, precision=No
                     # retype to tuple if coord_tuple is originaly a tuple
                     if retype_to_tuple is True:
                         coord_tuple = tuple(coord_tuple)
-
 
         else:
             raise TypeError('must be list or tuple containing int or float')
