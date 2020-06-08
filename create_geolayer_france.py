@@ -1,7 +1,7 @@
 import geoformat
 
-path = 'data/FRANCE/FRANCE_DPT_GENERALIZE_LAMB93.json'
-output_path = 'data/FRANCE/FRANCE_DPT_GENERALIZE_LAMB93_ROUND.json'
+path = 'data/FRANCE/FRANCE_DPT_GENERALIZE_LAMB93.geojson'
+output_path = 'data/FRANCE/FRANCE_DPT_GENERALIZE_LAMB93_ROUND.geojson'
 geolayer = geoformat.ogr_layer_to_geolayer(path)
 
 for i_feat, feature in geolayer['features'].items():
