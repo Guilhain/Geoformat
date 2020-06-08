@@ -1,10 +1,13 @@
 import copy
 import struct
 
-import geoformat  #
-# from geoformat import GEOFORMAT_GEOMETRY_TYPE
+from osgeo import ogr
+
+from geoformat_lib.conf.geometry_variable import GEOMETRY_CODE_TO_GEOMETRY_TYPE
+import geoformat_lib.conf.geometry_variable
 from geoformat_lib.geoprocessing.connectors.operations import coordinates_to_bbox
 from geoformat_lib.geoprocessing.geoparameters.bbox import bbox_union
+
 
 def bbox_extent_to_2d_bbox_extent(bbox_extent):
     mid_idx = int(len(bbox_extent) / 2)
@@ -107,7 +110,7 @@ def geometry_to_geometry_collection(geometry, geometry_type_filter=None, bbox=Tr
         else:
             print('geometry_type_filter must be a geometry type or a list of geometry type')
     else:
-        geometry_type_filter = geoformat.GEOFORMAT_GEOMETRY_TYPE
+        geometry_type_filter = geoformat_lib.conf.geometry_variable.GEOFORMAT_GEOMETRY_TYPE
 
     geometry_type = geometry['type']
     if geometry_type.upper() != 'GEOMETRYCOLLECTION':
@@ -246,6 +249,189 @@ def multi_geometry_to_single_geometry(geometry, bbox=True):
             if 'bbox' not in geometry:
                 output_geometry['bbox'] = coordinates_to_bbox(output_geometry['coordinates'])
         yield output_geometry
+
+
+def ogr_geometry_to_geometry(ogr_geometry, bbox=True):
+    """
+    Convert GDAL/OGR geometry to geoformat geometry
+
+    :param ogr_geometry:
+    :param bbox:
+    :return:
+    """
+
+    def coordinates_loop(geom, bbox_launch):
+
+        bbox = ()
+
+        # if geometry collection
+        if geom.GetGeometryType() == 7:
+            geom_collection_list = []
+            for i, under_geom in enumerate(geom):
+                geom_geojson = ogr_geometry_to_geometry(under_geom, bbox_launch)
+                geom_collection_list.append(geom_geojson)
+
+                if bbox_launch:
+                    if i == 0:
+                        bbox = geom_geojson['bbox']
+                    else:
+                        bbox = bbox_union(bbox, geom_geojson['bbox'])
+
+            return geom_collection_list, tuple(bbox)
+
+        # if point
+        elif geom.GetGeometryType() == 1:
+            return [geom.GetX(), geom.GetY()], (geom.GetX(), geom.GetY(), geom.GetX(), geom.GetY())
+
+        # for linestring, polygon, multipoint, multilinestring, multipolygon
+        else:
+            # iterate over geometries
+            if geom.GetGeometryCount() > 0:
+                coordinates_list = [0] * geom.GetGeometryCount()
+                for j, under_geom in enumerate(geom):
+                    # linearring compose polygon if j > 0 then j is a hole.
+                    # Hole is inside polygon so we do not need to loop on this coordinate
+                    if under_geom.GetGeometryName() == 'LINEARRING' and j > 0:
+                        bbox_launch = False
+                    else:
+                        bbox_launch = True
+
+                    coordinates_list[j], under_bbox = coordinates_loop(under_geom, bbox_launch)
+                    if bbox_launch:
+                        # bbox
+                        if j == 0:
+                            bbox = under_bbox
+                        else:
+                            bbox = bbox_union(bbox, under_bbox)
+
+                return coordinates_list, tuple(bbox)
+
+            # iterate over points
+            if geom.GetPointCount() > 0:
+                coordinates_list = [0] * geom.GetPointCount()
+                for i in range(geom.GetPointCount()):
+                    # coordinates
+                    point = geom.GetPoint(i)
+                    coordinates_list[i] = [point[0], point[1]]
+                    # bbox
+                    if bbox_launch:
+                        if i == 0:
+                            bbox = [point[0], point[1], point[0], point[1]]
+                        else:
+                            if point[0] < bbox[0]:
+                                bbox[0] = point[0]
+                            if point[0] > bbox[2]:
+                                bbox[2] = point[0]
+                            if point[1] < bbox[1]:
+                                bbox[1] = point[1]
+                            if point[1] > bbox[3]:
+                                bbox[3] = point[1]
+
+                return coordinates_list, tuple(bbox)
+
+    dico = {}
+    ogr_geom_type = ogr_geometry.GetGeometryType()
+    dico['type'] = GEOMETRY_CODE_TO_GEOMETRY_TYPE[ogr_geom_type]
+
+    # adding bbox
+    if bbox == True:
+        coordinates, bbox = coordinates_loop(ogr_geometry, True)
+        dico['bbox'] = bbox
+    else:
+        coordinates, bbox = coordinates_loop(ogr_geometry, False)
+
+    # adding coordinates for geometries
+    # if GeometryCollection
+    if ogr_geom_type != 7:
+        dico['coordinates'] = coordinates
+    # for others geometries
+    else:
+        dico['geometries'] = coordinates
+
+    return dico
+
+
+def geometry_to_ogr_geometry(geometry):
+    """
+    Convert geometry to GDAL/OGR geometry
+
+    :param geometry:
+    :return:
+    """
+
+    def coordinates_loop(coordinates, ogr_geom):
+        """
+        2D ONLY -- if 3D change AddPoint_2D by AddPoint and add 3D type in GetGeometryType test.
+        """
+
+        # if geometry collection
+        if ogr_geom.GetGeometryType() == 7:
+            for geojson_geom in coordinates:
+                new_ogr_geom = geometry_to_ogr_geometry(geojson_geom)
+                ogr_geom.AddGeometry(new_ogr_geom)
+
+            return ogr_geom
+
+        # if point
+        elif ogr_geom.GetGeometryType() == 1:
+            ogr_geom.AddPoint_2D(coordinates[0], coordinates[1])
+            return ogr_geom
+
+        # for linestring, polygon, multipoint, multilinestring, multipolygon
+        else:
+            if ogr_geom.GetGeometryType() == 4:
+                under_ogr_geom = ogr.Geometry(ogr.wkbPoint)
+            elif ogr_geom.GetGeometryType() == 6:
+                under_ogr_geom = ogr.Geometry(ogr.wkbPolygon)
+            elif ogr_geom.GetGeometryType() == 3:
+                under_ogr_geom = ogr.Geometry(ogr.wkbLinearRing)
+            elif ogr_geom.GetGeometryType() == 5:
+                under_ogr_geom = ogr.Geometry(ogr.wkbLineString)
+
+            for i, coordinates_list in enumerate(coordinates):
+                if ogr_geom.GetGeometryType() == 2:
+                    if i == 0:
+                        if ogr_geom.GetGeometryName() == 'LINESTRING':
+                            ogr_geom = ogr.Geometry(ogr.wkbLineString)
+                        else:
+                            ogr_geom = ogr.Geometry(ogr.wkbLinearRing)
+                    ogr_geom.AddPoint_2D(coordinates_list[0], coordinates_list[1])
+
+                else:
+                    if i == 0 and ogr_geom.GetGeometryType() == 3:
+                        ogr_geom = ogr.Geometry(ogr.wkbPolygon)
+                    new_geom = coordinates_loop(coordinates_list, under_ogr_geom)
+                    ogr_geom.AddGeometry(new_geom)
+
+            return ogr_geom
+
+    geo_type = geometry['type']
+    if geo_type.upper() == 'POINT':
+        ogr_geom = ogr.Geometry(ogr.wkbPoint)
+    elif geo_type.upper() == 'LINESTRING':
+        ogr_geom = ogr.Geometry(ogr.wkbLineString)
+    elif geo_type.upper() == 'POLYGON':
+        ogr_geom = ogr.Geometry(ogr.wkbPolygon)
+    elif geo_type.upper() == 'MULTIPOINT':
+        ogr_geom = ogr.Geometry(ogr.wkbMultiPoint)
+    elif geo_type.upper() == 'MULTILINESTRING':
+        ogr_geom = ogr.Geometry(ogr.wkbMultiLineString)
+    elif geo_type.upper() == 'MULTIPOLYGON':
+        ogr_geom = ogr.Geometry(ogr.wkbMultiPolygon)
+    elif geo_type.upper() == 'GEOMETRYCOLLECTION':
+        ogr_geom = ogr.Geometry(ogr.wkbGeometryCollection)
+    elif geo_type.upper() == 'NO GEOMETRY':
+        ogr_geom = ogr.Geometry(ogr.wkbNone)
+    elif geo_type.upper() == 'GEOMETRY':
+        ogr_geom = ogr.Geometry(ogr.wkbUnknown)
+
+    if geo_type.upper() != 'NO GEOMETRY':
+        if geo_type.upper() != 'GEOMETRYCOLLECTION':
+            ogr_geom = coordinates_loop(geometry['coordinates'], ogr_geom)
+        else:
+            ogr_geom = coordinates_loop(geometry['geometries'], ogr_geom)
+
+    return ogr_geom
 
 
 def geometry_to_wkb(geometry, endian_big=True):
