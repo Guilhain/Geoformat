@@ -1714,7 +1714,7 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, order_f
             elif driver_name.upper() == OGR_FORMAT_CSV:
                 new_ext = '.csv'
             elif driver_name.upper() == OGR_FORMAT_GEOJSON:
-                new_ext = '.geometry'
+                new_ext = '.geojson'
             else:
                 sys.exit('format non pris en compte')
             new_path = os.path.join(root, layer_name + new_ext)
