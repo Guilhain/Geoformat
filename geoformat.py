@@ -921,42 +921,6 @@ def verify_geom_compatibility(driver_name, metadata_geometry_type):
         return 0
 
 
-def multi_to_single_geom(geometry, bbox=True):
-    """
-        This function explode a given multi part geometry to single part geometry
-    """
-
-    # if geometry collection
-    if geometry['type'].upper() == 'GEOMETRYCOLLECTION':  # 'GeometryCollection'
-        for under_geom in geometry['geometries']:
-            for under_geom_in_under_geom in multi_to_single_geom(under_geom, bbox=bbox):
-                yield under_geom_in_under_geom
-    # for others geometries
-    else:
-        # if multipart geometry
-        if geometry['type'].upper() in ['MULTIPOINT', 'MULTILINESTRING',
-                                        'MULTIPOLYGON']:  # ['MultiPoint', 'MultiLineString', 'MultiPolygon']
-            if geometry['type'].upper() == 'MULTIPOINT':  # 'MultiPoint'
-                new_geometry = {'type': 'Point'}
-            elif geometry['type'].upper() == 'MULTILINESTRING':  # 'MultiLineString'
-                new_geometry = {'type': 'LineString'}
-            elif geometry['type'].upper() == 'MULTIPOLYGON':  # 'MultiPolygon'
-                new_geometry = {'type': 'Polygon'}
-
-            coordinates = geometry['coordinates']
-            for under_geom in coordinates:
-                return_geometry = dict(new_geometry)
-                return_geometry['coordinates'] = under_geom
-                if bbox:
-                    return_geometry['bbox'] = coordinates_to_bbox(under_geom)
-                yield return_geometry
-
-        # if yet single geometry
-        else:
-            yield geometry
-
-
-
 def merge_geometries(geom_a, geom_b, bbox=True):
     """
     geom_a
@@ -1250,7 +1214,7 @@ def reproject_geometry(geometry, in_crs, out_crs, bbox_extent=True):
     :param out_crs: output coordinate system
     :return: output geometry
     """
-    ogr_geometry = geojson_to_ogr_geom(geometry)
+    ogr_geometry = geometry_to_ogr_geom(geometry)
 
     # Assign spatial ref
     ## Input
@@ -1274,7 +1238,7 @@ def reproject_geometry(geometry, in_crs, out_crs, bbox_extent=True):
     ogr_geometry.AssignSpatialReference(in_proj)
     ogr_geometry.TransformTo(out_proj)
 
-    geometry = ogr_geom_to_geojson(ogr_geometry)
+    geometry = ogr_geometry_to_geometry(ogr_geometry)
     if bbox_extent:
         geometry['bbox'] = coordinates_to_bbox(geometry['coordinates'])
 
@@ -1354,12 +1318,12 @@ def union_by_split(geometry_list, split_factor=2):
 
         for i, union_geom in enumerate(union_geom_list):
             if i == 0:
-                ogr_geom_unioned = geojson_to_ogr_geom(union_geom)
+                ogr_geom_unioned = geometry_to_ogr_geom(union_geom)
             else:
-                temp_geom = geojson_to_ogr_geom(union_geom)
+                temp_geom = geometry_to_ogr_geom(union_geom)
                 ogr_geom_unioned = ogr_geom_unioned.Union(temp_geom)
 
-        geojson_unioned = ogr_geom_to_geojson(ogr_geom_unioned)
+        geojson_unioned = ogr_geometry_to_geometry(ogr_geom_unioned)
 
         return geojson_unioned
 
@@ -1368,12 +1332,12 @@ def union_by_split(geometry_list, split_factor=2):
 
             for i, union_geom in enumerate(geometry_list):
                 if i == 0:
-                    ogr_geom_unioned = geojson_to_ogr_geom(union_geom)
+                    ogr_geom_unioned = geometry_to_ogr_geom(union_geom)
                 else:
-                    temp_geom = geojson_to_ogr_geom(union_geom)
+                    temp_geom = geometry_to_ogr_geom(union_geom)
                     ogr_geom_unioned = ogr_geom_unioned.Union(temp_geom)
 
-            geojson_unioned = ogr_geom_to_geojson(ogr_geom_unioned)
+            geojson_unioned = ogr_geometry_to_geometry(ogr_geom_unioned)
 
             return geojson_unioned
 
@@ -1454,7 +1418,15 @@ def grid_index_to_geolayer(grid_index, name='grid_index', crs=None, features_ser
     return geolayer
 
 
-def ogr_geom_to_geojson(ogr_geometry, bbox=True):
+def ogr_geometry_to_geometry(ogr_geometry, bbox=True):
+    """
+    Convert GDAL/OGR geometry to geoformat geometry
+
+    :param ogr_geometry:
+    :param bbox:
+    :return:
+    """
+
     def coordinates_loop(geom, bbox_launch):
 
         bbox = ()
@@ -1463,7 +1435,7 @@ def ogr_geom_to_geojson(ogr_geometry, bbox=True):
         if geom.GetGeometryType() == 7:
             geom_collection_list = []
             for i, under_geom in enumerate(geom):
-                geom_geojson = ogr_geom_to_geojson(under_geom, bbox_launch)
+                geom_geojson = ogr_geometry_to_geometry(under_geom, bbox_launch)
                 geom_collection_list.append(geom_geojson)
 
                 if bbox_launch:
@@ -1546,11 +1518,11 @@ def ogr_geom_to_geojson(ogr_geometry, bbox=True):
     return dico
 
 
-def geojson_to_ogr_geom(geojson):
+def geometry_to_ogr_geom(geometry):
     """
-    Transform geometry to GDAL/OGR geometry
+    Convert geometry to GDAL/OGR geometry
 
-    :param geojson:
+    :param geometry:
     :return:
     """
 
@@ -1562,7 +1534,7 @@ def geojson_to_ogr_geom(geojson):
         # if geometry collection
         if ogr_geom.GetGeometryType() == 7:
             for geojson_geom in coordinates:
-                new_ogr_geom = geojson_to_ogr_geom(geojson_geom)
+                new_ogr_geom = geometry_to_ogr_geom(geojson_geom)
                 ogr_geom.AddGeometry(new_ogr_geom)
 
             return ogr_geom
@@ -1600,7 +1572,7 @@ def geojson_to_ogr_geom(geojson):
 
             return ogr_geom
 
-    geo_type = geojson['type']
+    geo_type = geometry['type']
     if geo_type.upper() == 'POINT':
         ogr_geom = ogr.Geometry(ogr.wkbPoint)
     elif geo_type.upper() == 'LINESTRING':
@@ -1620,11 +1592,11 @@ def geojson_to_ogr_geom(geojson):
     elif geo_type.upper() == 'GEOMETRY':
         ogr_geom = ogr.Geometry(ogr.wkbUnknown)
 
-    if geo_type != 'NO GEOMETRY':
-        if geo_type != 'GEOMETRYCOLLECTION':
-            ogr_geom = coordinates_loop(geojson['coordinates'], ogr_geom)
+    if geo_type.upper() != 'NO GEOMETRY':
+        if geo_type.upper() != 'GEOMETRYCOLLECTION':
+            ogr_geom = coordinates_loop(geometry['coordinates'], ogr_geom)
         else:
-            ogr_geom = coordinates_loop(geojson['geometries'], ogr_geom)
+            ogr_geom = coordinates_loop(geometry['geometries'], ogr_geom)
 
     return ogr_geom
 
@@ -1788,7 +1760,7 @@ def ogr_layer_to_geolayer(path, layer_id=None, field_name_filter=None, driver_na
 
                 # bbox and extent must be computed
                 if bbox_extent or temp_bbox_extent:
-                    geom_json = ogr_geom_to_geojson(geom, True)
+                    geom_json = ogr_geometry_to_geometry(geom, True)
                     if bbox_extent:
                         # modify extent in metadata
                         if geolayer['metadata']['geometry_ref']['extent'] is None:
@@ -1798,7 +1770,7 @@ def ogr_layer_to_geolayer(path, layer_id=None, field_name_filter=None, driver_na
                             extent_bbox = bbox_union(extent_bbox, geom_json['bbox'])
                             geolayer['metadata']['geometry_ref']['extent'] = extent_bbox
                 else:
-                    geom_json = ogr_geom_to_geojson(geom, False)
+                    geom_json = ogr_geometry_to_geometry(geom, False)
 
                 if bbox_filter:
                     feat_bbox = geom_json['bbox']
@@ -1988,7 +1960,7 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, order_f
         - kml
         - xlsx
         - postgresql
-        - geojson
+        - geometry
 
     The geolayer can be #TODO translate "attributaire et/ou géométrique"
 
@@ -2034,7 +2006,7 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, order_f
             elif driver_name.upper() == OGR_FORMAT_CSV:
                 new_ext = '.csv'
             elif driver_name.upper() == OGR_FORMAT_GEOJSON:
-                new_ext = '.geojson'
+                new_ext = '.geometry'
             else:
                 sys.exit('format non pris en compte')
             new_path = os.path.join(root, layer_name + new_ext)
@@ -2149,10 +2121,10 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, order_f
 
         # if geometry in feature
         if 'geometry' in feature_geoformat:
-            # get geometry in geojson format like
+            # get geometry in geometry format like
             geom_json = feature_geoformat['geometry']
             # transform geometry to ogr geometry
-            geom_ogr = geojson_to_ogr_geom(geom_json)
+            geom_ogr = geometry_to_ogr_geom(geom_json)
             # add geometry in ogr feature object
             feature_ogr.SetGeometry(geom_ogr)
 
@@ -2845,7 +2817,7 @@ def create_adjacency_matrix(geolayer, mesh_size=None):
         neighbour_i_feat_list = [value for value in list(set(neighbour_i_feat_list)) if value != i_feat]
 
         # création  de la géométrie du feature A
-        feature_a_ogr_geom = geojson_to_ogr_geom(feature_a['geometry'])
+        feature_a_ogr_geom = geometry_to_ogr_geom(feature_a['geometry'])
         # Même procédé que précédemment pour l'objet B
         for neighbour_i_feat in neighbour_i_feat_list:
             # si le i_feat n'est pas déjà compris dans la matrice de proximité du voisin :
@@ -2860,7 +2832,7 @@ def create_adjacency_matrix(geolayer, mesh_size=None):
                     if geolayer['metadata']['feature_serialize']:
                         feature_b = eval(feature_b)
 
-                feature_b_ogr_geom = geojson_to_ogr_geom(feature_b['geometry'])
+                feature_b_ogr_geom = geometry_to_ogr_geom(feature_b['geometry'])
 
                 if feature_a_ogr_geom.Intersects(feature_b_ogr_geom):
                     matrix_dict['matrix'][i_feat].append(neighbour_i_feat)
