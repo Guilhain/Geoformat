@@ -66,8 +66,8 @@ merged_multi_linestring = geoformat.line_merge(multi_linestring_e)
 #
 #
 # # now we loop on true geometries and test it
-# path = '/home/guilhain/PycharmProjects/tc_data_processes/src/tools/algo_collision/data/tc_lines.geojson'
-# path = '/home/guilhain/PycharmProjects/MAP_1635_2049/data/input/tc_lines_14.geojson'
+# path = '/home/guilhain/PycharmProjects/tc_data_processes/src/tools/algo_collision/data/tc_lines.geometry'
+# path = '/home/guilhain/PycharmProjects/MAP_1635_2049/data/input/tc_lines_14.geometry'
 # # path = '/home/guilhain/PycharmProjects/Geoformat/data/FRANCE_IGN/TRONCON_VOIE_FERREE.shp'
 # path = 'data/FRANCE_IGN/TRONCON_ROUTE_UTF8.shp'
 # #path = 'data/FRANCE_IGN/TRONCON_VOIE_FERREE_clean.shp'
