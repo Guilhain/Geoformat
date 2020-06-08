@@ -1547,6 +1547,13 @@ def ogr_geom_to_geojson(ogr_geometry, bbox=True):
 
 
 def geojson_to_ogr_geom(geojson):
+    """
+    Transform geometry to GDAL/OGR geometry
+
+    :param geojson:
+    :return:
+    """
+
     def coordinates_loop(coordinates, ogr_geom):
         """
         2D ONLY -- if 3D change AddPoint_2D by AddPoint and add 3D type in GetGeometryType test.
