@@ -28,10 +28,11 @@ fields_metadata = {
     'CODE_DEPT': copy.deepcopy(geolayer_dpt_bd_topo['metadata']['fields']['CODE_DEPT']),
     'NOM_DEPT': copy.deepcopy(geolayer_dpt_bd_topo['metadata']['fields']['CODE_DEPT'])
 }
+fields_metadata['CODE_DEPT']['index'] = 0
+fields_metadata['NOM_DEPT']['index'] = 1
+
 new_geolayer_data['metadata']['fields'] = copy.deepcopy(fields_metadata)
 new_geolayer_no_geometry['metadata']['fields'] = copy.deepcopy(fields_metadata)
-new_geolayer_data['metadata']['fields']['CODE_DEPT']['index'] = 0
-new_geolayer_data['metadata']['fields']['NOM_DEPT']['index'] = 1
 new_geolayer_data['metadata']['geometry_ref'] = {'type': 'Polygon', 'crs': 2154}
 new_geolayer_no_data['metadata']['geometry_ref'] = {'type': 'Polygon', 'crs': 2154}
 
