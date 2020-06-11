@@ -198,7 +198,7 @@ def wkt_to_geometry_2(wkt):
 def test_wkt_to_geometry(wkt_geometry):
     print(wkt_geometry)
     ogr_gometry_to_json = eval((ogr.CreateGeometryFromWkt(wkt_geometry)).ExportToJson())
-    geoformat_geometry = wkt_to_geometry_2(wkt_geometry)
+    geoformat_geometry = wkt_to_geometry(wkt_geometry)
     if ogr_gometry_to_json != geoformat_geometry:
         message = warnings.warn('{geometry_type} : NOK'.format(geometry_type=ogr_gometry_to_json['type']))
     else:
@@ -214,58 +214,58 @@ if __name__ == '__main__':
     print(test_wkt_to_geometry(MULTIPOINT_2_WKT))
     print(test_wkt_to_geometry(MULTILINESTRING_WKT))
     print(test_wkt_to_geometry(MULTIPOLYGON_WKT))
-    # print(test_wkt_to_geometry(GEOMETRYCOLLECTION_WKT))
+    print(test_wkt_to_geometry(GEOMETRYCOLLECTION_WKT))
 
-    geometry_wkt_list = [POINT_WKT, LINESTRING_WKT, POLYGON_WKT, MULTIPOINT_2_WKT, MULTILINESTRING_WKT, MULTIPOLYGON_WKT]
-
-
-
-    print('PERF TEST')
-    geometry_list = [
-        POINT,
-        LINESTRING,
-        POLYGON,
-        MULTIPOINT,
-        MULTILINESTRING,
-        MULTIPOLYGON,
-        GEOMETRYCOLLECTION,
-    ]
-    geometry_ogr_list = [
-        ogr.CreateGeometryFromJson(str(geometry)) for geometry in geometry_list
-    ]
-    it = 10000
-    now = time.time()
-    for i in range(it):
-        for geometry in geometry_list:
-            geometry_to_wkt(geometry)
-    print('geoformat geometry to wkt', time.time() - now)
-
-    now = time.time()
-    for i in range(it):
-        for geometry_ogr in geometry_ogr_list:
-            geometry_ogr.ExportToWkt()
-    print('ogr geometry to wkt', time.time() - now)
-
-    now = time.time()
-    for i in range(it):
-        for geometry_wkt in geometry_wkt_list:
-            WKT2Guilabs(geometry_wkt)
-    print('guilabs wkt to geometry', time.time()-now)
-
-    now = time.time()
-    for i in range(it):
-        for geometry_wkt in geometry_wkt_list:
-            wkt_to_geometry(geometry_wkt)
-    print('geoformat wkt to geometry 1', time.time()-now)
-
-    now = time.time()
-    for i in range(it):
-        for geometry_wkt in geometry_wkt_list:
-            wkt_to_geometry_2(geometry_wkt)
-    print('geoformat wkt to geometry 2', time.time()-now)
-
-    now = time.time()
-    for i in range(it):
-        for geometry_wkt in geometry_wkt_list:
-            ogr.CreateGeometryFromWkt(geometry_wkt).ExportToJson()
-    print('ogr wkt to geometry', time.time()-now)
+    # geometry_wkt_list = [POINT_WKT, LINESTRING_WKT, POLYGON_WKT, MULTIPOINT_2_WKT, MULTILINESTRING_WKT, MULTIPOLYGON_WKT]
+    #
+    #
+    #
+    # print('PERF TEST')
+    # geometry_list = [
+    #     POINT,
+    #     LINESTRING,
+    #     POLYGON,
+    #     MULTIPOINT,
+    #     MULTILINESTRING,
+    #     MULTIPOLYGON,
+    #     GEOMETRYCOLLECTION,
+    # ]
+    # geometry_ogr_list = [
+    #     ogr.CreateGeometryFromJson(str(geometry)) for geometry in geometry_list
+    # ]
+    # it = 100000
+    # now = time.time()
+    # for i in range(it):
+    #     for geometry in geometry_list:
+    #         geometry_to_wkt(geometry)
+    # print('geoformat geometry to wkt', time.time() - now)
+    #
+    # now = time.time()
+    # for i in range(it):
+    #     for geometry_ogr in geometry_ogr_list:
+    #         geometry_ogr.ExportToWkt()
+    # print('ogr geometry to wkt', time.time() - now)
+    #
+    # now = time.time()
+    # for i in range(it):
+    #     for geometry_wkt in geometry_wkt_list:
+    #         WKT2Guilabs(geometry_wkt)
+    # print('wkt to guilabs geometry', time.time()-now)
+    #
+    # now = time.time()
+    # for i in range(it):
+    #     for geometry_wkt in geometry_wkt_list:
+    #         wkt_to_geometry(geometry_wkt)
+    # print('wkt to geometry 1', time.time()-now)
+    #
+    # now = time.time()
+    # for i in range(it):
+    #     for geometry_wkt in geometry_wkt_list:
+    #         wkt_to_geometry_2(geometry_wkt)
+    # print('wkt to geometry 2', time.time()-now)
+    #
+    # now = time.time()
+    # for i in range(it):
+    #     for geometry_wkt in geometry_wkt_list:
+    #         ogr.CreateGeometryFromWkt(geometry_wkt).ExportToJson()
+    # print('ogr wkt to geometry', time.time()-now)
