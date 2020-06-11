@@ -125,7 +125,7 @@ def geometry_to_geometry_collection(geometry, geometry_type_filter=None, bbox=Tr
 
             return geometry_collection
         else:
-            print('geometry type non compatible with geometry in geoformat_lib :', geometry_type_filter )
+            print('geometry type non compatible with geometry in geoformat_lib :', geometry_type_filter)
 
     if geometry_type.upper() == 'GEOMETRYCOLLECTION':
         geometry_list = []
@@ -134,7 +134,7 @@ def geometry_to_geometry_collection(geometry, geometry_type_filter=None, bbox=Tr
         for geometry in geometry['geometries']:
             if geometry['type'].upper() in geometry_type_filter:
                 if bbox:
-                    if not 'bbox' in geometry:
+                    if 'bbox' not in geometry:
                         bbox = coordinates_to_bbox(geometry['coordinates'])
                         if not bbox_geometry_collection:
                             bbox_geometry_collection = bbox
