@@ -1,6 +1,8 @@
-import geoformat
 from tests.test_all import test_function
-
+from geoformat_lib.geoprocessing.geoparameters.lines import line_parameters, \
+                                                            perpendicular_line_parameters_at_point, \
+                                                            point_at_distance_with_line_parameters, \
+                                                            crossing_point_from_lines_parameters
 
 line_parameters_parameters = {
     0: {
@@ -133,7 +135,7 @@ point_at_distance_with_line_parameters_parameters = {
     },
 }
 
-crossing_point_from_lines_parameters = {
+crossing_point_from_lines_parameters_parameters = {
     0: {
         'line_parameter_a': {'slope': 0.0, 'intercept': 0.0},
         'line_parameter_b': {'slope': 'VERTICAL', 'intercept': 0.},
@@ -177,13 +179,13 @@ crossing_point_from_lines_parameters = {
 }
 
 # line_parameters
-print(test_function(geoformat.line_parameters, line_parameters_parameters))
+print(test_function(line_parameters, line_parameters_parameters))
 
 # perpendicular_line_parameters_at_point
-print(test_function(geoformat.perpendicular_line_parameters_at_point, perpendicular_line_parameters_at_point_parameters))
+print(test_function(perpendicular_line_parameters_at_point, perpendicular_line_parameters_at_point_parameters))
 
 # point_at_distance_with_line_parameters
-print(test_function(geoformat.point_at_distance_with_line_parameters, point_at_distance_with_line_parameters_parameters))
+print(test_function(point_at_distance_with_line_parameters, point_at_distance_with_line_parameters_parameters))
 
 # crossing_point_from_lines_parameters
-print(test_function(geoformat.crossing_point_from_lines_parameters, crossing_point_from_lines_parameters))
+print(test_function(crossing_point_from_lines_parameters, crossing_point_from_lines_parameters_parameters))
