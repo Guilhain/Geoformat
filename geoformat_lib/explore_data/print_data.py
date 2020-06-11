@@ -76,61 +76,88 @@ def print_features_data_table(geolayer, field_name_list=None, print_i_feat=True,
     
     :return: line that compose table
     """
+    # init
+    attributes_values = False
+    geometry_values = False
+
     if not field_name_list:
         # create field name
-        field_name_list = [None] * len(geolayer['metadata']['fields'])
-        for i_field, field_name in enumerate(geolayer['metadata']['fields']):
-            idx_field = geolayer['metadata']['fields'][field_name]['index']
-            field_name_list[idx_field] = field_name
+        if 'fields' in geolayer['metadata']:
+            attributes_values = True
+            field_name_list = [None] * len(geolayer['metadata']['fields'])
+            for i_field, field_name in enumerate(geolayer['metadata']['fields']):
+                if 'index' in geolayer['metadata']['fields'][field_name]:
+                    idx_field = geolayer['metadata']['fields'][field_name]['index']
+                else:
+                    idx_field = i_field
+                field_name_list[idx_field] = field_name
+        else:
+            field_name_list = []
 
-    max_width_value_list = [len(field_name) for field_name in field_name_list]
+    if attributes_values:
+        max_width_value_list = [len(field_name) for field_name in field_name_list]
+    else:
+        max_width_value_list = []
 
-    if print_i_feat:
+    if print_i_feat is True:
         key_max_width = len('i_feat')
 
     if display_geo_data:
-        max_width_value_list += [len('type'), len('coordinates')]
+        if "geometry_ref" in geolayer['metadata']:
+            geometry_values = True
+            max_width_value_list += [len('type'), len('coordinates')]
 
-    for i_feat in geolayer['features']:
-        # get feature
-        feature = geolayer['features'][i_feat]
-
+    # scan geolayer data for determine output width table
+    for i_feat, feature in geolayer['features'].items():
         # if feature is serialized
         if 'feature_serialize' in geolayer['metadata']:
             if geolayer['metadata']['feature_serialize'] is True:
                 feature = eval(feature)
-        
-        width_value_list = [len(str(feature['attributes'][field_name])) if field_name in feature['attributes'] else 0 for field_name in
-                          field_name_list]
 
-        if display_geo_data:
-            if 'geometry' in feature:
-                if 'coordinates' in feature['geometry']:
-                    coordinates_geometries_key = 'coordinates'
-                elif 'geometries' in feature['geometry']:
-                    coordinates_geometries_key = 'geometries'
+        #  DATA
+        # get attributes data
+        if attributes_values:
+            if 'attributes' in feature:
+                width_value_list = [len(str(feature['attributes'][field_name])) if field_name in feature['attributes'] else 0 for field_name in field_name_list]
+            else:
+                width_value_list = [0] * len(field_name_list)
+        else:
+            width_value_list = []
+
+        # GEOMETRY
+        # get geometry data
+        if geometry_values:
+            if display_geo_data:
+                if 'geometry' in feature:
+                    if 'coordinates' in feature['geometry']:
+                        coordinates_geometries_key = 'coordinates'
+                    elif 'geometries' in feature['geometry']:
+                        coordinates_geometries_key = 'geometries'
+                    else:
+                        raise Exception('unreadable geometry')
+                    coordinates = feature['geometry'][coordinates_geometries_key]
+                    width_coordinates = len(str(coordinates))
+
+                    if max_width_coordinates_printing:
+                        if width_coordinates > max_width_coordinates_printing:
+                            width_coordinates = max_width_coordinates_printing
+
+                    width_value_list += [len(str(feature['geometry']['type'])), width_coordinates]
                 else:
-                    raise Exception('unreadable geometry')
-                coordinates = feature['geometry'][coordinates_geometries_key]
-                width_coordinates = len(str(coordinates))
+                    width_value_list += [0, 0]
 
-                if max_width_coordinates_printing:
-                    if width_coordinates > max_width_coordinates_printing:
-                        width_coordinates = max_width_coordinates_printing
-
-                width_value_list += [len(str(feature['geometry']['type'])), width_coordinates]
-
-        # compute width data_value
+        # resize width of column if feature's data are larger than other one
         for i_width_value, width_value in enumerate(width_value_list):
             if width_value > max_width_value_list[i_width_value]:
                 max_width_value_list[i_width_value] = width_value
 
             # compute key width
-            if print_i_feat:
+            if print_i_feat is True:
                 if len(str(i_feat)) > key_max_width:
                     key_max_width = len(str(i_feat))
-
-    if print_i_feat:
+    # OPTIONS
+    # i_feat
+    if print_i_feat is True:
         # add i_feat max wisth to field_name_list
         max_width_value_list = [key_max_width] + max_width_value_list
         # add 'i_feat' value to complete_field_name_list
@@ -143,24 +170,34 @@ def print_features_data_table(geolayer, field_name_list=None, print_i_feat=True,
         if 'geometry_ref' in geolayer["metadata"]:
             complete_field_name_list = complete_field_name_list + ['type', 'coordinates']
 
+    # RETURN LINE TABLE
+    # generate header top
     if table_type == 'RST':
         yield get_line_separator(max_width_value_list)
 
+    # generate header
     yield get_line(fields_value_list=complete_field_name_list, max_width_value_list=max_width_value_list)
+    # generate header seprator
     yield get_header_separator(max_width_value_list, table_type=table_type)
 
-    for i_feat in geolayer['features']:
-        # get feature
-        feature = geolayer['features'][i_feat]
-
+    # generate line for each value in geolayer
+    for i_feat, feature in geolayer['features'].items():
         # if feature is serialized
         if 'feature_serialize' in geolayer['metadata']:
             if geolayer['metadata']['feature_serialize'] is True:
                 feature = eval(feature)
-            
-        field_value_list = [feature['attributes'][field_name] if field_name in feature['attributes'] else None for field_name in field_name_list]
 
-        if print_i_feat:
+        # get attributes value
+        if attributes_values:
+            if 'attributes' in feature:
+                field_value_list = [feature['attributes'][field_name] if field_name in feature['attributes'] else None for field_name in field_name_list]
+            else:
+                field_value_list = [None] * len(geolayer['metadata']['fields'])
+        else:
+            field_value_list = []
+        
+        # adding i_feat if option is True
+        if print_i_feat is True:
             field_value_list = [i_feat] + field_value_list
 
         if display_geo_data:
@@ -187,19 +224,24 @@ def print_features_data_table(geolayer, field_name_list=None, print_i_feat=True,
                             coordinates_value = coordinates_value[:-8] + ' ...]]]]'
 
                 field_value_list += [coordinates_value]
+            else:
+                field_value_list += [None, None]
 
+        # generate feature value
         yield get_line(field_value_list, max_width_value_list)
 
+        # generate line separator if output format is RST
         if table_type == 'RST':
             if light is False:
                 yield get_line_separator(max_width_value_list)
 
+    # generate line separator if output format is RST
     if table_type == 'RST':
         yield get_line_separator(max_width_value_list)
 
 
 def print_metadata_field_table(geolayer, field_name_list=None, key_field_name='field name', order_value=False,
-                               table_type='RST', light=True):
+                               table_type='RST', light=True, data_type_header=True):
     """
     Returns a generator to display the metadata data of a geolayer
 
