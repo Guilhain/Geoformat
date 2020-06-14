@@ -45,7 +45,15 @@ from tests.data.geometries import (
     MULTIPOINT_WKB_VARYING_ENDIAN,
     MULTILINESTRING_WKB_VARYING_ENDIAN,
     MULTIPOLYGON_WKB_VARYING_ENDIAN,
-    GEOMETRYCOLLECTION_WKB_VARYING_ENDIAN
+    GEOMETRYCOLLECTION_WKB_VARYING_ENDIAN,
+    POINT_WKT,
+    LINESTRING_WKT,
+    POLYGON_WKT,
+    MULTIPOINT_WKT,
+    MULTILINESTRING_WKT,
+    MULTIPOINT_WKT,
+    MULTIPOLYGON_WKT,
+    GEOMETRYCOLLECTION_WKT
 )
 from tests.test_all import test_function
 
@@ -414,6 +422,37 @@ wkb_to_geometry_parameters = {
     },
 }
 
+geometry_to_wkt_parameters = {
+    0: {
+        "geometry": POINT,
+        "return_value": POINT_WKT
+    },
+    1: {
+        "geometry": LINESTRING,
+        "return_value":LINESTRING_WKT
+    },
+    2: {
+        "geometry": POLYGON,
+        "return_value": POLYGON_WKT
+    },
+    3: {
+        "geometry": MULTIPOINT,
+        "return_value": MULTIPOINT_WKT
+    },
+    4: {
+        "geometry": MULTILINESTRING,
+        "return_value": MULTILINESTRING_WKT
+    },
+    5: {
+        "geometry": MULTIPOLYGON,
+        "return_value": MULTIPOLYGON_WKT
+    },
+    6: {
+        "geometry": GEOMETRYCOLLECTION,
+        "return_value": GEOMETRYCOLLECTION_WKT
+    }
+}
+
 # format_coordinates
 print(test_function(format_coordinates, format_coordinates_parameters))
 
@@ -425,3 +464,6 @@ print(test_function(geometry_to_wkb, geometry_to_wkb_parameters))
 
 # wkb_to_geometry
 print(test_function(wkb_to_geometry, wkb_to_geometry_parameters))
+
+# geometry_to_wkt
+print(test_function(geometry_to_wkt_parameters))
