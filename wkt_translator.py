@@ -35,8 +35,23 @@ geometry_type_to_upper_case = {
     'GeometryCollection': 'GEOMETRYCOLLECTION'
 }
 
+
 def geometry_to_wkt(geometry):
+    """
+    Convert geoformat geometry to WKT geometry.
+
+    :param geometry:
+    :return:
+    """
+
     def loop_over_coordinates(coordinates_list_or_tuple, dimension=2, _coordinates_pattern=None):
+        """
+
+        :param coordinates_list_or_tuple:
+        :param dimension:
+        :param _coordinates_pattern:
+        :return:
+        """
 
         if _coordinates_pattern is None:
             _coordinates_pattern = ' '.join(['{}'] * dimension)
@@ -164,11 +179,19 @@ def WKT2Guilabs(wkt):
 
 def wkt_to_geometry(wkt_geometry, bbox=True):
     """
-    Cette fonction permet de transformer une chaine de caractere au format WKT vers Guilabs et d'en dduire son geo_type_txt
+    Make translation between wkt geometry and geoformat geometry.
+
+    :param wkt_geometry: WKT geometry that we want to convert to geoformat geometry
+    :param bbox: if we want to add bbox or not to geometry
+    :return: geoformat geometry
     """
 
     def get_wkt_geometries_in_collection(wkt_geometries):
+        """
 
+        :param wkt_geometries:
+        :return:
+        """
         # make a list of allowed geometry : ordered count here (when we will use find())
         geometry_type_allowed_in_collection_ordered = ["POINT", "LINESTRING", "POLYGON", "MULTIPOINT", "MULTILINESTRING", "MULTIPOLYGON"]
         # create reversed geometry type
@@ -209,9 +232,14 @@ def wkt_to_geometry(wkt_geometry, bbox=True):
 
         return geometry_in_collection_list
 
-
     def float_or_int_coordinate_str(coordinate_str):
+        """
+        Make translation between string coordinates to integer to float coordinates.
+        EMPTY geometry doesn't exist in geoformat => this function return None value.
 
+        :param coordinate_str:
+        :return:
+        """
         if '.' in coordinate_str:
             coordinate = float(coordinate_str)
         else:
