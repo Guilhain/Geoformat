@@ -4,7 +4,9 @@ from geoformat_lib.conversion.geometry_conversion import (
     format_coordinates,
     multi_geometry_to_single_geometry,
     wkb_to_geometry,
-    geometry_to_wkb
+    geometry_to_wkb,
+    wkt_to_geometry,
+    geometry_to_wkt
 )
 
 from tests.data.coordinates import (
@@ -21,13 +23,13 @@ from tests.data.geometries import (
     POLYGON,
     MULTIPOLYGON,
     GEOMETRYCOLLECTION,
-    POINT_GEOFORMAT,
-    MULTIPOINT_GEOFORMAT,
-    LINESTRING_GEOFORMAT,
-    MULTILINESTRING_GEOFORMAT,
-    POLYGON_GEOFORMAT,
-    MULTIPOLYGON_GEOFORMAT,
-    GEOMETRYCOLLECTION_GEOFORMAT,
+    POINT_WITH_BBOX,
+    MULTIPOINT_WITH_BBOX,
+    LINESTRING_WITH_BBOX,
+    MULTILINESTRING_WITH_BBOX,
+    POLYGON_WITH_BBOX,
+    MULTIPOLYGON_WITH_BBOX,
+    GEOMETRYCOLLECTION_WITH_BBOX,
     POINT_WKB_BIG_ENDIAN,
     LINESTRING_WKB_BIG_ENDIAN,
     POLYGON_WKB_BIG_ENDIAN,
@@ -226,13 +228,13 @@ multi_geometry_to_single_geometry_parameters = {
     },
     7: {"geometry": POINT,
         "bbox": True,
-        "return_value": (POINT_GEOFORMAT,)},
+        "return_value": (POINT_WITH_BBOX,)},
     8: {"geometry": LINESTRING,
         "bbox": True,
-        "return_value": (LINESTRING_GEOFORMAT,)},
+        "return_value": (LINESTRING_WITH_BBOX,)},
     9: {"geometry": POLYGON,
         "bbox": True,
-        "return_value": (POLYGON_GEOFORMAT,)},
+        "return_value": (POLYGON_WITH_BBOX,)},
     10: {
         "geometry": MULTIPOINT,
         "bbox": True,
@@ -453,6 +455,79 @@ geometry_to_wkt_parameters = {
     }
 }
 
+wkt_to_geometry_parameters = {
+    0: {
+        "wkt_geometry": POINT_WKT,
+        "bbox": False,
+        "return_value": POINT
+    },
+    1: {
+        "wkt_geometry": LINESTRING_WKT,
+        "bbox": False,
+        "return_value": LINESTRING
+    },
+    2: {
+        "wkt_geometry": POLYGON_WKT,
+        "bbox": False,
+        "return_value": POLYGON
+    },
+    3: {
+        "wkt_geometry": MULTIPOINT_WKT,
+        "bbox": False,
+        "return_value": MULTIPOINT
+     },
+    4: {
+        "wkt_geometry": MULTILINESTRING_WKT,
+        "bbox": False,
+        "return_value": MULTILINESTRING
+    },
+    5: {
+        "wkt_geometry": MULTIPOLYGON_WKT,
+        "bbox": False,
+        "return_value": MULTIPOLYGON
+    },
+    6: {
+        "wkt_geometry": GEOMETRYCOLLECTION_WKT,
+        "bbox": False,
+        "return_value": GEOMETRYCOLLECTION
+    },
+    7: {
+        "wkt_geometry": POINT_WKT,
+        "bbox": True,
+        "return_value": POINT_WITH_BBOX
+    },
+    8: {
+        "wkt_geometry": LINESTRING_WKT,
+        "bbox": True,
+        "return_value": LINESTRING_WITH_BBOX
+    },
+    9: {
+        "wkt_geometry": POLYGON_WKT,
+        "bbox": True,
+        "return_value": POLYGON_WITH_BBOX
+    },
+    10: {
+        "wkt_geometry": MULTIPOINT_WKT,
+        "bbox": True,
+        "return_value": MULTIPOINT_WITH_BBOX
+    },
+    11: {
+        "wkt_geometry": MULTILINESTRING_WKT,
+        "bbox": True,
+        "return_value": MULTILINESTRING_WITH_BBOX
+    },
+    12: {
+        "wkt_geometry": MULTIPOLYGON_WKT,
+        "bbox": True,
+        "return_value": MULTIPOLYGON_WITH_BBOX
+    },
+    13: {
+        "wkt_geometry": GEOMETRYCOLLECTION_WKT,
+        "bbox": True,
+        "return_value": GEOMETRYCOLLECTION_WITH_BBOX
+    },
+}
+
 # format_coordinates
 print(test_function(format_coordinates, format_coordinates_parameters))
 
@@ -466,4 +541,7 @@ print(test_function(geometry_to_wkb, geometry_to_wkb_parameters))
 print(test_function(wkb_to_geometry, wkb_to_geometry_parameters))
 
 # geometry_to_wkt
-print(test_function(geometry_to_wkt_parameters))
+print(test_function(geometry_to_wkt, geometry_to_wkt_parameters))
+
+# wkt_to_geometry
+print(test_function(wkt_to_geometry, wkt_to_geometry_parameters))
