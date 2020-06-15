@@ -1,7 +1,7 @@
 from geoformat_lib.geoprocessing.surface import shoelace_formula
 
 
-def ccw_or_cw_boundary(boundary_coordintes):
+def ccw_or_cw_boundary(boundary_coordinates):
     """
     The aim of this function is to determinates if boundary[1] of polygon is counter clock wise [CCW] or clock wise [CW].
     To do that we use : Shoelace Formula to determine the area of polygon.
@@ -11,13 +11,13 @@ def ccw_or_cw_boundary(boundary_coordintes):
     have to test separately boundary and hole.
 
         Input:
-            boundary_coordintes(list/tuple) :  boundary coordinates
+            boundary_coordinates(list/tuple) :  boundary coordinates
 
         Output:
             sens: CCW: counter clock wise OR CW clock wise
     """
 
-    if shoelace_formula(boundary_coordintes, False) < 0:
+    if shoelace_formula(boundary_coordinates, False) < 0:
         return 'CCW'
     else:
         return 'CW'
