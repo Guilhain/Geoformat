@@ -62,9 +62,15 @@ from geoformat_lib.geoprocessing.distance import euclidean_distance, manhattan_d
 # line merge
 from geoformat_lib.geoprocessing.line_merge import line_merge
 
+# surface
+from geoformat_lib.geoprocessing.surface import shoelace_formula
+
 # geoparameters -> lines
 from geoformat_lib.geoprocessing.geoparameters.lines import line_parameters, perpendicular_line_parameters_at_point, \
     point_at_distance_with_line_parameters, crossing_point_from_lines_parameters
+
+# boundaries
+from geoformat_lib.geoprocessing.geoparameters import boundaries
 
 # geoparameters -> bbox
 from geoformat_lib.geoprocessing.geoparameters.bbox import bbox_union, extent_bbox
@@ -83,7 +89,7 @@ from geoformat_lib.explore_data.print_data import print_features_data_table, pri
 from geoformat_lib.explore_data.random_geometry import random_point, random_segment, random_bbox
 
 
-__version__ = 20200608
+__version__ = 20200615
 
 
 DATA_TYPE = {
