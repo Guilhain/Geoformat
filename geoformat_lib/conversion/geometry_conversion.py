@@ -9,6 +9,7 @@ from geoformat_lib.conversion.bytes_conversion import big_endian_wkb_geometry_ty
     double_8_bytes_to_float
 from geoformat_lib.geoprocessing.connectors.operations import coordinates_to_bbox
 from geoformat_lib.geoprocessing.geoparameters.bbox import bbox_union
+from geoformat_lib.geoprocessing.geoparameters.boundaries import ccw_or_cw_boundary
 
 geometry_type_to_dimension = {
     'Point': 2,
@@ -278,6 +279,53 @@ def multi_geometry_to_single_geometry(geometry, bbox=True):
             if 'bbox' not in geometry:
                 output_geometry['bbox'] = coordinates_to_bbox(output_geometry['coordinates'])
         yield output_geometry
+
+
+def geometry_to_multi_geometry(geometry, bbox=True):
+    """
+    Convert a single geometry to multi geometry.
+
+    :param geometry:
+    :param bbox:
+    :return:
+    """
+    print(bbox, geometry)
+    if 'GEOMETRYCOLLECTION' in geometry['type'].upper():
+        output_geometry = {"type": "GeometryCollection"}
+        geometries_list = [None] * len(geometry["geometries"])
+        compute_bbox = False
+        if bbox is True:
+            if "bbox" in geometry:
+                compute_bbox = False
+                collection_bbox = geometry["bbox"]
+            print('ici', collection_bbox)
+
+        for i_geom, geometry_in_collection in enumerate(geometry["geometries"]):
+            geometry_in_multi = geometry_to_multi_geometry(geometry_in_collection, bbox=bbox)
+            geometries_list[i_geom] = geometry_in_multi
+            if compute_bbox is True:
+                if i_geom == 0:
+                    collection_bbox = geometry_in_multi["bbox"]
+                else:
+                    collection_bbox = bbox_union(collection_bbox, geometry_in_multi["bbox"])
+
+        output_geometry["geometries"] = geometries_list
+
+        if bbox is True:
+            output_geometry["bbox"] = collection_bbox
+    else:
+        if 'MULTI' in geometry['type']:
+            output_geometry = geometry
+        else:
+            output_geometry = {"type": "Multi" + geometry["type"], "coordinates": [geometry["coordinates"]]}
+
+        if bbox is True:
+            if 'bbox' in geometry:
+                output_geometry['bbox'] = geometry['bbox']
+            else:
+                output_geometry['bbox'] = coordinates_to_bbox(geometry['coordinates'])
+
+    return output_geometry
 
 
 def ogr_geometry_to_geometry(ogr_geometry, bbox=True):
@@ -826,7 +874,7 @@ def wkt_to_geometry(wkt_geometry, bbox=True):
         EMPTY geometry doesn't exist in geoformat => this function return None value.
 
         :param coordinate_str: coordinates in string
-        :return: corridnates in int (if no decimal number) or float (if decimal number)
+        :return: corrdinates in int (if no decimal number) or float (if decimal number)
         """
         if '.' in coordinate_str:
             coordinate = float(coordinate_str)
@@ -934,3 +982,47 @@ def wkt_to_geometry(wkt_geometry, bbox=True):
             output_geometry['bbox'] = tuple(geometry_bbox)
 
     return output_geometry
+
+
+def force_rhr(polygon_geometry):
+    """
+
+    :param polygon_geometry:
+    :return:
+    """
+
+    # filter on geometry type (ONLY POLYGON and MULTIPOLYGON are allowed)
+    if 'POLYGON' in polygon_geometry["type"].upper():
+        if 'MULTI' in polygon_geometry["type"].upper():
+            output_coordinates = [None] * len(polygon_geometry['coordinates'])
+        else:
+            output_coordinates = [None]
+
+        for i_geom, geometry in enumerate(multi_geometry_to_single_geometry(polygon_geometry)):
+            output_ring = [None] * len(geometry['coordinates'])
+            for i_ring, ring_coordinates in enumerate(geometry['coordinates']):
+                ring_direction = ccw_or_cw_boundary(ring_coordinates)
+                if i_ring == 0:
+                    if ring_direction == 'CCW':
+                        ring_coordinates.reverse()
+                else:
+                    if ring_direction == 'CW':
+                        ring_coordinates.reverse()
+                output_ring[i_ring] = ring_coordinates
+            output_coordinates[i_geom] = output_ring
+
+        if polygon_geometry['type'].upper() == 'POLYGON':
+            output_coordinates =  output_coordinates[0]
+
+        output_geometry = {"type": polygon_geometry["type"], "coordinates": output_coordinates}
+
+    else:
+        raise Exception('geometry must be POLYGON or MULTIPOLYGON')
+
+    return output_geometry
+
+
+if __name__ == '__main__':
+    polygon = wkt_to_geometry("POLYGON((0 0 2, 5 0 2, 0 5 2, 0 0 2),(1 1 2, 1 3 2, 3 1 2, 1 1 2))'", False)
+    print(polygon)
+    print(force_rhr(polygon))
