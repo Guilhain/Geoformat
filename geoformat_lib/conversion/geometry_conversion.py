@@ -510,7 +510,7 @@ def geometry_to_wkb(geometry, endian_big=True):
     return wkb_bytearray
 
 
-def wkb_to_geometry(wkb_geometry):
+def wkb_to_geometry(wkb_geometry, bbox=True):
     """
     Transform wkb bytes geometry to geoformat (geojson like) geometry
 
