@@ -7,7 +7,8 @@ from geoformat_lib.conversion.geometry_conversion import (
     wkb_to_geometry,
     geometry_to_wkb,
     wkt_to_geometry,
-    geometry_to_wkt
+    geometry_to_wkt,
+    force_rhr
 )
 
 from tests.data.coordinates import (
@@ -613,6 +614,43 @@ wkt_to_geometry_parameters = {
     },
 }
 
+force_rhr_parameters = {
+    0: {
+        "polygon_geometry": {'type': 'Polygon',
+                             'coordinates': [[[0, 0], [5, 0], [0, 5], [0, 0]],
+                                             [[1, 1], [1, 3], [3, 1], [1, 1]]]},
+        "return_value": {'type': 'Polygon',
+                         'coordinates': [[[0, 0], [0, 5], [5, 0], [0, 0]],
+                                         [[1, 1], [3, 1], [1, 3], [1, 1]]]}
+    },
+    1: {
+        "polygon_geometry": POLYGON,
+        "return_value": {"type": "Polygon",
+                         "coordinates": [[[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]],
+                                         [[-5.21, 23.51], [-20.51, 1.51], [15.21, -10.81], [-5.21, 23.51]]]}
+    },
+    2: {
+        "polygon_geometry": MULTIPOLYGON,
+        "return_value": {"type": "MultiPolygon",
+                         "coordinates": [[[[3.78, 9.28], [-130.91, 1.52], [35.12, 72.234], [3.78, 9.28]]],
+                                         [[[23.18, -34.29], [-1.31, -4.61], [3.41, 77.91], [23.18, -34.29]]]]}
+    },
+    3: {
+        "polygon_geometry": POLYGON_WITH_BBOX,
+        "return_value": {"type": "Polygon",
+                         "coordinates": [[[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]],
+                                         [[-5.21, 23.51], [-20.51, 1.51], [15.21, -10.81], [-5.21, 23.51]]],
+                         'bbox': (-120.43, -20.28, 23.194, 57.322)}
+    },
+    4: {
+        "polygon_geometry": MULTIPOLYGON_WITH_BBOX,
+        "return_value": {"type": "MultiPolygon",
+                         "coordinates": [[[[3.78, 9.28], [-130.91, 1.52], [35.12, 72.234], [3.78, 9.28]]],
+                                         [[[23.18, -34.29], [-1.31, -4.61], [3.41, 77.91], [23.18, -34.29]]]],
+                         'bbox': (-130.91, -34.29, 35.12, 77.91)}
+    }
+}
+
 # format_coordinates
 print(test_function(format_coordinates, format_coordinates_parameters))
 
@@ -633,3 +671,6 @@ print(test_function(geometry_to_wkt, geometry_to_wkt_parameters))
 
 # wkt_to_geometry
 print(test_function(wkt_to_geometry, wkt_to_geometry_parameters))
+
+# force_rhr
+print(test_function(force_rhr, force_rhr_parameters))
