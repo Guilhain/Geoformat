@@ -66,16 +66,16 @@ building_major_table_name_list = ['building_major_15', 'building_major_16']
 building_minor_table_name_list = ['building_minor_15', 'building_minor_16']
 
 # all table to scan
-table_name_list = building_major_table_name_list
+table_name_list = ocean_table_name_list + land_cover_table_name_list + land_use_table_name_list + build_up_area_table_name_list + building_major_table_name_list
 
 
 # stat geolayer
 stat_geolayer = {"metadata": {"name": "stat", "feature_serialize": True}, "features": {}}
 fields_metadata = {
     'id': {'type': 0, 'width': 0, 'precision': 0, 'index': 0},
-    'table_name': {'type': 0, 'width': 0, 'precision': 0, 'index': 1},
+    'table_name': {'type': 4, 'width': 50, 'precision': 0, 'index': 1},
     'table_i_feat': {'type': 0, 'width': 0, 'precision': 0, 'index': 2},
-    'geometry_type': {'type': 0, 'width': 0, 'precision': 0, 'index': 3},
+    'geometry_type': {'type': 4, 'width': 20, 'precision': 0, 'index': 3},
     'nb_coordinates': {'type': 0, 'width': 0, 'precision': 0, 'index': 4},
     'time_geometry_to_wkt': {'type': 2, 'width': 10, 'precision': 8, 'index': 5},
     'time_wkt_to_geometry': {'type': 2, 'width': 10, 'precision': 8, 'index': 6},
@@ -106,7 +106,7 @@ for table_name in table_name_list:
                                                bbox_extent=False
                                                )
     geolayer = add_id(geolayer, id_field_name)
-    print('\textract table OK', time.time() - now)
+    print('\textract table OK', time.time() - now, '(s)')
     now = time.time()
     geolayer_rhr = geoformat.sql_select_to_geolayer(db_path,
                                                     request_landuse_rhr,
@@ -114,7 +114,7 @@ for table_name in table_name_list:
                                                     bbox_extent=False
                                                     )
     geolayer_rhr = add_id(geolayer_rhr, id_field_name)
-    print('\textract rhr table OK', time.time() - now)
+    print('\textract rhr table OK', time.time() - now, '(s)')
     geolayer_rhr_index = geoformat.create_pk(geolayer_rhr, 'id')
 
     time_rhr = 0
@@ -200,9 +200,14 @@ for table_name in table_name_list:
         stat_geolayer['features'][stat_i_feat] = stat_feature
         stat_i_feat += 1
 
-    print('loop on features', time.time() - now_loop)
-    print('force rhr time', time_rhr)
-    print('time per feature', round(time_rhr / len(geolayer['features']), 12))
+    print('loop on features (nb : {nb_feature}) time (ms)'.format(nb_feature=len(geolayer['features'])), (time.time() - now_loop) * 1000)
+    print('force rhr time (s)', time_rhr * 1000)
+    print('\ttime per feature (ms)', round(time_rhr / len(geolayer['features']), 12) * 1000)
+    print('convert geometry_to_wkt (s)', time_geometry_to_wkt)
+    print('\ttime per feature (ms)', round(time_geometry_to_wkt / len(geolayer['features']), 12) * 1000)
+    print('convert wkt_to_geometry (s)', time_wkt_to_geometry)
+    print('\ttime per feature (ms)', round(time_wkt_to_geometry / len(geolayer['features']), 12) * 1000)
+    print()
     print('\t {layer_name} FINISH !'.format(layer_name=layer_name))
     print()
 
