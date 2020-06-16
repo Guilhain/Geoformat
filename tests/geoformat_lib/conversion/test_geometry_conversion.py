@@ -206,15 +206,15 @@ geometry_to_multi_geometry_parameters = {
     },
     7: {"geometry": POINT,
         "bbox": True,
-        "return_value": {'type': "MultiPoint", "coordinates": [POINT_WITH_BBOX['coordinates']]}
+        "return_value": {'type': "MultiPoint", "coordinates": [POINT_WITH_BBOX['coordinates']], "bbox": POINT_WITH_BBOX["bbox"]}
         },
     8: {"geometry": LINESTRING,
         "bbox": True,
-        "return_value": {"type": "MultiLineString", "coordinates": [LINESTRING_WITH_BBOX['coordinates']]}
+        "return_value": {"type": "MultiLineString", "coordinates": [LINESTRING_WITH_BBOX['coordinates']], "bbox": LINESTRING_WITH_BBOX["bbox"]}
         },
     9: {"geometry": POLYGON,
         "bbox": True,
-        "return_value": {"type": "MultiPolygon", "coordinates": [POLYGON_WITH_BBOX['coordinates']]}
+        "return_value": {"type": "MultiPolygon", "coordinates": [POLYGON_WITH_BBOX['coordinates']], "bbox": POLYGON_WITH_BBOX["bbox"]}
         },
     10: {
         "geometry": MULTIPOINT,
