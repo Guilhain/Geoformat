@@ -28,13 +28,23 @@
 #   Charlotte Montesinos Chevalley
 #   Coralie Rabiniaux
 
-import copy
 import os.path
 import sys
 import zlib
 
 from osgeo import ogr
 from osgeo import osr
+
+# GEOFORMAT conf variables
+from geoformat_lib.conf.driver_variable import (
+    OGR_FORMAT_CSV,
+    OGR_FORMAT_KML,
+    OGR_FORMAT_POSTGRESQL,
+    OGR_FORMAT_GEOJSON,
+    OGR_FORMAT_XLSX,
+    OGR_FORMAT_ESRI_SHAPEFILE,
+    OGR_DRIVER_NAMES)
+from geoformat_lib.conf.geometry_variable import GEOMETRY_TYPE, GEOMETRY_CODE_TO_GEOMETRY_TYPE, GEOFORMAT_GEOMETRY_TYPE
 
 # predicates
 from geoformat_lib.geoprocessing.connectors.predicates import point_intersects_point, point_intersects_segment, \
@@ -44,19 +54,35 @@ from geoformat_lib.geoprocessing.connectors.predicates import point_intersects_p
 # operations
 from geoformat_lib.geoprocessing.connectors.operations import coordinates_to_point, segment_to_bbox, coordinates_to_bbox
 
+# Geoprocessing
 # distance
 from geoformat_lib.geoprocessing.distance import euclidean_distance, manhattan_distance, point_vs_segment_distance, \
     euclidean_distance_point_vs_segment
+
+# line merge
+from geoformat_lib.geoprocessing.line_merge import line_merge
+
+# surface
+from geoformat_lib.geoprocessing.surface import shoelace_formula
 
 # geoparameters -> lines
 from geoformat_lib.geoprocessing.geoparameters.lines import line_parameters, perpendicular_line_parameters_at_point, \
     point_at_distance_with_line_parameters, crossing_point_from_lines_parameters
 
-# geometry conversions
+# boundaries
+from geoformat_lib.geoprocessing.geoparameters import boundaries
+
+# geoparameters -> bbox
+from geoformat_lib.geoprocessing.geoparameters.bbox import bbox_union, extent_bbox
+
+# geometry conversion
 from geoformat_lib.conversion.geometry_conversion import bbox_extent_to_2d_bbox_extent, \
-    geometry_type_to_2d_geometry_type, geometry_to_2d_geometry, geolayer_to_2d_geolayer,\
+    geometry_type_to_2d_geometry_type, geometry_to_2d_geometry, \
     envelope_to_bbox, bbox_to_envelope, geometry_to_geometry_collection, format_coordinates, \
-    multi_geometry_to_single_geometry, geometry_to_wkb, wkb_to_geometry
+    multi_geometry_to_single_geometry, ogr_geometry_to_geometry, geometry_to_ogr_geometry, geometry_to_wkb, wkb_to_geometry
+
+# geolayer conversion
+from geoformat_lib.conversion.geolayer_conversion import multi_to_single_geom_geolayer,  multi_geometry_to_single_geometry_geolayer, geolayer_to_2d_geolayer
 
 # database operation
 from geoformat_lib.db.db_request import sql, sql_select_to_geolayer
@@ -67,105 +93,6 @@ from geoformat_lib.explore_data.random_geometry import random_point, random_segm
 
 __version__ = 20200616
 
-DATA_TYPE = {
-    "OFSTBoolean": 1,
-    "OFSTFloat32": 3,
-    "OFSTInt16": 2,
-    "OFSTNone": 0,
-    "OFTBinary": 8,
-    "OFTDate": 9,
-    "OFTDateTime": 11,
-    "OFTInteger": 0,
-    "OFTInteger64": 12,
-    "OFTInteger64List": 13,
-    "OFTIntegerList": 1,
-    "OFTReal": 2,
-    "OFTRealList": 3,
-    "OFTString": 4,
-    "OFTStringList": 5,
-    "OFTTime": 10,
-    "OFTWideString": 6,
-    "OFTWideStringList": 7
-}
-
-GEOMETRY_TYPE = {
-    "25Bit": -2147483648,
-    "25DBit": -2147483648,
-    "CircularString": 8,
-    "CircularStringM": 2008,
-    "CircularStringZ": 1008,
-    "CircularStringZM": 3008,
-    "CompoundCurve": 9,
-    "CompoundCurveM": 2009,
-    "CompoundCurveZ": 1009,
-    "CompoundCurveZM": 3009,
-    "Curve": 13,
-    "CurveM": 2013,
-    "CurvePolygon": 10,
-    "CurvePolygonM": 2010,
-    "CurvePolygonZ": 1010,
-    "CurvePolygonZM": 3010,
-    "CurveZ": 1013,
-    "CurveZM": 3013,
-    "GeometryCollection": 7,
-    "GeometryCollection25D": -2147483641,
-    "GeometryCollectionM": 2007,
-    "GeometryCollectionZM": 3007,
-    "LineString": 2,
-    "LineString25D": -2147483646,
-    "LineStringM": 2002,
-    "LineStringZM": 3002,
-    "LinearRing": 101,
-    "MultiCurve": 11,
-    "MultiCurveM": 2011,
-    "MultiCurveZ": 1011,
-    "MultiCurveZM": 3011,
-    "MultiLineString": 5,
-    "MultiLineString25D": -2147483643,
-    "MultiLineStringM": 2005,
-    "MultiLineStringZM": 3005,
-    "MultiPoint": 4,
-    "MultiPoint25D": -2147483644,
-    "MultiPointM": 2004,
-    "MultiPointZM": 3004,
-    "MultiPolygon": 6,
-    "MultiPolygon25D": -2147483642,
-    "MultiPolygonM": 2006,
-    "MultiPolygonZM": 3006,
-    "MultiSurface": 12,
-    "MultiSurfaceM": 2012,
-    "MultiSurfaceZ": 1012,
-    "MultiSurfaceZM": 3012,
-    "NDR": 1,
-    "None": 100,
-    "Point": 1,
-    "Point25D": -2147483647,
-    "PointM": 2001,
-    "PointZM": 3001,
-    "Polygon": 3,
-    "Polygon25D": -2147483645,
-    "PolygonM": 2003,
-    "PolygonZM": 3003,
-    "PolyhedralSurface": 15,
-    "PolyhedralSurfaceM": 2015,
-    "PolyhedralSurfaceZ": 1015,
-    "PolyhedralSurfaceZM": 3015,
-    "Surface": 14,
-    "SurfaceM": 2014,
-    "SurfaceZ": 1014,
-    "SurfaceZM": 3014,
-    "TIN": 16,
-    "TINM": 2016,
-    "TINZ": 1016,
-    "TINZM": 3016,
-    "TINZM": 3016,
-    "Triangle": 17,
-    "TriangleM": 2017,
-    "TriangleZ": 1017,
-    "TriangleZM": 3017,
-    "Unknown": 0,
-    "XDR": 0,
-}
 
 DATA_TYPE = {
     "OFSTBoolean": 1,
@@ -187,30 +114,6 @@ DATA_TYPE = {
     "OFTWideString": 6,
     "OFTWideStringList": 7
 }
-
-GEOFORMAT_GEOMETRY_TYPE = {
-    'LINESTRING',
-    'MULTIPOINT',
-    'GEOMETRYCOLLECTION',
-    'POINT',
-    'GEOMETRY',
-    'POLYGON',
-    'MULTIPOLYGON',
-    'MULTILINESTRING'}
-
-# OGR driver names
-OGR_FORMAT_ESRI_SHAPEFILE = "ESRI SHAPEFILE"
-OGR_FORMAT_POSTGRESQL = "POSTGRESQL"
-OGR_FORMAT_KML = "KML"
-OGR_FORMAT_XLSX = "XLSX"
-OGR_FORMAT_CSV = "CSV"
-OGR_FORMAT_GEOJSON = "GEOJSON"
-OGR_DRIVER_NAMES = (OGR_FORMAT_ESRI_SHAPEFILE,
-                    OGR_FORMAT_POSTGRESQL,
-                    OGR_FORMAT_KML,
-                    OGR_FORMAT_XLSX,
-                    OGR_FORMAT_CSV,
-                    OGR_FORMAT_GEOJSON)
 
 
 def version(version_value=__version__, verbose=True):
@@ -731,44 +634,45 @@ def field_statistics(geolayer, statistic_field, bessel_correction=True):
 
     return dico_result
 
-
-def ogr_geom_type_to_geoformat_geom_type(ogr_geom_type):
-    """
-    Make transformation between OGR to Geoformat geometry type
-
-    :param ogr_geom_type: (int) OGR geometry type
-    :return: (str) Geoformat geometry type
-    """
-    if ogr_geom_type == 0:
-        return 'Geometry'
-    if ogr_geom_type == GEOMETRY_TYPE['Point25D']:
-        return 'Point25D'
-    if ogr_geom_type == GEOMETRY_TYPE['LineString25D']:
-        return 'LineString25D'
-    if ogr_geom_type == -GEOMETRY_TYPE['Polygon25D']:
-        return 'Polygon25D'
-    if ogr_geom_type == GEOMETRY_TYPE['MultiPoint25D']:
-        return 'MultiPoint25D'
-    if ogr_geom_type == GEOMETRY_TYPE['MultiLineString25D']:
-        return 'MultiLineString25D'
-    if ogr_geom_type == GEOMETRY_TYPE['MultiPolygon25D']:
-        return 'MultiPolygon25D'
-    if ogr_geom_type == GEOMETRY_TYPE['Point']:
-        return 'Point'
-    if ogr_geom_type == GEOMETRY_TYPE['LineString']:
-        return 'LineString'
-    if ogr_geom_type == GEOMETRY_TYPE['Polygon']:
-        return 'Polygon'
-    if ogr_geom_type == GEOMETRY_TYPE['MultiPoint']:
-        return 'MultiPoint'
-    if ogr_geom_type == GEOMETRY_TYPE['MultiLineString']:
-        return 'MultiLineString'
-    if ogr_geom_type == GEOMETRY_TYPE['MultiPolygon']:
-        return 'MultiPolygon'
-    if ogr_geom_type == GEOMETRY_TYPE['GeometryCollection']:
-        return 'GeometryCollection'
-    if ogr_geom_type == GEOMETRY_TYPE['None']:
-        return 'No Geometry'
+#
+# def ogr_geom_type_to_geoformat_geom_type(ogr_geom_type):
+#     """
+#     Make transformation between OGR to Geoformat geometry type
+#
+#     :param ogr_geom_type: (int) OGR geometry type
+#     :return: (str) Geoformat geometry type
+#     """
+#     if ogr_geom_type == 0:
+#         return 'Geometry'
+#     if ogr_geom_type == GEOMETRY_TYPE['Point25D']:
+#         return 'Point25D'
+#     if ogr_geom_type == GEOMETRY_TYPE['LineString25D']:
+#         return 'LineString25D'
+#     if ogr_geom_type == -GEOMETRY_TYPE['Polygon25D']:
+#         return 'Polygon25D'
+#     if ogr_geom_type == GEOMETRY_TYPE['MultiPoint25D']:
+#         return 'MultiPoint25D'
+#     if ogr_geom_type == GEOMETRY_TYPE['MultiLineString25D']:
+#         return 'MultiLineString25D'
+#     if ogr_geom_type == GEOMETRY_TYPE['MultiPolygon25D']:
+#         return 'MultiPolygon25D'
+#     if ogr_geom_type == GEOMETRY_TYPE['Point']:
+#         return 'Point'
+#     if ogr_geom_type == GEOMETRY_TYPE['LineString']:
+#         return 'LineString'
+#     if ogr_geom_type == GEOMETRY_TYPE['Polygon']:
+#         return 'Polygon'
+#     if ogr_geom_type == GEOMETRY_TYPE['MultiPoint']:
+#         return 'MultiPoint'
+#     if ogr_geom_type == GEOMETRY_TYPE['MultiLineString']:
+#         return 'MultiLineString'
+#     if ogr_geom_type == GEOMETRY_TYPE['MultiPolygon']:
+#         return 'MultiPolygon'
+#     if ogr_geom_type == GEOMETRY_TYPE['GeometryCollection']:
+#         return 'GeometryCollection'
+#     if ogr_geom_type == GEOMETRY_TYPE['None']:
+#         return 'No Geometry'
+#
 
 
 def geoformat_geom_type_to_ogr_geom_type(geoformat_geom_type):
@@ -912,80 +816,6 @@ def verify_geom_compatibility(driver_name, metadata_geometry_type):
         return 0
 
 
-def multi_to_single_geom(geometry, bbox=True):
-    """
-        This function explode a given multi part geometry to single part geometry
-    """
-
-    # if geometry collection
-    if geometry['type'].upper() == 'GEOMETRYCOLLECTION':  # 'GeometryCollection'
-        for under_geom in geometry['geometries']:
-            for under_geom_in_under_geom in multi_to_single_geom(under_geom, bbox=bbox):
-                yield under_geom_in_under_geom
-    # for others geometries
-    else:
-        # if multipart geometry
-        if geometry['type'].upper() in ['MULTIPOINT', 'MULTILINESTRING',
-                                        'MULTIPOLYGON']:  # ['MultiPoint', 'MultiLineString', 'MultiPolygon']
-            if geometry['type'].upper() == 'MULTIPOINT':  # 'MultiPoint'
-                new_geometry = {'type': 'Point'}
-            elif geometry['type'].upper() == 'MULTILINESTRING':  # 'MultiLineString'
-                new_geometry = {'type': 'LineString'}
-            elif geometry['type'].upper() == 'MULTIPOLYGON':  # 'MultiPolygon'
-                new_geometry = {'type': 'Polygon'}
-
-            coordinates = geometry['coordinates']
-            for under_geom in coordinates:
-                return_geometry = dict(new_geometry)
-                return_geometry['coordinates'] = under_geom
-                if bbox:
-                    return_geometry['bbox'] = coordinates_to_bbox(under_geom)
-                yield return_geometry
-
-        # if yet single geometry
-        else:
-            yield geometry
-
-
-def multi_to_single_geom_geolayer(geolayer):
-    # creation de l'output en copiant les metadata de l'input
-    geolayer_out = copy.deepcopy(geolayer)
-
-    del geolayer_out['features']
-    if geolayer['metadata']['geometry_ref']['type'].upper() == 'MULTIPOINT':  # 'MultiPoint'
-        geolayer_out['metadata']['geometry_ref']['type'] = 'Point'
-    elif geolayer['metadata']['geometry_ref']['type'].upper() == 'MULTILINESTRING':  # 'MultiLineString'
-        geolayer_out['metadata']['geometry_ref']['type'] = 'LineString'
-    elif geolayer['metadata']['geometry_ref']['type'].upper() == 'MULTIPOLYGON':  # 'MultiPolygon'
-        geolayer_out['metadata']['geometry_ref']['type'] = 'Polygon'
-
-    # boucle et transformation des géométries multi part en single part
-    new_i_feat = 0
-    geolayer_out['features'] = {}
-    for i_feat in geolayer['features']:
-
-        feature = geolayer['features'][i_feat]
-        # if feature is serialized
-        if 'feature_serialize' in geolayer['metadata']:
-            if geolayer['metadata']['feature_serialize']:
-                feature = eval(feature)
-
-        geometry = feature['geometry']
-        for new_geometry in multi_to_single_geom(geometry):
-            new_feature = {'attributes': feature['attributes'],
-                           'geometry': new_geometry}
-
-            # if feature is serialized
-            if 'feature_serialize' in geolayer['metadata']:
-                if geolayer['metadata']['feature_serialize']:
-                    new_feature = str(new_feature)
-
-            geolayer_out['features'][new_i_feat] = new_feature
-            new_i_feat += 1
-
-    return geolayer_out
-
-
 def merge_geometries(geom_a, geom_b, bbox=True):
     """
     geom_a
@@ -1123,197 +953,6 @@ def merge_geometries(geom_a, geom_b, bbox=True):
                     del new_geom['geometries'][i_geom]['bbox']
 
     return new_geom
-
-
-def line_merge(geometry, bbox=True):
-    """
-    Returns a (set of) LineString(s) formed by sewing together the constituent line work of a MULTILINESTRING.
-
-    """
-
-    def merge_loop_over_single_linestring(multilinestring):
-        """
-        This function define :
-            * start_dict store each start point of a line part -> at each point you store the geom position in
-            coordinates list.
-            * end_dict store each end point point of a line part -> at each point you store the geom position in
-            coordinates list.
-
-            * hub_point with this two dictionaries we create hub_point that store for each unique point the counting
-            number of times this point appears in the multinlinestring.
-
-            * we loop on each point in hub point and we try to know, if this point appears in two line, its position
-            (start / end) for each of the lines to which it belongs. At this time you have 3 possibilities :
-                # 2 points in start_dict
-                # 2 points in end_dict
-                # 1 point in start_dict and 1 point in end_dict
-
-                * we initialize some variables :
-                    [before loop}
-                    - final_coordinates (list) [before loop] : store each part to create a new geometry in output.
-                    - computed_idx_geom (set) [before loop] : for each point on which we loop we store the under
-                     geometry index.
-                    - reloop (bool) [before loop] : if condition above (pass_point is True) then reloop is True.
-
-                    [reinitialize at each loop step's]
-                    - for_point_computed_idx_geom : store for each of two points the under geometry index. If we have
-                    just one index inside it means we've processed a line that starts and ends at the same place
-                    (a loop). In this case we do not in this case we don't change the geometry.
-                    - result_part_coordinates (list) : store part new geometry.
-                    - pass_point (bool) : if the geometry to which the point belongs has already been modified,
-                     then it is not modified and pass_point is True.
-
-                for each of 3 possibilites we create a new under geometry (result_part_coordinates) that we store step
-                by step in final_ordinates if pass_point is False and for_point_computed_idx_geom.
-
-            * Then we recreate a new geometry with data in final_coordinates and we add non concerned, by merging, geometries (geometries
-            that are'nt in computed_idx_geom.
-        """
-
-        start_dict = {}
-        end_dict = {}
-        single_geom_list = list(multi_to_single_geom(multilinestring, bbox=False))
-
-        for i_part_geom, single_geom in enumerate(single_geom_list):
-            # begin
-            start_point = tuple(single_geom['coordinates'][0])
-            try:
-                start_dict[start_point].update({i_part_geom})
-            except KeyError:
-                start_dict[start_point] = {i_part_geom}
-
-            # end
-            end_point = tuple(single_geom['coordinates'][-1])
-            try:
-                end_dict[end_point].update({i_part_geom})
-            except KeyError:
-                end_dict[end_point] = {i_part_geom}
-
-            # count points occurrence
-            # if count > 2 then we cannot merge geometries
-            hub_point = {point: len(start_dict[point]) for point in start_dict}
-            for end_point in end_dict:
-                if end_point in hub_point:
-                    hub_point[end_point] = hub_point[end_point] + len(end_dict[end_point])
-                else:
-                    hub_point[end_point] = len(end_dict[end_point])
-
-        computed_idx_geom = set([])
-        final_coordinates = []
-        reloop = False
-
-        for i_point, point in enumerate(hub_point):
-            if hub_point[point] == 2:
-                # here three configuration are possible
-                # 2 points in start_dict
-                # 2 points in end_dict
-                # 1 point in start_dict and 1 point in end_dict
-                # As it possible to have a point in both dict (third configuration) and a point is always located between
-                # end of first geom and begin of second geom we begin with end_dict then start_dict
-
-                result_part_coordinates = []
-                pass_point = False
-                for_point_computed_idx_geom = set([])
-                if point in end_dict:
-                    if end_dict[point] & computed_idx_geom:
-                        reloop = True
-                        pass_point = True
-                    else:
-                        for i_idx, i_part_geom in enumerate(end_dict[point]):
-                            for_point_computed_idx_geom.update({i_part_geom})
-                            geom = multilinestring['coordinates'][i_part_geom]
-                            if i_idx == 0:
-                                result_part_coordinates += geom
-                            else:
-                                # reverse geom
-                                geom.reverse()
-                                # add to result
-                                result_part_coordinates = result_part_coordinates + geom[1:]
-
-                if point in start_dict:
-                    if start_dict[point] & computed_idx_geom:
-                        reloop = True
-                        pass_point = True
-                    else:
-                        for i_idx, i_part_geom in enumerate(start_dict[point]):
-                            # add i_part_geom to computed_idx_geom
-                            for_point_computed_idx_geom.update({i_part_geom})
-                            geom = multilinestring['coordinates'][i_part_geom]
-                            if i_idx == 0:
-                                result_part_coordinates += geom[1:]
-                            else:
-                                # reverse geom
-                                geom.reverse()
-                                # add to result
-                                result_part_coordinates = geom + result_part_coordinates
-
-                # add result_part_coordinates to final_coordinates
-                if result_part_coordinates and not pass_point:
-                    if len(for_point_computed_idx_geom) == 2:
-                        final_coordinates.append(result_part_coordinates)
-                    else:
-                        i_part_geom = list(for_point_computed_idx_geom)[0]
-                        geom = multilinestring['coordinates'][i_part_geom]
-                        final_coordinates.append(geom)
-
-                # if this point is not passing we add geom part in computed_idx_geom
-                if not pass_point:
-                    computed_idx_geom.update(for_point_computed_idx_geom)
-
-        # add non-computed idx geom
-        for i_part_geom, single_geom in enumerate(single_geom_list):
-            if not {i_part_geom} & computed_idx_geom:
-                final_coordinates.append(single_geom['coordinates'])
-
-        if len(final_coordinates) == 1:
-            final_geometry = {'type': 'LineString', 'coordinates': final_coordinates[0]}
-            # we do not have to reloop
-            reloop = False
-        else:
-            final_geometry = {'type': 'MultiLineString', 'coordinates': final_coordinates}
-
-        if reloop:
-            return merge_loop_over_single_linestring(final_geometry)
-        else:
-            return final_geometry
-
-    # save bbox info
-    if bbox and 'bbox' in geometry:
-        bbox_output = geometry['bbox']
-    else:
-        bbox_ouput = None
-
-    # force input geometry to geometry collection
-    geometry_collection = geometry_to_geometry_collection(geometry)
-    # loop on each geometry
-    new_geometry_collection = {'type': 'GeometryCollection', 'geometries': list(geometry_collection['geometries'])}
-    for i_geom, geometry in enumerate(geometry_collection['geometries']):
-        # if there is linestring in geometry type we launch a line_merge
-        if "MULTILINESTRING" in geometry['type'].upper():
-            merged_geometry = merge_loop_over_single_linestring(geometry)
-        else:
-            merged_geometry = geometry
-
-        # add bbox geometry if required
-        if bbox:
-            if not 'bbox' in merged_geometry:
-                merged_geometry['bbox'] = coordinates_to_bbox(merged_geometry['coordinates'])
-            if i_geom == 0:
-                bbox_geometry_collection = merged_geometry['bbox']
-            else:
-                bbox_geometry_collection = bbox_union(bbox_geometry_collection, merged_geometry['bbox'])
-
-        new_geometry_collection['geometries'][i_geom] = merged_geometry
-
-
-    if bbox:
-        new_geometry_collection['bbox'] = bbox_geometry_collection
-
-    # return output
-    if len(new_geometry_collection['geometries']) > 1:
-        return new_geometry_collection
-    else:
-        return new_geometry_collection['geometries'][0]
 
 
 def segment_length(segment, distance_type='EUCLIDEAN'):
@@ -1470,7 +1109,7 @@ def reproject_geometry(geometry, in_crs, out_crs, bbox_extent=True):
     :param out_crs: output coordinate system
     :return: output geometry
     """
-    ogr_geometry = geojson_to_ogr_geom(geometry)
+    ogr_geometry = geometry_to_ogr_geometry(geometry)
 
     # Assign spatial ref
     ## Input
@@ -1494,7 +1133,7 @@ def reproject_geometry(geometry, in_crs, out_crs, bbox_extent=True):
     ogr_geometry.AssignSpatialReference(in_proj)
     ogr_geometry.TransformTo(out_proj)
 
-    geometry = ogr_geom_to_geojson(ogr_geometry)
+    geometry = ogr_geometry_to_geometry(ogr_geometry)
     if bbox_extent:
         geometry['bbox'] = coordinates_to_bbox(geometry['coordinates'])
 
@@ -1533,24 +1172,6 @@ def reproject_geolayer(geolayer, out_crs, in_crs=None, bbox_extent=True):
         geolayer['metadata']['geometry_ref']['extent'] = bbox_extent
 
     return geolayer
-
-
-def extent_bbox(bbox, extent):
-    (x_min, y_min, x_max, y_max) = bbox
-    x_min = x_min - extent
-    y_min = y_min - extent
-    x_max = x_max + extent
-    y_max = y_max + extent
-
-    return x_min, y_min, x_max, y_max
-
-
-def bbox_union(bbox_a, bbox_b):
-    """ realize union between to given bbox"""
-    (x_min_a, y_min_a, x_max_a, y_max_a) = bbox_a
-    (x_min_b, y_min_b, x_max_b, y_max_b) = bbox_b
-
-    return min(x_min_a, x_min_b), min(y_min_a, y_min_b), max(x_max_a, x_max_b), max(y_max_a, y_max_b)
 
 
 def bbox_to_polygon_coordinates(bbox):
@@ -1592,12 +1213,12 @@ def union_by_split(geometry_list, split_factor=2):
 
         for i, union_geom in enumerate(union_geom_list):
             if i == 0:
-                ogr_geom_unioned = geojson_to_ogr_geom(union_geom)
+                ogr_geom_unioned = geometry_to_ogr_geometry(union_geom)
             else:
-                temp_geom = geojson_to_ogr_geom(union_geom)
+                temp_geom = geometry_to_ogr_geometry(union_geom)
                 ogr_geom_unioned = ogr_geom_unioned.Union(temp_geom)
 
-        geojson_unioned = ogr_geom_to_geojson(ogr_geom_unioned)
+        geojson_unioned = ogr_geometry_to_geometry(ogr_geom_unioned)
 
         return geojson_unioned
 
@@ -1606,12 +1227,12 @@ def union_by_split(geometry_list, split_factor=2):
 
             for i, union_geom in enumerate(geometry_list):
                 if i == 0:
-                    ogr_geom_unioned = geojson_to_ogr_geom(union_geom)
+                    ogr_geom_unioned = geometry_to_ogr_geometry(union_geom)
                 else:
-                    temp_geom = geojson_to_ogr_geom(union_geom)
+                    temp_geom = geometry_to_ogr_geometry(union_geom)
                     ogr_geom_unioned = ogr_geom_unioned.Union(temp_geom)
 
-            geojson_unioned = ogr_geom_to_geojson(ogr_geom_unioned)
+            geojson_unioned = ogr_geometry_to_geometry(ogr_geom_unioned)
 
             return geojson_unioned
 
@@ -1654,7 +1275,7 @@ def coordinates_to_segment(coordinates):
         if i == 0:
             pass
         else:
-            yield (save_point, point)
+            yield [save_point, point]
         save_point = point
 
 
@@ -1690,174 +1311,6 @@ def grid_index_to_geolayer(grid_index, name='grid_index', crs=None, features_ser
         geolayer['features'][i_feat] = feature
 
     return geolayer
-
-
-def ogr_geom_to_geojson(ogr_geometry, bbox=True):
-    def coordinates_loop(geom, bbox_launch):
-
-        bbox = ()
-
-        # if geometry collection
-        if geom.GetGeometryType() == 7:
-            geom_collection_list = []
-            for i, under_geom in enumerate(geom):
-                geom_geojson = ogr_geom_to_geojson(under_geom, bbox_launch)
-                geom_collection_list.append(geom_geojson)
-
-                if bbox_launch:
-                    if i == 0:
-                        bbox = geom_geojson['bbox']
-                    else:
-                        bbox = bbox_union(bbox, geom_geojson['bbox'])
-
-            return geom_collection_list, tuple(bbox)
-
-        # if point
-        elif geom.GetGeometryType() == 1:
-            return [geom.GetX(), geom.GetY()], (geom.GetX(), geom.GetY(), geom.GetX(), geom.GetY())
-
-        # for linestring, polygon, multipoint, multilinestring, multipolygon
-        else:
-            # iterate over geometries
-            if geom.GetGeometryCount() > 0:
-                coordinates_list = [0] * geom.GetGeometryCount()
-                for j, under_geom in enumerate(geom):
-                    # linearring compose polygon if j > 0 then j is a hole.
-                    # Hole is inside polygon so we do not need to loop on this coordinate
-                    if under_geom.GetGeometryName() == 'LINEARRING' and j > 0:
-                        bbox_launch = False
-                    else:
-                        bbox_launch = True
-
-                    coordinates_list[j], under_bbox = coordinates_loop(under_geom, bbox_launch)
-                    if bbox_launch:
-                        # bbox
-                        if j == 0:
-                            bbox = under_bbox
-                        else:
-                            bbox = bbox_union(bbox, under_bbox)
-
-                return coordinates_list, tuple(bbox)
-
-            # iterate over points
-            if geom.GetPointCount() > 0:
-                coordinates_list = [0] * geom.GetPointCount()
-                for i in range(geom.GetPointCount()):
-                    # coordinates
-                    point = geom.GetPoint(i)
-                    coordinates_list[i] = [point[0], point[1]]
-                    # bbox
-                    if bbox_launch:
-                        if i == 0:
-                            bbox = [point[0], point[1], point[0], point[1]]
-                        else:
-                            if point[0] < bbox[0]:
-                                bbox[0] = point[0]
-                            if point[0] > bbox[2]:
-                                bbox[2] = point[0]
-                            if point[1] < bbox[1]:
-                                bbox[1] = point[1]
-                            if point[1] > bbox[3]:
-                                bbox[3] = point[1]
-
-                return coordinates_list, tuple(bbox)
-
-    dico = {}
-    ogr_geom_type = ogr_geometry.GetGeometryType()
-    dico['type'] = ogr_geom_type_to_geoformat_geom_type(ogr_geom_type)
-
-    # adding bbox
-    if bbox == True:
-        coordinates, bbox = coordinates_loop(ogr_geometry, True)
-        dico['bbox'] = bbox
-    else:
-        coordinates, bbox = coordinates_loop(ogr_geometry, False)
-
-    # adding coordinates for geometries
-    # if GeometryCollection
-    if ogr_geom_type != 7:
-        dico['coordinates'] = coordinates
-    # for others geometries
-    else:
-        dico['geometries'] = coordinates
-
-    return dico
-
-
-def geojson_to_ogr_geom(geojson):
-    def coordinates_loop(coordinates, ogr_geom):
-        """
-        2D ONLY -- if 3D change AddPoint_2D by AddPoint and add 3D type in GetGeometryType test.
-        """
-
-        # if geometry collection
-        if ogr_geom.GetGeometryType() == 7:
-            for geojson_geom in coordinates:
-                new_ogr_geom = geojson_to_ogr_geom(geojson_geom)
-                ogr_geom.AddGeometry(new_ogr_geom)
-
-            return ogr_geom
-
-        # if point
-        elif ogr_geom.GetGeometryType() == 1:
-            ogr_geom.AddPoint_2D(coordinates[0], coordinates[1])
-            return ogr_geom
-
-        # for linestring, polygon, multipoint, multilinestring, multipolygon
-        else:
-            if ogr_geom.GetGeometryType() == 4:
-                under_ogr_geom = ogr.Geometry(ogr.wkbPoint)
-            elif ogr_geom.GetGeometryType() == 6:
-                under_ogr_geom = ogr.Geometry(ogr.wkbPolygon)
-            elif ogr_geom.GetGeometryType() == 3:
-                under_ogr_geom = ogr.Geometry(ogr.wkbLinearRing)
-            elif ogr_geom.GetGeometryType() == 5:
-                under_ogr_geom = ogr.Geometry(ogr.wkbLineString)
-
-            for i, coordinates_list in enumerate(coordinates):
-                if ogr_geom.GetGeometryType() == 2:
-                    if i == 0:
-                        if ogr_geom.GetGeometryName() == 'LINESTRING':
-                            ogr_geom = ogr.Geometry(ogr.wkbLineString)
-                        else:
-                            ogr_geom = ogr.Geometry(ogr.wkbLinearRing)
-                    ogr_geom.AddPoint_2D(coordinates_list[0], coordinates_list[1])
-
-                else:
-                    if i == 0 and ogr_geom.GetGeometryType() == 3:
-                        ogr_geom = ogr.Geometry(ogr.wkbPolygon)
-                    new_geom = coordinates_loop(coordinates_list, under_ogr_geom)
-                    ogr_geom.AddGeometry(new_geom)
-
-            return ogr_geom
-
-    geo_type = geojson['type']
-    if geo_type.upper() == 'POINT':
-        ogr_geom = ogr.Geometry(ogr.wkbPoint)
-    elif geo_type.upper() == 'LINESTRING':
-        ogr_geom = ogr.Geometry(ogr.wkbLineString)
-    elif geo_type.upper() == 'POLYGON':
-        ogr_geom = ogr.Geometry(ogr.wkbPolygon)
-    elif geo_type.upper() == 'MULTIPOINT':
-        ogr_geom = ogr.Geometry(ogr.wkbMultiPoint)
-    elif geo_type.upper() == 'MULTILINESTRING':
-        ogr_geom = ogr.Geometry(ogr.wkbMultiLineString)
-    elif geo_type.upper() == 'MULTIPOLYGON':
-        ogr_geom = ogr.Geometry(ogr.wkbMultiPolygon)
-    elif geo_type.upper() == 'GEOMETRYCOLLECTION':
-        ogr_geom = ogr.Geometry(ogr.wkbGeometryCollection)
-    elif geo_type.upper() == 'NO GEOMETRY':
-        ogr_geom = ogr.Geometry(ogr.wkbNone)
-    elif geo_type.upper() == 'GEOMETRY':
-        ogr_geom = ogr.Geometry(ogr.wkbUnknown)
-
-    if geo_type != 'NO GEOMETRY':
-        if geo_type != 'GEOMETRYCOLLECTION':
-            ogr_geom = coordinates_loop(geojson['coordinates'], ogr_geom)
-        else:
-            ogr_geom = coordinates_loop(geojson['geometries'], ogr_geom)
-
-    return ogr_geom
 
 
 def ogr_layer_to_geolayer(path, layer_id=None, field_name_filter=None, driver_name=None, bbox_extent=True,
@@ -1947,7 +1400,8 @@ def ogr_layer_to_geolayer(path, layer_id=None, field_name_filter=None, driver_na
     # if geometry
     if layer.GetGeomType() != 100:
         # add geometry metadata
-        metadata['geometry_ref'] = {'type': ogr_geom_type_to_geoformat_geom_type(layer.GetGeomType())}
+        geometry_type = GEOMETRY_CODE_TO_GEOMETRY_TYPE[layer.GetGeomType()]
+        metadata['geometry_ref'] = {'type': geometry_type}
         if layer.GetSpatialRef():
             metadata['geometry_ref']['crs'] = layer.GetSpatialRef().ExportToWkt()
         else:
@@ -2007,10 +1461,10 @@ def ogr_layer_to_geolayer(path, layer_id=None, field_name_filter=None, driver_na
             if geom:
                 # get geometry type
                 if geom.GetGeometryType() != geoformat_geom_type_to_ogr_geom_type(
-                        metadata['geometry_ref']['type']) or ogr_geom_type_to_geoformat_geom_type(
-                    geom.GetGeometryType()) not in geom_type_set:
+                        metadata['geometry_ref']['type']) or GEOMETRY_CODE_TO_GEOMETRY_TYPE[geom.GetGeometryType()] \
+                        not in geom_type_set:
                     geom_type_set = set(
-                        [ogr_geom_type_to_geoformat_geom_type(geom.GetGeometryType())] + list(geom_type_set))
+                        [GEOMETRY_CODE_TO_GEOMETRY_TYPE[geom.GetGeometryType()]] + list(geom_type_set))
 
                 # recuperation des geometries / ajout dans le dictionnaire des features
                 temp_bbox_extent = False
@@ -2019,7 +1473,7 @@ def ogr_layer_to_geolayer(path, layer_id=None, field_name_filter=None, driver_na
 
                 # bbox and extent must be computed
                 if bbox_extent or temp_bbox_extent:
-                    geom_json = ogr_geom_to_geojson(geom, True)
+                    geom_json = ogr_geometry_to_geometry(geom, True)
                     if bbox_extent:
                         # modify extent in metadata
                         if geolayer['metadata']['geometry_ref']['extent'] is None:
@@ -2029,7 +1483,7 @@ def ogr_layer_to_geolayer(path, layer_id=None, field_name_filter=None, driver_na
                             extent_bbox = bbox_union(extent_bbox, geom_json['bbox'])
                             geolayer['metadata']['geometry_ref']['extent'] = extent_bbox
                 else:
-                    geom_json = ogr_geom_to_geojson(geom, False)
+                    geom_json = ogr_geometry_to_geometry(geom, False)
 
                 if bbox_filter:
                     feat_bbox = geom_json['bbox']
@@ -2219,7 +1673,7 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, order_f
         - kml
         - xlsx
         - postgresql
-        - geojson
+        - geometry
 
     The geolayer can be #TODO translate "attributaire et/ou géométrique"
 
@@ -2275,7 +1729,8 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, order_f
                 if driver_name.upper() == OGR_FORMAT_POSTGRESQL:
                     new_path = path
                 else:
-                    raise ValueError("Given file is a datasource but the driver_name is not {}".format(OGR_FORMAT_POSTGRESQL))
+                    raise ValueError("Given file is a datasource but the driver_name is not {}".format(
+                        OGR_FORMAT_POSTGRESQL))
             else:
                 raise FileNotFoundError("Your path does not exists or is invalid")
         data_source = driver.CreateDataSource(new_path)
@@ -2380,10 +1835,10 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, order_f
 
         # if geometry in feature
         if 'geometry' in feature_geoformat:
-            # get geometry in geojson format like
+            # get geometry in geometry format like
             geom_json = feature_geoformat['geometry']
             # transform geometry to ogr geometry
-            geom_ogr = geojson_to_ogr_geom(geom_json)
+            geom_ogr = geometry_to_ogr_geometry(geom_json)
             # add geometry in ogr feature object
             feature_ogr.SetGeometry(geom_ogr)
 
@@ -3076,7 +2531,7 @@ def create_adjacency_matrix(geolayer, mesh_size=None):
         neighbour_i_feat_list = [value for value in list(set(neighbour_i_feat_list)) if value != i_feat]
 
         # création  de la géométrie du feature A
-        feature_a_ogr_geom = geojson_to_ogr_geom(feature_a['geometry'])
+        feature_a_ogr_geom = geometry_to_ogr_geometry(feature_a['geometry'])
         # Même procédé que précédemment pour l'objet B
         for neighbour_i_feat in neighbour_i_feat_list:
             # si le i_feat n'est pas déjà compris dans la matrice de proximité du voisin :
@@ -3091,7 +2546,7 @@ def create_adjacency_matrix(geolayer, mesh_size=None):
                     if geolayer['metadata']['feature_serialize']:
                         feature_b = eval(feature_b)
 
-                feature_b_ogr_geom = geojson_to_ogr_geom(feature_b['geometry'])
+                feature_b_ogr_geom = geometry_to_ogr_geometry(feature_b['geometry'])
 
                 if feature_a_ogr_geom.Intersects(feature_b_ogr_geom):
                     matrix_dict['matrix'][i_feat].append(neighbour_i_feat)
