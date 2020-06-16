@@ -1,4 +1,20 @@
+from osgeo import ogr
 import geoformat
+
+
+def sql(path, sql_request):
+    """
+    GDAL/OGR dependence
+
+    Execute sql request to indicate database
+
+    :param path: path to database
+    :param sql_request: resquest in string
+    :return: ogr return of request
+    """
+    data_source = ogr.Open(path)
+    return data_source.ExecuteSQL(sql_request)
+
 
 def sql_select_to_geolayer(pg_adress, select_request, geolayer_name=None, field_name_filter=None, bbox_extent=True, bbox_filter=None,  feature_serialize=False, feature_limit=None, feature_offset=None):
     """
@@ -13,7 +29,7 @@ def sql_select_to_geolayer(pg_adress, select_request, geolayer_name=None, field_
     {select_request}
     );""".format(select_request=select_request)
     # execute request
-    geoformat.sql(pg_adress, sql_create_view)
+    sql(pg_adress, sql_create_view)
     # recuperate geolayer
     geolayer = geoformat.ogr_layer_to_geolayer(pg_adress,
                                                layer_id='geoformat_temporary_view',
@@ -28,6 +44,6 @@ def sql_select_to_geolayer(pg_adress, select_request, geolayer_name=None, field_
         geolayer['metadata']['name'] = geolayer_name
     # drop the view
     sql_drop_view = """DROP VIEW geoformat_temporary_view;"""
-    geoformat.sql(pg_adress, sql_drop_view)
+    sql(pg_adress, sql_drop_view)
 
     return geolayer
