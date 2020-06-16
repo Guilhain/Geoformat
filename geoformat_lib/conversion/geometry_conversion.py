@@ -1017,11 +1017,18 @@ def force_rhr(polygon_geometry):
 
         output_geometry = {"type": polygon_geometry["type"], "coordinates": output_coordinates}
 
+        if "bbox" in polygon_geometry:
+            output_geometry["bbox"] = polygon_geometry["bbox"]
     else:
         raise Exception('geometry must be POLYGON or MULTIPOLYGON')
 
     return output_geometry
 
 if __name__ == '__main__':
-    from tests.data.geometries import MULTIPOINT
-    print(geometry_to_multi_geometry(MULTIPOINT, bbox=True))
+    polygon_wkt = "POLYGON((0 0 2, 5 0 2, 0 5 2, 0 0 2),(1 1 2, 1 3 2, 3 1 2, 1 1 2))"
+    polygon_geometry = wkt_to_geometry(polygon_wkt, False)
+    print(polygon_geometry)
+    polygon_rhr = force_rhr(polygon_geometry)
+    print(polygon_rhr)
+    print(geometry_to_wkt(polygon_rhr))
+
