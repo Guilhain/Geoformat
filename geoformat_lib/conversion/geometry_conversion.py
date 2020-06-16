@@ -137,7 +137,7 @@ def geometry_to_geometry_collection(geometry, geometry_type_filter=None, bbox=Tr
                 set_geom_type.update(set([geometry_type.upper()]))
             geometry_type_filter = set_geom_type
         else:
-            print('geometry_type_filter must be a geometry type or a list of geometry type')
+            raise Exception('geometry_type_filter must be a geometry type or a list of geometry type')
     else:
         geometry_type_filter = geoformat_lib.conf.geometry_variable.GEOFORMAT_GEOMETRY_TYPE
 
@@ -154,7 +154,7 @@ def geometry_to_geometry_collection(geometry, geometry_type_filter=None, bbox=Tr
 
             return geometry_collection
         else:
-            print('geometry type non compatible with geometry in geoformat_lib :', geometry_type_filter)
+            raise Exception('geometry type non compatible with geometry in geoformat_lib :', geometry_type_filter)
 
     if geometry_type.upper() == 'GEOMETRYCOLLECTION':
         geometry_list = []
@@ -289,7 +289,7 @@ def geometry_to_multi_geometry(geometry, bbox=True):
     :param bbox:
     :return:
     """
-    print(bbox, geometry)
+
     if 'GEOMETRYCOLLECTION' in geometry['type'].upper():
         output_geometry = {"type": "GeometryCollection"}
         geometries_list = [None] * len(geometry["geometries"])
@@ -298,7 +298,8 @@ def geometry_to_multi_geometry(geometry, bbox=True):
             if "bbox" in geometry:
                 compute_bbox = False
                 collection_bbox = geometry["bbox"]
-            print('ici', collection_bbox)
+            else:
+                compute_bbox = True
 
         for i_geom, geometry_in_collection in enumerate(geometry["geometries"]):
             geometry_in_multi = geometry_to_multi_geometry(geometry_in_collection, bbox=bbox)
@@ -314,8 +315,8 @@ def geometry_to_multi_geometry(geometry, bbox=True):
         if bbox is True:
             output_geometry["bbox"] = collection_bbox
     else:
-        if 'MULTI' in geometry['type']:
-            output_geometry = geometry
+        if 'MULTI' in geometry['type'].upper():
+            output_geometry = copy.deepcopy(geometry)
         else:
             output_geometry = {"type": "Multi" + geometry["type"], "coordinates": [geometry["coordinates"]]}
 
@@ -1021,8 +1022,6 @@ def force_rhr(polygon_geometry):
 
     return output_geometry
 
-
 if __name__ == '__main__':
-    polygon = wkt_to_geometry("POLYGON((0 0 2, 5 0 2, 0 5 2, 0 0 2),(1 1 2, 1 3 2, 3 1 2, 1 1 2))'", False)
-    print(polygon)
-    print(force_rhr(polygon))
+    from tests.data.geometries import MULTIPOINT
+    print(geometry_to_multi_geometry(MULTIPOINT, bbox=True))
