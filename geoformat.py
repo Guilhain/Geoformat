@@ -58,11 +58,14 @@ from geoformat_lib.conversion.geometry_conversion import bbox_extent_to_2d_bbox_
     envelope_to_bbox, bbox_to_envelope, geometry_to_geometry_collection, format_coordinates, \
     multi_geometry_to_single_geometry, geometry_to_wkb, wkb_to_geometry
 
+# database operation
+from geoformat_lib.db.db_request import sql, sql_select_to_geolayer
+
 # data printing
 from geoformat_lib.explore_data.print_data import print_features_data_table, print_metadata_field_table
 from geoformat_lib.explore_data.random_geometry import random_point, random_segment, random_bbox
 
-__version__ = 20200424
+__version__ = 20200616
 
 DATA_TYPE = {
     "OFSTBoolean": 1,
@@ -154,6 +157,7 @@ GEOMETRY_TYPE = {
     "TIN": 16,
     "TINM": 2016,
     "TINZ": 1016,
+    "TINZM": 3016,
     "TINZM": 3016,
     "Triangle": 17,
     "TriangleM": 2017,
@@ -548,9 +552,6 @@ def clause_order_by(geolayer, order_parameters):
 # TOOLS
 #
 ###
-def sql(path, sql_request):
-    data_source = ogr.Open(path)
-    return data_source.ExecuteSQL(sql_request)
 
 
 def field_statistics(geolayer, statistic_field, bessel_correction=True):
