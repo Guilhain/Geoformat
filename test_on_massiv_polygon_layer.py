@@ -66,7 +66,7 @@ building_major_table_name_list = ['building_major_15', 'building_major_16']
 building_minor_table_name_list = ['building_minor_15', 'building_minor_16']
 
 # all table to scan
-table_name_list = ocean_table_name_list + land_cover_table_name_list + land_use_table_name_list + build_up_area_table_name_list + building_major_table_name_list
+table_name_list = building_minor_table_name_list
 
 
 # stat geolayer
@@ -214,4 +214,4 @@ for table_name in table_name_list:
 # for line in geoformat.print_features_data_table(stat_geolayer):
 #     print(line)
 
-geoformat.geolayer_to_ogr_layer(stat_geolayer, 'stat.csv',  'CSV')
+# geoformat.geolayer_to_ogr_layer(stat_geolayer, 'stat_minor_buildings.csv',  'CSV')
