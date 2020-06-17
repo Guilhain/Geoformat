@@ -104,7 +104,7 @@ from geoformat_lib.db.db_request import sql, sql_select_to_geolayer
 from geoformat_lib.explore_data.print_data import print_features_data_table, print_metadata_field_table
 from geoformat_lib.explore_data.random_geometry import random_point, random_segment, random_bbox
 
-__version__ = 20200616
+__version__ = 20200617
 
 
 DATA_TYPE = {
