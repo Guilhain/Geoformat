@@ -23,6 +23,7 @@ setup(
                 'geoformat_lib.conversion.bytes_conversion',
                 'geoformat_lib.conversion.geolayer_conversion',
                 'geoformat_lib.conversion.geometry_conversion',
+                'geoformat_lib.db.db_request',
                 'geoformat_lib.explore_data.print_data',
                 'geoformat_lib.explore_data.random_geometry',
                 'geoformat_lib.geoprocessing.connectors.operations',
