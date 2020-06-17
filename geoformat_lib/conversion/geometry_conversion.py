@@ -987,36 +987,51 @@ def wkt_to_geometry(wkt_geometry, bbox=True):
 
 def force_rhr(polygon_geometry):
     """
+    Forces the orientation of the vertices in a polygon to follow a Right-Hand-Rule, in which the area that is bounded
+    by the polygon is to the right of the boundary. In particular, the exterior ring is orientated in a clockwise
+    direction and the interior rings in a counter-clockwise direction.
 
-    :param polygon_geometry:
-    :return:
+    :param polygon_geometry: polygon or multipolygon geometry
+    :return: right hand rule polygon or multipolygon
     """
 
     # filter on geometry type (ONLY POLYGON and MULTIPOLYGON are allowed)
     if 'POLYGON' in polygon_geometry["type"].upper():
+        # create output coordinates list (this list will have the same
+        # deepest for polygon and multipolygon : we will correct this after).
         if 'MULTI' in polygon_geometry["type"].upper():
             output_coordinates = [None] * len(polygon_geometry['coordinates'])
         else:
             output_coordinates = [None]
-
+        # loop on each part of polygon
         for i_geom, geometry in enumerate(multi_geometry_to_single_geometry(polygon_geometry)):
             output_ring = [None] * len(geometry['coordinates'])
+            # loop on each ring
             for i_ring, ring_coordinates in enumerate(geometry['coordinates']):
                 ring_direction = ccw_or_cw_boundary(ring_coordinates)
+                # for exterior ring
                 if i_ring == 0:
+                    # if counter clock wise we reverse ring's coordinates
                     if ring_direction == 'CCW':
                         ring_coordinates.reverse()
+                # for interrior ring
                 else:
+                    # if clock wise we reverse ring's coordinates
                     if ring_direction == 'CW':
                         ring_coordinates.reverse()
+                # saving ring
                 output_ring[i_ring] = ring_coordinates
+            # saving part
             output_coordinates[i_geom] = output_ring
 
+        # if input geometry is polygon we restore the deepest of coordinates list
         if polygon_geometry['type'].upper() == 'POLYGON':
-            output_coordinates =  output_coordinates[0]
+            output_coordinates = output_coordinates[0]
 
+        # store result in output geometry
         output_geometry = {"type": polygon_geometry["type"], "coordinates": output_coordinates}
 
+        # if bbox in geometry
         if "bbox" in polygon_geometry:
             output_geometry["bbox"] = polygon_geometry["bbox"]
     else:
