@@ -965,7 +965,7 @@ def wkt_to_geometry(wkt_geometry, bbox=True):
                 coordinates_list = ring_format.split(',')
                 geometry_coordinates_list[i_part][i_ring] = [None] * len(coordinates_list)
                 for i_coord, coordinates in enumerate(coordinates_list):
-                    # extract x y coordiantes
+                    # extract x y coordinates
                     coordinates_x_y = coordinates.split(',')[0]
                     coordinates_x_y = coordinates_x_y.split(' ')
                     # convert coordinates to int or float
@@ -1063,3 +1063,9 @@ def force_rhr(polygon_geometry):
         raise Exception('geometry must be POLYGON or MULTIPOLYGON')
 
     return output_geometry
+
+if __name__ == '__main__':
+    from tests.data.geometries import MULTIPOLYGON
+
+    for geometry in multi_geometry_to_single_geometry(MULTIPOLYGON, bbox=False):
+        print(geometry)
