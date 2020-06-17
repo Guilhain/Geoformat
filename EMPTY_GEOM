@@ -1,3 +1,4 @@
+
 SELECT 'POINT', ST_GeomFromText('POINT EMPTY'), st_astext(ST_GeomFromText(ST_GeomFromText('POINT EMPTY')))
 UNION ALL
 SELECT 'LINESTRING', ST_GeomFromText('LINESTRING EMPTY'),  st_astext(ST_GeomFromText('LINESTRING EMPTY'))

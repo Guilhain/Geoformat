@@ -161,40 +161,40 @@ if __name__ == "__main__":
             wkb_to_geometry(geometry_to_wkb(geometry))
     print("geoformat", time.time() - now)
 
-    # # create wired endian geometries
-    # native_geometry = geometry_to_wkb(GEOMETRYCOLLECTION)
-    # wired_geometry = native_geometry[:9]
-    # for geometry_in_collection in GEOMETRYCOLLECTION["geometries"]:
-    #     geoformat_geom = geometry_in_collection
-    #     if "Multi" in geoformat_geom["type"]:
-    #         native_geometry = geometry_to_wkb(geoformat_geom)
-    #         wired_geometry += native_geometry[:9]
-    #         for geometry in multi_geometry_to_single_geometry(geoformat_geom):
-    #             endian_big = True
-    #             if random.random() > 0.5:
-    #                 endian_big = False
-    #             geometry_wkb = geometry_to_wkb(geometry, endian_big=endian_big)
-    #             basic_geometry_wkb = geometry_to_wkb(geometry)
-    #             if geometry_wkb != basic_geometry_wkb:
-    #                 print("multi diffrent !")
-    #             wired_geometry += geometry_wkb
-    #     else:
-    #         endian_big = True
-    #         if random.random() > 0.5:
-    #             endian_big = False
-    #         geometry_wkb = geometry_to_wkb(geoformat_geom, endian_big=endian_big)
-    #         basic_geometry_wkb = geometry_to_wkb(geometry)
-    #         if geometry_wkb != basic_geometry_wkb:
-    #             print("simple diffrent !")
-    #
-    #         wired_geometry += geometry_wkb
-    #
-    # print(native_geometry)
-    # print(wired_geometry)
-    # if (
-    #     eval((ogr.CreateGeometryFromWkb(wired_geometry)).ExportToJson())
-    #     != GEOMETRYCOLLECTION
-    # ):
-    #     print("error", (ogr.CreateGeometryFromWkb(wired_geometry)).ExportToJson())
-    # else:
-    #     print("OK", eval((ogr.CreateGeometryFromWkb(wired_geometry)).ExportToJson()))
+    # create wired endian geometries
+    native_geometry = geometry_to_wkb(GEOMETRYCOLLECTION)
+    wired_geometry = native_geometry[:9]
+    for geometry_in_collection in GEOMETRYCOLLECTION["geometries"]:
+        geoformat_geom = geometry_in_collection
+        if "Multi" in geoformat_geom["type"]:
+            native_geometry = geometry_to_wkb(geoformat_geom)
+            wired_geometry += native_geometry[:9]
+            for geometry in multi_geometry_to_single_geometry(geoformat_geom):
+                endian_big = True
+                if random.random() > 0.5:
+                    endian_big = False
+                geometry_wkb = geometry_to_wkb(geometry, endian_big=endian_big)
+                basic_geometry_wkb = geometry_to_wkb(geometry)
+                if geometry_wkb != basic_geometry_wkb:
+                    print("multi diffrent !")
+                wired_geometry += geometry_wkb
+        else:
+            endian_big = True
+            if random.random() > 0.5:
+                endian_big = False
+            geometry_wkb = geometry_to_wkb(geoformat_geom, endian_big=endian_big)
+            basic_geometry_wkb = geometry_to_wkb(geometry)
+            if geometry_wkb != basic_geometry_wkb:
+                print("simple diffrent !")
+
+            wired_geometry += geometry_wkb
+
+    print(native_geometry)
+    print(wired_geometry)
+    if (
+        eval((ogr.CreateGeometryFromWkb(wired_geometry)).ExportToJson())
+        != GEOMETRYCOLLECTION
+    ):
+        print("error", (ogr.CreateGeometryFromWkb(wired_geometry)).ExportToJson())
+    else:
+        print("OK", eval((ogr.CreateGeometryFromWkb(wired_geometry)).ExportToJson()))

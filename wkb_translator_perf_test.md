@@ -1,3 +1,4 @@
+
 Perf test ideas  :
 - we use dd for double double in wkb_to_geojson -> Try this in geometry_to_wkb
 - test swap bytes

@@ -145,6 +145,7 @@ if __name__ == '__main__':
     print(test_wkt_to_geometry(MULTIPOLYGON_WKT))
     print(test_wkt_to_geometry(GEOMETRYCOLLECTION_WKT))
 
+
     guilabs_geometry_list = [
         (1, [-115.81], [37.24]),
         (2, [8.919, 8.923], [44.4074, 44.4075]),
