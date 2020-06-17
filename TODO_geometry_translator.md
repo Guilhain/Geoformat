@@ -1,3 +1,4 @@
+
 - add creating bbox option for geoformat geometry
 - bbox is list or tuple ?
 - what we do for EMPTY geometries ?
