@@ -11,7 +11,7 @@ def ccw_or_cw_boundary(boundary_coordinates):
     have to test separately boundary and hole.
 
         Input:
-            boundary_coordinates(list/tuple) :  boundary coordinates
+            ring_coordinates(list/tuple) :  boundary coordinates
 
         Output:
             sens: CCW: counter clock wise OR CW clock wise
