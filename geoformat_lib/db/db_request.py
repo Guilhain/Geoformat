@@ -24,13 +24,15 @@ def sql_select_to_geolayer(pg_adress, select_request, geolayer_name=None, field_
     :param select_request: sql request that we want to return
     :return: a geolayer that is result to given SQL request.
     """
+    # drop view if exists
+    sql_drop_view = """DROP VIEW IF EXISTS geoformat_temporary_view;"""
+    sql(pg_adress, sql_drop_view)
     # create view request
     sql_create_view = """CREATE OR REPLACE VIEW geoformat_temporary_view AS (
     {select_request}
     );""".format(select_request=select_request)
     # execute request
     sql(pg_adress, sql_create_view)
-    # recuperate geolayer
     geolayer = geoformat.ogr_layer_to_geolayer(pg_adress,
                                                layer_id='geoformat_temporary_view',
                                                field_name_filter=field_name_filter,
