@@ -593,6 +593,7 @@ def wkb_to_geometry(wkb_geometry, bbox=True):
     Transform wkb bytes geometry to geoformat (geojson like) geometry
 
     :param wkb_geometry: input wkb bytes
+    :param bbox: if True add bbox to geometry
     :return: geoformat geometry (geojson like)
     """
 
@@ -704,6 +705,7 @@ def wkb_to_geometry(wkb_geometry, bbox=True):
     return_geometry = {'type': geo_type}
     start_idx = 5
     end_idx = start_idx + 4
+
     if geo_type == 'GeometryCollection':
         nb_geometries_b = wkb_geometry[start_idx:end_idx]
         nb_geometries = integer_4_bytes_to_int(integer_4_bytes=nb_geometries_b, integer_endian_big=endian_big)
@@ -716,13 +718,24 @@ def wkb_to_geometry(wkb_geometry, bbox=True):
             end_idx = start_idx + geometry_in_collection_length
             # create geometry in collection
             geometry_in_collection_b = wkb_geometry[start_idx:end_idx]
-            geometry_in_collection = wkb_to_geometry(geometry_in_collection_b)
+            geometry_in_collection = wkb_to_geometry(geometry_in_collection_b, bbox=bbox)
             # add geometry in geometries_list
             geometries_list[idx_geometry] = geometry_in_collection
             # reset start idx
             start_idx = end_idx
+            # add bbox if option is True
+            if bbox is True:
+                if idx_geometry == 0:
+                    bbox_collection = geometry_in_collection['bbox']
+                else:
+                    bbox_collection = bbox_union(bbox_collection, geometry_in_collection['bbox'])
+
         # add geometries
         return_geometry['geometries'] = geometries_list
+        # if bbox is True
+        if bbox is True:
+            return_geometry['bbox'] = bbox_collection
+
     else:
         dimension = geometry_type_to_dimension[geo_type]
         if 'Multi' in geo_type:
@@ -738,7 +751,7 @@ def wkb_to_geometry(wkb_geometry, bbox=True):
                                                                            geometry_start_idx=start_idx)
                 end_idx = start_idx + geometry_idx_length
                 slice_geom_b = wkb_geometry[start_idx:end_idx]
-                slice_geom = wkb_to_geometry(slice_geom_b)
+                slice_geom = wkb_to_geometry(slice_geom_b, bbox=False)
                 coordinates_list[i_geometry] = slice_geom['coordinates']
                 # reset start_idx for next geometry
                 start_idx = end_idx
@@ -783,8 +796,11 @@ def wkb_to_geometry(wkb_geometry, bbox=True):
             else:
                 raise Exception('error on geometry type')
 
-        # add coordines to geom
+        # add coordinates to geom
         return_geometry['coordinates'] = coordinates_list
+
+        if bbox is True:
+            return_geometry['bbox'] = coordinates_to_bbox(coordinates_list)
 
     return return_geometry
 
