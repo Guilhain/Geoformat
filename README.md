@@ -33,8 +33,8 @@ There are seven types of geometries that we can group into 3 categories.
 | type         | representation                                                                                        | sample data         | geoformat |
 |--------------|-------------------------------------------------------------------------------------------------------|---------------------|-----------|
 | *Point*      | ![Point](https://framagit.org/Guilhain/Geoformat/raw/master/images/51px-SFA_Point.svg.png)            | underground station |
-| *LineString* | ![Linestring](https://framagit.org/Guilhain/Geoformat/raw/master/images/51px-SFA_LineString.svg.png)  | a road              |
-| *Polygon*    | ![Polygon](https://framagit.org/Guilhain/Geoformat/raw/master/images/SFA_Polygon.svg.png)             | an island           |
+| *LineString* | ![LineString](https://framagit.org/Guilhain/Geoformat/raw/master/images/51px-SFA_LineString.svg.png)  | a road              |
+| *Polygon*    | ![Polygon](https://framagit.org/Guilhain/Geoformat/raw/master/images/SFA_Polygon_with_hole.svg.png)   | an island           |
 
 
 #### composed
