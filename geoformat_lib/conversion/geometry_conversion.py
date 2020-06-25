@@ -925,103 +925,118 @@ def wkt_to_geometry(wkt_geometry, bbox=True):
 
         return coordinate
 
-    geo_type_txt = wkt_geometry.split('(')[0].strip().upper()
-    output_geometry = {'type': upper_case_to_geometry_type[geo_type_txt]}
-
-    coordinates_wkt = wkt_geometry.split(wkt_geometry.split('(')[0].lstrip())[1]
-
-    if geo_type_txt == 'GEOMETRYCOLLECTION':
-        # retrieve in a list geometries stored in coordinates_wkt
-        wkt_geometries_list = get_wkt_geometries_in_collection(coordinates_wkt)
-        # convert wkt_geometry to geoformat geometries
-        output_geometry["geometries"] = [None] * len(wkt_geometries_list)
-        for i_geometry, wkt_geometry in enumerate(wkt_geometries_list):
-            geoformat_geometry = wkt_to_geometry(wkt_geometry, bbox=bbox)
-            # add bbox parameters for geometry and geometry_collection
+    if '(' in wkt_geometry:
+        geo_type_txt = wkt_geometry.split('(')[0].strip().upper()
+        output_geometry = {'type': upper_case_to_geometry_type[geo_type_txt]}
+        coordinates_wkt = wkt_geometry.split(wkt_geometry.split('(')[0].lstrip())[1]
+        if geo_type_txt == 'GEOMETRYCOLLECTION':
+            # retrieve in a list geometries stored in coordinates_wkt
+            wkt_geometries_list = get_wkt_geometries_in_collection(coordinates_wkt)
+            # convert wkt_geometry to geoformat geometries
+            output_geometry["geometries"] = [None] * len(wkt_geometries_list)
             if bbox is True:
-                geometry_bbox = geoformat_geometry['bbox']
-                geoformat_geometry['bbox'] = geometry_bbox
-                if i_geometry == 0:
-                    geometry_collection_bbox = geometry_bbox
-                else:
-                    geometry_collection_bbox = bbox_union(geometry_bbox, geometry_collection_bbox)
-            # add geometry in output_geometry
-            output_geometry['geometries'][i_geometry] = geoformat_geometry
-        if bbox is True:
-            output_geometry['bbox'] = geometry_collection_bbox
-    else:
-        # Now we extract coordinates from coordinates_wkt.
-        # all geometrie will have same number of parenthesis in coordinates_wkt
-        # like this all coordinates will have same depth when we will split str (coordinates_wkt) to extract coordinates
-        first_deep = {'POINT', 'LINESTRING', 'POLYGON', 'MULTIPOINT', 'MULTILINESTRING'}
-        second_deep = {'POINT', 'LINESTRING', 'MULTIPOINT'}
-
-        # add parentesis
-        if geo_type_txt in first_deep:
-            coordinates_wkt = '(' + coordinates_wkt + ')'
-            if geo_type_txt in second_deep:
-                coordinates_wkt = '(' + coordinates_wkt + ')'
-
-        # for multi point without extra parenthesis
-        multipoint_with_extra_parenthesis = False
-        if geo_type_txt == 'MULTIPOINT' and set(coordinates_wkt[-4:]) == set(')'):
-            coordinates_wkt = coordinates_wkt[1:-1]
-            multipoint_with_extra_parenthesis = True
-
-        # split string  coordinates_wktand iterates through the depth of the coordinates
-        coordinates_wkt = coordinates_wkt.split('(((')[1].split(')))')[0]
-        coordinates_part = coordinates_wkt.split('((')
-        geometry_coordinates_list = [None] * len(coordinates_part)
-        for i_part, part in enumerate(coordinates_part):
-            format_part = part.split('))')[0]
-            coordinates_ring = format_part.split('(')
-            geometry_coordinates_list[i_part] = [None] * len(coordinates_ring)
-            for i_ring, ring in enumerate(coordinates_ring):
-                ring_format = ring.split(')')[0].replace(', ', ',')
-                coordinates_list = ring_format.split(',')
-                geometry_coordinates_list[i_part][i_ring] = [None] * len(coordinates_list)
-                for i_coord, coordinates in enumerate(coordinates_list):
-                    # extract x y coordinates
-                    coordinates_x_y = coordinates.split(',')[0]
-                    coordinates_x_y = coordinates_x_y.split(' ')
-                    # convert coordinates to int or float
-                    x = float_or_int_coordinate_str(coordinates_x_y[0])
-                    y = float_or_int_coordinate_str(coordinates_x_y[1])
-                    coordinates_result = [x, y]
-                    # store coordinates in geometry_coordinates_list
-                    if multipoint_with_extra_parenthesis:
-                        geometry_coordinates_list[i_part][i_ring] = coordinates_result
-                    else:
-                        geometry_coordinates_list[i_part][i_ring][i_coord] = coordinates_result
-                    # calculate bbox
-                    if bbox is True:
-                        # init bbox
-                        if i_part == 0 and i_ring == 0 and i_coord == 0:
-                            geometry_bbox = [x, y, x, y]
-                        # udpate bbox
+                geometry_collection_bbox = ()
+            for i_geometry, wkt_geometry in enumerate(wkt_geometries_list):
+                geoformat_geometry = wkt_to_geometry(wkt_geometry, bbox=bbox)
+                # add bbox parameters for geometry and geometry_collection
+                if bbox is True:
+                    # if geometry is not
+                    if 'bbox' in geoformat_geometry:
+                        geometry_bbox = geoformat_geometry['bbox']
+                        geoformat_geometry['bbox'] = geometry_bbox
+                        if not geometry_collection_bbox:
+                            geometry_collection_bbox = geometry_bbox
                         else:
-                            if x < geometry_bbox[0]:
-                                geometry_bbox[0] = x
-                            if y < geometry_bbox[1]:
-                                geometry_bbox[1] = y
-                            if x > geometry_bbox[2]:
-                                geometry_bbox[2] = x
-                            if y > geometry_bbox[3]:
-                                geometry_bbox[3] = y
+                            geometry_collection_bbox = bbox_union(geometry_bbox, geometry_collection_bbox)
+                # add geometry in output_geometry
+                output_geometry['geometries'][i_geometry] = geoformat_geometry
 
-        # recreate deepest of coordinates list
-        if geo_type_txt in first_deep:
-            geometry_coordinates_list = geometry_coordinates_list[0]
-            if geo_type_txt in second_deep and multipoint_with_extra_parenthesis is False:
+            # write bbox for geometries
+            if bbox is True:
+                if geometry_collection_bbox:
+                    output_geometry['bbox'] = geometry_collection_bbox
+        else:
+            # Now we extract coordinates from coordinates_wkt.
+            # all geometrie will have same number of parenthesis in coordinates_wkt
+            # like this all coordinates will have same depth when we will split str (coordinates_wkt) to extract coordinates
+            first_deep = {'POINT', 'LINESTRING', 'POLYGON', 'MULTIPOINT', 'MULTILINESTRING'}
+            second_deep = {'POINT', 'LINESTRING', 'MULTIPOINT'}
+
+            # add parentesis
+            if geo_type_txt in first_deep:
+                coordinates_wkt = '(' + coordinates_wkt + ')'
+                if geo_type_txt in second_deep:
+                    coordinates_wkt = '(' + coordinates_wkt + ')'
+
+            # for multi point without extra parenthesis
+            multipoint_with_extra_parenthesis = False
+            if geo_type_txt == 'MULTIPOINT' and set(coordinates_wkt[-4:]) == set(')'):
+                coordinates_wkt = coordinates_wkt[1:-1]
+                multipoint_with_extra_parenthesis = True
+
+            # split string  coordinates_wkt and iterates through the depth of the coordinates
+            coordinates_wkt = coordinates_wkt.split('(((')[1].split(')))')[0]
+            coordinates_part = coordinates_wkt.split('((')
+            geometry_coordinates_list = [None] * len(coordinates_part)
+            for i_part, part in enumerate(coordinates_part):
+                format_part = part.split('))')[0]
+                coordinates_ring = format_part.split('(')
+                geometry_coordinates_list[i_part] = [None] * len(coordinates_ring)
+                for i_ring, ring in enumerate(coordinates_ring):
+                    ring_format = ring.split(')')[0].replace(', ', ',')
+                    coordinates_list = ring_format.split(',')
+                    geometry_coordinates_list[i_part][i_ring] = [None] * len(coordinates_list)
+                    for i_coord, coordinates in enumerate(coordinates_list):
+                        # extract x y coordinates
+                        coordinates_x_y = coordinates.split(',')[0]
+                        coordinates_x_y = coordinates_x_y.split(' ')
+                        # convert coordinates to int or float
+                        x = float_or_int_coordinate_str(coordinates_x_y[0])
+                        y = float_or_int_coordinate_str(coordinates_x_y[1])
+                        coordinates_result = [x, y]
+                        # store coordinates in geometry_coordinates_list
+                        if multipoint_with_extra_parenthesis:
+                            geometry_coordinates_list[i_part][i_ring] = coordinates_result
+                        else:
+                            geometry_coordinates_list[i_part][i_ring][i_coord] = coordinates_result
+                        # calculate bbox
+                        if bbox is True:
+                            # init bbox
+                            if i_part == 0 and i_ring == 0 and i_coord == 0:
+                                geometry_bbox = [x, y, x, y]
+                            # udpate bbox
+                            else:
+                                if x < geometry_bbox[0]:
+                                    geometry_bbox[0] = x
+                                if y < geometry_bbox[1]:
+                                    geometry_bbox[1] = y
+                                if x > geometry_bbox[2]:
+                                    geometry_bbox[2] = x
+                                if y > geometry_bbox[3]:
+                                    geometry_bbox[3] = y
+
+            # recreate deepest of coordinates list
+            if geo_type_txt in first_deep:
                 geometry_coordinates_list = geometry_coordinates_list[0]
-                if geo_type_txt == 'POINT':
+                if geo_type_txt in second_deep and multipoint_with_extra_parenthesis is False:
                     geometry_coordinates_list = geometry_coordinates_list[0]
-        # save coordinate list in geomet
-        output_geometry['coordinates'] = geometry_coordinates_list
+                    if geo_type_txt == 'POINT':
+                        geometry_coordinates_list = geometry_coordinates_list[0]
+            # save coordinate list in geomet
+            output_geometry['coordinates'] = geometry_coordinates_list
 
-        # add bbox
-        if bbox is True:
-            output_geometry['bbox'] = tuple(geometry_bbox)
+            # add bbox
+            if bbox is True:
+                output_geometry['bbox'] = tuple(geometry_bbox)
+    else:
+        if 'EMPTY' in wkt_geometry:
+            geo_type_txt = wkt_geometry.split('EMPTY')[0].strip().upper()
+            if geo_type_txt == 'GEOMETRYCOLLECTION':
+                output_geometry = {'type': upper_case_to_geometry_type[geo_type_txt], 'geometries': []}
+            else:
+                output_geometry = {'type': upper_case_to_geometry_type[geo_type_txt], 'coordinates': []}
+        else:
+            raise Exception('not WKT linestring')
 
     return output_geometry
 
@@ -1079,9 +1094,3 @@ def force_rhr(polygon_geometry):
         raise Exception('geometry must be POLYGON or MULTIPOLYGON')
 
     return output_geometry
-
-if __name__ == '__main__':
-    from tests.data.geometries import MULTIPOLYGON
-
-    for geometry in multi_geometry_to_single_geometry(MULTIPOLYGON, bbox=False):
-        print(geometry)
