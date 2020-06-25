@@ -1,10 +1,10 @@
 
 - add creating bbox option for geoformat geometry (DONE !)
-- bbox is list or tuple ?
+- bbox is list or tuple (DONE) ?
     - Bbox is a tuple because their are deduced from the geographical coordinates
 
-
 - what we do for EMPTY geometries ?
+    no coordinates no bbox (cf below)
 
     | i_feat | ?column?           | st_asbinary                                | st_astext                | st_asgeojson                                  |
     |--------|--------------------|--------------------------------------------|--------------------------|-----------------------------------------------|
@@ -15,6 +15,12 @@
     | 4      | MULTILINESTRING    | 010500000000000000                         | MULTILINESTRING EMPTY    | {"type":"MultiLineString","coordinates":[]}   |
     | 5      | MULTIPOLYGON       | 010600000000000000                         | MULTIPOLYGON EMPTY       | {"type":"MultiPolygon","coordinates":[]}      |
     | 6      | GEOMETRYCOLLECTION | 010700000000000000                         | GEOMETRYCOLLECTION EMPTY | {"type":"GeometryCollection","geometries":[]} |
+
+    wkt_to_geometry DONE
+    geometry_to_wkt
+    wkb_to_geometry
+    geometry_to_wkb
+
 
 - add OGR Geometry conversion (DONE !)
 
