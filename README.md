@@ -14,15 +14,43 @@ full oriented object compatible.
 $ pip install geoformat
 ```
 
-## Basic manipulations
+## Feature structure
+
+The feature is de basic object that contains information.
+This information is of two types: 
+- attributes : alphanumeric data that describes feature
+- geometry : type and coordinates that describe geometrically the feature
+
+### attributes
 
 
+### geometry
 
-## Geoformat structure
+There are seven types of geometries that we can group into 3 categories.
+
+#### basics
+
+| type         | representation                                                                                        | sample data         | geoformat |
+|--------------|-------------------------------------------------------------------------------------------------------|---------------------|-----------|
+| *Point*      | ![Point](https://framagit.org/Guilhain/Geoformat/raw/master/images/51px-SFA_Point.svg.png)            | underground station |
+| *LineString* | ![Linestring](https://framagit.org/Guilhain/Geoformat/raw/master/images/51px-SFA_LineString.svg.png)  | a road              |
+| *Polygon*    | ![Polygon](https://framagit.org/Guilhain/Geoformat/raw/master/images/SFA_Polygon.svg.png)             | an island           |
+
+
+#### composed
+*Multipoint* les sorties d’une même station de métro
+*MultiLineString* un cours d’eau possédant plusieurs affluents
+*MultiPolygon* un pays avec une île
+
+#### sets
+*GeometryCollection* un mélange de tout les exemples précédents
+
+
+## Geolayer structure
 
 ![Strucutre of Geoformat](https://framagit.org/Guilhain/Geoformat/raw/master/images/geoformat.png)
 
-## Geoformat metadata
+## Geolayer metadata
 
 'metadata' key in geolayer root structure is used to inform the structure of the geolayer.
 
