@@ -1,12 +1,19 @@
 
 # FORMAT : geoformat (geojson like)
 POINT = {"type": "Point", "coordinates": [-115.81, 37.24]}
+POINT_EMPTY = {"type": "Point", "coordinates": []}
 MULTIPOINT = {"type": "MultiPoint", "coordinates": [[-155.52, 19.61], [-156.22, 20.74], [-157.97, 21.46]]}
+MULTIPOINT_EMPTY = {"type": "MultiPoint", "coordinates": []}
 LINESTRING = {"type": "LineString", "coordinates": [[8.919, 44.4074], [8.923, 44.4075]]}
+LINESTRING_EMPTY = {"type": "LineString", "coordinates": []}
 MULTILINESTRING = {"type": "MultiLineString", "coordinates": [[[3.75, 9.25], [-130.95, 1.52]], [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]]]}
+MULTILINESTRING_EMPTY = {"type": "MultiLineString", "coordinates": []}
 POLYGON = {"type": "Polygon", "coordinates": [[[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]], [[-5.21, 23.51], [15.21, -10.81], [-20.51, 1.51], [-5.21, 23.51]]]}
+POLYGON_EMPTY = {"type": "Polygon", "coordinates": []}
 MULTIPOLYGON = {"type": "MultiPolygon", "coordinates": [[[[3.78, 9.28], [-130.91, 1.52], [35.12, 72.234], [3.78, 9.28]]], [[[23.18, -34.29], [-1.31, -4.61], [3.41, 77.91], [23.18, -34.29]]]]}
+MULTIPOLYGON_EMPTY = {"type": "MultiPolygon", "coordinates": []}
 GEOMETRYCOLLECTION = {"type": "GeometryCollection", "geometries": [{"type": "Point", "coordinates": [-115.81, 37.24]}, {"type": "LineString", "coordinates": [[8.919, 44.4074], [8.923, 44.4075]]}, {"type": "Polygon", "coordinates": [[[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]], [[-5.21, 23.51], [15.21, -10.81], [-20.51, 1.51], [-5.21, 23.51]]]}, {"type": "MultiPoint", "coordinates": [[-155.52, 19.61], [-156.22, 20.74], [-157.97, 21.46]]}, {"type": "MultiLineString", "coordinates": [[[3.75, 9.25], [-130.95, 1.52]], [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]]]}, {"type": "MultiPolygon", "coordinates": [[[[3.78, 9.28], [-130.91, 1.52], [35.12, 72.234], [3.78, 9.28]]], [[[23.18, -34.29], [-1.31, -4.61], [3.41, 77.91], [23.18, -34.29]]]]}]}
+GEOMETRYCOLLECTION_EMPTY = {"type": "GeometryCollection", "geometries": []}
 
 # FORMAT : geoformat geojson like + bbox
 POINT_WITH_BBOX = {"type": "Point", "coordinates": [-115.81, 37.24], 'bbox': (-115.81, 37.24, -115.81, 37.24)}
@@ -48,10 +55,10 @@ POINT_EMPTY_WKT = "POINT EMPTY"
 LINESTRING_WKT = "LINESTRING (8.919 44.4074,8.923 44.4075)"
 LINESTRING_EMPTY_WKT = "LINESTRING EMPTY"
 POLYGON_WKT = "POLYGON ((2.38 57.322,23.194 -20.28,-120.43 19.15,2.38 57.322),(-5.21 23.51,15.21 -10.81,-20.51 1.51,-5.21 23.51))"
-POLYGON_EMPTY = "POLYGON EMPTY"
+POLYGON_EMPTY_WKT = "POLYGON EMPTY"
 MULTIPOINT_WKT = "MULTIPOINT (-155.52 19.61,-156.22 20.74,-157.97 21.46)"
-MULTIPOINT_EMPTY_WKT = "MULTIPOINT EMPTY"
 MULTIPOINT_2_WKT = "MULTIPOINT ((-155.52 19.61),(-156.22 20.74),(-157.97 21.46))"
+MULTIPOINT_EMPTY_WKT = "MULTIPOINT EMPTY"
 MULTILINESTRING_WKT = "MULTILINESTRING ((3.75 9.25,-130.95 1.52),(23.15 -34.25,-1.35 -4.65,3.45 77.95))"
 MULTILINESTRING_EMPTY_WKT = "MULTILINESTRING EMPTY"
 MULTIPOLYGON_WKT = "MULTIPOLYGON (((3.78 9.28,-130.91 1.52,35.12 72.234,3.78 9.28)),((23.18 -34.29,-1.31 -4.61,3.41 77.91,23.18 -34.29)))"
