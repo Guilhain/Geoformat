@@ -1,5 +1,5 @@
 
-- add creating bbox option for geoformat geometry
+- add creating bbox option for geoformat geometry (DONE !)
 - bbox is list or tuple ?
     - Bbox is a tuple because their are deduced from the geographical coordinates
 
