@@ -2,6 +2,7 @@
 - add creating bbox option for geoformat geometry (DONE !)
 - bbox is list or tuple (DONE) ?
     - Bbox is a tuple because their are deduced from the geographical coordinates
+- add OGR Geometry conversion (DONE !)
 
 - what we do for EMPTY geometries ?
     no coordinates no bbox (cf below)
@@ -21,7 +22,5 @@
     wkb_to_geometry
     geometry_to_wkb
 
-
-- add OGR Geometry conversion (DONE !)
 
 - perf test multi change of geometry geojson/wkt/wkb
