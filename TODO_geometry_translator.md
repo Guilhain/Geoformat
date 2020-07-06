@@ -18,7 +18,7 @@
     | 6      | GEOMETRYCOLLECTION | 010700000000000000                         | GEOMETRYCOLLECTION EMPTY | {"type":"GeometryCollection","geometries":[]} |
 
     wkt_to_geometry DONE
-    geometry_to_wkt
+    geometry_to_wkt DONE
     wkb_to_geometry
     geometry_to_wkb
 
