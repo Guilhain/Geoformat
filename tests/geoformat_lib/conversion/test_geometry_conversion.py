@@ -32,6 +32,7 @@ from tests.data.geometries import (
     MULTIPOLYGON_EMPTY,
     GEOMETRYCOLLECTION,
     GEOMETRYCOLLECTION_EMPTY,
+    GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES,
     POINT_WITH_BBOX,
     MULTIPOINT_WITH_BBOX,
     LINESTRING_WITH_BBOX,
@@ -39,6 +40,7 @@ from tests.data.geometries import (
     POLYGON_WITH_BBOX,
     MULTIPOLYGON_WITH_BBOX,
     GEOMETRYCOLLECTION_WITH_BBOX,
+    GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES_WITH_BBOX,
     POINT_WKB_BIG_ENDIAN,
     LINESTRING_WKB_BIG_ENDIAN,
     POLYGON_WKB_BIG_ENDIAN,
@@ -70,7 +72,8 @@ from tests.data.geometries import (
     MULTIPOLYGON_WKT,
     MULTIPOLYGON_EMPTY_WKT,
     GEOMETRYCOLLECTION_WKT,
-    GEOMETRYCOLLECTION_EMPTY_WKT
+    GEOMETRYCOLLECTION_EMPTY_WKT,
+    GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES_WKT
 )
 from tests.test_all import test_function
 
@@ -659,6 +662,38 @@ geometry_to_wkt_parameters = {
     6: {
         "geometry": GEOMETRYCOLLECTION,
         "return_value": GEOMETRYCOLLECTION_WKT
+    },
+    7: {
+        "geometry": POINT_EMPTY,
+        "return_value": POINT_EMPTY_WKT
+    },
+    8: {
+        "geometry": LINESTRING_EMPTY,
+        "return_value": LINESTRING_EMPTY_WKT
+    },
+    9: {
+        "geometry": POLYGON_EMPTY,
+        "return_value": POLYGON_EMPTY_WKT
+    },
+    10: {
+        "geometry": MULTIPOINT_EMPTY,
+        "return_value": MULTIPOINT_EMPTY_WKT
+    },
+    11: {
+        "geometry": MULTILINESTRING_EMPTY,
+        "return_value": MULTILINESTRING_EMPTY_WKT
+    },
+    12: {
+        "geometry": MULTIPOLYGON_EMPTY,
+        "return_value": MULTIPOLYGON_EMPTY_WKT
+    },
+    13: {
+        "geometry": GEOMETRYCOLLECTION_EMPTY,
+        "return_value": GEOMETRYCOLLECTION_EMPTY_WKT
+    },
+    14: {
+        "geometry": GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES,
+        "return_value": GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES_WKT
     }
 }
 
