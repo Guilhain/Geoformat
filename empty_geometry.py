@@ -28,6 +28,7 @@ for line in geoformat.print_features_data_table(geolayer):
 for i_feat, feature in geolayer['features'].items():
     bytes_geom = bytes(bytearray.fromhex(feature['attributes']['st_asbinary']))
     ogr_geom = ogr.CreateGeometryFromWkb(bytes_geom)
+    # ogr_geojson_geom = ogr_geom.ExportToJson()
     wkb_geom = ogr_geom.ExportToWkb()
-    print(feature['attributes']['?column?'], bytes_geom, ogr_geom, wkb_geom)
+    print(feature['attributes']['?column?'], bytes_geom, ogr_geom, wkb_geom)  # , ogr_geojson_geom)
 

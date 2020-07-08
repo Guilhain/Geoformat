@@ -687,6 +687,11 @@ def wkb_to_geometry(wkb_geometry, bbox=True):
         return _coordinates_list
 
     # START wkb_to_geometry
+
+    empty_values_endian_big = {
+        'Point': b'\x7f\xf8\x00\x00\x00\x00\x00\x00\x7f\xf8\x00\x00\x00\x00\x00\x00',
+        'other': b'\x00\x00\x00\x00',
+    }
     geometry_endian_b = wkb_geometry[0]
     if geometry_endian_b == 0:
         endian_big = True
@@ -757,10 +762,13 @@ def wkb_to_geometry(wkb_geometry, bbox=True):
                 start_idx = end_idx
         elif geo_type == 'Point':
             x_y_b = wkb_geometry[start_idx:]
-            coordinates = double_8_bytes_to_float(double_8_bytes=x_y_b,
-                                                  double_big_endian=endian_big,
-                                                  double_dimension=dimension)
-            coordinates_list = list(coordinates)
+            if (endian_big and x_y_b == b'\x7f\xf8\x00\x00\x00\x00\x00\x00\x7f\xf8\x00\x00\x00\x00\x00\x00') or (not endian_big and x_y_b == b'\x00\x00\x00\x00\x00\x00\xf8\x7f\x00\x00\x00\x00\x00\x00\xf8\x7f'):
+                coordinates_list = []
+            else:
+                coordinates = double_8_bytes_to_float(double_8_bytes=x_y_b,
+                                                      double_big_endian=endian_big,
+                                                      double_dimension=dimension)
+                coordinates_list = list(coordinates)
         else:
             nb_coordinates_or_rings_b = wkb_geometry[start_idx:end_idx]
             nb_coordinates_or_rings = integer_4_bytes_to_int(integer_4_bytes=nb_coordinates_or_rings_b,
@@ -799,7 +807,7 @@ def wkb_to_geometry(wkb_geometry, bbox=True):
         # add coordinates to geom
         return_geometry['coordinates'] = coordinates_list
 
-        if bbox is True:
+        if bbox is True and coordinates_list:
             return_geometry['bbox'] = coordinates_to_bbox(coordinates_list)
 
     return return_geometry
@@ -1099,3 +1107,18 @@ def force_rhr(polygon_geometry):
         raise Exception('geometry must be POLYGON or MULTIPOLYGON')
 
     return output_geometry
+
+if __name__ == '__main__':
+    from tests.data.geometries import (
+        POINT_EMPTY_WKB_BIG_ENDIAN,
+        POINT_EMPTY_WKB_LITTLE_ENDIAN
+    )
+
+    pt = wkb_to_geometry(POINT_EMPTY_WKB_BIG_ENDIAN)
+    print(pt)
+    # print(type(pt['coordinates'][0]), pt['coordinates'][0])
+    # print(type(pt['coordinates'][1]), pt['coordinates'][1])
+    # print(type(pt['coordinates']))
+    # for coord in pt['coordinates']:
+    #     print(coord, type(coord))
+    # print('oui', float('nan'), type(float('nan')))
