@@ -28,6 +28,8 @@ Active Branch
 TODO in master
 ----------------
 
+allow functions with geometry in input to works with EMPTY geometries
+
 clean typo in functions :
     - segment_intersects_segment
     ✔ segment_intersects_bbox
@@ -59,8 +61,6 @@ Distance
 
 BUGS
 =====
-- 2 functions seems to do the same thing : multi_geometry_to_single_geometry AND multi_to_single_geom (who is named compatible
-with multi_to_single_geom_layer)
 - expertise this function : upgrade_geometry()
 
 Idea(s)
