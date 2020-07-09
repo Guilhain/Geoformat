@@ -848,17 +848,17 @@ def geometry_to_wkt(geometry):
     :return: wkt geometry
     """
 
-    def coordinates_list_to_wkt_coordinates(coordinates_list_or_tuple, _dimension=2):
+    def coordinates_list_to_wkt_coordinates(coordinates_list_or_tuple, coordinates_dimension=2):
         """
         Loop over coordinates and return a wkt string of this coordinates
 
         :param coordinates_list_or_tuple: original list of coordinates
-        :param _dimension: number of dimension for each coordinate vertex
+        :param coordinates_dimension: number of dimension for each coordinate vertex
         :return: wkt format coordinates
         """
 
         if coordinates_list_or_tuple:
-            _coordinates_pattern = ' '.join(['{}'] * _dimension)
+            _coordinates_pattern = ' '.join(['{}'] * coordinates_dimension)
 
             if isinstance(coordinates_list_or_tuple[0], (float, int)):
                 _coordinates_txt = _coordinates_pattern.format(*coordinates_list_or_tuple)
@@ -866,13 +866,14 @@ def geometry_to_wkt(geometry):
                 _coordinates_txt = ''
                 for _coordinates in coordinates_list_or_tuple:
                     _coordinates_txt += coordinates_list_to_wkt_coordinates(coordinates_list_or_tuple=_coordinates,
-                                                                            _dimension=_dimension) + ','
+                                                                            coordinates_dimension=coordinates_dimension) + ','
                 _coordinates_txt = '(' + _coordinates_txt[:-1] + ')'
         else:
             _coordinates_txt = "EMPTY"
 
         return _coordinates_txt
 
+    # START geometry_to_wkt
     geo_type_upper = geometry['type'].upper()
 
     if geo_type_upper == 'GEOMETRYCOLLECTION':
@@ -884,10 +885,10 @@ def geometry_to_wkt(geometry):
         else:
             coordinates_txt = 'EMPTY'
     else:
-        # deduce _dimension
+        # deduce coordinates_dimension
         dimension = geometry_type_to_dimension[geometry['type']]
         coordinates_txt = coordinates_list_to_wkt_coordinates(coordinates_list_or_tuple=geometry['coordinates'],
-                                                              _dimension=dimension)
+                                                              coordinates_dimension=dimension)
         if geo_type_upper == 'POINT' and coordinates_txt is not 'EMPTY':
             coordinates_txt = '(' + coordinates_txt + ')'
 
