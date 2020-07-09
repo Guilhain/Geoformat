@@ -74,6 +74,7 @@ from tests.data.geometries import (
     GEOMETRYCOLLECTION_EMPTY_WKB_BIG_ENDIAN,
     GEOMETRYCOLLECTION_EMPTY_WKB_LITTLE_ENDIAN,
     GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES_WKB_BIG_ENDIAN,
+    GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES_WKB_LITTLE_ENDIAN,
     POINT_WKT,
     POINT_EMPTY_WKT,
     LINESTRING_WKT,
@@ -398,7 +399,11 @@ multi_geometry_to_single_geometry_parameters = {
 }
 
 geometry_to_wkb_parameters = {
-    0: {"geometry": POINT, "endian_big": True, "return_value": POINT_WKB_BIG_ENDIAN},
+    0: {
+        "geometry": POINT,
+        "endian_big": True,
+        "return_value": POINT_WKB_BIG_ENDIAN
+    },
     1: {
         "geometry": LINESTRING,
         "endian_big": True,
@@ -463,6 +468,86 @@ geometry_to_wkb_parameters = {
         "geometry": GEOMETRYCOLLECTION,
         "endian_big": False,
         "return_value": GEOMETRYCOLLECTION_WKB_LITTLE_ENDIAN,
+    },
+    14: {
+        "geometry": POINT_EMPTY,
+        "endian_big": True,
+        "return_value": POINT_EMPTY_WKB_BIG_ENDIAN,
+    },
+    15: {
+        "geometry": LINESTRING_EMPTY,
+        "endian_big": True,
+        "return_value": LINESTRING_EMPTY_WKB_BIG_ENDIAN,
+    },
+    16: {
+        "geometry": POLYGON_EMPTY,
+        "endian_big": True,
+        "return_value": POLYGON_EMPTY_WKB_BIG_ENDIAN,
+    },
+    17: {
+        "geometry": MULTIPOINT_EMPTY,
+        "endian_big": True,
+        "return_value": MULTIPOINT_EMPTY_WKB_BIG_ENDIAN,
+    },
+    18: {
+        "geometry": MULTILINESTRING_EMPTY,
+        "endian_big": True,
+        "return_value": MULTILINESTRING_EMPTY_WKB_BIG_ENDIAN,
+    },
+    19: {
+        "geometry": MULTIPOLYGON_EMPTY,
+        "endian_big": True,
+        "return_value": MULTIPOLYGON_EMPTY_WKB_BIG_ENDIAN,
+    },
+    20: {
+        "geometry": GEOMETRYCOLLECTION_EMPTY,
+        "endian_big": True,
+        "return_value": GEOMETRYCOLLECTION_EMPTY_WKB_BIG_ENDIAN,
+    },
+    21: {
+        "geometry": GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES,
+        "endian_big": True,
+        "return_value": GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES_WKB_BIG_ENDIAN,
+    },
+    22: {
+        "geometry": POINT_EMPTY,
+        "endian_big": False,
+        "return_value": POINT_EMPTY_WKB_LITTLE_ENDIAN,
+    },
+    23: {
+        "geometry": LINESTRING_EMPTY,
+        "endian_big": False,
+        "return_value": LINESTRING_EMPTY_WKB_LITTLE_ENDIAN,
+    },
+    24: {
+        "geometry": POLYGON_EMPTY,
+        "endian_big": False,
+        "return_value": POLYGON_EMPTY_WKB_LITTLE_ENDIAN,
+    },
+    25: {
+        "geometry": MULTIPOINT_EMPTY,
+        "endian_big": False,
+        "return_value": MULTIPOINT_EMPTY_WKB_LITTLE_ENDIAN,
+    },
+    26: {
+        "geometry": MULTILINESTRING_EMPTY,
+        "endian_big": False,
+        "return_value": MULTILINESTRING_EMPTY_WKB_LITTLE_ENDIAN,
+    },
+    27: {
+        "geometry": MULTIPOLYGON_EMPTY,
+        "endian_big": False,
+        "return_value": MULTIPOLYGON_EMPTY_WKB_LITTLE_ENDIAN,
+    },
+    28: {
+        "geometry": GEOMETRYCOLLECTION_EMPTY,
+        "endian_big": False,
+        "return_value": GEOMETRYCOLLECTION_EMPTY_WKB_LITTLE_ENDIAN,
+    },
+    29: {
+        "geometry": GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES,
+        "endian_big": False,
+        "return_value": GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES_WKB_LITTLE_ENDIAN,
     },
 }
 
@@ -646,6 +731,166 @@ wkb_to_geometry_parameters = {
         "wkb_geometry": GEOMETRYCOLLECTION_WKB_VARYING_ENDIAN,
         "return_value": GEOMETRYCOLLECTION_WITH_BBOX,
         "bbox": True
+    },
+    36: {
+        "wkb_geometry": POINT_EMPTY_WKB_BIG_ENDIAN,
+        "return_value": POINT_EMPTY,
+        "bbox": True
+    },
+    37: {
+        "wkb_geometry": POINT_EMPTY_WKB_LITTLE_ENDIAN,
+        "return_value": POINT_EMPTY,
+        "bbox": True
+    },
+    38: {
+        "wkb_geometry": LINESTRING_EMPTY_WKB_BIG_ENDIAN,
+        "return_value": LINESTRING_EMPTY,
+        "bbox": True
+    },
+    39: {
+        "wkb_geometry": LINESTRING_EMPTY_WKB_LITTLE_ENDIAN,
+        "return_value": LINESTRING_EMPTY,
+        "bbox": True
+    },
+    40: {
+        "wkb_geometry": POLYGON_EMPTY_WKB_BIG_ENDIAN,
+        "return_value": POLYGON_EMPTY,
+        "bbox": True
+    },
+    41: {
+        "wkb_geometry": POLYGON_EMPTY_WKB_LITTLE_ENDIAN,
+        "return_value": POLYGON_EMPTY,
+        "bbox": True
+    },
+    42: {
+        "wkb_geometry": MULTIPOINT_EMPTY_WKB_BIG_ENDIAN ,
+        "return_value": MULTIPOINT_EMPTY,
+        "bbox": True
+    },
+    43: {
+        "wkb_geometry": MULTIPOINT_EMPTY_WKB_LITTLE_ENDIAN,
+        "return_value": MULTIPOINT_EMPTY,
+        "bbox": True
+    },
+    44: {
+        "wkb_geometry": MULTILINESTRING_EMPTY_WKB_BIG_ENDIAN,
+        "return_value": MULTILINESTRING_EMPTY,
+        "bbox": True
+    },
+    45: {
+        "wkb_geometry": MULTILINESTRING_EMPTY_WKB_LITTLE_ENDIAN,
+        "return_value": MULTILINESTRING_EMPTY,
+        "bbox": True
+    },
+    46: {
+        "wkb_geometry": MULTIPOLYGON_EMPTY_WKB_BIG_ENDIAN,
+        "return_value": MULTIPOLYGON_EMPTY,
+        "bbox": True
+    },
+    47: {
+        "wkb_geometry": MULTIPOLYGON_EMPTY_WKB_LITTLE_ENDIAN,
+        "return_value": MULTIPOLYGON_EMPTY,
+        "bbox": True
+    },
+    48: {
+        "wkb_geometry": GEOMETRYCOLLECTION_EMPTY_WKB_BIG_ENDIAN,
+        "return_value": GEOMETRYCOLLECTION_EMPTY,
+        "bbox": True
+    },
+    49: {
+        "wkb_geometry": GEOMETRYCOLLECTION_EMPTY_WKB_LITTLE_ENDIAN,
+        "return_value": GEOMETRYCOLLECTION_EMPTY,
+        "bbox": True
+    },
+    50: {
+        "wkb_geometry": GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES_WKB_BIG_ENDIAN,
+        "return_value": GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES_WITH_BBOX,
+        "bbox": True
+    },
+    51: {
+        "wkb_geometry": GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES_WKB_LITTLE_ENDIAN,
+        "return_value": GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES_WITH_BBOX,
+        "bbox": True
+    },
+    52: {
+        "wkb_geometry": POINT_EMPTY_WKB_BIG_ENDIAN,
+        "return_value": POINT_EMPTY,
+        "bbox": False
+    },
+    53: {
+        "wkb_geometry": POINT_EMPTY_WKB_LITTLE_ENDIAN,
+        "return_value": POINT_EMPTY,
+        "bbox": False
+    },
+    54: {
+        "wkb_geometry": LINESTRING_EMPTY_WKB_BIG_ENDIAN,
+        "return_value": LINESTRING_EMPTY,
+        "bbox": False
+    },
+    55: {
+        "wkb_geometry": LINESTRING_EMPTY_WKB_LITTLE_ENDIAN,
+        "return_value": LINESTRING_EMPTY,
+        "bbox": False
+    },
+    56: {
+        "wkb_geometry": POLYGON_EMPTY_WKB_BIG_ENDIAN,
+        "return_value": POLYGON_EMPTY,
+        "bbox": False
+    },
+    57: {
+        "wkb_geometry": POLYGON_EMPTY_WKB_LITTLE_ENDIAN,
+        "return_value": POLYGON_EMPTY,
+        "bbox": False
+    },
+    58: {
+        "wkb_geometry": MULTIPOINT_EMPTY_WKB_BIG_ENDIAN ,
+        "return_value": MULTIPOINT_EMPTY,
+        "bbox": False
+    },
+    59: {
+        "wkb_geometry": MULTIPOINT_EMPTY_WKB_LITTLE_ENDIAN,
+        "return_value": MULTIPOINT_EMPTY,
+        "bbox": False
+    },
+    60: {
+        "wkb_geometry": MULTILINESTRING_EMPTY_WKB_BIG_ENDIAN,
+        "return_value": MULTILINESTRING_EMPTY,
+        "bbox": False
+    },
+    61: {
+        "wkb_geometry": MULTILINESTRING_EMPTY_WKB_LITTLE_ENDIAN,
+        "return_value": MULTILINESTRING_EMPTY,
+        "bbox": False
+    },
+    62: {
+        "wkb_geometry": MULTIPOLYGON_EMPTY_WKB_BIG_ENDIAN,
+        "return_value": MULTIPOLYGON_EMPTY,
+        "bbox": False
+    },
+    63: {
+        "wkb_geometry": MULTIPOLYGON_EMPTY_WKB_LITTLE_ENDIAN,
+        "return_value": MULTIPOLYGON_EMPTY,
+        "bbox": False
+    },
+    64: {
+        "wkb_geometry": GEOMETRYCOLLECTION_EMPTY_WKB_BIG_ENDIAN,
+        "return_value": GEOMETRYCOLLECTION_EMPTY,
+        "bbox": False
+    },
+    65: {
+        "wkb_geometry": GEOMETRYCOLLECTION_EMPTY_WKB_LITTLE_ENDIAN,
+        "return_value": GEOMETRYCOLLECTION_EMPTY,
+        "bbox": False
+    },
+    66: {
+        "wkb_geometry": GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES_WKB_BIG_ENDIAN,
+        "return_value": GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES,
+        "bbox": False
+    },
+    67: {
+        "wkb_geometry": GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES_WKB_LITTLE_ENDIAN,
+        "return_value": GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES,
+        "bbox": False
     },
 }
 
@@ -864,9 +1109,9 @@ wkt_to_geometry_parameters = {
         "return_value":  {"type": "GeometryCollection", "geometries": [{"type": "Point", "coordinates": []}, {"type": "LineString", "coordinates": [[8.919, 44.4074], [8.923, 44.4075]]}, {"type": "Polygon", "coordinates": [[[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]], [[-5.21, 23.51], [15.21, -10.81], [-20.51, 1.51], [-5.21, 23.51]]]}, {"type": "MultiPoint", "coordinates": [[-155.52, 19.61], [-156.22, 20.74], [-157.97, 21.46]]}, {"type": "MultiLineString", "coordinates": [[[3.75, 9.25], [-130.95, 1.52]], [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]]]}, {"type": "MultiPolygon", "coordinates": []}]}
     },
     30: {
-        "wkt_geometry": "GEOMETRYCOLLECTION (POINT EMPTY,LINESTRING (8.919 44.4074,8.923 44.4075),POLYGON ((2.38 57.322,23.194 -20.28,-120.43 19.15,2.38 57.322),(-5.21 23.51,15.21 -10.81,-20.51 1.51,-5.21 23.51)),MULTIPOINT EMPTY,MULTILINESTRING ((3.75 9.25,-130.95 1.52),(23.15 -34.25,-1.35 -4.65,3.45 77.95)),MULTIPOLYGON EMPTY)",
+        "wkt_geometry": GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES_WKT,
         "bbox": False,
-        "return_value":  {"type": "GeometryCollection", "geometries": [{"type": "Point", "coordinates": []}, {"type": "LineString", "coordinates": [[8.919, 44.4074], [8.923, 44.4075]]}, {"type": "Polygon", "coordinates": [[[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]], [[-5.21, 23.51], [15.21, -10.81], [-20.51, 1.51], [-5.21, 23.51]]]}, {"type": "MultiPoint", "coordinates": []}, {"type": "MultiLineString", "coordinates": [[[3.75, 9.25], [-130.95, 1.52]], [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]]]}, {"type": "MultiPolygon", "coordinates": []}]}
+        "return_value":  GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES
     },
     31: {
         "wkt_geometry": "GEOMETRYCOLLECTION (POINT EMPTY,LINESTRING (8.919 44.4074,8.923 44.4075),POLYGON ((2.38 57.322,23.194 -20.28,-120.43 19.15,2.38 57.322),(-5.21 23.51,15.21 -10.81,-20.51 1.51,-5.21 23.51)),MULTIPOINT (-155.52 19.61,-156.22 20.74,-157.97 21.46),MULTILINESTRING ((3.75 9.25,-130.95 1.52),(23.15 -34.25,-1.35 -4.65,3.45 77.95)),MULTIPOLYGON (((3.78 9.28,-130.91 1.52,35.12 72.234,3.78 9.28)),((23.18 -34.29,-1.31 -4.61,3.41 77.91,23.18 -34.29))))",
@@ -879,9 +1124,9 @@ wkt_to_geometry_parameters = {
         "return_value":  {'type': 'GeometryCollection', 'geometries': [{'type': 'Point', 'coordinates': []}, {'type': 'LineString', 'coordinates': [[8.919, 44.4074], [8.923, 44.4075]], 'bbox': (8.919, 44.4074, 8.923, 44.4075)}, {'type': 'Polygon', 'coordinates': [[[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]], [[-5.21, 23.51], [15.21, -10.81], [-20.51, 1.51], [-5.21, 23.51]]], 'bbox': (-120.43, -20.28, 23.194, 57.322)}, {'type': 'MultiPoint', 'coordinates': [[-155.52, 19.61], [-156.22, 20.74], [-157.97, 21.46]], 'bbox': (-157.97, 19.61, -155.52, 21.46)}, {'type': 'MultiLineString', 'coordinates': [[[3.75, 9.25], [-130.95, 1.52]], [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]]], 'bbox': (-130.95, -34.25, 23.15, 77.95)}, {'type': 'MultiPolygon', 'coordinates': []}], 'bbox': (-157.97, -34.25, 23.194, 77.95)}
     },
     33: {
-        "wkt_geometry": "GEOMETRYCOLLECTION (POINT EMPTY,LINESTRING (8.919 44.4074,8.923 44.4075),POLYGON ((2.38 57.322,23.194 -20.28,-120.43 19.15,2.38 57.322),(-5.21 23.51,15.21 -10.81,-20.51 1.51,-5.21 23.51)),MULTIPOINT EMPTY,MULTILINESTRING ((3.75 9.25,-130.95 1.52),(23.15 -34.25,-1.35 -4.65,3.45 77.95)),MULTIPOLYGON EMPTY)",
+        "wkt_geometry": GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES_WKT,
         "bbox": True,
-        "return_value":  {'type': 'GeometryCollection', 'geometries': [{'type': 'Point', 'coordinates': []}, {'type': 'LineString', 'coordinates': [[8.919, 44.4074], [8.923, 44.4075]], 'bbox': (8.919, 44.4074, 8.923, 44.4075)}, {'type': 'Polygon', 'coordinates': [[[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]], [[-5.21, 23.51], [15.21, -10.81], [-20.51, 1.51], [-5.21, 23.51]]], 'bbox': (-120.43, -20.28, 23.194, 57.322)}, {'type': 'MultiPoint', 'coordinates': []}, {'type': 'MultiLineString', 'coordinates': [[[3.75, 9.25], [-130.95, 1.52]], [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]]], 'bbox': (-130.95, -34.25, 23.15, 77.95)}, {'type': 'MultiPolygon', 'coordinates': []}], 'bbox': (-130.95, -34.25, 23.194, 77.95)}
+        "return_value":  GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES_WITH_BBOX
     },
 
 }
