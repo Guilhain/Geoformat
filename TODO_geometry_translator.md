@@ -19,8 +19,8 @@
 
     wkt_to_geometry DONE
     geometry_to_wkt DONE
-    wkb_to_geometry
-    geometry_to_wkb
+    wkb_to_geometry DONE (must be tested specially geometry collection with empty geom)
+    geometry_to_wkb DONE
 
 
 - perf test multi change of geometry geojson/wkt/wkb
