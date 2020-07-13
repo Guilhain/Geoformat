@@ -1,15 +1,52 @@
 import copy
-import struct
 
 from osgeo import ogr
 
-from geoformat_lib.conf.geometry_variable import GEOMETRY_CODE_TO_GEOMETRY_TYPE
 import geoformat_lib.conf.geometry_variable
+from geoformat_lib.conf.geometry_variable import GEOMETRY_CODE_TO_GEOMETRY_TYPE
+from geoformat_lib.conversion.bytes_conversion import big_endian_wkb_geometry_type_to_geometry_type, \
+    geometry_type_to_wkb_geometry_type, int_to_4_bytes_integer, coordinates_list_to_bytes, integer_4_bytes_to_int, \
+    double_8_bytes_to_float
 from geoformat_lib.geoprocessing.connectors.operations import coordinates_to_bbox
 from geoformat_lib.geoprocessing.geoparameters.bbox import bbox_union
+from geoformat_lib.geoprocessing.geoparameters.boundaries import ccw_or_cw_boundary
+
+geometry_type_to_dimension = {
+    'Point': 2,
+    'LineString': 2,
+    'Polygon': 2,
+    'MultiPoint': 2,
+    'MultiLineString': 2,
+    'MultiPolygon': 2,
+}
+
+geometry_type_to_upper_case = {
+    'Point': 'POINT',
+    'LineString': 'LINESTRING',
+    'Polygon': 'POLYGON',
+    'MultiPoint': 'MULTIPOINT',
+    'MultiLineString': 'MULTILINESTRING',
+    'MultiPolygon': 'MULTIPOLYGON',
+    'GeometryCollection': 'GEOMETRYCOLLECTION'
+}
+upper_case_to_geometry_type = {
+    'POINT': 'Point',
+    'LINESTRING': 'LineString',
+    'POLYGON': 'Polygon',
+    'MULTIPOINT': 'MultiPoint',
+    'MULTILINESTRING': 'MultiLineString',
+    'MULTIPOLYGON': 'MultiPolygon',
+    'GEOMETRYCOLLECTION': 'GeometryCollection'
+}
 
 
 def bbox_extent_to_2d_bbox_extent(bbox_extent):
+    """
+    Convert a bbox or extent with 2 or more dimension to 2d extent
+
+    :param bbox_extent:  bbox or extent with 2d or more dimension
+    :return:  new bbox or extent with only 2 dimensions
+    """
     mid_idx = int(len(bbox_extent) / 2)
     bbox = (bbox_extent[0], bbox_extent[1], bbox_extent[mid_idx], bbox_extent[mid_idx + 1])
 
@@ -26,7 +63,7 @@ def geometry_type_to_2d_geometry_type(geometry_type):
     elif 'GEOMETRY' in geometry_type.upper():
         new_geometry_type = 'Geometry'
     else:
-        print("Geometry type unknown")
+        raise Exception("Geometry type unknown")
 
     if 'MULTI' in geometry_type.upper():
         new_geometry_type = 'Multi' + new_geometry_type
@@ -34,29 +71,41 @@ def geometry_type_to_2d_geometry_type(geometry_type):
     return new_geometry_type
 
 
-def coordinates_to_2d_coordinates(coordinates):
-    def convert_to_2d(coordinates):
+def coordinates_to_2d_coordinates(coordinates_list):
+    """
+    Convert a coordinates list with x dimension to 2d dimension list
 
-        if isinstance(coordinates[0][0], (int, float)):
-            return tuple((coordinate[0], coordinate[1]) for coordinate in coordinates)
-        elif isinstance(coordinates[0][0], (tuple, list)):
-            new_coordinates = [None] * len(coordinates)
-            for i_coord, under_coordinates in enumerate(coordinates):
+    :param coordinates_list: list of coordinates with 2 or more dimension
+    :return: coordinates list with only 2 dimensions.
+    """
+
+    def convert_to_2d(_coordinates_list):
+
+        if isinstance(_coordinates_list[0][0], (int, float)):
+            return tuple((coordinate[0], coordinate[1]) for coordinate in _coordinates_list)
+        elif isinstance(_coordinates_list[0][0], (tuple, list)):
+            new_coordinates = [None] * len(_coordinates_list)
+            for i_coord, under_coordinates in enumerate(_coordinates_list):
                 new_coordinates[i_coord] = convert_to_2d(under_coordinates)
             return new_coordinates
         else:
             print('error your geometry in input is not correct')
 
-    return convert_to_2d(coordinates)
+    return convert_to_2d(coordinates_list)
 
 
 def geometry_to_2d_geometry(geometry, bbox=True):
-    geometry_collection = geometry_to_geometry_collection(geometry, bbox=bbox,
-                                                                    geometry_type_filter=geometry['type'])
+    """
+    Convert a geometry with 2 or more dimension to 2d dimension geometry.
+
+    :param geometry: input geometry with 2 or more dimension
+    :param bbox: boolean that indicate if we want or not the bbox information in geometry
+    :return: new geometry with 2 dimensions
+    """
+    geometry_collection = geometry_to_geometry_collection(geometry, bbox=bbox, geometry_type_filter=geometry['type'])
     for i_geom, geom in enumerate(geometry_collection['geometries']):
         new_geometry_type = geometry_type_to_2d_geometry_type(geom['type'])
-        new_geometry = {'type': new_geometry_type}
-        new_geometry['coordinates'] = coordinates_to_2d_coordinates(geom['coordinates'])
+        new_geometry = {'type': new_geometry_type, 'coordinates': coordinates_to_2d_coordinates(geom['coordinates'])}
         if bbox:
             if 'bbox' in geom:
                 bbox = bbox_extent_to_2d_bbox_extent(geom['bbox'])
@@ -76,8 +125,11 @@ def geometry_to_2d_geometry(geometry, bbox=True):
 def envelope_to_bbox(envelope):
     """
     Convert envelope to bbox
-        format (x_min, y_min, x_max, y_max)
-    :param envelope:
+        FYI :
+            envelope format (x_min, x_max, y_min, y_max)
+            bbox format (x_min, y_min, x_max, y_max)
+
+    :param envelope: input envelope
     :return: (x_min, y_min, x_max, y_max)
     """
 
@@ -87,8 +139,11 @@ def envelope_to_bbox(envelope):
 def bbox_to_envelope(bbox):
     """
     Convert bbox to envelope
-        format (x_min, x_max, y_min, y_max)
-    :param bbox:
+        FYI :
+            envelope format (x_min, x_max, y_min, y_max)
+            bbox format (x_min, y_min, x_max, y_max)
+
+    :param bbox: input bbox
     :return: (x_min, x_max, y_min, y_max)
     """
 
@@ -108,7 +163,7 @@ def geometry_to_geometry_collection(geometry, geometry_type_filter=None, bbox=Tr
                 set_geom_type.update(set([geometry_type.upper()]))
             geometry_type_filter = set_geom_type
         else:
-            print('geometry_type_filter must be a geometry type or a list of geometry type')
+            raise Exception('geometry_type_filter must be a geometry type or a list of geometry type')
     else:
         geometry_type_filter = geoformat_lib.conf.geometry_variable.GEOFORMAT_GEOMETRY_TYPE
 
@@ -125,7 +180,7 @@ def geometry_to_geometry_collection(geometry, geometry_type_filter=None, bbox=Tr
 
             return geometry_collection
         else:
-            print('geometry type non compatible with geometry in geoformat_lib :', geometry_type_filter)
+            raise Exception('geometry type non compatible with geometry in geoformat_lib :', geometry_type_filter)
 
     if geometry_type.upper() == 'GEOMETRYCOLLECTION':
         geometry_list = []
@@ -136,6 +191,7 @@ def geometry_to_geometry_collection(geometry, geometry_type_filter=None, bbox=Tr
                 if bbox:
                     if 'bbox' not in geometry:
                         bbox = coordinates_to_bbox(geometry['coordinates'])
+
                         if not bbox_geometry_collection:
                             bbox_geometry_collection = bbox
                         else:
@@ -251,6 +307,54 @@ def multi_geometry_to_single_geometry(geometry, bbox=True):
         yield output_geometry
 
 
+def geometry_to_multi_geometry(geometry, bbox=True):
+    """
+    Convert a single geometry to multi geometry.
+
+    :param geometry:
+    :param bbox:
+    :return:
+    """
+
+    if 'GEOMETRYCOLLECTION' in geometry['type'].upper():
+        output_geometry = {"type": "GeometryCollection"}
+        geometries_list = [None] * len(geometry["geometries"])
+        compute_bbox = False
+        if bbox is True:
+            if "bbox" in geometry:
+                compute_bbox = False
+                collection_bbox = geometry["bbox"]
+            else:
+                compute_bbox = True
+
+        for i_geom, geometry_in_collection in enumerate(geometry["geometries"]):
+            geometry_in_multi = geometry_to_multi_geometry(geometry_in_collection, bbox=bbox)
+            geometries_list[i_geom] = geometry_in_multi
+            if compute_bbox is True:
+                if i_geom == 0:
+                    collection_bbox = geometry_in_multi["bbox"]
+                else:
+                    collection_bbox = bbox_union(collection_bbox, geometry_in_multi["bbox"])
+
+        output_geometry["geometries"] = geometries_list
+
+        if bbox is True:
+            output_geometry["bbox"] = collection_bbox
+    else:
+        if 'MULTI' in geometry['type'].upper():
+            output_geometry = copy.deepcopy(geometry)
+        else:
+            output_geometry = {"type": "Multi" + geometry["type"], "coordinates": [geometry["coordinates"]]}
+
+        if bbox is True:
+            if 'bbox' in geometry:
+                output_geometry['bbox'] = geometry['bbox']
+            else:
+                output_geometry['bbox'] = coordinates_to_bbox(geometry['coordinates'])
+
+    return output_geometry
+
+
 def ogr_geometry_to_geometry(ogr_geometry, bbox=True):
     """
     Convert GDAL/OGR geometry to geoformat geometry
@@ -334,7 +438,7 @@ def ogr_geometry_to_geometry(ogr_geometry, bbox=True):
     dico['type'] = GEOMETRY_CODE_TO_GEOMETRY_TYPE[ogr_geom_type]
 
     # adding bbox
-    if bbox == True:
+    if bbox is True:
         coordinates, bbox = coordinates_loop(ogr_geometry, True)
         dico['bbox'] = bbox
     else:
@@ -355,13 +459,16 @@ def geometry_to_ogr_geometry(geometry):
     """
     Convert geometry to GDAL/OGR geometry
 
-    :param geometry:
-    :return:
+    :param geometry: input geometry
+    :return: ogr geometry object
     """
 
     def coordinates_loop(coordinates, ogr_geom):
         """
         2D ONLY -- if 3D change AddPoint_2D by AddPoint and add 3D type in GetGeometryType test.
+        :param coordinates:
+        :param ogr_geom:
+        :return:
         """
 
         # if geometry collection
@@ -444,88 +551,7 @@ def geometry_to_wkb(geometry, endian_big=True):
     :return: output bytes geometry in wkb format
     """
 
-    def int_to_4_bytes_integer(integer_value, integer_endian_big=True):
-        """
-        make translation between int type value to 4 bytes value.
-        Optionally you can choose output bytes endian
-
-        :param integer_value: integer value
-        :param integer_endian_big: True if output big endian / False if output little endian
-        :return: input value in 4 bytes
-        """
-        if integer_endian_big is True:
-            struct_format = ">i"
-        else:
-            struct_format = "<i"
-
-        return bytearray(struct.pack(struct_format, integer_value))
-
-    def float_to_double_8_bytes_array(float_value, float_big_endian=True):
-        """
-        Make translation between float type value to 8 bytes value.
-        Optionally you can choose output bytes endian
-
-        :param float_value: float value
-        :param float_big_endian: True if output big endian / False if output little endian
-        :return: input value in 8 bytes
-        """
-        if float_big_endian is True:
-            struct_format = ">d"
-        else:
-            struct_format = "<d"
-
-        return bytearray(struct.pack(struct_format, float_value))
-
-    def coordinates_list_to_bytes(coordinates_list, coordinates_big_endian=True):
-        """
-        Transform a list of coordinates to bytes value.
-        Optionally you can choose the output endian.
-
-        :param coordinates_list: list of coordinates.
-        :param coordinates_big_endian: True if output big endian / False if output little endian.
-        :return: coordinates in bytes value.
-        """
-
-        def coordinates_to_bytes(coordinates, float_big_endian=True):
-            """
-            Transform coordinates to bytes.
-            Optionally you can choose the output endian.
-
-            :param coordinates:
-            :param float_big_endian:
-            :return: coordinates in bytes value.
-            """
-            (x, y) = coordinates
-            x_bytes = float_to_double_8_bytes_array(float_value=x, float_big_endian=float_big_endian)
-            y_bytes = float_to_double_8_bytes_array(float_value=y, float_big_endian=float_big_endian)
-
-            return x_bytes + y_bytes
-
-        first_coord = coordinates_list[0]
-        if isinstance(first_coord, (list, tuple)):
-            bytes_coordinates = int_to_4_bytes_integer(len(coordinates_list), integer_endian_big=coordinates_big_endian)
-            for coord in coordinates_list:
-                bytes_coordinates += coordinates_list_to_bytes(coordinates_list=coord,
-                                                               coordinates_big_endian=coordinates_big_endian)
-        elif isinstance(first_coord, (float, int)):
-            bytes_coordinates = coordinates_to_bytes(coordinates=coordinates_list,
-                                                     float_big_endian=coordinates_big_endian)
-        else:
-            raise ValueError
-
-        return bytes_coordinates
-
     # START geometry_to_wkb
-    geometry_type_to_wkb_geometry_type = {
-        'POINT': b'\x00\x00\x00\x01',
-        'LINESTRING': b'\x00\x00\x00\x02',
-        'POLYGON': b'\x00\x00\x00\x03',
-        'MULTIPOINT': b'\x00\x00\x00\x04',
-        'MULTILINESTRING': b'\x00\x00\x00\x05',
-        'MULTIPOLYGON': b'\x00\x00\x00\x06',
-        'GEOMETRYCOLLECTION': b'\x00\x00\x00\x07',
-    }
-
     if endian_big is True:
         b_endian = b'\x00'
     else:
@@ -562,50 +588,13 @@ def geometry_to_wkb(geometry, endian_big=True):
     return wkb_bytearray
 
 
-def wkb_to_geometry(wkb_geometry):
+def wkb_to_geometry(wkb_geometry, bbox=True):
     """
     Transform wkb bytes geometry to geoformat (geojson like) geometry
 
     :param wkb_geometry: input wkb bytes
     :return: geoformat geometry (geojson like)
     """
-
-    def double_8_bytes_to_float(double_8_bytes, double_big_endian, double_dimension=2):
-        """
-        Make translation between dimension * 8 bytes value to float type value.
-        You have to give the endian of data and dimension of coordinates.
-
-        :param double_8_bytes: coordinates value in 8 bytes
-        :param double_big_endian: the endian order of your bytes
-        :param double_dimension: number of dimension (default 2) for your coordinates
-        :return: float tuple of coordinates
-        """
-        if double_big_endian is True:
-            struct_format = ">{dim}d".format(dim=double_dimension)
-        elif double_big_endian is False:
-            struct_format = "<{dim}d".format(dim=double_dimension)
-        else:
-            raise ValueError('endian_big must be a bool type')
-
-        return struct.unpack(struct_format, double_8_bytes)
-
-    def integer_4_bytes_to_int(integer_4_bytes, integer_endian_big):
-        """
-        Make translation between integer 4 bytes value to integer type value.
-        You have to give the endian of data and double_dimension of coordinates.
-
-        :param integer_4_bytes: coordinates value in 8 bytes
-        :param integer_endian_big: the endian of your bytes
-        :return: float tuple of coordinates
-        """
-        if integer_endian_big is True:
-            struct_format = ">i"
-        elif integer_endian_big is False:
-            struct_format = "<i"
-        else:
-            raise ValueError('endian_big must be a bool type')
-
-        return struct.unpack(struct_format, integer_4_bytes)[0]
 
     def define_geometry_lenght_in_bytesarray(geometry_b, geometry_start_idx):
         """
@@ -630,7 +619,7 @@ def wkb_to_geometry(wkb_geometry):
             _geo_type_b = bytes(_geo_type_b)
         _geo_type = big_endian_wkb_geometry_type_to_geometry_type[_geo_type_b]
         # deduce double_dimension
-        _dimension = geo_type_to_dimension[_geo_type]
+        _dimension = geometry_type_to_dimension[_geo_type]
         geometry_start_idx = geometry_end_idx
         geometry_end_idx = geometry_end_idx + 4
         if 'Multi' in _geo_type:
@@ -697,24 +686,6 @@ def wkb_to_geometry(wkb_geometry):
         return _coordinates_list
 
     # START wkb_to_geometry
-    big_endian_wkb_geometry_type_to_geometry_type = {
-        b'\x00\x00\x00\x01': 'Point',
-        b'\x00\x00\x00\x02': 'LineString',
-        b'\x00\x00\x00\x03': 'Polygon',
-        b'\x00\x00\x00\x04': 'MultiPoint',
-        b'\x00\x00\x00\x05': 'MultiLineString',
-        b'\x00\x00\x00\x06': 'MultiPolygon',
-        b'\x00\x00\x00\x07': 'GeometryCollection',
-    }
-    geo_type_to_dimension = {
-        'Point': 2,
-        'LineString': 2,
-        'Polygon': 2,
-        'MultiPoint': 2,
-        'MultiLineString': 2,
-        'MultiPolygon': 2,
-    }
-
     geometry_endian_b = wkb_geometry[0]
     if geometry_endian_b == 0:
         endian_big = True
@@ -753,7 +724,7 @@ def wkb_to_geometry(wkb_geometry):
         # add geometries
         return_geometry['geometries'] = geometries_list
     else:
-        dimension = geo_type_to_dimension[geo_type]
+        dimension = geometry_type_to_dimension[geo_type]
         if 'Multi' in geo_type:
             # idx for nb geometries (4 bytes)
             end_idx = start_idx + 4
@@ -816,3 +787,285 @@ def wkb_to_geometry(wkb_geometry):
         return_geometry['coordinates'] = coordinates_list
 
     return return_geometry
+
+
+def geometry_to_wkt(geometry):
+    """
+    Convert geoformat geometry to WKT geometry.
+
+    :param geometry: input geometry
+    :return: wkt geometry
+    """
+
+    def coordinates_list_to_wkt_coordinates(coordinates_list_or_tuple, dimension=2):
+        """
+        Loop over coordinates and return a wkt string of this coordinates
+
+        :param coordinates_list_or_tuple: original list of coordinates
+        :param dimension: number of dimension for each coordinate vertex
+        :return: wkt format coordinates
+        """
+
+        _coordinates_pattern = ' '.join(['{}'] * dimension)
+
+        if isinstance(coordinates_list_or_tuple[0], (float, int)):
+            _coordinates_txt = _coordinates_pattern.format(*coordinates_list_or_tuple)
+        else:  # then it's iterable data
+            _coordinates_txt = ''
+            for _coordinates in coordinates_list_or_tuple:
+                _coordinates_txt += coordinates_list_to_wkt_coordinates(coordinates_list_or_tuple=_coordinates,
+                                                                        dimension=dimension
+                                                                        ) + ','
+            _coordinates_txt = '(' + _coordinates_txt[:-1] + ')'
+
+        return _coordinates_txt
+
+    geo_type_upper = geometry_type_to_upper_case[geometry['type']]
+
+    if geo_type_upper == 'GEOMETRYCOLLECTION':
+        coordinates_txt = ''
+        for _geometry in geometry['geometries']:
+            coordinates_txt += geometry_to_wkt(geometry=_geometry) + ','
+        coordinates_txt = '(' + coordinates_txt[:-1] + ')'
+    else:
+        # deduce dimension
+        dimension = geometry_type_to_dimension[geometry['type']]
+        coordinates_txt = coordinates_list_to_wkt_coordinates(coordinates_list_or_tuple=geometry['coordinates'],
+                                                              dimension=dimension)
+        if geo_type_upper == 'POINT':
+            coordinates_txt = '(' + coordinates_txt + ')'
+
+    return geo_type_upper + ' ' + coordinates_txt
+
+
+def wkt_to_geometry(wkt_geometry, bbox=True):
+    """
+    Make translation between wkt geometry and geoformat geometry.
+
+    :param wkt_geometry: WKT geometry that we want to convert to geoformat geometry
+    :param bbox: if we want to add bbox or not to geometry
+    :return: geoformat geometry
+    """
+
+    def get_wkt_geometries_in_collection(wkt_geometries):
+        """
+        return a list with wkt geometrie from geometrycollection
+
+        :param wkt_geometries:
+        :return: list with wkt geometries in it
+        """
+        # make a list of allowed geometry : ordered count here (when we will use find())
+        geometry_type_allowed_in_collection_ordered = ["POINT", "LINESTRING", "POLYGON", "MULTIPOINT", "MULTILINESTRING", "MULTIPOLYGON"]
+        # create reversed geometry type
+        reversed_geotype_list = [geotype[::-1] for geotype in geometry_type_allowed_in_collection_ordered]
+
+        # delete starting and finishing parenthesis
+        geometry_in_collection = wkt_geometries[1:-1]
+        # reverse coordinates string
+        coordinates_wkt_reversed = geometry_in_collection[::-1]
+
+        geometry_in_collection_list = []
+        # loop over coordinates_wkt_reversed as long their are data
+        while len(coordinates_wkt_reversed) > 0:
+            min_find_idx = len(coordinates_wkt_reversed)
+            # loop on each reversed geotype in reversed coordinates_wkt_reversed
+            for i_geotype, reversed_geotype in enumerate(reversed_geotype_list):
+                # determine geotype position in coordinates_wkt_reversed
+                find_idx = coordinates_wkt_reversed.find(reversed_geotype)
+                # if index is superior than -1 (no match) and inferior to min_find_idx
+                if -1 < find_idx <= min_find_idx:
+                    min_find_idx = find_idx
+                    min_geotype_reversed = reversed_geotype
+
+            # resize index for entire geometry
+            geom_idx = min_find_idx + len(min_geotype_reversed)
+            # extract geometry
+            reversed_geom = coordinates_wkt_reversed[:geom_idx]
+            # reverse geom
+            geom = reversed_geom[::-1]
+            # store geom in geometry_in_collection_list
+            geometry_in_collection_list.append(geom)
+
+            # resize coordinates_wkt_reversed
+            coordinates_wkt_reversed = coordinates_wkt_reversed[geom_idx+1:]
+
+        # reverse list to have original geometries order
+        geometry_in_collection_list.reverse()
+
+        return geometry_in_collection_list
+
+    def float_or_int_coordinate_str(coordinate_str):
+        """
+        Make translation between string coordinates to integer to float coordinates.
+        EMPTY geometry doesn't exist in geoformat => this function return None value.
+
+        :param coordinate_str: coordinates in string
+        :return: corrdinates in int (if no decimal number) or float (if decimal number)
+        """
+        if '.' in coordinate_str:
+            coordinate = float(coordinate_str)
+        else:
+            coordinate = int(coordinate_str)
+
+        return coordinate
+
+    geo_type_txt = wkt_geometry.split('(')[0].strip().upper()
+    output_geometry = {'type': upper_case_to_geometry_type[geo_type_txt]}
+
+    coordinates_wkt = wkt_geometry.split(wkt_geometry.split('(')[0].lstrip())[1]
+
+    if geo_type_txt == 'GEOMETRYCOLLECTION':
+        # retrieve in a list geometries stored in coordinates_wkt
+        wkt_geometries_list = get_wkt_geometries_in_collection(coordinates_wkt)
+        # convert wkt_geometry to geoformat geometries
+        output_geometry["geometries"] = [None] * len(wkt_geometries_list)
+        for i_geometry, wkt_geometry in enumerate(wkt_geometries_list):
+            geoformat_geometry = wkt_to_geometry(wkt_geometry, bbox=bbox)
+            # add bbox parameters for geometry and geometry_collection
+            if bbox is True:
+                geometry_bbox = geoformat_geometry['bbox']
+                geoformat_geometry['bbox'] = geometry_bbox
+                if i_geometry == 0:
+                    geometry_collection_bbox = geometry_bbox
+                else:
+                    geometry_collection_bbox = bbox_union(geometry_bbox, geometry_collection_bbox)
+            # add geometry in output_geometry
+            output_geometry['geometries'][i_geometry] = geoformat_geometry
+        if bbox is True:
+            output_geometry['bbox'] = geometry_collection_bbox
+    else:
+        # Now we extract coordinates from coordinates_wkt.
+        # all geometrie will have same number of parenthesis in coordinates_wkt
+        # like this all coordinates will have same depth when we will split str (coordinates_wkt) to extract coordinates
+        first_deep = {'POINT', 'LINESTRING', 'POLYGON', 'MULTIPOINT', 'MULTILINESTRING'}
+        second_deep = {'POINT', 'LINESTRING', 'MULTIPOINT'}
+
+        # add parentesis
+        if geo_type_txt in first_deep:
+            coordinates_wkt = '(' + coordinates_wkt + ')'
+            if geo_type_txt in second_deep:
+                coordinates_wkt = '(' + coordinates_wkt + ')'
+
+        # for multi point without extra parenthesis
+        multipoint_with_extra_parenthesis = False
+        if geo_type_txt == 'MULTIPOINT' and set(coordinates_wkt[-4:]) == set(')'):
+            coordinates_wkt = coordinates_wkt[1:-1]
+            multipoint_with_extra_parenthesis = True
+
+        # split string  coordinates_wktand iterates through the depth of the coordinates
+        coordinates_wkt = coordinates_wkt.split('(((')[1].split(')))')[0]
+        coordinates_part = coordinates_wkt.split('((')
+        geometry_coordinates_list = [None] * len(coordinates_part)
+        for i_part, part in enumerate(coordinates_part):
+            format_part = part.split('))')[0]
+            coordinates_ring = format_part.split('(')
+            geometry_coordinates_list[i_part] = [None] * len(coordinates_ring)
+            for i_ring, ring in enumerate(coordinates_ring):
+                ring_format = ring.split(')')[0].replace(', ', ',')
+                coordinates_list = ring_format.split(',')
+                geometry_coordinates_list[i_part][i_ring] = [None] * len(coordinates_list)
+                for i_coord, coordinates in enumerate(coordinates_list):
+                    # extract x y coordinates
+                    coordinates_x_y = coordinates.split(',')[0]
+                    coordinates_x_y = coordinates_x_y.split(' ')
+                    # convert coordinates to int or float
+                    x = float_or_int_coordinate_str(coordinates_x_y[0])
+                    y = float_or_int_coordinate_str(coordinates_x_y[1])
+                    coordinates_result = [x, y]
+                    # store coordinates in geometry_coordinates_list
+                    if multipoint_with_extra_parenthesis:
+                        geometry_coordinates_list[i_part][i_ring] = coordinates_result
+                    else:
+                        geometry_coordinates_list[i_part][i_ring][i_coord] = coordinates_result
+                    # calculate bbox
+                    if bbox is True:
+                        # init bbox
+                        if i_part == 0 and i_ring == 0 and i_coord == 0:
+                            geometry_bbox = [x, y, x, y]
+                        # udpate bbox
+                        else:
+                            if x < geometry_bbox[0]:
+                                geometry_bbox[0] = x
+                            if y < geometry_bbox[1]:
+                                geometry_bbox[1] = y
+                            if x > geometry_bbox[2]:
+                                geometry_bbox[2] = x
+                            if y > geometry_bbox[3]:
+                                geometry_bbox[3] = y
+
+        # recreate deepest of coordinates list
+        if geo_type_txt in first_deep:
+            geometry_coordinates_list = geometry_coordinates_list[0]
+            if geo_type_txt in second_deep and multipoint_with_extra_parenthesis is False:
+                geometry_coordinates_list = geometry_coordinates_list[0]
+                if geo_type_txt == 'POINT':
+                    geometry_coordinates_list = geometry_coordinates_list[0]
+        # save coordinate list in geomet
+        output_geometry['coordinates'] = geometry_coordinates_list
+
+        # add bbox
+        if bbox is True:
+            output_geometry['bbox'] = tuple(geometry_bbox)
+
+    return output_geometry
+
+
+def force_rhr(polygon_geometry):
+    """
+    Forces the orientation of the vertices in a polygon to follow a Right-Hand-Rule, in which the area that is bounded
+    by the polygon is to the right of the boundary. In particular, the exterior ring is orientated in a clockwise
+    direction and the interior rings in a counter-clockwise direction.
+
+    :param polygon_geometry: polygon or multipolygon geometry
+    :return: right hand rule polygon or multipolygon
+    """
+
+    # filter on geometry type (ONLY POLYGON and MULTIPOLYGON are allowed)
+    if 'POLYGON' in polygon_geometry["type"].upper():
+        # create output coordinates list (this list will have the same
+        # deepest for polygon and multipolygon : we will correct this after).
+        if 'MULTI' in polygon_geometry["type"].upper():
+            output_coordinates = [None] * len(polygon_geometry['coordinates'])
+        else:
+            output_coordinates = [None]
+        # loop on each part of polygon
+        for i_geom, geometry in enumerate(multi_geometry_to_single_geometry(polygon_geometry)):
+            output_ring = [None] * len(geometry['coordinates'])
+            # loop on each ring
+            for i_ring, ring_coordinates in enumerate(geometry['coordinates']):
+                ring_direction = ccw_or_cw_boundary(ring_coordinates)
+                # for exterior ring
+                if i_ring == 0:
+                    # if counter clock wise we reverse ring's coordinates
+                    if ring_direction == 'CCW':
+                        ring_coordinates.reverse()
+                # for interrior ring
+                else:
+                    # if clock wise we reverse ring's coordinates
+                    if ring_direction == 'CW':
+                        ring_coordinates.reverse()
+                # saving ring
+                output_ring[i_ring] = ring_coordinates
+            # saving part
+            output_coordinates[i_geom] = output_ring
+
+        # if input geometry is polygon we restore the deepest of coordinates list
+        if polygon_geometry['type'].upper() == 'POLYGON':
+            output_coordinates = output_coordinates[0]
+
+        # store result in output geometry
+        output_geometry = {"type": polygon_geometry["type"], "coordinates": output_coordinates}
+
+        # if bbox in geometry
+        if "bbox" in polygon_geometry:
+            output_geometry["bbox"] = polygon_geometry["bbox"]
+    else:
+        raise Exception('geometry must be POLYGON or MULTIPOLYGON')
+
+    return output_geometry
+
+if __name__ == '__main__':
+    from tests.data.geometries import MULTIPOLYGON
+
+    for geometry in multi_geometry_to_single_geometry(MULTIPOLYGON, bbox=False):
+        print(geometry)
