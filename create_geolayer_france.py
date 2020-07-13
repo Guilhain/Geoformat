@@ -72,4 +72,3 @@ geoformat.geolayer_to_ogr_layer(geolayer, output_path, 'geojson')
 geoformat.geolayer_to_ogr_layer(new_geolayer_no_data, output_path, 'geojson')
 geoformat.geolayer_to_ogr_layer(new_geolayer_no_geometry, output_path, 'geojson')
 geoformat.geolayer_to_ogr_layer(new_geolayer_data, output_path, 'geojson')
-
