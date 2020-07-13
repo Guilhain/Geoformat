@@ -1,6 +1,4 @@
 import geoformat
-import copy
-import time
 
 # basique multilinestring
 multi_linestring_a = {"type": "MultiLineString",
