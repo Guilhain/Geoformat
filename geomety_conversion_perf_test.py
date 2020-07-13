@@ -1,6 +1,8 @@
 from osgeo import ogr
 from shapely.wkt import dumps as wkt_dumps, loads as wkt_loads
 from shapely.wkb import dumps as wkb_dumps, loads as wkb_loads
+from shapely.geometry import mapping, shape
+
 
 from geoformat_lib.conversion.geometry_conversion import (
     coordinates_to_bbox,
@@ -159,6 +161,26 @@ wkb_list = [
 ]
 
 
+wkb_list_little_endian = [
+    POINT_WKB_LITTLE_ENDIAN,
+    POINT_EMPTY_WKB_LITTLE_ENDIAN,
+    LINESTRING_WKB_LITTLE_ENDIAN,
+    LINESTRING_EMPTY_WKB_LITTLE_ENDIAN,
+    POLYGON_WKB_LITTLE_ENDIAN,
+    POLYGON_EMPTY_WKB_LITTLE_ENDIAN,
+    MULTIPOINT_WKB_LITTLE_ENDIAN,
+    MULTIPOINT_EMPTY_WKB_LITTLE_ENDIAN,
+    MULTILINESTRING_WKB_LITTLE_ENDIAN,
+    MULTILINESTRING_EMPTY_WKB_LITTLE_ENDIAN,
+    MULTIPOLYGON_WKB_LITTLE_ENDIAN,
+    MULTIPOLYGON_EMPTY_WKB_LITTLE_ENDIAN,
+    GEOMETRYCOLLECTION_WKB_LITTLE_ENDIAN,
+    GEOMETRYCOLLECTION_EMPTY_WKB_LITTLE_ENDIAN,
+    GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES_WKB_LITTLE_ENDIAN
+]
+
+
+
 ogr_list = [
     ogr.CreateGeometryFromWkt(POINT_WKT),
     ogr.CreateGeometryFromWkt(POINT_EMPTY_WKT),
@@ -218,10 +240,17 @@ upper_case_to_geometry_type = {
 for i_geometry, shapely_geometry in enumerate(shapely_list):
     # if wkt_dumps(shapely_geometry) != wkt_list[i_geometry]:
     #     print('wkt error', wkt_dumps(shapely_geometry), wkt_list[i_geometry], geoformat_list[i_geometry])
-    if wkb_dumps(shapely_geometry) != wkb_list[i_geometry]:
-        print('wkb error', wkb_dumps(shapely_geometry), wkb_list[i_geometry], geoformat_list[i_geometry])
-    # if shapely_geometry != geojson_list[i_geometry]:
-    #     print('json error', geoformat_list[i_geometry], eval(ogr_geometry.ExportToJson()), geojson_list[i_geometry])
+    # if wkb_dumps(shapely_geometry) != wkb_list_little_endian[i_geometry]:
+    #     print(shapely_geometry)
+    #     try:
+    #         print(wkb_dumps(shapely_geometry))
+    #         print(wkb_to_geometry(wkb_dumps(shapely_geometry)))
+    #     except:
+    #         pass
+    #     print('wkb error', wkb_dumps(shapely_geometry), wkb_list_little_endian[i_geometry], geoformat_list[i_geometry])
+    #     print()
+    if mapping(shapely_geometry) != geojson_list[i_geometry]:
+        print('json error', mapping(shapely_geometry), geojson_list[i_geometry], geoformat_list[i_geometry])
 
 
 
@@ -324,7 +353,16 @@ geometry_to_wkb_loop(geoformat_list)
 
 # ogr versus other format
 
+def geojson_to_shapely_geometry_loop(_geojson_list):
 
+    for geojson in _geojson_list:
+        shape(geojson)
 
+geojson_to_shapely_geometry_loop(geojson_list)
 
 # shapely versus other format
+
+
+if __name__ == '__main__':
+    print('ic', wkb_loads(MULTIPOINT_EMPTY_WKB_LITTLE_ENDIAN))
+    print('ic', wkb_loads(LINESTRING_EMPTY_WKB_LITTLE_ENDIAN))
