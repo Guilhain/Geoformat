@@ -1,13 +1,5 @@
 
-
-
-##############
-#
-# DATA PRINTING
-#
-##############
-
-def get_line(fields_value_list, max_width_value_list, separator='|'):
+def _get_line(fields_value_list, max_width_value_list, separator='|'):
     """
     Return a string with values contains in fields_value_list separate by seperator and with for column width the
     informations contained in max_width_value_list
@@ -27,7 +19,7 @@ def get_line(fields_value_list, max_width_value_list, separator='|'):
     return line
 
 
-def get_header_separator(width_column_list, table_type='RST'):
+def _get_header_separator(width_column_list, table_type='RST'):
     """
     Return a string header of data table
 
@@ -51,7 +43,7 @@ def get_header_separator(width_column_list, table_type='RST'):
         [header * width_value for width_value in width_column_list]) + header + separator
 
 
-def get_line_separator(width_column_list):
+def _get_line_separator(width_column_list):
     """
     Return a string separator between line of data table
     :param width_column_list:
@@ -59,9 +51,9 @@ def get_line_separator(width_column_list):
     """
     return '+-' + '-+-'.join(['-' * width_value for width_value in width_column_list]) + '-+'
 
-
-def print_features_data_table(geolayer, field_name_list=None, print_i_feat=True, table_type='RST', light=True,
-                              display_geo_data=True, max_width_coordinates_printing=30):
+# TODO add data_type_header
+def get_features_data_table_line(geolayer, field_name_list=None, print_i_feat=True, table_type='RST', light=True,
+                                 display_geo_data=True, max_width_coordinates_printing=30, data_type_header=True):
     """
     Returns a generator to display the attribute data of a geolayer    
     
@@ -72,8 +64,9 @@ def print_features_data_table(geolayer, field_name_list=None, print_i_feat=True,
     :param light: choose if you want a separator between line or not (default: NOT)
     :param display_geo_data: print geometry information (Geometry Type and Coordinates extract) ? (default: NOT)
     :param max_width_coordinates_printing: if display_geo_data is True you can choose the max width of coordinates 
-    column. (if None all coordinates are print).
-    
+           column. (if None all coordinates are print).
+    :param data_type_header: print table header
+
     :return: line that compose table
     """
     # init
@@ -173,12 +166,12 @@ def print_features_data_table(geolayer, field_name_list=None, print_i_feat=True,
     # RETURN LINE TABLE
     # generate header top
     if table_type == 'RST':
-        yield get_line_separator(max_width_value_list)
+        yield _get_line_separator(max_width_value_list)
 
     # generate header
-    yield get_line(fields_value_list=complete_field_name_list, max_width_value_list=max_width_value_list)
+    yield _get_line(fields_value_list=complete_field_name_list, max_width_value_list=max_width_value_list)
     # generate header seprator
-    yield get_header_separator(max_width_value_list, table_type=table_type)
+    yield _get_header_separator(max_width_value_list, table_type=table_type)
 
     # generate line for each value in geolayer
     for i_feat, feature in geolayer['features'].items():
@@ -228,20 +221,63 @@ def print_features_data_table(geolayer, field_name_list=None, print_i_feat=True,
                 field_value_list += [None, None]
 
         # generate feature value
-        yield get_line(field_value_list, max_width_value_list)
+        yield _get_line(field_value_list, max_width_value_list)
 
         # generate line separator if output format is RST
         if table_type == 'RST':
             if light is False:
-                yield get_line_separator(max_width_value_list)
+                yield _get_line_separator(max_width_value_list)
 
     # generate line separator if output format is RST
     if table_type == 'RST':
-        yield get_line_separator(max_width_value_list)
+        yield _get_line_separator(max_width_value_list)
 
 
-def print_metadata_field_table(geolayer, field_name_list=None, key_field_name='field name', order_value=False,
-                               table_type='RST', light=True, data_type_header=True):
+def print_features_data_table(geolayer,
+                              field_name_list=None,
+                              print_i_feat=True,
+                              table_type='RST',
+                              light=True,
+                              display_geo_data=True,
+                              max_width_coordinates_printing=30,
+                              data_type_header=True):
+    """
+    Print geolayer features attributes and/or geometry when exists.
+
+    :param geolayer: geolayer that we want print
+    :param field_name_list: if filled out we restrain printing on only indicate fields
+    :param print_i_feat: choose if you want to see appears i_feat or not (default : NOT)
+    :param table_type: choose type of printing ( 2 format allowed Markdown ('MD') or reStructuredText (RST))
+    :param light: choose if you want a separator between line or not (default: NOT)
+    :param display_geo_data: print geometry information (Geometry Type and Coordinates extract) ? (default: NOT)
+    :param max_width_coordinates_printing: if display_geo_data is True you can choose the max width of coordinates
+    column. (if None all coordinates are print).
+    :param data_type_header: print table header
+
+    :return: line that compose table
+    """
+    return_value = ''
+    for line in get_features_data_table_line(geolayer=geolayer,
+                                             field_name_list=field_name_list,
+                                             print_i_feat=print_i_feat,
+                                             table_type=table_type,
+                                             light=light,
+                                             display_geo_data=display_geo_data,
+                                             max_width_coordinates_printing=max_width_coordinates_printing,
+                                             data_type_header=True):
+        return_value += line + '\n'
+
+    return return_value
+
+
+# TODO add data_type_header
+def get_metadata_field_table_line(geolayer,
+                                  field_name_list=None,
+                                  key_field_name='field name',
+                                  order_value=False,
+                                  table_type='RST',
+                                  light=True,
+                                  data_type_header=True):
     """
     Returns a generator to display the metadata data of a geolayer
 
@@ -249,9 +285,11 @@ def print_metadata_field_table(geolayer, field_name_list=None, key_field_name='f
     :param field_name_list: if filled out we restrain printing on only indicate fields
     :param key_field_name: name of column that contains field_name
     :param order_value: respect the order apparition of field_name ('index' key must be filled out in field metadata).
-    (default: NOT)
+           (default: NOT)
     :param table_type: choose type of printing ( 2 format allowed Markdown ('MD') or reStructuredText (RST))
     :param light: choose if you want a separator between line or not (default: NOT)
+    :param data_type_header: print table header
+
     :return: line that compose table
     """
 
@@ -290,23 +328,57 @@ def print_metadata_field_table(geolayer, field_name_list=None, key_field_name='f
 
     # create line separator
     # line_separator = '+-'+'-+-'.join(['-' * width_value for width_value in max_width_value_list])+'-+'
-    line_separator = get_line_separator(max_width_value_list)
+    line_separator = _get_line_separator(max_width_value_list)
 
     # create fields name line
-    line_field_name = get_line(complete_field_name_list, max_width_value_list)
+    line_field_name = _get_line(complete_field_name_list, max_width_value_list)
 
     # generate table to print
     if table_type == 'RST':
         yield line_separator
     yield line_field_name
-    yield get_header_separator(max_width_value_list, table_type=table_type)
+    yield _get_header_separator(max_width_value_list, table_type=table_type)
 
     # for i_field, key in enumerate(dict_data):
     for i_feat in call_feature_order:
         field_value_list = [i_feat] + [dict_data[i_feat][field_name] for field_name in field_name_list]
-        yield get_line(field_value_list, max_width_value_list)
+        yield _get_line(field_value_list, max_width_value_list)
         if not light:
             yield line_separator
 
     if table_type == 'RST':
-        yield get_line_separator(max_width_value_list)
+        yield _get_line_separator(max_width_value_list)
+
+
+def print_metadata_field_table(geolayer,
+                               field_name_list=None,
+                               key_field_name='field name',
+                               order_value=False,
+                               table_type='RST',
+                               light=True,
+                               data_type_header=True):
+    """
+    Return a string metadata abstract.
+
+    :param geolayer:
+    :param field_name_list: if filled out we restrain printing on only indicate fields
+    :param key_field_name: name of column that contains field_name
+    :param order_value: respect the order apparition of field_name ('index' key must be filled out in field metadata).
+    (default: NOT)
+    :param table_type: choose type of printing ( 2 format allowed Markdown ('MD') or reStructuredText (RST))
+    :param light: choose if you want a separator between line or not (default: NOT)
+    :param data_type_header: print table header
+
+    :return: line that compose table
+    """
+    return_value = ''
+    for line in get_metadata_field_table_line(geolayer,
+                                              field_name_list=field_name_list,
+                                              key_field_name=key_field_name,
+                                              order_value=order_value,
+                                              table_type=table_type,
+                                              light=light,
+                                              data_type_header=data_type_header):
+        return_value += line + '\n'
+
+    return return_value
