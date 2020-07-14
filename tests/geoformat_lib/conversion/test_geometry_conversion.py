@@ -3,8 +3,12 @@ import geoformat
 from geoformat_lib.conversion.geometry_conversion import (
     format_coordinates,
     multi_geometry_to_single_geometry,
+    geometry_to_multi_geometry,
     wkb_to_geometry,
-    geometry_to_wkb
+    geometry_to_wkb,
+    wkt_to_geometry,
+    geometry_to_wkt,
+    force_rhr
 )
 
 from tests.data.coordinates import (
@@ -21,13 +25,13 @@ from tests.data.geometries import (
     POLYGON,
     MULTIPOLYGON,
     GEOMETRYCOLLECTION,
-    POINT_GEOFORMAT,
-    MULTIPOINT_GEOFORMAT,
-    LINESTRING_GEOFORMAT,
-    MULTILINESTRING_GEOFORMAT,
-    POLYGON_GEOFORMAT,
-    MULTIPOLYGON_GEOFORMAT,
-    GEOMETRYCOLLECTION_GEOFORMAT,
+    POINT_WITH_BBOX,
+    MULTIPOINT_WITH_BBOX,
+    LINESTRING_WITH_BBOX,
+    MULTILINESTRING_WITH_BBOX,
+    POLYGON_WITH_BBOX,
+    MULTIPOLYGON_WITH_BBOX,
+    GEOMETRYCOLLECTION_WITH_BBOX,
     POINT_WKB_BIG_ENDIAN,
     LINESTRING_WKB_BIG_ENDIAN,
     POLYGON_WKB_BIG_ENDIAN,
@@ -45,7 +49,15 @@ from tests.data.geometries import (
     MULTIPOINT_WKB_VARYING_ENDIAN,
     MULTILINESTRING_WKB_VARYING_ENDIAN,
     MULTIPOLYGON_WKB_VARYING_ENDIAN,
-    GEOMETRYCOLLECTION_WKB_VARYING_ENDIAN
+    GEOMETRYCOLLECTION_WKB_VARYING_ENDIAN,
+    POINT_WKT,
+    LINESTRING_WKT,
+    POLYGON_WKT,
+    MULTIPOINT_WKT,
+    MULTILINESTRING_WKT,
+    MULTIPOINT_WKT,
+    MULTIPOLYGON_WKT,
+    GEOMETRYCOLLECTION_WKT
 )
 from tests.test_all import test_function
 
@@ -152,6 +164,90 @@ format_coordinates_parameters = {
     },
 }
 
+geometry_to_multi_geometry_parameters = {
+    0: {"geometry": POINT,
+        "bbox": False,
+        "return_value": {'type': "MultiPoint", "coordinates": [POINT['coordinates']]}
+    },
+    1: {"geometry": LINESTRING,
+        "bbox": False,
+        "return_value": {"type": "MultiLineString", "coordinates": [LINESTRING['coordinates']]}
+    },
+    2: {"geometry": POLYGON,
+        "bbox": False,
+        "return_value":  {"type": "MultiPolygon", "coordinates": [POLYGON['coordinates']]}
+    },
+    3: {
+        "geometry": MULTIPOINT,
+        "bbox": False,
+        "return_value": MULTIPOINT
+    },
+    4: {
+        "geometry": MULTILINESTRING,
+        "bbox": False,
+        "return_value": MULTILINESTRING
+    },
+    5: {
+        "geometry": MULTIPOLYGON,
+        "bbox": False,
+        "return_value": MULTIPOLYGON
+    },
+    6: {
+        "geometry": GEOMETRYCOLLECTION,
+        "bbox": False,
+        "return_value": {"type": "GeometryCollection", "geometries": [
+            {"type": "MultiPoint", "coordinates": [[-115.81, 37.24]]},
+            {"type": "MultiLineString", "coordinates": [[[8.919, 44.4074], [8.923, 44.4075]]]},
+            {"type": "MultiPolygon", "coordinates": [[[[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]], [[-5.21, 23.51], [15.21, -10.81], [-20.51, 1.51], [-5.21, 23.51]]]]},
+            {"type": "MultiPoint", "coordinates": [[-155.52, 19.61], [-156.22, 20.74], [-157.97, 21.46]]},
+            {"type": "MultiLineString", "coordinates": [[[3.75, 9.25], [-130.95, 1.52]], [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]]]},
+            {"type": "MultiPolygon", "coordinates": [[[[3.78, 9.28], [-130.91, 1.52], [35.12, 72.234], [3.78, 9.28]]], [[[23.18, -34.29], [-1.31, -4.61], [3.41, 77.91], [23.18, -34.29]]]]}
+        ]
+        }
+    },
+    7: {"geometry": POINT,
+        "bbox": True,
+        "return_value": {'type': "MultiPoint", "coordinates": [POINT_WITH_BBOX['coordinates']], "bbox": POINT_WITH_BBOX["bbox"]}
+        },
+    8: {"geometry": LINESTRING,
+        "bbox": True,
+        "return_value": {"type": "MultiLineString", "coordinates": [LINESTRING_WITH_BBOX['coordinates']], "bbox": LINESTRING_WITH_BBOX["bbox"]}
+        },
+    9: {"geometry": POLYGON,
+        "bbox": True,
+        "return_value": {"type": "MultiPolygon", "coordinates": [POLYGON_WITH_BBOX['coordinates']], "bbox": POLYGON_WITH_BBOX["bbox"]}
+        },
+    10: {
+        "geometry": MULTIPOINT,
+        "bbox": True,
+        "return_value": MULTIPOINT_WITH_BBOX
+    },
+    11: {
+        "geometry": MULTILINESTRING,
+        "bbox": True,
+        "return_value": MULTILINESTRING_WITH_BBOX
+    },
+    12: {
+        "geometry": MULTIPOLYGON,
+        "bbox": True,
+        "return_value": MULTIPOLYGON_WITH_BBOX
+    },
+    13: {
+        "geometry": GEOMETRYCOLLECTION,
+        "bbox": True,
+        "return_value": {'type': 'GeometryCollection',
+                         'geometries': [
+                            {'type': 'MultiPoint', 'coordinates': [[-115.81, 37.24]], 'bbox': (-115.81, 37.24, -115.81, 37.24)},
+                            {'type': 'MultiLineString', 'coordinates': [[[8.919, 44.4074], [8.923, 44.4075]]], 'bbox': (8.919, 44.4074, 8.923, 44.4075)},
+                            {'type': 'MultiPolygon', 'coordinates': [[[[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]], [[-5.21, 23.51], [15.21, -10.81], [-20.51, 1.51], [-5.21, 23.51]]]], 'bbox': (-120.43, -20.28, 23.194, 57.322)},
+                            {'type': 'MultiPoint', 'coordinates': [[-155.52, 19.61], [-156.22, 20.74], [-157.97, 21.46]], 'bbox': (-157.97, 19.61, -155.52, 21.46)},
+                            {'type': 'MultiLineString', 'coordinates': [[[3.75, 9.25], [-130.95, 1.52]], [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]]], 'bbox': (-130.95, -34.25, 23.15, 77.95)},
+                            {'type': 'MultiPolygon', 'coordinates': [[[[3.78, 9.28], [-130.91, 1.52], [35.12, 72.234], [3.78, 9.28]]], [[[23.18, -34.29], [-1.31, -4.61], [3.41, 77.91], [23.18, -34.29]]]], 'bbox': (-130.91, -34.29, 35.12, 77.91)}
+                        ],
+                        'bbox': (-157.97, -34.29, 35.12, 77.95)}
+    },
+}
+
 multi_geometry_to_single_geometry_parameters = {
     0: {"geometry": POINT,
         "bbox": False,
@@ -218,13 +314,13 @@ multi_geometry_to_single_geometry_parameters = {
     },
     7: {"geometry": POINT,
         "bbox": True,
-        "return_value": (POINT_GEOFORMAT,)},
+        "return_value": (POINT_WITH_BBOX,)},
     8: {"geometry": LINESTRING,
         "bbox": True,
-        "return_value": (LINESTRING_GEOFORMAT,)},
+        "return_value": (LINESTRING_WITH_BBOX,)},
     9: {"geometry": POLYGON,
         "bbox": True,
-        "return_value": (POLYGON_GEOFORMAT,)},
+        "return_value": (POLYGON_WITH_BBOX,)},
     10: {
         "geometry": MULTIPOINT,
         "bbox": True,
@@ -414,14 +510,167 @@ wkb_to_geometry_parameters = {
     },
 }
 
+geometry_to_wkt_parameters = {
+    0: {
+        "geometry": POINT,
+        "return_value": POINT_WKT
+    },
+    1: {
+        "geometry": LINESTRING,
+        "return_value":LINESTRING_WKT
+    },
+    2: {
+        "geometry": POLYGON,
+        "return_value": POLYGON_WKT
+    },
+    3: {
+        "geometry": MULTIPOINT,
+        "return_value": MULTIPOINT_WKT
+    },
+    4: {
+        "geometry": MULTILINESTRING,
+        "return_value": MULTILINESTRING_WKT
+    },
+    5: {
+        "geometry": MULTIPOLYGON,
+        "return_value": MULTIPOLYGON_WKT
+    },
+    6: {
+        "geometry": GEOMETRYCOLLECTION,
+        "return_value": GEOMETRYCOLLECTION_WKT
+    }
+}
+
+wkt_to_geometry_parameters = {
+    0: {
+        "wkt_geometry": POINT_WKT,
+        "bbox": False,
+        "return_value": POINT
+    },
+    1: {
+        "wkt_geometry": LINESTRING_WKT,
+        "bbox": False,
+        "return_value": LINESTRING
+    },
+    2: {
+        "wkt_geometry": POLYGON_WKT,
+        "bbox": False,
+        "return_value": POLYGON
+    },
+    3: {
+        "wkt_geometry": MULTIPOINT_WKT,
+        "bbox": False,
+        "return_value": MULTIPOINT
+     },
+    4: {
+        "wkt_geometry": MULTILINESTRING_WKT,
+        "bbox": False,
+        "return_value": MULTILINESTRING
+    },
+    5: {
+        "wkt_geometry": MULTIPOLYGON_WKT,
+        "bbox": False,
+        "return_value": MULTIPOLYGON
+    },
+    6: {
+        "wkt_geometry": GEOMETRYCOLLECTION_WKT,
+        "bbox": False,
+        "return_value": GEOMETRYCOLLECTION
+    },
+    7: {
+        "wkt_geometry": POINT_WKT,
+        "bbox": True,
+        "return_value": POINT_WITH_BBOX
+    },
+    8: {
+        "wkt_geometry": LINESTRING_WKT,
+        "bbox": True,
+        "return_value": LINESTRING_WITH_BBOX
+    },
+    9: {
+        "wkt_geometry": POLYGON_WKT,
+        "bbox": True,
+        "return_value": POLYGON_WITH_BBOX
+    },
+    10: {
+        "wkt_geometry": MULTIPOINT_WKT,
+        "bbox": True,
+        "return_value": MULTIPOINT_WITH_BBOX
+    },
+    11: {
+        "wkt_geometry": MULTILINESTRING_WKT,
+        "bbox": True,
+        "return_value": MULTILINESTRING_WITH_BBOX
+    },
+    12: {
+        "wkt_geometry": MULTIPOLYGON_WKT,
+        "bbox": True,
+        "return_value": MULTIPOLYGON_WITH_BBOX
+    },
+    13: {
+        "wkt_geometry": GEOMETRYCOLLECTION_WKT,
+        "bbox": True,
+        "return_value": GEOMETRYCOLLECTION_WITH_BBOX
+    },
+}
+
+force_rhr_parameters = {
+    0: {
+        "polygon_geometry": {'type': 'Polygon',
+                             'coordinates': [[[0, 0], [5, 0], [0, 5], [0, 0]],
+                                             [[1, 1], [1, 3], [3, 1], [1, 1]]]},
+        "return_value": {'type': 'Polygon',
+                         'coordinates': [[[0, 0], [0, 5], [5, 0], [0, 0]],
+                                         [[1, 1], [3, 1], [1, 3], [1, 1]]]}
+    },
+    1: {
+        "polygon_geometry": POLYGON,
+        "return_value": {"type": "Polygon",
+                         "coordinates": [[[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]],
+                                         [[-5.21, 23.51], [-20.51, 1.51], [15.21, -10.81], [-5.21, 23.51]]]}
+    },
+    2: {
+        "polygon_geometry": MULTIPOLYGON,
+        "return_value": {"type": "MultiPolygon",
+                         "coordinates": [[[[3.78, 9.28], [-130.91, 1.52], [35.12, 72.234], [3.78, 9.28]]],
+                                         [[[23.18, -34.29], [-1.31, -4.61], [3.41, 77.91], [23.18, -34.29]]]]}
+    },
+    3: {
+        "polygon_geometry": POLYGON_WITH_BBOX,
+        "return_value": {"type": "Polygon",
+                         "coordinates": [[[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]],
+                                         [[-5.21, 23.51], [-20.51, 1.51], [15.21, -10.81], [-5.21, 23.51]]],
+                         'bbox': (-120.43, -20.28, 23.194, 57.322)}
+    },
+    4: {
+        "polygon_geometry": MULTIPOLYGON_WITH_BBOX,
+        "return_value": {"type": "MultiPolygon",
+                         "coordinates": [[[[3.78, 9.28], [-130.91, 1.52], [35.12, 72.234], [3.78, 9.28]]],
+                                         [[[23.18, -34.29], [-1.31, -4.61], [3.41, 77.91], [23.18, -34.29]]]],
+                         'bbox': (-130.91, -34.29, 35.12, 77.91)}
+    }
+}
+
 # format_coordinates
 print(test_function(format_coordinates, format_coordinates_parameters))
 
 # multi_geometry_to_single_geometry
 print(test_function(multi_geometry_to_single_geometry, multi_geometry_to_single_geometry_parameters))
 
+# geometry_to_multi_geometry
+print(test_function(geometry_to_multi_geometry, geometry_to_multi_geometry_parameters))
+
 # geometry_to_wkb
 print(test_function(geometry_to_wkb, geometry_to_wkb_parameters))
 
 # wkb_to_geometry
 print(test_function(wkb_to_geometry, wkb_to_geometry_parameters))
+
+# geometry_to_wkt
+print(test_function(geometry_to_wkt, geometry_to_wkt_parameters))
+
+# wkt_to_geometry
+print(test_function(wkt_to_geometry, wkt_to_geometry_parameters))
+
+# force_rhr
+print(test_function(force_rhr, force_rhr_parameters))

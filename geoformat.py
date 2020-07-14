@@ -62,28 +62,55 @@ from geoformat_lib.geoprocessing.distance import euclidean_distance, manhattan_d
 # line merge
 from geoformat_lib.geoprocessing.line_merge import line_merge
 
+# surface
+from geoformat_lib.geoprocessing.surface import shoelace_formula
+
 # geoparameters -> lines
 from geoformat_lib.geoprocessing.geoparameters.lines import line_parameters, perpendicular_line_parameters_at_point, \
     point_at_distance_with_line_parameters, crossing_point_from_lines_parameters
+
+# boundaries
+from geoformat_lib.geoprocessing.geoparameters import boundaries
 
 # geoparameters -> bbox
 from geoformat_lib.geoprocessing.geoparameters.bbox import bbox_union, extent_bbox
 
 # geometry conversion
-from geoformat_lib.conversion.geometry_conversion import bbox_extent_to_2d_bbox_extent, \
-    geometry_type_to_2d_geometry_type, geometry_to_2d_geometry, \
-    envelope_to_bbox, bbox_to_envelope, geometry_to_geometry_collection, format_coordinates, \
-    multi_geometry_to_single_geometry, ogr_geometry_to_geometry, geometry_to_ogr_geometry, geometry_to_wkb, wkb_to_geometry
+from geoformat_lib.conversion.geometry_conversion import (
+    bbox_extent_to_2d_bbox_extent,
+    geometry_type_to_2d_geometry_type,
+    geometry_to_2d_geometry,
+    envelope_to_bbox,
+    bbox_to_envelope,
+    geometry_to_geometry_collection,
+    format_coordinates,
+    multi_geometry_to_single_geometry,
+    ogr_geometry_to_geometry,
+    geometry_to_ogr_geometry,
+    geometry_to_wkb,
+    wkb_to_geometry,
+    wkt_to_geometry,
+    geometry_to_wkt,
+    force_rhr
+)
 
 # geolayer conversion
 from geoformat_lib.conversion.geolayer_conversion import multi_to_single_geom_geolayer,  multi_geometry_to_single_geometry_geolayer, geolayer_to_2d_geolayer
 
+# database operation
+from geoformat_lib.db.db_request import sql, sql_select_to_geolayer
+
 # data printing
-from geoformat_lib.explore_data.print_data import print_features_data_table, print_metadata_field_table
+from geoformat_lib.explore_data.print_data import (
+    get_features_data_table_line,
+    print_features_data_table,
+    get_metadata_field_table_line,
+    print_metadata_field_table
+)
+# random geometries
 from geoformat_lib.explore_data.random_geometry import random_point, random_segment, random_bbox
 
-
-__version__ = 20200608
+__version__ = 20200617
 
 
 DATA_TYPE = {
@@ -447,9 +474,6 @@ def clause_order_by(geolayer, order_parameters):
 # TOOLS
 #
 ###
-def sql(path, sql_request):
-    data_source = ogr.Open(path)
-    return data_source.ExecuteSQL(sql_request)
 
 
 def field_statistics(geolayer, statistic_field, bessel_correction=True):
@@ -1270,7 +1294,7 @@ def coordinates_to_segment(coordinates):
         if i == 0:
             pass
         else:
-            yield (save_point, point)
+            yield [save_point, point]
         save_point = point
 
 
