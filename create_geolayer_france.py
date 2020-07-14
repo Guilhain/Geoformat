@@ -62,17 +62,25 @@ new_geolayer_data_only['metadata']['name'] = 'FRANCE_DPT_GENERALIZE_LAMB93_ROUND
 new_geolayer_data_and_geometry['metadata']['name'] = 'FRANCE_DPT_GENERALIZE_LAMB93_ROUND_DATA_AND_GEOMETRY'
 
 # print data
-for line in geoformat.print_features_data_table(geolayer):
-    print(line)
+# print(geoformat.print_metadata_field_table(geolayer))
+# print(geoformat.print_features_data_table(geolayer))
+# for line in geoformat.get_features_data_table_line(geolayer):
+#     print(line)
 
-for line in geoformat.print_features_data_table(new_geolayer_geometry_only):
-    print(line)
+# print(geoformat.print_metadata_field_table(new_geolayer_geometry_only))
+# print(geoformat.print_features_data_table(new_geolayer_geometry_only))
+# for line in geoformat.get_features_data_table_line(new_geolayer_geometry_only):
+#     print(line)
 
-for line in geoformat.print_features_data_table(new_geolayer_data_only):
-    print(line)
+print(geoformat.print_metadata_field_table(new_geolayer_data_only))
+print(geoformat.print_features_data_table(new_geolayer_data_only))
+# for line in geoformat.get_features_data_table_line(new_geolayer_data_only):
+#     print(line)
 
-for line in geoformat.print_features_data_table(new_geolayer_data_and_geometry):
-    print(line)
+print(geoformat.print_metadata_field_table(new_geolayer_data_and_geometry))
+print(geoformat.print_features_data_table(new_geolayer_data_and_geometry))
+# for line in geoformat.get_features_data_table_line(new_geolayer_data_and_geometry):
+#     print(line)
 
 # write
 geoformat.geolayer_to_ogr_layer(geolayer, output_path, 'geojson')
