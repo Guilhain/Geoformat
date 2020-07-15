@@ -1,5 +1,8 @@
-from geoformat_lib.conversion.geometry_conversion import multi_geometry_to_single_geometry, \
-                                                         geometry_to_geometry_collection
+from geoformat_lib.conversion.geometry_conversion import (
+    multi_geometry_to_single_geometry,
+    geometry_to_geometry_collection,
+    format_coordinates
+)
 from geoformat_lib.geoprocessing.connectors.operations import coordinates_to_bbox
 from geoformat_lib.geoprocessing.geoparameters.bbox import bbox_union
 
@@ -37,7 +40,7 @@ def line_merge(geometry, bbox=True):
                     [reinitialize at each loop step's]
                     - for_point_computed_idx_geom : store for each of two points the under geometry index. If we have
                     just one index inside it means we've processed a line that starts and ends at the same place
-                    (a loop). In this case we do not in this case we don't change the geometry.
+                    (a loop). In this case we don't change the geometry.
                     - result_part_coordinates (list) : store part new geometry.
                     - pass_point (bool) : if the geometry to which the point belongs has already been modified,
                      then it is not modified and pass_point is True.
@@ -46,7 +49,9 @@ def line_merge(geometry, bbox=True):
                 by step in final_ordinates if pass_point is False and for_point_computed_idx_geom.
 
             * Then we recreate a new geometry with data in final_coordinates and we add non concerned, by merging, geometries (geometries
-            that are'nt in computed_idx_geom.
+            that are'nt in computed_idx_geom).
+
+            * We launch format coordinates to delete duplicate coordinates if exists
         """
 
         start_dict = {}
@@ -88,8 +93,8 @@ def line_merge(geometry, bbox=True):
                 # 2 points in start_dict
                 # 2 points in end_dict
                 # 1 point in start_dict and 1 point in end_dict
-                # As it possible to have a point in both dict (third configuration) and a point is always located between
-                # end of first geom and begin of second geom we begin with end_dict then start_dict
+                # As it possible to have a point in both dict (third configuration) and a point is always located
+                # between end of first geom and begin of second geom we begin with end_dict then start_dict
 
                 result_part_coordinates = []
                 pass_point = False
@@ -153,9 +158,12 @@ def line_merge(geometry, bbox=True):
             final_geometry = {'type': 'MultiLineString', 'coordinates': final_coordinates}
 
         if reloop:
-            return merge_loop_over_single_linestring(final_geometry)
-        else:
-            return final_geometry
+            final_geometry = merge_loop_over_single_linestring(final_geometry)
+
+        # delete duplicates coordinates
+
+
+        return final_geometry
 
     # save bbox info
     if bbox and 'bbox' in geometry:
@@ -185,12 +193,12 @@ def line_merge(geometry, bbox=True):
 
         new_geometry_collection['geometries'][i_geom] = merged_geometry
 
-
     if bbox:
         new_geometry_collection['bbox'] = bbox_geometry_collection
 
-    # return output
+    # if new_geometry_collection contain more than one geometry we return geometry collection
     if len(new_geometry_collection['geometries']) > 1:
         return new_geometry_collection
+    # else we return a simple geometry or multi geometry
     else:
         return new_geometry_collection['geometries'][0]
