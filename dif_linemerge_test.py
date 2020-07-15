@@ -30,8 +30,6 @@ from tests.data.coordinates import coordinates_with_duplicated_coordinates
 # geometry_without_duplicated_coordinates_geojson = geoformat.format_coordinates(coordinates_list_tuple=coordinates_with_duplicated_coordinates, delete_duplicated_coordinates=True)
 # print(geoformat.len_coordinates(geometry_without_duplicated_coordinates_geojson), geometry_without_duplicated_coordinates_geojson)
 
-# conclusion
-# line_merge must delete duplicate followed coordinates
 #
 # print('perf test')
 # # little perf testing format_coordinates
@@ -71,3 +69,10 @@ now = time.time()
 new_coordinates_2 = geoformat.format_coordinates(delete_duplicated_coordinates, delete_duplicated_coordinates=True)
 print(geoformat.len_coordinates(new_coordinates_2))
 print(time.time() - now)
+
+
+
+# conclusion TODO
+# line_merge must delete duplicate followed coordinates
+# try if duplicate part must be delete (with inverted coordinates list too)
+
