@@ -220,7 +220,7 @@ def format_coordinates(coordinates_list_tuple, format_to_type=list, precision=No
     :param delete_duplicated_coordinates: option to delete similar coordinates that follow each other
     :return: formatted coordinates
     """
-    
+    # TODO add delete duplicated part
     output_coordinates_list_tuple = [None] * len(coordinates_list_tuple)
     for i_coord, coordinates in enumerate(coordinates_list_tuple):
         if isinstance(coordinates, (int, float)):
@@ -233,15 +233,22 @@ def format_coordinates(coordinates_list_tuple, format_to_type=list, precision=No
                                              precision=precision)
 
             if delete_duplicated_coordinates is True:
-                if not isinstance(coord_tuple[0], (int, float)):
+                print('coord_tuple', coord_tuple)
+                print('coord_tuple[0]', coord_tuple[0])
+                if isinstance(coord_tuple[0], (list, tuple)):
                     # scan list of coordinates or list of list of coordinates (don't scan coordinate list)
                     # if coordinates
                     retype_to_tuple = False
+                    # transform tuple to list (because we need to edit coordinates)
                     if isinstance(coord_tuple, tuple):
                         retype_to_tuple = True
                         coord_tuple = list(coord_tuple)
 
+                    # try to find duplicate coordinates index
+                    duplicate_coordinates_idx_list = []
                     for i_inside_coord, inside_coordinates in enumerate(coord_tuple):
+                        print('inside_coordinates', inside_coordinates)
+
                         if i_inside_coord == 0:
                             duplicate_coordinates_idx_list = []
                         else:
@@ -250,7 +257,7 @@ def format_coordinates(coordinates_list_tuple, format_to_type=list, precision=No
                         previous_coordinates = inside_coordinates
 
                     # delete duplicate
-                    if len(duplicate_coordinates_idx_list) > 0:
+                    if duplicate_coordinates_idx_list:
                         for idx in reversed(duplicate_coordinates_idx_list):
                             del coord_tuple[idx]
                             
@@ -1064,8 +1071,3 @@ def force_rhr(polygon_geometry):
 
     return output_geometry
 
-if __name__ == '__main__':
-    from tests.data.geometries import MULTIPOLYGON
-
-    for geometry in multi_geometry_to_single_geometry(MULTIPOLYGON, bbox=False):
-        print(geometry)
