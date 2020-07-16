@@ -206,7 +206,11 @@ def geometry_to_geometry_collection(geometry, geometry_type_filter=None, bbox=Tr
         return geometry_collection
 
 
-def format_coordinates(coordinates_list_tuple, format_to_type=list, precision=None, delete_duplicated_coordinates=False):
+def format_coordinates(coordinates_list_tuple,
+                       format_to_type=list,
+                       precision=None,
+                       delete_duplicate_following_coordinates=False
+                       ):
     """
     This function allow to :
         - change type of coordinate's storage
@@ -217,7 +221,7 @@ def format_coordinates(coordinates_list_tuple, format_to_type=list, precision=No
     :param coordinates_list_tuple: tuple or list containing coordinates
     :param format_to_type: coordinate storage data type (list (by default) or tuple)
     :param precision: desired number of decimal for coordinates
-    :param delete_duplicated_coordinates: option to delete similar coordinates that follow each other
+    :param delete_duplicate_following_coordinates: option to delete similar coordinates that follow each other
     :return: formatted coordinates
     """
     # TODO add delete duplicated part
@@ -232,13 +236,13 @@ def format_coordinates(coordinates_list_tuple, format_to_type=list, precision=No
             coord_tuple = format_coordinates(coordinates_list_tuple=coordinates,
                                              format_to_type=format_to_type,
                                              precision=precision,
-                                             delete_duplicated_coordinates=delete_duplicated_coordinates)
+                                             delete_duplicate_following_coordinates=delete_duplicate_following_coordinates)
 
             # in step before if we reformat precision we can create duplicate coordinates then if
-            # delete_duplicated_coordinates is True we have to make a second scan of coordinates
+            # delete_duplicate_following_coordinates is True we have to make a second scan of coordinates
 
             # if we are at level of part of geometry (list that contains coordinates in it)
-            if delete_duplicated_coordinates is True and isinstance(coord_tuple[0], (list, tuple)) and isinstance(coord_tuple[0][0], (int, float)):
+            if delete_duplicate_following_coordinates is True and isinstance(coord_tuple[0], (list, tuple)) and isinstance(coord_tuple[0][0], (int, float)):
                 # scan list of coordinates or list of list of coordinates (don't scan coordinate list)
                 # if coordinates
                 retype_to_tuple = False
