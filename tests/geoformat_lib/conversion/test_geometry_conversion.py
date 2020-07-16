@@ -66,21 +66,21 @@ format_coordinates_parameters = {
         "coordinates_list_tuple": coordinates_with_list,
         "format_to_type": list,
         "precision": None,
-        "delete_duplicated_coordinates": False,
+        "delete_duplicate_following_coordinates": False,
         "return_value": [[[650942.200000008, 6857645.800000944], [645325.1000000088, 6859675.200000941], [643644.0000000091, 6863500.900000929]], [[670055.5000000049, 6856451.100000947], [671600.3000000048, 6851282.800000963]]]
     },
     1: {
         "coordinates_list_tuple": coordinates_with_tuple,
         "format_to_type": list,
         "precision": None,
-        "delete_duplicated_coordinates": False,
+        "delete_duplicate_following_coordinates": False,
         "return_value": [[[650942.200000008, 6857645.800000944], [645325.1000000088, 6859675.200000941], [643644.0000000091, 6863500.900000929]], [[670055.5000000049, 6856451.100000947], [671600.3000000048, 6851282.800000963]]]
     },
     2: {
         "coordinates_list_tuple": coordinates_with_list,
         "format_to_type": tuple,
         "precision": None,
-        "delete_duplicated_coordinates": False,
+        "delete_duplicate_following_coordinates": False,
         "return_value": (((650942.200000008, 6857645.800000944), (645325.1000000088, 6859675.200000941), (643644.0000000091, 6863500.900000929)), ((670055.5000000049, 6856451.100000947), (671600.3000000048, 6851282.800000963)))
 
     },
@@ -88,7 +88,7 @@ format_coordinates_parameters = {
         "coordinates_list_tuple": coordinates_with_tuple,
         "format_to_type": tuple,
         "precision": None,
-        "delete_duplicated_coordinates": False,
+        "delete_duplicate_following_coordinates": False,
         "return_value": (((650942.200000008, 6857645.800000944), (645325.1000000088, 6859675.200000941), (643644.0000000091, 6863500.900000929)), ((670055.5000000049, 6856451.100000947), (671600.3000000048, 6851282.800000963)))
 
     },
@@ -96,70 +96,70 @@ format_coordinates_parameters = {
         "coordinates_list_tuple": coordinates_with_list,
         "format_to_type": list,
         "precision": 0,
-        "delete_duplicated_coordinates": False,
+        "delete_duplicate_following_coordinates": False,
         "return_value": [[[650942., 6857646.], [645325., 6859675.], [643644., 6863501.]], [[670056., 6856451.], [671600., 6851283.]]]
     },
     5: {
         "coordinates_list_tuple": coordinates_with_tuple,
         "format_to_type": list,
         "precision": 0,
-        "delete_duplicated_coordinates": False,
+        "delete_duplicate_following_coordinates": False,
         "return_value": [[[650942., 6857646.], [645325., 6859675.], [643644., 6863501.]], [[670056., 6856451.], [671600., 6851283.]]]
     },
     6: {
         "coordinates_list_tuple": coordinates_with_list,
         "format_to_type": tuple,
         "precision": 0,
-        "delete_duplicated_coordinates": False,
+        "delete_duplicate_following_coordinates": False,
         "return_value": (((650942., 6857646.), (645325., 6859675.), (643644., 6863501.)), ((670056., 6856451.), (671600., 6851283.)))
     },
     7: {
         "coordinates_list_tuple": coordinates_with_tuple,
         "format_to_type": tuple,
         "precision": 0,
-        "delete_duplicated_coordinates": False,
+        "delete_duplicate_following_coordinates": False,
         "return_value": (((650942., 6857646.), (645325., 6859675.), (643644., 6863501.)), ((670056., 6856451.), (671600., 6851283.)))
     },
     8: {
         "coordinates_list_tuple": coordinates_with_list,
         "format_to_type": list,
         "precision": 1,
-        "delete_duplicated_coordinates": False,
+        "delete_duplicate_following_coordinates": False,
         "return_value": [[[650942.2, 6857645.8], [645325.1, 6859675.2], [643644.0, 6863500.9]], [[670055.5, 6856451.1], [671600.3, 6851282.8]]]
     },
     9: {
         "coordinates_list_tuple": coordinates_with_tuple,
         "format_to_type": list,
         "precision": 1,
-        "delete_duplicated_coordinates": False,
+        "delete_duplicate_following_coordinates": False,
         "return_value": [[[650942.2, 6857645.8], [645325.1, 6859675.2], [643644.0, 6863500.9]], [[670055.5, 6856451.1], [671600.3, 6851282.8]]]
     },
     10: {
         "coordinates_list_tuple": coordinates_with_duplicated_coordinates,
         "format_to_type": None,
         "precision": None,
-        "delete_duplicated_coordinates": True,
+        "delete_duplicate_following_coordinates": True,
         "return_value": [[[650942.200000008, 6857645.800000944], [645325.1000000088, 6859675.200000941], [643644.0000000091, 6863500.900000929]], [[670055.5000000049, 6856451.100000947], [671600.3000000048, 6851282.800000963]], [[799606.7999999593, 6263118.800002612], [825917.6999999485, 6262029.800002615]], [[869889.3999999303, 6258065.200002626], [866898.8999999315, 6258271.7000026265], [866104.2999999323, 6264876.400002609], [862373.7999999337, 6265459.30000261]]]
     },
     11: {
         "coordinates_list_tuple": coordinates_with_duplicated_coordinates,
         "format_to_type": list,
         "precision": None,
-        "delete_duplicated_coordinates": True,
+        "delete_duplicate_following_coordinates": True,
         "return_value": [[[650942.200000008, 6857645.800000944], [645325.1000000088, 6859675.200000941], [643644.0000000091, 6863500.900000929]], [[670055.5000000049, 6856451.100000947], [671600.3000000048, 6851282.800000963]], [[799606.7999999593, 6263118.800002612], [825917.6999999485, 6262029.800002615]], [[869889.3999999303, 6258065.200002626], [866898.8999999315, 6258271.7000026265], [866104.2999999323, 6264876.400002609], [862373.7999999337, 6265459.30000261]]]
     },
     12: {
         "coordinates_list_tuple": coordinates_with_duplicated_coordinates,
         "format_to_type": tuple,
         "precision": None,
-        "delete_duplicated_coordinates": True,
+        "delete_duplicate_following_coordinates": True,
         "return_value": (((650942.200000008, 6857645.800000944), (645325.1000000088, 6859675.200000941), (643644.0000000091, 6863500.900000929)), ((670055.5000000049, 6856451.100000947), (671600.3000000048, 6851282.800000963)), ((799606.7999999593, 6263118.800002612), (825917.6999999485, 6262029.800002615)), ((869889.3999999303, 6258065.200002626), (866898.8999999315, 6258271.7000026265), (866104.2999999323, 6264876.400002609), (862373.7999999337, 6265459.30000261)))
     },
     13: {
         "coordinates_list_tuple": coordinates_with_duplicated_coordinates,
         "format_to_type": list,
         "precision": 2,
-        "delete_duplicated_coordinates": True,
+        "delete_duplicate_following_coordinates": True,
         "return_value": [[[650942.2, 6857645.8], [645325.1, 6859675.2], [643644., 6863500.9]], [[670055.5, 6856451.1], [671600.3, 6851282.8]], [[799606.8, 6263118.8], [825917.7, 6262029.8]], [[869889.4, 6258065.2], [866898.9, 6258271.7], [866104.3, 6264876.4], [862373.8, 6265459.3]]]
     },
 }
