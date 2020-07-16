@@ -27,25 +27,25 @@ from tests.data.coordinates import coordinates_with_duplicated_coordinates
 
 # geometry_with_duplicated_coordinates_geojson = {"type": "LineString", 'coordinates': coordinates_with_duplicated_coordinates}
 # print(geoformat.len_coordinates(coordinates_with_duplicated_coordinates), geometry_with_duplicated_coordinates_geojson)
-# geometry_without_duplicated_coordinates_geojson = geoformat.format_coordinates(coordinates_list_tuple=coordinates_with_duplicated_coordinates, delete_duplicated_coordinates=True)
+# geometry_without_duplicated_coordinates_geojson = geoformat.format_coordinates(coordinates_list_tuple=coordinates_with_duplicated_coordinates, delete_duplicate_following_coordinates=True)
 # print(geoformat.len_coordinates(geometry_without_duplicated_coordinates_geojson), geometry_without_duplicated_coordinates_geojson)
 
 #
 # print('perf test')
 # # little perf testing format_coordinates
-nb = 2
-# now = time.time()
-# nb_coordinates = 0
-# total_coordinates = 0
-# for i in range(nb):
-#     total_coordinates += geoformat.len_coordinates(coordinates_with_duplicated_coordinates)
-#     new_coordinates = geoformat.format_coordinates(coordinates_with_duplicated_coordinates, delete_duplicated_coordinates=True)
-#     nb_coordinates += geoformat.len_coordinates(new_coordinates)
-#
-# print(nb_coordinates)
-# print(time.time() - now)
-# print()
-#
+nb = 1000000
+now = time.time()
+nb_coordinates = 0
+total_coordinates = 0
+for i in range(nb):
+    total_coordinates += geoformat.len_coordinates(coordinates_with_duplicated_coordinates)
+    new_coordinates = geoformat.format_coordinates(coordinates_with_duplicated_coordinates, delete_duplicate_following_coordinates=True)
+    nb_coordinates += geoformat.len_coordinates(new_coordinates)
+
+print(nb_coordinates)
+print(time.time() - now)
+print()
+
 # total_coordinates = 0
 coordinates_upgrader = 0
 delete_duplicated_coordinates = [None] * nb
@@ -62,17 +62,15 @@ for i in range(nb):
     coordinates_upgrader += 10
     delete_duplicated_coordinates[i] = new_coordinates
 
-# delete_duplicated_coordinates = coordinates_with_duplicated_coordinates * nb
-print(delete_duplicated_coordinates)
+# delete_duplicate_following_coordinates = coordinates_with_duplicated_coordinates * nb
 print(geoformat.len_coordinates(delete_duplicated_coordinates))
 now = time.time()
-new_coordinates_2 = geoformat.format_coordinates(delete_duplicated_coordinates, delete_duplicated_coordinates=True)
+new_coordinates_2 = geoformat.format_coordinates(delete_duplicated_coordinates, delete_duplicate_following_coordinates=True)
 print(geoformat.len_coordinates(new_coordinates_2))
 print(time.time() - now)
 
 
-
 # conclusion TODO
-# line_merge must delete duplicate followed coordinates
+# line_merge must delete duplicate followed coordinates (DONE)
 # try if duplicate part must be delete (with inverted coordinates list too)
 

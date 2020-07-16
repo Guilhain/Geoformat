@@ -22,7 +22,7 @@ for i_feat, feature in geolayer['features'].items():
     if "geometry" in feature:
         if feature['geometry']['type'] == 'GeometryCollection':
             for geometry in feature['geometry']['geometries']:
-                coordinates = geoformat.format_coordinates(geometry['coordinates'], precision=0, delete_duplicated_coordinates=True)
+                coordinates = geoformat.format_coordinates(geometry['coordinates'], precision=0, delete_duplicate_following_coordinates=True)
                 # rewrite coordinates in geometry
                 geometry['coordinates'] = coordinates
 
