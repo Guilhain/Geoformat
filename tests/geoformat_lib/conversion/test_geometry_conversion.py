@@ -61,6 +61,93 @@ from tests.data.geometries import (
 )
 from tests.test_all import test_function
 
+geometry_to_geometry_collection_parameters = {
+    0: {
+        "geometry": POINT,
+        "geometry_type_filter": None,
+        "bbox": True,
+        "return_value": {"type": "GeometryCollection", "geometries": POINT_WITH_BBOX}
+    },
+    1: {
+        "geometry": LINESTRING,
+        "geometry_type_filter": None,
+        "bbox": True,
+        "return_value": {"type": "GeometryCollection", "geometries": LINESTRING_WITH_BBOX}
+    },
+    2: {
+        "geometry": POLYGON,
+        "geometry_type_filter": None,
+        "bbox": True,
+        "return_value": {"type": "GeometryCollection", "geometries": POLYGON_WITH_BBOX}
+    },
+    3: {
+        "geometry": MULTIPOINT,
+        "geometry_type_filter": None,
+        "bbox": True,
+        "return_value": {"type": "GeometryCollection", "geometries": MULTIPOINT_WITH_BBOX}
+    },
+    4: {
+        "geometry": MULTILINESTRING,
+        "geometry_type_filter": None,
+        "bbox": True,
+        "return_value": {"type": "GeometryCollection", "geometries": MULTILINESTRING_WITH_BBOX}
+    },
+    5: {
+        "geometry": MULTIPOLYGON,
+        "geometry_type_filter": None,
+        "bbox": True,
+        "return_value": {"type": "GeometryCollection", "geometries": MULTIPOLYGON_WITH_BBOX}
+    },
+    6: {
+        "geometry": GEOMETRYCOLLECTION,
+        "geometry_type_filter": None,
+        "bbox": True,
+        "return_value": {"type": "GeometryCollection", "geometries": GEOMETRYCOLLECTION_WITH_BBOX}
+    },
+    7: {
+        "geometry": POINT_EMPTY,
+        "geometry_type_filter": None,
+        "bbox": True,
+        "return_value": {"type": "GeometryCollection", "geometries": POINT_EMPTY}
+    },
+    8: {
+        "geometry": LINESTRING_EMPTY,
+        "geometry_type_filter": None,
+        "bbox": True,
+        "return_value": {"type": "GeometryCollection", "geometries": LINESTRING_EMPTY}
+    },
+    9: {
+        "geometry": POLYGON_EMPTY,
+        "geometry_type_filter": None,
+        "bbox": True,
+        "return_value": {"type": "GeometryCollection", "geometries": POLYGON_EMPTY}
+    },
+    10: {
+        "geometry": MULTIPOINT_EMPTY,
+        "geometry_type_filter": None,
+        "bbox": True,
+        "return_value": {"type": "GeometryCollection", "geometries": MULTIPOINT_EMPTY}
+    },
+    11: {
+        "geometry": MULTILINESTRING_EMPTY,
+        "geometry_type_filter": None,
+        "bbox": True,
+        "return_value": {"type": "GeometryCollection", "geometries": MULTILINESTRING_EMPTY}
+    },
+    12: {
+        "geometry": MULTIPOLYGON_EMPTY,
+        "geometry_type_filter": None,
+        "bbox": True,
+        "return_value": {"type": "GeometryCollection", "geometries": MULTIPOLYGON_EMPTY}
+    },
+    13: {
+        "geometry": GEOMETRYCOLLECTION_EMPTY,
+        "geometry_type_filter": None,
+        "bbox": True,
+        "return_value": GEOMETRYCOLLECTION_EMPTY
+    },
+}
+
 format_coordinates_parameters = {
     0: {
         "coordinates_list_tuple": coordinates_with_list,
@@ -162,6 +249,9 @@ format_coordinates_parameters = {
         "delete_duplicate_following_coordinates": True,
         "return_value": [[[650942.2, 6857645.8], [645325.1, 6859675.2], [643644., 6863500.9]], [[670055.5, 6856451.1], [671600.3, 6851282.8]], [[799606.8, 6263118.8], [825917.7, 6262029.8]], [[869889.4, 6258065.2], [866898.9, 6258271.7], [866104.3, 6264876.4], [862373.8, 6265459.3]]]
     },
+    14: {
+
+    }
 }
 
 geometry_to_multi_geometry_parameters = {
