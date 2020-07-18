@@ -171,39 +171,43 @@ def geometry_to_geometry_collection(geometry, geometry_type_filter=None, bbox=Tr
     if geometry_type.upper() != 'GEOMETRYCOLLECTION':
         if geometry_type.upper() in geometry_type_filter:
             geometry_collection = {'type': 'GeometryCollection', 'geometries': [geometry]}
-            if bbox:
+            if bbox and geometry['coordinates']:
                 if 'bbox' in geometry:
                     bbox = geometry['bbox']
                 else:
                     bbox = coordinates_to_bbox(geometry['coordinates'])
                 geometry_collection['bbox'] = bbox
 
-            return geometry_collection
+            # return geometry_collection
         else:
             raise Exception('geometry type non compatible with geometry in geoformat_lib :', geometry_type_filter)
 
     if geometry_type.upper() == 'GEOMETRYCOLLECTION':
-        geometry_list = []
-        if bbox:
-            bbox_geometry_collection = None
-        for geometry in geometry['geometries']:
-            if geometry['type'].upper() in geometry_type_filter:
-                if bbox:
-                    if 'bbox' not in geometry:
-                        bbox = coordinates_to_bbox(geometry['coordinates'])
+        # if geometry is not empty
+        if geometry['geometries']:
+            geometry_list = []
+            if bbox:
+                bbox_geometry_collection = None
+            for geometry in geometry['geometries']:
+                if geometry['type'].upper() in geometry_type_filter:
+                    if bbox:
+                        if 'bbox' not in geometry:
+                            bbox = coordinates_to_bbox(geometry['coordinates'])
 
-                        if not bbox_geometry_collection:
-                            bbox_geometry_collection = bbox
-                        else:
-                            bbox_geometry_collection = bbox_union(bbox_geometry_collection, bbox)
-                        geometry['bbox'] = bbox
+                            if not bbox_geometry_collection:
+                                bbox_geometry_collection = bbox
+                            else:
+                                bbox_geometry_collection = bbox_union(bbox_geometry_collection, bbox)
+                            geometry['bbox'] = bbox
 
-                geometry_list.append(geometry)
-        geometry_collection = {'type': 'GeometryCollection', 'geometries': geometry_list}
-        if bbox:
-            geometry_collection['bbox'] = bbox_geometry_collection
+                    geometry_list.append(geometry)
+            geometry_collection = {'type': 'GeometryCollection', 'geometries': geometry_list}
+            if bbox:
+                geometry_collection['bbox'] = bbox_geometry_collection
+        else:
+            geometry_collection = {'type': 'GeometryCollection', 'geometries': []}
 
-        return geometry_collection
+    return geometry_collection
 
 
 def format_coordinates(coordinates_list_tuple,
