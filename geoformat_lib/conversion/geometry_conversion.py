@@ -169,13 +169,15 @@ def geometry_to_geometry_collection(geometry, geometry_type_filter=None, bbox=Tr
 
     geometry_type = geometry['type']
     if geometry_type.upper() != 'GEOMETRYCOLLECTION':
+        geometry_in_collection = copy.deepcopy(geometry)
         if geometry_type.upper() in geometry_type_filter:
-            geometry_collection = {'type': 'GeometryCollection', 'geometries': [geometry]}
+            geometry_collection = {'type': 'GeometryCollection', 'geometries': [geometry_in_collection]}
             if bbox and geometry['coordinates']:
                 if 'bbox' in geometry:
                     bbox = geometry['bbox']
                 else:
                     bbox = coordinates_to_bbox(geometry['coordinates'])
+                    geometry_in_collection['bbox'] = bbox
                 geometry_collection['bbox'] = bbox
 
             # return geometry_collection
@@ -185,11 +187,14 @@ def geometry_to_geometry_collection(geometry, geometry_type_filter=None, bbox=Tr
     if geometry_type.upper() == 'GEOMETRYCOLLECTION':
         # if geometry is not empty
         if geometry['geometries']:
-            geometry_list = []
             if bbox:
                 bbox_geometry_collection = None
-            for geometry in geometry['geometries']:
+
+            geometry_list = [None] * len(geometry['geometries'])
+            for i_geom, geometry in enumerate(geometry['geometries']):
+                geometry_in_collection = copy.deepcopy(geometry)
                 if geometry['type'].upper() in geometry_type_filter:
+
                     if bbox:
                         if 'bbox' not in geometry:
                             bbox = coordinates_to_bbox(geometry['coordinates'])
@@ -198,9 +203,10 @@ def geometry_to_geometry_collection(geometry, geometry_type_filter=None, bbox=Tr
                                 bbox_geometry_collection = bbox
                             else:
                                 bbox_geometry_collection = bbox_union(bbox_geometry_collection, bbox)
-                            geometry['bbox'] = bbox
+                            geometry_in_collection['bbox'] = bbox
+                    # write geometry in list
+                    geometry_list[i_geom] = geometry_in_collection
 
-                    geometry_list.append(geometry)
             geometry_collection = {'type': 'GeometryCollection', 'geometries': geometry_list}
             if bbox:
                 geometry_collection['bbox'] = bbox_geometry_collection
