@@ -1,6 +1,7 @@
 import geoformat
 
 from geoformat_lib.conversion.geometry_conversion import (
+    geometry_to_geometry_collection,
     format_coordinates,
     multi_geometry_to_single_geometry,
     geometry_to_multi_geometry,
@@ -98,79 +99,79 @@ geometry_to_geometry_collection_parameters = {
         "geometry": POINT,
         "geometry_type_filter": None,
         "bbox": True,
-        "return_value": {"type": "GeometryCollection", "geometries": POINT_WITH_BBOX}
+        "return_value": {"type": "GeometryCollection", "geometries": [POINT_WITH_BBOX], "bbox": POINT_WITH_BBOX['bbox']}
     },
     1: {
         "geometry": LINESTRING,
         "geometry_type_filter": None,
         "bbox": True,
-        "return_value": {"type": "GeometryCollection", "geometries": LINESTRING_WITH_BBOX}
+        "return_value": {"type": "GeometryCollection", "geometries": [LINESTRING_WITH_BBOX], "bbox": LINESTRING_WITH_BBOX['bbox']}
     },
     2: {
         "geometry": POLYGON,
         "geometry_type_filter": None,
         "bbox": True,
-        "return_value": {"type": "GeometryCollection", "geometries": POLYGON_WITH_BBOX}
+        "return_value": {"type": "GeometryCollection", "geometries": [POLYGON_WITH_BBOX], "bbox": POLYGON_WITH_BBOX['bbox']}
     },
     3: {
         "geometry": MULTIPOINT,
         "geometry_type_filter": None,
         "bbox": True,
-        "return_value": {"type": "GeometryCollection", "geometries": MULTIPOINT_WITH_BBOX}
+        "return_value": {"type": "GeometryCollection", "geometries": [MULTIPOINT_WITH_BBOX], "bbox": MULTIPOINT_WITH_BBOX['bbox']}
     },
     4: {
         "geometry": MULTILINESTRING,
         "geometry_type_filter": None,
         "bbox": True,
-        "return_value": {"type": "GeometryCollection", "geometries": MULTILINESTRING_WITH_BBOX}
+        "return_value": {"type": "GeometryCollection", "geometries": [MULTILINESTRING_WITH_BBOX], "bbox": MULTILINESTRING_WITH_BBOX['bbox']}
     },
     5: {
         "geometry": MULTIPOLYGON,
         "geometry_type_filter": None,
         "bbox": True,
-        "return_value": {"type": "GeometryCollection", "geometries": MULTIPOLYGON_WITH_BBOX}
+        "return_value": {"type": "GeometryCollection", "geometries": [MULTIPOLYGON_WITH_BBOX], "bbox": MULTIPOLYGON_WITH_BBOX['bbox']}
     },
     6: {
         "geometry": GEOMETRYCOLLECTION,
         "geometry_type_filter": None,
         "bbox": True,
-        "return_value": {"type": "GeometryCollection", "geometries": GEOMETRYCOLLECTION_WITH_BBOX}
+        "return_value": GEOMETRYCOLLECTION_WITH_BBOX
     },
     7: {
         "geometry": POINT_EMPTY,
         "geometry_type_filter": None,
         "bbox": True,
-        "return_value": {"type": "GeometryCollection", "geometries": POINT_EMPTY}
+        "return_value": {"type": "GeometryCollection", "geometries": [POINT_EMPTY]}
     },
     8: {
         "geometry": LINESTRING_EMPTY,
         "geometry_type_filter": None,
         "bbox": True,
-        "return_value": {"type": "GeometryCollection", "geometries": LINESTRING_EMPTY}
+        "return_value": {"type": "GeometryCollection", "geometries": [LINESTRING_EMPTY]}
     },
     9: {
         "geometry": POLYGON_EMPTY,
         "geometry_type_filter": None,
         "bbox": True,
-        "return_value": {"type": "GeometryCollection", "geometries": POLYGON_EMPTY}
+        "return_value": {"type": "GeometryCollection", "geometries": [POLYGON_EMPTY]}
     },
     10: {
         "geometry": MULTIPOINT_EMPTY,
         "geometry_type_filter": None,
         "bbox": True,
-        "return_value": {"type": "GeometryCollection", "geometries": MULTIPOINT_EMPTY}
+        "return_value": {"type": "GeometryCollection", "geometries": [MULTIPOINT_EMPTY]}
     },
     11: {
         "geometry": MULTILINESTRING_EMPTY,
         "geometry_type_filter": None,
         "bbox": True,
-        "return_value": {"type": "GeometryCollection", "geometries": MULTILINESTRING_EMPTY}
+        "return_value": {"type": "GeometryCollection", "geometries": [MULTILINESTRING_EMPTY]}
     },
     12: {
         "geometry": MULTIPOLYGON_EMPTY,
         "geometry_type_filter": None,
         "bbox": True,
-        "return_value": {"type": "GeometryCollection", "geometries": MULTIPOLYGON_EMPTY}
+        "return_value": {"type": "GeometryCollection", "geometries": [MULTIPOLYGON_EMPTY]}
     },
     13: {
         "geometry": GEOMETRYCOLLECTION_EMPTY,
@@ -282,7 +283,44 @@ format_coordinates_parameters = {
         "return_value": [[[650942.2, 6857645.8], [645325.1, 6859675.2], [643644., 6863500.9]], [[670055.5, 6856451.1], [671600.3, 6851282.8]], [[799606.8, 6263118.8], [825917.7, 6262029.8]], [[869889.4, 6258065.2], [866898.9, 6258271.7], [866104.3, 6264876.4], [862373.8, 6265459.3]]]
     },
     14: {
-
+        "coordinates_list_tuple": [[[[650942.200000008, 6857645.800000944], [645325.1000000088, 6859675.200000941],
+                                     [645325.1000000088, 6859675.200000941], [643644.0000000091, 6863500.900000929]],
+                                    [[670055.5000000049, 6856451.100000947], [671600.3000000048, 6851282.800000963],
+                                     [671600.3000000048, 6851282.800000963]],
+                                    [[799606.7999999593, 6263118.800002612], [799606.7999999593, 6263118.800002612],
+                                     [825917.6999999485, 6262029.800002615]],
+                                    [[869889.3999999303, 6258065.200002626], [869889.3999999303, 6258065.200002626],
+                                     [866898.8999999315, 6258271.7000026265], [866898.8999999315, 6258271.7000026265],
+                                     [866898.8999999315, 6258271.7000026265], [866104.2999999323, 6264876.400002609],
+                                     [862373.7999999337, 6265459.30000261], [862373.7999999337, 6265459.30000261],
+                                     [862373.7999999337, 6265459.30000261], [862373.7999999337, 6265459.30000261]]], [
+                                       [[650952.200000008, 6857635.800000944], [645335.1000000088, 6859665.200000941],
+                                        [645335.1000000088, 6859665.200000941], [643654.0000000091, 6863490.900000929]],
+                                       [[670065.5000000049, 6856441.100000947], [671610.3000000048, 6851272.800000963],
+                                        [671610.3000000048, 6851272.800000963]],
+                                       [[799616.7999999593, 6263108.800002612], [799616.7999999593, 6263108.800002612],
+                                        [825927.6999999485, 6262019.800002615]],
+                                       [[869899.3999999303, 6258055.200002626], [869899.3999999303, 6258055.200002626],
+                                        [866908.8999999315, 6258261.7000026265],
+                                        [866908.8999999315, 6258261.7000026265],
+                                        [866908.8999999315, 6258261.7000026265], [866114.2999999323, 6264866.400002609],
+                                        [862383.7999999337, 6265449.30000261], [862383.7999999337, 6265449.30000261],
+                                        [862383.7999999337, 6265449.30000261], [862383.7999999337, 6265449.30000261]]]],
+        "format_to_type": list,
+        "precision": None,
+        "delete_duplicate_following_coordinates": True,
+        "return_value": [[[[650942.200000008, 6857645.800000944], [645325.1000000088, 6859675.200000941],
+                           [643644.0000000091, 6863500.900000929]],
+                          [[670055.5000000049, 6856451.100000947], [671600.3000000048, 6851282.800000963]],
+                          [[799606.7999999593, 6263118.800002612], [825917.6999999485, 6262029.800002615]],
+                          [[869889.3999999303, 6258065.200002626], [866898.8999999315, 6258271.7000026265],
+                           [866104.2999999323, 6264876.400002609], [862373.7999999337, 6265459.30000261]]], [
+                             [[650952.200000008, 6857635.800000944], [645335.1000000088, 6859665.200000941],
+                              [643654.0000000091, 6863490.900000929]],
+                             [[670065.5000000049, 6856441.100000947], [671610.3000000048, 6851272.800000963]],
+                             [[799616.7999999593, 6263108.800002612], [825927.6999999485, 6262019.800002615]],
+                             [[869899.3999999303, 6258055.200002626], [866908.8999999315, 6258261.7000026265],
+                              [866114.2999999323, 6264866.400002609], [862383.7999999337, 6265449.30000261]]]]
     }
 }
 
@@ -1257,6 +1295,9 @@ force_rhr_parameters = {
                          'bbox': (-130.91, -34.29, 35.12, 77.91)}
     }
 }
+
+# geometry_to_geometry_collection
+print(test_function(geometry_to_geometry_collection, geometry_to_geometry_collection_parameters))
 
 # format_coordinates
 print(test_function(format_coordinates, format_coordinates_parameters))
