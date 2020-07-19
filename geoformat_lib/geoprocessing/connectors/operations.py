@@ -17,15 +17,6 @@ def coordinates_to_point(coordinates):
                 yield point
 
 
-def segment_to_bbox(segment):
-    """
-    Send bbox to a given segment
-    """
-    x, y = zip(*segment)
-
-    return min(x), min(y), max(x), max(y)
-
-
 def coordinates_to_bbox(coordinates):
     """
     This function return boundaries box (bbox) from geometry coordinates.
@@ -51,3 +42,12 @@ def coordinates_to_bbox(coordinates):
             bbox[i_coord + len(point)] = max(value for value in test_value_max_tuple if value is not None)
 
     return tuple(bbox)
+
+
+def segment_to_bbox(segment):
+    """
+    Send bbox to a given segment
+    """
+    x, y = zip(*segment)
+
+    return min(x), min(y), max(x), max(y)
