@@ -1,13 +1,18 @@
-from geoformat_lib.geoprocessing.connectors.operations import coordinates_to_point, coordinates_to_bbox
+from geoformat_lib.geoprocessing.connectors.operations import (
+    coordinates_to_point,
+    coordinates_to_bbox,
+    segment_to_bbox
+)
 
 
-from tests.data.geometries import \
-    POINT,\
-    MULTIPOINT, \
-    LINESTRING,\
-    MULTILINESTRING,\
-    POLYGON, \
+from tests.data.geometries import (
+    POINT,
+    MULTIPOINT,
+    LINESTRING,
+    MULTILINESTRING,
+    POLYGON,
     MULTIPOLYGON
+)
 
 from tests.data.segments import (
     segment_a,
@@ -80,8 +85,50 @@ coordinates_to_bbox_parameters = {
     },
 }
 
+segment_to_bbox_parameters = {
+    0: {
+        'segment': segment_a,
+        'return_value': (0, 0, 0, 1),
+    },
+    1: {
+        'segment': segment_b,
+        'return_value': (0, 0, 0, 1),
+    },
+    2: {
+        'segment': segment_c,
+        'return_value': (0, -1, 0, 0),
+    },
+    3: {
+        'segment': segment_d,
+        'return_value': (0, -1, 0, 0),
+    },
+    4: {
+        'segment': segment_e,
+        'return_value': (-1, -1, 1, 1),
+    },
+    5: {
+        'segment': segment_f,
+        'return_value': (-1, -1, 1, 1),
+    },
+    6: {
+        'segment': segment_g,
+        'return_value': (-1, -1, 1, 1),
+    },
+    7: {
+        'segment': segment_h,
+        'return_value': (-1, -1, -1, 1),
+    },
+    8: {
+        'segment': segment_i,
+        'return_value': (1, -1, 1, 1),
+    },
+}
+
 # coordinates_to_point
-print(test_function(geoformat.coordinates_to_point, coordinates_to_point_parameters))
+print(test_function(coordinates_to_point, coordinates_to_point_parameters))
 
 # coordinates_to_bbox
-print(test_function(geoformat.coordinates_to_bbox, coordinates_to_bbox_parameters))
+print(test_function(coordinates_to_bbox, coordinates_to_bbox_parameters))
+
+# segment_to_bbox
+print(test_function(segment_to_bbox, segment_to_bbox_parameters))
