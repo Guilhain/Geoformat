@@ -1,4 +1,5 @@
-import geoformat
+from geoformat_lib.geoprocessing.connectors.operations import coordinates_to_point, coordinates_to_bbox
+
 
 from tests.data.geometries import \
     POINT,\
@@ -7,6 +8,21 @@ from tests.data.geometries import \
     MULTILINESTRING,\
     POLYGON, \
     MULTIPOLYGON
+
+from tests.data.segments import (
+    segment_a,
+    segment_b,
+    segment_c,
+    segment_d,
+    segment_b,
+    segment_e,
+    segment_f,
+    segment_g,
+    segment_h,
+    segment_i,
+
+
+)
 
 from tests.test_all import test_function
 
