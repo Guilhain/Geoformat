@@ -236,6 +236,7 @@ def format_coordinates(coordinates_list_tuple,
     """
     # TODO add delete duplicated part
     output_coordinates_list_tuple = [None] * len(coordinates_list_tuple)
+    print('ici', coordinates_list_tuple)
     for i_coord, coordinates in enumerate(coordinates_list_tuple):
         if isinstance(coordinates, (int, float)):
             if precision is not None:
@@ -252,6 +253,9 @@ def format_coordinates(coordinates_list_tuple,
             # delete_duplicate_following_coordinates is True we have to make a second scan of coordinates
 
             # if we are at level of part of geometry (list that contains coordinates in it)
+            print(coord_tuple)
+            print(isinstance(coord_tuple[0], (list, tuple)), coord_tuple[0])
+            print(isinstance(coord_tuple[0][0], (int, float)))
             if delete_duplicate_following_coordinates is True and isinstance(coord_tuple[0], (list, tuple)) and isinstance(coord_tuple[0][0], (int, float)):
                 # scan list of coordinates or list of list of coordinates (don't scan coordinate list)
                 # if coordinates
