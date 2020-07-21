@@ -182,13 +182,18 @@ def line_merge(geometry, bbox=True):
 
     # loop on each geometry
     new_geometry_collection = {'type': 'GeometryCollection', 'geometries': list(geometry_collection['geometries'])}
-    for i_geom, geometry in enumerate(geometry_collection['geometries']):
-        # if there is linestring in geometry type we launch a line_merge
-        if "MULTILINESTRING" in geometry['type'].upper():
-            merged_geometry = merge_loop_over_single_linestring(geometry)
+    for i_geom, geometry_in_collection in enumerate(geometry_collection['geometries']):
+        # if there is linestring in geometry_in_collection type we launch a line_merge
+        if "MULTILINESTRING" in geometry_in_collection['type'].upper():
+            merged_geometry = merge_loop_over_single_linestring(geometry_in_collection)
         else:
-            merged_geometry = geometry
+            merged_geometry = geometry_in_collection
 
+        print(merged_geometry)
+        # format coordinates delete duplicates coordinates
+        merged_geometry['coordinates'] = format_coordinates(coordinates_list_tuple=merged_geometry['coordinates'],
+                                                           delete_duplicate_following_coordinates=True)
+        print(merged_geometry)
         # add bbox geometry if required
         if bbox and merged_geometry['coordinates']:
             if 'bbox' not in merged_geometry:
