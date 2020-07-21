@@ -321,7 +321,14 @@ format_coordinates_parameters = {
                              [[799616.7999999593, 6263108.800002612], [825927.6999999485, 6262019.800002615]],
                              [[869899.3999999303, 6258055.200002626], [866908.8999999315, 6258261.7000026265],
                               [866114.2999999323, 6264866.400002609], [862383.7999999337, 6265449.30000261]]]]
-    }
+    },
+    15: {
+        "coordinates_list_tuple": [[438589.8, 6789320.8], [438565.2, 6789230.3], [438550.0, 6789190.5], [438519.7, 6789145.7], [438479.5, 6789106.1], [438477.2, 6789075.9], [438477.2, 6789075.9]],
+        "format_to_type": None,
+        "precision": None,
+        "delete_duplicate_following_coordinates": True,
+        "return_value": [[438589.8, 6789320.8], [438565.2, 6789230.3], [438550.0, 6789190.5], [438519.7, 6789145.7], [438479.5, 6789106.1], [438477.2, 6789075.9]]
+    },
 }
 
 geometry_to_multi_geometry_parameters = {
@@ -1296,29 +1303,29 @@ force_rhr_parameters = {
     }
 }
 
-# geometry_to_geometry_collection
-print(test_function(geometry_to_geometry_collection, geometry_to_geometry_collection_parameters))
+# # geometry_to_geometry_collection
+# print(test_function(geometry_to_geometry_collection, geometry_to_geometry_collection_parameters))
 
 # format_coordinates
 print(test_function(format_coordinates, format_coordinates_parameters))
 
-# multi_geometry_to_single_geometry
-print(test_function(multi_geometry_to_single_geometry, multi_geometry_to_single_geometry_parameters))
-
-# geometry_to_multi_geometry
-print(test_function(geometry_to_multi_geometry, geometry_to_multi_geometry_parameters))
-
-# geometry_to_wkb
-print(test_function(geometry_to_wkb, geometry_to_wkb_parameters))
-
-# wkb_to_geometry
-print(test_function(wkb_to_geometry, wkb_to_geometry_parameters))
-
-# geometry_to_wkt
-print(test_function(geometry_to_wkt, geometry_to_wkt_parameters))
-
-# wkt_to_geometry
-print(test_function(wkt_to_geometry, wkt_to_geometry_parameters))
-
-# force_rhr
-print(test_function(force_rhr, force_rhr_parameters))
+# # multi_geometry_to_single_geometry
+# print(test_function(multi_geometry_to_single_geometry, multi_geometry_to_single_geometry_parameters))
+#
+# # geometry_to_multi_geometry
+# print(test_function(geometry_to_multi_geometry, geometry_to_multi_geometry_parameters))
+#
+# # geometry_to_wkb
+# print(test_function(geometry_to_wkb, geometry_to_wkb_parameters))
+#
+# # wkb_to_geometry
+# print(test_function(wkb_to_geometry, wkb_to_geometry_parameters))
+#
+# # geometry_to_wkt
+# print(test_function(geometry_to_wkt, geometry_to_wkt_parameters))
+#
+# # wkt_to_geometry
+# print(test_function(wkt_to_geometry, wkt_to_geometry_parameters))
+#
+# # force_rhr
+# print(test_function(force_rhr, force_rhr_parameters))
