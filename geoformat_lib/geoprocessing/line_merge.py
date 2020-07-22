@@ -57,8 +57,8 @@ def line_merge(geometry, bbox=True):
         start_dict = {}
         end_dict = {}
         hub_point = {}
-        # TODO replace list to generator
-        single_geom_list = multi_geometry_to_single_geometry(multilinestring, bbox=False)
+        # TODO (be really carefull)
+        single_geom_list = list(multi_geometry_to_single_geometry(multilinestring, bbox=False))
 
         for i_part_geom, single_geom in enumerate(single_geom_list):
             if single_geom['coordinates']:
@@ -182,11 +182,7 @@ def line_merge(geometry, bbox=True):
 
         return final_geometry
 
-    # save bbox info
-    # if bbox and 'bbox' in geometry:
-    #     bbox_output = geometry['bbox']
-    # else:
-    #     bbox_output = None
+
     bbox_geometry_collection = None
 
     # force input geometry to geometry collection
