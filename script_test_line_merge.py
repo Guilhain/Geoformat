@@ -90,7 +90,7 @@ linestring_a = {
     ],
 }
 
-# basic multilinestring with dupclicate
+# basic multilinestring with dupclicate coordinates but no linestring to merge
 multi_linestring_f = {
     "type": "MultiLineString",
     "coordinates": [
@@ -124,25 +124,25 @@ multi_linestring_f = {
         ],
     ],
 }
-#
-# merged_multi_linestring = geoformat.line_merge(linestring_empty)
-# print(merged_multi_linestring)
-# merged_multi_linestring = geoformat.line_merge(multilinestring_empty)
-# print(merged_multi_linestring)
-# merged_multi_linestring = geoformat.line_merge(geometrycollection_empty)
-# print(merged_multi_linestring)
-# merged_multi_linestring = geoformat.line_merge(multi_linestring_a)
-# print(merged_multi_linestring)
-# merged_multi_linestring = geoformat.line_merge(multi_linestring_b)
-# print(merged_multi_linestring)
-# merged_multi_linestring = geoformat.line_merge(multi_linestring_c)
-# print(merged_multi_linestring)
-# merged_multi_linestring = geoformat.line_merge(multi_linestring_d)
-# print(merged_multi_linestring)
-# merged_multi_linestring = geoformat.line_merge(multi_linestring_e)
-# print(merged_multi_linestring)
-# merged_multi_linestring = geoformat.line_merge(multi_linestring_f)
-# print(merged_multi_linestring)
+
+merged_multi_linestring = geoformat.line_merge(linestring_empty)
+print(merged_multi_linestring)
+merged_multi_linestring = geoformat.line_merge(multilinestring_empty)
+print(merged_multi_linestring)
+merged_multi_linestring = geoformat.line_merge(geometrycollection_empty)
+print(merged_multi_linestring)
+merged_multi_linestring = geoformat.line_merge(multi_linestring_a)
+print(merged_multi_linestring)
+merged_multi_linestring = geoformat.line_merge(multi_linestring_b)
+print(merged_multi_linestring)
+merged_multi_linestring = geoformat.line_merge(multi_linestring_c)
+print(merged_multi_linestring)
+merged_multi_linestring = geoformat.line_merge(multi_linestring_d)
+print(merged_multi_linestring)
+merged_multi_linestring = geoformat.line_merge(multi_linestring_e)
+print(merged_multi_linestring)
+merged_multi_linestring = geoformat.line_merge(multi_linestring_f)
+print(merged_multi_linestring)
 merged_multi_linestring = geoformat.line_merge(linestring_a)
 print(merged_multi_linestring)
 # #
