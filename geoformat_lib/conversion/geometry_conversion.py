@@ -235,66 +235,66 @@ def format_coordinates(coordinates_list_tuple,
     :return: formatted coordinates
     """
     # TODO add delete duplicated part
-    output_coordinates_list_tuple = [None] * len(coordinates_list_tuple)
-    print('ici', coordinates_list_tuple)
-    for i_coord, coordinates in enumerate(coordinates_list_tuple):
-        if isinstance(coordinates, (int, float)):
-            if precision is not None:
-                coordinates = round(coordinates, precision)
-            coord_tuple = coordinates
-        elif isinstance(coordinates, (list, tuple)):
-            # here we first format type of storage of coordinates and precision
-            coord_tuple = format_coordinates(coordinates_list_tuple=coordinates,
-                                             format_to_type=format_to_type,
-                                             precision=precision,
-                                             delete_duplicate_following_coordinates=delete_duplicate_following_coordinates)
+    if coordinates_list_tuple:
+        output_coordinates_list_tuple = [None] * len(coordinates_list_tuple)
+        for i_coord, coordinates in enumerate(coordinates_list_tuple):
+            if isinstance(coordinates, (int, float)):
+                if precision is not None:
+                    coordinates = round(coordinates, precision)
+                coord_tuple = coordinates
+            elif isinstance(coordinates, (list, tuple)):
+                # here we first format type of storage of coordinates and precision
+                coord_tuple = format_coordinates(coordinates_list_tuple=coordinates,
+                                                 format_to_type=format_to_type,
+                                                 precision=precision,
+                                                 delete_duplicate_following_coordinates=delete_duplicate_following_coordinates)
+            else:
+                raise TypeError('must be list or tuple containing int or float')
 
-            # in step before if we reformat precision we can create duplicate coordinates then if
-            # delete_duplicate_following_coordinates is True we have to make a second scan of coordinates
+            # save result
+            output_coordinates_list_tuple[i_coord] = coord_tuple
 
-            # if we are at level of part of geometry (list that contains coordinates in it)
-            print(coord_tuple)
-            print(isinstance(coord_tuple[0], (list, tuple)), coord_tuple[0])
-            print(isinstance(coord_tuple[0][0], (int, float)))
-            if delete_duplicate_following_coordinates is True and isinstance(coord_tuple[0], (list, tuple)) and isinstance(coord_tuple[0][0], (int, float)):
-                # scan list of coordinates or list of list of coordinates (don't scan coordinate list)
-                # if coordinates
-                retype_to_tuple = False
-                # transform tuple to list (because we need to edit coordinates)
-                if isinstance(coord_tuple, tuple):
-                    retype_to_tuple = True
-                    coord_tuple = list(coord_tuple)
+        # DELETE DUPLICATE FOLLOWING COORDINATES
+        # in step before if we reformat precision we can create duplicate coordinates then if
+        # delete_duplicate_following_coordinates is True we have to make a second scan of coordinates
+        # if we are at level of part of geometry (list that contains coordinates in it)
+        if delete_duplicate_following_coordinates is True and isinstance(output_coordinates_list_tuple[0], (list, tuple)) and isinstance(
+                output_coordinates_list_tuple[0][0], (int, float)):
+            # scan list of coordinates or list of list of coordinates (don't scan coordinate list)
+            # if coordinates
+            retype_to_tuple = False
+            # transform tuple to list (because we need to edit coordinates)
+            if isinstance(output_coordinates_list_tuple, tuple):
+                retype_to_tuple = True
+                output_coordinates_list_tuple = list(output_coordinates_list_tuple)
 
-                # try to find duplicate coordinates index
-                duplicate_coordinates_idx_list = []
-                for idx_inside_coord, inside_coordinates in enumerate(coord_tuple):
-                    if idx_inside_coord == 0:
-                        duplicate_coordinates_idx_list = []
-                    else:
-                        # if coordinates are same that previous index of coordinates is save in
-                        # duplicate_coordinates_idx_list (we delete this coordinates after the loop)
-                        if previous_coordinates == inside_coordinates:
-                            duplicate_coordinates_idx_list.append(idx_inside_coord)
-                    previous_coordinates = inside_coordinates
+            # try to find duplicate coordinates index
+            duplicate_coordinates_idx_list = []
+            for idx_inside_coord, inside_coordinates in enumerate(output_coordinates_list_tuple):
+                if idx_inside_coord == 0:
+                    duplicate_coordinates_idx_list = []
+                else:
+                    # if coordinates are same that previous index of coordinates is save in
+                    # duplicate_coordinates_idx_list (we delete this coordinates after the loop)
+                    if previous_coordinates == inside_coordinates:
+                        duplicate_coordinates_idx_list.append(idx_inside_coord)
+                previous_coordinates = inside_coordinates
 
-                # delete duplicate
-                if duplicate_coordinates_idx_list:
-                    for idx in reversed(duplicate_coordinates_idx_list):
-                        del coord_tuple[idx]
+            # delete duplicate
+            if duplicate_coordinates_idx_list:
+                for idx in reversed(duplicate_coordinates_idx_list):
+                    del output_coordinates_list_tuple[idx]
 
-                # retype to tuple if coord_tuple is originaly a tuple
-                if retype_to_tuple is True:
-                    coord_tuple = tuple(coord_tuple)
+            # retype to tuple if output_coordinates_list_tuple is originaly a tuple
+            if retype_to_tuple is True:
+                output_coordinates_list_tuple = tuple(output_coordinates_list_tuple)
 
-        else:
-            raise TypeError('must be list or tuple containing int or float')
-
-        # save result
-        output_coordinates_list_tuple[i_coord] = coord_tuple
-    
-    # reformat coordinates storage type (list or tuple)
-    if format_to_type:
-        output_coordinates_list_tuple = format_to_type(output_coordinates_list_tuple)
+        # FORMAT coordinates storage type
+        # reformat coordinates storage type (list or tuple)
+        if format_to_type:
+            output_coordinates_list_tuple = format_to_type(output_coordinates_list_tuple)
+    else:
+        output_coordinates_list_tuple = []
 
     return output_coordinates_list_tuple
 
