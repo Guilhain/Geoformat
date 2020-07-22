@@ -29,7 +29,9 @@ def test_function(function, test_parameters):
 
         if result_value != return_value:
             in_error.append(
-                (id_parameters, 'ERROR: return value must be {return_value}'.format(return_value=return_value)))
+                (id_parameters,
+                 'ERROR: return value must be {return_value}'.format(return_value=return_value),
+                 'ERROR: function return this {result_value}'.format(result_value=result_value)))
 
     error_value = print_errors(in_error)
     if error_value:
@@ -40,6 +42,7 @@ def test_function(function, test_parameters):
         sentence = '{function_name} OK'.format(function_name=function.__name__)
 
     return sentence
+
 
 
 if __name__ == '__main__':
