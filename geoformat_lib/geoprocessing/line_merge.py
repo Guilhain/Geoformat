@@ -78,7 +78,9 @@ def line_merge(geometry, bbox=True):
 
                 # count points occurrence
                 # if count > 2 then we cannot merge geometries
+                # count for start point
                 hub_point = {point: len(start_dict[point]) for point in start_dict}
+                # count for end point
                 for end_point in end_dict:
                     if end_point in hub_point:
                         hub_point[end_point] = hub_point[end_point] + len(end_dict[end_point])
@@ -86,95 +88,105 @@ def line_merge(geometry, bbox=True):
                         hub_point[end_point] = len(end_dict[end_point])
 
         if hub_point:
-            computed_idx_geom = set([])
-            final_coordinates = []
-            reloop = False
+            # loop over hub_point if at least one point exists more than one time we can merge
+            # else we return input geometry
+            to_merge = False
+            for point, point_value in hub_point.items():
+                if point_value > 1:
+                    to_merge = True
+                    break
 
-            for i_point, point in enumerate(hub_point):
-                if hub_point[point] == 2:
-                    # here three configuration are possible
-                    # 2 points in start_dict
-                    # 2 points in end_dict
-                    # 1 point in start_dict and 1 point in end_dict
-                    # As it possible to have a point in both dict (third configuration) and a point is always located
-                    # between end of first geom and begin of second geom we begin with end_dict then start_dict
-
-                    result_part_coordinates = []
-                    pass_point = False
-                    for_point_computed_idx_geom = set([])
-                    if point in end_dict:
-                        if end_dict[point] & computed_idx_geom:
-                            reloop = True
-                            pass_point = True
-                        else:
-                            for i_idx, i_part_geom in enumerate(end_dict[point]):
-                                for_point_computed_idx_geom.update({i_part_geom})
-                                geom = multilinestring['coordinates'][i_part_geom]
-                                if i_idx == 0:
-                                    result_part_coordinates += geom
-                                else:
-                                    # reverse geom
-                                    geom.reverse()
-                                    # add to result
-                                    result_part_coordinates = result_part_coordinates + geom[1:]
-
-                    if point in start_dict:
-                        if start_dict[point] & computed_idx_geom:
-                            reloop = True
-                            pass_point = True
-                        else:
-                            for i_idx, i_part_geom in enumerate(start_dict[point]):
-                                # add i_part_geom to computed_idx_geom
-                                for_point_computed_idx_geom.update({i_part_geom})
-                                geom = multilinestring['coordinates'][i_part_geom]
-                                if i_idx == 0:
-                                    result_part_coordinates += geom[1:]
-                                else:
-                                    # reverse geom
-                                    geom.reverse()
-                                    # add to result
-                                    result_part_coordinates = geom + result_part_coordinates
-
-                    # add result_part_coordinates to final_coordinates
-                    if result_part_coordinates and not pass_point:
-                        if len(for_point_computed_idx_geom) == 2:
-                            final_coordinates.append(result_part_coordinates)
-                        else:
-                            i_part_geom = list(for_point_computed_idx_geom)[0]
-                            geom = multilinestring['coordinates'][i_part_geom]
-                            final_coordinates.append(geom)
-
-                    # if this point is not passing we add geom part in computed_idx_geom
-                    if not pass_point:
-                        computed_idx_geom.update(for_point_computed_idx_geom)
-
-            # add non-computed idx geom
-            for i_part_geom, single_geom in enumerate(single_geom_list):
-                if not {i_part_geom} & computed_idx_geom:
-                    final_coordinates.append(single_geom['coordinates'])
-
-            if len(final_coordinates) == 1:
-                final_geometry = {'type': 'LineString', 'coordinates': final_coordinates[0]}
-                # we do not have to reloop
+            if to_merge is True:
+                computed_idx_geom = set([])
+                final_coordinates = []
                 reloop = False
+
+                for i_point, point in enumerate(hub_point):
+                    if hub_point[point] == 2:
+                        # here three configurations are possible
+                        # 2 points in start_dict
+                        # 2 points in end_dict
+                        # 1 point in start_dict and 1 point in end_dict
+                        # As it possible to have a point in both dict (third configuration) and a point is always located
+                        # between end of first geom and begin of second geom we begin with end_dict then start_dict
+
+                        result_part_coordinates = []
+                        pass_point = False
+                        for_point_computed_idx_geom = set([])
+                        if point in end_dict:
+                            if end_dict[point] & computed_idx_geom:
+                                reloop = True
+                                pass_point = True
+                            else:
+                                for i_idx, i_part_geom in enumerate(end_dict[point]):
+                                    for_point_computed_idx_geom.update({i_part_geom})
+                                    geom = multilinestring['coordinates'][i_part_geom]
+                                    if i_idx == 0:
+                                        result_part_coordinates += geom
+                                    else:
+                                        # reverse geom
+                                        geom.reverse()
+                                        # add to result
+                                        result_part_coordinates = result_part_coordinates + geom[1:]
+
+                        if point in start_dict:
+                            if start_dict[point] & computed_idx_geom:
+                                reloop = True
+                                pass_point = True
+                            else:
+                                for i_idx, i_part_geom in enumerate(start_dict[point]):
+                                    # add i_part_geom to computed_idx_geom
+                                    for_point_computed_idx_geom.update({i_part_geom})
+                                    geom = multilinestring['coordinates'][i_part_geom]
+                                    if i_idx == 0:
+                                        result_part_coordinates += geom[1:]
+                                    else:
+                                        # reverse geom
+                                        geom.reverse()
+                                        # add to result
+                                        result_part_coordinates = geom + result_part_coordinates
+
+                        # add result_part_coordinates to final_coordinates
+                        if result_part_coordinates and not pass_point:
+                            if len(for_point_computed_idx_geom) == 2:
+                                final_coordinates.append(result_part_coordinates)
+                            else:
+                                i_part_geom = list(for_point_computed_idx_geom)[0]
+                                geom = multilinestring['coordinates'][i_part_geom]
+                                final_coordinates.append(geom)
+
+                        # if this point is not passing we add geom part in computed_idx_geom
+                        if not pass_point:
+                            computed_idx_geom.update(for_point_computed_idx_geom)
+
+                # add non-computed idx geom
+                for i_part_geom, single_geom in enumerate(single_geom_list):
+                    if not {i_part_geom} & computed_idx_geom:
+                        final_coordinates.append(single_geom['coordinates'])
+
+                if len(final_coordinates) == 1:
+                    final_geometry = {'type': 'LineString', 'coordinates': final_coordinates[0]}
+                    # we do not have to reloop
+                    reloop = False
+                else:
+                    final_geometry = {'type': 'MultiLineString', 'coordinates': final_coordinates}
+
+                if reloop:
+                    final_geometry = merge_loop_over_single_linestring(final_geometry)
+
+            #we return input geometry
             else:
-                final_geometry = {'type': 'MultiLineString', 'coordinates': final_coordinates}
-
-            if reloop:
-                final_geometry = merge_loop_over_single_linestring(final_geometry)
-
-            # delete duplicates coordinates
-
+                final_geometry = multilinestring
         else:
             final_geometry = multilinestring
 
         return final_geometry
 
     # save bbox info
-    if bbox and 'bbox' in geometry:
-        bbox_output = geometry['bbox']
-    else:
-        bbox_ouput = None
+    # if bbox and 'bbox' in geometry:
+    #     bbox_output = geometry['bbox']
+    # else:
+    #     bbox_output = None
     bbox_geometry_collection = None
 
     # force input geometry to geometry collection
@@ -189,11 +201,9 @@ def line_merge(geometry, bbox=True):
         else:
             merged_geometry = geometry_in_collection
 
-        print(merged_geometry)
         # format coordinates delete duplicates coordinates
         merged_geometry['coordinates'] = format_coordinates(coordinates_list_tuple=merged_geometry['coordinates'],
-                                                           delete_duplicate_following_coordinates=True)
-        print(merged_geometry)
+                                                            delete_duplicate_following_coordinates=True)
         # add bbox geometry if required
         if bbox and merged_geometry['coordinates']:
             if 'bbox' not in merged_geometry:
