@@ -57,7 +57,7 @@ def line_merge(geometry, bbox=True):
         start_dict = {}
         end_dict = {}
         hub_point = {}
-        # TODO (be really carefull)
+
         single_geom_list = list(multi_geometry_to_single_geometry(multilinestring, bbox=False))
 
         for i_part_geom, single_geom in enumerate(single_geom_list):
