@@ -5,6 +5,7 @@ from shapely.geometry import mapping, shape
 
 
 from geoformat_lib.conversion.geometry_conversion import (
+    format_coordinates,
     coordinates_to_bbox,
     bbox_union,
     wkt_to_geometry,
@@ -12,6 +13,7 @@ from geoformat_lib.conversion.geometry_conversion import (
     wkb_to_geometry,
     geometry_to_wkb
 )
+
 
 from tests.data.geometries import (
     POINT,
@@ -89,132 +91,132 @@ from tests.data.geometries import (
 )
 geojson_list = [
     POINT,
-    POINT_EMPTY,
+    # POINT_EMPTY,
     LINESTRING,
-    LINESTRING_EMPTY,
+    # LINESTRING_EMPTY,
     POLYGON,
-    POLYGON_EMPTY,
+    # POLYGON_EMPTY,
     MULTIPOINT,
-    MULTIPOINT_EMPTY,
+    # MULTIPOINT_EMPTY,
     MULTILINESTRING,
-    MULTILINESTRING_EMPTY,
+    # MULTILINESTRING_EMPTY,
     MULTIPOLYGON,
-    MULTIPOLYGON_EMPTY,
+    # MULTIPOLYGON_EMPTY,
     GEOMETRYCOLLECTION,
-    GEOMETRYCOLLECTION_EMPTY,
-    GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES
+    # GEOMETRYCOLLECTION_EMPTY,
+    # GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES
 ]
 
 geoformat_list = [
     POINT_WITH_BBOX,
-    POINT_EMPTY,
+    # POINT_EMPTY,
     LINESTRING_WITH_BBOX,
-    LINESTRING_EMPTY,
+    # LINESTRING_EMPTY,
     POLYGON_WITH_BBOX,
-    POLYGON_EMPTY,
+    # POLYGON_EMPTY,
     MULTIPOINT_WITH_BBOX,
-    MULTIPOINT_EMPTY,
+    # MULTIPOINT_EMPTY,
     MULTILINESTRING_WITH_BBOX,
-    MULTILINESTRING_EMPTY,
+    # MULTILINESTRING_EMPTY,
     MULTIPOLYGON_WITH_BBOX,
-    MULTIPOLYGON_EMPTY,
+    # MULTIPOLYGON_EMPTY,
     GEOMETRYCOLLECTION_WITH_BBOX,
-    GEOMETRYCOLLECTION_EMPTY,
-    GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES_WITH_BBOX
+    # GEOMETRYCOLLECTION_EMPTY,
+    # GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES_WITH_BBOX
 ]
 
 
 wkt_list = [
     POINT_WKT,
-    POINT_EMPTY_WKT,
+    # POINT_EMPTY_WKT,
     LINESTRING_WKT,
-    LINESTRING_EMPTY_WKT,
+    # LINESTRING_EMPTY_WKT,
     POLYGON_WKT,
-    POLYGON_EMPTY_WKT,
+    # POLYGON_EMPTY_WKT,
     MULTIPOINT_WKT,
-    MULTIPOINT_EMPTY_WKT,
+    # MULTIPOINT_EMPTY_WKT,
     MULTILINESTRING_WKT,
-    MULTILINESTRING_EMPTY_WKT,
+    # MULTILINESTRING_EMPTY_WKT,
     MULTIPOLYGON_WKT,
-    MULTIPOLYGON_EMPTY_WKT,
+    # MULTIPOLYGON_EMPTY_WKT,
     GEOMETRYCOLLECTION_WKT,
-    GEOMETRYCOLLECTION_EMPTY_WKT,
-    GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES_WKT
+    # GEOMETRYCOLLECTION_EMPTY_WKT,
+    # GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES_WKT
 ]
 
 wkb_list = [
     POINT_WKB_BIG_ENDIAN,
-    POINT_EMPTY_WKB_BIG_ENDIAN,
+    # POINT_EMPTY_WKB_BIG_ENDIAN,
     LINESTRING_WKB_BIG_ENDIAN,
-    LINESTRING_EMPTY_WKB_BIG_ENDIAN,
+    # LINESTRING_EMPTY_WKB_BIG_ENDIAN,
     POLYGON_WKB_BIG_ENDIAN,
-    POLYGON_EMPTY_WKB_BIG_ENDIAN,
+    # POLYGON_EMPTY_WKB_BIG_ENDIAN,
     MULTIPOINT_WKB_BIG_ENDIAN,
-    MULTIPOINT_EMPTY_WKB_BIG_ENDIAN,
+    # MULTIPOINT_EMPTY_WKB_BIG_ENDIAN,
     MULTILINESTRING_WKB_BIG_ENDIAN,
-    MULTILINESTRING_EMPTY_WKB_BIG_ENDIAN,
+    # MULTILINESTRING_EMPTY_WKB_BIG_ENDIAN,
     MULTIPOLYGON_WKB_BIG_ENDIAN,
-    MULTIPOLYGON_EMPTY_WKB_BIG_ENDIAN,
+    # MULTIPOLYGON_EMPTY_WKB_BIG_ENDIAN,
     GEOMETRYCOLLECTION_WKB_BIG_ENDIAN,
-    GEOMETRYCOLLECTION_EMPTY_WKB_BIG_ENDIAN,
-    GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES_WKB_BIG_ENDIAN
+    # GEOMETRYCOLLECTION_EMPTY_WKB_BIG_ENDIAN,
+    # GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES_WKB_BIG_ENDIAN
 ]
 
 
 wkb_list_little_endian = [
     POINT_WKB_LITTLE_ENDIAN,
-    POINT_EMPTY_WKB_LITTLE_ENDIAN,
+    # POINT_EMPTY_WKB_LITTLE_ENDIAN,
     LINESTRING_WKB_LITTLE_ENDIAN,
-    LINESTRING_EMPTY_WKB_LITTLE_ENDIAN,
+    # LINESTRING_EMPTY_WKB_LITTLE_ENDIAN,
     POLYGON_WKB_LITTLE_ENDIAN,
-    POLYGON_EMPTY_WKB_LITTLE_ENDIAN,
+    # POLYGON_EMPTY_WKB_LITTLE_ENDIAN,
     MULTIPOINT_WKB_LITTLE_ENDIAN,
-    MULTIPOINT_EMPTY_WKB_LITTLE_ENDIAN,
+    # MULTIPOINT_EMPTY_WKB_LITTLE_ENDIAN,
     MULTILINESTRING_WKB_LITTLE_ENDIAN,
-    MULTILINESTRING_EMPTY_WKB_LITTLE_ENDIAN,
+    # MULTILINESTRING_EMPTY_WKB_LITTLE_ENDIAN,
     MULTIPOLYGON_WKB_LITTLE_ENDIAN,
-    MULTIPOLYGON_EMPTY_WKB_LITTLE_ENDIAN,
+    # MULTIPOLYGON_EMPTY_WKB_LITTLE_ENDIAN,
     GEOMETRYCOLLECTION_WKB_LITTLE_ENDIAN,
-    GEOMETRYCOLLECTION_EMPTY_WKB_LITTLE_ENDIAN,
-    GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES_WKB_LITTLE_ENDIAN
+    # GEOMETRYCOLLECTION_EMPTY_WKB_LITTLE_ENDIAN,
+    # GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES_WKB_LITTLE_ENDIAN
 ]
 
 
 
 ogr_list = [
     ogr.CreateGeometryFromWkt(POINT_WKT),
-    ogr.CreateGeometryFromWkt(POINT_EMPTY_WKT),
+    # ogr.CreateGeometryFromWkt(POINT_EMPTY_WKT),
     ogr.CreateGeometryFromWkt(LINESTRING_WKT),
-    ogr.CreateGeometryFromWkt(LINESTRING_EMPTY_WKT),
+    # ogr.CreateGeometryFromWkt(LINESTRING_EMPTY_WKT),
     ogr.CreateGeometryFromWkt(POLYGON_WKT),
-    ogr.CreateGeometryFromWkt(POLYGON_EMPTY_WKT),
+    # ogr.CreateGeometryFromWkt(POLYGON_EMPTY_WKT),
     ogr.CreateGeometryFromWkt(MULTIPOINT_WKT),
-    ogr.CreateGeometryFromWkt(MULTIPOINT_EMPTY_WKT),
+    # ogr.CreateGeometryFromWkt(MULTIPOINT_EMPTY_WKT),
     ogr.CreateGeometryFromWkt(MULTILINESTRING_WKT),
-    ogr.CreateGeometryFromWkt(MULTILINESTRING_EMPTY_WKT),
+    # ogr.CreateGeometryFromWkt(MULTILINESTRING_EMPTY_WKT),
     ogr.CreateGeometryFromWkt(MULTIPOLYGON_WKT),
-    ogr.CreateGeometryFromWkt(MULTIPOLYGON_EMPTY_WKT),
+    # ogr.CreateGeometryFromWkt(MULTIPOLYGON_EMPTY_WKT),
     ogr.CreateGeometryFromWkt(GEOMETRYCOLLECTION_WKT),
-    ogr.CreateGeometryFromWkt(GEOMETRYCOLLECTION_EMPTY_WKT),
-    ogr.CreateGeometryFromWkt(GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES_WKT)
+    # ogr.CreateGeometryFromWkt(GEOMETRYCOLLECTION_EMPTY_WKT),
+    # ogr.CreateGeometryFromWkt(GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES_WKT)
 ]
 
 shapely_list = [
     wkt_loads(POINT_WKT),
-    wkt_loads(POINT_EMPTY_WKT),
+    # wkt_loads(POINT_EMPTY_WKT),
     wkt_loads(LINESTRING_WKT),
-    wkt_loads(LINESTRING_EMPTY_WKT),
+    # wkt_loads(LINESTRING_EMPTY_WKT),
     wkt_loads(POLYGON_WKT),
-    wkt_loads(POLYGON_EMPTY_WKT),
+    # wkt_loads(POLYGON_EMPTY_WKT),
     wkt_loads(MULTIPOINT_WKT),
-    wkt_loads(MULTIPOINT_EMPTY_WKT),
+    # wkt_loads(MULTIPOINT_EMPTY_WKT),
     wkt_loads(MULTILINESTRING_WKT),
-    wkt_loads(MULTILINESTRING_EMPTY_WKT),
+    # wkt_loads(MULTILINESTRING_EMPTY_WKT),
     wkt_loads(MULTIPOLYGON_WKT),
-    wkt_loads(MULTIPOLYGON_EMPTY_WKT),
+    # wkt_loads(MULTIPOLYGON_EMPTY_WKT),
     wkt_loads(GEOMETRYCOLLECTION_WKT),
-    wkt_loads(GEOMETRYCOLLECTION_EMPTY_WKT),
-    wkt_loads(GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES_WKT)
+    # wkt_loads(GEOMETRYCOLLECTION_EMPTY_WKT),
+    # wkt_loads(GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES_WKT)
 ]
 
 upper_case_to_geometry_type = {
@@ -249,6 +251,9 @@ for i_geometry, shapely_geometry in enumerate(shapely_list):
     #         pass
     #     print('wkb error', wkb_dumps(shapely_geometry), wkb_list_little_endian[i_geometry], geoformat_list[i_geometry])
     #     print()
+    geojson_tuple = geojson_list[i_geometry]
+    geojson_tuple['coordinates'] = format_coordinates(geojson_tuple['coordinates'], format_to_type=tuple)
+    print(geojson_tuple)
     if mapping(shapely_geometry) != geojson_list[i_geometry]:
         print('json error', mapping(shapely_geometry), geojson_list[i_geometry], geoformat_list[i_geometry])
 
@@ -287,6 +292,7 @@ def geojson_to_geometry(geojson_geometry):
 
     return output_geometry
 
+
 def geometry_to_geojson(geometry):
     geojson_geometry = {}
     geometry_type_upper = geometry['type'].upper()
@@ -307,7 +313,6 @@ def geometry_to_geojson(geometry):
 
 
 # geoformat vs other format
-
 def geojson_to_geometry_loop(_geojson_list):
 
     for geojson in _geojson_list:
@@ -356,13 +361,9 @@ geometry_to_wkb_loop(geoformat_list)
 def geojson_to_shapely_geometry_loop(_geojson_list):
 
     for geojson in _geojson_list:
+        print('oui', geojson)
         shape(geojson)
 
 geojson_to_shapely_geometry_loop(geojson_list)
 
 # shapely versus other format
-
-
-if __name__ == '__main__':
-    print('ic', wkb_loads(MULTIPOINT_EMPTY_WKB_LITTLE_ENDIAN))
-    print('ic', wkb_loads(LINESTRING_EMPTY_WKB_LITTLE_ENDIAN))
