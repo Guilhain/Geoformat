@@ -186,7 +186,7 @@ def line_merge(geometry, bbox=True):
     bbox_geometry_collection = None
 
     # force input geometry to geometry collection
-    geometry_collection = geometry_to_geometry_collection(geometry)
+    geometry_collection = geometry_to_geometry_collection(geometry, bbox=bbox)
 
     # loop on each geometry
     new_geometry_collection = {'type': 'GeometryCollection', 'geometries': list(geometry_collection['geometries'])}

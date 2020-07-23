@@ -33,7 +33,7 @@ line_merge_parameters = {
             ],
         },
         "bbox": False,
-        "return_value": {"type":"MultiLineString","coordinates":[[[4,2],[4,6],[2,8],[1,4]],[[4,2],[7,6],[10,3]],[[6,0],[4,2]],[[5,10],[7,8],[9,10]]]}
+        "return_value": {"type":"MultiLineString","coordinates": [[[1, 4], [2, 8], [4, 6], [4, 2]], [[5, 10], [7, 8], [9, 10]], [[4, 2], [7, 6], [10, 3]], [[6, 0], [4, 2]]]}
     },
     4: {
         "geometry": { #  ring with 4 parts
@@ -69,7 +69,7 @@ line_merge_parameters = {
             ],
         },
         "bbox": False,
-        "return_value": {"type":"MultiLineString","coordinates":[[[5,2],[0,0]],[[3,6],[2,3],[5,2],[8,4],[9,7],[5,9],[3,6]]]}
+        "return_value": {"type":"MultiLineString","coordinates": [[[8, 4], [9, 7], [5, 9], [3, 6], [2, 3], [5, 2], [8, 4]], [[5, 2], [0, 0]]]}
     },
     7: {
         "geometry": { # loop ring with 2 parts but cancelled by a third part (at point [5, 2])
@@ -85,7 +85,7 @@ line_merge_parameters = {
             ],
         },
         "bbox": False,
-        "return_value": {"type":"MultiLineString","coordinates":[[[8,4],[9,7],[5,9],[3,6]],[[8,4],[9,7],[5,9],[3,6]],[[3,6],[2,3],[5,2],[8,4]],[[3,6],[2,3],[5,2],[8,4]],[[0,0],[5,2],[0,0]]]}
+        "return_value": {"type":"MultiLineString","coordinates": [[[0, 0], [5, 2], [0, 0]], [[3, 6], [2, 3], [5, 2], [8, 4]], [[8, 4], [9, 7], [5, 9], [3, 6]], [[3, 6], [2, 3], [5, 2], [8, 4]], [[8, 4], [9, 7], [5, 9], [3, 6]]]}
     },
     8: {
         "geometry": {
