@@ -294,7 +294,7 @@ def format_coordinates(coordinates_list_tuple,
         if format_to_type:
             output_coordinates_list_tuple = format_to_type(output_coordinates_list_tuple)
     else:
-        output_coordinates_list_tuple = []
+        output_coordinates_list_tuple = format_to_type
 
     return output_coordinates_list_tuple
 
