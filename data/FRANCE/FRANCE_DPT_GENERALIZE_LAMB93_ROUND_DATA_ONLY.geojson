@@ -1,6 +1,6 @@
 {
 "type": "FeatureCollection",
-"name": "FRANCE_DPT_GENERALIZE_LAMB93_ROUND_NO_GEOMETRY",
+"name": "FRANCE_DPT_GENERALIZE_LAMB93_ROUND_DATA_ONLY",
 "features": [
 { "type": "Feature", "properties": { "CODE_DEPT": "32", "NOM_DEPT": "GERS" }, "geometry": null },
 { "type": "Feature", "properties": { "CODE_DEPT": "47", "NOM_DEPT": "LOT-ET-GARONNE" }, "geometry": null },

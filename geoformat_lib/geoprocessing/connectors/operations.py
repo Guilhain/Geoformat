@@ -1,7 +1,4 @@
 
-
-# Returns a new geometry that is the result of the confrontation between two input geometries.
-
 def coordinates_to_point(coordinates):
     """
     With geometry coordinates this function return each point individually in iterator
@@ -15,15 +12,6 @@ def coordinates_to_point(coordinates):
         for inner_coordinates in coordinates:
             for point in coordinates_to_point(inner_coordinates):
                 yield point
-
-
-def segment_to_bbox(segment):
-    """
-    Send bbox to a given segment
-    """
-    x, y = zip(*segment)
-
-    return min(x), min(y), max(x), max(y)
 
 
 def coordinates_to_bbox(coordinates):
@@ -51,3 +39,12 @@ def coordinates_to_bbox(coordinates):
             bbox[i_coord + len(point)] = max(value for value in test_value_max_tuple if value is not None)
 
     return tuple(bbox)
+
+
+def segment_to_bbox(segment):
+    """
+    Send bbox to a given segment
+    """
+    x, y = zip(*segment)
+
+    return min(x), min(y), max(x), max(y)
