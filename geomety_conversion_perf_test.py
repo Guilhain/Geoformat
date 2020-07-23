@@ -2,7 +2,7 @@ from osgeo import ogr
 from shapely.wkt import dumps as wkt_dumps, loads as wkt_loads
 from shapely.wkb import dumps as wkb_dumps, loads as wkb_loads
 from shapely.geometry import mapping, shape
-
+import time
 
 from geoformat_lib.conversion.geometry_conversion import (
     format_coordinates,
@@ -229,33 +229,36 @@ upper_case_to_geometry_type = {
     'GEOMETRYCOLLECTION': 'GeometryCollection'
 }
 
-# verify ogr geometry
-# for i_geometry, ogr_geometry in enumerate(ogr_list):
-#     if ogr_geometry.ExportToWkt() != wkt_list[i_geometry]:
-#         print('wkt error')
-#     if ogr_geometry.ExportToWkb() != wkb_list[i_geometry]:
-#         print('wkb error', geoformat_list[i_geometry], ogr_geometry.ExportToWkb(), wkb_list[i_geometry])
-#     if eval(ogr_geometry.ExportToJson()) != geojson_list[i_geometry]:
-#         print('json error', geoformat_list[i_geometry], eval(ogr_geometry.ExportToJson()), geojson_list[i_geometry])
 
-# verify shapely geometry
-for i_geometry, shapely_geometry in enumerate(shapely_list):
-    # if wkt_dumps(shapely_geometry) != wkt_list[i_geometry]:
-    #     print('wkt error', wkt_dumps(shapely_geometry), wkt_list[i_geometry], geoformat_list[i_geometry])
-    # if wkb_dumps(shapely_geometry) != wkb_list_little_endian[i_geometry]:
-    #     print(shapely_geometry)
-    #     try:
-    #         print(wkb_dumps(shapely_geometry))
-    #         print(wkb_to_geometry(wkb_dumps(shapely_geometry)))
-    #     except:
-    #         pass
-    #     print('wkb error', wkb_dumps(shapely_geometry), wkb_list_little_endian[i_geometry], geoformat_list[i_geometry])
-    #     print()
-    geojson_tuple = geojson_list[i_geometry]
-    geojson_tuple['coordinates'] = format_coordinates(geojson_tuple['coordinates'], format_to_type=tuple)
-    print(geojson_tuple)
-    if mapping(shapely_geometry) != geojson_list[i_geometry]:
-        print('json error', mapping(shapely_geometry), geojson_list[i_geometry], geoformat_list[i_geometry])
+# verify ogr geometry [OK]
+# verify shapely geometry [OK]
+
+
+# # verify ogr geometry [OK]
+# # for i_geometry, ogr_geometry in enumerate(ogr_list):
+# #     if ogr_geometry.ExportToWkt() != wkt_list[i_geometry]:
+# #         print('wkt error')
+# #     if ogr_geometry.ExportToWkb() != wkb_list[i_geometry]:
+# #         print('wkb error', geoformat_list[i_geometry], ogr_geometry.ExportToWkb(), wkb_list[i_geometry])
+# #     if eval(ogr_geometry.ExportToJson()) != geojson_list[i_geometry]:
+# #         print('json error', geoformat_list[i_geometry], eval(ogr_geometry.ExportToJson()), geojson_list[i_geometry])
+#
+# # verify shapely geometry [OK]
+# for i_geometry, shapely_geometry in enumerate(shapely_list):
+#     # if wkt_dumps(shapely_geometry) != wkt_list[i_geometry]:
+#     #     print('wkt error', wkt_dumps(shapely_geometry), wkt_list[i_geometry], geoformat_list[i_geometry])
+#     # if wkb_dumps(shapely_geometry) != wkb_list_little_endian[i_geometry]:
+#     #     print(shapely_geometry)
+#     #     try:
+#     #         print(wkb_dumps(shapely_geometry))
+#     #         print(wkb_to_geometry(wkb_dumps(shapely_geometry)))
+#     #     except:
+#     #         pass
+#     #     print('wkb error', wkb_dumps(shapely_geometry), wkb_list_little_endian[i_geometry], geoformat_list[i_geometry])
+#     #     print()
+#     # geojson_tuple = geojson_list[i_geometry]
+#     # if mapping(shapely_geometry) != geojson_list[i_geometry]:
+#     #     print('json error', mapping(shapely_geometry), geojson_list[i_geometry], geoformat_list[i_geometry])
 
 
 
@@ -316,7 +319,8 @@ def geometry_to_geojson(geometry):
 def geojson_to_geometry_loop(_geojson_list):
 
     for geojson in _geojson_list:
-        geojson_to_geometry(geojson)
+        geojson
+        # geojson_to_geometry(geojson)
 
 
 def geometry_to_geojson_loop(_geoformat_list):
@@ -328,7 +332,7 @@ def geometry_to_geojson_loop(_geoformat_list):
 def wkt_to_geometry_loop(_wkt_list):
 
     for geometry in _wkt_list:
-        wkt_to_geometry(geometry)
+        wkt_to_geometry(geometry, bbox=False)
 
 
 def geometry_to_wkt_loop(_geoformat_list):
@@ -340,7 +344,7 @@ def geometry_to_wkt_loop(_geoformat_list):
 def wkb_to_geometry_loop(_wkb_list):
 
     for geometry in _wkb_list:
-        wkb_to_geometry(geometry)
+        wkb_to_geometry(geometry, bbox=False)
 
 
 def geometry_to_wkb_loop(_geoformat_list):
@@ -348,22 +352,153 @@ def geometry_to_wkb_loop(_geoformat_list):
     for geometry in _geoformat_list:
         geometry_to_wkb(geometry)
 
-# geoformat vs other format
-geojson_to_geometry_loop(geojson_list)
-geometry_to_geojson_loop(geoformat_list)
-wkt_to_geometry_loop(wkt_list)
-geometry_to_wkt_loop(geoformat_list)
-wkb_to_geometry_loop(wkb_list)
-geometry_to_wkb_loop(geoformat_list)
-
-# ogr versus other format
-
-def geojson_to_shapely_geometry_loop(_geojson_list):
-
-    for geojson in _geojson_list:
-        print('oui', geojson)
-        shape(geojson)
-
-geojson_to_shapely_geometry_loop(geojson_list)
 
 # shapely versus other format
+def geojson_to_shapely_geometry_loop(_geojson_list):
+
+    for geom in _geojson_list:
+        shape(geom)
+
+
+def shapely_geometry_to_geojson_loop(_shapely_list):
+
+    for geom in _shapely_list:
+        mapping(geom)
+
+
+def wkt_to_shapely_geometry_loop(_wkt_list):
+
+    for geom in _wkt_list:
+        wkt_loads(geom)
+
+
+def shapely_geometry_to_wkt_loop(_shapely_list):
+
+    for geom in _shapely_list:
+        wkt_dumps(geom)
+
+
+def wkb_to_shapely_geometry_loop(_wkb_list):
+
+    for geom in _wkb_list:
+        wkb_loads(geom)
+
+
+def shapely_geometry_to_wkb_loop(_shapely_list):
+
+    for geom in _shapely_list:
+        wkb_dumps(geom)
+
+
+# ogr versus other format
+def geojson_to_ogr_geometry_loop(_geojson_list):
+
+    for geom in _geojson_list:
+        ogr.CreateGeometryFromJson(str(geom))
+
+
+def ogr_geometry_to_geojson_loop(_ogr_list):
+
+    for geom in _ogr_list:
+        geom.ExportToJson()
+
+
+def wkt_to_ogr_geometry_loop(_wkt_list):
+
+    for geom in _wkt_list:
+        ogr.CreateGeometryFromWkt(geom)
+
+
+def ogr_geometry_to_wkt_loop(_ogr_list):
+
+    for geom in _ogr_list:
+        geom.ExportToWkt()
+
+
+def wkb_to_ogr_geometry_loop(_wkb_list):
+
+    for geom in _wkb_list:
+        ogr.CreateGeometryFromWkb(geom)
+
+
+def ogr_geometry_to_wkb_loop(_ogr_list):
+
+    for geom in _ogr_list:
+        geom.ExportToWkb()
+
+
+
+# # geoformat
+# geojson_to_geometry_loop(geojson_list)
+# geometry_to_geojson_loop(geoformat_list)
+# wkt_to_geometry_loop(wkt_list)
+# geometry_to_wkt_loop(geoformat_list)
+# wkb_to_geometry_loop(wkb_list)
+# geometry_to_wkb_loop(geoformat_list)
+#
+# # shapely
+# geojson_to_shapely_geometry_loop(geojson_list)
+# shapely_geometry_to_geojson_loop(shapely_list)
+# wkt_to_shapely_geometry_loop(wkt_list)
+# shapely_geometry_to_wkt_loop(shapely_list)
+# wkb_to_shapely_geometry_loop(wkb_list)
+# shapely_geometry_to_wkb_loop(shapely_list)
+#
+# # ogr
+# geojson_to_ogr_geometry_loop(geojson_list)
+# ogr_geometry_to_geojson_loop(ogr_list)
+# wkt_to_ogr_geometry_loop(wkt_list)
+# ogr_geometry_to_wkt_loop(ogr_list)
+# wkb_to_ogr_geometry_loop(wkb_list)
+# ogr_geometry_to_wkb_loop(ogr_list)
+
+
+def perf_test_geoformat(nb_iteration):
+
+    now_loop = time.time()
+    for i in range(nb_iteration):
+        # geoformat
+        geojson_to_geometry_loop(geojson_list)
+        geometry_to_geojson_loop(geoformat_list)
+        wkt_to_geometry_loop(wkt_list)
+        geometry_to_wkt_loop(geoformat_list)
+        wkb_to_geometry_loop(wkb_list)
+        geometry_to_wkb_loop(geoformat_list)
+
+    print(time.time() - now_loop)
+
+
+def perf_test_shapely(nb_iteration):
+
+    now_loop = time.time()
+    for i in range(nb_iteration):
+        # shapely
+        geojson_to_shapely_geometry_loop(geojson_list)
+        shapely_geometry_to_geojson_loop(shapely_list)
+        wkt_to_shapely_geometry_loop(wkt_list)
+        shapely_geometry_to_wkt_loop(shapely_list)
+        wkb_to_shapely_geometry_loop(wkb_list)
+        shapely_geometry_to_wkb_loop(shapely_list)
+
+    print(time.time() - now_loop)
+
+
+def perf_test_ogr(nb_iteration):
+
+    now_loop = time.time()
+    for i in range(nb_iteration):
+        # ogr
+        geojson_to_ogr_geometry_loop(geojson_list)
+        ogr_geometry_to_geojson_loop(ogr_list)
+        wkt_to_ogr_geometry_loop(wkt_list)
+        ogr_geometry_to_wkt_loop(ogr_list)
+        wkb_to_ogr_geometry_loop(wkb_list)
+        ogr_geometry_to_wkb_loop(ogr_list)
+
+    print(time.time() - now_loop)
+
+
+nb_it = 10000
+perf_test_geoformat(nb_it)
+# perf_test_shapely(nb_it)
+# perf_test_ogr(nb_it)
