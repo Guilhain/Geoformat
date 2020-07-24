@@ -1,4 +1,6 @@
 import geoformat
+import copy
+import time
 
 # empty linestring
 linestring_empty = {
@@ -125,27 +127,6 @@ multi_linestring_f = {
     ],
 }
 
-merged_multi_linestring = geoformat.line_merge(linestring_empty)
-print(merged_multi_linestring)
-merged_multi_linestring = geoformat.line_merge(multilinestring_empty)
-print(merged_multi_linestring)
-merged_multi_linestring = geoformat.line_merge(geometrycollection_empty)
-print(merged_multi_linestring)
-merged_multi_linestring = geoformat.line_merge(multi_linestring_a)
-print(merged_multi_linestring)
-merged_multi_linestring = geoformat.line_merge(multi_linestring_b)
-print(merged_multi_linestring)
-merged_multi_linestring = geoformat.line_merge(multi_linestring_c)
-print(merged_multi_linestring)
-merged_multi_linestring = geoformat.line_merge(multi_linestring_d)
-print(merged_multi_linestring)
-merged_multi_linestring = geoformat.line_merge(multi_linestring_e)
-print(merged_multi_linestring)
-merged_multi_linestring = geoformat.line_merge(multi_linestring_f)
-print(merged_multi_linestring)
-merged_multi_linestring = geoformat.line_merge(linestring_a)
-print(merged_multi_linestring)
-# #
 # # # print('input:', multi_linestring_e)
 # # # print('ouput:', merged_multi_linestring)# ring with 2 parts
 # #
@@ -159,161 +140,160 @@ print(merged_multi_linestring)
 # # path = "data/FRANCE_IGN/TRONCON_ROUTE_clean.shp"
 # # #path = "data/NATURAL_EARTH_DATA/ne_110m_coastline/ne_110m_coastline.shp"
 # path = "data/FRANCE_IGN/TRONCON_HYDROGRAPHIQUE_clean.shp"
-#
-# id_field_name = 'ID'
-# id_filed_name_postgis = id_field_name.lower()
-# input_layer_name = 'test'
-#
-# geolayer = geoformat.ogr_layer_to_geolayer(path, field_name_filter=['ID'], feature_serialize=True) # , feature_limit=2000000)
-# print(len(geolayer['features']))
-#
-# for line in geoformat.print_metadata_field_table(geolayer):
-#     print(line)
-#
-# geolayer['metadata']['name'] = input_layer_name
-#
-# # compare database
-# host = 'db-prod-tc-001.mappy.priv'
-# database = 'tcdev'
-# user = 'tc'
-# pwd = 'tc1234'
-# port = 5432
-# schema_map = 'map'
-# schema_guilhain = 'guilhain'
-# pg_adress_guilhain = "PG: host={} dbname={} user={} password={} port={} schemas={}".format(host,
-#                                                                                            database,
-#                                                                                            user,
-#                                                                                            pwd,
-#                                                                                            port,
-#                                                                                            schema_guilhain)
-# #
-# # ogr_options = ['OVERWRITE=YES', 'GEOMETRY_NAME=geom']
-# # print('nb entitees', len(geolayer['features']))
-# # print(pg_adress_guilhain)
-# # print('geolayer name', geolayer['metadata']['name'])
-# # print('geom metadata', geolayer['metadata']['geometry_ref'])
-# #
-# # # feature = geolayer['features'][18985]
-# # # feature_geometry = feature['geometry']
-# # # print(feature_geometry)
-# # # geoformat.line_merge(feature_geometry)
-# #
-# # geoformat.geolayer_to_ogr_layer(geolayer, pg_adress_guilhain, 'postgresql', ogr_options=ogr_options)
-# # print('copy in db ok')
-# # sql_request = """
-# # DROP TABLE IF EXISTS test_merge_postgis;
-# # CREATE TABLE test_merge_postgis AS
-# # SELECT
-# #     {id_field_name},
-# #     st_linemerge(geom)
-# # FROM
-# #     {input_layer_name}
-# # ;""".format(id_field_name=id_field_name, input_layer_name=input_layer_name)
-# # print(sql_request)
-# # now = time.time()
-# # geoformat.sql(pg_adress_guilhain, sql_request)
-# # print('postgis line merge', time.time() - now)
-# # # create postgis line_merge
-# # geolayer_postgis = geoformat.ogr_layer_to_geolayer(pg_adress_guilhain, layer_id='test_merge_postgis', feature_serialize=True)
-# #
-# # geolayer_geoformat = {'features': {},
-# #                       'metadata': copy.deepcopy(geolayer['metadata'])}
-# #
-# # now = time.time()
-# # time_line_merge = 0.
-# # for i_feat in geolayer['features']:
-# #     feature = geolayer['features'][i_feat]
-# #     if 'feature_serialize' in geolayer['metadata']:
-# #         feature = eval(feature)
-# #     feature_geometry = feature['geometry']
-# #     now_line_merge = time.time()
-# #     merged_geometry = geoformat.line_merge(feature_geometry)
-# #     time_line_merge += time.time() - now_line_merge
-# #
-# #     new_feature = copy.deepcopy(feature)
-# #     new_feature['geometry'] = merged_geometry
-# #     if 'feature_serialize' in geolayer['metadata']:
-# #         new_feature = str(new_feature)
-# #     geolayer_geoformat['features'][i_feat] = new_feature
-# # print('geoformat linemerge', time.time() - now)
-# # print('time line merge', time_line_merge)
-# #
-# # print(hash(str(geolayer_geoformat)))
-# # print(hash(str(geolayer_postgis)))
-# #
-# # print(len(geolayer_geoformat['features']), len(geolayer_postgis['features']))
-# #
-# # postgis_pk = geoformat.create_pk(geolayer_postgis, id_filed_name_postgis)
-# #
-# # def return_centroid_set(geometry, geom_precision):
-# #
-# #     centroid_set = set()
-# #     if 'MULTI' in geoformat_geometry['type'].upper():
-# #         coordinates = geometry['coordinates']
-# #     else:
-# #         coordinates = [geometry['coordinates']]
-# #
-# #     for coord in coordinates:
-# #         centroid = geoformat.coordinates_to_centroid(coord, precision=geom_precision)
-# #         centroid_set.update({centroid})
-# #
-# #     return centroid_set
-# #
-# #
-# # for i_feat in geolayer_geoformat['features']:
-# #
-# #     geoformat_feature = geolayer_geoformat['features'][i_feat]
-# #     if 'feature_serialize' in geolayer_geoformat['metadata']:
-# #         if geolayer_geoformat['metadata']['feature_serialize']:
-# #             geoformat_feature = eval(geoformat_feature)
-# #
-# #     geoformat_feature_id = geoformat_feature['attributes'][id_field_name]
-# #     postgis_i_feat = postgis_pk[geoformat_feature_id]
-# #     postgis_feature = geolayer_postgis['features'][postgis_i_feat]
-# #     if 'feature_serialize' in geolayer_postgis['metadata']:
-# #         if geolayer_postgis['metadata']['feature_serialize']:
-# #             postgis_feature = eval(postgis_feature)
-# #
-# #     geoformat_geometry = geoformat_feature['geometry']
-# #     postgis_geometry = postgis_feature['geometry']
-# #
-# #     geoformat_centroid_set = return_centroid_set(geoformat_geometry, geom_precision=2)
-# #     postgis_centroid_set = return_centroid_set(postgis_geometry, geom_precision=2)
-# #
-# #     # if len(geoformat_geometry['coordinates']) != len(postgis_geometry['coordinates']):
-# #     #     print(geoformat_feature['attributes'][id_field_name], postgis_feature['attributes'][id_field_name])
-# #     #     print('len geoformat :', len(geoformat_geometry['coordinates']), 'len postgis :', len(postgis_geometry['coordinates']))
-# #     #     print('geoformat : ', geoformat_geometry)
-# #     #     print('postgis: ', postgis_geometry)
-# #
-# #     if geoformat_centroid_set != postgis_centroid_set:
-# #         print('diff centroid !')
-# #         print('geoformat i_feat: ', i_feat)
-# #         print('postgis i_feat', postgis_i_feat)
-# #         print(geoformat_centroid_set)
-# #         print(postgis_centroid_set)
-# #         original_feature = geolayer['features'][i_feat]
-# #         if 'feature_serialize' in geolayer['metadata']:
-# #             if geolayer['metadata']['feature_serialize']:
-# #                 original_feature = eval(original_feature)
-# #         print('original: ', original_feature['geometry'])
-# #         print('geoformat: ', geoformat_geometry)
-# #         print('postgis: ', postgis_geometry)
-# #     # else:
-# #     #     print(len(geoformat_geometry['coordinates']), len(geoformat_centroid_set))
-# #     #     print(len(postgis_geometry['coordinates']), len(postgis_centroid_set))
-# #     #     print(geoformat_centroid_set)
-# #     #     print(postgis_centroid_set)
-# #
-# #     if 'MULTI' in geoformat_geometry['type'].upper():
-# #         len_geom = len(geoformat_geometry['coordinates'])
-# #     else:
-# #         len_geom = 1
-# #
-# #     if len_geom != len(geoformat_centroid_set):
-# #         print(len_geom)
-# #         print(len(geoformat_centroid_set))
-# #         print(geoformat_geometry)
-# #         break
-# #
-# #
+
+path = "data/FRANCE_IGN/TRONCON_HYDROGRAPHIQUE_CLEAN.shp"
+id_field_name = 'ID'
+id_filed_name_postgis = id_field_name.lower()
+input_layer_name = 'test'
+
+geolayer = geoformat.ogr_layer_to_geolayer(path, field_name_filter=['ID'], feature_serialize=True) # , feature_limit=2000000)
+
+print(geoformat.print_metadata_field_table(geolayer))
+
+geolayer['metadata']['name'] = input_layer_name
+
+# compare database
+host = 'db-prod-tc-001.mappy.priv'
+database = 'tcdev'
+user = 'tc'
+pwd = 'tc1234'
+port = 5432
+schema_map = 'map'
+schema_guilhain = 'guilhain'
+pg_adress_guilhain = "PG: host={} dbname={} user={} password={} port={} schemas={}".format(host,
+                                                                                           database,
+                                                                                           user,
+                                                                                           pwd,
+                                                                                           port,
+                                                                                           schema_guilhain)
+
+ogr_options = ['OVERWRITE=YES', 'GEOMETRY_NAME=geom']
+print('nb entitees', len(geolayer['features']))
+print(pg_adress_guilhain)
+print('geolayer name', geolayer['metadata']['name'])
+print('geom metadata', geolayer['metadata']['geometry_ref'])
+
+# feature = geolayer['features'][18985]
+# feature_geometry = feature['geometry']
+# print(feature_geometry)
+# geoformat.line_merge(feature_geometry)
+
+geoformat.geolayer_to_ogr_layer(geolayer, pg_adress_guilhain, 'postgresql', ogr_options=ogr_options)
+print('copy in db ok')
+sql_request = """
+DROP TABLE IF EXISTS test_merge_postgis;
+CREATE TABLE test_merge_postgis AS
+SELECT
+    {id_field_name},
+    st_linemerge(geom)
+FROM
+    {input_layer_name}
+;""".format(id_field_name=id_field_name, input_layer_name=input_layer_name)
+print(sql_request)
+now = time.time()
+geoformat.sql(pg_adress_guilhain, sql_request)
+print('postgis line merge', time.time() - now)
+# create postgis line_merge
+geolayer_postgis = geoformat.ogr_layer_to_geolayer(pg_adress_guilhain, layer_id='test_merge_postgis', feature_serialize=True, bbox_extent=False)
+
+geolayer_geoformat = {'features': {},
+                      'metadata': copy.deepcopy(geolayer['metadata'])}
+
+now = time.time()
+time_line_merge = 0.
+for i_feat in geolayer['features']:
+    feature = geolayer['features'][i_feat]
+    if 'feature_serialize' in geolayer['metadata']:
+        feature = eval(feature)
+    feature_geometry = feature['geometry']
+    now_line_merge = time.time()
+    merged_geometry = geoformat.line_merge(feature_geometry, bbox=False)
+    time_line_merge += time.time() - now_line_merge
+
+    new_feature = copy.deepcopy(feature)
+    new_feature['geometry'] = merged_geometry
+    if 'feature_serialize' in geolayer['metadata']:
+        new_feature = str(new_feature)
+    geolayer_geoformat['features'][i_feat] = new_feature
+print('geoformat linemerge', time.time() - now)
+print('time line merge', time_line_merge)
+
+# print(hash(str(geolayer_geoformat)))
+# print(hash(str(geolayer_postgis)))
+
+print(len(geolayer_geoformat['features']), len(geolayer_postgis['features']))
+
+postgis_pk = geoformat.create_pk(geolayer_postgis, id_filed_name_postgis)
+
+def return_centroid_set(geometry, geom_precision):
+
+    centroid_set = set()
+    if 'MULTI' in geoformat_geometry['type'].upper():
+        coordinates = geometry['coordinates']
+    else:
+        coordinates = [geometry['coordinates']]
+
+    for coord in coordinates:
+        centroid = geoformat.coordinates_to_centroid(coord, precision=geom_precision)
+        centroid_set.update({centroid})
+
+    return centroid_set
+
+
+for i_feat in geolayer_geoformat['features']:
+
+    geoformat_feature = geolayer_geoformat['features'][i_feat]
+    if 'feature_serialize' in geolayer_geoformat['metadata']:
+        if geolayer_geoformat['metadata']['feature_serialize']:
+            geoformat_feature = eval(geoformat_feature)
+
+    geoformat_feature_id = geoformat_feature['attributes'][id_field_name]
+    postgis_i_feat = postgis_pk[geoformat_feature_id]
+    postgis_feature = geolayer_postgis['features'][postgis_i_feat]
+    if 'feature_serialize' in geolayer_postgis['metadata']:
+        if geolayer_postgis['metadata']['feature_serialize']:
+            postgis_feature = eval(postgis_feature)
+
+    geoformat_geometry = geoformat_feature['geometry']
+    postgis_geometry = postgis_feature['geometry']
+
+    geoformat_centroid_set = return_centroid_set(geoformat_geometry, geom_precision=2)
+    postgis_centroid_set = return_centroid_set(postgis_geometry, geom_precision=2)
+
+    # if len(geoformat_geometry['coordinates']) != len(postgis_geometry['coordinates']):
+    #     print(geoformat_feature['attributes'][id_field_name], postgis_feature['attributes'][id_field_name])
+    #     print('len geoformat :', len(geoformat_geometry['coordinates']), 'len postgis :', len(postgis_geometry['coordinates']))
+    #     print('geoformat : ', geoformat_geometry)
+    #     print('postgis: ', postgis_geometry)
+
+    if geoformat_centroid_set != postgis_centroid_set:
+        print('diff centroid !')
+        print('geoformat i_feat: ', i_feat)
+        print('postgis i_feat', postgis_i_feat)
+        print(geoformat_centroid_set)
+        print(postgis_centroid_set)
+        original_feature = geolayer['features'][i_feat]
+        if 'feature_serialize' in geolayer['metadata']:
+            if geolayer['metadata']['feature_serialize']:
+                original_feature = eval(original_feature)
+        print('original: ', original_feature['geometry'])
+        print('geoformat: ', geoformat_geometry)
+        print('postgis: ', postgis_geometry)
+    # else:
+    #     print(len(geoformat_geometry['coordinates']), len(geoformat_centroid_set))
+    #     print(len(postgis_geometry['coordinates']), len(postgis_centroid_set))
+    #     print(geoformat_centroid_set)
+    #     print(postgis_centroid_set)
+
+    if 'MULTI' in geoformat_geometry['type'].upper():
+        len_geom = len(geoformat_geometry['coordinates'])
+    else:
+        len_geom = 1
+
+    if len_geom != len(geoformat_centroid_set):
+        print(len_geom)
+        print(len(geoformat_centroid_set))
+        print(geoformat_geometry)
+        break
+
+
