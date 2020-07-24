@@ -294,7 +294,7 @@ def format_coordinates(coordinates_list_tuple,
         if format_to_type:
             output_coordinates_list_tuple = format_to_type(output_coordinates_list_tuple)
     else:
-        output_coordinates_list_tuple = []
+        output_coordinates_list_tuple = format_to_type
 
     return output_coordinates_list_tuple
 
@@ -610,7 +610,7 @@ def geometry_to_wkb(geometry, endian_big=True):
         if geometry['coordinates']:
             wkb_coordinates = int_to_4_bytes_integer(integer_value=len(geometry['coordinates']),
                                                      integer_endian_big=endian_big)
-            for single_geom in multi_geometry_to_single_geometry(geometry):
+            for single_geom in multi_geometry_to_single_geometry(geometry, bbox=False):
                 wkb_coordinates += geometry_to_wkb(geometry=single_geom, endian_big=endian_big)
         else:
             wkb_coordinates = b'\x00\x00\x00\x00'
