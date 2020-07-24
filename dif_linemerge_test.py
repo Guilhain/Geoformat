@@ -69,8 +69,3 @@ new_coordinates_2 = geoformat.format_coordinates(delete_duplicated_coordinates, 
 print(geoformat.len_coordinates(new_coordinates_2))
 print(time.time() - now)
 
-
-# conclusion TODO
-# line_merge must delete duplicate followed coordinates (DONE)
-# try if duplicate part must be delete (with inverted coordinates list too)
-
