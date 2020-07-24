@@ -1,1 +1,0 @@
-- perf test multi change of geometry geojson/wkt/wkb 
