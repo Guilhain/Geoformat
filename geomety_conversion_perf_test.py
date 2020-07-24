@@ -5,7 +5,6 @@ from shapely.geometry import mapping, shape
 import time
 
 from geoformat_lib.conversion.geometry_conversion import (
-    format_coordinates,
     coordinates_to_bbox,
     bbox_union,
     wkt_to_geometry,
