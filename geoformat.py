@@ -110,7 +110,7 @@ from geoformat_lib.explore_data.print_data import (
 # random geometries
 from geoformat_lib.explore_data.random_geometry import random_point, random_segment, random_bbox
 
-__version__ = 2020.0726
+__version__ = 20200726
 
 
 DATA_TYPE = {
