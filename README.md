@@ -165,8 +165,8 @@ region_path = 'data/FRANCE_IGN/REGION_2016_L93.shp'
 
 geolayer = geoformat.ogr_layer_to_geolayer(region_path)
 
-for line in geoformat.print_features_data_table(geolayer):
-    print(line)
+print(geoformat.print_features_data_table(geolayer)):
+
     
 ### >>>
 +--------+----------+-------------------------------------+------------+------------+
