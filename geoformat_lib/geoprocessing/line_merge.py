@@ -182,14 +182,14 @@ def line_merge(geometry, bbox=True):
 
         return final_geometry
 
-
+    # init bbox for geometry collection
     bbox_geometry_collection = None
 
     # force input geometry to geometry collection
-    geometry_collection = geometry_to_geometry_collection(geometry, bbox=bbox)
-
+    geometry_collection = geometry_to_geometry_collection(geometry, bbox=False)
     # loop on each geometry
     new_geometry_collection = {'type': 'GeometryCollection', 'geometries': list(geometry_collection['geometries'])}
+
     for i_geom, geometry_in_collection in enumerate(geometry_collection['geometries']):
         # if there is linestring in geometry_in_collection type we launch a line_merge
         if "MULTILINESTRING" in geometry_in_collection['type'].upper():
