@@ -179,6 +179,12 @@ geometry_to_geometry_collection_parameters = {
         "bbox": True,
         "return_value": GEOMETRYCOLLECTION_EMPTY
     },
+    14: {
+        "geometry": {'type': 'GeometryCollection', 'geometries': [{'type': 'Polygon', 'coordinates': []}]},
+        "geometry_type_filter": None,
+        "bbox": True,
+        "return_value": {'type': 'GeometryCollection', 'geometries': [{'type': 'Polygon', 'coordinates': []}]}
+    }
 }
 
 format_coordinates_parameters = {

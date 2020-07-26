@@ -12,6 +12,11 @@ extent_bbox_parameters = {
         'extent': -1,
         'return_value': (-10, -10, 10, 10)
     },
+    2: {
+        'bbox': (),
+        'extent': 1,
+        'return_value': (-1, -1, 1, 1)
+    }
 }
 
 
@@ -50,6 +55,21 @@ bbox_union_parameters = {
         'bbox_a': (2, -10, 10, -3),
         'bbox_b': (-1, -1, 1, 1),
         'return_value': (-1, -10, 10, 1)
+    },
+    7: {
+        'bbox_a': (),
+        'bbox_b': (-1, -1, 1, 1),
+        'return_value': (-1, -1, 1, 1)
+    },
+    8: {
+        'bbox_a':  (2, -10, 10, -3),
+        'bbox_b': (),
+        'return_value': (2, -10, 10, -3)
+    },
+    9: {
+        'bbox_a':  (),
+        'bbox_b': (),
+        'return_value': ()
     }
 
 }

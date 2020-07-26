@@ -197,19 +197,22 @@ def geometry_to_geometry_collection(geometry, geometry_type_filter=None, bbox=Tr
 
                     if bbox:
                         if 'bbox' not in geometry:
-                            bbox = coordinates_to_bbox(geometry['coordinates'])
+                            bbox_geometry = coordinates_to_bbox(geometry['coordinates'])
 
                             if not bbox_geometry_collection:
-                                bbox_geometry_collection = bbox
+                                bbox_geometry_collection = bbox_geometry
                             else:
-                                bbox_geometry_collection = bbox_union(bbox_geometry_collection, bbox)
-                            geometry_in_collection['bbox'] = bbox
+                                bbox_geometry_collection = bbox_union(bbox_geometry, bbox_geometry_collection)
+
+                            if bbox and bbox_geometry:
+                                geometry_in_collection['bbox'] = bbox_geometry
                     # write geometry in list
                     geometry_list[i_geom] = geometry_in_collection
 
             geometry_collection = {'type': 'GeometryCollection', 'geometries': geometry_list}
             if bbox:
-                geometry_collection['bbox'] = bbox_geometry_collection
+                if bbox_geometry_collection:
+                    geometry_collection['bbox'] = bbox_geometry_collection
         else:
             geometry_collection = {'type': 'GeometryCollection', 'geometries': []}
 
@@ -294,7 +297,10 @@ def format_coordinates(coordinates_list_tuple,
         if format_to_type:
             output_coordinates_list_tuple = format_to_type(output_coordinates_list_tuple)
     else:
-        output_coordinates_list_tuple = format_to_type
+        if format_to_type == list:
+            output_coordinates_list_tuple = []
+        else:
+            output_coordinates_list_tuple = ()
 
     return output_coordinates_list_tuple
 
@@ -1163,3 +1169,6 @@ def force_rhr(polygon_geometry):
         raise Exception('geometry must be POLYGON or MULTIPOLYGON')
 
     return output_geometry
+
+if __name__ == '__main__':
+    print(geometry_to_geometry_collection({'type': 'GeometryCollection', 'geometries': [{'type': 'Polygon', 'coordinates': []}]}, bbox=True))
