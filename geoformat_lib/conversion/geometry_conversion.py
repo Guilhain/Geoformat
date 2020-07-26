@@ -1129,7 +1129,7 @@ def force_rhr(polygon_geometry):
         else:
             output_coordinates = [None]
         # loop on each part of polygon
-        for i_geom, geometry in enumerate(multi_geometry_to_single_geometry(polygon_geometry)):
+        for i_geom, geometry in enumerate(multi_geometry_to_single_geometry(polygon_geometry, bbox=False)):
             output_ring = [None] * len(geometry['coordinates'])
             # loop on each ring
             for i_ring, ring_coordinates in enumerate(geometry['coordinates']):
