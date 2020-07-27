@@ -2200,7 +2200,7 @@ def coordinates_to_centroid(coordinates, precision=None):
 # GRID INDEX
 #
 ########################################################################################################################
-def bbox_to_g_id(bbox, mesh_size, x_grid_origin=0., y_grid_origin=0.):
+def bbox_to_g_id(bbox, mesh_size, x_grid_origin=0., y_grid_origin=0., grid_precision=None):
     """
     This function allow to find, with bbox coordinates, grid index identifier (g_id) to witch it begins.
 
@@ -2230,8 +2230,8 @@ def bbox_to_g_id(bbox, mesh_size, x_grid_origin=0., y_grid_origin=0.):
     # recuperate g_id and bbox associate
     g_id_min = (id_x_min, id_y_min)
     g_id_max = (id_x_max, id_y_max)
-    bbox_g_id_min = g_id_to_bbox(g_id_min, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin)
-    bbox_g_id_max = g_id_to_bbox(g_id_max, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin)
+    bbox_g_id_min = g_id_to_bbox(g_id_min, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin, grid_precision=grid_precision)
+    bbox_g_id_max = g_id_to_bbox(g_id_max, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin, grid_precision=grid_precision)
 
     # test point position for x_min, y_min if point touch boundary we must change id_x_min and/or id_y_min
     point_position, point_direction = point_bbox_position((x_min, y_min), bbox_g_id_min)
@@ -2270,7 +2270,7 @@ def bbox_to_g_id(bbox, mesh_size, x_grid_origin=0., y_grid_origin=0.):
             yield (x_step, y_step)
 
 
-def point_to_g_id(point, mesh_size, x_grid_origin=0., y_grid_origin=0.):
+def point_to_g_id(point, mesh_size, x_grid_origin=0., y_grid_origin=0., grid_precision=None):
     """
     This function return grid id (g_id) for a given point
 
@@ -2282,7 +2282,7 @@ def point_to_g_id(point, mesh_size, x_grid_origin=0., y_grid_origin=0.):
     """
     bbox = point + point
 
-    for g_id in bbox_to_g_id(bbox, mesh_size, x_grid_origin, y_grid_origin):
+    for g_id in bbox_to_g_id(bbox, mesh_size, x_grid_origin, y_grid_origin, grid_precision=grid_precision):
         yield g_id
 
 
@@ -2314,7 +2314,7 @@ def g_id_to_point(g_id, mesh_size, position='center', x_grid_origin=0., y_grid_o
     return x, y
 
 
-def g_id_to_bbox(g_id, mesh_size, x_grid_origin=0., y_grid_origin=0., precision=8):
+def g_id_to_bbox(g_id, mesh_size, x_grid_origin=0., y_grid_origin=0., grid_precision=None):
     """
     This fucntion return the bbox associate to a given g_id (grid id).
     If the grid origin is different to 0. you have to indicate the origin's coordinates (x_grid_origin or y_grid_origin)
@@ -2323,7 +2323,7 @@ def g_id_to_bbox(g_id, mesh_size, x_grid_origin=0., y_grid_origin=0., precision=
     :param mesh_size: size of mesh
     :param x_grid_origin: coordinate in x of grid origin point
     :param y_grid_origin: coordinate in y of grid origin point
-    :param precision: is the number of digits after the decimal point that we want keep.
+    :param grid_precision: is the number of digits after the decimal point that we want keep.
     :return: bbox of g_id
     """
     (x_id, y_id) = g_id
@@ -2339,10 +2339,10 @@ def g_id_to_bbox(g_id, mesh_size, x_grid_origin=0., y_grid_origin=0., precision=
         bbox_y_min = y_grid_origin + bbox_y_min
         bbox_y_max = y_grid_origin + bbox_y_max
 
-    if precision:
-        return round(bbox_x_min, precision), round(bbox_y_min, precision), round(bbox_x_max, precision), round(bbox_y_max, precision)
+    if grid_precision:
+        return round(bbox_x_min, grid_precision), round(bbox_y_min, grid_precision), round(bbox_x_max, grid_precision), round(bbox_y_max, grid_precision)
     else:
-        return round(bbox_x_min), round(bbox_y_min), round(bbox_x_max), round(bbox_y_max)
+        return bbox_x_min, bbox_y_min, bbox_x_max, bbox_y_max
 
 
 def create_grid_index(geolayer, mesh_size=None, x_grid_origin=0, y_grid_origin=0):

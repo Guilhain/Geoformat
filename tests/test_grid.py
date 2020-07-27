@@ -87,65 +87,74 @@ point_to_g_id_parameters = {
         "mesh_size": 2.35,
         "x_grid_origin": 0,
         "y_grid_origin": 0,
-        "return_value": ((-15, 11), (-15, 12))
+        "grid_precision": None,
+        "return_value": (((-15, 12),))
     },
     12: {
+        "point": (-33.07, 28.2),
+        "mesh_size": 2.35,
+        "x_grid_origin": 0,
+        "y_grid_origin": 0,
+        "grid_precision": 8,
+        "return_value": ((-15, 11), (-15, 12))
+    },
+    13: {
         "point": (0, 0),
         "mesh_size": 2,
         "x_grid_origin": 0,
         "y_grid_origin": 0,
         "return_value": ((-1, -1), (-1, 0), (0, -1), (0, 0))
     },
-    13: {
+    14: {
         "point": (0, 1),
         "mesh_size": 2,
         "x_grid_origin": 0,
         "y_grid_origin": 0,
         "return_value": ((-1, 0), (0, 0))
     },
-    14: {
+    15: {
         "point": (1, 1),
         "mesh_size": 2,
         "x_grid_origin": 0,
         "y_grid_origin": 0,
         "return_value": ((0, 0),)
     },
-    15: {
+    16: {
         "point": (1, 0),
         "mesh_size": 2,
         "x_grid_origin": 0,
         "y_grid_origin": 0,
         "return_value": ((0, -1), (0, 0))
     },
-    16: {
+    17: {
         "point": (1, -1),
         "mesh_size": 2,
         "x_grid_origin": 0,
         "y_grid_origin": 0,
         "return_value": ((0, -1),)
     },
-    17: {
+    18: {
         "point": (0, -1),
         "mesh_size": 2,
         "x_grid_origin": 0,
         "y_grid_origin": 0,
         "return_value": ((-1, -1), (0, -1))
     },
-    18: {
+    19: {
         "point": (-1, -1),
         "mesh_size": 2,
         "x_grid_origin": 0,
         "y_grid_origin": 0,
         "return_value": ((-1, -1),)
     },
-    19: {
+    20: {
         "point": (-1, 0),
         "mesh_size": 2,
         "x_grid_origin": 0,
         "y_grid_origin": 0,
         "return_value": ((-1, -1), (-1, 0))
     },
-    20: {
+    21: {
         "point": (-1, 1),
         "mesh_size": 2,
         "x_grid_origin": 0,
@@ -291,7 +300,7 @@ def test_alea_point_to_g_id_to_bbox(nb_iteration):
         if mesh_size < 1:
             mesh_size = 1
         for g_id in geoformat.point_to_g_id(test_point, mesh_size):
-            test_bbox = geoformat.g_id_to_bbox(g_id, mesh_size, precision=nb_round+1)
+            test_bbox = geoformat.g_id_to_bbox(g_id, mesh_size, grid_precision=nb_round + 1)
             cnt_loop += 1
             if not geoformat.point_intersects_bbox(test_point, test_bbox):
                 print(test_point, mesh_size)
@@ -312,7 +321,7 @@ def test_alea_segment_to_g_id_to_bbox(nb_iteration):
             mesh_size = 1.
         segment_bbox = geoformat.segment_to_bbox(segment)
         for g_id in geoformat.bbox_to_g_id(segment_bbox, mesh_size):
-            test_bbox = geoformat.g_id_to_bbox(g_id, mesh_size, precision=nb_round+1)
+            test_bbox = geoformat.g_id_to_bbox(g_id, mesh_size, grid_precision=nb_round+1)
             cnt_loop += 1
             if not geoformat.bbox_intersects_bbox(segment_bbox, test_bbox):
                 print(segment, segment_bbox, test_bbox, g_id, mesh_size)
@@ -332,7 +341,7 @@ def test_alea_bbox_to_g_id_to_bbox(nb_iteration):
         if mesh_size < 1:
             mesh_size = 1.
         for g_id in geoformat.bbox_to_g_id(test_bbox_a, mesh_size):
-            test_bbox_b = geoformat.g_id_to_bbox(g_id, mesh_size, precision=nb_round+1)
+            test_bbox_b = geoformat.g_id_to_bbox(g_id, mesh_size, grid_precision=nb_round+1)
             cnt_loop += 1
             if not geoformat.bbox_intersects_bbox(test_bbox_a, test_bbox_b):
                 print(test_bbox_a, test_bbox_b, g_id, mesh_size)
