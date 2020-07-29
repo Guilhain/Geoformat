@@ -44,6 +44,7 @@ from geoformat_lib.conf.driver_variable import (
     OGR_FORMAT_XLSX,
     OGR_FORMAT_ESRI_SHAPEFILE,
     OGR_DRIVER_NAMES)
+
 from geoformat_lib.conf.geometry_variable import GEOMETRY_TYPE, GEOMETRY_CODE_TO_GEOMETRY_TYPE, GEOFORMAT_GEOMETRY_TYPE
 
 # predicates
@@ -73,7 +74,11 @@ from geoformat_lib.geoprocessing.geoparameters.lines import line_parameters, per
 from geoformat_lib.geoprocessing.geoparameters import boundaries
 
 # geoparameters -> bbox
-from geoformat_lib.geoprocessing.geoparameters.bbox import bbox_union, extent_bbox
+from geoformat_lib.geoprocessing.geoparameters.bbox import (
+    bbox_union,
+    extent_bbox,
+    point_bbox_position
+)
 
 # geometry conversion
 from geoformat_lib.conversion.geometry_conversion import (
@@ -108,7 +113,18 @@ from geoformat_lib.explore_data.print_data import (
     print_metadata_field_table
 )
 # random geometries
-from geoformat_lib.explore_data.random_geometry import random_point, random_segment, random_bbox
+from geoformat_lib.explore_data.random_geometry import (
+    random_point,
+    random_segment,
+    random_bbox
+)
+
+# grid index
+from geoformat_lib.index.geometry.grid import (
+    bbox_to_g_id,
+    g_id_to_bbox,
+    create_grid_index
+)
 
 __version__ = 20200726
 
@@ -2094,83 +2110,6 @@ def get_geocontainer_extent(geocontainer):
     return geocontainer_extent
 
 
-def point_bbox_position(point, bbox):
-    """
-    Return point position and sector (NW, N, NE, W, E, SW, S, SE) in regard to given bbox.
-
-    Diagram showing sectors's position around a bbox :
-
-       NW  |   N  |  NE
-    -------+------+-------
-        W  | bbox |   E
-    -------+------+-------
-       SW  |   S  |  SE
-
-    3 position possibilities and sectors configuration :
-        * Boundary : and side of bbox boundary (N, S, E, W) or corner (NW, NE, SW, SE)
-        * Exterior : (NW, N, NE, W, E, SW, S, SE)
-        * Interior : None
-
-    """
-
-    (pt_x, pt_y) = point
-    (x_min, y_min, x_max, y_max) = bbox
-
-    # North
-    if (pt_x > x_min and pt_x < x_max) and (pt_y >= y_max):
-        if pt_y == y_max:
-            position = ('Boundary', 'N')
-        else:
-            position = ('Exterior', 'N')
-    # South
-    elif (pt_x > x_min and pt_x < x_max) and (pt_y <= y_min):
-        if pt_y == y_min:
-            position = ('Boundary', 'S')
-        else:
-            position = ('Exterior', 'S')
-    # Est
-    elif pt_x >= x_max and (pt_y > y_min and pt_y < y_max):
-        if pt_x == x_max:
-            position = ('Boundary', 'E')
-        else:
-            position = ('Exterior', 'E')
-    # West
-    elif pt_x <= x_min and (pt_y > y_min and pt_y < y_max):
-        if pt_x == x_min:
-            position = ('Boundary', 'W')
-        else:
-            position = ('Exterior', 'W')
-    # North-West
-    elif pt_x <= x_min and pt_y >= y_max:
-        if pt_x == x_min and pt_y == y_max:
-            position = ('Boundary', 'NW')
-        else:
-            position = ('Exterior', 'NW')
-    # North-Est
-    elif pt_x >= x_max and pt_y >= y_max:
-        if pt_x == x_max and pt_y == y_max:
-            position = ('Boundary', 'NE')
-        else:
-            position = ('Exterior', 'NE')
-    # South-Est
-    elif pt_x >= x_max and pt_y <= y_min:
-        if pt_x == x_max and pt_y == y_min:
-            position = ('Boundary', 'SE')
-        else:
-            position = ('Exterior', 'SE')
-    # South-West
-    elif pt_x <= x_min and pt_y <= y_min:
-        if pt_x == x_min and pt_y == y_min:
-            position = ('Boundary', 'SW')
-        else:
-            position = ('Exterior', 'SW')
-    # Point in bbox
-    else:
-        position = ('Interior', None)
-
-    return position
-
-
 def coordinates_to_centroid(coordinates, precision=None):
     """
     Return the centroid of given coordinates list or tuple
@@ -2193,266 +2132,6 @@ def coordinates_to_centroid(coordinates, precision=None):
         centroid = (round(centroid[0], precision), round(centroid[1], precision))
 
     return centroid
-
-
-########################################################################################################################
-#
-# GRID INDEX
-#
-########################################################################################################################
-def bbox_to_g_id(bbox, mesh_size, x_grid_origin=0., y_grid_origin=0., grid_precision=None):
-    """
-    This function allow to find, with bbox coordinates, grid index identifier (g_id) to witch it begins.
-
-    :param bbox [list/tuple]: bbox
-    :param mesh_size [int]: mesh size
-    :param x_grid_origin: x-coordinates of the original point from which the index is constructed
-    :param y_grid_origin: y-coordinates of the original point from which the index is constructed
-
-    :return: g_id [tuple] : identifiant de la maille intersecté par la bbox
-    """
-
-    (x_min, y_min, x_max, y_max) = bbox
-    # gives x_g_id, y_g_id for bbox extremity
-    id_x_min = int((x_min - x_grid_origin) / mesh_size)
-    if x_min - x_grid_origin < 0:
-        id_x_min -= 1
-    id_x_max = int((x_max - x_grid_origin) / mesh_size)
-    if x_max - x_grid_origin < 0:
-        id_x_max -= 1
-    id_y_min = int((y_min - y_grid_origin) / mesh_size)
-    if y_min - y_grid_origin < 0:
-        id_y_min -= 1
-    id_y_max = int((y_max - y_grid_origin) / mesh_size)
-    if y_max - y_grid_origin < 0:
-        id_y_max -= 1
-
-    # recuperate g_id and bbox associate
-    g_id_min = (id_x_min, id_y_min)
-    g_id_max = (id_x_max, id_y_max)
-    bbox_g_id_min = g_id_to_bbox(g_id_min, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin, grid_precision=grid_precision)
-    bbox_g_id_max = g_id_to_bbox(g_id_max, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin, grid_precision=grid_precision)
-
-    # test point position for x_min, y_min if point touch boundary we must change id_x_min and/or id_y_min
-    point_position, point_direction = point_bbox_position((x_min, y_min), bbox_g_id_min)
-    if point_position.upper() == 'BOUNDARY':  # 'Boundary':
-        if point_direction.upper() == 'S':
-            id_y_min += - 1
-        if point_direction.upper() == 'W':
-            id_x_min += - 1
-        if point_direction.upper() == "NW":
-            id_x_min += - 1
-        if point_direction.upper() == "SW":
-            id_x_min += - 1
-            id_y_min += - 1
-        if point_direction.upper() == "SE":
-            id_y_min += - 1
-
-    # test point position for x_max, y_max if point touch boundary we must change id_x_max and/or id_y_max
-    point_position, point_direction = point_bbox_position((x_max, y_max), bbox_g_id_max)
-
-    if point_position == 'Boundary':
-        if point_direction == 'N':
-            id_y_max += 1
-        if point_direction == 'E':
-            id_x_max += 1
-        if point_direction == "NE":
-            id_x_max += 1
-            id_y_max += 1
-        if point_direction == "NW":
-            id_y_max += 1
-        if point_direction == "SE":
-            id_x_max += 1
-
-    # double loop sendind all g_id intersecting bbox
-    for x_step in range(id_x_min, id_x_max + 1):
-        for y_step in range(id_y_min, id_y_max + 1):
-            yield (x_step, y_step)
-
-
-def point_to_g_id(point, mesh_size, x_grid_origin=0., y_grid_origin=0., grid_precision=None):
-    """
-    This function return grid id (g_id) for a given point
-
-    :param point: 
-    :param mesh_size: 
-    :param x_grid_origin: 
-    :param y_grid_origin: 
-    :return: 
-    """
-    bbox = point + point
-
-    for g_id in bbox_to_g_id(bbox, mesh_size, x_grid_origin, y_grid_origin, grid_precision=grid_precision):
-        yield g_id
-
-
-def g_id_to_point(g_id, mesh_size, position='center', x_grid_origin=0., y_grid_origin=0.):
-    """
-    This function return a coordinates point to given g_id (g_id). Obviously since it is a grid, the position of the
-    point can be specified between this values ('center', 'NE', 'NW', 'SE',  'SW').
-
-    If the grid origin is different to 0. you have to indicate the origin's coordinates (x_grid_origin or y_grid_origin)
-    """
-
-    x_min, y_min, x_max, y_max = g_id_to_bbox(g_id, mesh_size)
-
-    if position.upper() == 'CENTER':
-        x, y = (x_min + x_max) / 2., (y_min + y_max) / 2.
-    if position.upper() == 'NE':
-        x, y = x_max, y_max
-    if position.upper() == 'NW':
-        x, y = x_min, y_max
-    if position.upper() == 'SE':
-        x, y = x_max, y_min
-    if position.upper() == 'SW':
-        x, y = x_min, y_min
-
-    if x_grid_origin != 0.0 or y_grid_origin != 0.:
-        x += x_grid_origin
-        y += y_grid_origin
-
-    return x, y
-
-
-def g_id_to_bbox(g_id, mesh_size, x_grid_origin=0., y_grid_origin=0., grid_precision=None):
-    """
-    This fucntion return the bbox associate to a given g_id (grid id).
-    If the grid origin is different to 0. you have to indicate the origin's coordinates (x_grid_origin or y_grid_origin)
-
-    :param g_id: grid mesh identifier
-    :param mesh_size: size of mesh
-    :param x_grid_origin: coordinate in x of grid origin point
-    :param y_grid_origin: coordinate in y of grid origin point
-    :param grid_precision: is the number of digits after the decimal point that we want keep.
-    :return: bbox of g_id
-    """
-    (x_id, y_id) = g_id
-    x_id, y_id = float(x_id), float(y_id)
-    bbox_x_min = x_id * mesh_size
-    bbox_x_max = (x_id + 1) * mesh_size
-    bbox_y_min = y_id * mesh_size
-    bbox_y_max = (y_id + 1) * mesh_size
-
-    if x_grid_origin != 0. or y_grid_origin != 0.:
-        bbox_x_min = x_grid_origin + bbox_x_min
-        bbox_x_max = x_grid_origin + bbox_x_max
-        bbox_y_min = y_grid_origin + bbox_y_min
-        bbox_y_max = y_grid_origin + bbox_y_max
-
-    if grid_precision:
-        return round(bbox_x_min, grid_precision), round(bbox_y_min, grid_precision), round(bbox_x_max, grid_precision), round(bbox_y_max, grid_precision)
-    else:
-        return bbox_x_min, bbox_y_min, bbox_x_max, bbox_y_max
-
-
-def create_grid_index(geolayer, mesh_size=None, x_grid_origin=0, y_grid_origin=0):
-    """
-    Create a grid index for a geolayer at a mesh size (deduce automatically or given in input).
-    You have also possibility to determine the origin point of the frame on which the grid is constructed (by default
-    0, 0).
-
-    This function return a dictionnary with this structure : {
-        'metadata : {
-            'type' :  type of index
-            'mesh_size': size of mesh (like in parameters or computed by this function if uninformed)
-            'x_grid_origin': grid frame x origin coordinates
-            'y_grid_origin': grid frame y origin coordinates
-        'index' : {
-            (coordinates of mesh): [list with geolayer i_feat where bbox intersects mesh]
-        }
-
-    :param geolayer:
-    :param mesh_size: size of mesh
-    :param x_grid_origin: x origin of grid frame
-    :param y_grid_origin: y origin of grid frame
-    :return: grid index dict (structure describe above)
-    """
-    
-    # first define mesh size if not yet define
-    if not mesh_size:
-        # we deduce mean hight and width for all features
-        size_x, size_y = 0, 0
-        first_point = False
-        for i, i_feat in enumerate(geolayer['features']):
-            feature = geolayer['features'][i_feat]
-
-            # if feature is serialized
-            if 'feature_serialize' in geolayer['metadata']:
-                if geolayer['metadata']['feature_serialize']:
-                    feature = eval(feature)
-            # get bbox
-            try:
-                bbox = feature['geometry']['bbox']
-            except KeyError:
-                bbox = coordinates_to_bbox(feature['geometry']['coordinates'])
-                feature['geometry']['bbox'] = bbox
-
-            # if geometry type is point there is no dimension in same bbox (no lenght / no width) we have to compare
-            #  with others points bbox
-            if feature['geometry']['type'] == 'Point':
-                if not first_point:
-                    old_point_bbox = bbox
-                    first_point = True
-                else:
-                    size_x += abs(bbox[2] - old_point_bbox[2])
-                    size_y += abs(bbox[3] - old_point_bbox[3])
-                    old_point_bbox = bbox
-
-            else:
-                size_x += bbox[2] - bbox[0]
-                size_y += bbox[3] - bbox[1]
-
-        mesh_size = max(size_x / len(geolayer['features']), size_y / len(geolayer['features']))
-
-    index_dict = {}
-    index_dict['metadata'] = {'type': 'grid',
-                              'mesh_size': mesh_size,
-                              'x_grid_origin': x_grid_origin,
-                              'y_grid_origin': y_grid_origin}
-    index_dict['index'] = {}
-
-    for i_feat in geolayer['features']:
-        feature = geolayer['features'][i_feat]
-
-        # if feature is serialized
-        if 'feature_serialize' in geolayer['metadata']:
-            if geolayer['metadata']['feature_serialize']:
-                feature = eval(feature)
-
-        geom = feature['geometry']
-
-        if 'bbox' in geom.keys():
-            bbox_geom = geom['bbox']
-        else:
-            coordinates = geom['coordinates']
-            bbox_geom = coordinates_to_bbox(coordinates)
-
-        # for each grid identifier (g_id) we add in grid_idx_dico entity identifier (i_feat)
-        for g_id in bbox_to_g_id(bbox_geom, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin):
-            try:
-                index_dict['index'][g_id].append(i_feat)
-            except KeyError:
-                index_dict['index'][g_id] = [i_feat]
-
-    return index_dict
-
-
-def g_id_neighbor_in_grid_index(g_id, grid_index, nb_mesh=1):
-    """
-    Return g_id neigbhor if exists in given grid index at a distance of n mesh
-    """
-
-    (x_g_id, y_g_id) = g_id
-
-    x_min = x_g_id - nb_mesh
-    x_max = x_g_id + nb_mesh + 1
-    y_min = y_g_id - nb_mesh
-    y_max = y_g_id + nb_mesh + 1
-    for x_g_id in range(x_min, x_max):
-        for y_g_id in range(y_min, y_max):
-            neighbor_g_id = x_g_id, y_g_id
-            if neighbor_g_id in grid_index['index']:
-                yield neighbor_g_id
 
 
 ########################################################################################################################
