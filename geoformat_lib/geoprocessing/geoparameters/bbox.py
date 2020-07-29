@@ -41,3 +41,80 @@ def bbox_union(bbox_a, bbox_b):
 
     return bbox
 
+
+def point_bbox_position(point, bbox):
+    """
+    Return point position and sector (NW, N, NE, W, E, SW, S, SE) in regard to given bbox.
+
+    Diagram showing sectors's position around a bbox :
+
+       NW  |   N  |  NE
+    -------+------+-------
+        W  | bbox |   E
+    -------+------+-------
+       SW  |   S  |  SE
+
+    3 position possibilities and sectors configuration :
+        * Boundary : and side of bbox boundary (N, S, E, W) or corner (NW, NE, SW, SE)
+        * Exterior : (NW, N, NE, W, E, SW, S, SE)
+        * Interior : None
+
+    """
+
+    (pt_x, pt_y) = point
+    (x_min, y_min, x_max, y_max) = bbox
+
+    # North
+    if (pt_x > x_min and pt_x < x_max) and (pt_y >= y_max):
+        if pt_y == y_max:
+            position = ('Boundary', 'N')
+        else:
+            position = ('Exterior', 'N')
+    # South
+    elif (pt_x > x_min and pt_x < x_max) and (pt_y <= y_min):
+        if pt_y == y_min:
+            position = ('Boundary', 'S')
+        else:
+            position = ('Exterior', 'S')
+    # Est
+    elif pt_x >= x_max and (pt_y > y_min and pt_y < y_max):
+        if pt_x == x_max:
+            position = ('Boundary', 'E')
+        else:
+            position = ('Exterior', 'E')
+    # West
+    elif pt_x <= x_min and (pt_y > y_min and pt_y < y_max):
+        if pt_x == x_min:
+            position = ('Boundary', 'W')
+        else:
+            position = ('Exterior', 'W')
+    # North-West
+    elif pt_x <= x_min and pt_y >= y_max:
+        if pt_x == x_min and pt_y == y_max:
+            position = ('Boundary', 'NW')
+        else:
+            position = ('Exterior', 'NW')
+    # North-Est
+    elif pt_x >= x_max and pt_y >= y_max:
+        if pt_x == x_max and pt_y == y_max:
+            position = ('Boundary', 'NE')
+        else:
+            position = ('Exterior', 'NE')
+    # South-Est
+    elif pt_x >= x_max and pt_y <= y_min:
+        if pt_x == x_max and pt_y == y_min:
+            position = ('Boundary', 'SE')
+        else:
+            position = ('Exterior', 'SE')
+    # South-West
+    elif pt_x <= x_min and pt_y <= y_min:
+        if pt_x == x_min and pt_y == y_min:
+            position = ('Boundary', 'SW')
+        else:
+            position = ('Exterior', 'SW')
+    # Point in bbox
+    else:
+        position = ('Interior', None)
+
+    return position
+
