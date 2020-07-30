@@ -100,25 +100,25 @@ point_vs_segment_distance_parameters = {
     4: {
         'point': (0, 4),
         'segment': ((-5, 4), (5, 4)),
-        'distance_function': geoformat.manhattan_distance,
+        'distance_function': manhattan_distance,
         'return_value': 0,
     },
     5: {
         'point': (0, 3),
         'segment': ((-5, 4), (5, 4)),
-        'distance_function': geoformat.manhattan_distance,
+        'distance_function': manhattan_distance,
         'return_value': 1
     },
     6: {
         'point': (6, 1),
         'segment': ((-5, 4), (5, 4)),
-        'distance_function': geoformat.manhattan_distance,
+        'distance_function': manhattan_distance,
         'return_value': 4
     },
     7: {
         'point': (6, 3),
         'segment': ((-5, 4), (5, 4)),
-        'distance_function': geoformat.manhattan_distance,
+        'distance_function': manhattan_distance,
         'return_value': 2
     }
 }
