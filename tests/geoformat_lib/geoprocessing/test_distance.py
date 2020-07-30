@@ -1,4 +1,9 @@
-import geoformat
+from geoformat_lib.geoprocessing.distance import (
+    euclidean_distance,
+    manhattan_distance,
+    euclidean_distance_point_vs_segment,
+    point_vs_segment_distance
+)
 from tests.test_all import test_function
 
 
@@ -119,13 +124,13 @@ point_vs_segment_distance_parameters = {
 }
 
 # euclidean_distance
-print(test_function(geoformat.euclidean_distance, euclidean_distance_parameters))
+print(test_function(euclidean_distance, euclidean_distance_parameters))
 
 # manhattan_distance
-print(test_function(geoformat.manhattan_distance, manhattan_distance_parameters))
+print(test_function(manhattan_distance, manhattan_distance_parameters))
 
 # euclidean_distance_point_vs_segment
-print(test_function(geoformat.euclidean_distance_point_vs_segment, euclidean_distance_point_vs_segment_parameters))
+print(test_function(euclidean_distance_point_vs_segment, euclidean_distance_point_vs_segment_parameters))
 
 # point_vs_segment_distance
-print(test_function(geoformat.point_vs_segment_distance, point_vs_segment_distance_parameters))
+print(test_function(point_vs_segment_distance, point_vs_segment_distance_parameters))
