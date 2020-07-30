@@ -1,4 +1,3 @@
-import geoformat
 
 from geoformat_lib.conversion.geometry_conversion import (
     geometry_to_geometry_collection,
