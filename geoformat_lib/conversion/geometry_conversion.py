@@ -1,6 +1,10 @@
 import copy
 
-from osgeo import ogr
+try:
+    from osgeo import ogr
+except:
+    pass
+
 
 import geoformat_lib.conf.geometry_variable
 from geoformat_lib.conf.geometry_variable import GEOMETRY_CODE_TO_GEOMETRY_TYPE
@@ -1169,6 +1173,3 @@ def force_rhr(polygon_geometry):
         raise Exception('geometry must be POLYGON or MULTIPOLYGON')
 
     return output_geometry
-
-if __name__ == '__main__':
-    print(geometry_to_geometry_collection({'type': 'GeometryCollection', 'geometries': [{'type': 'Polygon', 'coordinates': []}]}, bbox=True))
