@@ -77,17 +77,17 @@ point_bbox_position_parameters = {
     0: {
         "point": (-10, 10),
         "bbox": (-10, -10, 10, 10),
-        "return_value":  ('Interior', None)
+        "return_value":  ('Boundary', 'NW')
     },
     1: {
         "point": (-10, 0),
         "bbox": (-10, -10, 10, 10),
-        "return_value":  ('Interior', None)
+        "return_value":  ('Boundary', 'W')
     },
     2: {
         "point": (10, 5),
         "bbox": (-10, -10, 10, 10),
-        "return_value":  ('Interior', None)
+        "return_value":  ('Boundary', 'E')
     },
     3: {
         "point": (0, 0),
@@ -97,42 +97,42 @@ point_bbox_position_parameters = {
     4: {
         "point": (-11, 11),
         "bbox": (-10, -10, 10, 10),
-        "return_value":  ('Exterior', None)
+        "return_value":  ('Exterior', 'NW')
     },
     5: {
-        "point": (0, 0),
+        "point": (0, 11),
         "bbox": (-10, -10, 10, 10),
-        "return_value":  ('Exterior', None)
+        "return_value":  ('Exterior', 'N')
     },
     6: {
-        "point": (0, 0),
+        "point": (11, 11),
         "bbox": (-10, -10, 10, 10),
-        "return_value":  ('Exterior', None)
+        "return_value":  ('Exterior', 'NE')
     },
     7: {
-        "point": (0, 0),
+        "point": (11, 0),
         "bbox": (-10, -10, 10, 10),
-        "return_value":  ('Exterior', None)
+        "return_value":  ('Exterior', 'E')
     },
     8: {
-        "point": (0, 0),
+        "point": (11, -11),
         "bbox": (-10, -10, 10, 10),
-        "return_value":  ('Exterior', None)
+        "return_value":  ('Exterior', 'SE')
     },
     9: {
-        "point": (0, 0),
+        "point": (0, -11),
         "bbox": (-10, -10, 10, 10),
-        "return_value":  ('Exterior', None)
+        "return_value":  ('Exterior', 'S')
     },
     10: {
-        "point": (0, 0),
+        "point": (-11, -11),
         "bbox": (-10, -10, 10, 10),
-        "return_value":  ('Exterior', None)
+        "return_value":  ('Exterior', 'SW')
     },
     11: {
-        "point": (0, 0),
+        "point": (-11, 0),
         "bbox": (-10, -10, 10, 10),
-        "return_value":  ('Exterior', None)
+        "return_value":  ('Exterior', 'W')
     },
 }
 
