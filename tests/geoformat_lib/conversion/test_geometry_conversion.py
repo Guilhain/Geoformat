@@ -1,5 +1,7 @@
 
 from geoformat_lib.conversion.geometry_conversion import (
+    bbox_to_envelope,
+    envelope_to_bbox,
     geometry_to_geometry_collection,
     format_coordinates,
     multi_geometry_to_single_geometry,
@@ -92,6 +94,10 @@ from tests.data.geometries import (
     GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES_WKT
 )
 from tests.test_all import test_function
+
+envelope_to_bbox_parameters = {
+    
+}
 
 geometry_to_geometry_collection_parameters = {
     0: {
