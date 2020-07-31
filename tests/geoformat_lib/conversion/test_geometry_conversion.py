@@ -96,7 +96,57 @@ from tests.data.geometries import (
 from tests.test_all import test_function
 
 envelope_to_bbox_parameters = {
-    
+    0: {
+        "envelope": (-10, 10, -10, 10),
+        "return_value": (-10, -10, 10, 10)
+    },
+    1: {
+        "envelope": (0, 10, 0, 10),
+        "return_value": (0, 0, 10, 10)
+    },
+    2: {
+        "envelope": (-10, 0, -10,  0),
+        "return_value": (-10, -10, 0, 0)
+    },
+    3: {
+        "envelope": (-10, -10, 10, 10),
+        "return_value": (-10, 10, -10, 10)
+    },
+    4: {
+        "envelope": (0, 0, 10, 10),
+        "return_value":  (0, 10, 0, 10)
+    },
+    5: {
+        "envelope": (-10, -10, 0, 0),
+        "return_value": (-10, 0, -10, 0)
+    }
+}
+
+bbox_to_envelope_parameters = {
+    0: {
+        "bbox": (-10, 10, -10, 10),
+        "return_value": (-10, -10, 10, 10)
+    },
+    1: {
+        "bbox": (0, 10, 0, 10),
+        "return_value": (0, 0, 10, 10)
+    },
+    2: {
+        "bbox": (-10, 0, -10, 0),
+        "return_value": (-10, -10, 0, 0)
+    },
+    3: {
+        "bbox": (-10, -10, 10, 10),
+        "return_value": (-10, 10, -10, 10)
+    },
+    4: {
+        "bbox": (0, 0, 10, 10),
+        "return_value":  (0, 10, 0, 10)
+    },
+    5: {
+        "bbox": (-10, -10, 0, 0),
+        "return_value": (-10, 0, -10, 0)
+    }
 }
 
 geometry_to_geometry_collection_parameters = {
@@ -1368,6 +1418,11 @@ force_rhr_parameters = {
     }
 }
 
+# bbox_to_envelope
+print(test_function(bbox_to_envelope, bbox_to_envelope_parameters))
+
+# envelope_to_bbox
+print(test_function(envelope_to_bbox, envelope_to_bbox_parameters))
 
 # geometry_to_geometry_collection
 print(test_function(geometry_to_geometry_collection, geometry_to_geometry_collection_parameters))
