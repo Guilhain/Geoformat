@@ -1,5 +1,8 @@
 import copy
 
+from geoformat_lib.conversion.coordinates_conversion import coordinates_to_2d_coordinates
+from geoformat_lib.conversion.bbox_conversion import bbox_extent_to_2d_bbox_extent
+
 try:
     from osgeo import ogr
 except:
@@ -44,19 +47,6 @@ upper_case_to_geometry_type = {
 }
 
 
-def bbox_extent_to_2d_bbox_extent(bbox_extent):
-    """
-    Convert a bbox or extent with 2 or more dimension to 2d extent
-
-    :param bbox_extent:  bbox or extent with 2d or more dimension
-    :return:  new bbox or extent with only 2 dimensions
-    """
-    mid_idx = int(len(bbox_extent) / 2)
-    bbox = (bbox_extent[0], bbox_extent[1], bbox_extent[mid_idx], bbox_extent[mid_idx + 1])
-
-    return bbox
-
-
 def geometry_type_to_2d_geometry_type(geometry_type):
     if 'POINT' in geometry_type.upper():
         new_geometry_type = 'Point'
@@ -73,29 +63,6 @@ def geometry_type_to_2d_geometry_type(geometry_type):
         new_geometry_type = 'Multi' + new_geometry_type
 
     return new_geometry_type
-
-
-def coordinates_to_2d_coordinates(coordinates_list):
-    """
-    Convert a coordinates list with x dimension to 2d dimension list
-
-    :param coordinates_list: list of coordinates with 2 or more dimension
-    :return: coordinates list with only 2 dimensions.
-    """
-
-    def convert_to_2d(_coordinates_list):
-
-        if isinstance(_coordinates_list[0][0], (int, float)):
-            return tuple((coordinate[0], coordinate[1]) for coordinate in _coordinates_list)
-        elif isinstance(_coordinates_list[0][0], (tuple, list)):
-            new_coordinates = [None] * len(_coordinates_list)
-            for i_coord, under_coordinates in enumerate(_coordinates_list):
-                new_coordinates[i_coord] = convert_to_2d(under_coordinates)
-            return new_coordinates
-        else:
-            print('error your geometry in input is not correct')
-
-    return convert_to_2d(coordinates_list)
 
 
 def geometry_to_2d_geometry(geometry, bbox=True):
@@ -124,34 +91,6 @@ def geometry_to_2d_geometry(geometry, bbox=True):
         return geometry_collection
     else:
         return geometry_collection['geometries'][0]
-
-
-def envelope_to_bbox(envelope):
-    """
-    Convert envelope to bbox
-        FYI :
-            envelope format (x_min, x_max, y_min, y_max)
-            bbox format (x_min, y_min, x_max, y_max)
-
-    :param envelope: input envelope
-    :return: (x_min, y_min, x_max, y_max)
-    """
-
-    return envelope[0], envelope[2], envelope[1], envelope[3]
-
-
-def bbox_to_envelope(bbox):
-    """
-    Convert bbox to envelope
-        FYI :
-            envelope format (x_min, x_max, y_min, y_max)
-            bbox format (x_min, y_min, x_max, y_max)
-
-    :param bbox: input bbox
-    :return: (x_min, x_max, y_min, y_max)
-    """
-
-    return bbox[0], bbox[2], bbox[1], bbox[3]
 
 
 def geometry_to_geometry_collection(geometry, geometry_type_filter=None, bbox=True):
@@ -221,92 +160,6 @@ def geometry_to_geometry_collection(geometry, geometry_type_filter=None, bbox=Tr
             geometry_collection = {'type': 'GeometryCollection', 'geometries': []}
 
     return geometry_collection
-
-
-def format_coordinates(coordinates_list_tuple,
-                       format_to_type=list,
-                       precision=None,
-                       delete_duplicate_following_coordinates=False
-                       ):
-    """
-    This function allow to :
-        - change type of coordinate's storage
-        - round coordinates
-        - delete duplicate following coordinates in 
-
-    
-    :param coordinates_list_tuple: tuple or list containing coordinates
-    :param format_to_type: coordinate storage data type (list (by default) or tuple)
-    :param precision: desired number of decimal for coordinates
-    :param delete_duplicate_following_coordinates: option to delete similar coordinates that follow each other
-    :return: formatted coordinates
-    """
-    # TODO add delete duplicated part
-    if coordinates_list_tuple:
-        output_coordinates_list_tuple = [None] * len(coordinates_list_tuple)
-        for i_coord, coordinates in enumerate(coordinates_list_tuple):
-            if isinstance(coordinates, (int, float)):
-                if precision is not None:
-                    coordinates = round(coordinates, precision)
-                coord_tuple = coordinates
-            elif isinstance(coordinates, (list, tuple)):
-                # here we first format type of storage of coordinates and precision
-                coord_tuple = format_coordinates(coordinates_list_tuple=coordinates,
-                                                 format_to_type=format_to_type,
-                                                 precision=precision,
-                                                 delete_duplicate_following_coordinates=delete_duplicate_following_coordinates)
-            else:
-                raise TypeError('must be list or tuple containing int or float')
-
-            # save result
-            output_coordinates_list_tuple[i_coord] = coord_tuple
-
-        # DELETE DUPLICATE FOLLOWING COORDINATES
-        # in step before if we reformat precision we can create duplicate coordinates then if
-        # delete_duplicate_following_coordinates is True we have to make a second scan of coordinates
-        # if we are at level of part of geometry (list that contains coordinates in it)
-        if delete_duplicate_following_coordinates is True and isinstance(output_coordinates_list_tuple[0], (list, tuple)) and isinstance(
-                output_coordinates_list_tuple[0][0], (int, float)):
-            # scan list of coordinates or list of list of coordinates (don't scan coordinate list)
-            # if coordinates
-            retype_to_tuple = False
-            # transform tuple to list (because we need to edit coordinates)
-            if isinstance(output_coordinates_list_tuple, tuple):
-                retype_to_tuple = True
-                output_coordinates_list_tuple = list(output_coordinates_list_tuple)
-
-            # try to find duplicate coordinates index
-            duplicate_coordinates_idx_list = []
-            for idx_inside_coord, inside_coordinates in enumerate(output_coordinates_list_tuple):
-                if idx_inside_coord == 0:
-                    duplicate_coordinates_idx_list = []
-                else:
-                    # if coordinates are same that previous index of coordinates is save in
-                    # duplicate_coordinates_idx_list (we delete this coordinates after the loop)
-                    if previous_coordinates == inside_coordinates:
-                        duplicate_coordinates_idx_list.append(idx_inside_coord)
-                previous_coordinates = inside_coordinates
-
-            # delete duplicate
-            if duplicate_coordinates_idx_list:
-                for idx in reversed(duplicate_coordinates_idx_list):
-                    del output_coordinates_list_tuple[idx]
-
-            # retype to tuple if output_coordinates_list_tuple is originaly a tuple
-            if retype_to_tuple is True:
-                output_coordinates_list_tuple = tuple(output_coordinates_list_tuple)
-
-        # FORMAT coordinates storage type
-        # reformat coordinates storage type (list or tuple)
-        if format_to_type:
-            output_coordinates_list_tuple = format_to_type(output_coordinates_list_tuple)
-    else:
-        if format_to_type == list:
-            output_coordinates_list_tuple = []
-        else:
-            output_coordinates_list_tuple = ()
-
-    return output_coordinates_list_tuple
 
 
 def multi_geometry_to_single_geometry(geometry, bbox=True):
