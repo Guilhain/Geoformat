@@ -46,6 +46,12 @@ upper_case_to_geometry_type = {
 
 
 def geometry_type_to_2d_geometry_type(geometry_type):
+    """Convert xD geometry type to 2D geometry type
+
+    :param geometry_type
+    :return 2d geometry type
+    """
+
     if 'POINT' in geometry_type.upper():
         new_geometry_type = 'Point'
     elif 'LINESTRING' in geometry_type.upper():
@@ -69,7 +75,7 @@ def geometry_to_2d_geometry(geometry, bbox=True):
 
     :param geometry: input geometry with 2 or more dimension
     :param bbox: boolean that indicate if we want or not the bbox information in geometry
-    :return: new geometry with 2 dimensions
+    :return new geometry with 2 dimensions
     """
     geometry_collection = geometry_to_geometry_collection(geometry, bbox=bbox, geometry_type_filter=geometry['type'])
     for i_geom, geom in enumerate(geometry_collection['geometries']):
