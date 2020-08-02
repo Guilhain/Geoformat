@@ -82,7 +82,7 @@ from geoformat_lib.geoprocessing.geoparameters.bbox import (
 
 # geometry conversion
 from geoformat_lib.conversion.geometry_conversion import (
-    _geometry_type_to_2d_geometry_type,
+    geometry_type_to_2d_geometry_type,
     geometry_to_2d_geometry,
     geometry_to_geometry_collection,
     multi_geometry_to_single_geometry,
