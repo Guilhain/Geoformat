@@ -1,26 +1,3 @@
-def coordinates_to_2d_coordinates(coordinates_list):
-    """
-    Convert a coordinates list with x dimension to 2d dimension list
-
-    :param coordinates_list: list of coordinates with 2 or more dimension
-    :return: coordinates list with only 2 dimensions.
-    """
-
-    def convert_to_2d(_coordinates_list):
-
-        if isinstance(_coordinates_list[0][0], (int, float)):
-            return tuple((coordinate[0], coordinate[1]) for coordinate in _coordinates_list)
-        elif isinstance(_coordinates_list[0][0], (tuple, list)):
-            new_coordinates = [None] * len(_coordinates_list)
-            for i_coord, under_coordinates in enumerate(_coordinates_list):
-                new_coordinates[i_coord] = convert_to_2d(under_coordinates)
-            return new_coordinates
-        else:
-            print('error your geometry in input is not correct')
-
-    return convert_to_2d(coordinates_list)
-
-
 def format_coordinates(coordinates_list_tuple,
                        format_to_type=list,
                        precision=None,
@@ -105,3 +82,26 @@ def format_coordinates(coordinates_list_tuple,
             output_coordinates_list_tuple = ()
 
     return output_coordinates_list_tuple
+
+
+def coordinates_to_2d_coordinates(coordinates_list):
+    """
+    Convert a coordinates list with x dimension to 2d dimension list
+
+    :param coordinates_list: list of coordinates with 2 or more dimension
+    :return: coordinates list with only 2 dimensions.
+    """
+
+    if coordinates_list:
+        if isinstance(coordinates_list[0], (int, float)):
+            new_coordinates = [coordinates_list[0], coordinates_list[1]]
+        elif isinstance(coordinates_list[0], (tuple, list)):
+            new_coordinates = [None] * len(coordinates_list)
+            for i_coord, under_coordinates in enumerate(coordinates_list):
+                new_coordinates[i_coord] = coordinates_to_2d_coordinates(under_coordinates)
+        else:
+            raise Exception('error your geometry in input is not correct')
+    else:
+        new_coordinates = []
+
+    return new_coordinates

@@ -1,8 +1,24 @@
-from geoformat_lib.conversion.coordinates_conversion import format_coordinates
+from geoformat_lib.conversion.coordinates_conversion import (
+    format_coordinates,
+    coordinates_to_2d_coordinates
+)
+
 from tests.data.coordinates import (
     coordinates_with_list,
     coordinates_with_tuple,
-    coordinates_with_duplicated_coordinates
+    coordinates_with_duplicated_coordinates,
+    point_coordinates,
+    linestring_coordinates,
+    polygon_coordinates,
+    multipoint_coordinates,
+    multilinestring_coordinates,
+    multipolygon_coordinates,
+    point_coordinates_3d,
+    linestring_coordinates_3d,
+    polygon_coordinates_3d,
+    multipoint_coordinates_3d,
+    multilinestring_coordinates_3d,
+    multipolygon_coordinates_3d,
 )
 from tests.test_all import test_function
 
@@ -210,5 +226,40 @@ format_coordinates_parameters = {
     },
 }
 
+coordinates_to_2d_coordinates_parameters = {
+    0: {
+        "coordinates_list": [],
+        "return_value": []
+    },
+    1: {
+        "coordinates_list": point_coordinates_3d,
+        "return_value": point_coordinates
+    },
+    2: {
+        "coordinates_list": linestring_coordinates_3d,
+        "return_value": linestring_coordinates
+    },
+    3: {
+        "coordinates_list": polygon_coordinates_3d,
+        "return_value": polygon_coordinates
+    },
+    4: {
+        "coordinates_list": multipoint_coordinates_3d,
+        "return_value": multipoint_coordinates
+    },
+    5: {
+        "coordinates_list": multilinestring_coordinates_3d,
+        "return_value": multilinestring_coordinates
+    },
+    6: {
+        "coordinates_list": multipolygon_coordinates_3d,
+        "return_value": multipolygon_coordinates
+    }
+
+}
+
 # format_coordinates
 print(test_function(format_coordinates, format_coordinates_parameters))
+
+# coordinates_to_2d_coordinates
+print(test_function(coordinates_to_2d_coordinates, coordinates_to_2d_coordinates_parameters))
