@@ -1,8 +1,8 @@
 from geoformat_lib.conversion.geometry_conversion import (
     multi_geometry_to_single_geometry,
-    geometry_to_geometry_collection,
-    format_coordinates
+    geometry_to_geometry_collection
 )
+from geoformat_lib.conversion.coordinates_conversion import format_coordinates
 from geoformat_lib.geoprocessing.connectors.operations import coordinates_to_bbox
 from geoformat_lib.geoprocessing.geoparameters.bbox import bbox_union
 

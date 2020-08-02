@@ -2,6 +2,8 @@ import copy
 import geoformat
 
 # get departement attributes data
+import geoformat_lib.conversion.coordinates_conversion
+
 dpt_bd_topo_path = 'data/FRANCE_IGN/DEPARTEMENT_2016_L93.shp'
 geolayer_dpt_bd_topo = geoformat.ogr_layer_to_geolayer(dpt_bd_topo_path)
 
@@ -19,7 +21,7 @@ for i_feat, feature in geolayer['features'].items():
     if "geometry" in feature:
         if feature['geometry']['type'] == 'GeometryCollection':
             for geometry in feature['geometry']['geometries']:
-                coordinates = geoformat.format_coordinates(geometry['coordinates'], precision=0, delete_duplicate_following_coordinates=True)
+                coordinates = geoformat_lib.conversion.coordinates_conversion.format_coordinates(geometry['coordinates'], precision=0, delete_duplicate_following_coordinates=True)
                 # rewrite coordinates in geometry
                 geometry['coordinates'] = coordinates
 

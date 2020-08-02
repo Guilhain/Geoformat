@@ -82,13 +82,9 @@ from geoformat_lib.geoprocessing.geoparameters.bbox import (
 
 # geometry conversion
 from geoformat_lib.conversion.geometry_conversion import (
-    bbox_extent_to_2d_bbox_extent,
     geometry_type_to_2d_geometry_type,
     geometry_to_2d_geometry,
-    envelope_to_bbox,
-    bbox_to_envelope,
     geometry_to_geometry_collection,
-    format_coordinates,
     multi_geometry_to_single_geometry,
     ogr_geometry_to_geometry,
     geometry_to_ogr_geometry,
@@ -98,6 +94,8 @@ from geoformat_lib.conversion.geometry_conversion import (
     geometry_to_wkt,
     force_rhr
 )
+from geoformat_lib.conversion.bbox_conversion import envelope_to_bbox, bbox_to_envelope, bbox_extent_to_2d_bbox_extent
+from geoformat_lib.conversion.coordinates_conversion import format_coordinates
 
 # geolayer conversion
 from geoformat_lib.conversion.geolayer_conversion import multi_to_single_geom_geolayer,  multi_geometry_to_single_geometry_geolayer, geolayer_to_2d_geolayer
