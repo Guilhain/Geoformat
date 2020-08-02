@@ -1,3 +1,4 @@
+import copy
 import types
 import warnings
 
@@ -18,7 +19,8 @@ def print_errors(in_error):
 def test_function(function, test_parameters):
 
     in_error = []
-    for id_parameters, parameters in test_parameters.items():
+    test_parameters_copy = copy.deepcopy(test_parameters)
+    for id_parameters, parameters in test_parameters_copy.items():
         return_value = parameters['return_value']
         del parameters['return_value']
 
