@@ -1,14 +1,12 @@
 import copy
 
-from geoformat_lib.conversion.coordinates_conversion import coordinates_to_2d_coordinates
-from geoformat_lib.conversion.bbox_conversion import bbox_extent_to_2d_bbox_extent
-
 try:
     from osgeo import ogr
 except:
     pass
 
-
+from geoformat_lib.conversion.bbox_conversion import bbox_extent_to_2d_bbox_extent
+from geoformat_lib.conversion.coordinates_conversion import coordinates_to_2d_coordinates
 import geoformat_lib.conf.geometry_variable
 from geoformat_lib.conf.geometry_variable import GEOMETRY_CODE_TO_GEOMETRY_TYPE
 from geoformat_lib.conversion.bytes_conversion import big_endian_wkb_geometry_type_to_geometry_type, \
