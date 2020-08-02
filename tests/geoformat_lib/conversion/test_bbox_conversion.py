@@ -1,4 +1,9 @@
-from geoformat_lib.conversion.bbox_conversion import envelope_to_bbox, bbox_to_envelope
+from geoformat_lib.conversion.bbox_conversion import (
+    envelope_to_bbox,
+    bbox_to_envelope,
+    bbox_extent_to_2d_bbox_extent
+)
+
 from tests.test_all import test_function
 
 envelope_to_bbox_parameters = {
@@ -55,8 +60,22 @@ bbox_to_envelope_parameters = {
     }
 }
 
+bbox_extent_to_2d_bbox_extent_parameters = {
+    0: {
+        "bbox_extent": (-10, -10, -10, 10, 10, 10),
+        "return_value":  (-10, -10, 10, 10)
+    },
+    1:  {
+        "bbox_extent": (-10, -10, -10, 10, 10, 10, 10, 10),
+        "return_value":  (-10, -10, 10, 10)
+    },
+}
+
 # bbox_to_envelope
 print(test_function(bbox_to_envelope, bbox_to_envelope_parameters))
 
 # envelope_to_bbox
 print(test_function(envelope_to_bbox, envelope_to_bbox_parameters))
+
+# bbox_extent_to_2d_bbox_extent
+print(test_function(bbox_extent_to_2d_bbox_extent, bbox_extent_to_2d_bbox_extent_parameters))
