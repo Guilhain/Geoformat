@@ -87,6 +87,27 @@ from tests.data.geometries import (
 
 from tests.test_all import test_function
 
+geometry_to_2d_geometry_parameters = {
+    0: {
+
+    },
+    1: {
+
+    },
+    2: {
+
+    },
+    3: {
+
+    },
+    4: {
+
+    },
+    5: {
+
+    }
+}
+
 geometry_to_geometry_collection_parameters = {
     0: {
         "geometry": POINT,
