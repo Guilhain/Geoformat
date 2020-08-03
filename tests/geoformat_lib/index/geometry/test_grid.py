@@ -1,6 +1,9 @@
 import random
 
-import geoformat_lib.index.geometry.grid
+from geoformat_lib.index.geometry.grid import (
+    point_to_g_id,
+    create_grid_index
+)
 
 from geoformat_lib.explore_data.random_geometry import (
     random_point,
@@ -363,10 +366,10 @@ def test_alea_bbox_to_g_id_to_bbox(nb_iteration):
 
 
 # testing point_to_g_id
-print(test_function(geoformat_lib.index.geometry.grid.point_to_g_id, point_to_g_id_parameters))
+print(test_function(point_to_g_id, point_to_g_id_parameters))
 
 # testing create_grid_index
-print(test_function(geoformat_lib.index.geometry.grid.create_grid_index, create_grid_index_parameters))
+print(test_function(create_grid_index, create_grid_index_parameters))
 
 iteration = 1000000
 alea_point_to_g_id_to_bbox = test_alea_point_to_g_id_to_bbox(nb_iteration=iteration)

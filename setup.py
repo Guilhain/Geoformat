@@ -20,7 +20,9 @@ setup(
     py_modules=['geoformat',
                 'geoformat_lib.conf.driver_variable',
                 'geoformat_lib.conf.geometry_variable',
+                'geoformat_lib.conversion.bbox_conversion',
                 'geoformat_lib.conversion.bytes_conversion',
+                'geoformat_lib.conversion.coordinates_conversion',
                 'geoformat_lib.conversion.geolayer_conversion',
                 'geoformat_lib.conversion.geometry_conversion',
                 'geoformat_lib.db.db_request',
@@ -34,6 +36,7 @@ setup(
                 'geoformat_lib.geoprocessing.distance',
                 'geoformat_lib.geoprocessing.line_merge',
                 'geoformat_lib.geoprocessing.surface',
+                'geoformat_lib.index.geometry.grid'
                 ],
     classifiers=[
         'Development Status :: 3 - Alpha',
