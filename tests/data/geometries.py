@@ -1,28 +1,52 @@
-
+from tests.data.coordinates import (
+    point_coordinates,
+    linestring_coordinates,
+    polygon_coordinates,
+    multipoint_coordinates,
+    multilinestring_coordinates,
+    multipolygon_coordinates,
+    point_coordinates_3d,
+    linestring_coordinates_3d,
+    polygon_coordinates_3d,
+    multipoint_coordinates_3d,
+    multilinestring_coordinates_3d,
+    multipolygon_coordinates_3d
+)
 # FORMAT : geojson like
-POINT = {"type": "Point", "coordinates": [-115.81, 37.24]}
+
+POINT = {"type": "Point", "coordinates": point_coordinates}
 POINT_EMPTY = {"type": "Point", "coordinates": []}
-MULTIPOINT = {"type": "MultiPoint", "coordinates": [[-155.52, 19.61], [-156.22, 20.74], [-157.97, 21.46]]}
+MULTIPOINT = {"type": "MultiPoint", "coordinates": multipoint_coordinates}
 MULTIPOINT_EMPTY = {"type": "MultiPoint", "coordinates": []}
-LINESTRING = {"type": "LineString", "coordinates": [[8.919, 44.4074], [8.923, 44.4075]]}
+LINESTRING = {"type": "LineString", "coordinates": linestring_coordinates}
 LINESTRING_EMPTY = {"type": "LineString", "coordinates": []}
-MULTILINESTRING = {"type": "MultiLineString", "coordinates": [[[3.75, 9.25], [-130.95, 1.52]], [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]]]}
+MULTILINESTRING = {"type": "MultiLineString", "coordinates": multilinestring_coordinates}
 MULTILINESTRING_EMPTY = {"type": "MultiLineString", "coordinates": []}
-POLYGON = {"type": "Polygon", "coordinates": [[[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]], [[-5.21, 23.51], [15.21, -10.81], [-20.51, 1.51], [-5.21, 23.51]]]}
+POLYGON = {"type": "Polygon", "coordinates": polygon_coordinates}
 POLYGON_EMPTY = {"type": "Polygon", "coordinates": []}
-MULTIPOLYGON = {"type": "MultiPolygon", "coordinates": [[[[3.78, 9.28], [-130.91, 1.52], [35.12, 72.234], [3.78, 9.28]]], [[[23.18, -34.29], [-1.31, -4.61], [3.41, 77.91], [23.18, -34.29]]]]}
+MULTIPOLYGON = {"type": "MultiPolygon", "coordinates": multipolygon_coordinates}
 MULTIPOLYGON_EMPTY = {"type": "MultiPolygon", "coordinates": []}
 GEOMETRYCOLLECTION = {"type": "GeometryCollection", "geometries": [{"type": "Point", "coordinates": [-115.81, 37.24]}, {"type": "LineString", "coordinates": [[8.919, 44.4074], [8.923, 44.4075]]}, {"type": "Polygon", "coordinates": [[[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]], [[-5.21, 23.51], [15.21, -10.81], [-20.51, 1.51], [-5.21, 23.51]]]}, {"type": "MultiPoint", "coordinates": [[-155.52, 19.61], [-156.22, 20.74], [-157.97, 21.46]]}, {"type": "MultiLineString", "coordinates": [[[3.75, 9.25], [-130.95, 1.52]], [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]]]}, {"type": "MultiPolygon", "coordinates": [[[[3.78, 9.28], [-130.91, 1.52], [35.12, 72.234], [3.78, 9.28]]], [[[23.18, -34.29], [-1.31, -4.61], [3.41, 77.91], [23.18, -34.29]]]]}]}
 GEOMETRYCOLLECTION_EMPTY = {"type": "GeometryCollection", "geometries": []}
 GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES = {"type": "GeometryCollection", "geometries": [{"type": "Point", "coordinates": []}, {"type": "LineString", "coordinates": [[8.919, 44.4074], [8.923, 44.4075]]}, {"type": "Polygon", "coordinates": [[[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]], [[-5.21, 23.51], [15.21, -10.81], [-20.51, 1.51], [-5.21, 23.51]]]}, {"type": "MultiPoint", "coordinates": []}, {"type": "MultiLineString", "coordinates": [[[3.75, 9.25], [-130.95, 1.52]], [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]]]}, {"type": "MultiPolygon", "coordinates": []}]}
 
+# 3D
+POINT_3D = {'type': 'Point25D', 'coordinates': point_coordinates_3d}
+LINESTRING_3D = {'type': 'LineString25D', 'coordinates': linestring_coordinates_3d}
+POLYGON_3D = {"type": 'Polygon25D', 'coordinates': polygon_coordinates_3d}
+MULTIPOINT_3D = {'type': 'MultiPoint25D', 'coordinates': multipoint_coordinates_3d}
+MULTILINESTRING_3D = {'type': 'MultiLineString25D', 'coordinates': multilinestring_coordinates_3d}
+MULTIPOLYGON_3D = {"type": 'MultiPolygon25D', 'coordinates': multipolygon_coordinates_3d}
+GEOMETRYCOLLECTION_3D = {"type": "GeometryCollection", "geometries": [POINT_3D, LINESTRING_3D, POLYGON_3D, MULTIPOINT_3D, MULTILINESTRING_3D, MULTIPOLYGON_3D]}
+
+
 # FORMAT : geoformat geojson like + bbox
-POINT_WITH_BBOX = {"type": "Point", "coordinates": [-115.81, 37.24], 'bbox': (-115.81, 37.24, -115.81, 37.24)}
-MULTIPOINT_WITH_BBOX = {"type": "MultiPoint", "coordinates": [[-155.52, 19.61], [-156.22, 20.74], [-157.97, 21.46]], 'bbox': (-157.97, 19.61, -155.52, 21.46)}
-LINESTRING_WITH_BBOX = {"type": "LineString", "coordinates": [[8.919, 44.4074], [8.923, 44.4075]], 'bbox': (8.919, 44.4074, 8.923, 44.4075)}
-MULTILINESTRING_WITH_BBOX = {"type": "MultiLineString", "coordinates": [[[3.75, 9.25], [-130.95, 1.52]], [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]]], 'bbox': (-130.95, -34.25, 23.15, 77.95)}
-POLYGON_WITH_BBOX = {"type": "Polygon", "coordinates": [[[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]], [[-5.21, 23.51], [15.21, -10.81], [-20.51, 1.51], [-5.21, 23.51]]], 'bbox': (-120.43, -20.28, 23.194, 57.322)}
-MULTIPOLYGON_WITH_BBOX = {"type": "MultiPolygon", "coordinates": [[[[3.78, 9.28], [-130.91, 1.52], [35.12, 72.234], [3.78, 9.28]]], [[[23.18, -34.29], [-1.31, -4.61], [3.41, 77.91], [23.18, -34.29]]]], 'bbox': (-130.91, -34.29, 35.12, 77.91)}
+POINT_WITH_BBOX = {"type": "Point", "coordinates": point_coordinates, 'bbox': (-115.81, 37.24, -115.81, 37.24)}
+MULTIPOINT_WITH_BBOX = {"type": "MultiPoint", "coordinates": multipoint_coordinates, 'bbox': (-157.97, 19.61, -155.52, 21.46)}
+LINESTRING_WITH_BBOX = {"type": "LineString", "coordinates": linestring_coordinates, 'bbox': (8.919, 44.4074, 8.923, 44.4075)}
+MULTILINESTRING_WITH_BBOX = {"type": "MultiLineString", "coordinates": multilinestring_coordinates, 'bbox': (-130.95, -34.25, 23.15, 77.95)}
+POLYGON_WITH_BBOX = {"type": "Polygon", "coordinates": polygon_coordinates, 'bbox': (-120.43, -20.28, 23.194, 57.322)}
+MULTIPOLYGON_WITH_BBOX = {"type": "MultiPolygon", "coordinates": multipolygon_coordinates, 'bbox': (-130.91, -34.29, 35.12, 77.91)}
 GEOMETRYCOLLECTION_WITH_BBOX = {'type': 'GeometryCollection', 'geometries': [{'type': 'Point', 'coordinates': [-115.81, 37.24], 'bbox': (-115.81, 37.24, -115.81, 37.24)}, {'type': 'LineString', 'coordinates': [[8.919, 44.4074], [8.923, 44.4075]], 'bbox': (8.919, 44.4074, 8.923, 44.4075)}, {'type': 'Polygon', 'coordinates': [[[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]], [[-5.21, 23.51], [15.21, -10.81], [-20.51, 1.51], [-5.21, 23.51]]], 'bbox': (-120.43, -20.28, 23.194, 57.322)}, {'type': 'MultiPoint', 'coordinates': [[-155.52, 19.61], [-156.22, 20.74], [-157.97, 21.46]], 'bbox': (-157.97, 19.61, -155.52, 21.46)}, {'type': 'MultiLineString', 'coordinates': [[[3.75, 9.25], [-130.95, 1.52]], [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]]], 'bbox': (-130.95, -34.25, 23.15, 77.95)}, {'type': 'MultiPolygon', 'coordinates': [[[[3.78, 9.28], [-130.91, 1.52], [35.12, 72.234], [3.78, 9.28]]], [[[23.18, -34.29], [-1.31, -4.61], [3.41, 77.91], [23.18, -34.29]]]], 'bbox': (-130.91, -34.29, 35.12, 77.91)}], 'bbox': (-157.97, -34.29, 35.12, 77.95)}
 GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES_WITH_BBOX = {'type': 'GeometryCollection', 'geometries': [{'type': 'Point', 'coordinates': []}, {'type': 'LineString', 'coordinates': [[8.919, 44.4074], [8.923, 44.4075]], 'bbox': (8.919, 44.4074, 8.923, 44.4075)}, {'type': 'Polygon', 'coordinates': [[[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]], [[-5.21, 23.51], [15.21, -10.81], [-20.51, 1.51], [-5.21, 23.51]]], 'bbox': (-120.43, -20.28, 23.194, 57.322)}, {'type': 'MultiPoint', 'coordinates': []}, {'type': 'MultiLineString', 'coordinates': [[[3.75, 9.25], [-130.95, 1.52]], [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]]], 'bbox': (-130.95, -34.25, 23.15, 77.95)}, {'type': 'MultiPolygon', 'coordinates': []}], 'bbox': (-130.95, -34.25, 23.194, 77.95)}
 
