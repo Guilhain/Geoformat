@@ -6,17 +6,6 @@ from geoformat_lib.conversion.geometry_conversion import (
     geometry_to_2d_geometry)
 
 
-def multi_to_single_geom_geolayer(geolayer):
-    """
-    DEPRECATED use : multi_geometry_to_single_geometry_geolayer()
-
-    :param geolayer:
-    :return:
-    """
-
-    return multi_geometry_to_single_geometry_geolayer(geolayer)
-
-
 def multi_geometry_to_single_geometry_geolayer(geolayer):
     # creation de l'output en copiant les metadata de l'input
     geolayer_out = copy.deepcopy(geolayer)
