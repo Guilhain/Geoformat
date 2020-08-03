@@ -1,5 +1,6 @@
-
 from geoformat_lib.conversion.geometry_conversion import (
+    geometry_type_to_2d_geometry_type,
+    geometry_to_2d_geometry,
     geometry_to_geometry_collection,
     multi_geometry_to_single_geometry,
     geometry_to_multi_geometry,
@@ -82,29 +83,112 @@ from tests.data.geometries import (
     MULTIPOLYGON_EMPTY_WKT,
     GEOMETRYCOLLECTION_WKT,
     GEOMETRYCOLLECTION_EMPTY_WKT,
-    GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES_WKT
+    GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES_WKT,
+    POINT_3D,
+    LINESTRING_3D,
+    POLYGON_3D,
+    MULTIPOINT_3D,
+    MULTILINESTRING_3D,
+    MULTIPOLYGON_3D,
+    GEOMETRYCOLLECTION_3D,
 )
 
 from tests.test_all import test_function
 
-geometry_to_2d_geometry_parameters = {
+geometry_type_to_2d_geometry_type_parameters = {
     0: {
-
+        "geometry_type": "POINT",
+        "return_value": "Point"
     },
     1: {
-
+        "geometry_type": "Linestring",
+        "return_value": "LineString"
     },
     2: {
-
+        "geometry_type": "Polygon",
+        "return_value": "Polygon"
     },
     3: {
-
+        "geometry_type": "multipoint",
+        "return_value": "MultiPoint"
     },
     4: {
-
+        "geometry_type": "MultiLInestring",
+        "return_value": "MultiLineString"
     },
     5: {
+        "geometry_type": "MultiPolygon",
+        "return_value": "MultiPolygon"
+    },
+    6: {
+        "geometry_type": "MultiPolygon",
+        "return_value": "MultiPolygon"
+    },
+    7: {
+        "geometry_type": "GEOMETRYCOLLECTION",
+        "return_value": "GeometryCollection"
+    },
+    8: {
+        "geometry_type": "Point25D",
+        "return_value": "Point"
+    },
+    9: {
+        "geometry_type": "LineString25D",
+        "return_value": "LineString"
+    },
+    10: {
+        "geometry_type": "Polygon25D",
+        "return_value": "Polygon"
+    },
+    11: {
+        "geometry_type": "MultiPoint25D",
+        "return_value": "MultiPoint"
+    },
+    12: {
+        "geometry_type": "MultiLineString25D",
+        "return_value": "MultiLineString"
+    },
+    13: {
+        "geometry_type": "MultiPolygon25D",
+        "return_value": "MultiPolygon"
+    },
+}
 
+geometry_to_2d_geometry_parameters = {
+    0: {
+        "geometry": POINT_3D,
+        "bbox": False,
+        "return_value": POINT
+    },
+    1: {
+        "geometry": LINESTRING_3D,
+        "bbox": False,
+        "return_value": LINESTRING
+    },
+    2: {
+        "geometry": POLYGON_3D,
+        "bbox": False,
+        "return_value": POLYGON
+    },
+    3: {
+        "geometry": MULTIPOINT_3D,
+        "bbox": False,
+        "return_value": MULTIPOINT
+    },
+    4: {
+        "geometry": MULTILINESTRING_3D,
+        "bbox": False,
+        "return_value": MULTILINESTRING
+    },
+    5: {
+        "geometry": MULTIPOLYGON_3D,
+        "bbox": False,
+        "return_value": MULTIPOLYGON
+    },
+    6: {
+        "geometry": GEOMETRYCOLLECTION_3D,
+        "bbox": False,
+        "return_value": GEOMETRYCOLLECTION
     }
 }
 
@@ -1172,6 +1256,13 @@ force_rhr_parameters = {
                          'bbox': (-130.91, -34.29, 35.12, 77.91)}
     }
 }
+
+
+# geometry_type_to_2d_geometry_type
+print(test_function(geometry_type_to_2d_geometry_type, geometry_type_to_2d_geometry_type_parameters))
+
+# geometry_to_2d_geometry
+print(test_function(geometry_to_2d_geometry, geometry_to_2d_geometry_parameters))
 
 # geometry_to_geometry_collection
 print(test_function(geometry_to_geometry_collection, geometry_to_geometry_collection_parameters))
