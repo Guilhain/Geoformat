@@ -7,7 +7,7 @@ except:
 
 from geoformat_lib.conversion.bbox_conversion import bbox_extent_to_2d_bbox_extent
 from geoformat_lib.conversion.coordinates_conversion import coordinates_to_2d_coordinates
-import geoformat_lib.conf.geometry_variable
+
 from geoformat_lib.conf.geometry_variable import GEOMETRY_CODE_TO_GEOMETRY_TYPE
 from geoformat_lib.conversion.bytes_conversion import big_endian_wkb_geometry_type_to_geometry_type, \
     geometry_type_to_wkb_geometry_type, int_to_4_bytes_integer, coordinates_list_to_bytes, integer_4_bytes_to_int, \
@@ -51,15 +51,14 @@ def geometry_type_to_2d_geometry_type(geometry_type):
     :param geometry_type
     :return 2d geometry type
     """
-
     if 'POINT' in geometry_type.upper():
         new_geometry_type = 'Point'
     elif 'LINESTRING' in geometry_type.upper():
-        new_geometry_type = 'Linestring'
+        new_geometry_type = 'LineString'
     elif 'POLYGON' in geometry_type.upper():
         new_geometry_type = 'Polygon'
-    elif 'GEOMETRY' in geometry_type.upper():
-        new_geometry_type = 'Geometry'
+    elif 'GEOMETRYCOLLECTION' in geometry_type.upper():
+        new_geometry_type = 'GeometryCollection'
     else:
         raise Exception("Geometry type unknown")
 
@@ -77,7 +76,8 @@ def geometry_to_2d_geometry(geometry, bbox=True):
     :param bbox: boolean that indicate if we want or not the bbox information in geometry
     :return new geometry with 2 dimensions
     """
-    geometry_collection = geometry_to_geometry_collection(geometry, bbox=bbox, geometry_type_filter=geometry['type'])
+    geometry_collection = geometry_to_geometry_collection(geometry, bbox=bbox)
+
     for i_geom, geom in enumerate(geometry_collection['geometries']):
         new_geometry_type = geometry_type_to_2d_geometry_type(geom['type'])
         new_geometry = {'type': new_geometry_type, 'coordinates': coordinates_to_2d_coordinates(geom['coordinates'])}
@@ -105,58 +105,73 @@ def geometry_to_geometry_collection(geometry, geometry_type_filter=None, bbox=Tr
         if isinstance(geometry_type_filter, str):
             geometry_type_filter = {geometry_type_filter.upper()}
         elif isinstance(geometry_type_filter, (list, tuple, set)):
-            set_geom_type = set([])
-            for geometry_type in geometry_type_filter:
-                set_geom_type.update(set([geometry_type.upper()]))
-            geometry_type_filter = set_geom_type
+            geometry_type_filter = set(geometry_type_filter)
         else:
             raise Exception('geometry_type_filter must be a geometry type or a list of geometry type')
-    else:
-        geometry_type_filter = geoformat_lib.conf.geometry_variable.GEOFORMAT_GEOMETRY_TYPE
+    # else:
+    #     geometry_type_filter = geoformat_lib.conf.geometry_variable.GEOFORMAT_GEOMETRY_TYPE
 
     geometry_type = geometry['type']
+    # if input geometry is not an geometry collection
     if geometry_type.upper() != 'GEOMETRYCOLLECTION':
         geometry_in_collection = copy.deepcopy(geometry)
-        if geometry_type.upper() in geometry_type_filter:
-            geometry_collection = {'type': 'GeometryCollection', 'geometries': [geometry_in_collection]}
-            if bbox and geometry['coordinates']:
-                if 'bbox' in geometry:
-                    bbox = geometry['bbox']
-                else:
-                    bbox = coordinates_to_bbox(geometry['coordinates'])
-                    geometry_in_collection['bbox'] = bbox
-                geometry_collection['bbox'] = bbox
-
-            # return geometry_collection
+        if geometry_type_filter:
+            if geometry_type.upper() in geometry_type_filter:
+                geometry_collection = {'type': 'GeometryCollection', 'geometries': [geometry_in_collection]}
+            else:
+                geometry_collection = {'type': 'GeometryCollection', 'geometries': []}
         else:
-            raise Exception('geometry type non compatible with geometry in geoformat_lib :', geometry_type_filter)
+            geometry_collection = {'type': 'GeometryCollection', 'geometries': [geometry_in_collection]}
 
-    if geometry_type.upper() == 'GEOMETRYCOLLECTION':
+        if bbox and geometry['coordinates']:
+            if 'bbox' in geometry:
+                bbox = geometry['bbox']
+            else:
+                bbox = coordinates_to_bbox(geometry['coordinates'])
+                geometry_in_collection['bbox'] = bbox
+            geometry_collection['bbox'] = bbox
+
+    # if input geometry is a geometry collection
+    else:
         # if geometry is not empty
         if geometry['geometries']:
             if bbox:
                 bbox_geometry_collection = None
 
             geometry_list = [None] * len(geometry['geometries'])
+            del_idx = []
             for i_geom, geometry in enumerate(geometry['geometries']):
                 geometry_in_collection = copy.deepcopy(geometry)
-                if geometry['type'].upper() in geometry_type_filter:
-
+                write_geometry = True
+                if geometry_type_filter:
+                    if geometry['type'].upper() not in geometry_type_filter:
+                        write_geometry = False
+                else:
                     if bbox:
                         if 'bbox' not in geometry:
-                            bbox_geometry = coordinates_to_bbox(geometry['coordinates'])
+                            bbox_geometry = coordinates_to_bbox(geometry_in_collection['coordinates'])
 
-                            if not bbox_geometry_collection:
+                            if not bbox_geometry_collection and bbox_geometry:
                                 bbox_geometry_collection = bbox_geometry
                             else:
                                 bbox_geometry_collection = bbox_union(bbox_geometry, bbox_geometry_collection)
 
                             if bbox and bbox_geometry:
                                 geometry_in_collection['bbox'] = bbox_geometry
-                    # write geometry in list
+
+                # write geometry in list
+                if write_geometry:
                     geometry_list[i_geom] = geometry_in_collection
+                else:
+                    del_idx.append(i_geom)
+
+            # delete filter geometries
+            if del_idx:
+                for idx in reversed(del_idx):
+                    del geometry_list[idx]
 
             geometry_collection = {'type': 'GeometryCollection', 'geometries': geometry_list}
+
             if bbox:
                 if bbox_geometry_collection:
                     geometry_collection['bbox'] = bbox_geometry_collection
