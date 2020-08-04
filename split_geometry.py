@@ -1,7 +1,6 @@
 import geoformat
 import copy
 import json
-from operator import itemgetter
 
 
 def segment_split_by_point(segment, point):
@@ -180,11 +179,6 @@ if __name__ == '__main__':
     testing_linestring_1 = {"type": "LineString", "coordinates": [[641630, 6779369], [644087, 6779457], [645285, 6779558], [647006, 6779454], [648096, 6779214], [650977, 6778104], [651810, 6777866], [652669, 6777691], [656031, 6777581], [658330, 6776346], [661523, 6776041], [665111, 6776876], [667756, 6777208], [675574, 6773514]]}
     testing_linestring_2 = {"type": "LineString", "coordinates": [[-10, -10], [-10, 10], [10, 10]]}
     testing_linestring_3 = {"type": "MultiLineString", "coordinates": [testing_linestring_1['coordinates'], testing_linestring_2['coordinates']]}
-    # for i_seg, segment in enumerate(geoformat.coordinates_to_segment(testing_linestring_2['coordinates'])):
-    #     print(i_seg, geoformat.line_parameters(segment))
-    #
-    # for i_point, point in enumerate(geoformat.points_on_linestring_distance(testing_linestring_2, 5)):
-    #     print(i_point, point)
 
     # for testing_linestring_1
     # point on segment extremity
@@ -215,7 +209,7 @@ if __name__ == '__main__':
     testing_point_17 = {"type": "MultiPoint", "coordinates": [[-10, -5], [-10, 10]]}
 
     testing_linestring = testing_linestring_1
-    testing_point = testing_point_6
+    testing_point = testing_point_8
 
     precision = 1
     print('testing_linestring', testing_linestring)
@@ -225,6 +219,7 @@ if __name__ == '__main__':
     for segment in geoformat.coordinates_to_segment(testing_linestring['coordinates']):
         if geoformat.point_intersects_segment_with_precision(point, segment, precision):
             print('intersect', segment)
+
     ### FUNCTION
     output = linestring_split_by_point(linestring=testing_linestring, point=testing_point, precision=precision)
     ### FUNCTION
@@ -242,22 +237,13 @@ if __name__ == '__main__':
     SELECT 
     st_split(linestring, point) AS geom FROM geom""".format(linestring=json.dumps(testing_linestring), point=json.dumps(testing_point))
 
-    sql_create_table_request = """
-    DROP TABLE IF EXISTS test_split;
-    CREATE TABLE test_split AS
-    {sql_select_request}
-    """.format(sql_select_request=sql_select_request)
-
     print(sql_select_request+'\n')
     geolayer = sql_select_to_geolayer(pg, sql_select_request, bbox_extent=False)
     result_geom = geolayer['features'][0]['geometry']
     set_result = set(tuple([coordinates_list_to_tuple(geom['coordinates']) for geom in result_geom['geometries']]))
     print('postgis return', result_geom)
     print('geoform return', output)
-    # for geom in output['geometries']:
-    #     print(geom)
-    #     coordinates_list_to_tuple(geom['coordinates'])
-    print(tuple([coordinates_list_to_tuple(geom['coordinates']) for geom in output['geometries']]))
+
     set_output = set(tuple([coordinates_list_to_tuple(geom['coordinates']) for geom in output['geometries']]))
     print()
     print('postgis set', len(set_result), set_result)
