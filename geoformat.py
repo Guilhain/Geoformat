@@ -48,85 +48,64 @@ from geoformat_lib.conf.driver_variable import (
 from geoformat_lib.conf.geometry_variable import GEOMETRY_TYPE, GEOMETRY_CODE_TO_GEOMETRY_TYPE, GEOFORMAT_GEOMETRY_TYPE
 
 # predicates
-from geoformat_lib.geoprocessing.connectors.predicates import point_intersects_point, point_intersects_segment, \
-    point_intersects_bbox, segment_intersects_bbox, segment_intersects_segment, bbox_intersects_bbox, \
-    point_position_segment, point_intersects_segment_with_precision, point_position_segment, ccw_or_cw_segments
+from geoformat_lib.geoprocessing.connectors.predicates import bbox_intersects_bbox
 
 # operations
-from geoformat_lib.geoprocessing.connectors.operations import coordinates_to_point, segment_to_bbox, coordinates_to_bbox
+from geoformat_lib.geoprocessing.connectors.operations import (
+    coordinates_to_point,
+    coordinates_to_segment,
+    coordinates_to_bbox,
+    segment_to_bbox
+)
 
 # Geoprocessing
 # distance
-from geoformat_lib.geoprocessing.distance import euclidean_distance, manhattan_distance, point_vs_segment_distance, \
-    euclidean_distance_point_vs_segment
+from geoformat_lib.geoprocessing.distance import euclidean_distance, manhattan_distance
 
 # line merge
-from geoformat_lib.geoprocessing.line_merge import line_merge
+
+# split
+from geoformat_lib.geoprocessing.split import (
+
+)
 
 # surface
-from geoformat_lib.geoprocessing.surface import shoelace_formula
 
 # geoparameters -> lines
 from geoformat_lib.geoprocessing.geoparameters.lines import line_parameters, perpendicular_line_parameters_at_point, \
-    point_at_distance_with_line_parameters, crossing_point_from_lines_parameters
+    point_at_distance_with_line_parameters
 
 # boundaries
-from geoformat_lib.geoprocessing.geoparameters import boundaries
 
 # geoparameters -> bbox
 from geoformat_lib.geoprocessing.geoparameters.bbox import (
-    bbox_union,
-    extent_bbox,
-    point_bbox_position
+    bbox_union
 )
 
 # geometry conversion
 from geoformat_lib.conversion.geometry_conversion import (
-    geometry_type_to_2d_geometry_type,
-    geometry_to_2d_geometry,
     geometry_to_geometry_collection,
-    multi_geometry_to_single_geometry,
     ogr_geometry_to_geometry,
-    geometry_to_ogr_geometry,
-    geometry_to_wkb,
-    wkb_to_geometry,
-    wkt_to_geometry,
-    geometry_to_wkt,
-    force_rhr
+    geometry_to_ogr_geometry
 )
-from geoformat_lib.conversion.bbox_conversion import envelope_to_bbox, bbox_to_envelope, bbox_extent_to_2d_bbox_extent
-from geoformat_lib.conversion.coordinates_conversion import format_coordinates
+
+# bbox conversion
+
+# coordinates conversion
 
 # geolayer conversion
-from geoformat_lib.conversion.geolayer_conversion import (
-    multi_geometry_to_single_geometry_geolayer,
-    geolayer_to_2d_geolayer
-)
+
+# segment conversion
 
 # database operation
-from geoformat_lib.db.db_request import sql, sql_select_to_geolayer
 
 # data printing
-from geoformat_lib.explore_data.print_data import (
-    get_features_data_table_line,
-    print_features_data_table,
-    get_metadata_field_table_line,
-    print_metadata_field_table
-)
 # random geometries
-from geoformat_lib.explore_data.random_geometry import (
-    random_point,
-    random_segment,
-    random_bbox
-)
 
 # grid index
 from geoformat_lib.index.geometry.grid import (
     bbox_to_g_id,
-    point_to_g_id,
     g_id_to_bbox,
-    g_id_to_point,
-    g_id_neighbor_in_grid_index,
     create_grid_index
 )
 
@@ -1301,21 +1280,6 @@ def geometry_to_coordinates_list(geometry, geometry_type_filter=None):
         coordinates = geometry['coordinates']
         for coordinates_list in iterate_over_coordinates(coordinates):
             yield coordinates_list
-
-
-def coordinates_to_segment(coordinates):
-    """
-    This function yield
-    :param coordinates:
-    :return:
-    """
-
-    for i, point in enumerate(coordinates_to_point(coordinates)):
-        if i == 0:
-            pass
-        else:
-            yield [save_point, point]
-        save_point = point
 
 
 def grid_index_to_geolayer(grid_index, name='grid_index', crs=None, features_serialize=False):
