@@ -55,7 +55,7 @@ def _get_line_separator(width_column_list):
 def get_features_data_table_line(geolayer, field_name_list=None, print_i_feat=True, table_type='RST', light=True,
                                  display_geo_data=True, max_width_coordinates_printing=30, data_type_header=True):
     """
-    Returns a generator to display the attribute data of a geolayer    
+    Returns a generator to display the attribute data of a geolayer
     
     :param geolayer: geolayer that we want print
     :param field_name_list: if filled out we restrain printing on only indicate fields
