@@ -25,7 +25,9 @@ setup(
                 'geoformat_lib.conversion.coordinates_conversion',
                 'geoformat_lib.conversion.geolayer_conversion',
                 'geoformat_lib.conversion.geometry_conversion',
+                'geoformat_lib.conversion.segment_conversion',
                 'geoformat_lib.db.db_request',
+                'geoformat_lib.db.ogr.ogr_driver',
                 'geoformat_lib.explore_data.print_data',
                 'geoformat_lib.explore_data.random_geometry',
                 'geoformat_lib.geoprocessing.connectors.operations',
@@ -35,6 +37,7 @@ setup(
                 'geoformat_lib.geoprocessing.geoparameters.lines',
                 'geoformat_lib.geoprocessing.distance',
                 'geoformat_lib.geoprocessing.line_merge',
+                'geoformat_lib.geoprocessing.split',
                 'geoformat_lib.geoprocessing.surface',
                 'geoformat_lib.index.geometry.grid'
                 ],
