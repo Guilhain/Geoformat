@@ -123,7 +123,10 @@ from geoformat_lib.explore_data.random_geometry import (
 # grid index
 from geoformat_lib.index.geometry.grid import (
     bbox_to_g_id,
+    point_to_g_id,
     g_id_to_bbox,
+    g_id_to_point,
+    g_id_neighbor_in_grid_index,
     create_grid_index
 )
 
