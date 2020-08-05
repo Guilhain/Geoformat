@@ -1,6 +1,15 @@
-import geoformat
-from geoformat_lib.conversion.geometry_conversion import single_geometry_to_multi_geometry, \
+from geoformat_lib.geoprocessing.connectors.operations import (
+    coordinates_to_point,
+    coordinates_to_segment
+)
+from geoformat_lib.geoprocessing.connectors.predicates import (
+    point_intersects_segment,
+)
+
+from geoformat_lib.conversion.geometry_conversion import (
+    single_geometry_to_multi_geometry,
     multi_geometry_to_single_geometry
+)
 from geoformat_lib.conversion.segment_conversion import segment_list_to_linestring
 
 
@@ -13,7 +22,7 @@ def segment_split_by_point(segment, point):
     :return:
     """
     # if point intersects segment
-    if geoformat.point_intersects_segment(point, segment):
+    if point_intersects_segment(point, segment):
         point_begin_segment = segment[0]
         point_end_segment = segment[1]
         # if point is not in segment extremities
@@ -34,20 +43,20 @@ def linestring_split_by_point(linestring, point, precision=None, bbox=True):
     multilinestring = single_geometry_to_multi_geometry(linestring)
     multi_point = single_geometry_to_multi_geometry(point)
 
-    for _point in geoformat.coordinates_to_point(multi_point['coordinates']):
+    for _point in coordinates_to_point(multi_point['coordinates']):
         segment_list_splited = []
         for _linestring in multi_geometry_to_single_geometry(multilinestring):
             # create a separation for new linestring
             segment_list_splited.append([])
 
-            for segment in geoformat.coordinates_to_segment(_linestring['coordinates']):
+            for segment in coordinates_to_segment(_linestring['coordinates']):
                 intersects_parameters = {
                     'point': _point,
                     'segment': segment
                 }
                 if precision:
                     intersects_parameters['precision'] = precision
-                    intersects_function = geoformat.point_intersects_segment_with_precision
+                    intersects_function = point_intersects_segment_with_precision
                 else:
                     intersects_function = geoformat.point_intersects_segment
 
