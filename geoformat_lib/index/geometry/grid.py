@@ -13,12 +13,12 @@ def bbox_to_g_id(bbox, mesh_size, x_grid_origin=0., y_grid_origin=0., grid_preci
     """
     This function allow to find, with bbox coordinates, grid index identifier (g_id) to witch it begins.
 
-    :param bbox [list/tuple]: bbox
-    :param mesh_size [int]: mesh size
-    :param x_grid_origin: x-coordinates of the original point from which the index is constructed
-    :param y_grid_origin: y-coordinates of the original point from which the index is constructed
-
-    :return: g_id [tuple] : identifiant de la maille intersecté par la bbox
+    :param bbox: [list/tuple] bbox.
+    :param mesh_size: [int] mesh size.
+    :param x_grid_origin: x-coordinates of the original point from which the index is constructed.
+    :param y_grid_origin: y-coordinates of the original point from which the index is constructed.
+    :param grid_precision: precision of grid is the number of digits after the decimal point that we want keep.
+    :return: g_id: generator of grid id (g_id) that bbox intersects.
     """
 
     if grid_precision:
@@ -85,13 +85,14 @@ def bbox_to_g_id(bbox, mesh_size, x_grid_origin=0., y_grid_origin=0., grid_preci
 
 def point_to_g_id(point, mesh_size, x_grid_origin=0., y_grid_origin=0., grid_precision=None):
     """
-    This function return grid id (g_id) for a given point
+    This function return grid id (g_id) for a given point.
 
-    :param point:
-    :param mesh_size:
-    :param x_grid_origin:
-    :param y_grid_origin:
-    :return:
+    :param point: coordinates of point.
+    :param mesh_size: size of mesh.
+    :param x_grid_origin: coordinate in x of grid origin point.
+    :param y_grid_origin: coordinate in y of grid origin point.
+    :param grid_precision: precision of grid is the number of digits after the decimal point that we want keep.
+    :return: a generator of g_id that intersects input point.
     """
     bbox = point + point
 
@@ -104,12 +105,12 @@ def g_id_to_bbox(g_id, mesh_size, x_grid_origin=0., y_grid_origin=0., grid_preci
     This fucntion return the bbox associate to a given g_id (grid id).
     If the grid origin is different to 0. you have to indicate the origin's coordinates (x_grid_origin or y_grid_origin)
 
-    :param g_id: grid mesh identifier
-    :param mesh_size: size of mesh
-    :param x_grid_origin: coordinate in x of grid origin point
-    :param y_grid_origin: coordinate in y of grid origin point
-    :param grid_precision: is the number of digits after the decimal point that we want keep.
-    :return: bbox of g_id
+    :param g_id: grid mesh identifier.
+    :param mesh_size: size of mesh.
+    :param x_grid_origin: coordinate in x of grid origin point.
+    :param y_grid_origin: coordinate in y of grid origin point.
+    :param grid_precision: precision of grid is the number of digits after the decimal point that we want keep.
+    :return: bbox of g_id.
     """
     if grid_precision:
         mesh_size = round(mesh_size, grid_precision)
@@ -141,8 +142,15 @@ def g_id_to_point(g_id, mesh_size, position='center', x_grid_origin=0., y_grid_o
     point can be specified between this values ('center', 'NE', 'NW', 'SE',  'SW').
 
     If the grid origin is different to 0. you have to indicate the origin's coordinates (x_grid_origin or y_grid_origin)
-    """
 
+    :param g_id: g_id you want to get the point of.
+    :param mesh_size: size of mesh.
+    :param position: position of point in mesh (allowed values are ('center', 'NE', 'NW', 'SE',  'SW')).
+    :param x_grid_origin: x coordinates of grid origin.
+    :param y_grid_origin: y coordinates of grid origin.
+    :param grid_precision: precision of grid is the number of digits after the decimal point that we want keep.
+    :return: point coordinates.
+    """
     x_min, y_min, x_max, y_max = g_id_to_bbox(g_id, mesh_size)
     position_upper = position.upper()
 
@@ -171,9 +179,14 @@ def g_id_to_point(g_id, mesh_size, position='center', x_grid_origin=0., y_grid_o
 
 def g_id_neighbor_in_grid_index(g_id, grid_index, nb_mesh=1, g_id_include=True):
     """
-    Return g_id neighbour if exists in given grid index at a distance of n mesh
-    """
+    Return g_id neighbour if exists in given grid index at a distance of n mesh.
 
+    :param g_id: mesh grid id.
+    :param grid_index: grid index.
+    :param nb_mesh: distance to find neighbour in mesh unit.
+    :param g_id_include: if True output will return g_id value (input parameter).
+    :return: generator of g_id neighbour.
+    """
     (x_g_id, y_g_id) = g_id
 
     x_min = x_g_id - nb_mesh
@@ -191,26 +204,32 @@ def g_id_neighbor_in_grid_index(g_id, grid_index, nb_mesh=1, g_id_include=True):
                     yield neighbor_g_id
 
 
-def create_grid_index(geolayer, mesh_size=None, x_grid_origin=0, y_grid_origin=0):
+def create_grid_index(geolayer, mesh_size=None, x_grid_origin=0, y_grid_origin=0, grid_precision=None):
     """
     Create a grid index for a geolayer at a mesh size (deduce automatically or given in input).
     You have also possibility to determine the origin point of the frame on which the grid is constructed (by default
     0, 0).
 
-    This function return a dictionnary with this structure : {
+    This function return a dictionary with this structure : {
         'metadata : {
             'type' :  type of index
             'mesh_size': size of mesh (like in parameters or computed by this function if uninformed)
-            'x_grid_origin': grid frame x origin coordinates
-            'y_grid_origin': grid frame y origin coordinates
+            'x_grid_origin':  x-coordinates of the original point from which the index is constructed.
+                              By default this value is 0.
+            'y_grid_origin':  y-coordinates of the original point from which the index is constructed.
+                              By default this value is 0.
+            'grid_precision': precision of grid is the number of digits after the decimal point that we want keep.
+                              By default this value is None.
         'index' : {
             (coordinates of mesh): [list with geolayer i_feat where bbox intersects mesh]
         }
 
-    :param geolayer:
+    :param geolayer: geolayer that we want to index
     :param mesh_size: size of mesh
-    :param x_grid_origin: x origin of grid frame
-    :param y_grid_origin: y origin of grid frame
+    :param x_grid_origin: x-coordinates of the original point from which the index is constructed.
+    :param y_grid_origin: y-coordinates of the original point from which the index is constructed.
+    :param grid_precision: precision of grid is the number of digits after the decimal point that we want keep.
+     By default this value is None.
     :return: grid index dict (structure describe above)
     """
 
@@ -251,10 +270,12 @@ def create_grid_index(geolayer, mesh_size=None, x_grid_origin=0, y_grid_origin=0
         mesh_size = max(size_x / len(geolayer['features']), size_y / len(geolayer['features']))
 
     index_dict = {}
+    # add metadata
     index_dict['metadata'] = {'type': 'grid',
                               'mesh_size': mesh_size,
                               'x_grid_origin': x_grid_origin,
-                              'y_grid_origin': y_grid_origin}
+                              'y_grid_origin': y_grid_origin,
+                              'grid_precision': grid_precision}
     index_dict['index'] = {}
 
     for i_feat in geolayer['features']:
@@ -274,7 +295,11 @@ def create_grid_index(geolayer, mesh_size=None, x_grid_origin=0, y_grid_origin=0
             bbox_geom = coordinates_to_bbox(coordinates)
 
         # for each grid identifier (g_id) we add in grid_idx_dico entity identifier (i_feat)
-        for g_id in bbox_to_g_id(bbox_geom, mesh_size, x_grid_origin=x_grid_origin, y_grid_origin=y_grid_origin):
+        for g_id in bbox_to_g_id(bbox=bbox_geom,
+                                 mesh_size=mesh_size,
+                                 x_grid_origin=x_grid_origin,
+                                 y_grid_origin=y_grid_origin,
+                                 grid_precision=grid_precision):
             try:
                 index_dict['index'][g_id].append(i_feat)
             except KeyError:
