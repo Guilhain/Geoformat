@@ -98,7 +98,10 @@ from geoformat_lib.conversion.bbox_conversion import envelope_to_bbox, bbox_to_e
 from geoformat_lib.conversion.coordinates_conversion import format_coordinates
 
 # geolayer conversion
-from geoformat_lib.conversion.geolayer_conversion import multi_to_single_geom_geolayer,  multi_geometry_to_single_geometry_geolayer, geolayer_to_2d_geolayer
+from geoformat_lib.conversion.geolayer_conversion import (
+    multi_geometry_to_single_geometry_geolayer,
+    geolayer_to_2d_geolayer
+)
 
 # database operation
 from geoformat_lib.db.db_request import sql, sql_select_to_geolayer
