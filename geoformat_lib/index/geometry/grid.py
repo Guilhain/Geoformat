@@ -21,6 +21,10 @@ def bbox_to_g_id(bbox, mesh_size, x_grid_origin=0., y_grid_origin=0., grid_preci
     :return: g_id [tuple] : identifiant de la maille intersecté par la bbox
     """
 
+    if grid_precision:
+        mesh_size = round(mesh_size, grid_precision)
+
+
     (x_min, y_min, x_max, y_max) = bbox
     # gives x_g_id, y_g_id for bbox extremity
     id_x_min = int((x_min - x_grid_origin) / mesh_size)
@@ -95,35 +99,6 @@ def point_to_g_id(point, mesh_size, x_grid_origin=0., y_grid_origin=0., grid_pre
         yield g_id
 
 
-def g_id_to_point(g_id, mesh_size, position='center', x_grid_origin=0., y_grid_origin=0.):
-    """
-    This function return a coordinates point to given g_id (g_id). Obviously since it is a grid, the position of the
-    point can be specified between this values ('center', 'NE', 'NW', 'SE',  'SW').
-
-    If the grid origin is different to 0. you have to indicate the origin's coordinates (x_grid_origin or y_grid_origin)
-    """
-
-    x_min, y_min, x_max, y_max = g_id_to_bbox(g_id, mesh_size)
-    position_upper = position.upper()
-
-    if position_upper == 'CENTER':
-        x, y = (x_min + x_max) / 2., (y_min + y_max) / 2.
-    if position_upper == 'NE':
-        x, y = x_max, y_max
-    if position_upper == 'NW':
-        x, y = x_min, y_max
-    if position_upper == 'SE':
-        x, y = x_max, y_min
-    if position_upper == 'SW':
-        x, y = x_min, y_min
-
-    if x_grid_origin != 0. or y_grid_origin != 0.:
-        x += x_grid_origin
-        y += y_grid_origin
-
-    return x, y
-
-
 def g_id_to_bbox(g_id, mesh_size, x_grid_origin=0., y_grid_origin=0., grid_precision=None):
     """
     This fucntion return the bbox associate to a given g_id (grid id).
@@ -136,6 +111,11 @@ def g_id_to_bbox(g_id, mesh_size, x_grid_origin=0., y_grid_origin=0., grid_preci
     :param grid_precision: is the number of digits after the decimal point that we want keep.
     :return: bbox of g_id
     """
+    if grid_precision:
+        mesh_size = round(mesh_size, grid_precision)
+        x_grid_origin = round(x_grid_origin, grid_precision)
+        y_grid_origin = round(y_grid_origin, grid_precision)
+
     (x_id, y_id) = g_id
     x_id, y_id = float(x_id), float(y_id)
     bbox_x_min = x_id * mesh_size
@@ -153,6 +133,58 @@ def g_id_to_bbox(g_id, mesh_size, x_grid_origin=0., y_grid_origin=0., grid_preci
         return round(bbox_x_min, grid_precision), round(bbox_y_min, grid_precision), round(bbox_x_max, grid_precision), round(bbox_y_max, grid_precision)
     else:
         return bbox_x_min, bbox_y_min, bbox_x_max, bbox_y_max
+
+
+def g_id_to_point(g_id, mesh_size, position='center', x_grid_origin=0., y_grid_origin=0., grid_precision=None):
+    """
+    This function return a coordinates point to given g_id (g_id). Obviously since it is a grid, the position of the
+    point can be specified between this values ('center', 'NE', 'NW', 'SE',  'SW').
+
+    If the grid origin is different to 0. you have to indicate the origin's coordinates (x_grid_origin or y_grid_origin)
+    """
+
+    x_min, y_min, x_max, y_max = g_id_to_bbox(g_id, mesh_size)
+    position_upper = position.upper()
+
+    if position_upper == 'CENTER':
+        x, y = (x_min + x_max) / 2., (y_min + y_max) / 2.
+    elif position_upper == 'NE':
+        x, y = x_max, y_max
+    elif position_upper == 'NW':
+        x, y = x_min, y_max
+    elif position_upper == 'SE':
+        x, y = x_max, y_min
+    elif position_upper == 'SW':
+        x, y = x_min, y_min
+    else:
+        raise Exception('ERROR position must be a value between (CENTER, NE, NW, SE or SW)')
+
+    if x_grid_origin != 0. or y_grid_origin != 0.:
+        x += x_grid_origin
+        y += y_grid_origin
+
+    if grid_precision:
+        x, y = round(x, grid_precision), round(y, grid_precision)
+
+    return x, y
+
+
+def g_id_neighbor_in_grid_index(g_id, grid_index, nb_mesh=1):
+    """
+    Return g_id neigbhor if exists in given grid index at a distance of n mesh
+    """
+
+    (x_g_id, y_g_id) = g_id
+
+    x_min = x_g_id - nb_mesh
+    x_max = x_g_id + nb_mesh + 1
+    y_min = y_g_id - nb_mesh
+    y_max = y_g_id + nb_mesh + 1
+    for x_g_id in range(x_min, x_max):
+        for y_g_id in range(y_min, y_max):
+            neighbor_g_id = x_g_id, y_g_id
+            if neighbor_g_id in grid_index['index']:
+                yield neighbor_g_id
 
 
 def create_grid_index(geolayer, mesh_size=None, x_grid_origin=0, y_grid_origin=0):
@@ -245,21 +277,3 @@ def create_grid_index(geolayer, mesh_size=None, x_grid_origin=0, y_grid_origin=0
                 index_dict['index'][g_id] = [i_feat]
 
     return index_dict
-
-
-def g_id_neighbor_in_grid_index(g_id, grid_index, nb_mesh=1):
-    """
-    Return g_id neigbhor if exists in given grid index at a distance of n mesh
-    """
-
-    (x_g_id, y_g_id) = g_id
-
-    x_min = x_g_id - nb_mesh
-    x_max = x_g_id + nb_mesh + 1
-    y_min = y_g_id - nb_mesh
-    y_max = y_g_id + nb_mesh + 1
-    for x_g_id in range(x_min, x_max):
-        for y_g_id in range(y_min, y_max):
-            neighbor_g_id = x_g_id, y_g_id
-            if neighbor_g_id in grid_index['index']:
-                yield neighbor_g_id
