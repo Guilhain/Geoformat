@@ -120,7 +120,7 @@ def coordinates_list_to_tuple(coordinates_list):
         tmp_list[i_coord] = coord_tuple
 
     return tuple(tmp_list)
-
+gti
 
 def sql_select_to_geolayer(pg_adress, select_request):
     """
