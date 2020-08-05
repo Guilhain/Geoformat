@@ -1,5 +1,6 @@
 from osgeo import ogr
-from geoformat import ogr_layer_to_geolayer
+import geoformat
+
 
 def sql(path, sql_request):
     """
@@ -32,7 +33,7 @@ def sql_select_to_geolayer(pg_adress, select_request, geolayer_name=None, field_
     );""".format(select_request=select_request)
     # execute request
     sql(pg_adress, sql_create_view)
-    geolayer = ogr_layer_to_geolayer(pg_adress,
+    geolayer = geoformat.ogr_layer_to_geolayer(pg_adress,
                                      layer_id='geoformat_temporary_view',
                                      field_name_filter=field_name_filter,
                                      bbox_extent=bbox_extent,
