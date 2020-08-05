@@ -128,6 +128,14 @@ from geoformat_lib.index.geometry.grid import (
     create_grid_index
 )
 
+# driver
+from geoformat_lib.driver.ogr.ogr_driver import (
+    ogr_layer_to_geolayer,
+    ogr_layers_to_geocontainer,
+    geolayer_to_ogr_layer,
+    geocontainer_to_ogr_format
+)
+
 __version__ = 20200805
 
 
@@ -712,47 +720,6 @@ def field_statistics(geolayer, statistic_field, bessel_correction=True):
 #
 
 
-def geoformat_geom_type_to_ogr_geom_type(geoformat_geom_type):
-    """
-    Make transformation between Geoformat geometry type to OGR geometry type
-
-    :param geoformat_geom_type: (str) Geoformat geometry type
-    :return: (int) ogr geom type correspondance
-    """
-    if geoformat_geom_type is None:
-        return GEOMETRY_TYPE["None"]
-    if geoformat_geom_type.upper() == 'GEOMETRY':  # Geometry
-        return GEOMETRY_TYPE['Unknown']
-    if geoformat_geom_type.upper() == 'POINT25D':  # Point25D
-        return GEOMETRY_TYPE["Point25D"]
-    if geoformat_geom_type.upper() == 'LINESTRING25D':  # LineString25D
-        return GEOMETRY_TYPE["LineString25D"]
-    if geoformat_geom_type.upper() == 'POLYGON25D':  # Polygon25D
-        return GEOMETRY_TYPE["Polygon25D"]
-    if geoformat_geom_type.upper() == 'MULTIPOINT25D':  # MultiPoint25D
-        return GEOMETRY_TYPE["MultiPoint25D"]
-    if geoformat_geom_type.upper() == 'MULTILINESTRING25D':  # MultiLineString25D
-        return GEOMETRY_TYPE["MultiLineString25D"]
-    if geoformat_geom_type.upper() == 'MULTIPOLYGON25D':  # MultiPolygon25D
-        return GEOMETRY_TYPE["MultiPolygon25D"]
-    if geoformat_geom_type.upper() == 'POINT':  # Point
-        return GEOMETRY_TYPE["Point"]
-    if geoformat_geom_type.upper() == 'LINESTRING':  # LineString
-        return GEOMETRY_TYPE["LineString"]
-    if geoformat_geom_type.upper() == 'POLYGON':  # Polygon
-        return GEOMETRY_TYPE["Polygon"]
-    if geoformat_geom_type.upper() == 'MULTIPOINT':  # MultiPoint
-        return GEOMETRY_TYPE["MultiPoint"]
-    if geoformat_geom_type.upper() == 'MULTILINESTRING':  # MultiLineString
-        return GEOMETRY_TYPE["MultiLineString"]
-    if geoformat_geom_type.upper() == 'MULTIPOLYGON':  # MultiPolygon
-        return GEOMETRY_TYPE["MultiPolygon"]
-    if geoformat_geom_type.upper() == 'GEOMETRYCOLLECTION':  # GeometryCollection
-        return GEOMETRY_TYPE["GeometryCollection"]
-    if geoformat_geom_type.upper() == 'NO GEOMETRY':  # No Geometry
-        return GEOMETRY_TYPE["None"]
-
-
 def upgrade_geometry(geometry, geometry_type_filter=None):
     """
     Transform a given geometry to a GeometryCollection, all inside geometries are transformed to MULTI geometries.
@@ -785,72 +752,6 @@ def upgrade_geometry(geometry, geometry_type_filter=None):
             result_geometry_list.append(result_geometry)
 
     return {'type': 'GeometryCollection', 'geometries': result_geometry_list}
-
-
-def verify_geom_compatibility(driver_name, metadata_geometry_type):
-    """
-
-    OGR Geometry Type List :
-        -2147483647: 'Point25D'
-        -2147483646: 'LineString25D'
-        -2147483645: 'Polygon25D'
-        -2147483644: 'MultiPoint25D'
-        -2147483643: 'MultiLineString25D'
-        -2147483642: 'MultiPolygon25D'
-                  0: 'Geometry'
-                  1: 'Point'
-                  2: 'LineString'
-                  3: 'Polygon'
-                  4: 'MultiPoint'
-                  5: 'MultiLineString'
-                  6: 'MultiPolygon'
-                  7: 'GeometryCollection'
-                100: 'No Geometry'
-
-    [[0],[1], [2, 5], [3, 6], [4], [100]],  # 'Esri Shapefile'
-    [[1, 4], [2, 5], [3, 6], [100]],  # TAB 'Mapinfo File'
-    [[1, 4], [2, 5], [3, 6], [100]],  # MIF/MID 'Mapinfo File'
-    [[1, 2, 3, 4, 5, 6, 7, 100]],  # KML
-    [[1, 2, 3, 4, 5, 6, 7, 100]],  # GML
-    [[0, 1, 2, 3, 4, 5, 6, 7, 100]],  # GeoJSON
-    [[1], [2], [3, 6], [4], [5], [100]],  # Geoconcept
-    [[1], [2, 5], [3, 6], [4], [100]],  # FileGDB
-    [[1, 2, 3, 4, 5, 6, 7, 100]],  # SQLite
-    [[1, 2, 3, 4, 5, 6, 7, 100]],  # POSTGRESQL
-    [[1, 2, 3, 4, 5, 6, 7, 100]]   # CSV
-    ],
-
-    """
-
-    if isinstance(metadata_geometry_type, str):
-        metadata_geometry_type = [metadata_geometry_type.upper()]
-    elif isinstance(metadata_geometry_type, (tuple, list, set)):
-        metadata_geometry_type = [value.upper() for value in metadata_geometry_type]
-
-    set_geometry_type = set(metadata_geometry_type)
-
-    if driver_name.upper() == OGR_FORMAT_ESRI_SHAPEFILE:
-        # POLYGON
-        set_polygon = {'NO GEOMETRY', 'POLYGON', 'MULTIPOLYGON'} #set(['No Geometry', 'Polygon', 'MultiPolygon'])
-        if len(set_geometry_type) <= 3 and len(set_geometry_type.difference(set_polygon)) == 0:
-            return 3
-        # LINESTRING
-        set_linestring = {'NO GEOMETRY', 'LINESTRING', 'MULTILINESTRING'} #set(['No Geometry', 'LineString', 'MultiLineString'])
-        if len(set_geometry_type) <= 3 and len(set_geometry_type.difference(set_linestring)) == 0:
-            return 2
-        # POINT
-        set_point = {'NO GEOMETRY', 'POINT', 'MULTIPOINT'}# set(['No Geometry', 'Point', 'MultiPoint'])
-        if len(set_geometry_type) <= 3 and len(set_geometry_type.difference(set_point)) == 0:
-            return 1
-
-    if driver_name.upper() == OGR_FORMAT_POSTGRESQL:
-        if len(set_geometry_type) > 1:
-            return 0
-        else:
-            return geoformat_geom_type_to_ogr_geom_type(metadata_geometry_type[0])
-
-    if driver_name.upper() == OGR_FORMAT_GEOJSON:
-        return 0
 
 
 def merge_geometries(geom_a, geom_b, bbox=True):
