@@ -65,9 +65,9 @@ from geoformat_lib.geoprocessing.distance import euclidean_distance, manhattan_d
 # line merge
 
 # split
-from geoformat_lib.geoprocessing.split import (
-
-)
+# from geoformat_lib.geoprocessing.split import (
+#
+# )
 
 # surface
 
