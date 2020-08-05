@@ -169,9 +169,9 @@ def g_id_to_point(g_id, mesh_size, position='center', x_grid_origin=0., y_grid_o
     return x, y
 
 
-def g_id_neighbor_in_grid_index(g_id, grid_index, nb_mesh=1):
+def g_id_neighbor_in_grid_index(g_id, grid_index, nb_mesh=1, g_id_include=True):
     """
-    Return g_id neigbhor if exists in given grid index at a distance of n mesh
+    Return g_id neighbour if exists in given grid index at a distance of n mesh
     """
 
     (x_g_id, y_g_id) = g_id
@@ -184,7 +184,11 @@ def g_id_neighbor_in_grid_index(g_id, grid_index, nb_mesh=1):
         for y_g_id in range(y_min, y_max):
             neighbor_g_id = x_g_id, y_g_id
             if neighbor_g_id in grid_index['index']:
-                yield neighbor_g_id
+                # if neighbor g_id is same that g_id and g_id_include is False we pass
+                if g_id_include is False and neighbor_g_id == g_id:
+                    pass
+                else:
+                    yield neighbor_g_id
 
 
 def create_grid_index(geolayer, mesh_size=None, x_grid_origin=0, y_grid_origin=0):
