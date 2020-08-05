@@ -61,6 +61,73 @@ def point_intersects_bbox(point, bbox):
     return point_x >= bbox_x_min and point_x <= bbox_x_max and point_y >= bbox_y_min and point_y <= bbox_y_max
 
 
+def point_intersects_segment_with_precision(point, segment, precision):
+    """
+    Same as point_intersect_segment but we add precision to computaion
+
+
+    :param point:
+    :param segment:
+    :param precision:
+    :return:
+    """
+
+    def create_perpendidicular_segment_to_point_with_precision(point, segment_parameters, precision):
+        """
+
+        :param point:
+        :param segment_parameters:
+        :param precision:
+        :return:
+        """
+
+        new_segment_parameter = perpendicular_line_parameters_at_point(
+            line_parameters=segment_parameters,
+            point=point)
+        point_start_segment = point_at_distance_with_line_parameters(start_point=point,
+                                                                               line_parameters=new_segment_parameter,
+                                                                               distance=precision)
+        point_end_segment = point_at_distance_with_line_parameters(start_point=point,
+                                                                             line_parameters=new_segment_parameter,
+                                                                             distance=-precision)
+        new_segment = point_start_segment, point_end_segment
+
+        return new_segment
+
+
+    # test if point intersects segment basically
+    if point_intersects_segment(point,segment) is True:
+        return True
+    # then we have to transform point to segments
+    else:
+
+        # get segment -> lines parameters
+        segment_parameters = line_parameters(segment)
+        # new segment before
+        point_before = point_at_distance_with_line_parameters(start_point=point,
+                                                                        line_parameters=segment_parameters,
+                                                                        distance=precision)
+        segment_before = create_perpendidicular_segment_to_point_with_precision(point=point_before,
+                                                                                segment_parameters=segment_parameters,
+                                                                                precision=precision)
+
+        # new segment after
+        point_after = point_at_distance_with_line_parameters(start_point=point,
+                                                                        line_parameters=segment_parameters,
+                                                                        distance=-precision)
+        segment_after = create_perpendidicular_segment_to_point_with_precision(point=point_after,
+                                                                               segment_parameters=segment_parameters,
+                                                                               precision=precision)
+        # return result
+        before_intersects = segment_intersects_segment(segment, segment_before)
+        after_intersects = segment_intersects_segment(segment, segment_after)
+
+        if before_intersects is True or after_intersects is True:
+            return True
+        else:
+            return False
+
+
 def segment_intersects_segment(segment_a, segment_b):
     """"
     function that return True if two given segment intersects or False if not
@@ -192,73 +259,6 @@ def bbox_intersects_bbox(bbox_a, bbox_b):
     (x_min_b, y_min_b, x_max_b, y_max_b) = bbox_b
 
     return x_min_a <= x_max_b and x_max_a >= x_min_b and y_min_a <= y_max_b and y_max_a >= y_min_b
-
-
-def point_intersects_segment_with_precision(point, segment, precision):
-    """
-    Same as point_intersect_segment but we add precision to computaion
-
-
-    :param point:
-    :param segment:
-    :param precision:
-    :return:
-    """
-
-    def create_perpendidicular_segment_to_point_with_precision(point, segment_parameters, precision):
-        """
-
-        :param point:
-        :param segment_parameters:
-        :param precision:
-        :return:
-        """
-
-        new_segment_parameter = perpendicular_line_parameters_at_point(
-            line_parameters=segment_parameters,
-            point=point)
-        point_start_segment = point_at_distance_with_line_parameters(start_point=point,
-                                                                               line_parameters=new_segment_parameter,
-                                                                               distance=precision)
-        point_end_segment = point_at_distance_with_line_parameters(start_point=point,
-                                                                             line_parameters=new_segment_parameter,
-                                                                             distance=-precision)
-        new_segment = point_start_segment, point_end_segment
-
-        return new_segment
-
-
-    # test if point intersects segment basically
-    if point_intersects_segment(point,segment) is True:
-        return True
-    # then we have to transform point to segments
-    else:
-
-        # get segment -> lines parameters
-        segment_parameters = line_parameters(segment)
-        # new segment before
-        point_before = point_at_distance_with_line_parameters(start_point=point,
-                                                                        line_parameters=segment_parameters,
-                                                                        distance=precision)
-        segment_before = create_perpendidicular_segment_to_point_with_precision(point=point_before,
-                                                                                segment_parameters=segment_parameters,
-                                                                                precision=precision)
-
-        # new segment after
-        point_after = point_at_distance_with_line_parameters(start_point=point,
-                                                                        line_parameters=segment_parameters,
-                                                                        distance=-precision)
-        segment_after = create_perpendidicular_segment_to_point_with_precision(point=point_after,
-                                                                               segment_parameters=segment_parameters,
-                                                                               precision=precision)
-        # return result
-        before_intersects = segment_intersects_segment(segment, segment_before)
-        after_intersects = segment_intersects_segment(segment, segment_after)
-
-        if before_intersects is True or after_intersects is True:
-            return True
-        else:
-            return False
 
 
 def ccw_or_cw_segments(segment_a, segment_b, precision=None):
