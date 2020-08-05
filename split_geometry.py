@@ -106,7 +106,7 @@ testing_point_17 = {"type": "MultiPoint", "coordinates": [[-10, -5], [-10, 10]]}
 testing_linestring = testing_linestring_1
 testing_point = testing_point_6
 
-precision = None
+precision = 1
 print('testing_linestring', testing_linestring)
 print('testing_point', testing_point)
 
