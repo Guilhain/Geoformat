@@ -1,4 +1,5 @@
 import geoformat
+import geoformat_lib.geoprocessing.connectors.operations
 
 from geoformat_lib.conversion.coordinates_conversion import (
     format_coordinates,
@@ -110,7 +111,7 @@ print('testing_linestring', testing_linestring)
 print('testing_point', testing_point)
 
 point = testing_point['coordinates']
-for segment in geoformat.coordinates_to_segment(testing_linestring['coordinates']):
+for segment in geoformat_lib.geoprocessing.connectors.operations.coordinates_to_segment(testing_linestring['coordinates']):
     if geoformat.point_intersects_segment_with_precision(point, segment, precision):
         print('intersect', segment)
 
