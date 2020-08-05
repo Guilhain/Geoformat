@@ -1,116 +1,13 @@
 import geoformat
+
+from geoformat_lib.conversion.coordinates_conversion import (
+    format_coordinates,
+)
+
+from geoformat_lib.db.db_request import sql_select_to_geolayer
 import json
 
-
-def segment_split_by_point(segment, point):
-    """
-    This function return a generator with splited segments if point intersects it. If not the full segment is yield
-
-    :param segment:
-    :param point:
-    :return:
-    """
-    # if point intersects segment
-    if geoformat.point_intersects_segment(point, segment):
-        point_begin_segment = segment[0]
-        point_end_segment = segment[1]
-        # if point is not in segment extremities
-        if point != point_begin_segment and point != point_end_segment:
-            segment_a = point_begin_segment, point
-            segment_b = point, point_end_segment
-            yield segment_a
-            yield segment_b
-
-
-# def single_geom_to_multi_geom(geometry):
-#     original_type = geometry['type']
-#     if original_type.upper() != 'GEOMETRY_COLLECTION':
-#         output_geometry_list = [copy.deepcopy(geometry)]
-#     else:
-#         output_geometry_list = copy.deepcopy(geometry['geometries'])
-#
-#     for input_geometry in output_geometry_list:
-#         if not 'MULTI' in input_geometry['type'].upper():
-#             input_geometry['type'] = 'Multi' + input_geometry['type']
-#             input_geometry['coordinates'] = [input_geometry['coordinates']]
-#
-#     if original_type.upper() != 'GEOMETRY_COLLECTION':
-#         return output_geometry_list[0]
-#     else:
-#         return {'type': 'GeometryCollection', 'geometries': output_geometry_list}
-
-
-def segment_list_to_linestring(segment_list, bbox=True):
-
-    # transform segment to fake linestring
-    fake_multi_linestring = {'type': 'MultiLinestring', 'coordinates': segment_list}
-    return geoformat.line_merge(geometry=fake_multi_linestring, bbox=bbox)
-
-
-def linestring_split_by_point(linestring, point, precision=None, bbox=True):
-    # TODO 1/ add precision consideration
-    # TODO 2/ delete duplicate points (if exists)
-    # TODO 3/ optimize filter point intersection bbox _linestring
-    # TODO 4/ optimize with segment that intersects points
-
-    # transform point and linestring to multipoint and multilinestring
-    multilinestring = single_geometry_to_multi_geomemetry(linestring)
-    multi_point = single_geometry_to_multi_geommetry(point)
-
-    for _point in geoformat.coordinates_to_point(multi_point['coordinates']):
-        segment_list_splited = []
-        for _linestring in geoformat.multi_geom_to_single_geom(multilinestring):
-            # create a separation for new linestring
-            segment_list_splited.append([])
-
-            for segment in geoformat.coordinates_to_segment(_linestring['coordinates']):
-                intersects_parameters = {
-                    'point': _point,
-                    'segment': segment
-                }
-                if precision:
-                    intersects_parameters['precision'] = precision
-                    intersects_function = geoformat.point_intersects_segment_with_precision
-                else:
-                    intersects_function = geoformat.point_intersects_segment
-
-                if intersects_function(**intersects_parameters):
-                    # point to cut can be :
-                    #   1. on segment (we split the segment and create a cutting separation in segment_list_splited )
-                    #   2. at extremity point of segment (segment is preserve but a cutting sepration must be done with
-                    #   next segment)
-                    point_at_extremity = True
-                    for i_split, splited_segment in enumerate(segment_split_by_point(segment, _point)):
-                        # if retrun splited segment we validate condition 1.
-                        point_at_extremity = False
-                        segment_list_splited[-1].append(splited_segment)
-                        if i_split == 0:
-                            segment_list_splited.append([])
-                    # if point_at_extremity we validate condition 2.
-                    if point_at_extremity is True:
-                        # test if there is data in segment_list_splited
-                        if segment_list_splited[-1]:
-                            # if first point to segment is equal to last point to last segment in segment_list_splited
-                            # we create a new split
-                            if _point == segment[0] and segment[0] == segment_list_splited[-1][-1][1]:
-                                segment_list_splited.append([])
-                        segment_list_splited[-1].append(segment)
-                else:
-                    segment_list_splited[-1].append(segment)
-
-        # rebuild new multilinestring with cutted linestring
-        multilinestring = {'type': 'MultiLinestring', 'coordinates': []}
-        for segment_list in segment_list_splited:
-            __linestring = segment_list_to_linestring(segment_list, bbox=False)
-            multilinestring['coordinates'].append(__linestring['coordinates'])
-
-    # prepare return
-    geometries_to_return = []
-    for ___linestring in geoformat.multi_geom_to_single_geom(multilinestring):
-        geometries_to_return.append(___linestring)
-
-    return {'type': 'GeometryCollection', 'geometries': geometries_to_return}
-
+from geoformat_lib.geoprocessing.split import linestring_split_by_point
 
 # def coordinates_list_to_tuple(coordinates_list):
 #     """convert list coordinates to tuple"""
@@ -159,98 +56,98 @@ def linestring_split_by_point(linestring, point, precision=None, bbox=True):
 #
 #     return geolayer
 
-if __name__ == '__main__':
-
-    host = 'db-prod-tc-001.mappy.priv'
-    database = 'tcdev'
-    user = 'tc'
-    pwd = 'tc1234'
-    port = 5432
-    schema = 'guilhain'
-    pg = "PG: host={} dbname={} user={} password={} port={} schemas={}".format(host,
-                                                                               database,
-                                                                               user,
-                                                                               pwd,
-                                                                               port,
-                                                                               schema)
+host = 'db-prod-tc-001.mappy.priv'
+database = 'tcdev'
+user = 'tc'
+pwd = 'tc1234'
+port = 5432
+schema = 'guilhain'
+pg = "PG: host={} dbname={} user={} password={} port={} schemas={}".format(host,
+                                                                           database,
+                                                                           user,
+                                                                           pwd,
+                                                                           port,
+                                                                           schema)
 
 
-    testing_linestring_1 = {"type": "LineString", "coordinates": [[641630, 6779369], [644087, 6779457], [645285, 6779558], [647006, 6779454], [648096, 6779214], [650977, 6778104], [651810, 6777866], [652669, 6777691], [656031, 6777581], [658330, 6776346], [661523, 6776041], [665111, 6776876], [667756, 6777208], [675574, 6773514]]}
-    testing_linestring_2 = {"type": "LineString", "coordinates": [[-10, -10], [-10, 10], [10, 10]]}
-    testing_linestring_3 = {"type": "MultiLineString", "coordinates": [testing_linestring_1['coordinates'], testing_linestring_2['coordinates']]}
+testing_linestring_1 = {"type": "LineString", "coordinates": [[641630, 6779369], [644087, 6779457], [645285, 6779558], [647006, 6779454], [648096, 6779214], [650977, 6778104], [651810, 6777866], [652669, 6777691], [656031, 6777581], [658330, 6776346], [661523, 6776041], [665111, 6776876], [667756, 6777208], [675574, 6773514]]}
+testing_linestring_2 = {"type": "LineString", "coordinates": [[-10, -10], [-10, 10], [10, 10]]}
+testing_linestring_3 = {"type": "MultiLineString", "coordinates": [testing_linestring_1['coordinates'], testing_linestring_2['coordinates']]}
 
-    # for testing_linestring_1
-    # point on segment extremity
-    testing_point_0 = {"type": "Point", "coordinates": [644086, 6779458]}  # NON INTERSECT
-    testing_point_1 = {"type": "Point", "coordinates": [644087, 6779457]}
-    testing_point_2 = {"type": "MultiPoint", "coordinates": [[644087, 6779457], [656031, 6777581]]}
-    testing_point_3 = {"type": "MultiPoint", "coordinates": [[644087, 6779457], [656031, 6777581], [658330, 6776346]]}
-    testing_point_4 = {"type": "MultiPoint", "coordinates": [[644087, 6779457], [656031, 6777581], [658330, 6776346], [675574, 6773514]]}
-    testing_point_5 = {"type": "MultiPoint", "coordinates": [[641630, 6779369], [644087, 6779457], [656031, 6777581], [658330, 6776346], [675574, 6773514]]}
-    # point on segment
-    testing_point_6 = {"type": "Point",  "coordinates": [645301, 6779557.0331]}  # precision 4
-    testing_point_7 = {"type": "Point",  "coordinates": [645301, 6779557.03312]}  # precision 5
-    testing_point_8 = {"type": "Point",  "coordinates": [646235.88654656, 6779500.537943]}  # precision 6
+# for testing_linestring_1
+# point on segment extremity
+testing_point_0 = {"type": "Point", "coordinates": [644086, 6779458]}  # NON INTERSECT
+testing_point_1 = {"type": "Point", "coordinates": [644087, 6779457]}
+testing_point_2 = {"type": "MultiPoint", "coordinates": [[644087, 6779457], [656031, 6777581]]}
+testing_point_3 = {"type": "MultiPoint", "coordinates": [[644087, 6779457], [656031, 6777581], [658330, 6776346]]}
+testing_point_4 = {"type": "MultiPoint", "coordinates": [[644087, 6779457], [656031, 6777581], [658330, 6776346], [675574, 6773514]]}
+testing_point_5 = {"type": "MultiPoint", "coordinates": [[641630, 6779369], [644087, 6779457], [656031, 6777581], [658330, 6776346], [675574, 6773514]]}
+# point on segment
+testing_point_6 = {"type": "Point",  "coordinates": [645301, 6779557.0331]}  # precision 4
+testing_point_7 = {"type": "Point",  "coordinates": [645301, 6779557.03312]}  # precision 5
+testing_point_8 = {"type": "Point",  "coordinates": [646235.88654656, 6779500.537943]}  # precision 6
 
-    # for testing_linestring_2
-    # point on segment
-    testing_point_9 = {"type": "Point", "coordinates": [-10, -5]}
-    testing_point_10 = {"type": "MultiPoint", "coordinates": [[-10, -5], [-10, 2]]}
-    testing_point_11 = {"type":  "MultiPoint", "coordinates": [[-10, -5], [-10, 2], [8, 10]]}
-    testing_point_12 = {"type":  "MultiPoint", "coordinates": [[-10, -5], [-10, 2], [-6, 10], [8, 10]]}
-    # point on segment extremity
-    testing_point_13 = {"type": "Point", "coordinates": [-10, 10]}
-    testing_point_14 = {"type": "MultiPoint", "coordinates": [[-10, -10], [-10, 10]]}
-    testing_point_15 = {"type": "MultiPoint", "coordinates": [[-10, -10], [-10, 10], [10, 10]]}
-    # point on segment and extrimity
-    testing_point_16 = {"type": "MultiPoint", "coordinates": [[-10, -5], [-10, 10]]}
-    # mix of linestring 1 and linestring 2
-    testing_point_17 = {"type": "MultiPoint", "coordinates": [[-10, -5], [-10, 10]]}
+# for testing_linestring_2
+# point on segment
+testing_point_9 = {"type": "Point", "coordinates": [-10, -5]}
+testing_point_10 = {"type": "MultiPoint", "coordinates": [[-10, -5], [-10, 2]]}
+testing_point_11 = {"type":  "MultiPoint", "coordinates": [[-10, -5], [-10, 2], [8, 10]]}
+testing_point_12 = {"type":  "MultiPoint", "coordinates": [[-10, -5], [-10, 2], [-6, 10], [8, 10]]}
+# point on segment extremity
+testing_point_13 = {"type": "Point", "coordinates": [-10, 10]}
+testing_point_14 = {"type": "MultiPoint", "coordinates": [[-10, -10], [-10, 10]]}
+testing_point_15 = {"type": "MultiPoint", "coordinates": [[-10, -10], [-10, 10], [10, 10]]}
+# point on segment and extrimity
+testing_point_16 = {"type": "MultiPoint", "coordinates": [[-10, -5], [-10, 10]]}
+# mix of linestring 1 and linestring 2
+testing_point_17 = {"type": "MultiPoint", "coordinates": [[-10, -5], [-10, 10]]}
 
-    testing_linestring = testing_linestring_1
-    testing_point = testing_point_8
+testing_linestring = testing_linestring_1
+testing_point = testing_point_6
 
-    precision = 1
-    print('testing_linestring', testing_linestring)
-    print('testing_point', testing_point)
+precision = None
+print('testing_linestring', testing_linestring)
+print('testing_point', testing_point)
 
-    point = testing_point['coordinates']
-    for segment in geoformat.coordinates_to_segment(testing_linestring['coordinates']):
-        if geoformat.point_intersects_segment_with_precision(point, segment, precision):
-            print('intersect', segment)
+point = testing_point['coordinates']
+for segment in geoformat.coordinates_to_segment(testing_linestring['coordinates']):
+    if geoformat.point_intersects_segment_with_precision(point, segment, precision):
+        print('intersect', segment)
 
-    ### FUNCTION
-    output = linestring_split_by_point(linestring=testing_linestring, point=testing_point, precision=precision)
-    ### FUNCTION
+### FUNCTION
+output = linestring_split_by_point(linestring=testing_linestring, point=testing_point, precision=precision)
+### FUNCTION
 
 
-    ### COMPARE RESULTS
-    sql_select_request = """
-    WITH
-        geom as (
-            SELECT 
-            ST_GeomFromGeoJSON('{linestring}') linestring,
-            ST_GeomFromGeoJSON('{point}') point
-    )
-    
-    SELECT 
-    st_split(linestring, point) AS geom FROM geom""".format(linestring=json.dumps(testing_linestring), point=json.dumps(testing_point))
+### COMPARE RESULTS
+sql_select_request = """
+WITH
+    geom as (
+        SELECT 
+        ST_GeomFromGeoJSON('{linestring}') linestring,
+        ST_GeomFromGeoJSON('{point}') point
+)
 
-    print(sql_select_request+'\n')
-    geolayer = sql_select_to_geolayer(pg, sql_select_request, bbox_extent=False)
-    result_geom = geolayer['features'][0]['geometry']
-    set_result = set(tuple([coordinates_list_to_tuple(geom['coordinates']) for geom in result_geom['geometries']]))
-    print('postgis return', result_geom)
-    print('geoform return', output)
+SELECT 
+st_split(linestring, point) AS geom FROM geom""".format(linestring=json.dumps(testing_linestring), point=json.dumps(testing_point))
 
-    set_output = set(tuple([coordinates_list_to_tuple(geom['coordinates']) for geom in output['geometries']]))
-    print()
-    print('postgis set', len(set_result), set_result)
-    print('geoformat set', len(set_output), set_output)
+print(sql_select_request+'\n')
+geolayer = sql_select_to_geolayer(pg, sql_select_request, bbox_extent=False)
+result_geom = geolayer['features'][0]['geometry']
 
-    # VERDICT
-    if set_result == set_output:
-        print('OK')
-    else:
-        print('NOK')
+set_result = set(tuple([format_coordinates(geom['coordinates'], format_to_type=tuple) for geom in result_geom['geometries']]))
+
+print('postgis return', result_geom)
+print('geoform return', output)
+
+set_output = set(tuple([format_coordinates(geom['coordinates'], format_to_type=tuple) for geom in output['geometries']]))
+print()
+print('postgis set', len(set_result), set_result)
+print('geoformat set', len(set_output), set_output)
+
+# VERDICT
+if set_result == set_output:
+    print('OK')
+else:
+    print('NOK')
 
