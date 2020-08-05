@@ -48,7 +48,17 @@ from geoformat_lib.conf.driver_variable import (
 from geoformat_lib.conf.geometry_variable import GEOMETRY_TYPE, GEOMETRY_CODE_TO_GEOMETRY_TYPE, GEOFORMAT_GEOMETRY_TYPE
 
 # predicates
-from geoformat_lib.geoprocessing.connectors.predicates import bbox_intersects_bbox
+from geoformat_lib.geoprocessing.connectors.predicates import (
+    point_intersects_point,
+    point_intersects_segment,
+    point_intersects_segment_with_precision,
+    point_intersects_bbox,
+    segment_intersects_bbox,
+    segment_intersects_segment,
+    bbox_intersects_bbox,
+    point_position_segment,
+    ccw_or_cw_segments
+)
 
 # operations
 from geoformat_lib.geoprocessing.connectors.operations import (
@@ -60,52 +70,108 @@ from geoformat_lib.geoprocessing.connectors.operations import (
 
 # Geoprocessing
 # distance
-from geoformat_lib.geoprocessing.distance import euclidean_distance, manhattan_distance
+from geoformat_lib.geoprocessing.distance import euclidean_distance, manhattan_distance, point_vs_segment_distance, \
+    euclidean_distance_point_vs_segment
 
 # line merge
-
-# split
-# from geoformat_lib.geoprocessing.split import (
-#
-# )
+from geoformat_lib.geoprocessing.line_merge import line_merge
 
 # surface
+from geoformat_lib.geoprocessing.surface import shoelace_formula
 
 # geoparameters -> lines
-from geoformat_lib.geoprocessing.geoparameters.lines import line_parameters, perpendicular_line_parameters_at_point, \
-    point_at_distance_with_line_parameters
+from geoformat_lib.geoprocessing.geoparameters.lines import (
+    line_parameters,
+    perpendicular_line_parameters_at_point,
+    point_at_distance_with_line_parameters,
+    crossing_point_from_lines_parameters
+)
 
 # boundaries
+from geoformat_lib.geoprocessing.geoparameters import boundaries
 
 # geoparameters -> bbox
 from geoformat_lib.geoprocessing.geoparameters.bbox import (
-    bbox_union
+    bbox_union,
+    extent_bbox,
+    point_bbox_position
+)
+
+# bbox conversion
+from geoformat_lib.conversion.bbox_conversion import (
+    envelope_to_bbox,
+    bbox_to_envelope,
+    bbox_extent_to_2d_bbox_extent
+)
+
+# bytes conversion
+from geoformat_lib.conversion.bytes_conversion import (
+    int_to_4_bytes_integer,
+    float_to_double_8_bytes_array,
+    coordinates_list_to_bytes,
+    double_8_bytes_to_float,
+    integer_4_bytes_to_int
+)
+
+# coordinates conversion
+from geoformat_lib.conversion.coordinates_conversion import (
+    format_coordinates,
+    coordinates_to_2d_coordinates
+)
+
+# geolayer conversion
+from geoformat_lib.conversion.geolayer_conversion import (
+    multi_geometry_to_single_geometry_geolayer,
+    geolayer_to_2d_geolayer
 )
 
 # geometry conversion
 from geoformat_lib.conversion.geometry_conversion import (
+    geometry_type_to_2d_geometry_type,
+    geometry_to_2d_geometry,
     geometry_to_geometry_collection,
+    multi_geometry_to_single_geometry,
     ogr_geometry_to_geometry,
-    geometry_to_ogr_geometry
+    geometry_to_ogr_geometry,
+    geometry_to_wkb,
+    wkb_to_geometry,
+    wkt_to_geometry,
+    geometry_to_wkt,
+    force_rhr
 )
 
-# bbox conversion
-
-# coordinates conversion
-
-# geolayer conversion
-
 # segment conversion
+from geoformat_lib.conversion.segment_conversion import (
+    segment_list_to_linestring
+)
 
 # database operation
+from geoformat_lib.db.db_request import (
+    sql,
+    sql_select_to_geolayer
+)
 
 # data printing
+from geoformat_lib.explore_data.print_data import (
+    get_features_data_table_line,
+    print_features_data_table,
+    get_metadata_field_table_line,
+    print_metadata_field_table
+)
 # random geometries
+from geoformat_lib.explore_data.random_geometry import (
+    random_point,
+    random_segment,
+    random_bbox
+)
 
 # grid index
 from geoformat_lib.index.geometry.grid import (
     bbox_to_g_id,
+    point_to_g_id,
     g_id_to_bbox,
+    g_id_to_point,
+    g_id_neighbor_in_grid_index,
     create_grid_index
 )
 
