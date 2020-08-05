@@ -13,6 +13,25 @@ def coordinates_to_point(coordinates):
                 yield point
 
 
+def coordinates_to_segment(coordinates):
+    """
+    This function yield
+    :param coordinates:
+    :return:
+    """
+    if isinstance(coordinates[0][0], (float, int)):
+        for i, point in enumerate(coordinates_to_point(coordinates)):
+            if i == 0:
+                pass
+            else:
+                yield [save_point, point]
+            save_point = point
+    else:
+        for part_coordinates in coordinates:
+            for segment in coordinates_to_segment(part_coordinates):
+                yield segment
+
+
 def coordinates_to_bbox(coordinates):
     """
     This function return boundaries box (bbox) from geometry coordinates.
