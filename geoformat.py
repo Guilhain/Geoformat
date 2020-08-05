@@ -130,7 +130,7 @@ from geoformat_lib.index.geometry.grid import (
     create_grid_index
 )
 
-__version__ = 20200803
+__version__ = 20200805
 
 
 DATA_TYPE = {
