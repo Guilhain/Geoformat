@@ -181,6 +181,35 @@ def geometry_to_geometry_collection(geometry, geometry_type_filter=None, bbox=Tr
     return geometry_collection
 
 
+def single_geometry_to_multi_geometry(geometry, bbox=True):
+    """
+    Transform a single geometry (Point, Linestring or Polygon) to multi geometry (MultiPoint, MultiLineString,
+    MultiPolygon).
+
+    Equivalent to st_multi() in postgis
+
+    :param geometry: geometry to transform to Multi geometry
+    :return: mutli geometry
+    """
+    original_type = geometry['type']
+
+    geometry_collection = geometry_to_geometry_collection(geometry=geometry, bbox=bbox)
+    output_geometry_list = geometry_collection['geometries']
+
+    for geometry_in_collection in output_geometry_list:
+        if not 'MULTI' in geometry_in_collection['type'].upper():
+            geometry_in_collection['type'] = 'Multi' + geometry_in_collection['type']
+            geometry_in_collection['coordinates'] = [geometry_in_collection['coordinates']]
+
+    if original_type.upper() != 'GEOMETRYCOLLECTION':
+        output_geometry = output_geometry_list[0]
+    else:
+        output_geometry = geometry_collection
+
+
+    return output_geometry
+
+
 def multi_geometry_to_single_geometry(geometry, bbox=True):
     """
     Iterator in given geometry and send single geometry (Point, LineString, Polygon) if geometry is a multigeometry.
