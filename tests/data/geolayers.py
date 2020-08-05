@@ -12573,3 +12573,98 @@ geolayer_data_only = {
         95: {"attributes": {"CODE_DEPT": "93", "NOM_DEPT": "SEINE-SAINT-DENIS"}},
     },
 }
+
+geolayer_for_index = {
+    "metadata": {
+        "geometry_ref": {"type": "Polygon"},
+        "name": "geolayer_for_index",
+    },
+    "features": {
+        0: {
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    (
+                        (3.78, 10.0),
+                        (-14.0, 1.52),
+                        (3.78, 6.5),
+                        (8.0, 3.0),
+                        (3.78, 10.0),
+                    )
+                ],
+            }
+        },
+        1: {
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    ((3.0, 3.0), (8.0, -2.0), (-3.0, -3.0), (3.0, 3.0))
+                ],
+            }
+        },
+        2: {
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    ((-13.28, -5.0), (-9.0, -2.2), (-1.0, -8.0), (-13.28, -5.0))
+                ],
+            }
+        },
+    },
+}
+
+geolayer_for_index_width = {
+    "metadata": {"geometry_ref": {"type": "LineString", }, "name": "geolayer_for_index_width", },
+    "features": {
+        0: {
+            "geometry": {
+                "type": "LineString",
+                "coordinates": [
+                    [167952.16853944218, 5388680.860679348],
+                    [167972.2060477877, 5388818.984447511],
+                ],
+            },
+        }
+    },
+}
+
+geolayer_for_index_height = {
+    "metadata": {"geometry_ref": {"type": "LineString", }, "name": "geolayer_for_index_height", },
+    "features": {
+        0: {
+            "geometry": {
+                "type": "LineString",
+                "coordinates": [
+                    [168420.82359568248, 5386574.910679045],
+                    [168474.70014136125, 5386578.5641577],
+                ],
+            },
+        }
+    },
+}
+
+geolayer_for_index_width_height = {
+    "metadata": {"geometry_ref": {"type": "LineString", }, "name": "geolayer_for_index_width_height",
+                 },
+    "features": {
+        0: {
+            "geometry": {
+                "type": "LineString",
+                "coordinates": [
+                    [168148.09084323974, 5388941.762858973],
+                    [169325.85105583287, 5387529.909342526],
+                ],
+            },
+        }
+    },
+}
+
+geolayer_for_index_border_width_height = {
+    "metadata": {"geometry_ref": {"type": "LineString", }, "name": "geolayer_for_index_border_width_height", },
+    "features": {
+        0: {
+            "geometry": {"type": "LineString", "coordinates": [[0, 0], [-30, -30]]},
+        },
+    },
+}
+
