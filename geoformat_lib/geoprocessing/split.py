@@ -4,6 +4,7 @@ from geoformat_lib.geoprocessing.connectors.operations import (
 )
 from geoformat_lib.geoprocessing.connectors.predicates import (
     point_intersects_segment,
+    point_intersects_segment_with_precision
 )
 
 from geoformat_lib.conversion.geometry_conversion import (
@@ -58,7 +59,7 @@ def linestring_split_by_point(linestring, point, precision=None, bbox=True):
                     intersects_parameters['precision'] = precision
                     intersects_function = point_intersects_segment_with_precision
                 else:
-                    intersects_function = geoformat.point_intersects_segment
+                    intersects_function = point_intersects_segment
 
                 if intersects_function(**intersects_parameters):
                     # point to cut can be :
@@ -92,7 +93,7 @@ def linestring_split_by_point(linestring, point, precision=None, bbox=True):
 
     # prepare return
     geometries_to_return = []
-    for ___linestring in geoformat.multi_geometry_to_single_geometry(multilinestring):
+    for ___linestring in multi_geometry_to_single_geometry(multilinestring):
         geometries_to_return.append(___linestring)
 
     return {'type': 'GeometryCollection', 'geometries': geometries_to_return}
