@@ -1,25 +1,29 @@
 import random
 
-from geoformat_lib.index.geometry.grid import (
-    bbox_to_g_id,
-    point_to_g_id,
-    g_id_to_bbox,
-    g_id_to_point,
-    create_grid_index
-)
-
 from geoformat_lib.explore_data.random_geometry import (
     random_point,
     random_segment,
     random_bbox
 )
-
 from geoformat_lib.geoprocessing.connectors.operations import segment_to_bbox
 from geoformat_lib.geoprocessing.connectors.predicates import (
     point_intersects_bbox,
     bbox_intersects_bbox
 )
-
+from geoformat_lib.index.geometry.grid import (
+    bbox_to_g_id,
+    point_to_g_id,
+    g_id_to_bbox,
+    g_id_to_point,
+    g_id_neighbor_in_grid_index,
+    create_grid_index
+)
+from tests.data.geolayers import (
+    geolayer_for_index,
+    geolayer_for_index_width,
+    geolayer_for_index_height,
+    geolayer_for_index_width_height
+)
 from tests.test_all import test_function
 
 bbox_to_g_id_parameters = {
@@ -335,122 +339,62 @@ g_id_to_point_parameters = {
         "return_value": (-90, -100)
     },
 }
-geolayer = {
-    "metadata": {
-        "geometry_ref": {"type": "Polygon"},
-        "name": "geolayer",
-    },
-    "features": {
-        0: {
-            "geometry": {
-                "type": "Polygon",
-                "coordinates": [
-                    (
-                        (3.78, 10.0),
-                        (-14.0, 1.52),
-                        (3.78, 6.5),
-                        (8.0, 3.0),
-                        (3.78, 10.0),
-                    )
-                ],
-            }
-        },
-        1: {
-            "geometry": {
-                "type": "Polygon",
-                "coordinates": [
-                    ((3.0, 3.0), (8.0, -2.0), (-3.0, -3.0), (3.0, 3.0))
-                ],
-            }
-        },
-        2: {
-            "geometry": {
-                "type": "Polygon",
-                "coordinates": [
-                    ((-13.28, -5.0), (-9.0, -2.2), (-1.0, -8.0), (-13.28, -5.0))
-                ],
-            }
-        },
-    },
-}
 
-geolayer_width = {
-    "metadata": {"geometry_ref": {"type": "LineString", }, "name": "geolayer_width", },
-    "features": {
-        0: {
-            "geometry": {
-                "type": "LineString",
-                "coordinates": [
-                    [167952.16853944218, 5388680.860679348],
-                    [167972.2060477877, 5388818.984447511],
-                ],
-            },
-        }
+g_id_neighbor_in_grid_index_parameters = {
+    0: {
+        "g_id": (-10, -3),
+        "grid_index": create_grid_index(geolayer_for_index, mesh_size=1),
+        "nb_mesh": 1,
+        "g_id_include": True,
+        "return_value": ((-11, -4), (-11, -3), (-10, -4), (-10, -3), (-9, -4), (-9, -3))
+    },
+    1: {
+        "g_id": (-10, -3),
+        "grid_index": create_grid_index(geolayer_for_index, mesh_size=1),
+        "nb_mesh": 2,
+        "g_id_include": True,
+        "return_value": ((-12, -5), (-12, -4), (-12, -3), (-11, -5), (-11, -4), (-11, -3), (-10, -5), (-10, -4), (-10, -3), (-9, -5), (-9, -4), (-9, -3), (-8, -5), (-8, -4), (-8, -3))
+    },
+    2: {
+        "g_id": (-10, -3),
+        "grid_index": create_grid_index(geolayer_for_index, mesh_size=1),
+        "nb_mesh": 1,
+        "g_id_include": False,
+        "return_value": ((-11, -4), (-11, -3), (-10, -4), (-9, -4), (-9, -3))
+    },
+    3: {
+        "g_id": (-10, -3),
+        "grid_index": create_grid_index(geolayer_for_index, mesh_size=1),
+        "nb_mesh": 2,
+        "g_id_include": False,
+        "return_value": ((-12, -5), (-12, -4), (-12, -3), (-11, -5), (-11, -4), (-11, -3), (-10, -5), (-10, -4), (-9, -5), (-9, -4), (-9, -3), (-8, -5), (-8, -4), (-8, -3))
     },
 }
-geolayer_height = {
-    "metadata": {"geometry_ref": {"type": "LineString", }, "name": "geolayer_height", },
-    "features": {
-        0: {
-            "geometry": {
-                "type": "LineString",
-                "coordinates": [
-                    [168420.82359568248, 5386574.910679045],
-                    [168474.70014136125, 5386578.5641577],
-                ],
-            },
-        }
-    },
-}
-geolayer_width_height = {
-    "metadata": {"geometry_ref": {"type": "LineString", }, "name": "geolayer_width_height",
-                 },
-    "features": {
-        0: {
-            "geometry": {
-                "type": "LineString",
-                "coordinates": [
-                    [168148.09084323974, 5388941.762858973],
-                    [169325.85105583287, 5387529.909342526],
-                ],
-            },
-        }
-    },
-}
-geolayer_border_width_height = {
-    "metadata": {"geometry_ref": {"type": "LineString", }, "name": "geolayer_border_width_height", },
-    "features": {
-        0: {
-            "geometry": {"type": "LineString", "coordinates": [[0, 0], [-30, -30]]},
-        },
-    },
-}
-
 
 create_grid_index_parameters = {
     0: {
-        'geolayer': geolayer,
+        'geolayer': geolayer_for_index,
         'mesh_size':  30,
         'x_grid_origin': 0,
         'y_grid_origin':  0,
         'return_value': {'metadata': {'type': 'grid', 'mesh_size': 30, 'x_grid_origin': 0, 'y_grid_origin': 0}, 'index': {(-1, 0): [0, 1], (0, 0): [0, 1], (-1, -1): [1, 2], (0, -1): [1]}}
     },
     1:  {
-        'geolayer': geolayer_width,
+        'geolayer': geolayer_for_index_width,
         'mesh_size':  30,
         'x_grid_origin': 0,
         'y_grid_origin':  0,
         'return_value': {'metadata': {'type': 'grid', 'mesh_size': 30, 'x_grid_origin': 0, 'y_grid_origin': 0}, 'index': {(5598, 179622): [0], (5598, 179623): [0], (5598, 179624): [0], (5598, 179625): [0], (5598, 179626): [0], (5598, 179627): [0], (5599, 179622): [0], (5599, 179623): [0], (5599, 179624): [0], (5599, 179625): [0], (5599, 179626): [0], (5599, 179627): [0]}}
     },
     2: {
-        'geolayer': geolayer_height,
+        'geolayer': geolayer_for_index_height,
         'mesh_size': 30,
         'x_grid_origin': 0,
         'y_grid_origin': 0,
         'return_value': {'metadata': {'type': 'grid', 'mesh_size': 30, 'x_grid_origin': 0, 'y_grid_origin': 0}, 'index': {(5614, 179552): [0], (5615, 179552): [0]}}
     },
     3:  {
-        'geolayer': geolayer_width_height,
+        'geolayer': geolayer_for_index_width_height,
         'mesh_size':  30,
         'x_grid_origin': 0,
         'y_grid_origin':  0,
@@ -532,29 +476,31 @@ print(test_function(g_id_to_bbox, g_id_to_bbox_parameters))
 # g_id_to_point
 print(test_function(g_id_to_point, g_id_to_point_parameters))
 
+# g_id_neighbor_in_grid_index
+print(test_function(g_id_neighbor_in_grid_index, g_id_neighbor_in_grid_index_parameters))
+
 #  create_grid_index
 print(test_function(create_grid_index, create_grid_index_parameters))
 
 
-#
-# iteration = 1000000
-# alea_point_to_g_id_to_bbox = test_alea_point_to_g_id_to_bbox(nb_iteration=iteration)
-# if alea_point_to_g_id_to_bbox:
-#     print('Func test point_to_g_id / g_id_to_bbox / point_intersect_bbox OK')
-# else:
-#     print('Func test point_to_g_id / g_id_to_bbox / point_intersect_bbox NOK')
-#
-# iteration = 10000
-# alea_bbox_to_g_id_to_bbox = test_alea_segment_to_g_id_to_bbox(nb_iteration=iteration)
-# if alea_bbox_to_g_id_to_bbox:
-#     print('Func test segment_to_bbox / bbox_to_g_id / g_id_to_bbox / bbox_intersects_bbox OK')
-# else:
-#     print('Func segment_to_bbox/ test bbox_to_g_id / g_id_to_bbox / bbox_intersects_bbox NOK')
-#
-#
-# iteration = 10000
-# alea_bbox_to_g_id_to_bbox = test_alea_bbox_to_g_id_to_bbox(nb_iteration=iteration)
-# if alea_bbox_to_g_id_to_bbox:
-#     print('Func test bbox_to_g_id / g_id_to_bbox / bbox_intersects_bbox OK')
-# else:
-#     print('Func test bbox_to_g_id / g_id_to_bbox / bbox_intersects_bbox NOK')
+iteration = 1000000
+alea_point_to_g_id_to_bbox = test_alea_point_to_g_id_to_bbox(nb_iteration=iteration)
+if alea_point_to_g_id_to_bbox:
+    print('Func test point_to_g_id / g_id_to_bbox / point_intersect_bbox OK')
+else:
+    print('Func test point_to_g_id / g_id_to_bbox / point_intersect_bbox NOK')
+
+iteration = 10000
+alea_bbox_to_g_id_to_bbox = test_alea_segment_to_g_id_to_bbox(nb_iteration=iteration)
+if alea_bbox_to_g_id_to_bbox:
+    print('Func test segment_to_bbox / bbox_to_g_id / g_id_to_bbox / bbox_intersects_bbox OK')
+else:
+    print('Func segment_to_bbox/ test bbox_to_g_id / g_id_to_bbox / bbox_intersects_bbox NOK')
+
+
+iteration = 10000
+alea_bbox_to_g_id_to_bbox = test_alea_bbox_to_g_id_to_bbox(nb_iteration=iteration)
+if alea_bbox_to_g_id_to_bbox:
+    print('Func test bbox_to_g_id / g_id_to_bbox / bbox_intersects_bbox OK')
+else:
+    print('Func test bbox_to_g_id / g_id_to_bbox / bbox_intersects_bbox NOK')
