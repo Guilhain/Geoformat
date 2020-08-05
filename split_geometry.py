@@ -1,5 +1,4 @@
 import geoformat
-import copy
 import json
 
 
@@ -23,22 +22,22 @@ def segment_split_by_point(segment, point):
             yield segment_b
 
 
-def single_geom_to_multi_geom(geometry):
-    original_type = geometry['type']
-    if original_type.upper() != 'GEOMETRY_COLLECTION':
-        output_geometry_list = [copy.deepcopy(geometry)]
-    else:
-        output_geometry_list = copy.deepcopy(geometry['geometries'])
-
-    for input_geometry in output_geometry_list:
-        if not 'MULTI' in input_geometry['type'].upper():
-            input_geometry['type'] = 'Multi' + input_geometry['type']
-            input_geometry['coordinates'] = [input_geometry['coordinates']]
-
-    if original_type.upper() != 'GEOMETRY_COLLECTION':
-        return output_geometry_list[0]
-    else:
-        return {'type': 'GeometryCollection', 'geometries': output_geometry_list}
+# def single_geom_to_multi_geom(geometry):
+#     original_type = geometry['type']
+#     if original_type.upper() != 'GEOMETRY_COLLECTION':
+#         output_geometry_list = [copy.deepcopy(geometry)]
+#     else:
+#         output_geometry_list = copy.deepcopy(geometry['geometries'])
+#
+#     for input_geometry in output_geometry_list:
+#         if not 'MULTI' in input_geometry['type'].upper():
+#             input_geometry['type'] = 'Multi' + input_geometry['type']
+#             input_geometry['coordinates'] = [input_geometry['coordinates']]
+#
+#     if original_type.upper() != 'GEOMETRY_COLLECTION':
+#         return output_geometry_list[0]
+#     else:
+#         return {'type': 'GeometryCollection', 'geometries': output_geometry_list}
 
 
 def segment_list_to_linestring(segment_list, bbox=True):
@@ -55,8 +54,8 @@ def linestring_split_by_point(linestring, point, precision=None, bbox=True):
     # TODO 4/ optimize with segment that intersects points
 
     # transform point and linestring to multipoint and multilinestring
-    multilinestring = single_geom_to_multi_geom(linestring)
-    multi_point = single_geom_to_multi_geom(point)
+    multilinestring = single_geometry_to_multi_geomemetry(linestring)
+    multi_point = single_geometry_to_multi_geommetry(point)
 
     for _point in geoformat.coordinates_to_point(multi_point['coordinates']):
         segment_list_splited = []
@@ -113,52 +112,52 @@ def linestring_split_by_point(linestring, point, precision=None, bbox=True):
     return {'type': 'GeometryCollection', 'geometries': geometries_to_return}
 
 
-def coordinates_list_to_tuple(coordinates_list):
-    """convert list coordinates to tuple"""
-    tmp_list = [None] * len(coordinates_list)
-    for i_coord, coordinates in enumerate(coordinates_list):
-        if isinstance(coordinates, (int, float)):
-            coord_tuple = coordinates
-        elif isinstance(coordinates, (list, tuple)):
-            coord_tuple = coordinates_list_to_tuple(coordinates)
-        else:
-            raise TypeError('must be list or tuple containing int or float')
-        tmp_list[i_coord] = coord_tuple
+# def coordinates_list_to_tuple(coordinates_list):
+#     """convert list coordinates to tuple"""
+#     tmp_list = [None] * len(coordinates_list)
+#     for i_coord, coordinates in enumerate(coordinates_list):
+#         if isinstance(coordinates, (int, float)):
+#             coord_tuple = coordinates
+#         elif isinstance(coordinates, (list, tuple)):
+#             coord_tuple = coordinates_list_to_tuple(coordinates)
+#         else:
+#             raise TypeError('must be list or tuple containing int or float')
+#         tmp_list[i_coord] = coord_tuple
+#
+#     return tuple(tmp_list)
 
-    return tuple(tmp_list)
 
-
-def sql_select_to_geolayer(pg_adress, select_request, geolayer_name=None, field_name_filter=None, bbox_extent=True, bbox_filter=None,  feature_serialize=False, feature_limit=None, feature_offset=None):
-    """
-    Return a geolayer that is result to SQL request
-
-    :param pg_adress: connexion database parameters
-    :param select_request: sql request that we want to return
-    :return: a geolayer that is result to given SQL request.
-    """
-    # create view request
-    sql_create_view = """CREATE OR REPLACE VIEW geoformat_temporary_view AS (
-    {select_request}
-    );""".format(select_request=select_request)
-    # execute request
-    geoformat.sql(pg_adress, sql_create_view)
-    # recuperate geolayer
-    geolayer = geoformat.ogr_layer_to_geolayer(pg_adress,
-                                               layer_id='geoformat_temporary_view',
-                                               field_name_filter=field_name_filter,
-                                               bbox_extent=bbox_extent,
-                                               bbox_filter=bbox_filter,
-                                               feature_serialize=feature_serialize,
-                                               feature_limit=feature_limit,
-                                               feature_offset=feature_offset
-                                               )
-    if geolayer_name:
-        geolayer['metadata']['name'] = geolayer_name
-    # drop the view
-    sql_drop_view = """DROP VIEW geoformat_temporary_view;"""
-    geoformat.sql(pg_adress, sql_drop_view)
-
-    return geolayer
+# def sql_select_to_geolayer(pg_adress, select_request, geolayer_name=None, field_name_filter=None, bbox_extent=True, bbox_filter=None,  feature_serialize=False, feature_limit=None, feature_offset=None):
+#     """
+#     Return a geolayer that is result to SQL request
+#
+#     :param pg_adress: connexion database parameters
+#     :param select_request: sql request that we want to return
+#     :return: a geolayer that is result to given SQL request.
+#     """
+#     # create view request
+#     sql_create_view = """CREATE OR REPLACE VIEW geoformat_temporary_view AS (
+#     {select_request}
+#     );""".format(select_request=select_request)
+#     # execute request
+#     geoformat.sql(pg_adress, sql_create_view)
+#     # recuperate geolayer
+#     geolayer = geoformat.ogr_layer_to_geolayer(pg_adress,
+#                                                layer_id='geoformat_temporary_view',
+#                                                field_name_filter=field_name_filter,
+#                                                bbox_extent=bbox_extent,
+#                                                bbox_filter=bbox_filter,
+#                                                feature_serialize=feature_serialize,
+#                                                feature_limit=feature_limit,
+#                                                feature_offset=feature_offset
+#                                                )
+#     if geolayer_name:
+#         geolayer['metadata']['name'] = geolayer_name
+#     # drop the view
+#     sql_drop_view = """DROP VIEW geoformat_temporary_view;"""
+#     geoformat.sql(pg_adress, sql_drop_view)
+#
+#     return geolayer
 
 if __name__ == '__main__':
 
