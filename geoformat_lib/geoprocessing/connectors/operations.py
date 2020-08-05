@@ -1,4 +1,3 @@
-
 def coordinates_to_point(coordinates):
     """
     With geometry coordinates this function return each point individually in iterator
@@ -46,8 +45,13 @@ def coordinates_to_bbox(coordinates):
 
 def segment_to_bbox(segment):
     """
-    Send bbox to a given segment
+    Return bbox to given segment
+
+    :param segment: segment of which we want to know the bbox
+    :return: bbox of segment
     """
     x, y = zip(*segment)
 
     return min(x), min(y), max(x), max(y)
+
+
