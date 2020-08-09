@@ -1,14 +1,20 @@
-import geoformat
-import geoformat_lib.geoprocessing.connectors.operations
+import json
 
 from geoformat_lib.conversion.coordinates_conversion import (
     format_coordinates,
 )
-
-from geoformat_lib.db.db_request import sql_select_to_geolayer
-import json
-
-from geoformat_lib.geoprocessing.split import linestring_split_by_point
+from geoformat_lib.db.db_request import (
+    sql_select_to_geolayer
+)
+from geoformat_lib.geoprocessing.connectors.operations import (
+    coordinates_to_segment
+)
+from geoformat_lib.geoprocessing.connectors.predicates import (
+    point_intersects_segment_with_precision
+)
+from geoformat_lib.geoprocessing.split import (
+    linestring_split_by_point
+)
 
 # def coordinates_list_to_tuple(coordinates_list):
 #     """convert list coordinates to tuple"""
@@ -112,8 +118,8 @@ print('testing_point', testing_point)
 
 if precision:
     point = testing_point['coordinates']
-    for segment in geoformat_lib.geoprocessing.connectors.operations.coordinates_to_segment(testing_linestring['coordinates']):
-        if geoformat.point_intersects_segment_with_precision(point, segment, precision):
+    for segment in coordinates_to_segment(testing_linestring['coordinates']):
+        if point_intersects_segment_with_precision(point, segment, precision):
             print('intersect', segment)
 
 ### FUNCTION
