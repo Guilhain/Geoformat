@@ -40,8 +40,18 @@ Auquel nous pouvons ajouter la bbox : qui est le rectangle d'emprise ninimum à 
 un segment ou une géométrie.
 
 ### la precision / résolution
-https://desktop.arcgis.com/fr/arcmap/10.3/manage-data/coverages/coverage-resolution-precision.htm
 
+On a généralement tendance à mettre sous le tapis deux notions qui pourtant sont essentiel à la pratique des SIG.
+L'une est liée à un problème purement informatique, la virgule flotante, l'autre nous concerne plus en tant que
+ cartographe c'est la résolution.
+
+#### la précision
+
+
+#### la résolution
+- résolution.
+https://desktop.arcgis.com/fr/arcmap/10.3/manage-data/coverages/coverage-resolution-precision.htm
+https://docs.python.org/3/tutorial/floatingpoint.html
 ## paramètre en entrée
 
 ## resultat attendus en sortie
