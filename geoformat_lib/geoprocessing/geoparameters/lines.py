@@ -1,3 +1,57 @@
+def get_slope_between_two_points(point_a, point_b):
+    """
+    Return slope value for a line that pass between two input points
+
+    :param point_a: first input point
+    :param point_b: second input point
+    :return:  slope value
+    """
+    x_a, y_a = point_a
+    x_b, y_b = point_b
+    if x_a != x_b:
+        slope = (y_b - y_a) / (x_b - x_a)
+    else:
+        slope = 'VERTICAL'
+
+    return slope
+
+
+def get_intercept_from_point_and_slope(point, slope):
+    """
+    return intercept value from a line that pass to input point with input slope
+
+    :param point: point
+    :param slope: slope value
+    :return: intercept value that pass to input point with input slope
+    """
+
+    point_x, point_y = point
+
+    # if slope is horizontal or vertical
+    if slope == 0 or slope == 'VERTICAL':
+        intercept = point_y
+    else:
+        intercept = slope * (0 - point_x) + point_y
+
+    return intercept
+
+
+def get_slope_from_point_and_intercept(point, intercept):
+    """
+    return slope value from a line that pass by input point and that intercepts y axis to input intercept value
+
+    :param point:
+    :param intercept:
+    :return:
+    """
+
+    # if intercept is False slope is vertical
+    if intercept is False:
+        point_intercept = point
+    else:
+        point_intercept = 0, intercept
+
+    return get_slope_between_two_points(point, point_intercept)
 
 
 def line_parameters(segment):
