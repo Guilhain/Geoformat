@@ -57,16 +57,16 @@ def point_at_distance_with_line_parameters(start_point, line_parameters, distanc
     :return: output start_point
     """
 
-    a = line_parameters['slope']
-    b = line_parameters['intercept']
+    slope = line_parameters['slope']
+    intercept = line_parameters['intercept']
 
     x_a, y_a = start_point
-    if a == 'VERTICAL':
+    if slope == 'VERTICAL':
         x_b = x_a
         y_b = y_a + distance
     else:
-        x_b = x_a + (distance / ((1 + a ** 2) ** 0.5))
-        y_b = a * x_b + b
+        x_b = x_a + (distance / ((1 + slope ** 2) ** 0.5))
+        y_b = slope * x_b + intercept
 
     ouput_point = x_b, y_b
 
