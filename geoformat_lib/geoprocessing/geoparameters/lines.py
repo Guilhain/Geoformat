@@ -125,9 +125,12 @@ def point_at_distance_with_line_parameters(start_point, line_parameters, distanc
     ouput_point = x_b, y_b
 
     if offset_distance:
-        perpendicular_parameter = perpendicular_line_parameters_at_point(line_parameters, ouput_point)
-        offset_x, offset_y = point_at_distance_with_line_parameters(ouput_point, perpendicular_parameter,
-                                                                    distance=offset_distance, offset_distance=None)
+        perpendicular_parameter = perpendicular_line_parameters_at_point(line_parameters=line_parameters,
+                                                                         point=ouput_point)
+        offset_x, offset_y = point_at_distance_with_line_parameters(start_point=ouput_point,
+                                                                    line_parameters=perpendicular_parameter,
+                                                                    distance=offset_distance,
+                                                                    offset_distance=None)
         ouput_point = offset_x, offset_y
 
     return ouput_point
