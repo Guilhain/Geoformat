@@ -1,7 +1,12 @@
+import copy
+import geoformat
 from geoformat_lib.geoprocessing.connectors.operations import segment_to_bbox
-from geoformat_lib.geoprocessing.geoparameters.lines import line_parameters,\
-                                                            perpendicular_line_parameters_at_point,\
-                                                            point_at_distance_with_line_parameters
+from geoformat_lib.geoprocessing.geoparameters.lines import (
+    get_intercept_from_point_and_slope,
+    line_parameters,
+    perpendicular_line_parameters_at_point,
+    point_at_distance_with_line_parameters
+)
 
 
 # predicate return :
@@ -58,12 +63,12 @@ def point_intersects_segment_with_precision(point, segment, precision):
     :return:
     """
 
-    def create_perpendidicular_segment_to_point_with_precision(point, segment_parameters, precision):
+    def create_perpendicular_segment_to_another_at_a_given_point(point, segment_parameters, new_segment_length):
         """
 
         :param point:
         :param segment_parameters:
-        :param precision:
+        :param new_segment_length:
         :return:
         """
 
@@ -72,10 +77,10 @@ def point_intersects_segment_with_precision(point, segment, precision):
             point=point)
         point_start_segment = point_at_distance_with_line_parameters(start_point=point,
                                                                      line_parameters=new_segment_parameter,
-                                                                     distance=precision)
+                                                                     distance=new_segment_length/2)
         point_end_segment = point_at_distance_with_line_parameters(start_point=point,
                                                                    line_parameters=new_segment_parameter,
-                                                                   distance=-precision)
+                                                                   distance=-new_segment_length/2)
         new_segment = point_start_segment, point_end_segment
 
         return new_segment
@@ -83,7 +88,6 @@ def point_intersects_segment_with_precision(point, segment, precision):
     # test if point intersects segment basically
     point_intersects = point_intersects_segment(point, segment)
 
-    print('point_intersects', point_intersects)
     if point_intersects is True:
         return True
     else:
@@ -91,32 +95,55 @@ def point_intersects_segment_with_precision(point, segment, precision):
             # then we have to transform point to segments
             # get segment -> lines parameters
             segment_parameters = line_parameters(segment)
+            # get line parameter for segment
+            point_segment_parameters = copy.deepcopy(segment_parameters)
+            # update intercept for point
+            point_segment_parameters['intercept'] = get_intercept_from_point_and_slope(
+                point,
+                point_segment_parameters['slope']
+            )
             # if segment is horizontal
-            if segment_parameters['slope'] == 0:
-                segment_parameters['intercept'] = point[1]
-            # if segment is vertical it does not change anything
-
+            if point_segment_parameters['slope'] == 0:
+                point_segment_parameters['intercept'] = point[1]
 
             # new segment before
-            point_before = point_at_distance_with_line_parameters(start_point=point,
-                                                                  line_parameters=segment_parameters,
-                                                                  distance=precision)
-            segment_before = create_perpendidicular_segment_to_point_with_precision(point=point_before,
-                                                                                    segment_parameters=segment_parameters,
-                                                                                    precision=precision)
+            point_before = point_at_distance_with_line_parameters(
+                start_point=point,
+                line_parameters=point_segment_parameters,
+                distance=precision
+            )
+            segment_before = create_perpendicular_segment_to_another_at_a_given_point(
+                point=point_before,
+                segment_parameters=point_segment_parameters,
+                new_segment_length=precision*2
+            )
 
             # new segment after
-            point_after = point_at_distance_with_line_parameters(start_point=point,
-                                                                 line_parameters=segment_parameters,
-                                                                 distance=-precision)
-            segment_after = create_perpendidicular_segment_to_point_with_precision(point=point_after,
-                                                                                   segment_parameters=segment_parameters,
-                                                                                   precision=precision)
-            # return result
-            before_intersects = segment_intersects_segment(segment, segment_before)
-            after_intersects = segment_intersects_segment(segment, segment_after)
+            point_after = point_at_distance_with_line_parameters(
+                start_point=point,
+                line_parameters=point_segment_parameters,
+                distance=-precision)
+            segment_after = create_perpendicular_segment_to_another_at_a_given_point(
+                point=point_after,
+                segment_parameters=point_segment_parameters,
+                new_segment_length=precision*2
+            )
+            # import geoformat
+            # import json
+            print('seg length', geoformat.segment_length(segment_before))
+            print('seg length', geoformat.segment_length(segment_after))
+            # with open('data/line_before.geojson', 'w') as line_file:
+            #     linestring_geometry = geoformat.segment_list_to_linestring([segment_before], bbox=False)
+            #     line_file.write(json.dumps(linestring_geometry))
+            # with open('data/line_after.geojson', 'w') as line_file:
+            #     linestring_geometry = geoformat.segment_list_to_linestring([segment_after], bbox=False)
+            #     line_file.write(json.dumps(linestring_geometry))
 
-            if before_intersects is True or after_intersects is True:
+            # return result
+            intersects_before = segment_intersects_segment(segment, segment_before)
+            intersects_after = segment_intersects_segment(segment, segment_after)
+
+            if intersects_before is True or intersects_after is True:
                 return True
             else:
                 return False
