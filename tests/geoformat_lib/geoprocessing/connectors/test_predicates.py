@@ -189,18 +189,30 @@ point_intersects_segment_with_precision_parameters = {
     #     'precision': 0.1,
     #     'return_value': True
     # },
-    23: {
-        'point': (-0.1, 4),  # point near the middle of segment
-        'segment': ((-1, 3), (1, 5)),
-        'precision': 0.01,
-        'return_value': False
-    },
+    # 23: {
+    #     'point': (-0.1, 4),  # point near the middle of segment
+    #     'segment': ((-1, 3), (1, 5)),
+    #     'precision': 0.01,
+    #     'return_value': False
+    # },
     # 24: {
     #     'point': (-0.01, 4),  # point near the middle of segment
     #     'segment': ((-1, 3), (1, 5)),
     #     'precision': 0.01,
     #     'return_value': True
     # },
+    # 25: {
+    #     'point': (1.99999, 2.00001),
+    #     'segment': ((1, 1), (3, 3)),
+    #     'precision': 0.0001,
+    #     'return_value': True
+    # },
+    26: {
+        'point': (1.99999, 2.00001),
+        'segment': ((1, 1), (3, 3)),
+        'precision': 0.00001,
+        'return_value': False
+    },
 }
     # 1: {
     #     'point': [644087, 6779457],
