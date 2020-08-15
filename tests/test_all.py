@@ -53,13 +53,13 @@ if __name__ == '__main__':
     import tests.geoformat_lib.conversion.test_geometry_conversion
     import tests.geoformat_lib.explore_data.test_print_data
     import tests.geoformat_lib.geoprocessing.connectors.test_operations
-    import tests.geoformat_lib.geoprocessing.connectors.test_predicates
+    # import tests.geoformat_lib.geoprocessing.connectors.test_predicates
     import tests.geoformat_lib.geoprocessing.geoparameters.test_bbox
     import tests.geoformat_lib.geoprocessing.geoparameters.test_boundaries
     import tests.geoformat_lib.geoprocessing.geoparameters.test_lines
-    import tests.geoformat_lib.geoprocessing.test_distance
+    import tests.geoformat_lib.geoprocessing.measure.test_distance
+    import tests.geoformat_lib.geoprocessing.measure.test_surface
     import tests.geoformat_lib.geoprocessing.test_line_merge
-    import tests.geoformat_lib.geoprocessing.test_surface
     import tests.geoformat_lib.index.geometry.test_grid
 
 

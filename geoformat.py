@@ -67,15 +67,28 @@ from geoformat_lib.geoprocessing.connectors.operations import (
 )
 
 # Geoprocessing
+
+# measure
 # distance
-from geoformat_lib.geoprocessing.distance import euclidean_distance, manhattan_distance, point_vs_segment_distance, \
+from geoformat_lib.geoprocessing.measure.distance import (
+    euclidean_distance,
+    manhattan_distance,
+    point_vs_segment_distance,
     euclidean_distance_point_vs_segment
+)
+# length
+from geoformat_lib.geoprocessing.measure.length import (
+    segment_length,
+    geometry_length
+)
+# surface
+from geoformat_lib.geoprocessing.measure.surface import shoelace_formula
+
 
 # line merge
 from geoformat_lib.geoprocessing.line_merge import line_merge
 
-# surface
-from geoformat_lib.geoprocessing.surface import shoelace_formula
+
 
 # geoparameters -> lines
 from geoformat_lib.geoprocessing.geoparameters.lines import (
@@ -938,30 +951,6 @@ def merge_geometries(geom_a, geom_b, bbox=True):
     return new_geom
 
 
-def segment_length(segment, distance_type='EUCLIDEAN'):
-    """
-    Calculate length of a given segment
-    """
-    (point_a, point_b) = segment
-    if distance_type.upper() == 'EUCLIDEAN':
-        return euclidean_distance(point_a, point_b)
-    elif distance_type.upper() == 'MANHATTAN':
-        return manhattan_distance(point_a, point_b)
-    else:
-        print('type of distance : {distance_type} does not exists'.format(distance_type=distance_type))
-
-
-def geometry_length(geometry, distance_type='EUCLIDEAN'):
-
-    geometry = geometry_to_geometry_collection(geometry, geometry_type_filter=GEOFORMAT_GEOMETRY_TYPE)
-    if geometry:
-        length = 0
-        for coordinates_list in geometry_to_coordinates_list(geometry):
-            for segment in coordinates_to_segment(coordinates_list):
-                length += segment_length(segment, distance_type=distance_type)
-
-        return length
-
 
 def point_on_segment_range(segment, step_distance, offset_distance=None):
     """
@@ -1221,30 +1210,6 @@ def union_by_split(geometry_list, split_factor=2):
 
         else:
             return geometry_list[0]
-
-
-def geometry_to_coordinates_list(geometry, geometry_type_filter=None):
-    """
-    Return an iterator as a coordinate list from a given geometry.
-    Each list is a part of geometry
-    """
-
-    def iterate_over_coordinates(coordinates):
-
-        if isinstance(coordinates[0][0], (int, float)):
-            yield coordinates
-        elif isinstance(coordinates, (list, tuple)):
-            for coordinate_list in coordinates:
-                for deeper_coordinates_list in iterate_over_coordinates(coordinate_list):
-                    yield deeper_coordinates_list
-        else:
-            print('error your geometry in input is not correct')
-
-    geometry_collection = geometry_to_geometry_collection(geometry)
-    for geometry in geometry_collection['geometries']:
-        coordinates = geometry['coordinates']
-        for coordinates_list in iterate_over_coordinates(coordinates):
-            yield coordinates_list
 
 
 def grid_index_to_geolayer(grid_index, name='grid_index', crs=None, features_serialize=False):
