@@ -66,9 +66,23 @@ print(geoformat.point_vs_segment_distance(point, segment))
 #         print("error")
 #     print()
 
-return_value = geoformat.point_intersects_segment_with_precision(point=point, segment=segment, precision=0.00001)
+with open('data/point.geojson', 'w') as point_file:
+    point_geometry = {"type": "Point", "coordinates": point}
+    point_file.write(json.dumps(point_geometry))
+with open('data/point_before.geojson', 'w') as point_file:
+    point_geometry = {"type": "Point", "coordinates": point_before}
+    point_file.write(json.dumps(point_geometry))
+with open('data/point_after.geojson', 'w') as point_file:
+    point_geometry = {"type": "Point", "coordinates": point_after}
+    point_file.write(json.dumps(point_geometry))
 
-print(rounding_value_to_precision(5))
+with open('data/line_before.geojson', 'w') as line_file:
+    linestring_geometry = geoformat.segment_list_to_linestring([segment_before], bbox=False)
+    line_file.write(json.dumps(linestring_geometry))
+with open('data/line_after.geojson', 'w') as line_file:
+    linestring_geometry = geoformat.segment_list_to_linestring([segment_after], bbox=False)
+    line_file.write(json.dumps(linestring_geometry))
+
 #
 # from tests.data.geometries import POINT
 #
