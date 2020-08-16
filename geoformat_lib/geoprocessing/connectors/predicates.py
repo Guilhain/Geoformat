@@ -1,5 +1,5 @@
 import copy
-import geoformat
+
 from geoformat_lib.geoprocessing.connectors.operations import segment_to_bbox
 from geoformat_lib.geoprocessing.geoparameters.lines import (
     get_intercept_from_point_and_slope,
@@ -7,7 +7,6 @@ from geoformat_lib.geoprocessing.geoparameters.lines import (
     perpendicular_line_parameters_at_point,
     point_at_distance_with_line_parameters
 )
-
 
 # predicate return :
 # - a boolean for geometries confrontation
@@ -128,16 +127,6 @@ def point_intersects_segment_with_precision(point, segment, precision):
                 segment_parameters=point_segment_parameters,
                 new_segment_length=precision*2
             )
-            # import geoformat
-            # import json
-            print('seg length', geoformat.segment_length(segment_before))
-            print('seg length', geoformat.segment_length(segment_after))
-            # with open('data/line_before.geojson', 'w') as line_file:
-            #     linestring_geometry = geoformat.segment_list_to_linestring([segment_before], bbox=False)
-            #     line_file.write(json.dumps(linestring_geometry))
-            # with open('data/line_after.geojson', 'w') as line_file:
-            #     linestring_geometry = geoformat.segment_list_to_linestring([segment_after], bbox=False)
-            #     line_file.write(json.dumps(linestring_geometry))
 
             # return result
             intersects_before = segment_intersects_segment(segment, segment_before)

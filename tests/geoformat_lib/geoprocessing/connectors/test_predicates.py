@@ -51,167 +51,173 @@ point_intersects_segment_parameters = {
 }
 
 point_intersects_segment_with_precision_parameters = {
-    # 0: {
-    #     'point': (0, 0),
-    #     'segment': ((-10, -10), (10, 10)),
-    #     'precision': None,
-    #     'return_value': True
-    # },
-    # 1: {
-    #     'point': (-11, -11),
-    #     'segment': ((-10, -10), (10, 10)),
-    #     'precision': None,
-    #     'return_value': False
-    # },
-    # 2: {
-    #     'point': (2, 2),
-    #     'segment': ((1, 2), (3, 2)),
-    #     'precision': None,
-    #     'return_value': True
-    # },
-    # 3: {
-    #     'point': (1.9, 1.9),
-    #     'segment': ((1, 2), (3, 2)),
-    #     'precision': None,
-    #     'return_value': False
-    # },
-    # 4: {
-    #     'point': (1.9, 1.9),  # point near the middle of segment
-    #     'segment': ((1, 2), (3, 2)),  # horizontal segment
-    #     'precision': 0.1,
-    #     'return_value': True
-    # },
-    # 5: {
-    #     'point': (1.9, 1.9),  # point near the middle of segment
-    #     'segment': ((1, 2), (3, 2)),  # horizontal segment
-    #     'precision': 0.01,
-    #     'return_value': False
-    # },
-    # 6: {
-    #     'point': (1.99, 1.99),  # point near the middle of segment
-    #     'segment': ((1, 2), (3, 2)),  # horizontal segment
-    #     'precision': 0.01,
-    #     'return_value': True
-    # },
-    # 7: {
-    #     'point': (0.9, 1.9),  # point near the beginning of segment
-    #     'segment': ((1, 2), (3, 2)),  # horizontal segment
-    #     'precision': 0.1,
-    #     'return_value': True
-    # },
-    # 8: {
-    #     'point': (0.9, 1.9),  # point near the beginning of segment
-    #     'segment': ((1, 2), (3, 2)),  # horizontal segment
-    #     'precision': 0.01,
-    #     'return_value': False
-    # },
-    # 9: {
-    #     'point': (0.99, 1.99),  # point near the beginning of segment
-    #     'segment': ((1, 2), (3, 2)),  # horizontal segment
-    #     'precision': 0.01,
-    #     'return_value': True
-    # },
-    # 10: {
-    #     'point': (3.1, 2.1),  # point near the ending of segment
-    #     'segment': ((1, 2), (3, 2)),  # horizontal segment
-    #     'precision': 0.1,
-    #     'return_value': True
-    # },
-    # 11: {
-    #     'point': (3.1, 2.1),  # point near the ending of segment
-    #     'segment': ((1, 2), (3, 2)),  # horizontal segment
-    #     'precision': 0.01,
-    #     'return_value': False
-    # },
-    # 12: {
-    #     'point': (3.01, 2.01),  # point near the ending of segment
-    #     'segment': ((1, 2), (3, 2)),  # horizontal segment
-    #     'precision': 0.01,
-    #     'return_value': True
-    # },
-    # 13: {
-    #     'point': (-2.1, -1.9),  # point near the middle of segment
-    #     'segment': ((-2, -1), (-2, -3)),  # vertical segment
-    #     'precision': 0.1,
-    #     'return_value': True
-    # },
-    # 14: {
-    #     'point': (-2.1, -1.9),  # point near the middle of segment
-    #     'segment': ((-2, -1), (-2, -3)),  # vertical segment
-    #     'precision': 0.01,
-    #     'return_value': False
-    # },
-    # 15: {
-    #     'point': (-2.01, -1.09),  # point near the middle of segment
-    #     'segment': ((-2, -1), (-2, -3)),  # vertical segment
-    #     'precision': 0.01,
-    #     'return_value': True
-    # },
-    # 16: {
-    #     'point': (-1.9, -0.9),  # point near at the segment beginning
-    #     'segment': ((-2, -1), (-2, -3)),  # vertical segment
-    #     'precision': 0.1,
-    #     'return_value': True
-    # },
-    # 17: {
-    #     'point': (-1.9, -0.9),  # point near at the segment beginning
-    #     'segment': ((-2, -1), (-2, -3)),  # vertical segment
-    #     'precision': 0.01,
-    #     'return_value': False
-    # },
-    # 18: {
-    #     'point': (-1.99, -0.99),  # point near at the segment beginning
-    #     'segment': ((-2, -1), (-2, -3)),  # vertical segment
-    #     'precision': 0.01,
-    #     'return_value': True
-    # },
-    # 19: {
-    #     'point': (-2.1, -2.9),  # point near at the segment ending
-    #     'segment': ((-2, -1), (-2, -3)),  # vertical segment
-    #     'precision': 0.1,
-    #     'return_value': True
-    # },
-    # 20: {
-    #     'point': (-2.1, -2.9),  # point near at the segment ending
-    #     'segment': ((-2, -1), (-2, -3)),  # vertical segment
-    #     'precision': 0.01,
-    #     'return_value': False
-    # },
-    # 21: {
-    #     'point': (-2.01, -2.99),  # point near at the segment ending
-    #     'segment': ((-2, -1), (-2, -3)),  # vertical segment
-    #     'precision': 0.01,
-    #     'return_value': True
-    # },
-    # 22: {
-    #     'point': (-0.1, 4),  # point near the middle of segment
-    #     'segment': ((-1, 3), (1, 5)),
-    #     'precision': 0.1,
-    #     'return_value': True
-    # },
-    # 23: {
-    #     'point': (-0.1, 4),  # point near the middle of segment
-    #     'segment': ((-1, 3), (1, 5)),
-    #     'precision': 0.01,
-    #     'return_value': False
-    # },
-    # 24: {
-    #     'point': (-0.01, 4),  # point near the middle of segment
-    #     'segment': ((-1, 3), (1, 5)),
-    #     'precision': 0.01,
-    #     'return_value': True
-    # },
-    # 25: {
-    #     'point': (1.99999, 2.00001),
-    #     'segment': ((1, 1), (3, 3)),
-    #     'precision': 0.0001,
-    #     'return_value': True
-    # },
+    0: {
+        'point': (0, 0),
+        'segment': ((-10, -10), (10, 10)),
+        'precision': None,
+        'return_value': True
+    },
+    1: {
+        'point': (-11, -11),
+        'segment': ((-10, -10), (10, 10)),
+        'precision': None,
+        'return_value': False
+    },
+    2: {
+        'point': (2, 2),
+        'segment': ((1, 2), (3, 2)),
+        'precision': None,
+        'return_value': True
+    },
+    3: {
+        'point': (1.9, 1.9),
+        'segment': ((1, 2), (3, 2)),
+        'precision': None,
+        'return_value': False
+    },
+    4: {
+        'point': (1.9, 1.9),  # point near the middle of segment
+        'segment': ((1, 2), (3, 2)),  # horizontal segment
+        'precision': 0.1,
+        'return_value': True
+    },
+    5: {
+        'point': (1.9, 1.9),  # point near the middle of segment
+        'segment': ((1, 2), (3, 2)),  # horizontal segment
+        'precision': 0.01,
+        'return_value': False
+    },
+    6: {
+        'point': (1.99, 1.99),  # point near the middle of segment
+        'segment': ((1, 2), (3, 2)),  # horizontal segment
+        'precision': 0.01,
+        'return_value': True
+    },
+    7: {
+        'point': (0.9, 1.9),  # point near the beginning of segment
+        'segment': ((1, 2), (3, 2)),  # horizontal segment
+        'precision': 0.1,
+        'return_value': True
+    },
+    8: {
+        'point': (0.9, 1.9),  # point near the beginning of segment
+        'segment': ((1, 2), (3, 2)),  # horizontal segment
+        'precision': 0.01,
+        'return_value': False
+    },
+    9: {
+        'point': (0.99, 1.99),  # point near the beginning of segment
+        'segment': ((1, 2), (3, 2)),  # horizontal segment
+        'precision': 0.01,
+        'return_value': True
+    },
+    10: {
+        'point': (3.1, 2.1),  # point near the ending of segment
+        'segment': ((1, 2), (3, 2)),  # horizontal segment
+        'precision': 0.1,
+        'return_value': True
+    },
+    11: {
+        'point': (3.1, 2.1),  # point near the ending of segment
+        'segment': ((1, 2), (3, 2)),  # horizontal segment
+        'precision': 0.01,
+        'return_value': False
+    },
+    12: {
+        'point': (3.01, 2.01),  # point near the ending of segment
+        'segment': ((1, 2), (3, 2)),  # horizontal segment
+        'precision': 0.01,
+        'return_value': True
+    },
+    13: {
+        'point': (-2.1, -1.9),  # point near the middle of segment
+        'segment': ((-2, -1), (-2, -3)),  # vertical segment
+        'precision': 0.1,
+        'return_value': True
+    },
+    14: {
+        'point': (-2.1, -1.9),  # point near the middle of segment
+        'segment': ((-2, -1), (-2, -3)),  # vertical segment
+        'precision': 0.01,
+        'return_value': False
+    },
+    15: {
+        'point': (-2.01, -1.09),  # point near the middle of segment
+        'segment': ((-2, -1), (-2, -3)),  # vertical segment
+        'precision': 0.01,
+        'return_value': True
+    },
+    16: {
+        'point': (-1.9, -0.9),  # point near at the segment beginning
+        'segment': ((-2, -1), (-2, -3)),  # vertical segment
+        'precision': 0.1,
+        'return_value': True
+    },
+    17: {
+        'point': (-1.9, -0.9),  # point near at the segment beginning
+        'segment': ((-2, -1), (-2, -3)),  # vertical segment
+        'precision': 0.01,
+        'return_value': False
+    },
+    18: {
+        'point': (-1.99, -0.99),  # point near at the segment beginning
+        'segment': ((-2, -1), (-2, -3)),  # vertical segment
+        'precision': 0.01,
+        'return_value': True
+    },
+    19: {
+        'point': (-2.1, -2.9),  # point near at the segment ending
+        'segment': ((-2, -1), (-2, -3)),  # vertical segment
+        'precision': 0.1,
+        'return_value': True
+    },
+    20: {
+        'point': (-2.1, -2.9),  # point near at the segment ending
+        'segment': ((-2, -1), (-2, -3)),  # vertical segment
+        'precision': 0.01,
+        'return_value': False
+    },
+    21: {
+        'point': (-2.01, -2.99),  # point near at the segment ending
+        'segment': ((-2, -1), (-2, -3)),  # vertical segment
+        'precision': 0.01,
+        'return_value': True
+    },
+    22: {
+        'point': (-0.1, 4),  # point near the middle of segment
+        'segment': ((-1, 3), (1, 5)),
+        'precision': 0.1,
+        'return_value': True
+    },
+    23: {
+        'point': (-0.1, 4),  # point near the middle of segment
+        'segment': ((-1, 3), (1, 5)),
+        'precision': 0.01,
+        'return_value': False
+    },
+    24: {
+        'point': (-0.01, 4),  # point near the middle of segment
+        'segment': ((-1, 3), (1, 5)),
+        'precision': 0.01,
+        'return_value': True
+    },
+    25: {
+        'point': (1.99999, 2.00001),
+        'segment': ((1, 1), (3, 3)),
+        'precision': 0.0001,
+        'return_value': True
+    },
     26: {
         'point': (1.99999, 2.00001),
         'segment': ((1, 1), (3, 3)),
         'precision': 0.00001,
         'return_value': False
+    },
+    27: {
+        'point': (2, 2.00001),
+        'segment': ((1, 1), (3, 3)),
+        'precision': 0.00001,
+        'return_value': True
     },
 }
     # 1: {
