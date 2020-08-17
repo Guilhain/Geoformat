@@ -72,28 +72,3 @@ def segment_to_bbox(segment):
     x, y = zip(*segment)
 
     return min(x), min(y), max(x), max(y)
-
-
-def geometry_to_coordinates_list(geometry, geometry_type_filter=None):
-    """
-    Return an iterator as a coordinate list from a given geometry.
-    Each list is a part of geometry
-    """
-
-    def iterate_over_coordinates(coordinates):
-
-        if isinstance(coordinates[0][0], (int, float)):
-            yield coordinates
-        elif isinstance(coordinates, (list, tuple)):
-            for coordinate_list in coordinates:
-                for deeper_coordinates_list in iterate_over_coordinates(coordinate_list):
-                    yield deeper_coordinates_list
-        else:
-            print('error your geometry in input is not correct')
-
-    geometry_collection = geometry_to_geometry_collection(geometry)
-    for geometry in geometry_collection['geometries']:
-        coordinates = geometry['coordinates']
-        for coordinates_list in iterate_over_coordinates(coordinates):
-            yield coordinates_list
-
