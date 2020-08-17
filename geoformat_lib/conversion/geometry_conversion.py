@@ -1027,6 +1027,8 @@ def force_rhr(polygon_geometry):
     by the polygon is to the right of the boundary. In particular, the exterior ring is orientated in a clockwise
     direction and the interior rings in a counter-clockwise direction.
 
+    Equivalent to Postgis : st_forcerhr
+
     :param polygon_geometry: polygon or multipolygon geometry
     :return: right hand rule polygon or multipolygon
     """
