@@ -10,11 +10,7 @@ def precision_to_rounding_value(precision_value):
     return rounding_value
 
 
-def rounding_value_to_precision(rounding_value):
 
-    precision_value = (1 / 10 ** rounding_value)
-
-    return precision_value
 
 segment_a = ([645285, 6779558], [647006, 6779454])
 point_a_a = [645285, 6779558]  # True
@@ -66,6 +62,9 @@ print(geoformat.point_vs_segment_distance(point, segment))
 #         print("error")
 #     print()
 
+import json
+import geoformat
+
 with open('data/point.geojson', 'w') as point_file:
     point_geometry = {"type": "Point", "coordinates": point}
     point_file.write(json.dumps(point_geometry))
@@ -75,7 +74,9 @@ with open('data/point_before.geojson', 'w') as point_file:
 with open('data/point_after.geojson', 'w') as point_file:
     point_geometry = {"type": "Point", "coordinates": point_after}
     point_file.write(json.dumps(point_geometry))
-
+with open('data/segment.geojson', 'w') as line_file:
+    linestring_geometry = geoformat.segment_list_to_linestring([segment], bbox=False)
+    line_file.write(json.dumps(linestring_geometry))
 with open('data/line_before.geojson', 'w') as line_file:
     linestring_geometry = geoformat.segment_list_to_linestring([segment_before], bbox=False)
     line_file.write(json.dumps(linestring_geometry))
@@ -83,26 +84,26 @@ with open('data/line_after.geojson', 'w') as line_file:
     linestring_geometry = geoformat.segment_list_to_linestring([segment_after], bbox=False)
     line_file.write(json.dumps(linestring_geometry))
 
-#
-# from tests.data.geometries import POINT
-#
-# from osgeo import ogr
-#
-# ogr_point = ogr.CreateGeometryFromJson(str(POINT))
-# print(vars(ogr_point))
-# print(repr(ogr_point))
-# print(repr(POINT))
-#
-# class Geometry:
-#     def __init__(self, type, coordinates):
-#
-#         self.type = type
-#         self.coordinates = coordinates
-#
-#
-# pt = Geometry(type=POINT['type'], coordinates=POINT['coordinates'])
-#
-# print(pt.type)
-# print(pt.coordinates)
-# print(pt.__dict__)
-# print(pt.__dict__['coordinates'])
+
+from tests.data.geometries import POINT
+
+from osgeo import ogr
+
+ogr_point = ogr.CreateGeometryFromJson(str(POINT))
+print(vars(ogr_point))
+print(repr(ogr_point))
+print(repr(POINT))
+
+class Geometry:
+    def __init__(self, type, coordinates):
+
+        self.type = type
+        self.coordinates = coordinates
+
+
+pt = Geometry(type=POINT['type'], coordinates=POINT['coordinates'])
+
+print(pt.type)
+print(pt.coordinates)
+print(pt.__dict__)
+print(pt.__dict__['coordinates'])
