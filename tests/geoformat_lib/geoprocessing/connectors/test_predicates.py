@@ -219,12 +219,43 @@ point_intersects_segment_with_precision_parameters = {
         'precision': 0.00001,
         'return_value': True
     },
+    28: {
+        'point': [645301, 6779557.0331],
+        'segment': [[645285, 6779558], [647006, 6779454]],
+        'precision': 0.00001,
+        'return_value': False
+    },
+    29: {
+        'point': [645301, 6779557.03312],
+        'segment': [[645285, 6779558], [647006, 6779454]],
+        'precision': 0.0000001,
+        'return_value': False
+    },
+    30: {
+        'point': [645301, 6779557.03312],
+        'segment': [[645285, 6779558], [647006, 6779454]],
+        'precision': 0.000001,
+        'return_value': True
+    },
+    31: {
+        'point': [645301, 6779557.03312],
+        'segment': [[645285, 6779558], [647006, 6779454]],
+        'precision': None,
+        'return_value': False
+    },
+    32: {
+        'point': [645301, 6779557.03312],
+        'segment': [[645285, 6779558], [647006, 6779454]],
+        'precision': 0.0000001,
+        'return_value': False
+    },
+    33: {
+        'point': [645301, 6779557.03312],
+        'segment': [[645285, 6779558], [647006, 6779454]],
+        'precision': 0.000001,
+        'return_value': True
+    },
 }
-    # 1: {
-    #     'point': [644087, 6779457],
-    #     'segment': ((-10, -10), (10, 10)),
-    #     'precision': None,
-    #     'return_value': False
 
 
 point_intersects_bbox_parameters = {
@@ -486,29 +517,29 @@ point_position_segment_parameters = {
 }
 
 
-# # point_intersects_point_parameters
-# print(test_function(point_intersects_point, point_intersects_point_parameters))
-#
-# # point_intersects_segment_parameters
-# print(test_function(point_intersects_segment, point_intersects_segment_parameters))
+# point_intersects_point_parameters
+print(test_function(point_intersects_point, point_intersects_point_parameters))
+
+# point_intersects_segment_parameters
+print(test_function(point_intersects_segment, point_intersects_segment_parameters))
 
 # point_intersects_segment_with_precision_parameters
 print(test_function(point_intersects_segment_with_precision, point_intersects_segment_with_precision_parameters))
 
-# # point_intersects_bbox_parameters
-# print(test_function(point_intersects_bbox, point_intersects_bbox_parameters))
-#
-# # segment_intersects_segment_parameters
-# print(test_function(segment_intersects_segment, segment_intersects_segment_parameters))
-#
-# # segment_intersects_bbox
-# print(test_function(segment_intersects_bbox, segment_intersects_bbox_parameters))
-#
-# # bbox_intersects_bbox
-# print(test_function(bbox_intersects_bbox, bbox_intersects_bbox_parameters))
-#
-# # ccw_or_cw_segments
-# print(test_function(ccw_or_cw_segments, ccw_or_cw_segments_parameters))
-#
-# # point_position_segment
-# print(test_function(point_position_segment, point_position_segment_parameters))
+# point_intersects_bbox_parameters
+print(test_function(point_intersects_bbox, point_intersects_bbox_parameters))
+
+# segment_intersects_segment_parameters
+print(test_function(segment_intersects_segment, segment_intersects_segment_parameters))
+
+# segment_intersects_bbox
+print(test_function(segment_intersects_bbox, segment_intersects_bbox_parameters))
+
+# bbox_intersects_bbox
+print(test_function(bbox_intersects_bbox, bbox_intersects_bbox_parameters))
+
+# ccw_or_cw_segments
+print(test_function(ccw_or_cw_segments, ccw_or_cw_segments_parameters))
+
+# point_position_segment
+print(test_function(point_position_segment, point_position_segment_parameters))
