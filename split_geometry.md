@@ -39,19 +39,27 @@ géométrique de base les composants se retrouve dans des notions plus simples :
 Auquel nous pouvons ajouter la bbox : qui est le rectangle d'emprise ninimum à l'intérieur duquel se situe un point, 
 un segment ou une géométrie.
 
-### la precision / résolution
+### la precision / résolution et tolérance
 
 On a généralement tendance à mettre sous le tapis deux notions qui pourtant sont essentiel à la pratique des SIG.
 L'une est liée à un problème purement informatique, la virgule flotante, l'autre nous concerne plus en tant que
  cartographe c'est la résolution.
 
-#### la précision
+#### la tolérance
+Parlons informatique. Comment sont stockées nos coordonnées et à forciori comment sont stockées les réels (float) dans
+ Python ? 
 
 
-#### la résolution
+#### la précision / résolution
+
+
+
+
+
 - résolution.
 https://desktop.arcgis.com/fr/arcmap/10.3/manage-data/coverages/coverage-resolution-precision.htm
 https://docs.python.org/3/tutorial/floatingpoint.html
+Real Numbers and Robustness inComputational Geometry, Stefan Schirra - http://www.informatik.uni-trier.de/Reports/TR-08-2004/rnc6_03_schirra.pdf
 ## paramètre en entrée
 
 ## resultat attendus en sortie
