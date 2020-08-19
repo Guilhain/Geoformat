@@ -255,6 +255,18 @@ point_intersects_segment_with_precision_parameters = {
         'precision': 0.000001,
         'return_value': True
     },
+    34: {
+        "point": (2, 2.05),
+        "segment": ((1.95, 2), (2.05, 2)),
+        "precision": 0.05,
+        "return_value": True
+    },
+    # 35: {
+    #     "point": (2, 2.05),
+    #     "segment": ((1.99, 2), (2.01, 2)),
+    #     "precision": 0.05,
+    #     "return_value": True
+    # }
 }
 
 
@@ -543,3 +555,18 @@ print(test_function(ccw_or_cw_segments, ccw_or_cw_segments_parameters))
 
 # point_position_segment
 print(test_function(point_position_segment, point_position_segment_parameters))
+
+
+if __name__ == '__main__':
+    import time
+
+    iteration = 10000
+    now = time.time()
+    # for key, value in point_intersects_segment_with_precision_parameters.items():
+    #     print(key, value)
+    #     del value['precision']
+    for i in range(iteration):
+        # test_function(point_intersects_segment, point_intersects_segment_with_precision_parameters)
+        test_function(point_intersects_segment_with_precision, point_intersects_segment_with_precision_parameters)
+    print(time.time() - now)
+

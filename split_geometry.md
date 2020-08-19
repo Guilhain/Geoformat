@@ -57,9 +57,14 @@ Parlons informatique. Comment sont stockées nos coordonnées et à forciori com
 
 
 - résolution.
-https://desktop.arcgis.com/fr/arcmap/10.3/manage-data/coverages/coverage-resolution-precision.htm
-https://docs.python.org/3/tutorial/floatingpoint.html
-Real Numbers and Robustness inComputational Geometry, Stefan Schirra - http://www.informatik.uni-trier.de/Reports/TR-08-2004/rnc6_03_schirra.pdf
+
 ## paramètre en entrée
 
 ## resultat attendus en sortie
+
+
+# Bibliographie
+https://www.researchgate.net/profile/Sylvain_Pion
+https://desktop.arcgis.com/fr/arcmap/10.3/manage-data/coverages/coverage-resolution-precision.htm
+https://docs.python.org/3/tutorial/floatingpoint.html
+Real Numbers and Robustness inComputational Geometry, Stefan Schirra - http://www.informatik.uni-trier.de/Reports/TR-08-2004/rnc6_03_schirra.pdf

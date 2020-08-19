@@ -35,7 +35,7 @@ def segment_split_by_point(segment, point):
 
 
 def linestring_split_by_point(linestring, point, precision=None, bbox=True):
-    # TODO 1/ add precision consideration
+    # TODO 1/ add precision consideration [DONE]
     # TODO 2/ delete duplicate points (if exists)
     # TODO 3/ optimize filter point intersection bbox _linestring
     # TODO 4/ optimize with segment that intersects points
