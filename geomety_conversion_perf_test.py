@@ -464,7 +464,7 @@ def perf_test_geoformat(nb_iteration):
         wkb_to_geometry_loop(wkb_list)
         geometry_to_wkb_loop(geoformat_list)
 
-    print(time.time() - now_loop)
+    return time.time() - now_loop
 
 
 def perf_test_shapely(nb_iteration):
@@ -479,7 +479,7 @@ def perf_test_shapely(nb_iteration):
         wkb_to_shapely_geometry_loop(wkb_list)
         shapely_geometry_to_wkb_loop(shapely_list)
 
-    print(time.time() - now_loop)
+    return time.time() - now_loop
 
 
 def perf_test_ogr(nb_iteration):
@@ -494,10 +494,10 @@ def perf_test_ogr(nb_iteration):
         wkb_to_ogr_geometry_loop(wkb_list)
         ogr_geometry_to_wkb_loop(ogr_list)
 
-    print(time.time() - now_loop)
+    return time.time() - now_loop
 
 
 nb_it = 10000
-perf_test_geoformat(nb_it)
-# perf_test_shapely(nb_it)
-# perf_test_ogr(nb_it)
+print('geoformat', perf_test_geoformat(nb_it))
+print('shapefy', perf_test_shapely(nb_it))
+print('ogr', perf_test_ogr(nb_it))
