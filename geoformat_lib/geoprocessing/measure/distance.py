@@ -1,6 +1,5 @@
 
 from geoformat_lib.geoprocessing.connectors.operations import segment_to_bbox
-from geoformat_lib.geoprocessing.connectors.predicates import point_intersects_bbox
 from geoformat_lib.geoprocessing.geoparameters.lines import (
     line_parameters,
     perpendicular_line_parameters_at_point,
@@ -88,14 +87,15 @@ def point_vs_segment_distance(point, segment, distance_function=euclidean_distan
     # get line parameter to segment
     segment_line_parameters = line_parameters(segment)
     # get perpendicular parameters to line parameters above
-    perpendicular_line_parameters = perpendicular_line_parameters_at_point(segment_line_parameters, point)
+    perpendicular_line_parameters = perpendicular_line_parameters_at_point(line_parameters=segment_line_parameters,
+                                                                           point=point)
     # get intersection
-    intersection_point = crossing_point_from_lines_parameters(segment_line_parameters,
-                                                                        perpendicular_line_parameters)
+    intersection_point = crossing_point_from_lines_parameters(line_parameter_a=segment_line_parameters,
+                                                              line_parameter_b=perpendicular_line_parameters)
     # get segment bbox
     segment_bbox = segment_to_bbox(segment)
     # if point is in bbox (we use bbox for floating point precision consideration)
-    if point_intersects_bbox(intersection_point, segment_bbox):
+    if segment_bbox[0] <= intersection_point[0] <= segment_bbox[2] and segment_bbox[1] <= intersection_point[1] <= segment_bbox[3]:
         return distance_function(point, intersection_point)
     # else we have to calculate distance between start and end point to segment (we return minimal distance)
     else:
