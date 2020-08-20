@@ -83,11 +83,6 @@ pg = "PG: host={} dbname={} user={} password={} port={} schemas={}".format(host,
                                                                            port,
                                                                            schema)
 
-def rounding_value_to_precision(rounding_value):
-
-    precision_value = (1 / 10 ** rounding_value)
-
-    return precision_value
 
 
 testing_linestring_1 = {"type": "LineString", "coordinates": [[641630, 6779369], [644087, 6779457], [645285, 6779558], [647006, 6779454], [648096, 6779214], [650977, 6778104], [651810, 6777866], [652669, 6777691], [656031, 6777581], [658330, 6776346], [661523, 6776041], [665111, 6776876], [667756, 6777208], [675574, 6773514]]}
