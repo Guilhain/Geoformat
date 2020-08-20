@@ -6,17 +6,17 @@ line_merge_parameters = {
     0: {
         "geometry": {"type": "LineString", "coordinates": []},
         "bbox": False,
-        "return_value": {"type":"LineString","coordinates":[]}
+        "return_value": {"type": "LineString", "coordinates": []}
     },
     1: {
         "geometry": {"type": "MultiLineString", "coordinates": []},
         "bbox": False,
-        "return_value": {"type":"MultiLineString","coordinates":[]}
+        "return_value": {"type": "MultiLineString", "coordinates": []}
     },
     2: {
         "geometry": {"type": "GeometryCollection", "geometries": []},
         "bbox": False,
-        "return_value": {"type":"GeometryCollection","geometries":[]}
+        "return_value": {"type": "GeometryCollection", "geometries": []}
     },
     3: {
         "geometry":

@@ -535,7 +535,7 @@ print(test_function(point_intersects_point, point_intersects_point_parameters))
 # point_intersects_segment_parameters
 print(test_function(point_intersects_segment, point_intersects_segment_parameters))
 
-point_intersects_segment_with_precision_parameters
+# point_intersects_segment_with_precision_parameters
 print(test_function(point_intersects_segment_with_precision, point_intersects_segment_with_precision_parameters))
 
 # point_intersects_bbox_parameters
