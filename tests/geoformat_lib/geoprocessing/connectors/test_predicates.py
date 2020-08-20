@@ -257,16 +257,16 @@ point_intersects_segment_with_precision_parameters = {
     },
     34: {
         "point": (2, 2.05),
-        "segment": ((1.95, 2), (2.05, 2)),
+        "segment": ((1.95, 2), (2.05, 2)),  # segment length < precision
         "precision": 0.05,
         "return_value": True
     },
-    # 35: {
-    #     "point": (2, 2.05),
-    #     "segment": ((1.99, 2), (2.01, 2)),
-    #     "precision": 0.05,
-    #     "return_value": True
-    # }
+    35: {
+        "point": (2, 2.05),
+        "segment": ((1.99, 2), (2.01, 2)),
+        "precision": 0.05,
+        "return_value": True
+    }
 }
 
 
@@ -535,7 +535,7 @@ print(test_function(point_intersects_point, point_intersects_point_parameters))
 # point_intersects_segment_parameters
 print(test_function(point_intersects_segment, point_intersects_segment_parameters))
 
-# point_intersects_segment_with_precision_parameters
+point_intersects_segment_with_precision_parameters
 print(test_function(point_intersects_segment_with_precision, point_intersects_segment_with_precision_parameters))
 
 # point_intersects_bbox_parameters
@@ -557,16 +557,20 @@ print(test_function(ccw_or_cw_segments, ccw_or_cw_segments_parameters))
 print(test_function(point_position_segment, point_position_segment_parameters))
 
 
-if __name__ == '__main__':
-    import time
+# if __name__ == '__main__':
 
-    iteration = 10000
-    now = time.time()
-    # for key, value in point_intersects_segment_with_precision_parameters.items():
-    #     print(key, value)
-    #     del value['precision']
-    for i in range(iteration):
-        # test_function(point_intersects_segment, point_intersects_segment_with_precision_parameters)
-        test_function(point_intersects_segment_with_precision, point_intersects_segment_with_precision_parameters)
-    print(time.time() - now)
-
+#
+#     for key, value in point_intersects_segment_with_precision_parameters.items():
+#         del value['precision']
+#     now = time.time()
+#     for i in range(iteration):
+#         test_function(point_intersects_segment, point_intersects_segment_with_precision_parameters)
+#         # test_function(point_intersects_segment_with_precision, point_intersects_segment_with_precision_parameters)
+#     print(time.time() - now)
+#
+#     from geoformat_lib.geoprocessing.measure.distance import point_vs_segment_distance
+#     now = time.time()
+#     for i in range(iteration):
+#         test_function(point_vs_segment_distance, point_intersects_segment_with_precision_parameters)
+#
+#     print(time.time() - now)
