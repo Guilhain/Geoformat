@@ -1,5 +1,9 @@
 import copy
 
+from geoformat_lib.conversion.precision_tolerance_conversion import (
+    deduce_rounding_value_from_float
+)
+from geoformat_lib.geoprocessing.measure.distance import point_vs_segment_distance
 from geoformat_lib.geoprocessing.connectors.operations import segment_to_bbox
 from geoformat_lib.geoprocessing.geoparameters.lines import (
     get_intercept_from_point_and_slope,
@@ -47,7 +51,7 @@ def point_intersects_segment(point, segment):
         return False
 
 
-def point_intersects_segment_with_precision(point, segment, precision):
+def point_intersects_segment_with_precision(point, segment, precision, precision_function='distance'):
     """
     Same as point_intersect_segment but we add the consideration of precision to our calculations.
 
@@ -91,54 +95,51 @@ def point_intersects_segment_with_precision(point, segment, precision):
         return True
     else:
         if precision and precision > 0:
-            # then we have to transform point to segments
-            # get segment -> lines parameters
-            segment_parameters = line_parameters(segment)
-            # get line parameter for segment
-            point_segment_parameters = copy.deepcopy(segment_parameters)
-            # update intercept for point
-            point_segment_parameters['intercept'] = get_intercept_from_point_and_slope(
-                point,
-                point_segment_parameters['slope']
-            )
-            # if segment is horizontal
-            if point_segment_parameters['slope'] == 0:
-                point_segment_parameters['intercept'] = point[1]
+            if precision_function == 'segment':
+                # then we have to transform point to segments
+                # get segment -> lines parameters
+                segment_parameters = line_parameters(segment)
+                # get line parameter for segment
+                point_segment_parameters = copy.deepcopy(segment_parameters)
+                # update intercept for point
+                point_segment_parameters['intercept'] = get_intercept_from_point_and_slope(
+                    point,
+                    point_segment_parameters['slope']
+                )
+                # if segment is horizontal
+                if point_segment_parameters['slope'] == 0:
+                    point_segment_parameters['intercept'] = point[1]
 
-            # new segment before
-            point_before = point_at_distance_with_line_parameters(
-                start_point=point,
-                line_parameters=point_segment_parameters,
-                distance=precision
-            )
-            segment_before = create_perpendicular_segment_to_another_at_a_given_point(
-                point=point_before,
-                segment_parameters=point_segment_parameters,
-                new_segment_length=precision*2
-            )
+                tolerance_list = [0, precision, -precision]
+                for i_tol, tolerance_value in enumerate(tolerance_list):
+                    # print(i_tol, tolerance_value)
+                    if i_tol == 0:
+                        point_before = point
+                    else:
+                        # new point a distance to tolerance value
+                        point_before = point_at_distance_with_line_parameters(
+                            start_point=point,
+                            line_parameters=point_segment_parameters,
+                            distance=tolerance_value
+                        )
 
-            # new segment after
-            point_after = point_at_distance_with_line_parameters(
-                start_point=point,
-                line_parameters=point_segment_parameters,
-                distance=-precision)
-            segment_after = create_perpendicular_segment_to_another_at_a_given_point(
-                point=point_after,
-                segment_parameters=point_segment_parameters,
-                new_segment_length=precision*2
-            )
+                    # create perpendicular segment to input segment from new point
+                    segment_before = create_perpendicular_segment_to_another_at_a_given_point(
+                        point=point_before,
+                        segment_parameters=point_segment_parameters,
+                        new_segment_length=precision * 2
+                    )
+                    # test if this segment intersects input segment
+                    if segment_intersects_segment(segment, segment_before) is True:
+                        return True
 
-            # return result
-            intersects_before = segment_intersects_segment(segment, segment_before)
-            intersects_after = segment_intersects_segment(segment, segment_after)
+            elif precision_function == 'distance':
+                # because floating value we must define distance output rounding that match with precision rounding
+                round_precision = deduce_rounding_value_from_float(precision)
+                if round(point_vs_segment_distance(point=point, segment=segment), round_precision) <= precision:
+                    return True
 
-            if intersects_before is True or intersects_after is True:
-                return True
-            else:
-                return False
-        else:
-            return False
-
+        return False
 
 
 def point_intersects_bbox(point, bbox):
@@ -156,8 +157,7 @@ def point_intersects_bbox(point, bbox):
     (point_x, point_y) = point
     (bbox_x_min, bbox_y_min, bbox_x_max, bbox_y_max) = bbox
 
-    return point_x >= bbox_x_min and point_x <= bbox_x_max and point_y >= bbox_y_min and point_y <= bbox_y_max
-
+    return bbox_x_min <= point_x <= bbox_x_max and bbox_y_min <= point_y <= bbox_y_max
 
 
 def segment_intersects_segment(segment_a, segment_b):
@@ -265,7 +265,6 @@ def segment_intersects_bbox(segment, bbox):
             return False
     else:
         return False
-
 
 
 def bbox_intersects_bbox(bbox_a, bbox_b):
