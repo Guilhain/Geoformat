@@ -136,6 +136,7 @@ def point_intersects_segment_with_precision(point, segment, precision, precision
             elif precision_function == 'distance':
                 # because floating value we must define distance output rounding that match with precision rounding
                 round_precision = deduce_rounding_value_from_float(precision)
+                print(round(point_vs_segment_distance(point=point, segment=segment), round_precision), precision)
                 if round(point_vs_segment_distance(point=point, segment=segment), round_precision) <= precision:
                     return True
 
