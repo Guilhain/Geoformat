@@ -51,18 +51,18 @@ def point_intersects_segment(point, segment):
         return False
 
 
-def point_intersects_segment_with_precision(point, segment, precision, precision_function='distance'):
+def point_intersects_segment_with_tolerance(point, segment, tolerance, precision_function='distance'):
     """
-    Same as point_intersect_segment but we add the consideration of precision to our calculations.
+    Same as point_intersect_segment but we add the consideration of tolerance to our calculations.
 
-    How is used precision :
+    How is used tolerance :
         - we transform point that we want to test to two segments that is perpendicular to input segment. These segments
-         have a total length of twice the precision value.
+         have a total length of twice the tolerance value.
         - we check if this new perdicular segment intersects input segment.
 
     :param point:
     :param segment:
-    :param precision:
+    :param tolerance:
     :return:
     """
 
@@ -94,7 +94,7 @@ def point_intersects_segment_with_precision(point, segment, precision, precision
     if point_intersects is True:
         return True
     else:
-        if precision and precision > 0:
+        if tolerance and tolerance > 0:
             if precision_function == 'segment':
                 # then we have to transform point to segments
                 # get segment -> lines parameters
@@ -110,34 +110,56 @@ def point_intersects_segment_with_precision(point, segment, precision, precision
                 if point_segment_parameters['slope'] == 0:
                     point_segment_parameters['intercept'] = point[1]
 
-                tolerance_list = [0, precision, -precision]
+                import json, geoformat
+                with open('data/point.geojson', 'w') as point_file:
+                    point_geometry = {"type": "Point", "coordinates": point}
+                    point_file.write(json.dumps(point_geometry))
+                with open('data/segment.geojson', 'w') as line_file:
+                    linestring_geometry = geoformat.segment_list_to_linestring([segment], bbox=False)
+                    line_file.write(json.dumps(linestring_geometry))
+
+                tolerance_list = [0, tolerance, -tolerance]
                 for i_tol, tolerance_value in enumerate(tolerance_list):
-                    # print(i_tol, tolerance_value)
+                    print(i_tol, tolerance_value)
                     if i_tol == 0:
-                        point_before = point
+                        tolerance_point = point
                     else:
                         # new point a distance to tolerance value
-                        point_before = point_at_distance_with_line_parameters(
+                        tolerance_point = point_at_distance_with_line_parameters(
                             start_point=point,
                             line_parameters=point_segment_parameters,
                             distance=tolerance_value
                         )
 
                     # create perpendicular segment to input segment from new point
-                    segment_before = create_perpendicular_segment_to_another_at_a_given_point(
-                        point=point_before,
+                    tolerance_segment = create_perpendicular_segment_to_another_at_a_given_point(
+                        point=tolerance_point,
                         segment_parameters=point_segment_parameters,
-                        new_segment_length=precision * 2
+                        new_segment_length=tolerance * 2
                     )
+
+                    print(" ", point_vs_segment_distance(point=tolerance_point, segment=segment) * 1000)
+                    print(deduce_rounding_value_from_float(tolerance), round(point_vs_segment_distance(point=point, segment=segment), deduce_rounding_value_from_float(tolerance)) *1000)
+                    print()
+                    with open('data/point_{}.geojson'.format(i_tol), 'w') as point_file:
+                        point_geometry = {"type": "Point", "coordinates": tolerance_point}
+                        point_file.write(json.dumps(point_geometry))
+                    with open('data/segment_{}.geojson'.format(i_tol), 'w') as line_file:
+                        linestring_geometry = geoformat.segment_list_to_linestring([tolerance_segment], bbox=False)
+                        line_file.write(json.dumps(linestring_geometry))
+
                     # test if this segment intersects input segment
-                    if segment_intersects_segment(segment, segment_before) is True:
+                    if segment_intersects_segment(segment, tolerance_segment) is True:
                         return True
 
             elif precision_function == 'distance':
-                # because floating value we must define distance output rounding that match with precision rounding
-                round_precision = deduce_rounding_value_from_float(precision)
-                print(round(point_vs_segment_distance(point=point, segment=segment), round_precision), precision)
-                if round(point_vs_segment_distance(point=point, segment=segment), round_precision) <= precision:
+                # because floating value we must define distance output rounding that match with tolerance rounding
+                distance_point_to_segment = point_vs_segment_distance(point=point, segment=segment)
+                rounding_precision = deduce_rounding_value_from_float(tolerance)
+                # round distance with +1 from rounding_precision (because
+                distance_rounding = round(distance_point_to_segment, rounding_precision + 1)
+                print(distance_rounding, tolerance)
+                if distance_rounding <= tolerance:
                     return True
 
         return False

@@ -45,18 +45,17 @@ On a généralement tendance à mettre sous le tapis deux notions qui pourtant s
 L'une est liée à un problème purement informatique, la virgule flotante, l'autre nous concerne plus en tant que
  cartographe c'est la résolution.
 
-#### la tolérance
-Parlons informatique. Comment sont stockées nos coordonnées et à forciori comment sont stockées les réels (float) dans
- Python ? 
-
 
 #### la précision / résolution
 
 
+#### la tolérance
+Parlons informatique. Comment sont stockées nos coordonnées et à forciori comment sont stockées les réels (float) dans
+ Python ? 
+ 
+La tolérance correspond donc à une  valeur de distance. Deux objets distants l'un l'autre d'une longueur inférieure à 
+cette valeur sont donc considérés comme confondus.
 
-
-
-- résolution.
 
 ## paramètre en entrée
 
