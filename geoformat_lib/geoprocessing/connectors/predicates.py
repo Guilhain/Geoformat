@@ -51,9 +51,11 @@ def point_intersects_segment(point, segment):
         return False
 
 
-def point_intersects_segment_with_tolerance(point, segment, tolerance=0, tolerance_type='distance'):
+def point_intersects_segment_with_tolerance(point, segment, tolerance=None):
     """
-    Same as point_intersect_segment but we add the consideration of tolerance to our calculations.
+    Test if point intersects a segment
+    Optionaly we add the consideration of tolerance to our calculations.
+        Using tolerance is 3x more longer than without.
 
     How is used tolerance :
         - we transform point that we want to test to two segments that is perpendicular to input segment. These segments
@@ -66,86 +68,17 @@ def point_intersects_segment_with_tolerance(point, segment, tolerance=0, toleran
     :return:
     """
 
-    def create_perpendicular_segment_to_another_at_a_given_point(point, segment_parameters, new_segment_length):
-        """
-
-        :param point:
-        :param segment_parameters:
-        :param new_segment_length:
-        :return:
-        """
-
-        new_segment_parameter = perpendicular_line_parameters_at_point(
-            line_parameters=segment_parameters,
-            point=point)
-        point_start_segment = point_at_distance_with_line_parameters(start_point=point,
-                                                                     line_parameters=new_segment_parameter,
-                                                                     distance=new_segment_length/2)
-        point_end_segment = point_at_distance_with_line_parameters(start_point=point,
-                                                                   line_parameters=new_segment_parameter,
-                                                                   distance=-new_segment_length/2)
-        new_segment = point_start_segment, point_end_segment
-
-        return new_segment
-
-    # test if point intersects segment basically
-    point_intersects = point_intersects_segment(point, segment)
-
-    if point_intersects is True:
-        return True
+    if tolerance:
+        # because floating value we must define distance output rounding that match with tolerance rounding
+        distance_point_to_segment = point_vs_segment_distance(point=point, segment=segment)
+        intersects_value = False
+        if abs(distance_point_to_segment - tolerance) < tolerance:
+            intersects_value = True
     else:
-        if tolerance and tolerance > 0:
-            if tolerance_type == 'segment':
-                # then we have to transform point to segments
-                # get segment -> lines parameters
-                segment_parameters = line_parameters(segment)
-                # get line parameter for segment
-                point_segment_parameters = copy.deepcopy(segment_parameters)
-                # update intercept for point
-                point_segment_parameters['intercept'] = get_intercept_from_point_and_slope(
-                    point,
-                    point_segment_parameters['slope']
-                )
-                # if segment is horizontal
-                if point_segment_parameters['slope'] == 0:
-                    point_segment_parameters['intercept'] = point[1]
+        # test if point intersects segment basically
+        intersects_value = point_intersects_segment(point, segment)
 
-                tolerance_list = [0, tolerance, -tolerance]
-                for i_tol, tolerance_value in enumerate(tolerance_list):
-                    if i_tol == 0:
-                        tolerance_point = point
-                    else:
-                        # new point a distance to tolerance value
-                        tolerance_point = point_at_distance_with_line_parameters(
-                            start_point=point,
-                            line_parameters=point_segment_parameters,
-                            distance=tolerance_value
-                        )
-
-                    # create perpendicular segment to input segment from new point
-                    tolerance_segment = create_perpendicular_segment_to_another_at_a_given_point(
-                        point=tolerance_point,
-                        segment_parameters=point_segment_parameters,
-                        new_segment_length=tolerance * 2
-                    )
-
-                    # test if this segment intersects input segment
-                    if segment_intersects_segment(segment, tolerance_segment) is True:
-                        return True
-
-            if tolerance_type == 'distance':
-                # because floating value we must define distance output rounding that match with tolerance rounding
-                distance_point_to_segment = point_vs_segment_distance(point=point, segment=segment)
-                # rounding_precision = deduce_rounding_value_from_float(tolerance)
-                # # round distance with from rounding_precision
-                # distance_rounding = round(distance_point_to_segment, rounding_precision)
-                # # distance_rounding = distance_point_to_segment
-                # if distance_point_to_segment <= tolerance:
-                # print(distance_point_to_segment, tolerance, abs(distance_point_to_segment - tolerance))
-                if abs(distance_point_to_segment - tolerance) < tolerance:
-                    return True
-
-        return False
+    return intersects_value
 
 
 def point_intersects_bbox(point, bbox):
@@ -381,12 +314,12 @@ if __name__ == '__main__':
     print("fonction sans tolerance 1", time.time() - now)
 
     now = time.time()
-    for i in range(iteration):
-        for key in point_intersects_segment_with_tolerance_parameters:
-            point = point_intersects_segment_with_tolerance_parameters[key]['point']
-            segment = point_intersects_segment_with_tolerance_parameters[key]['segment']
-            tolerance = point_intersects_segment_with_tolerance_parameters[key]['tolerance']
-            point_intersects_segment_with_tolerance(point, segment, 0, tolerance_type='segment')
+    # for i in range(iteration):
+    #     for key in point_intersects_segment_with_tolerance_parameters:
+    #         point = point_intersects_segment_with_tolerance_parameters[key]['point']
+    #         segment = point_intersects_segment_with_tolerance_parameters[key]['segment']
+    #         tolerance = point_intersects_segment_with_tolerance_parameters[key]['tolerance']
+    #         point_intersects_segment_with_tolerance(point, segment, 0, tolerance_type='segment')
 
     print("fonction sans tolerance 2", time.time() - now)
 
@@ -396,18 +329,18 @@ if __name__ == '__main__':
             point = point_intersects_segment_with_tolerance_parameters[key]['point']
             segment = point_intersects_segment_with_tolerance_parameters[key]['segment']
             tolerance = point_intersects_segment_with_tolerance_parameters[key]['tolerance']
-            point_intersects_segment_with_tolerance(point, segment, 0, tolerance_type='distance')
+            point_intersects_segment_with_tolerance(point, segment, 0)
 
     print("fonction sans tolerance 3", time.time() - now)
 
 
     now = time.time()
-    for i in range(iteration):
-        for key in point_intersects_segment_with_tolerance_parameters:
-            point = point_intersects_segment_with_tolerance_parameters[key]['point']
-            segment = point_intersects_segment_with_tolerance_parameters[key]['segment']
-            tolerance = point_intersects_segment_with_tolerance_parameters[key]['tolerance']
-            point_intersects_segment_with_tolerance(point, segment, tolerance, tolerance_type='segment')
+    # for i in range(iteration):
+    #     for key in point_intersects_segment_with_tolerance_parameters:
+    #         point = point_intersects_segment_with_tolerance_parameters[key]['point']
+    #         segment = point_intersects_segment_with_tolerance_parameters[key]['segment']
+    #         tolerance = point_intersects_segment_with_tolerance_parameters[key]['tolerance']
+    #         point_intersects_segment_with_tolerance(point, segment, tolerance, tolerance_type='segment')
 
     print("tolerance segment", time.time() - now)
 
@@ -417,6 +350,6 @@ if __name__ == '__main__':
             point = point_intersects_segment_with_tolerance_parameters[key]['point']
             segment = point_intersects_segment_with_tolerance_parameters[key]['segment']
             tolerance = point_intersects_segment_with_tolerance_parameters[key]['tolerance']
-            point_intersects_segment_with_tolerance(point, segment, tolerance, tolerance_type='distance')
+            point_intersects_segment_with_tolerance(point, segment, tolerance)
 
     print("tolerance distance", time.time() - now)

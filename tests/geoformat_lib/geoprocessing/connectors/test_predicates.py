@@ -55,506 +55,218 @@ point_intersects_segment_with_tolerance_parameters = {
         'point': (0, 0),
         'segment': ((-10, -10), (10, 10)),
         'tolerance': None,
-        'tolerance_type': 'distance',
         'return_value': True
     },
     1: {
         'point': (-11, -11),
         'segment': ((-10, -10), (10, 10)),
         'tolerance': None,
-        'tolerance_type': 'distance',
         'return_value': False
     },
     2: {
         'point': (2, 2),
         'segment': ((1, 2), (3, 2)),
         'tolerance': None,
-        'tolerance_type': 'distance',
         'return_value': True
     },
     3: {
         'point': (1.9, 1.9),
         'segment': ((1, 2), (3, 2)),
         'tolerance': None,
-        'tolerance_type': 'distance',
         'return_value': False
     },
     4: {
         'point': (1.9, 1.9),  # point near the middle of segment
         'segment': ((1, 2), (3, 2)),  # horizontal segment
         'tolerance': 0.1,
-        'tolerance_type': 'distance',
         'return_value': True
     },
     5: {
         'point': (1.9, 1.9),  # point near the middle of segment
         'segment': ((1, 2), (3, 2)),  # horizontal segment
         'tolerance': 0.01,
-        'tolerance_type': 'distance',
         'return_value': False
     },
     6: {
         'point': (1.99, 1.99),  # point near the middle of segment
         'segment': ((1, 2), (3, 2)),  # horizontal segment
         'tolerance': 0.01,
-        'tolerance_type': 'distance',
         'return_value': True
     },
     7: {
         'point': (0.9, 1.9),  # point near the beginning of segment
         'segment': ((1, 2), (3, 2)),  # horizontal segment
         'tolerance': 0.1,
-        'tolerance_type': 'distance',
         'return_value': True
     },
     8: {
         'point': (0.9, 1.9),  # point near the beginning of segment
         'segment': ((1, 2), (3, 2)),  # horizontal segment
         'tolerance': 0.01,
-        'tolerance_type': 'distance',
         'return_value': False
     },
     9: {
         'point': (0.99, 1.99),  # point near the beginning of segment
         'segment': ((1, 2), (3, 2)),  # horizontal segment
         'tolerance': 0.01,
-        'tolerance_type': 'distance',
         'return_value': True
     },
     10: {
         'point': (3.1, 2.1),  # point near the ending of segment
         'segment': ((1, 2), (3, 2)),  # horizontal segment
         'tolerance': 0.1,
-        'tolerance_type': 'distance',
         'return_value': True
     },
     11: {
         'point': (3.1, 2.1),  # point near the ending of segment
         'segment': ((1, 2), (3, 2)),  # horizontal segment
         'tolerance': 0.01,
-        'tolerance_type': 'distance',
         'return_value': False
     },
     12: {
         'point': (3.01, 2.01),  # point near the ending of segment
         'segment': ((1, 2), (3, 2)),  # horizontal segment
         'tolerance': 0.01,
-        'tolerance_type': 'distance',
         'return_value': True
     },
     13: {
         'point': (-2.1, -1.9),  # point near the middle of segment
         'segment': ((-2, -1), (-2, -3)),  # vertical segment
         'tolerance': 0.1,
-        'tolerance_type': 'distance',
         'return_value': True
     },
     14: {
         'point': (-2.1, -1.9),  # point near the middle of segment
         'segment': ((-2, -1), (-2, -3)),  # vertical segment
         'tolerance': 0.01,
-        'tolerance_type': 'distance',
         'return_value': False
     },
     15: {
         'point': (-2.01, -1.09),  # point near the middle of segment
         'segment': ((-2, -1), (-2, -3)),  # vertical segment
         'tolerance': 0.01,
-        'tolerance_type': 'distance',
         'return_value': True
     },
     16: {
         'point': (-1.9, -0.9),  # point near at the segment beginning
         'segment': ((-2, -1), (-2, -3)),  # vertical segment
         'tolerance': 0.1,
-        'tolerance_type': 'distance',
         'return_value': True
     },
     17: {
         'point': (-1.9, -0.9),  # point near at the segment beginning
         'segment': ((-2, -1), (-2, -3)),  # vertical segment
         'tolerance': 0.01,
-        'tolerance_type': 'distance',
         'return_value': False
     },
     18: {
         'point': (-1.99, -0.99),  # point near at the segment beginning
         'segment': ((-2, -1), (-2, -3)),  # vertical segment
         'tolerance': 0.01,
-        'tolerance_type': 'distance',
         'return_value': True
     },
     19: {
         'point': (-2.1, -2.9),  # point near at the segment ending
         'segment': ((-2, -1), (-2, -3)),  # vertical segment
         'tolerance': 0.1,
-        'tolerance_type': 'distance',
         'return_value': True
     },
     20: {
         'point': (-2.1, -2.9),  # point near at the segment ending
         'segment': ((-2, -1), (-2, -3)),  # vertical segment
         'tolerance': 0.01,
-        'tolerance_type': 'distance',
         'return_value': False
     },
     21: {
         'point': (-2.01, -2.99),  # point near at the segment ending
         'segment': ((-2, -1), (-2, -3)),  # vertical segment
         'tolerance': 0.01,
-        'tolerance_type': 'distance',
         'return_value': True
     },
     22: {
         'point': (-0.1, 4),  # point near the middle of segment
         'segment': ((-1, 3), (1, 5)),
         'tolerance': 0.1,
-        'tolerance_type': 'distance',
         'return_value': True
     },
     23: {
         'point': (-0.1, 4),  # point near the middle of segment
         'segment': ((-1, 3), (1, 5)),
         'tolerance': 0.01,
-        'tolerance_type': 'distance',
         'return_value': False
     },
     24: {
         'point': (-0.01, 4),  # point near the middle of segment
         'segment': ((-1, 3), (1, 5)),
         'tolerance': 0.01,
-        'tolerance_type': 'distance',
         'return_value': True
     },
     25: {
         'point': (1.99999, 2.00001),
         'segment': ((1, 1), (3, 3)),
         'tolerance': 0.0001,
-        'tolerance_type': 'distance',
         'return_value': True
     },
     26: {
         'point': (1.99999, 2.00001),
         'segment': ((1, 1), (3, 3)),
         'tolerance': 0.00001,
-        'tolerance_type': 'distance',
         'return_value': True
     },
     27: {
         'point': (2, 2.00001),
         'segment': ((1, 1), (3, 3)),
         'tolerance': 0.00001,
-        'tolerance_type': 'distance',
         'return_value': True
     },
     28: {
         'point': [645301, 6779557.0331],
         'segment': [[645285, 6779558], [647006, 6779454]],
         'tolerance': 0.00001,
-        'tolerance_type': 'distance',
         'return_value': False
     },
     29: {
         'point': [645301, 6779557.03312],
         'segment': [[645285, 6779558], [647006, 6779454]],
         'tolerance': 0.0000001,
-        'tolerance_type': 'distance',
         'return_value': False
     },
     30: {
         'point': [645301, 6779557.03312],
         'segment': [[645285, 6779558], [647006, 6779454]],
         'tolerance': 0.000001,
-        'tolerance_type': 'distance',
         'return_value': True
     },
     31: {
         'point': [645301, 6779557.03312],
         'segment': [[645285, 6779558], [647006, 6779454]],
         'tolerance': None,
-        'tolerance_type': 'distance',
         'return_value': False
     },
     32: {
         'point': [645301, 6779557.03312],
         'segment': [[645285, 6779558], [647006, 6779454]],
         'tolerance': 0.0000001,
-        'tolerance_type': 'distance',
         'return_value': False
     },
     33: {
         'point': [645301, 6779557.03312],
         'segment': [[645285, 6779558], [647006, 6779454]],
         'tolerance': 0.000001,
-        'tolerance_type': 'distance',
         'return_value': True
     },
     34: {
         "point": (2, 2.05),
         "segment": ((1.95, 2), (2.05, 2)),  # segment length < tolerance
         "tolerance": 0.05,
-        'tolerance_type': 'distance',
         "return_value": True
     },
     35: {
         "point": (2, 2.05),
         "segment": ((1.99, 2), (2.01, 2)),
         "tolerance": 0.05,
-        'tolerance_type': 'distance',
         "return_value": True
     },
-    36: {
-        'point': (0, 0),
-        'segment': ((-10, -10), (10, 10)),
-        'tolerance': None,
-        'tolerance_type': 'segment',
-        'return_value': True
-    },
-    37: {
-        'point': (-11, -11),
-        'segment': ((-10, -10), (10, 10)),
-        'tolerance': None,
-        'tolerance_type': 'segment',
-        'return_value': False
-    },
-    38: {
-        'point': (2, 2),
-        'segment': ((1, 2), (3, 2)),
-        'tolerance': None,
-        'tolerance_type': 'segment',
-        'return_value': True
-    },
-    39: {
-        'point': (1.9, 1.9),
-        'segment': ((1, 2), (3, 2)),
-        'tolerance': None,
-        'tolerance_type': 'segment',
-        'return_value': False
-    },
-    40: {
-        'point': (1.9, 1.9),  # point near the middle of segment
-        'segment': ((1, 2), (3, 2)),  # horizontal segment
-        'tolerance': 0.1,
-        'tolerance_type': 'segment',
-        'return_value': True
-    },
-    41: {
-        'point': (1.9, 1.9),  # point near the middle of segment
-        'segment': ((1, 2), (3, 2)),  # horizontal segment
-        'tolerance': 0.01,
-        'tolerance_type': 'segment',
-        'return_value': False
-    },
-    42: {
-        'point': (1.99, 1.99),  # point near the middle of segment
-        'segment': ((1, 2), (3, 2)),  # horizontal segment
-        'tolerance': 0.01,
-        'tolerance_type': 'segment',
-        'return_value': True
-    },
-    43: {
-        'point': (0.9, 1.9),  # point near the beginning of segment
-        'segment': ((1, 2), (3, 2)),  # horizontal segment
-        'tolerance': 0.1,
-        'tolerance_type': 'segment',
-        'return_value': True
-    },
-    44: {
-        'point': (0.9, 1.9),  # point near the beginning of segment
-        'segment': ((1, 2), (3, 2)),  # horizontal segment
-        'tolerance': 0.01,
-        'tolerance_type': 'segment',
-        'return_value': False
-    },
-    45: {
-        'point': (0.99, 1.99),  # point near the beginning of segment
-        'segment': ((1, 2), (3, 2)),  # horizontal segment
-        'tolerance': 0.01,
-        'tolerance_type': 'segment',
-        'return_value': True
-    },
-    46: {
-        'point': (3.1, 2.1),  # point near the ending of segment
-        'segment': ((1, 2), (3, 2)),  # horizontal segment
-        'tolerance': 0.1,
-        'tolerance_type': 'segment',
-        'return_value': True
-    },
-    47: {
-        'point': (3.1, 2.1),  # point near the ending of segment
-        'segment': ((1, 2), (3, 2)),  # horizontal segment
-        'tolerance': 0.01,
-        'tolerance_type': 'segment',
-        'return_value': False
-    },
-    48: {
-        'point': (3.01, 2.01),  # point near the ending of segment
-        'segment': ((1, 2), (3, 2)),  # horizontal segment
-        'tolerance': 0.01,
-        'tolerance_type': 'segment',
-        'return_value': True
-    },
-    49: {
-        'point': (-2.1, -1.9),  # point near the middle of segment
-        'segment': ((-2, -1), (-2, -3)),  # vertical segment
-        'tolerance': 0.1,
-        'tolerance_type': 'segment',
-        'return_value': True
-    },
-    50: {
-        'point': (-2.1, -1.9),  # point near the middle of segment
-        'segment': ((-2, -1), (-2, -3)),  # vertical segment
-        'tolerance': 0.01,
-        'tolerance_type': 'segment',
-        'return_value': False
-    },
-    51: {
-        'point': (-2.01, -1.09),  # point near the middle of segment
-        'segment': ((-2, -1), (-2, -3)),  # vertical segment
-        'tolerance': 0.01,
-        'tolerance_type': 'segment',
-        'return_value': True
-    },
-    52: {
-        'point': (-1.9, -0.9),  # point near at the segment beginning
-        'segment': ((-2, -1), (-2, -3)),  # vertical segment
-        'tolerance': 0.1,
-        'tolerance_type': 'segment',
-        'return_value': True
-    },
-    53: {
-        'point': (-1.9, -0.9),  # point near at the segment beginning
-        'segment': ((-2, -1), (-2, -3)),  # vertical segment
-        'tolerance': 0.01,
-        'tolerance_type': 'segment',
-        'return_value': False
-    },
-    54: {
-        'point': (-1.99, -0.99),  # point near at the segment beginning
-        'segment': ((-2, -1), (-2, -3)),  # vertical segment
-        'tolerance': 0.01,
-        'tolerance_type': 'segment',
-        'return_value': True
-    },
-    55: {
-        'point': (-2.1, -2.9),  # point near at the segment ending
-        'segment': ((-2, -1), (-2, -3)),  # vertical segment
-        'tolerance': 0.1,
-        'tolerance_type': 'segment',
-        'return_value': True
-    },
-    56: {
-        'point': (-2.1, -2.9),  # point near at the segment ending
-        'segment': ((-2, -1), (-2, -3)),  # vertical segment
-        'tolerance': 0.01,
-        'tolerance_type': 'segment',
-        'return_value': False
-    },
-    57: {
-        'point': (-2.01, -2.99),  # point near at the segment ending
-        'segment': ((-2, -1), (-2, -3)),  # vertical segment
-        'tolerance': 0.01,
-        'tolerance_type': 'segment',
-        'return_value': True
-    },
-    58: {
-        'point': (-0.1, 4),  # point near the middle of segment
-        'segment': ((-1, 3), (1, 5)),
-        'tolerance': 0.1,
-        'tolerance_type': 'segment',
-        'return_value': True
-    },
-    59: {
-        'point': (-0.1, 4),  # point near the middle of segment
-        'segment': ((-1, 3), (1, 5)),
-        'tolerance': 0.01,
-        'tolerance_type': 'segment',
-        'return_value': False
-    },
-    60: {
-        'point': (-0.01, 4),  # point near the middle of segment
-        'segment': ((-1, 3), (1, 5)),
-        'tolerance': 0.01,
-        'tolerance_type': 'segment',
-        'return_value': True
-    },
-    61: {
-        'point': (1.99999, 2.00001),
-        'segment': ((1, 1), (3, 3)),
-        'tolerance': 0.0001,
-        'tolerance_type': 'segment',
-        'return_value': True
-    },
-    62: {
-        'point': (1.99999, 2.00001),
-        'segment': ((1, 1), (3, 3)),
-        'tolerance': 0.00001,
-        'tolerance_type': 'segment',
-        'return_value': False
-    },
-    63: {
-        'point': (2, 2.00001),
-        'segment': ((1, 1), (3, 3)),
-        'tolerance': 0.00001,
-        'tolerance_type': 'segment',
-        'return_value': True
-    },
-    64: {
-        'point': [645301, 6779557.0331],
-        'segment': [[645285, 6779558], [647006, 6779454]],
-        'tolerance': 0.00001,
-        'tolerance_type': 'segment',
-        'return_value': False
-    },
-    65: {
-        'point': [645301, 6779557.03312],
-        'segment': [[645285, 6779558], [647006, 6779454]],
-        'tolerance': 0.0000001,
-        'tolerance_type': 'segment',
-        'return_value': False
-    },
-    66: {
-        'point': [645301, 6779557.03312],
-        'segment': [[645285, 6779558], [647006, 6779454]],
-        'tolerance': 0.000001,
-        'tolerance_type': 'segment',
-        'return_value': True
-    },
-    67: {
-        'point': [645301, 6779557.03312],
-        'segment': [[645285, 6779558], [647006, 6779454]],
-        'tolerance': None,
-        'tolerance_type': 'segment',
-        'return_value': False
-    },
-    68: {
-        'point': [645301, 6779557.03312],
-        'segment': [[645285, 6779558], [647006, 6779454]],
-        'tolerance': 0.0000001,
-        'tolerance_type': 'segment',
-        'return_value': False
-    },
-    69: {
-        'point': [645301, 6779557.03312],
-        'segment': [[645285, 6779558], [647006, 6779454]],
-        'tolerance': 0.000001,
-        'tolerance_type': 'segment',
-        'return_value': True
-    },
-    70: {
-        "point": (2, 2.05),
-        "segment": ((1.95, 2), (2.05, 2)),  # segment length < tolerance
-        "tolerance": 0.05,
-        'tolerance_type': 'segment',
-        "return_value": True
-    },
-    71: {
-        "point": (2, 2.05),
-        "segment": ((1.99, 2), (2.01, 2)),
-        "tolerance": 0.05,
-        'tolerance_type': 'segment',
-        "return_value": True
-    }
 }
 
 
