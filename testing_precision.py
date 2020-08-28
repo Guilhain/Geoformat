@@ -59,25 +59,36 @@ print(geoformat.point_vs_segment_distance(point, segment))
 import json
 import geoformat
 
-with open('data/point.geojson', 'w') as point_file:
+import json, geoformat, os
+
+point_path = 'data/point.geojson'
+if os.path.isfile(point_path):
+    os.remove(point_path)
+with open(point_path, 'w') as point_file:
     point_geometry = {"type": "Point", "coordinates": point}
     point_file.write(json.dumps(point_geometry))
-with open('data/point_before.geojson', 'w') as point_file:
-    point_geometry = {"type": "Point", "coordinates": point_before}
-    point_file.write(json.dumps(point_geometry))
-with open('data/point_after.geojson', 'w') as point_file:
-    point_geometry = {"type": "Point", "coordinates": point_after}
-    point_file.write(json.dumps(point_geometry))
-with open('data/segment.geojson', 'w') as line_file:
+
+segment_path = 'data/segment.geojson'
+if os.path.isfile(segment_path):
+    os.remove(segment_path)
+with open(segment_path, 'w') as line_file:
     linestring_geometry = geoformat.segment_list_to_linestring([segment], bbox=False)
     line_file.write(json.dumps(linestring_geometry))
-with open('data/line_before.geojson', 'w') as line_file:
-    linestring_geometry = geoformat.segment_list_to_linestring([segment_before], bbox=False)
-    line_file.write(json.dumps(linestring_geometry))
-with open('data/line_after.geojson', 'w') as line_file:
-    linestring_geometry = geoformat.segment_list_to_linestring([segment_after], bbox=False)
-    line_file.write(json.dumps(linestring_geometry))
 
+tolerance_point_path = 'data/point_{}.geojson'.format(i_tol)
+if os.path.isfile(tolerance_point_path):
+    os.remove(tolerance_point_path)
+with open(tolerance_point_path, 'w') as point_file:
+    point_geometry = {"type": "Point", "coordinates": tolerance_point}
+    point_file.write(json.dumps(point_geometry))
+
+tolerance_segment_path = 'data/segment_{}.geojson'.format(i_tol)
+if os.path.isfile(tolerance_segment_path):
+    os.remove(tolerance_segment_path)
+
+with open(tolerance_segment_path, 'w') as line_file:
+    linestring_geometry = geoformat.segment_list_to_linestring([tolerance_segment], bbox=False)
+    line_file.write(json.dumps(linestring_geometry))
 
 from tests.data.geometries import POINT
 
