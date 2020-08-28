@@ -51,14 +51,14 @@ def point_intersects_segment(point, segment):
         return False
 
 
-def point_intersects_segment_with_tolerance(point, segment, tolerance, precision_function='distance'):
+def point_intersects_segment_with_tolerance(point, segment, tolerance=0, tolerance_type='distance'):
     """
     Same as point_intersect_segment but we add the consideration of tolerance to our calculations.
 
     How is used tolerance :
         - we transform point that we want to test to two segments that is perpendicular to input segment. These segments
          have a total length of twice the tolerance value.
-        - we check if this new perdicular segment intersects input segment.
+        - we check if this new perpendiculars segment intersects input segment.
 
     :param point:
     :param segment:
@@ -95,7 +95,7 @@ def point_intersects_segment_with_tolerance(point, segment, tolerance, precision
         return True
     else:
         if tolerance and tolerance > 0:
-            if precision_function == 'segment':
+            if tolerance_type == 'segment':
                 # then we have to transform point to segments
                 # get segment -> lines parameters
                 segment_parameters = line_parameters(segment)
@@ -110,17 +110,8 @@ def point_intersects_segment_with_tolerance(point, segment, tolerance, precision
                 if point_segment_parameters['slope'] == 0:
                     point_segment_parameters['intercept'] = point[1]
 
-                import json, geoformat
-                with open('data/point.geojson', 'w') as point_file:
-                    point_geometry = {"type": "Point", "coordinates": point}
-                    point_file.write(json.dumps(point_geometry))
-                with open('data/segment.geojson', 'w') as line_file:
-                    linestring_geometry = geoformat.segment_list_to_linestring([segment], bbox=False)
-                    line_file.write(json.dumps(linestring_geometry))
-
                 tolerance_list = [0, tolerance, -tolerance]
                 for i_tol, tolerance_value in enumerate(tolerance_list):
-                    print(i_tol, tolerance_value)
                     if i_tol == 0:
                         tolerance_point = point
                     else:
@@ -138,28 +129,20 @@ def point_intersects_segment_with_tolerance(point, segment, tolerance, precision
                         new_segment_length=tolerance * 2
                     )
 
-                    print(" ", point_vs_segment_distance(point=tolerance_point, segment=segment) * 1000)
-                    print(deduce_rounding_value_from_float(tolerance), round(point_vs_segment_distance(point=point, segment=segment), deduce_rounding_value_from_float(tolerance)) *1000)
-                    print()
-                    with open('data/point_{}.geojson'.format(i_tol), 'w') as point_file:
-                        point_geometry = {"type": "Point", "coordinates": tolerance_point}
-                        point_file.write(json.dumps(point_geometry))
-                    with open('data/segment_{}.geojson'.format(i_tol), 'w') as line_file:
-                        linestring_geometry = geoformat.segment_list_to_linestring([tolerance_segment], bbox=False)
-                        line_file.write(json.dumps(linestring_geometry))
-
                     # test if this segment intersects input segment
                     if segment_intersects_segment(segment, tolerance_segment) is True:
                         return True
 
-            elif precision_function == 'distance':
+            if tolerance_type == 'distance':
                 # because floating value we must define distance output rounding that match with tolerance rounding
                 distance_point_to_segment = point_vs_segment_distance(point=point, segment=segment)
-                rounding_precision = deduce_rounding_value_from_float(tolerance)
-                # round distance with +1 from rounding_precision (because
-                distance_rounding = round(distance_point_to_segment, rounding_precision + 1)
-                print(distance_rounding, tolerance)
-                if distance_rounding <= tolerance:
+                # rounding_precision = deduce_rounding_value_from_float(tolerance)
+                # # round distance with from rounding_precision
+                # distance_rounding = round(distance_point_to_segment, rounding_precision)
+                # # distance_rounding = distance_point_to_segment
+                # if distance_point_to_segment <= tolerance:
+                # print(distance_point_to_segment, tolerance, abs(distance_point_to_segment - tolerance))
+                if abs(distance_point_to_segment - tolerance) < tolerance:
                     return True
 
         return False
@@ -370,3 +353,70 @@ def point_position_segment(point, segment, precision=None):
             return 'ON'
         else:
             return 'NEITHER'
+
+
+if __name__ == '__main__':
+
+    from tests.geoformat_lib.geoprocessing.connectors.test_predicates import point_intersects_segment_with_tolerance_parameters
+    import time
+
+
+    iteration = 100000
+    now = time.time()
+    for i in range(iteration):
+        for key in point_intersects_segment_with_tolerance_parameters:
+            point = point_intersects_segment_with_tolerance_parameters[key]['point']
+            segment = point_intersects_segment_with_tolerance_parameters[key]['segment']
+            point_vs_segment_distance(point, segment)
+
+    print('distance seule', time.time() - now)
+
+    now = time.time()
+    for i in range(iteration):
+        for key in point_intersects_segment_with_tolerance_parameters:
+            point = point_intersects_segment_with_tolerance_parameters[key]['point']
+            segment = point_intersects_segment_with_tolerance_parameters[key]['segment']
+            point_intersects_segment(point, segment)
+
+    print("fonction sans tolerance 1", time.time() - now)
+
+    now = time.time()
+    for i in range(iteration):
+        for key in point_intersects_segment_with_tolerance_parameters:
+            point = point_intersects_segment_with_tolerance_parameters[key]['point']
+            segment = point_intersects_segment_with_tolerance_parameters[key]['segment']
+            tolerance = point_intersects_segment_with_tolerance_parameters[key]['tolerance']
+            point_intersects_segment_with_tolerance(point, segment, 0, tolerance_type='segment')
+
+    print("fonction sans tolerance 2", time.time() - now)
+
+    now = time.time()
+    for i in range(iteration):
+        for key in point_intersects_segment_with_tolerance_parameters:
+            point = point_intersects_segment_with_tolerance_parameters[key]['point']
+            segment = point_intersects_segment_with_tolerance_parameters[key]['segment']
+            tolerance = point_intersects_segment_with_tolerance_parameters[key]['tolerance']
+            point_intersects_segment_with_tolerance(point, segment, 0, tolerance_type='distance')
+
+    print("fonction sans tolerance 3", time.time() - now)
+
+
+    now = time.time()
+    for i in range(iteration):
+        for key in point_intersects_segment_with_tolerance_parameters:
+            point = point_intersects_segment_with_tolerance_parameters[key]['point']
+            segment = point_intersects_segment_with_tolerance_parameters[key]['segment']
+            tolerance = point_intersects_segment_with_tolerance_parameters[key]['tolerance']
+            point_intersects_segment_with_tolerance(point, segment, tolerance, tolerance_type='segment')
+
+    print("tolerance segment", time.time() - now)
+
+    now = time.time()
+    for i in range(iteration):
+        for key in point_intersects_segment_with_tolerance_parameters:
+            point = point_intersects_segment_with_tolerance_parameters[key]['point']
+            segment = point_intersects_segment_with_tolerance_parameters[key]['segment']
+            tolerance = point_intersects_segment_with_tolerance_parameters[key]['tolerance']
+            point_intersects_segment_with_tolerance(point, segment, tolerance, tolerance_type='distance')
+
+    print("tolerance distance", time.time() - now)
