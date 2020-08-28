@@ -4,7 +4,7 @@ from geoformat_lib.geoprocessing.connectors.operations import (
 )
 from geoformat_lib.geoprocessing.connectors.predicates import (
     point_intersects_segment,
-    point_intersects_segment_with_precision
+    point_intersects_segment_with_tolerance
 )
 
 from geoformat_lib.conversion.geometry_conversion import (
@@ -37,7 +37,7 @@ def segment_split_by_point(segment, point):
 def linestring_split_by_point(linestring, point, precision=None, bbox=True):
     # TODO 1/ add precision consideration [DONE]
     # TODO 2/ delete duplicate points (if exists)
-    # TODO 3/ optimize filter point intersection bbox _linestring
+    # TODO 3/ optimize filter point intersection bbox_linestring
     # TODO 4/ optimize with segment that intersects points
 
     # transform point and linestring to multipoint and multilinestring
@@ -57,7 +57,7 @@ def linestring_split_by_point(linestring, point, precision=None, bbox=True):
                 }
                 if precision:
                     intersects_parameters['precision'] = precision
-                    intersects_function = point_intersects_segment_with_precision
+                    intersects_function = point_intersects_segment_with_tolerance
                 else:
                     intersects_function = point_intersects_segment
 
