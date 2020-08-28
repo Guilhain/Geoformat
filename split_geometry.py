@@ -17,7 +17,7 @@ from geoformat_lib.geoprocessing.connectors.operations import (
     coordinates_to_point
 )
 from geoformat_lib.geoprocessing.connectors.predicates import (
-    point_intersects_segment_with_precision
+    point_intersects_segment_with_tolerance
 )
 from geoformat_lib.geoprocessing.split import (
     linestring_split_by_point
@@ -150,7 +150,7 @@ intersects_count = 0
 testing_point = single_geometry_to_multi_geometry(testing_point)
 for segment in coordinates_to_segment(testing_linestring['coordinates']):
     for point in coordinates_to_point(testing_point['coordinates']):
-        if point_intersects_segment_with_precision(point, segment, precision):
+        if point_intersects_segment_with_tolerance(point, segment, precision):
             print('intersect', point, segment, precision)
             intersects = True
             intersects_count += 1
