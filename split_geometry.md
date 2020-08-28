@@ -47,16 +47,19 @@ L'une est liée à un problème purement informatique, la virgule flotante, l'au
 
 
 #### la précision / résolution
-
+"la précision du périphérique en entrée (par exemple, une tablette à numériser) et l'échelle des documents en entrée"
 
 #### la tolérance
 Parlons informatique. Comment sont stockées nos coordonnées et à forciori comment sont stockées les réels (float) dans
  Python ? 
- 
+
 La tolérance correspond donc à une  valeur de distance. Deux objets distants l'un l'autre d'une longueur inférieure à 
 cette valeur sont donc considérés comme confondus.
 
+Ainsi précision et tolerance sont deux concepts qui vont de paire, l'un attrait au positionnement des géométries dans
+l'espace qui est le leur l'autre permet d'admettre un seuil acceptable permettant aux géométries d'intéragir ensemble.
 
+ 
 ## paramètre en entrée
 
 ## resultat attendus en sortie
