@@ -7,13 +7,7 @@ from geoformat_lib.conversion.geometry_conversion import (
     single_geometry_to_multi_geometry,
     multi_geometry_to_single_geometry
 )
-from geoformat_lib.conversion.coordinates_conversion import (
-    format_coordinates,
 
-)
-from geoformat_lib.db.db_request import (
-    sql_select_to_geolayer
-)
 from geoformat_lib.geoprocessing.connectors.operations import (
     coordinates_to_segment,
     coordinates_to_point
@@ -23,6 +17,10 @@ from geoformat_lib.geoprocessing.connectors.predicates import (
 )
 from geoformat_lib.geoprocessing.split import (
     linestring_split_by_point
+)
+
+from geoformat_lib.geoprocessing.measure.distance import (
+    point_vs_segment_distance
 )
 
 
@@ -82,8 +80,8 @@ testing_point_18 = {"type":"MultiPoint","coordinates":[[-73037.2755160714,559785
 # section points
 testing_point_20 = {"type":"MultiPoint","coordinates":[[-74116.77,5597808.52],[-73982.15,5594625.85],[-73756.89,5597723.95],[-73714.31,5594713.42],[-73324.17,5594846.98],[-73275.88,5597512.47],[-73189.32,5597621.78],[-73143.67,5594937.05],[-73106.78,5598618.1],[-73037.69,5597867.52],[-72915.65,5598571.6],[-72664.34,5595265.31],[-72400.27,5588595.5],[-72377.73,5591966.21],[-72335.6,5595304.57],[-72298.8,5588730.62],[-72298.01,5593198.23],[-72295.97,5591506.11],[-72259.22,5590962.09],[-72198.88,5594542.26],[-72172.77,5589497.75],[-72141.74,5595207.09],[-72132.03,5588408.06],[-72130.85,5595258.61],[-72077.29,5588938.03],[-72041.96,5588982.22],[-71848.47,5590470.85],[-71657.57,5587860.77],[-71596.6,5587841.8],[-71025.96,5587946.54],[-70949.24,5587957.96],[-70531.41,5588673.11],[-70254.81,5589132.96],[-70143.77,5589178.51],[-69905.08,5589154.9],[-69834.1,5589159.65],[-69619.44,5589229.55],[-69386.34,5589209.43],[-69352.92,5589222.17],[-69198.28,5589549.86],[-69125.64,5589622.89],[-68981.81,5589806.95],[-68970.94,5589883.88],[-68708.54,5590145.43],[-68510.35,5590498.12],[-68426.89,5590512.84],[-68015.52,5590842.71],[-67858.33,5590918.27],[-67636.95,5591058.13],[-66861.79,5590810.56],[-66848.4,5590743.74],[-66839.62,5591022.02],[-66410.64,5590212.72],[-66341.81,5590181.45],[-66102.97,5590358.72],[-65863.48,5589881.84],[-65449.47,5588641.22],[-65264.82,5587842.13],[-65091.51,5590069.61],[-64688.96,5589721.17],[-63033.46,5588156.63],[-62885.41,5588426.22],[-62766.78,5588561.21],[-62594.74,5588724.66],[-62458.74,5588908.13],[-62275.47,5589189.47],[-62252.27,5589243.03],[-62059.66,5589474.25],[-61905.26,5589590.69],[-61839.89,5589658.12],[-61518.69,5589771.64],[-61381.06,5589821.32],[-61302.45,5589845.71],[-60459.92,5590066.71],[-60374.31,5589167.47],[-60275.13,5589846.96],[-60262.11,5589160.79],[-59924.21,5589064.17],[-59568.6,5588726.16],[-59550.59,5589056.95],[-59418.68,5588688],[-59188.51,5588720.55]]}
 
-testing_linestring = testing_linestring_2
-testing_point = testing_point_13
+testing_linestring = testing_linestring_4
+testing_point = testing_point_18
 
 print('testing_linestring', testing_linestring)
 print('testing_point', testing_point)
@@ -93,16 +91,15 @@ with open('data/testing_point.geojson', 'w') as point_file:
 with open('data/testing_linestring.geojson', 'w') as line_file:
     line_file.write(json.dumps(testing_linestring))
 
-tolerance = None
+tolerance = 0.0000001  # 0.00000001 # < 8 digits OK
 now = time.time()
 intersects = False
 intersects_count = 0
 testing_point = single_geometry_to_multi_geometry(testing_point)
 for i_point, point in enumerate(coordinates_to_point(testing_point['coordinates'])):
     for i_segment, segment in enumerate(coordinates_to_segment(testing_linestring['coordinates'])):
-        print(point, segment)
         if point_intersects_segment_with_tolerance(point, segment, tolerance=tolerance):
-            print('intersect', i_point, i_segment, point, segment, tolerance)
+            print('intersect', i_point, i_segment, point, segment, tolerance, point_vs_segment_distance(point, segment))
             intersects = True
             intersects_count += 1
 
@@ -114,9 +111,18 @@ print('nb intersects', intersects_count)
 output = linestring_split_by_point(linestring=testing_linestring, point=testing_point, tolerance=tolerance, bbox=False)
 # ### FUNCTION
 
-geolayer = {"metadata": {"name": 'output', "geometry_ref": {"type": "linestring"}}, "features": {}}
-for i_feat, geometry in enumerate(multi_geometry_to_single_geometry(output, bbox=False)):
-    geolayer['features'][i_feat] = {"geometry": geometry}
+geolayer = {
+    "metadata": {
+        "name": 'output',
+        "geometry_ref": {"type": "linestring"},
+        "fields": {"id": {"type": 0, "width": 0, "precision": 0}}
+    },
+    "features": {}}
+
+print('nb output geometries', len(output['geometries']))
+for i_feat, geometry in enumerate(output['geometries']):
+    print(geometry)
+    geolayer['features'][i_feat] = {"geometry": geometry, "attributes": {"id": i_feat}}
 print('output', output)
 
 geoformat.geolayer_to_ogr_layer(geolayer, 'data/', 'geojson')
