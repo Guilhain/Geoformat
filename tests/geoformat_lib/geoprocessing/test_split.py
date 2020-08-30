@@ -1,6 +1,40 @@
 
 from tests.test_all import test_function
-from geoformat_lib.geoprocessing.split import linestring_split_by_point
+
+
+from geoformat_lib.geoprocessing.split import (
+    segment_split_by_point,
+    linestring_split_by_point
+)
+
+from tests.data.segments import (
+    segment_a,
+    segment_h
+)
+
+segment_split_by_point_parameters = {
+    0: {
+        "segment": segment_a,
+        "point": [-5, -5],
+        "return_value": ()
+    },
+    1: {
+        "segment": segment_a,
+        "point": [0, 0],
+        "return_value": (segment_a,)
+    },
+    2: {
+        "segment": segment_a,
+        "point": [0, 1],
+        "return_value": (segment_a,)
+    },
+    3: {
+        "segment": segment_a,
+        "point": [0.5, 0.5],
+        "return_value": ([[0, 0], [0.5, 0.5]], [[0.5, 0.5], [0, 1]])
+    },
+
+}
 
 linestring_split_by_point_parameters = {
     0: {
@@ -258,6 +292,9 @@ linestring_split_by_point_parameters = {
                          }
     }
 }
+
+# segment_split_by_point
+print(test_function(segment_split_by_point, segment_split_by_point_parameters))
 
 # linestring_split_by_point
 print(test_function(linestring_split_by_point, linestring_split_by_point_parameters))
