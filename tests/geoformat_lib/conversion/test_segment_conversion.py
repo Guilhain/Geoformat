@@ -71,6 +71,22 @@ segment_list_to_linestring_parameters = {
                          "coordinates": [[[0, 0], [0, 1]], [[0, 0], [0, -1]], [[-1, -1], [1, 1]], [[-1, -1], [-1, 1]]],
                          "bbox": (-1, -1, 1, 1)}
     },
+    8: {
+        "segment_list": [segment_a],
+        "bbox": False,
+        "segment_as_part": True,
+        "return_value": {"type": "LineString",
+                         "coordinates": [[0, 0], [0, 1]],
+                         }
+    },
+    9: {
+        "segment_list": [segment_a],
+        "bbox": True,
+        "segment_as_part": True,
+        "return_value": {"type": "LineString",
+                         "coordinates": [[0, 0], [0, 1]],
+                         "bbox": (0, 0, 0, 1)}
+    },
 }
 
 # segment_list_to_linestring
