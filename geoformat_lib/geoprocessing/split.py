@@ -18,13 +18,14 @@ from geoformat_lib.conversion.segment_conversion import (
 
 from geoformat_lib.geoprocessing.geoparameters.bbox import bbox_union
 
+
 def segment_split_by_point(segment, point):
     """
     This function return a generator with split segments if point intersects it. If not the full segment is yield
 
-    :param segment:
-    :param point:
-    :return:
+    :param segment: segment that you want split with a point
+    :param point: point that will split segment
+    :return: generator with split segment
     """
     # if point intersects segment
     if point_intersects_segment(point, segment):
