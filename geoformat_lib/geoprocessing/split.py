@@ -11,8 +11,12 @@ from geoformat_lib.conversion.geometry_conversion import (
     single_geometry_to_multi_geometry,
     multi_geometry_to_single_geometry
 )
-from geoformat_lib.conversion.segment_conversion import segment_list_to_linestring
+from geoformat_lib.conversion.segment_conversion import (
+    segment_list_to_linestring,
+    segment_list_to_linestring_v2
+)
 
+from geoformat_lib.geoprocessing.geoparameters.bbox import bbox_union
 
 def segment_split_by_point(segment, point):
     """
@@ -38,7 +42,9 @@ def linestring_split_by_point(linestring, point, tolerance=None, bbox=True):
     # TODO 1/ add tolerance consideration [DONE]
     # TODO 2/ delete duplicate points (if exists)
     # TODO 3/ optimize filter point intersection bbox_linestring
-    # TODO 4/ optimize with segment that intersects points
+    # TODO 4/ optimize with segment that intersects points (grid index ?)
+    # TODO 5/ manage bbox [DONE]
+    # ToDO 6/ if output same that output => return geometry collection ?
 
     # transform point and linestring to multipoint and multilinestring
     multilinestring = single_geometry_to_multi_geometry(linestring)
@@ -88,12 +94,26 @@ def linestring_split_by_point(linestring, point, tolerance=None, bbox=True):
         # rebuild new multilinestring with cut linestring
         multilinestring = {'type': 'MultiLinestring', 'coordinates': []}
         for segment_list in segment_split_list:
-            __linestring = segment_list_to_linestring(segment_list, bbox=False)
+            # __linestring = segment_list_to_linestring(segment_list, bbox=False)
+            __linestring = segment_list_to_linestring_v2(segment_list, bbox=False, segment_as_part=False)
             multilinestring['coordinates'].append(__linestring['coordinates'])
 
     # prepare return
     geometries_to_return = []
-    for ___linestring in multi_geometry_to_single_geometry(multilinestring):
+    # if bbox is True
+    if bbox is True:
+        collection_bbox = ()
+    for ___linestring in multi_geometry_to_single_geometry(multilinestring, bbox=bbox):
+        if bbox is True and 'bbox' in ___linestring:
+            if collection_bbox:
+                collection_bbox = bbox_union(collection_bbox, ___linestring['bbox'])
+            else:
+                collection_bbox = ___linestring['bbox']
         geometries_to_return.append(___linestring)
 
-    return {'type': 'GeometryCollection', 'geometries': geometries_to_return}
+    output_geometry = {'type': 'GeometryCollection', 'geometries': geometries_to_return}
+
+    if bbox is True:
+        output_geometry["bbox"] = collection_bbox
+
+    return output_geometry
