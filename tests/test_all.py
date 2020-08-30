@@ -51,6 +51,7 @@ if __name__ == '__main__':
     import tests.geoformat_lib.conversion.test_bbox_conversion
     import tests.geoformat_lib.conversion.test_coordinates_conversion
     import tests.geoformat_lib.conversion.test_geometry_conversion
+    import tests.geoformat_lib.conversion.test_segment_conversion
     import tests.geoformat_lib.conversion.test_precision_tolerance_conversion
     import tests.geoformat_lib.explore_data.test_print_data
     import tests.geoformat_lib.geoprocessing.connectors.test_operations
