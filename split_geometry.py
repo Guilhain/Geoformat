@@ -23,52 +23,6 @@ from geoformat_lib.geoprocessing.split import (
     linestring_split_by_point
 )
 
-# def coordinates_list_to_tuple(coordinates_list):
-#     """convert list coordinates to tuple"""
-#     tmp_list = [None] * len(coordinates_list)
-#     for i_coord, coordinates in enumerate(coordinates_list):
-#         if isinstance(coordinates, (int, float)):
-#             coord_tuple = coordinates
-#         elif isinstance(coordinates, (list, tuple)):
-#             coord_tuple = coordinates_list_to_tuple(coordinates)
-#         else:
-#             raise TypeError('must be list or tuple containing int or float')
-#         tmp_list[i_coord] = coord_tuple
-#
-#     return tuple(tmp_list)
-
-
-# def sql_select_to_geolayer(pg_adress, select_request, geolayer_name=None, field_name_filter=None, bbox_extent=True, bbox_filter=None,  feature_serialize=False, feature_limit=None, feature_offset=None):
-#     """
-#     Return a geolayer that is result to SQL request
-#
-#     :param pg_adress: connexion database parameters
-#     :param select_request: sql request that we want to return
-#     :return: a geolayer that is result to given SQL request.
-#     """
-#     # create view request
-#     sql_create_view = """CREATE OR REPLACE VIEW geoformat_temporary_view AS (
-#     {select_request}
-#     );""".format(select_request=select_request)
-#     # execute request
-#     geoformat.sql(pg_adress, sql_create_view)
-#     # recuperate geolayer
-#     geolayer = geoformat.ogr_layer_to_geolayer(pg_adress,
-#                                                layer_id='geoformat_temporary_view',
-#                                                field_name_filter=field_name_filter,
-#                                                bbox_extent=bbox_extent,
-#                                                bbox_filter=bbox_filter,
-#                                                feature_serialize=feature_serialize,
-#                                                feature_limit=feature_limit,
-#                                                feature_offset=feature_offset
-#                                                )
-#     if geolayer_name:
-#         geolayer['metadata']['name'] = geolayer_name
-#     # drop the view
-#     sql_drop_view = """DROP VIEW geoformat_temporary_view;"""
-#     geoformat.sql(pg_adress, sql_drop_view)
-#
-#     return geolayer
 
 host = 'db-prod-tc-001.mappy.priv'
 database = 'tcdev'
@@ -98,9 +52,9 @@ testing_point_3 = {"type": "MultiPoint", "coordinates": [[644087, 6779457], [656
 testing_point_4 = {"type": "MultiPoint", "coordinates": [[644087, 6779457], [656031, 6777581], [658330, 6776346], [675574, 6773514]]}
 testing_point_5 = {"type": "MultiPoint", "coordinates": [[641630, 6779369], [644087, 6779457], [656031, 6777581], [658330, 6776346], [675574, 6773514]]}
 # point on segment
-testing_point_6 = {"type": "Point",  "coordinates": [645301, 6779557.0331]}  # precision 4
-testing_point_7 = {"type": "Point",  "coordinates": [645301, 6779557.03312]}  # precision 5
-testing_point_8 = {"type": "Point",  "coordinates": [646235.88654656, 6779500.537943]}  # precision 6
+testing_point_6 = {"type": "Point",  "coordinates": [645301, 6779557.0331]}  # tolerance 4
+testing_point_7 = {"type": "Point",  "coordinates": [645301, 6779557.03312]}  # tolerance 5
+testing_point_8 = {"type": "Point",  "coordinates": [646235.88654656, 6779500.537943]}  # tolerance 6
 
 # for testing_linestring_2
 # point on segment
@@ -128,11 +82,6 @@ testing_point_20 = {"type":"MultiPoint","coordinates":[[-74116.77,5597808.52],[-
 testing_linestring = testing_linestring_4
 testing_point = testing_point_18
 
-precision_value = None
-if precision_value:
-    precision = rounding_value_to_precision(precision_value)
-else:
-    precision = None
 
 print('testing_linestring', testing_linestring)
 print('testing_point', testing_point)
@@ -142,25 +91,24 @@ with open('data/testing_point.geojson', 'w') as point_file:
 with open('data/testing_linestring.geojson', 'w') as line_file:
     line_file.write(json.dumps(testing_linestring))
 
-
+tolerance = 1
 now = time.time()
-
 intersects = False
 intersects_count = 0
 testing_point = single_geometry_to_multi_geometry(testing_point)
-for segment in coordinates_to_segment(testing_linestring['coordinates']):
-    for point in coordinates_to_point(testing_point['coordinates']):
-        if point_intersects_segment_with_tolerance(point, segment, precision):
-            print('intersect', point, segment, precision)
+for i_point, point in enumerate(coordinates_to_point(testing_point['coordinates'])):
+    for i_segment, segment in enumerate(coordinates_to_segment(testing_linestring['coordinates'])):
+        if point_intersects_segment_with_tolerance(point, segment, tolerance=tolerance):
+            print('intersect', i_point, i_segment, point, segment, tolerance)
             intersects = True
             intersects_count += 1
 
 print(time.time() - now)
 
-print('intersects', intersects, 'precision', precision)
+print('intersects', intersects, 'tolerance', precision)
 print('nb intersects', intersects_count)
 # ### FUNCTION
-# output = linestring_split_by_point(linestring=testing_linestring, point=testing_point, precision=precision)
+# output = linestring_split_by_point(linestring=testing_linestring, point=testing_point, tolerance=tolerance)
 # ### FUNCTION
 #
 #
