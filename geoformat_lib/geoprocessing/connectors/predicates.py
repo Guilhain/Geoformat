@@ -69,10 +69,10 @@ def point_intersects_segment_with_tolerance(point, segment, tolerance=None):
     """
 
     if tolerance:
+        intersects_value = False
         # because floating value we must define distance output rounding that match with tolerance rounding
         distance_point_to_segment = point_vs_segment_distance(point=point, segment=segment)
-        intersects_value = False
-        if abs(distance_point_to_segment - tolerance) < tolerance:
+        if abs(distance_point_to_segment - tolerance) <= tolerance:
             intersects_value = True
     else:
         # test if point intersects segment basically

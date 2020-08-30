@@ -267,6 +267,12 @@ point_intersects_segment_with_tolerance_parameters = {
         "tolerance": 0.05,
         "return_value": True
     },
+    36: {
+        "point": (-10, -5),
+        "segment": ([-10, -10], [-10, 10]),
+        "tolerance": 1,
+        "return_value": True
+    },
 }
 
 
