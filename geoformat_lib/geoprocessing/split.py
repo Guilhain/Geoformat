@@ -34,8 +34,8 @@ def segment_split_by_point(segment, point):
             yield segment_b
 
 
-def linestring_split_by_point(linestring, point, precision=None, bbox=True):
-    # TODO 1/ add precision consideration [DONE]
+def linestring_split_by_point(linestring, point, tolerance=None, bbox=True):
+    # TODO 1/ add tolerance consideration [DONE]
     # TODO 2/ delete duplicate points (if exists)
     # TODO 3/ optimize filter point intersection bbox_linestring
     # TODO 4/ optimize with segment that intersects points
@@ -45,49 +45,49 @@ def linestring_split_by_point(linestring, point, precision=None, bbox=True):
     multi_point = single_geometry_to_multi_geometry(point)
 
     for _point in coordinates_to_point(multi_point['coordinates']):
-        segment_list_splited = []
+        segment_split_list = []
         for _linestring in multi_geometry_to_single_geometry(multilinestring):
             # create a separation for new linestring
-            segment_list_splited.append([])
-
+            segment_split_list.append([])
+            # loop on each linestring segments
             for segment in coordinates_to_segment(_linestring['coordinates']):
                 intersects_parameters = {
                     'point': _point,
                     'segment': segment
                 }
-                if precision:
-                    intersects_parameters['precision'] = precision
+                if tolerance:
+                    intersects_parameters['tolerance'] = tolerance
                     intersects_function = point_intersects_segment_with_tolerance
                 else:
                     intersects_function = point_intersects_segment
 
                 if intersects_function(**intersects_parameters):
                     # point to cut can be :
-                    #   1. on segment (we split the segment and create a cutting separation in segment_list_splited )
-                    #   2. at extremity point of segment (segment is preserve but a cutting sepration must be done with
+                    #   1. on segment (we split the segment and create a cutting separation in segment_split_list )
+                    #   2. at extremity point of segment (segment is preserve but a cutting separation must be done with
                     #   next segment)
                     point_at_extremity = True
-                    for i_split, splited_segment in enumerate(segment_split_by_point(segment, _point)):
-                        # if retrun splited segment we validate condition 1.
+                    for i_split, segment_split in enumerate(segment_split_by_point(segment, _point)):
+                        # if return split segment we validate condition 1.
                         point_at_extremity = False
-                        segment_list_splited[-1].append(splited_segment)
+                        segment_split_list[-1].append(segment_split)
                         if i_split == 0:
-                            segment_list_splited.append([])
+                            segment_split_list.append([])
                     # if point_at_extremity we validate condition 2.
                     if point_at_extremity is True:
-                        # test if there is data in segment_list_splited
-                        if segment_list_splited[-1]:
-                            # if first point to segment is equal to last point to last segment in segment_list_splited
+                        # test if there is data in segment_split_list
+                        if segment_split_list[-1]:
+                            # if first point to segment is equal to last point to last segment in segment_split_list
                             # we create a new split
-                            if _point == segment[0] and segment[0] == segment_list_splited[-1][-1][1]:
-                                segment_list_splited.append([])
-                        segment_list_splited[-1].append(segment)
+                            if _point == segment[0] and segment[0] == segment_split_list[-1][-1][1]:
+                                segment_split_list.append([])
+                        segment_split_list[-1].append(segment)
                 else:
-                    segment_list_splited[-1].append(segment)
+                    segment_split_list[-1].append(segment)
 
-        # rebuild new multilinestring with cutted linestring
+        # rebuild new multilinestring with cut linestring
         multilinestring = {'type': 'MultiLinestring', 'coordinates': []}
-        for segment_list in segment_list_splited:
+        for segment_list in segment_split_list:
             __linestring = segment_list_to_linestring(segment_list, bbox=False)
             multilinestring['coordinates'].append(__linestring['coordinates'])
 
