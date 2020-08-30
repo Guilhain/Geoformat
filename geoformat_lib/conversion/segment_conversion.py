@@ -29,7 +29,7 @@ def segment_list_to_linestring_v2(segment_list, bbox=True, segment_as_part=False
     :return: linestring or multi linestring
     """
 
-    if segment_as_part:
+    if segment_as_part and len(segment_list) > 1:
         linestring = {'type': 'MultiLineString', 'coordinates': segment_list}
     else:
         linestring = {'type': 'LineString', 'coordinates': []}
