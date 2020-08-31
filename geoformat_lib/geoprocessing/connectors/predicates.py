@@ -298,45 +298,44 @@ def point_position_segment(point, segment):
 
 if __name__ == '__main__':
 
-    from tests.geoformat_lib.geoprocessing.connectors.test_predicates import point_intersects_segment_with_tolerance_parameters
+    from tests.geoformat_lib.geoprocessing.connectors.test_predicates import point_intersects_segment_parameters
     import time
-
 
     iteration = 100000
     now = time.time()
     for i in range(iteration):
-        for key in point_intersects_segment_with_tolerance_parameters:
-            point = point_intersects_segment_with_tolerance_parameters[key]['point']
-            segment = point_intersects_segment_with_tolerance_parameters[key]['segment']
+        for key in point_intersects_segment_parameters:
+            point = point_intersects_segment_parameters[key]['point']
+            segment = point_intersects_segment_parameters[key]['segment']
             point_vs_segment_distance(point, segment)
 
     print('distance seule', time.time() - now)
 
     now = time.time()
     for i in range(iteration):
-        for key in point_intersects_segment_with_tolerance_parameters:
-            point = point_intersects_segment_with_tolerance_parameters[key]['point']
-            segment = point_intersects_segment_with_tolerance_parameters[key]['segment']
+        for key in point_intersects_segment_parameters:
+            point = point_intersects_segment_parameters[key]['point']
+            segment = point_intersects_segment_parameters[key]['segment']
             point_intersects_segment(point, segment)
 
     print("fonction sans tolerance 1", time.time() - now)
 
     now = time.time()
     # for i in range(iteration):
-    #     for key in point_intersects_segment_with_tolerance_parameters:
-    #         point = point_intersects_segment_with_tolerance_parameters[key]['point']
-    #         segment = point_intersects_segment_with_tolerance_parameters[key]['segment']
-    #         tolerance = point_intersects_segment_with_tolerance_parameters[key]['tolerance']
+    #     for key in point_intersects_segment_parameters:
+    #         point = point_intersects_segment_parameters[key]['point']
+    #         segment = point_intersects_segment_parameters[key]['segment']
+    #         tolerance = point_intersects_segment_parameters[key]['tolerance']
     #         point_intersects_segment_with_tolerance(point, segment, 0, tolerance_type='segment')
 
     print("fonction sans tolerance 2", time.time() - now)
 
     now = time.time()
     for i in range(iteration):
-        for key in point_intersects_segment_with_tolerance_parameters:
-            point = point_intersects_segment_with_tolerance_parameters[key]['point']
-            segment = point_intersects_segment_with_tolerance_parameters[key]['segment']
-            tolerance = point_intersects_segment_with_tolerance_parameters[key]['tolerance']
+        for key in point_intersects_segment_parameters:
+            point = point_intersects_segment_parameters[key]['point']
+            segment = point_intersects_segment_parameters[key]['segment']
+            tolerance = point_intersects_segment_parameters[key]['tolerance']
             point_intersects_segment(point, segment, 0)
 
     print("fonction sans tolerance 3", time.time() - now)
@@ -344,20 +343,20 @@ if __name__ == '__main__':
 
     now = time.time()
     # for i in range(iteration):
-    #     for key in point_intersects_segment_with_tolerance_parameters:
-    #         point = point_intersects_segment_with_tolerance_parameters[key]['point']
-    #         segment = point_intersects_segment_with_tolerance_parameters[key]['segment']
-    #         tolerance = point_intersects_segment_with_tolerance_parameters[key]['tolerance']
+    #     for key in point_intersects_segment_parameters:
+    #         point = point_intersects_segment_parameters[key]['point']
+    #         segment = point_intersects_segment_parameters[key]['segment']
+    #         tolerance = point_intersects_segment_parameters[key]['tolerance']
     #         point_intersects_segment_with_tolerance(point, segment, tolerance, tolerance_type='segment')
 
     print("tolerance segment", time.time() - now)
 
     now = time.time()
     for i in range(iteration):
-        for key in point_intersects_segment_with_tolerance_parameters:
-            point = point_intersects_segment_with_tolerance_parameters[key]['point']
-            segment = point_intersects_segment_with_tolerance_parameters[key]['segment']
-            tolerance = point_intersects_segment_with_tolerance_parameters[key]['tolerance']
+        for key in point_intersects_segment_parameters:
+            point = point_intersects_segment_parameters[key]['point']
+            segment = point_intersects_segment_parameters[key]['segment']
+            tolerance = point_intersects_segment_parameters[key]['tolerance']
             point_intersects_segment(point, segment, tolerance)
 
     print("tolerance distance", time.time() - now)
