@@ -382,7 +382,7 @@ linestring_split_by_point_parameters = {
 }
 
 # segment_split_by_point
-print(test_function(segment_split_by_point, segment_split_by_point_parameters))
+# print(test_function(segment_split_by_point, segment_split_by_point_parameters))
 
-# # linestring_split_by_point
-# print(test_function(linestring_split_by_point, linestring_split_by_point_parameters))
+# linestring_split_by_point
+print(test_function(linestring_split_by_point, linestring_split_by_point_parameters))
