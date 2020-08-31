@@ -10,20 +10,56 @@ from geoformat_lib.geoprocessing.connectors.predicates import (
     point_position_segment
 )
 
-
-
 from tests.test_all import test_function
 
 point_intersects_point_parameters = {
     0: {
         'point_a': (10, 10),
         'point_b': (10, 10),
+        'tolerance': None,
         'return_value': True
     },
     1: {
         'point_a': (-5, 5),
         'point_b': (5, -5),
+        'tolerance': None,
         'return_value': False
+    },
+    3: {
+        'point_a': (10, 10),
+        'point_b': (10, 10),
+        'tolerance': 0.0,
+        'return_value': True
+    },
+    4: {
+        'point_a': (-5, 5),
+        'point_b': (5, -5),
+        'tolerance': 0.,
+        'return_value': False
+    },
+    5: {
+        'point_a': (10.1, 10.),
+        'point_b': (10, 10),
+        'tolerance': 0.1,
+        'return_value': True
+    },
+    6: {
+        'point_a': (-5, 5),
+        'point_b': (5, -5),
+        'tolerance': 0.1,
+        'return_value': False
+    },
+    7: {
+        'point_a': (10.1, 10.),
+        'point_b': (10, 10),
+        'tolerance': 0.01,
+        'return_value': False
+    },
+    8: {
+        'point_a': (-5, 5),
+        'point_b': (5, -5),
+        'tolerance': 15,
+        'return_value': True
     },
 }
 
@@ -272,6 +308,30 @@ point_intersects_segment_with_tolerance_parameters = {
         "segment": ([-10, -10], [-10, 10]),
         "tolerance": 1,
         "return_value": True
+    },
+    37: {
+        'point': (0, 0),
+        'segment': ((-10, -10), (10, 10)),
+        "tolerance": None,
+        'return_value': True
+    },
+    38: {
+        'point': (10, 10),
+        'segment': ((-10, -10), (10, 10)),
+        "tolerance": None,
+        'return_value': True
+    },
+    39: {
+        'point': (-10, -10),
+        'segment': ((-10, -10), (10, 10)),
+        "tolerance": None,
+        'return_value': True
+    },
+    40: {
+        'point': (-11, -11),
+        'segment': ((-10, -10), (10, 10)),
+        "tolerance": None,
+        'return_value': False
     },
 }
 
