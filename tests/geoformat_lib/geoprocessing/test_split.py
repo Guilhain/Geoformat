@@ -9,6 +9,7 @@ from geoformat_lib.geoprocessing.split import (
 
 from tests.data.segments import (
     segment_a,
+    segment_g,
     segment_h
 )
 
@@ -16,24 +17,111 @@ segment_split_by_point_parameters = {
     0: {
         "segment": segment_a,
         "point": [-5, -5],
+        "tolerance": None,
         "return_value": ()
     },
     1: {
         "segment": segment_a,
         "point": [0, 0],
-        "return_value": (segment_a,)
+        "tolerance": None,
+        "return_value": ()
     },
     2: {
         "segment": segment_a,
         "point": [0, 1],
-        "return_value": (segment_a,)
+        "tolerance": None,
+        "return_value": ()
     },
     3: {
         "segment": segment_a,
-        "point": [0.5, 0.5],
-        "return_value": ([[0, 0], [0.5, 0.5]], [[0.5, 0.5], [0, 1]])
+        "point": [0, 0.5],
+        "tolerance": None,
+        "return_value": (([0, 0], [0, 0.5]), ([0, 0.5], [0, 1]))
     },
-
+    4: {
+        "segment": segment_h,
+        "point": [-5, -5],
+        "tolerance": None,
+        "return_value": ()
+    },
+    5: {
+        "segment": segment_h,
+        "point": [-1, -1],
+        "tolerance": None,
+        "return_value": ()
+    },
+    6: {
+        "segment": segment_h,
+        "point": [-1, 1],
+        "tolerance": None,
+        "return_value": ()
+    },
+    7: {
+        "segment": segment_h,
+        "point": [-1, 0],
+        "tolerance": None,
+        "return_value": (([-1, -1], [-1, 0]), ([-1, 0], [-1, 1]))
+    },
+    8: {
+        "segment": segment_g,
+        "point": [-5, -5],
+        "tolerance": None,
+        "return_value": ()
+    },
+    9: {
+        "segment": segment_g,
+        "point": [1, -1],
+        "tolerance": None,
+        "return_value": ()
+    },
+    10: {
+        "segment": segment_g,
+        "point": [-1, 1],
+        "tolerance": None,
+        "return_value": ()
+    },
+    11: {
+        "segment": segment_g,
+        "point": [0, 0],
+        "tolerance": None,
+        "return_value": (([1, -1], [0, 0]), ([0, 0], [-1, 1]))
+    },
+    12: {
+        "segment": segment_a,
+        "point": [0.1, 0.5],
+        "tolerance": 0.1,
+        "return_value": (([0, 0], [0.1, 0.5]), ([0.1, 0.5], [0, 1]))
+    },
+    13: {
+        "segment": segment_a,
+        "point": [0.1, 0.45],
+        "tolerance": 0.01,
+        "return_value": ()
+    },
+    14: {
+        "segment": segment_g,
+        "point": [1, -0.9],
+        "tolerance": 0.1,
+        "return_value": ()
+    },
+    15: {
+        "segment": segment_g,
+        "point": [1, -0.9],
+        "tolerance": 0.01,
+        "return_value": ()
+    },
+    16: {
+        "segment": segment_h,
+        "point": [-1, 1.1],
+        "tolerance": 0.1,
+        "return_value": ()
+    },
+    17: {
+        "segment": segment_h,
+        "point": [-1, 1.1],
+        "tolerance": 0.01,
+        "return_value": ()
+    },
 }
 
 linestring_split_by_point_parameters = {
@@ -296,5 +384,5 @@ linestring_split_by_point_parameters = {
 # segment_split_by_point
 print(test_function(segment_split_by_point, segment_split_by_point_parameters))
 
-# linestring_split_by_point
-print(test_function(linestring_split_by_point, linestring_split_by_point_parameters))
+# # linestring_split_by_point
+# print(test_function(linestring_split_by_point, linestring_split_by_point_parameters))
