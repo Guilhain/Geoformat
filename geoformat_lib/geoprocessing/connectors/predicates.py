@@ -56,7 +56,7 @@ def point_intersects_point(point_a, point_b, tolerance=None):
 #         return False
 
 
-def point_intersects_segment_with_tolerance(point, segment, tolerance=None):
+def point_intersects_segment(point, segment, tolerance=None):
     """
     Test if point intersects a segment
     Optionaly we add the consideration of tolerance to our calculations.
@@ -239,7 +239,7 @@ def bbox_intersects_bbox(bbox_a, bbox_b):
     return x_min_a <= x_max_b and x_max_a >= x_min_b and y_min_a <= y_max_b and y_max_a >= y_min_b
 
 
-def ccw_or_cw_segments(segment_a, segment_b, precision=None):
+def ccw_or_cw_segments(segment_a, segment_b):
     """
     Return orientation for two consecutive segments. The second coordinate in segment A must be the same
     that the first segment B coordinate.
@@ -270,7 +270,7 @@ def ccw_or_cw_segments(segment_a, segment_b, precision=None):
             return 'CW'  # ↻
 
 
-def point_position_segment(point, segment, precision=None):
+def point_position_segment(point, segment):
     """
     Return position of point regarding a segment
     :param:
@@ -337,7 +337,7 @@ if __name__ == '__main__':
             point = point_intersects_segment_with_tolerance_parameters[key]['point']
             segment = point_intersects_segment_with_tolerance_parameters[key]['segment']
             tolerance = point_intersects_segment_with_tolerance_parameters[key]['tolerance']
-            point_intersects_segment_with_tolerance(point, segment, 0)
+            point_intersects_segment(point, segment, 0)
 
     print("fonction sans tolerance 3", time.time() - now)
 
@@ -358,6 +358,6 @@ if __name__ == '__main__':
             point = point_intersects_segment_with_tolerance_parameters[key]['point']
             segment = point_intersects_segment_with_tolerance_parameters[key]['segment']
             tolerance = point_intersects_segment_with_tolerance_parameters[key]['tolerance']
-            point_intersects_segment_with_tolerance(point, segment, tolerance)
+            point_intersects_segment(point, segment, tolerance)
 
     print("tolerance distance", time.time() - now)
