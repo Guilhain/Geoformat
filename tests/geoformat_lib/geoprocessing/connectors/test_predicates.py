@@ -571,16 +571,16 @@ point_position_segment_parameters = {
 }
 
 
-# point_intersects_point_parameters
+# point_intersects_point
 print(test_function(point_intersects_point, point_intersects_point_parameters))
 
-# point_intersects_segment_with_tolerance_parameters
+# point_intersects_segment
 print(test_function(point_intersects_segment, point_intersects_segment_parameters))
 
-# point_intersects_bbox_parameters
+# point_intersects_bbox
 print(test_function(point_intersects_bbox, point_intersects_bbox_parameters))
 
-# segment_intersects_segment_parameters
+# segment_intersects_segment
 print(test_function(segment_intersects_segment, segment_intersects_segment_parameters))
 
 # segment_intersects_bbox
