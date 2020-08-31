@@ -1,16 +1,8 @@
-import copy
-
-from geoformat_lib.conversion.precision_tolerance_conversion import (
-    deduce_rounding_value_from_float
+from geoformat_lib.geoprocessing.measure.distance import (
+    euclidean_distance,
+    point_vs_segment_distance
 )
-from geoformat_lib.geoprocessing.measure.distance import point_vs_segment_distance
 from geoformat_lib.geoprocessing.connectors.operations import segment_to_bbox
-from geoformat_lib.geoprocessing.geoparameters.lines import (
-    get_intercept_from_point_and_slope,
-    line_parameters,
-    perpendicular_line_parameters_at_point,
-    point_at_distance_with_line_parameters
-)
 
 # predicate return :
 # - a boolean for geometries confrontation
@@ -34,21 +26,34 @@ from geoformat_lib.geoprocessing.geoparameters.lines import (
 # ccw_or_cw_segments
 
 
-def point_intersects_point(point_a, point_b):
+def point_intersects_point(point_a, point_b, tolerance=None):
     """
     Return True if point_a and point_b have sames coordinates
-    """
-    return point_a[0] == point_b[0] and point_a[1] == point_b[1]
 
-
-def point_intersects_segment(point, segment):
+    :param point_a:
+    :param point_b:
+    :param tolerance:
+    :return:
     """
-    Test if point intersects a segment
-    """
-    if point_position_segment(point, segment) == 'ON':
-        return True
+    if tolerance:
+        intersects = False
+        distance_point_a_to_point_b = euclidean_distance(point_a=point_a, point_b=point_b)
+        if abs(distance_point_a_to_point_b - tolerance) <= tolerance:
+            intersects = True
     else:
-        return False
+        intersects = point_a[0] == point_b[0] and point_a[1] == point_b[1]
+
+    return intersects
+
+
+# def point_intersects_segment(point, segment):
+#     """
+#     Test if point intersects a segment
+#     """
+#     if point_position_segment(point, segment) == 'ON':
+#         return True
+#     else:
+#         return False
 
 
 def point_intersects_segment_with_tolerance(point, segment, tolerance=None):
@@ -76,7 +81,10 @@ def point_intersects_segment_with_tolerance(point, segment, tolerance=None):
             intersects_value = True
     else:
         # test if point intersects segment basically
-        intersects_value = point_intersects_segment(point, segment)
+        if point_position_segment(point, segment) == 'ON':
+            return True
+        else:
+            return False
 
     return intersects_value
 
