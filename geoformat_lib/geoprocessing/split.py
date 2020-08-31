@@ -3,6 +3,7 @@ from geoformat_lib.geoprocessing.connectors.operations import (
     coordinates_to_segment
 )
 from geoformat_lib.geoprocessing.connectors.predicates import (
+    point_intersects_point,
     point_intersects_segment,
     point_intersects_segment_with_tolerance
 )
@@ -16,23 +17,27 @@ from geoformat_lib.conversion.segment_conversion import (
     segment_list_to_linestring_v2
 )
 
+from geoformat_lib.geoprocessing.measure.distance import euclidean_distance
+
 from geoformat_lib.geoprocessing.geoparameters.bbox import bbox_union
 
 
-def segment_split_by_point(segment, point):
+def segment_split_by_point(segment, point, tolerance=None):
     """
     This function return a generator with split segments if point intersects it. If not the full segment is yield
 
-    :param segment: segment that you want split with a point
-    :param point: point that will split segment
-    :return: generator with split segment
+    :param segment: segment that you want split with a point.
+    :param point: point that will split segment.
+    :param tolerance: distance below which two geographic objects are considered to be confused.
+    :return: generator with split segment.
     """
     # if point intersects segment
-    if point_intersects_segment(point, segment):
+    if point_intersects_segment(point, segment, tolerance):
         point_begin_segment = segment[0]
         point_end_segment = segment[1]
-        # if point is not in segment extremities
-        if point != point_begin_segment and point != point_end_segment:
+        # test if point is not at segment extremity
+        if not point_intersects_point(point, point_begin_segment, tolerance) \
+                and not point_intersects_point(point, point_end_segment, tolerance):
             segment_a = point_begin_segment, point
             segment_b = point, point_end_segment
             yield segment_a
