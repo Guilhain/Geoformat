@@ -1,7 +1,6 @@
 from geoformat_lib.geoprocessing.connectors.predicates import (
     point_intersects_point,
     point_intersects_segment,
-    point_intersects_segment_with_tolerance,
     point_intersects_bbox,
     segment_intersects_segment,
     segment_intersects_bbox,
@@ -64,29 +63,6 @@ point_intersects_point_parameters = {
 }
 
 point_intersects_segment_parameters = {
-    0: {
-        'point': (0, 0),
-        'segment': ((-10, -10), (10, 10)),
-        'return_value': True
-    },
-    1: {
-        'point': (10, 10),
-        'segment': ((-10, -10), (10, 10)),
-        'return_value': True
-    },
-    2: {
-        'point': (-10, -10),
-        'segment': ((-10, -10), (10, 10)),
-        'return_value': True
-    },
-    3: {
-        'point': (-11, -11),
-        'segment': ((-10, -10), (10, 10)),
-        'return_value': False
-    },
-}
-
-point_intersects_segment_with_tolerance_parameters = {
     0: {
         'point': (0, 0),
         'segment': ((-10, -10), (10, 10)),
@@ -598,11 +574,8 @@ point_position_segment_parameters = {
 # point_intersects_point_parameters
 print(test_function(point_intersects_point, point_intersects_point_parameters))
 
-# point_intersects_segment_parameters
-print(test_function(point_intersects_segment, point_intersects_segment_parameters))
-
 # point_intersects_segment_with_tolerance_parameters
-print(test_function(point_intersects_segment_with_tolerance, point_intersects_segment_with_tolerance_parameters))
+print(test_function(point_intersects_segment, point_intersects_segment_parameters))
 
 # point_intersects_bbox_parameters
 print(test_function(point_intersects_bbox, point_intersects_bbox_parameters))
@@ -621,16 +594,3 @@ print(test_function(ccw_or_cw_segments, ccw_or_cw_segments_parameters))
 
 # point_position_segment
 print(test_function(point_position_segment, point_position_segment_parameters))
-
-
-# if __name__ == '__main__':
-#
-#     import time
-#     iteration = 10000
-#     # for key, value in point_intersects_segment_with_tolerance_parameters.items():
-#     #     del value['tolerance']
-#     now = time.time()
-#     for i in range(iteration):
-#         # test_function(point_intersects_segment, point_intersects_segment_with_tolerance_parameters)
-#         test_function(point_intersects_segment_with_precision, point_intersects_segment_with_tolerance_parameters)
-#     print(time.time() - now)
