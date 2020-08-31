@@ -4,8 +4,7 @@ from geoformat_lib.geoprocessing.connectors.operations import (
 )
 from geoformat_lib.geoprocessing.connectors.predicates import (
     point_intersects_point,
-    point_intersects_segment,
-    point_intersects_segment_with_tolerance
+    point_intersects_segment
 )
 
 from geoformat_lib.conversion.geometry_conversion import (
@@ -69,7 +68,7 @@ def linestring_split_by_point(linestring, point, tolerance=None, bbox=True):
                 }
                 if tolerance:
                     intersects_parameters['tolerance'] = tolerance
-                    intersects_function = point_intersects_segment_with_tolerance
+                    intersects_function = point_intersects_segment
                 else:
                     intersects_function = point_intersects_segment
 
