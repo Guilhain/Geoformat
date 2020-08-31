@@ -62,17 +62,7 @@ def linestring_split_by_point(linestring, point, tolerance=None, bbox=True):
             segment_split_list.append([])
             # loop on each linestring segments
             for segment in coordinates_to_segment(_linestring['coordinates']):
-                intersects_parameters = {
-                    'point': _point,
-                    'segment': segment
-                }
-                if tolerance:
-                    intersects_parameters['tolerance'] = tolerance
-                    intersects_function = point_intersects_segment
-                else:
-                    intersects_function = point_intersects_segment
-
-                if intersects_function(**intersects_parameters):
+                if point_intersects_segment(point=_point, segment=segment, tolerance=tolerance):
                     # point to cut can be :
                     #   1. on segment (we split the segment and create a cutting separation in segment_split_list )
                     #   2. at extremity point of segment (segment is preserve but a cutting separation must be done with
