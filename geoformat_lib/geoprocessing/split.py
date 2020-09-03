@@ -12,11 +12,8 @@ from geoformat_lib.conversion.geometry_conversion import (
     multi_geometry_to_single_geometry
 )
 from geoformat_lib.conversion.segment_conversion import (
-    segment_list_to_linestring,
-    segment_list_to_linestring_v2
+    segment_list_to_linestring
 )
-
-from geoformat_lib.geoprocessing.measure.distance import euclidean_distance
 
 from geoformat_lib.geoprocessing.geoparameters.bbox import bbox_union
 
@@ -90,8 +87,7 @@ def linestring_split_by_point(linestring, point, tolerance=None, bbox=True):
         # rebuild new multilinestring with cut linestring
         multilinestring = {'type': 'MultiLinestring', 'coordinates': []}
         for segment_list in segment_split_list:
-            # __linestring = segment_list_to_linestring(segment_list, bbox=False)
-            __linestring = segment_list_to_linestring_v2(segment_list, bbox=False, segment_as_part=False)
+            __linestring = segment_list_to_linestring(segment_list, bbox=False, segment_as_part=False)
             multilinestring['coordinates'].append(__linestring['coordinates'])
 
     # prepare return

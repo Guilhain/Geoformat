@@ -1,4 +1,4 @@
-from geoformat_lib.conversion.segment_conversion import segment_list_to_linestring_v2
+from geoformat_lib.conversion.segment_conversion import segment_list_to_linestring
 
 from tests.data.segments import (
     segment_a,
@@ -90,4 +90,4 @@ segment_list_to_linestring_parameters = {
 }
 
 # segment_list_to_linestring
-print(test_function(segment_list_to_linestring_v2, segment_list_to_linestring_parameters))
+print(test_function(segment_list_to_linestring, segment_list_to_linestring_parameters))
