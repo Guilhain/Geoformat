@@ -56,7 +56,11 @@ Parlons informatique. Comment sont stockées nos coordonnées et à forciori com
 La tolérance correspond donc à une  valeur de distance. Deux objets distants l'un l'autre d'une longueur inférieure à 
 cette valeur sont donc considérés comme confondus.
 
-Ainsi précision et tolerance sont deux concepts qui vont de paire, l'un attrait au positionnement des géométries dans
+Attention une valeur de tolérance trop élevée peut avoir des effets indésirable. Deux objets distant de 2 mètres avec 
+une tolèrance de 1 peuvent être considérés comme confondus. Puisque si on les déplace chacun de 1 mètre  l'un vers 
+l'autre ils se confondent.
+
+Pour conclure la précision et tolerance sont deux concepts qui vont de paire, l'un attrait au positionnement des géométries dans
 l'espace qui est le leur l'autre permet d'admettre un seuil acceptable permettant aux géométries d'intéragir ensemble.
 
  

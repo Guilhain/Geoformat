@@ -34,6 +34,7 @@ def segment_split_by_point(segment, point, tolerance=None):
     if point_intersects_segment(point, segment, tolerance):
         point_begin_segment = segment[0]
         point_end_segment = segment[1]
+        # print(point_intersects_point(point, point_begin_segment, tolerance) )
         # test if point is not at segment extremity
         if not point_intersects_point(point, point_begin_segment, tolerance) \
                 and not point_intersects_point(point, point_end_segment, tolerance):
@@ -68,10 +69,8 @@ def linestring_split_by_point(linestring, point, tolerance=None, bbox=True):
                     #   2. at extremity point of segment (segment is preserve but a cutting separation must be done with
                     #   next segment)
                     point_at_extremity = True
-                    for i_split, segment_split in enumerate(segment_split_by_point(segment=segment,
-                                                                                   point=_point,
-                                                                                   tolerance=tolerance)
-                                                            ):
+                    for i_split, segment_split in enumerate(segment_split_by_point(segment=segment, point=_point)):
+                        print('after', i_split, segment_split)
                         # if return split segment we validate condition 1.
                         point_at_extremity = False
                         segment_split_list[-1].append(segment_split)
@@ -85,7 +84,6 @@ def linestring_split_by_point(linestring, point, tolerance=None, bbox=True):
                             # we create a new split
                             if _point == segment[0] and segment[0] == segment_split_list[-1][-1][1]:
                                 segment_split_list.append([])
-                                print('oui', _point)
                         segment_split_list[-1].append(segment)
                 else:
                     segment_split_list[-1].append(segment)
