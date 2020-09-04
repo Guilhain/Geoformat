@@ -828,7 +828,7 @@ def geometry_to_wkt(geometry):
         dimension = geometry_type_to_dimension[geometry['type']]
         coordinates_txt = coordinates_list_to_wkt_coordinates(coordinates_list_or_tuple=geometry['coordinates'],
                                                               coordinates_dimension=dimension)
-        if geo_type_upper == 'POINT' and coordinates_txt is not 'EMPTY':
+        if geo_type_upper == 'POINT' and coordinates_txt != 'EMPTY':
             coordinates_txt = '(' + coordinates_txt + ')'
 
     return geo_type_upper + ' ' + coordinates_txt
