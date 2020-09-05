@@ -66,7 +66,7 @@ def linestring_split_by_point(linestring, point, tolerance=None, bbox=True):
                     #   2. at extremity point of segment (segment is preserve but a cutting separation must be done with
                     #   next segment)
                     point_at_extremity = True
-                    for i_split, segment_split in enumerate(segment_split_by_point(segment=segment, point=_point)):
+                    for i_split, segment_split in enumerate(segment_split_by_point(segment=segment, point=_point, tolerance=tolerance)):
                         # if return split segment we validate condition 1.
                         point_at_extremity = False
                         segment_split_list[-1].append(segment_split)
