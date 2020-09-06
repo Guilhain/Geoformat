@@ -25,6 +25,7 @@ setup(
                 'geoformat_lib.conversion.coordinates_conversion',
                 'geoformat_lib.conversion.geolayer_conversion',
                 'geoformat_lib.conversion.geometry_conversion',
+                'geoformat_lib.conversion.precision_tolerance_conversion',
                 'geoformat_lib.conversion.segment_conversion',
                 'geoformat_lib.db.db_request',
                 'geoformat_lib.db.ogr.ogr_driver',

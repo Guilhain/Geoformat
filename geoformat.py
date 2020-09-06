@@ -83,11 +83,14 @@ from geoformat_lib.geoprocessing.measure.length import (
 # surface
 from geoformat_lib.geoprocessing.measure.surface import shoelace_formula
 
-
 # line merge
 from geoformat_lib.geoprocessing.line_merge import line_merge
 
-
+# split
+from geoformat_lib.geoprocessing.split import (
+    segment_split_by_point,
+    linestring_split_by_point
+)
 
 # geoparameters -> lines
 from geoformat_lib.geoprocessing.geoparameters.lines import (
@@ -150,6 +153,12 @@ from geoformat_lib.conversion.geometry_conversion import (
     force_rhr
 )
 
+# precision tolerance conversion
+from geoformat_lib.conversion.precision_tolerance_conversion import (
+    deduce_rounding_value_from_float,
+    deduce_precision_from_round
+)
+
 # segment conversion
 from geoformat_lib.conversion.segment_conversion import (
     segment_list_to_linestring
@@ -193,7 +202,7 @@ from geoformat_lib.driver.ogr.ogr_driver import (
     geocontainer_to_ogr_format
 )
 
-__version__ = 20200805
+__version__ = 202000906
 
 
 DATA_TYPE = {
