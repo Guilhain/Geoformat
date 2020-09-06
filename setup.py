@@ -28,7 +28,7 @@ setup(
                 'geoformat_lib.conversion.precision_tolerance_conversion',
                 'geoformat_lib.conversion.segment_conversion',
                 'geoformat_lib.db.db_request',
-                'geoformat_lib.db.ogr.ogr_driver',
+                'geoformat_lib.driver.ogr.ogr_driver',
                 'geoformat_lib.explore_data.print_data',
                 'geoformat_lib.explore_data.random_geometry',
                 'geoformat_lib.geoprocessing.connectors.operations',
