@@ -1,8 +1,9 @@
 def coordinates_to_point(coordinates):
     """
     With geometry coordinates this function return each point individually in iterator
-    :param coordinates
-    :yield point coordinate
+
+    :param coordinates: coordinates list
+    :return: point coordinate
     """
 
     if isinstance(coordinates[0], (int, float)):
@@ -15,11 +16,11 @@ def coordinates_to_point(coordinates):
 
 def bbox_union(bbox_a, bbox_b):
     """
-    realize union between two given bbox
+    Realize union between two given bbox
 
     :param bbox_a: first bbox
     :param bbox_b: second bbox
-    :return: unioned bbox
+    :return: union bbox
     """
     if bbox_a and bbox_b:
         (x_min_a, y_min_a, x_max_a, y_max_a) = bbox_a
@@ -32,6 +33,8 @@ def bbox_union(bbox_a, bbox_b):
         bbox = bbox_b
     elif not bbox_a and not bbox_b:
         bbox = ()
+    else:
+        bbox = None
 
     return bbox
 
@@ -66,8 +69,10 @@ def coordinates_to_bbox(coordinates):
         return ()
 
 
-class Geometry():
-
+class Geometry:
+    """
+    Super class of geometry
+    """
     def __init__(self, type, coordinates=None, geometries=None):
         self.type = type
 
@@ -100,35 +105,57 @@ class Geometry():
 
 
 class GeometryCollection(Geometry):
+    """
+    GeometryCollection object
+    """
     def __init__(self, geometries=None):
         Geometry.__init__(self, self.__class__.__name__, geometries=geometries)
 
 
 class Point(Geometry):
+    """
+    Point object
+    """
     def __init__(self, coordinates):
         Geometry.__init__(self, type=self.__class__.__name__, coordinates=coordinates)
 
 
 class MultiPoint(Geometry):
+    """
+    MultiPoint object
+    """
     def __init__(self, coordinates):
         Geometry.__init__(self, type=self.__class__.__name__, coordinates=coordinates)
 
 
 class LineString(Geometry):
+    """
+    LineString object
+    """
     def __init__(self, coordinates):
         Geometry.__init__(self, type=self.__class__.__name__, coordinates=coordinates)
 
+
 class MultiLineString(Geometry):
+    """
+    MultiLineString object
+    """
     def __init__(self, coordinates):
         Geometry.__init__(self, type=self.__class__.__name__, coordinates=coordinates)
 
 
 class Polygon(Geometry):
+    """
+    Polygon object
+    """
     def __init__(self, coordinates):
         Geometry.__init__(self, type=self.__class__.__name__, coordinates=coordinates)
 
 
 class MultiPolygon(Geometry):
+    """
+    MultiPolygon object
+    """
     def __init__(self, coordinates):
         Geometry.__init__(self, type=self.__class__.__name__, coordinates=coordinates)
 
