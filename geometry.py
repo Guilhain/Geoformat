@@ -1,4 +1,4 @@
-def coordinates_to_point(coordinates):
+def coordinates_to_vertex(coordinates):
     """
     With geometry coordinates this function return each point individually in iterator
 
@@ -10,8 +10,8 @@ def coordinates_to_point(coordinates):
         yield coordinates
     else:
         for inner_coordinates in coordinates:
-            for point in coordinates_to_point(inner_coordinates):
-                yield point
+            for point in coordinates_to_vertex(inner_coordinates):
+                yield Vertex(x=point[0], y=point[1])
 
 
 def bbox_union(bbox_a, bbox_b):
@@ -49,22 +49,49 @@ def coordinates_to_bbox(coordinates):
     # if list is not empty
     if coordinates:
         # loop on each coordinates
-        for i_pt, point in enumerate(coordinates_to_point(coordinates)):
+        for i_pt, vertex in enumerate(coordinates_to_vertex(coordinates)):
             # create empty bbox at first iteration
             if i_pt == 0:
-                bbox = [None] * (len(point) * 2)
+                bbox = [None] * (len(vertex) * 2)
             # loop on dimension of coordinate
-            for i_coord, pt_coord in enumerate(point):
+            for i_coord, pt_coord in enumerate(vertex):
                 # add data at first iteration
                 if i_pt == 0:
                     bbox[i_coord] = pt_coord
 
                 test_value_min_tuple = (bbox[i_coord], pt_coord)
                 bbox[i_coord] = min(value for value in test_value_min_tuple if value is not None)
-                test_value_max_tuple = (bbox[i_coord + len(point)], pt_coord)
-                bbox[i_coord + len(point)] = max(value for value in test_value_max_tuple if value is not None)
+                test_value_max_tuple = (bbox[i_coord + len(vertex)], pt_coord)
+                bbox[i_coord + len(vertex)] = max(value for value in test_value_max_tuple if value is not None)
 
         return tuple(bbox)
+    else:
+        return ()
+
+def coordinates_to_bbox_2(coordinates):
+    """
+    This function return boundaries box (bbox) from geometry coordinates.
+    (x_min, y_min, n_min, x_max, y_max, n_max)
+
+    """
+    # if list is not empty
+    if coordinates:
+        # loop on each coordinates
+        bbox = None
+        for i_pt, vertex in enumerate(coordinates_to_vertex(coordinates)):
+            if bbox is None:
+                bbox = [vertex.x, vertex.y, vertex.x, vertex.y]
+            else:
+                if vertex.x < bbox[0]:
+                    bbox[0] = vertex.x
+                if vertex.x > bbox[2]:
+                    bbox[2] = vertex.x
+                if vertex.y < bbox[1]:
+                    bbox[1] = vertex.y
+                if vertex.y > bbox[3]:
+                    bbox[3] = vertex.y
+
+        return Bbox(bbox)
     else:
         return ()
 
@@ -116,7 +143,7 @@ class Point(Geometry):
     """
     Point object
     """
-    def __init__(self, coordinates):
+    def __init__(self, coordinates=None):
         Geometry.__init__(self, type=self.__class__.__name__, coordinates=coordinates)
 
 
@@ -124,7 +151,7 @@ class MultiPoint(Geometry):
     """
     MultiPoint object
     """
-    def __init__(self, coordinates):
+    def __init__(self, coordinates=None):
         Geometry.__init__(self, type=self.__class__.__name__, coordinates=coordinates)
 
 
@@ -132,7 +159,7 @@ class LineString(Geometry):
     """
     LineString object
     """
-    def __init__(self, coordinates):
+    def __init__(self, coordinates=None):
         Geometry.__init__(self, type=self.__class__.__name__, coordinates=coordinates)
 
 
@@ -140,7 +167,7 @@ class MultiLineString(Geometry):
     """
     MultiLineString object
     """
-    def __init__(self, coordinates):
+    def __init__(self, coordinates=None):
         Geometry.__init__(self, type=self.__class__.__name__, coordinates=coordinates)
 
 
@@ -148,7 +175,7 @@ class Polygon(Geometry):
     """
     Polygon object
     """
-    def __init__(self, coordinates):
+    def __init__(self, coordinates=None):
         Geometry.__init__(self, type=self.__class__.__name__, coordinates=coordinates)
 
 
@@ -156,14 +183,36 @@ class MultiPolygon(Geometry):
     """
     MultiPolygon object
     """
-    def __init__(self, coordinates):
+    def __init__(self, coordinates=None):
         Geometry.__init__(self, type=self.__class__.__name__, coordinates=coordinates)
+
+
+class Vertex():
+    """
+    Simple coordinates
+    """
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+
+    def __repr__(self):
+        return '({}, {})'.format(self.x, self.y)
+
+
+class Bbox(tuple):
+    """
+    Boundary box of a Geometry or Geometry Parameter
+    """
+    def __init__(self, bbox):
+        (self.x_min, self.x_max, self.y_min, self.y_max) = bbox
+
+
 
 
 if __name__ == '__main__':
 
     point_coordinates = [-115.81, 37.24]
-
+    point_bbox = (-115.81, 37.24, -115.81, 37.24)
     linestring_coordinates = [[8.919, 44.4074], [8.923, 44.4075]]
 
     polygon_coordinates = [[[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]],
@@ -187,19 +236,30 @@ if __name__ == '__main__':
     geometry_collection = GeometryCollection(geometries=geometries_list)
 
     # create empty Geometries
-    point_empty = Point(coordinates=point_coordinates)
-    linestring_empty = LineString(coordinates=linestring_coordinates)
-    polygon_empty = Polygon(coordinates=polygon_coordinates)
-    multipoint_empty = MultiPoint(coordinates=multipoint_coordinates)
-    multilinestring_empty = MultiLineString(coordinates=multilinestring_coordinates)
-    multipolygon_empty = MultiPolygon(coordinates=multipolygon_coordinates)
+    point_empty = Point()
+    linestring_empty = LineString()
+    polygon_empty = Polygon()
+    multipoint_empty = MultiPoint()
+    multilinestring_empty = MultiLineString()
+    multipolygon_empty = MultiPolygon()
     geometries_list_empty = [point_empty, linestring_empty, polygon_empty, multipoint_empty, multilinestring_empty, multipolygon_empty]
     geometry_collection_empty = GeometryCollection(geometries=geometries_list_empty)
 
-    # add bbox
-    print(geometry_collection.get_bbox())
 
-    # verify that bbox is created in all geometries
+    pt_vertex = Vertex(x=point_coordinates[0], y=point_coordinates[1])
+    print('pt_vertex', pt_vertex)
+    print('point', point)
+    print(point_bbox)
+    point_bbox_ = Bbox(point_bbox)
+    print(point_bbox_)
+    print('ici', point_bbox_[0], point_bbox_.x_max)
     print(geometry_collection)
     print(geometry_collection_empty)
 
+    # # add bbox
+    # print(geometry_collection.get_bbox())
+    #
+    # # verify that bbox is created in all geometries
+    # print(geometry_collection)
+    # print(geometry_collection_empty)
+    #
