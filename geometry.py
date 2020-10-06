@@ -1,3 +1,17 @@
+def coordinates_to_point(coordinates):
+    """
+    With geometry coordinates this function return each point individually in iterator
+    :param coordinates
+    :yield point coordinate
+    """
+
+    if isinstance(coordinates[0], (int, float)):
+        yield coordinates
+    else:
+        for inner_coordinates in coordinates:
+            for point in coordinates_to_point(inner_coordinates):
+                yield point
+
 def coordinates_to_vertex(coordinates):
     """
     With geometry coordinates this function return each point individually in iterator
@@ -38,7 +52,7 @@ def bbox_union(bbox_a, bbox_b):
 
     return bbox
 
-def coordinates_to_bbox_in_geoformat(coordinates):
+def coordinates_to_bbox_native_geoformat(coordinates):
     """
     This function return boundaries box (bbox) from geometry coordinates.
     It's works with 2 to n-dimensional data.
@@ -313,11 +327,11 @@ if __name__ == '__main__':
 
     iteration = 1000000
 
-    now = time.time()
-    for i in range(iteration):
-        for geometry in geometries_list:
-            coordinates_to_bbox_in_geoformat(geometry['coordinates'])
-    print('coordinates_to_bbox', time.time() - now)
+    # now = time.time()
+    # for i in range(iteration):
+    #     for geometry in geometries_list:
+    #         coordinates_to_bbox_in_geoformat(geometry['coordinates'])
+    # print('coordinates_to_bbox', time.time() - now)
 
     now = time.time()
     for i in range(iteration):
