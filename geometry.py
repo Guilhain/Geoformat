@@ -38,6 +38,34 @@ def bbox_union(bbox_a, bbox_b):
 
     return bbox
 
+def coordinates_to_bbox_in_geoformat(coordinates):
+    """
+    This function return boundaries box (bbox) from geometry coordinates.
+    It's works with 2 to n-dimensional data.
+    (x_min, y_min, n_min, x_max, y_max, n_max)
+
+    """
+    # if list is not empty
+    if coordinates:
+        # loop on each coordinates
+        bbox = None
+        for i_pt, point in enumerate(coordinates_to_point(coordinates)):
+            nb_coord = len(point)
+            # create bbox structure
+            if bbox is None:
+                bbox = point * nb_coord
+            else:
+                # add min and max value of bbox for other coordinates
+                for i_coord, coord in enumerate(point):
+                    if coord < bbox[i_coord]:
+                        bbox[i_coord] = coord
+                    if coord > bbox[i_coord + nb_coord]:
+                        bbox[i_coord + nb_coord] = coord
+
+        return tuple(bbox)
+    else:
+        return ()
+
 
 def coordinates_to_bbox(coordinates):
     """
@@ -284,12 +312,12 @@ if __name__ == '__main__':
     import time
 
     iteration = 1000000
-    #
-    # now = time.time()
-    # for i in range(iteration):
-    #     for geometry in geometries_list:
-    #         coordinates_to_bbox(geometry['coordinates'])
-    # print('coordinates_to_bbox', time.time() - now)
+
+    now = time.time()
+    for i in range(iteration):
+        for geometry in geometries_list:
+            coordinates_to_bbox_in_geoformat(geometry['coordinates'])
+    print('coordinates_to_bbox', time.time() - now)
 
     now = time.time()
     for i in range(iteration):
