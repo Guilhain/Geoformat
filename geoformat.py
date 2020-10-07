@@ -202,7 +202,7 @@ from geoformat_lib.driver.ogr.ogr_driver import (
     geocontainer_to_ogr_format
 )
 
-__version__ = 20200906
+__version__ = 20201006
 
 
 DATA_TYPE = {
