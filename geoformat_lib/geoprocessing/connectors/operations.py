@@ -6,7 +6,7 @@ def coordinates_to_point(coordinates):
     """
 
     if isinstance(coordinates[0], (int, float)):
-        yield coordinates
+        yield list(coordinates)
     else:
         for inner_coordinates in coordinates:
             for point in coordinates_to_point(inner_coordinates):
@@ -42,20 +42,19 @@ def coordinates_to_bbox(coordinates):
     # if list is not empty
     if coordinates:
         # loop on each coordinates
+        bbox = None
         for i_pt, point in enumerate(coordinates_to_point(coordinates)):
-            # create empty bbox at first iteration
-            if i_pt == 0:
-                bbox = [None] * (len(point) * 2)
-            # loop on dimension of coordinate
-            for i_coord, pt_coord in enumerate(point):
-                # add data at first iteration
-                if i_pt == 0:
-                    bbox[i_coord] = pt_coord
-
-                test_value_min_tuple = (bbox[i_coord], pt_coord)
-                bbox[i_coord] = min(value for value in test_value_min_tuple if value is not None)
-                test_value_max_tuple = (bbox[i_coord + len(point)], pt_coord)
-                bbox[i_coord + len(point)] = max(value for value in test_value_max_tuple if value is not None)
+            nb_coord = len(point)
+            # create bbox structure
+            if bbox is None:
+                bbox = point * nb_coord
+            else:
+                # add min and max value of bbox for other coordinates
+                for i_coord, coord in enumerate(point):
+                    if coord < bbox[i_coord]:
+                        bbox[i_coord] = coord
+                    if coord > bbox[i_coord + nb_coord]:
+                        bbox[i_coord + nb_coord] = coord
 
         return tuple(bbox)
     else:
