@@ -6,7 +6,7 @@ def coordinates_to_point(coordinates):
     """
 
     if isinstance(coordinates[0], (int, float)):
-        yield coordinates
+        yield list(coordinates)
     else:
         for inner_coordinates in coordinates:
             for point in coordinates_to_point(inner_coordinates):
@@ -212,6 +212,14 @@ class Vertex():
         return '({}, {})'.format(self.x, self.y)
 
 
+class Segment(tuple):
+    """
+    Link between two vertex
+    """
+    def _init__(self, start_vertex, end_vertex):
+        self.start = start_vertex
+        self.end = end_vertex
+
 class Bbox(tuple):
     """
     Boundary box of a Geometry or Geometry Parameter
@@ -327,11 +335,11 @@ if __name__ == '__main__':
 
     iteration = 1000000
 
-    # now = time.time()
-    # for i in range(iteration):
-    #     for geometry in geometries_list:
-    #         coordinates_to_bbox_in_geoformat(geometry['coordinates'])
-    # print('coordinates_to_bbox', time.time() - now)
+    now = time.time()
+    for i in range(iteration):
+        for geometry in geometries_list:
+            coordinates_to_bbox_native_geoformat(geometry['coordinates'])
+    print('coordinates_to_bbox', time.time() - now)
 
     now = time.time()
     for i in range(iteration):
