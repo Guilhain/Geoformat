@@ -56,7 +56,7 @@ def geometry_to_geometry_collection(geometry, geometry_type_filter=None):
     # if input geometry is a geometry collection
     else:
         # if geometry is not empty
-        if geometry.geometries:
+        if geometry.coordinates:
             geometry_list = [None] * geometry.geometries_count()
             del_idx = []
             for i_geom, geometry in enumerate(geometry['geometries']):
@@ -157,32 +157,6 @@ def segment_length(segment, distance_type='EUCLIDEAN'):
         return manhattan_distance(vertex_a, vertex_b)
     else:
         print('type of distance : {distance_type} does not exists'.format(distance_type=distance_type))
-
-
-def geometry_length(geometry, distance_type='EUCLIDEAN'):
-
-
-    # initialize return
-    length = 0
-
-    # transform function to geometry collection
-    geometry = geometry_to_geometry_collection(geometry)
-    # if geometry is not empty
-    if geometry:
-        for geometry_in_collection in geometry.geometries:
-            # if geometry is not a point or MultiPoint (they are no dimension then no length)
-            if 'Point' not in geometry.type:
-                # loop over part
-                for geometry_part in multi_geometry_to_single_geometry(geometry_in_collection):
-                    coordinates_list = geometry_part.coordinates()
-                    # if there is coordinates
-                    if coordinates_list:
-                        # transform coordinates_list to segment and calculate segment lenght
-                        for segment in coordinates_to_segment(coordinates_list):
-                            # add distance to
-                            length += segment_length(segment, distance_type=distance_type)
-
-        return length
 
 
 def bbox_union(bbox_a, bbox_b):
@@ -342,9 +316,31 @@ class LineString(Geometry):
 
         """
         if self.geometry_length:
-            return self.geometry_length
+            length = self.geometry_length
         else:
-            pass
+            # initialize return
+            length = 0
+
+            # transform function to geometry collection
+            geometry = <geometry_to_geometry_collection>(self)
+            # if geometry is not empty
+            if geometry.geometries:
+                for geometry_in_collection in geometry.geometries:
+                    # if geometry is not a point or MultiPoint (they are no dimension then no length)
+                    if 'Point' not in geometry.type:
+                        # loop over part
+                        for geometry_part in multi_geometry_to_single_geometry(geometry_in_collection):
+                            coordinates_list = geometry_part.coordinates()
+                            # if there is coordinates
+                            if coordinates_list:
+                                # transform coordinates_list to segment and calculate segment lenght
+                                for segment in coordinates_to_segment(coordinates_list):
+                                    # add distance to
+                                    length += segment_length(segment, distance_type=distance_type)
+
+                self.geometry_length = length
+
+        return length
 
 class MultiLineString(Geometry):
     """
@@ -424,9 +420,9 @@ if __name__ == '__main__':
     point = Point(coordinates=point_coordinates)
     linestring = LineString(coordinates=linestring_coordinates)
     polygon = Polygon(coordinates=polygon_coordinates)
-    MultiPoint = MultiPoint(coordinates=MultiPoint_coordinates)
-    MultiLineString = MultiLineString(coordinates=MultiLineString_coordinates)
-    MultiPolygon = MultiPolygon(coordinates=MultiPolygon_coordinates)
+    multipoint = MultiPoint(coordinates=MultiPoint_coordinates)
+    multilinestring = MultiLineString(coordinates=MultiLineString_coordinates)
+    multipolygon = MultiPolygon(coordinates=MultiPolygon_coordinates)
     geometries_list = [point, linestring, polygon, MultiPoint, MultiLineString, MultiPolygon]
     geometry_collection = GeometryCollection(geometries=geometries_list)
 
@@ -434,61 +430,12 @@ if __name__ == '__main__':
     point_empty = Point()
     linestring_empty = LineString()
     polygon_empty = Polygon()
-    MultiPoint_empty = MultiPoint()
-    MultiLineString_empty = MultiLineString()
-    MultiPolygon_empty = MultiPolygon()
-    geometries_list_empty = [point_empty, linestring_empty, polygon_empty, MultiPoint_empty, MultiLineString_empty, MultiPolygon_empty]
+    multipoint_empty = MultiPoint()
+    multilinestring_empty = MultiLineString()
+    multipolygon_empty = MultiPolygon()
+    geometries_list_empty = [point_empty, linestring_empty, polygon_empty, multipoint_empty, multilinestring_empty, multipolygon_empty]
     geometry_collection_empty = GeometryCollection(geometries=geometries_list_empty)
 
-
-
-
-    POINT = {"type": "Point", "coordinates": point_coordinates}
-    POINT_EMPTY = {"type": "Point", "coordinates": []}
-    MultiPoint = {"type": "MultiPoint", "coordinates": MultiPoint_coordinates}
-    MultiPoint_EMPTY = {"type": "MultiPoint", "coordinates": []}
-    LINESTRING = {"type": "LineString", "coordinates": linestring_coordinates}
-    LINESTRING_EMPTY = {"type": "LineString", "coordinates": []}
-    MultiLineString = {"type": "MultiLineString", "coordinates": MultiLineString_coordinates}
-    MultiLineString_EMPTY = {"type": "MultiLineString", "coordinates": []}
-    POLYGON = {"type": "Polygon", "coordinates": polygon_coordinates}
-    POLYGON_EMPTY = {"type": "Polygon", "coordinates": []}
-    MultiPolygon = {"type": "MultiPolygon", "coordinates": MultiPolygon_coordinates}
-    MultiPolygon_EMPTY = {"type": "MultiPolygon", "coordinates": []}
-    GeometryCollection = {"type": "GeometryCollection",
-                          "geometries": [{"type": "Point", "coordinates": [-115.81, 37.24]},
-                                         {"type": "LineString", "coordinates": [[8.919, 44.4074], [8.923, 44.4075]]},
-                                         {"type": "Polygon", "coordinates": [
-                                             [[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]],
-                                             [[-5.21, 23.51], [15.21, -10.81], [-20.51, 1.51], [-5.21, 23.51]]]},
-                                         {"type": "MultiPoint",
-                                          "coordinates": [[-155.52, 19.61], [-156.22, 20.74], [-157.97, 21.46]]},
-                                         {"type": "MultiLineString", "coordinates": [[[3.75, 9.25], [-130.95, 1.52]],
-                                                                                     [[23.15, -34.25], [-1.35, -4.65],
-                                                                                      [3.45, 77.95]]]},
-                                         {"type": "MultiPolygon", "coordinates": [
-                                             [[[3.78, 9.28], [-130.91, 1.52], [35.12, 72.234], [3.78, 9.28]]],
-                                             [[[23.18, -34.29], [-1.31, -4.61], [3.41, 77.91], [23.18, -34.29]]]]}]}
-    GeometryCollection_EMPTY = {"type": "GeometryCollection", "geometries": []}
-    GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES = {"type": "GeometryCollection",
-                                                 "geometries": [{"type": "Point", "coordinates": []},
-                                                                {"type": "LineString",
-                                                                 "coordinates": [[8.919, 44.4074], [8.923, 44.4075]]},
-                                                                {"type": "Polygon", "coordinates": [
-                                                                    [[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15],
-                                                                     [2.38, 57.322]],
-                                                                    [[-5.21, 23.51], [15.21, -10.81], [-20.51, 1.51],
-                                                                     [-5.21, 23.51]]]},
-                                                                {"type": "MultiPoint", "coordinates": []},
-                                                                {"type": "MultiLineString",
-                                                                 "coordinates": [[[3.75, 9.25], [-130.95, 1.52]],
-                                                                                 [[23.15, -34.25], [-1.35, -4.65],
-                                                                                  [3.45, 77.95]]]},
-                                                                {"type": "MultiPolygon", "coordinates": []}]}
-
-
-    geometries_list = [POINT, POINT_EMPTY, MultiPoint, MultiPoint_EMPTY, LINESTRING, LINESTRING_EMPTY, MultiLineString,
-                       MultiLineString_EMPTY, POLYGON, POLYGON_EMPTY, MultiPolygon, MultiPolygon_EMPTY]
 
 
     pt_vertex = Vertex(x=point_coordinates[0], y=point_coordinates[1])
@@ -506,3 +453,5 @@ if __name__ == '__main__':
     print(geom_coll)
     geom_coll.add_geometry(Point)
     print(geom_coll)
+
+    print(linestring.length())
