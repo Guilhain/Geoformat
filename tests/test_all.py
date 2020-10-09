@@ -62,8 +62,10 @@ if __name__ == '__main__':
     import tests.geoformat_lib.geoprocessing.measure.test_distance
     import tests.geoformat_lib.geoprocessing.measure.test_length
     import tests.geoformat_lib.geoprocessing.measure.test_surface
+    import tests.geoformat_lib.geoprocessing.test_length
     import tests.geoformat_lib.geoprocessing.test_line_merge
     import tests.geoformat_lib.geoprocessing.test_split
+    import tests.geoformat_lib.geoprocessing.test_surface
     import tests.geoformat_lib.index.geometry.test_grid
 
 

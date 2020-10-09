@@ -20,3 +20,5 @@ def shoelace_formula(ring_coordinates, absolute_value=True):
         return abs(sum(l) / 2)
     else:
         return sum(l) / 2
+
+
