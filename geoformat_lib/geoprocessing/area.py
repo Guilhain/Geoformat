@@ -2,9 +2,10 @@ from geoformat_lib.conversion.geometry_conversion import (
     geometry_to_geometry_collection,
     multi_geometry_to_single_geometry
 )
-from geoformat_lib.geoprocessing.measure.surface import shoelace_formula
+from geoformat_lib.geoprocessing.measure.area import shoelace_formula
 
-def geometry_surface(geometry):
+
+def geometry_area(geometry):
 
     # initialize return
     surface = 0

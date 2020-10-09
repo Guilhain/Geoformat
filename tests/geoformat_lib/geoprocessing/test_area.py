@@ -1,5 +1,5 @@
-from geoformat_lib.geoprocessing.surface import (
-    geometry_surface
+from geoformat_lib.geoprocessing.area import (
+    geometry_area
 )
 from tests.data.geometries import (
     POINT,
@@ -78,5 +78,5 @@ geometry_surface_parameters = {
     },
 }
 
-# geometry_surface
-print(test_function(geometry_surface, geometry_surface_parameters))
+# geometry_area
+print(test_function(geometry_area, geometry_surface_parameters))

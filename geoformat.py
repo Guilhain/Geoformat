@@ -80,8 +80,8 @@ from geoformat_lib.geoprocessing.measure.length import segment_length
 from geoformat_lib.geoprocessing.length import geometry_length
 
 # surface
-from geoformat_lib.geoprocessing.measure.surface import shoelace_formula
-from geoformat_lib.geoprocessing.surface import geometry_surface
+from geoformat_lib.geoprocessing.measure.area import shoelace_formula
+from geoformat_lib.geoprocessing.area import geometry_area
 
 # line merge
 from geoformat_lib.geoprocessing.line_merge import line_merge
