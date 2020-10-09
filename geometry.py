@@ -20,10 +20,10 @@ def multi_geometry_to_single_geometry(geometry):
         else:
             single_geometry = Polygon()
 
-        multi_coordinates = geometry['coordinates']
-        for coordinates in multi_coordinates:
-            output_geometry = copy.deepcopy(single_geometry.update_coordinates(coordinates))
-
+        multi_coordinates = geometry.coordinates
+        for coordinates_ in multi_coordinates:
+            single_geometry.update_coordinates(coordinates_)
+            output_geometry = copy.deepcopy(single_geometry)
             yield output_geometry
 
     else:
@@ -243,18 +243,49 @@ class Geometry:
 
         return bbox
 
+    def length(self, distance_type='EUCLIDEAN'):
+        """
+
+        """
+        if self.geometry_length:
+            length = self.geometry_length
+        else:
+            if 'LineString' in self.type or 'Polygon' in self.type:
+                # initialize return
+                length = 0
+                # transform function to geometry collection
+                geometry = geometry_to_geometry_collection(self)
+                # if geometry is not empty
+                if geometry.geometries:
+                    for geometry_in_collection in geometry.geometries:
+                        # if geometry is not a point or MultiPoint (they are no dimension then no length)
+                        if 'Point' not in geometry.type:
+                            # loop over part
+                            for geometry_part in multi_geometry_to_single_geometry(geometry_in_collection):
+                                coordinates_list = geometry_part.coordinates
+                                # if there is coordinates
+                                if coordinates_list:
+                                    # transform coordinates_list to segment and calculate segment lenght
+                                    for segment in coordinates_to_segment(coordinates_list):
+                                        # add distance to
+                                        length += segment_length(segment, distance_type=distance_type)
+            else:
+                length = None
+
+        self.geometry_length = length
+
+        return length
 
     def update_coordinates(self, coordinates):
         self.reset_variable()
         self.coordinates = coordinates
-
 
     def reset_variable(self):
         """
         When a geometries is created or updated we reset variable that depend of coordinates
         """
         self.geometry_bbox = None
-
+        self.geometry_length = None
 
     def __repr__(self):
         return str(self.__dict__)
@@ -308,41 +339,8 @@ class LineString(Geometry):
     """
     def __init__(self, coordinates=None):
         Geometry.__init__(self, type=self.__class__.__name__, coordinates=coordinates)
-        self.geometry_length = None
 
-    def length(self, distance_type='EUCLIDEAN'):
-        """
-
-        """
-        if self.geometry_length:
-            length = self.geometry_length
-        else:
-            # initialize return
-            length = 0
-
-            # transform function to geometry collection
-            geometry = geometry_to_geometry_collection(self)
-            # if geometry is not empty
-            if geometry.geometries:
-                for geometry_in_collection in geometry.geometries:
-                    # if geometry is not a point or MultiPoint (they are no dimension then no length)
-                    if 'Point' not in geometry.type:
-                        # loop over part
-                        print(list(multi_geometry_to_single_geometry(geometry_in_collection)))
-                        for geometry_part in multi_geometry_to_single_geometry(geometry_in_collection):
-                            coordinates_list = geometry_part.coordinates
-                            # if there is coordinates
-                            if coordinates_list:
-                                # transform coordinates_list to segment and calculate segment lenght
-                                for segment in coordinates_to_segment(coordinates_list):
-                                    # add distance to
-                                    length += segment_length(segment, distance_type=distance_type)
-
-                self.geometry_length = length
-
-        return length
-
-class MultiLineString(LineString):
+class MultiLineString(Geometry):
     """
     MultiLineString object
     """
@@ -435,25 +433,8 @@ if __name__ == '__main__':
     geometries_list_empty = [point_empty, linestring_empty, polygon_empty, multipoint_empty, multilinestring_empty, multipolygon_empty]
     geometry_collection_empty = GeometryCollection(geometries=geometries_list_empty)
 
-
-
     pt_vertex = Vertex(x=point_coordinates[0], y=point_coordinates[1])
-
 
     vertex_a_1 = Vertex(0, 0)
     vertex_a_2 = Vertex(0, 1)
     segment_a = Segment(vertex_a_1, vertex_a_2)
-    print(segment_a)
-
-    print("coordinates_to_vertex", list(coordinates_to_vertex(linestring_coordinates)))
-    print("coordinates_to_segment", list(coordinates_to_segment(linestring_coordinates)))
-
-    geom_coll = GeometryCollection()
-    print(geom_coll)
-    print(geom_coll.geometries)
-    geom_coll.add_geometry(Point)
-    print(geom_coll)
-    print(geom_coll.geometries)
-    print(linestring.length())
-    print(multilinestring.type, multilinestring.geometry_length)
-    print(multilinestring.length())
