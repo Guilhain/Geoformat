@@ -79,7 +79,7 @@ from geoformat_lib.geoprocessing.measure.distance import (
 from geoformat_lib.geoprocessing.measure.length import segment_length
 from geoformat_lib.geoprocessing.length import geometry_length
 
-# surface
+# area
 from geoformat_lib.geoprocessing.measure.area import shoelace_formula
 from geoformat_lib.geoprocessing.area import geometry_area
 
