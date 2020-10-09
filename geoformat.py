@@ -76,12 +76,12 @@ from geoformat_lib.geoprocessing.measure.distance import (
     euclidean_distance_point_vs_segment
 )
 # length
-from geoformat_lib.geoprocessing.measure.length import (
-    segment_length,
-    geometry_length
-)
+from geoformat_lib.geoprocessing.measure.length import segment_length
+from geoformat_lib.geoprocessing.length import geometry_length
+
 # surface
 from geoformat_lib.geoprocessing.measure.surface import shoelace_formula
+from geoformat_lib.geoprocessing.surface import geometry_surface
 
 # line merge
 from geoformat_lib.geoprocessing.line_merge import line_merge
