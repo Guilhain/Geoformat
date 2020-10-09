@@ -44,19 +44,18 @@ def geometry_to_geometry_collection(geometry, geometry_type_filter=None):
         else:
             raise Exception('geometry_type_filter must be a geometry type or a list of geometry type')
 
-    geometry_type = geometry.type
     # if input geometry is not an geometry collection
-    if geometry_type == 'GeometryCollection':
+    if geometry.type != 'GeometryCollection':
         geometry_in_collection = copy.deepcopy(geometry)
-        if geometry_type_filter and geometry_type not in geometry_type_filter:
+        if geometry_type_filter and geometry.type not in geometry_type_filter:
             geometry_collection = GeometryCollection
         else:
-            geometry_collection = GeometryCollection(geometry_in_collection)
+            geometry_collection = GeometryCollection([geometry_in_collection])
 
     # if input geometry is a geometry collection
     else:
         # if geometry is not empty
-        if geometry.coordinates:
+        if geometry.geometries:
             geometry_list = [None] * geometry.geometries_count()
             del_idx = []
             for i_geom, geometry in enumerate(geometry['geometries']):
@@ -150,7 +149,7 @@ def segment_length(segment, distance_type='EUCLIDEAN'):
     """
     Calculate length of a given segment
     """
-    (vertex_a, vertex_b) = segment
+    vertex_a, vertex_b = segment.start, segment.end
     if distance_type.upper() == 'EUCLIDEAN':
         return euclidean_distance(vertex_a, vertex_b)
     elif distance_type.upper() == 'MANHATTAN':
@@ -311,7 +310,7 @@ class LineString(Geometry):
         Geometry.__init__(self, type=self.__class__.__name__, coordinates=coordinates)
         self.geometry_length = None
 
-    def length(self):
+    def length(self, distance_type='EUCLIDEAN'):
         """
 
         """
@@ -322,15 +321,16 @@ class LineString(Geometry):
             length = 0
 
             # transform function to geometry collection
-            geometry = <geometry_to_geometry_collection>(self)
+            geometry = geometry_to_geometry_collection(self)
             # if geometry is not empty
             if geometry.geometries:
                 for geometry_in_collection in geometry.geometries:
                     # if geometry is not a point or MultiPoint (they are no dimension then no length)
                     if 'Point' not in geometry.type:
                         # loop over part
+                        print(list(multi_geometry_to_single_geometry(geometry_in_collection)))
                         for geometry_part in multi_geometry_to_single_geometry(geometry_in_collection):
-                            coordinates_list = geometry_part.coordinates()
+                            coordinates_list = geometry_part.coordinates
                             # if there is coordinates
                             if coordinates_list:
                                 # transform coordinates_list to segment and calculate segment lenght
@@ -342,13 +342,12 @@ class LineString(Geometry):
 
         return length
 
-class MultiLineString(Geometry):
+class MultiLineString(LineString):
     """
     MultiLineString object
     """
     def __init__(self, coordinates=None):
         Geometry.__init__(self, type=self.__class__.__name__, coordinates=coordinates)
-
 
 class Polygon(Geometry):
     """
@@ -451,7 +450,10 @@ if __name__ == '__main__':
 
     geom_coll = GeometryCollection()
     print(geom_coll)
+    print(geom_coll.geometries)
     geom_coll.add_geometry(Point)
     print(geom_coll)
-
+    print(geom_coll.geometries)
     print(linestring.length())
+    print(multilinestring.type, multilinestring.geometry_length)
+    print(multilinestring.length())
