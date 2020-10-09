@@ -6,9 +6,8 @@ from geoformat_lib.geoprocessing.measure.area import shoelace_formula
 
 
 def geometry_area(geometry):
-
     # initialize return
-    surface = 0
+    area = 0
 
     # transform function to geometry collection
     geometry = geometry_to_geometry_collection(geometry)
@@ -23,9 +22,9 @@ def geometry_area(geometry):
                     # if there is coordinates
                     if coordinates_list:
                         for i_ring, coordinates_ring in enumerate(coordinates_list):
-                            ring_surface = shoelace_formula(coordinates_ring)
+                            ring_area = shoelace_formula(coordinates_ring)
                             if i_ring == 0:
-                                surface += ring_surface
+                                area += ring_area
                             else:
-                                surface -= ring_surface
-        return surface
+                                area -= ring_area
+        return area

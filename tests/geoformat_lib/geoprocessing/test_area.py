@@ -19,7 +19,7 @@ from tests.data.geometries import (
 )
 from tests.test_all import test_function
 
-geometry_surface_parameters = {
+geometry_area_parameters = {
     0: {
         "geometry": POINT,
         "return_value": 0,
@@ -79,4 +79,4 @@ geometry_surface_parameters = {
 }
 
 # geometry_area
-print(test_function(geometry_area, geometry_surface_parameters))
+print(test_function(geometry_area, geometry_area_parameters))
