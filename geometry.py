@@ -1,5 +1,28 @@
 import copy
 
+def geometry_area(geometry):
+    # initialize return
+    area = 0
+
+    # transform function to geometry collection
+    geometry = geometry_to_geometry_collection(geometry)
+    # if geometry is not empty
+    if geometry:
+        for geometry in geometry['geometries']:
+            # if geometry is not a point or multipoint (they are no dimension then no length)
+            if 'POLYGON' in geometry['type'].upper():
+                # loop over part
+                for geometry_part in multi_geometry_to_single_geometry(geometry, bbox=False):
+                    coordinates_list = geometry_part['coordinates']
+                    # if there is coordinates
+                    if coordinates_list:
+                        for i_ring, coordinates_ring in enumerate(coordinates_list):
+                            ring_area = shoelace_formula(coordinates_ring)
+                            if i_ring == 0:
+                                area += ring_area
+                            else:
+                                area -= ring_area
+        return area
 
 def shoelace_formula(ring_coordinates, absolute_value=True):
     """
@@ -21,6 +44,7 @@ def shoelace_formula(ring_coordinates, absolute_value=True):
         return abs(sum(l) / 2)
     else:
         return sum(l) / 2
+
 
 def multi_geometry_to_single_geometry(geometry):
     """
@@ -57,6 +81,7 @@ def geometry_to_geometry_collection(geometry, geometry_type_filter=None):
     """
     Transform a geometry to GeometryCollection
     """
+    print('INPUT geom', geometry)
     if geometry_type_filter:
         if isinstance(geometry_type_filter, str):
             geometry_type_filter = {geometry_type_filter.upper()}
@@ -79,8 +104,8 @@ def geometry_to_geometry_collection(geometry, geometry_type_filter=None):
         if geometry.geometries:
             geometry_list = [None] * geometry.geometries_count()
             del_idx = []
-            for i_geom, geometry in enumerate(geometry['geometries']):
-                geometry_in_collection = copy.deepcopy(geometry)
+            for i_geom, geometry_in_collection in enumerate(geometry.geometries):
+                geometry_in_collection = copy.deepcopy(geometry_in_collection)
                 write_geometry = True
                 if geometry_type_filter:
                     if geometry.type not in geometry_type_filter:
@@ -297,6 +322,32 @@ class Geometry:
 
         return length
 
+    def area(self):
+
+        # initialize return
+        area = 0
+
+        # transform function to geometry collection
+        geometry = geometry_to_geometry_collection(self)
+        # if geometry is not empty
+        if geometry:
+            for geometry_in_collection in geometry.geometries:
+                # if geometry_in_collection is not a point or multipoint (they are no dimension then no length)
+                print(geometry_in_collection)
+                if "Polygon" in geometry_in_collection.type:
+                    # loop over part
+                    for geometry_part in multi_geometry_to_single_geometry(geometry_in_collection):
+                        coordinates_list = geometry_part.coordinates
+                        # if there is coordinates
+                        if coordinates_list:
+                            for i_ring, coordinates_ring in enumerate(coordinates_list):
+                                ring_area = shoelace_formula(coordinates_ring)
+                                if i_ring == 0:
+                                    area += ring_area
+                                else:
+                                    area -= ring_area
+            return area
+
     def update_coordinates(self, coordinates):
         self.reset_variable()
         self.coordinates = coordinates
@@ -318,24 +369,23 @@ class GeometryCollection(Geometry):
     """
     def __init__(self, geometries=None):
         Geometry.__init__(self, self.__class__.__name__, geometries=geometries)
-        self.geometries_count = None
+        self.geometries_count_in_collection = None
 
     def add_geometry(self, geometry):
         # add geometry
         self.geometries.append(geometry)
         # reset bbox variable if exists
         self.geometry_bbox = None
-        self.geometries_count = None
+        self.geometries_count_in_collection = None
 
     def geometries_count(self):
-        if self.geometries_count:
-            geometries_count = self.geometries_count
+        if self.geometries_count_in_collection:
+            geometries_count_in_collection = self.geometries_count_in_collection
         else:
-            geometries_count = len(self.geometries)
-            self.geometries_count = geometries_count
+            geometries_count_in_collection = len(self.geometries)
+            self.geometries_count_in_collection = geometries_count_in_collection
 
-        return geometries_count
-
+        return geometries_count_in_collection
 
 
 class Point(Geometry):
@@ -361,12 +411,14 @@ class LineString(Geometry):
     def __init__(self, coordinates=None):
         Geometry.__init__(self, type=self.__class__.__name__, coordinates=coordinates)
 
+
 class MultiLineString(Geometry):
     """
     MultiLineString object
     """
     def __init__(self, coordinates=None):
         Geometry.__init__(self, type=self.__class__.__name__, coordinates=coordinates)
+
 
 class Polygon(Geometry):
     """
@@ -441,7 +493,7 @@ if __name__ == '__main__':
     multipoint = MultiPoint(coordinates=MultiPoint_coordinates)
     multilinestring = MultiLineString(coordinates=MultiLineString_coordinates)
     multipolygon = MultiPolygon(coordinates=MultiPolygon_coordinates)
-    geometries_list = [point, linestring, polygon, MultiPoint, MultiLineString, MultiPolygon]
+    geometries_list = [point, linestring, polygon, multipoint, multilinestring, multipolygon]
     geometry_collection = GeometryCollection(geometries=geometries_list)
 
     # create empty Geometries
@@ -459,3 +511,9 @@ if __name__ == '__main__':
     vertex_a_1 = Vertex(0, 0)
     vertex_a_2 = Vertex(0, 1)
     segment_a = Segment(vertex_a_1, vertex_a_2)
+
+    # print(geometry_collection.geometries_count())
+    # print(polygon.area())
+    # print(multipolygon.area())
+    # print(geometry_collection)
+    print(geometry_collection.area())
