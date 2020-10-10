@@ -36,9 +36,11 @@ setup(
                 'geoformat_lib.geoprocessing.geoparameters.bbox',
                 'geoformat_lib.geoprocessing.geoparameters.boundaries',
                 'geoformat_lib.geoprocessing.geoparameters.lines',
+                'geoformat_lib.geoprocessing.measure.area',
                 'geoformat_lib.geoprocessing.measure.distance',
                 'geoformat_lib.geoprocessing.measure.length',
-                'geoformat_lib.geoprocessing.measure.surface',
+                'geoformat_lib.geoprocessing.area',
+                'geoformat_lib.geoprocessing.length',
                 'geoformat_lib.geoprocessing.line_merge',
                 'geoformat_lib.geoprocessing.split',
                 'geoformat_lib.index.geometry.grid'

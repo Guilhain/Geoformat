@@ -76,12 +76,12 @@ from geoformat_lib.geoprocessing.measure.distance import (
     euclidean_distance_point_vs_segment
 )
 # length
-from geoformat_lib.geoprocessing.measure.length import (
-    segment_length,
-    geometry_length
-)
-# surface
-from geoformat_lib.geoprocessing.measure.surface import shoelace_formula
+from geoformat_lib.geoprocessing.measure.length import segment_length
+from geoformat_lib.geoprocessing.length import geometry_length
+
+# area
+from geoformat_lib.geoprocessing.measure.area import shoelace_formula
+from geoformat_lib.geoprocessing.area import geometry_area
 
 # line merge
 from geoformat_lib.geoprocessing.line_merge import line_merge
@@ -202,8 +202,7 @@ from geoformat_lib.driver.ogr.ogr_driver import (
     geocontainer_to_ogr_format
 )
 
-__version__ = 20201006
-
+__version__ = 20201009
 
 DATA_TYPE = {
     "OFSTBoolean": 1,

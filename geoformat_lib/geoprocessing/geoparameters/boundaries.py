@@ -1,4 +1,4 @@
-from geoformat_lib.geoprocessing.measure.surface import shoelace_formula
+from geoformat_lib.geoprocessing.measure.area import shoelace_formula
 
 
 def ccw_or_cw_boundary(boundary_coordinates):

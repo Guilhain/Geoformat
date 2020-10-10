@@ -1,4 +1,6 @@
-from geoformat_lib.geoprocessing.measure.surface import shoelace_formula
+from geoformat_lib.geoprocessing.measure.area import (
+    shoelace_formula
+)
 
 from tests.test_all import test_function
 
