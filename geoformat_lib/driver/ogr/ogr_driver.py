@@ -440,7 +440,11 @@ def geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=None, order_f
 
     # récupération dans geolayer des informations nécessaires à la création d'une layer : nom, projection, geometry_type
     layer_name = geolayer['metadata']['name']
+
+    # init
+    # coordinates reference system (crs) information
     layer_crs = None
+    # layer geometry type
     layer_ogr_geom_type = geoformat_geom_type_to_ogr_geom_type(geoformat_geom_type=None)
 
     if 'geometry_ref' in geolayer['metadata']:
@@ -715,15 +719,15 @@ def verify_geom_compatibility(driver_name, metadata_geometry_type):
 
     if driver_name.upper() == OGR_FORMAT_ESRI_SHAPEFILE:
         # POLYGON
-        set_polygon = {'NO GEOMETRY', 'POLYGON', 'MULTIPOLYGON'} #set(['No Geometry', 'Polygon', 'MultiPolygon'])
+        set_polygon = {'NO GEOMETRY', 'POLYGON', 'MULTIPOLYGON'}
         if len(set_geometry_type) <= 3 and len(set_geometry_type.difference(set_polygon)) == 0:
             return 3
         # LINESTRING
-        set_linestring = {'NO GEOMETRY', 'LINESTRING', 'MULTILINESTRING'} #set(['No Geometry', 'LineString', 'MultiLineString'])
+        set_linestring = {'NO GEOMETRY', 'LINESTRING', 'MULTILINESTRING'}
         if len(set_geometry_type) <= 3 and len(set_geometry_type.difference(set_linestring)) == 0:
             return 2
         # POINT
-        set_point = {'NO GEOMETRY', 'POINT', 'MULTIPOINT'}# set(['No Geometry', 'Point', 'MultiPoint'])
+        set_point = {'NO GEOMETRY', 'POINT', 'MULTIPOINT'}
         if len(set_geometry_type) <= 3 and len(set_geometry_type.difference(set_point)) == 0:
             return 1
 
@@ -735,3 +739,6 @@ def verify_geom_compatibility(driver_name, metadata_geometry_type):
 
     if driver_name.upper() == OGR_FORMAT_GEOJSON:
         return 0
+
+    if driver_name.upper() == OGR_FORMAT_CSV:
+        return 100
