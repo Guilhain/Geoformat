@@ -1,5 +1,6 @@
 import copy
 
+
 def geometry_area(geometry):
     # initialize return
     area = 0
@@ -23,6 +24,7 @@ def geometry_area(geometry):
                             else:
                                 area -= ring_area
         return area
+
 
 def shoelace_formula(ring_coordinates, absolute_value=True):
     """
@@ -81,7 +83,6 @@ def geometry_to_geometry_collection(geometry, geometry_type_filter=None):
     """
     Transform a geometry to GeometryCollection
     """
-    print('INPUT geom', geometry)
     if geometry_type_filter:
         if isinstance(geometry_type_filter, str):
             geometry_type_filter = {geometry_type_filter.upper()}
@@ -269,7 +270,15 @@ class Geometry:
         else:
             self.geometries = geometries or []
 
-        self.reset_variable()
+        self.geometry_bbox = None
+
+        self.reset_variable_list = ['geometry_bbox']
+        if 'LineString' in type or 'Polygon' in type:
+            self.geometry_length = None
+            self.reset_variable_list.append('geometry_length')
+            if 'Polygon' in type:
+                self.geometry_area = None
+                self.reset_variable_list.append('geometry_area')
 
     def bbox(self):
         if self.geometry_bbox:
@@ -333,7 +342,6 @@ class Geometry:
         if geometry:
             for geometry_in_collection in geometry.geometries:
                 # if geometry_in_collection is not a point or multipoint (they are no dimension then no length)
-                print(geometry_in_collection)
                 if "Polygon" in geometry_in_collection.type:
                     # loop over part
                     for geometry_part in multi_geometry_to_single_geometry(geometry_in_collection):
@@ -346,18 +354,24 @@ class Geometry:
                                     area += ring_area
                                 else:
                                     area -= ring_area
+
+            self.geometry_area = area
+
             return area
 
     def update_coordinates(self, coordinates):
-        self.reset_variable()
+        # add coordinates
         self.coordinates = coordinates
+        # reset variable
+        self.reset_variable(self.reset_variable_list)
 
-    def reset_variable(self):
+    def reset_variable(self, reset_variable_list):
         """
         When a geometries is created or updated we reset variable that depend of coordinates
         """
-        self.geometry_bbox = None
-        self.geometry_length = None
+
+        for variable in reset_variable_list:
+            self.__dict__[variable] = None
 
     def __repr__(self):
         return str(self.__dict__)
@@ -374,9 +388,8 @@ class GeometryCollection(Geometry):
     def add_geometry(self, geometry):
         # add geometry
         self.geometries.append(geometry)
-        # reset bbox variable if exists
-        self.geometry_bbox = None
-        self.geometries_count_in_collection = None
+        # reset variable
+        self.reset_variable()
 
     def geometries_count(self):
         if self.geometries_count_in_collection:
@@ -512,8 +525,41 @@ if __name__ == '__main__':
     vertex_a_2 = Vertex(0, 1)
     segment_a = Segment(vertex_a_1, vertex_a_2)
 
-    # print(geometry_collection.geometries_count())
-    # print(polygon.area())
-    # print(multipolygon.area())
-    # print(geometry_collection)
-    print(geometry_collection.area())
+    point = Point(point_coordinates)
+    print(point)
+    point.bbox()
+    print(point)
+    point.update_coordinates(point_coordinates)
+    print(point)
+    point.update_coordinates([])
+    print(point)
+    print()
+
+    linestring = LineString(linestring_coordinates)
+    print(linestring)
+    linestring.bbox()
+    linestring.length()
+    print(linestring)
+    linestring.update_coordinates(linestring_coordinates)
+    print(linestring)
+    linestring.bbox()
+    linestring.length()
+    print(linestring)
+    linestring.update_coordinates([])
+    print(linestring)
+    print()
+
+    polygon = Polygon(polygon_coordinates)
+    print('0', polygon)
+    polygon.bbox()
+    polygon.length()
+    polygon.area()
+    print('1', polygon)
+    # polygon.update_coordinates(polygon_coordinates)
+    # print(polygon)
+    # polygon.bbox()
+    # polygon.length()
+    # polygon.area()
+    # print(polygon)
+    # polygon.update_coordinates([])
+    # print(polygon)
