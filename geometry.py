@@ -10,7 +10,7 @@ def geometry_area(geometry):
     # if geometry is not empty
     if geometry:
         for geometry in geometry['geometries']:
-            # if geometry is not a point or multipoint (they are no dimension then no length)
+            # if geometry is not a point or multilinestring (they are no dimension then no length)
             if 'POLYGON' in geometry['type'].upper():
                 # loop over part
                 for geometry_part in multi_geometry_to_single_geometry(geometry, bbox=False):
@@ -270,15 +270,13 @@ class Geometry:
         else:
             self.geometries = geometries or []
 
+        self.reset_variable_list = []
         self.geometry_bbox = None
-
-        self.reset_variable_list = ['geometry_bbox']
-        if 'LineString' in type or 'Polygon' in type:
-            self.geometry_length = None
-            self.reset_variable_list.append('geometry_length')
-            if 'Polygon' in type:
-                self.geometry_area = None
-                self.reset_variable_list.append('geometry_area')
+        self.reset_variable_list.append('geometry_bbox')
+        self.geometry_length = None
+        self.reset_variable_list.append('geometry_length')
+        self.geometry_area = None
+        self.reset_variable_list.append('geometry_area')
 
     def bbox(self):
         if self.geometry_bbox:
@@ -288,9 +286,9 @@ class Geometry:
                 bbox = ()
                 for geometry in self.geometries:
                     if bbox:
-                        bbox = bbox_union(geometry.get_bbox(), bbox)
+                        bbox = bbox_union(geometry.bbox(), bbox)
                     else:
-                        bbox = geometry.get_bbox()
+                        bbox = geometry.bbox()
             else:
                 bbox = coordinates_to_bbox(self.coordinates)
 
@@ -341,7 +339,7 @@ class Geometry:
         # if geometry is not empty
         if geometry:
             for geometry_in_collection in geometry.geometries:
-                # if geometry_in_collection is not a point or multipoint (they are no dimension then no length)
+                # if geometry_in_collection is not a point or multilinestring (they are no dimension then no length)
                 if "Polygon" in geometry_in_collection.type:
                     # loop over part
                     for geometry_part in multi_geometry_to_single_geometry(geometry_in_collection):
@@ -492,31 +490,31 @@ if __name__ == '__main__':
     polygon_coordinates = [[[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]],
                            [[-5.21, 23.51], [15.21, -10.81], [-20.51, 1.51], [-5.21, 23.51]]]
 
-    MultiPoint_coordinates = [[-155.52, 19.61], [-156.22, 20.74], [-157.97, 21.46]]
+    multilinestring_coordinates = [[-155.52, 19.61], [-156.22, 20.74], [-157.97, 21.46]]
 
-    MultiLineString_coordinates = [[[3.75, 9.25], [-130.95, 1.52]], [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]]]
+    multilinestring_coordinates = [[[3.75, 9.25], [-130.95, 1.52]], [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]]]
 
-    MultiPolygon_coordinates = [[[[3.78, 9.28], [-130.91, 1.52], [35.12, 72.234], [3.78, 9.28]]],
+    multipolygon_coordinates = [[[[3.78, 9.28], [-130.91, 1.52], [35.12, 72.234], [3.78, 9.28]]],
                                 [[[23.18, -34.29], [-1.31, -4.61], [3.41, 77.91], [23.18, -34.29]]]]
 
     # create Geometries
     point = Point(coordinates=point_coordinates)
     linestring = LineString(coordinates=linestring_coordinates)
     polygon = Polygon(coordinates=polygon_coordinates)
-    multipoint = MultiPoint(coordinates=MultiPoint_coordinates)
-    multilinestring = MultiLineString(coordinates=MultiLineString_coordinates)
-    multipolygon = MultiPolygon(coordinates=MultiPolygon_coordinates)
-    geometries_list = [point, linestring, polygon, multipoint, multilinestring, multipolygon]
+    multilinestring = MultiPoint(coordinates=multilinestring_coordinates)
+    multilinestring = MultiLineString(coordinates=multilinestring_coordinates)
+    multipolygon = MultiPolygon(coordinates=multipolygon_coordinates)
+    geometries_list = [point, linestring, polygon, multilinestring, multilinestring, multipolygon]
     geometry_collection = GeometryCollection(geometries=geometries_list)
 
     # create empty Geometries
     point_empty = Point()
     linestring_empty = LineString()
     polygon_empty = Polygon()
-    multipoint_empty = MultiPoint()
+    multilinestring_empty = MultiPoint()
     multilinestring_empty = MultiLineString()
     multipolygon_empty = MultiPolygon()
-    geometries_list_empty = [point_empty, linestring_empty, polygon_empty, multipoint_empty, multilinestring_empty, multipolygon_empty]
+    geometries_list_empty = [point_empty, linestring_empty, polygon_empty, multilinestring_empty, multilinestring_empty, multipolygon_empty]
     geometry_collection_empty = GeometryCollection(geometries=geometries_list_empty)
 
     pt_vertex = Vertex(x=point_coordinates[0], y=point_coordinates[1])
@@ -526,40 +524,121 @@ if __name__ == '__main__':
     segment_a = Segment(vertex_a_1, vertex_a_2)
 
     point = Point(point_coordinates)
-    print(point)
+    print('0', point)
     point.bbox()
-    print(point)
+    point.length()
+    point.area()
+    print('1', point)
     point.update_coordinates(point_coordinates)
-    print(point)
+    print('2', point)
+    point.bbox()
+    point.length()
+    point.area()
+    print('3', point)
     point.update_coordinates([])
-    print(point)
+    print('4', point)
     print()
-
     linestring = LineString(linestring_coordinates)
-    print(linestring)
+    print('0', linestring)
     linestring.bbox()
     linestring.length()
-    print(linestring)
+    linestring.area()
+    print('1', linestring)
     linestring.update_coordinates(linestring_coordinates)
-    print(linestring)
+    print('2', linestring)
     linestring.bbox()
     linestring.length()
-    print(linestring)
+    linestring.area()
+    print('3', linestring)
     linestring.update_coordinates([])
-    print(linestring)
+    print('4', linestring)
     print()
-
     polygon = Polygon(polygon_coordinates)
     print('0', polygon)
     polygon.bbox()
     polygon.length()
     polygon.area()
     print('1', polygon)
-    # polygon.update_coordinates(polygon_coordinates)
-    # print(polygon)
-    # polygon.bbox()
-    # polygon.length()
-    # polygon.area()
-    # print(polygon)
-    # polygon.update_coordinates([])
-    # print(polygon)
+    polygon.update_coordinates(polygon_coordinates)
+    print('2', polygon)
+    polygon.bbox()
+    polygon.length()
+    polygon.area()
+    print('3', polygon)
+    polygon.update_coordinates([])
+    print('4', polygon)
+    print()
+    multilinestring = MultiPoint(multilinestring_coordinates)
+    print('0', multilinestring)
+    multilinestring.bbox()
+    multilinestring.length()
+    multilinestring.area()
+    print('1', multilinestring)
+    multilinestring.update_coordinates(multilinestring_coordinates)
+    print('2', multilinestring)
+    multilinestring.bbox()
+    multilinestring.length()
+    multilinestring.area()
+    print('3', multilinestring)
+    multilinestring.update_coordinates([])
+    print('4', multilinestring)
+    print()
+    multilinestring = MultiLineString(multilinestring_coordinates)
+    print('0', multilinestring)
+    multilinestring.bbox()
+    multilinestring.length()
+    multilinestring.area()
+    print('1', multilinestring)
+    multilinestring.update_coordinates(multilinestring_coordinates)
+    print('2', multilinestring)
+    multilinestring.bbox()
+    multilinestring.length()
+    multilinestring.area()
+    print('3', multilinestring)
+    multilinestring.update_coordinates([])
+    print('4', multilinestring)
+    print()
+    multipolygon = MultiPolygon(multipolygon_coordinates)
+    print('0', multipolygon)
+    multipolygon.bbox()
+    multipolygon.length()
+    multipolygon.area()
+    print('1', multipolygon)
+    multipolygon.update_coordinates(multipolygon_coordinates)
+    print('2', multipolygon)
+    multipolygon.bbox()
+    multipolygon.length()
+    multipolygon.area()
+    print('3', multipolygon)
+    multipolygon.update_coordinates([])
+    print('4', multipolygon)
+    print()
+    geometry_collection = GeometryCollection(geometries_list)
+    print('0', geometry_collection)
+    geometry_collection.bbox()
+    geometry_collection.length()
+    geometry_collection.area()
+    print('1', geometry_collection)
+    geometry_collection.update_coordinates(geometries_list)
+    print('2', geometry_collection)
+    geometry_collection.bbox()
+    geometry_collection.length()
+    geometry_collection.area()
+    print('3', geometry_collection)
+    geometry_collection.update_coordinates([])
+    print('4', geometry_collection)
+    print()
+    geometry_collection_empty = GeometryCollection(geometries_list_empty)
+    print('0', geometry_collection_empty)
+    geometry_collection_empty.bbox()
+    geometry_collection_empty.length()
+    geometry_collection_empty.area()
+    print('1', geometry_collection_empty)
+    geometry_collection_empty.update_coordinates(geometries_list_empty)
+    print('2', geometry_collection_empty)
+    geometry_collection_empty.bbox()
+    geometry_collection_empty.length()
+    geometry_collection_empty.area()
+    print('3', geometry_collection_empty)
+    geometry_collection_empty.update_coordinates([])
+    print('4', geometry_collection_empty)
