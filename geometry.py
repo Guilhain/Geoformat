@@ -214,10 +214,7 @@ def bbox_union(bbox_a, bbox_b):
     :return: union bbox
     """
     if bbox_a and bbox_b:
-        (x_min_a, y_min_a, x_max_a, y_max_a) = bbox_a
-        (x_min_b, y_min_b, x_max_b, y_max_b) = bbox_b
-
-        bbox = min(x_min_a, x_min_b), min(y_min_a, y_min_b), max(x_max_a, x_max_b), max(y_max_a, y_max_b)
+        bbox = min(bbox_a.x_min, bbox_b.x_min), min(bbox_a.y_min, bbox_b.y_min), max(bbox_a.x_max, bbox_b.x_max), max(bbox_a.y_max, bbox_b.y_max)
     elif bbox_a and not bbox_b:
         bbox = bbox_a
     elif bbox_b and not bbox_a:
@@ -227,14 +224,12 @@ def bbox_union(bbox_a, bbox_b):
     else:
         bbox = None
 
-    return bbox
+    return Bbox(bbox)
 
 
 def coordinates_to_bbox(coordinates):
     """
     This function return boundaries box (bbox) from geometry coordinates.
-    (x_min, y_min, n_min, x_max, y_max, n_max)
-
     """
     # if list is not empty
     if coordinates:
@@ -252,7 +247,6 @@ def coordinates_to_bbox(coordinates):
                     bbox[1] = vertex.y
                 if vertex.y > bbox[3]:
                     bbox[3] = vertex.y
-
         return Bbox(bbox)
     else:
         return ()
@@ -283,15 +277,15 @@ class Geometry:
             bbox = self.geometry_bbox
         else:
             if self.type == "GeometryCollection":
-                bbox = ()
+                bbox = None
                 for geometry in self.geometries:
+                    geometry_bbox = geometry.bbox()
                     if bbox:
-                        bbox = bbox_union(geometry.bbox(), bbox)
+                        bbox = bbox_union(geometry_bbox, bbox)
                     else:
-                        bbox = geometry.bbox()
+                        bbox = geometry_bbox
             else:
                 bbox = coordinates_to_bbox(self.coordinates)
-
             self.geometry_bbox = bbox
 
         return bbox
@@ -377,19 +371,27 @@ class Geometry:
 
 class GeometryCollection(Geometry):
     """
-    GeometryCollection object
+    Geometries collection.
     """
     def __init__(self, geometries=None):
         Geometry.__init__(self, self.__class__.__name__, geometries=geometries)
         self.geometries_count_in_collection = None
 
     def add_geometry(self, geometry):
+        """
+        Add new Geometry to collection.
+            Geometry variables (bbox, length, area ...) are reset.
+        """
         # add geometry
         self.geometries.append(geometry)
         # reset variable
         self.reset_variable()
 
     def geometries_count(self):
+        """
+        Count geometries in collection
+        :return:
+        """
         if self.geometries_count_in_collection:
             geometries_count_in_collection = self.geometries_count_in_collection
         else:
@@ -401,7 +403,7 @@ class GeometryCollection(Geometry):
 
 class Point(Geometry):
     """
-    Point object
+    Point Geometry
     """
     def __init__(self, coordinates=None):
         Geometry.__init__(self, type=self.__class__.__name__, coordinates=coordinates)
@@ -409,7 +411,7 @@ class Point(Geometry):
 
 class MultiPoint(Geometry):
     """
-    MultiPoint object
+    MultiPoint Geometry
     """
     def __init__(self, coordinates=None):
         Geometry.__init__(self, type=self.__class__.__name__, coordinates=coordinates)
@@ -417,7 +419,7 @@ class MultiPoint(Geometry):
 
 class LineString(Geometry):
     """
-    LineString object
+    LineString Geometry
     """
     def __init__(self, coordinates=None):
         Geometry.__init__(self, type=self.__class__.__name__, coordinates=coordinates)
@@ -425,7 +427,7 @@ class LineString(Geometry):
 
 class MultiLineString(Geometry):
     """
-    MultiLineString object
+    MultiLineString Geometry
     """
     def __init__(self, coordinates=None):
         Geometry.__init__(self, type=self.__class__.__name__, coordinates=coordinates)
@@ -433,7 +435,7 @@ class MultiLineString(Geometry):
 
 class Polygon(Geometry):
     """
-    Polygon object
+    Polygon Geometry
     """
     def __init__(self, coordinates=None):
         Geometry.__init__(self, type=self.__class__.__name__, coordinates=coordinates)
@@ -441,7 +443,7 @@ class Polygon(Geometry):
 
 class MultiPolygon(Geometry):
     """
-    MultiPolygon object
+    MultiPolygon Geometry
     """
     def __init__(self, coordinates=None):
         Geometry.__init__(self, type=self.__class__.__name__, coordinates=coordinates)
@@ -471,174 +473,72 @@ class Segment():
         return '({}, {})'.format(self.start, self.end )
 
 
-class Bbox(tuple):
+class Bbox():
     """
-    Boundary box of a Geometry or Geometry Parameter
+    Boundary box of a Geometry
     """
     def __init__(self, bbox):
+        self.coordinates = bbox
         (self.x_min, self.x_max, self.y_min, self.y_max) = bbox
 
-
+    def __repr__(self):
+        return '({}, {}, {}, {})'.format(self.x_min, self.y_min, self.x_max, self.y_max )
 
 
 if __name__ == '__main__':
 
+    # coordinates
     point_coordinates = [-115.81, 37.24]
-    vertex_bbox = (-115.81, 37.24, -115.81, 37.24)
     linestring_coordinates = [[8.919, 44.4074], [8.923, 44.4075]]
-
     polygon_coordinates = [[[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]],
                            [[-5.21, 23.51], [15.21, -10.81], [-20.51, 1.51], [-5.21, 23.51]]]
-
-    multilinestring_coordinates = [[-155.52, 19.61], [-156.22, 20.74], [-157.97, 21.46]]
-
+    multipoint_coordinates = [[-155.52, 19.61], [-156.22, 20.74], [-157.97, 21.46]]
     multilinestring_coordinates = [[[3.75, 9.25], [-130.95, 1.52]], [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]]]
-
     multipolygon_coordinates = [[[[3.78, 9.28], [-130.91, 1.52], [35.12, 72.234], [3.78, 9.28]]],
                                 [[[23.18, -34.29], [-1.31, -4.61], [3.41, 77.91], [23.18, -34.29]]]]
 
     # create Geometries
+
+    # uni part
     point = Point(coordinates=point_coordinates)
     linestring = LineString(coordinates=linestring_coordinates)
     polygon = Polygon(coordinates=polygon_coordinates)
-    multilinestring = MultiPoint(coordinates=multilinestring_coordinates)
+
+    # multi parts
+    multipoint = MultiPoint(coordinates=multipoint_coordinates)
     multilinestring = MultiLineString(coordinates=multilinestring_coordinates)
     multipolygon = MultiPolygon(coordinates=multipolygon_coordinates)
+
+    # set of geometries
     geometries_list = [point, linestring, polygon, multilinestring, multilinestring, multipolygon]
     geometry_collection = GeometryCollection(geometries=geometries_list)
+
 
     # create empty Geometries
     point_empty = Point()
     linestring_empty = LineString()
     polygon_empty = Polygon()
-    multilinestring_empty = MultiPoint()
+    multipoint_empty = MultiPoint()
     multilinestring_empty = MultiLineString()
     multipolygon_empty = MultiPolygon()
     geometries_list_empty = [point_empty, linestring_empty, polygon_empty, multilinestring_empty, multilinestring_empty, multipolygon_empty]
     geometry_collection_empty = GeometryCollection(geometries=geometries_list_empty)
 
+    # check geometry length (or perimeter)
+    multilinetring_length = multilinestring.length()
+
+    # check geometry area
+    polygon_area = polygon.area()
+
+    # get geometry bbox
+    geometry_collection_bbox = geometry_collection.bbox()
+
+    # creating vertex
     pt_vertex = Vertex(x=point_coordinates[0], y=point_coordinates[1])
 
-    vertex_a_1 = Vertex(0, 0)
-    vertex_a_2 = Vertex(0, 1)
-    segment_a = Segment(vertex_a_1, vertex_a_2)
+    # get segment from coordinates
+    segment_list = list(coordinates_to_segment(linestring_coordinates))
 
-    point = Point(point_coordinates)
-    print('0', point)
-    point.bbox()
-    point.length()
-    point.area()
-    print('1', point)
-    point.update_coordinates(point_coordinates)
-    print('2', point)
-    point.bbox()
-    point.length()
-    point.area()
-    print('3', point)
-    point.update_coordinates([])
-    print('4', point)
-    print()
-    linestring = LineString(linestring_coordinates)
-    print('0', linestring)
-    linestring.bbox()
-    linestring.length()
-    linestring.area()
-    print('1', linestring)
-    linestring.update_coordinates(linestring_coordinates)
-    print('2', linestring)
-    linestring.bbox()
-    linestring.length()
-    linestring.area()
-    print('3', linestring)
-    linestring.update_coordinates([])
-    print('4', linestring)
-    print()
-    polygon = Polygon(polygon_coordinates)
-    print('0', polygon)
-    polygon.bbox()
-    polygon.length()
-    polygon.area()
-    print('1', polygon)
-    polygon.update_coordinates(polygon_coordinates)
-    print('2', polygon)
-    polygon.bbox()
-    polygon.length()
-    polygon.area()
-    print('3', polygon)
-    polygon.update_coordinates([])
-    print('4', polygon)
-    print()
-    multilinestring = MultiPoint(multilinestring_coordinates)
-    print('0', multilinestring)
-    multilinestring.bbox()
-    multilinestring.length()
-    multilinestring.area()
-    print('1', multilinestring)
-    multilinestring.update_coordinates(multilinestring_coordinates)
-    print('2', multilinestring)
-    multilinestring.bbox()
-    multilinestring.length()
-    multilinestring.area()
-    print('3', multilinestring)
-    multilinestring.update_coordinates([])
-    print('4', multilinestring)
-    print()
-    multilinestring = MultiLineString(multilinestring_coordinates)
-    print('0', multilinestring)
-    multilinestring.bbox()
-    multilinestring.length()
-    multilinestring.area()
-    print('1', multilinestring)
-    multilinestring.update_coordinates(multilinestring_coordinates)
-    print('2', multilinestring)
-    multilinestring.bbox()
-    multilinestring.length()
-    multilinestring.area()
-    print('3', multilinestring)
-    multilinestring.update_coordinates([])
-    print('4', multilinestring)
-    print()
-    multipolygon = MultiPolygon(multipolygon_coordinates)
-    print('0', multipolygon)
-    multipolygon.bbox()
-    multipolygon.length()
-    multipolygon.area()
-    print('1', multipolygon)
-    multipolygon.update_coordinates(multipolygon_coordinates)
-    print('2', multipolygon)
-    multipolygon.bbox()
-    multipolygon.length()
-    multipolygon.area()
-    print('3', multipolygon)
-    multipolygon.update_coordinates([])
-    print('4', multipolygon)
-    print()
-    geometry_collection = GeometryCollection(geometries_list)
-    print('0', geometry_collection)
-    geometry_collection.bbox()
-    geometry_collection.length()
-    geometry_collection.area()
-    print('1', geometry_collection)
-    geometry_collection.update_coordinates(geometries_list)
-    print('2', geometry_collection)
-    geometry_collection.bbox()
-    geometry_collection.length()
-    geometry_collection.area()
-    print('3', geometry_collection)
-    geometry_collection.update_coordinates([])
-    print('4', geometry_collection)
-    print()
-    geometry_collection_empty = GeometryCollection(geometries_list_empty)
-    print('0', geometry_collection_empty)
-    geometry_collection_empty.bbox()
-    geometry_collection_empty.length()
-    geometry_collection_empty.area()
-    print('1', geometry_collection_empty)
-    geometry_collection_empty.update_coordinates(geometries_list_empty)
-    print('2', geometry_collection_empty)
-    geometry_collection_empty.bbox()
-    geometry_collection_empty.length()
-    geometry_collection_empty.area()
-    print('3', geometry_collection_empty)
-    geometry_collection_empty.update_coordinates([])
-    print('4', geometry_collection_empty)
+    # get vertex from coordinates
+    vertex_list = list(coordinates_to_vertex(multipoint_coordinates))
+
