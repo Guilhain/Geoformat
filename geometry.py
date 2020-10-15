@@ -41,7 +41,7 @@ def shoelace_formula(ring_coordinates, absolute_value=True):
 
     coordinates_operation_list = [(ring_coordinates[i + 1][0] - ring_coordinates[i][0]) * (
             ring_coordinates[i + 1][1] + ring_coordinates[i][1]) for i in range(nb_edge)]
-    print(coordinates_operation_list)
+
     if absolute_value:
         return abs(sum(coordinates_operation_list) / 2)
     else:
@@ -156,7 +156,6 @@ def manhattan_distance(vertex_a, vertex_b):
     return float(abs(x1 - x2) + abs(y1 - y2))
 
 
-
 def coordinates_to_vertex(coordinates):
     """
     With geometry coordinates this function return each point individually in iterator
@@ -214,7 +213,8 @@ def bbox_union(bbox_a, bbox_b):
     :return: union bbox
     """
     if bbox_a and bbox_b:
-        bbox = min(bbox_a.x_min, bbox_b.x_min), min(bbox_a.y_min, bbox_b.y_min), max(bbox_a.x_max, bbox_b.x_max), max(bbox_a.y_max, bbox_b.y_max)
+        bbox = min(bbox_a.x_min, bbox_b.x_min), min(bbox_a.y_min, bbox_b.y_min), max(bbox_a.x_max, bbox_b.x_max), max(
+            bbox_a.y_max, bbox_b.y_max)
     elif bbox_a and not bbox_b:
         bbox = bbox_a
     elif bbox_b and not bbox_a:
