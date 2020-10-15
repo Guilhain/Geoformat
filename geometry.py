@@ -39,13 +39,13 @@ def shoelace_formula(ring_coordinates, absolute_value=True):
     nb_vertex = len(ring_coordinates)
     nb_edge = nb_vertex - 1
 
-    l = [(ring_coordinates[i + 1][0] - ring_coordinates[i][0]) * (
+    coordinates_operation_list = [(ring_coordinates[i + 1][0] - ring_coordinates[i][0]) * (
             ring_coordinates[i + 1][1] + ring_coordinates[i][1]) for i in range(nb_edge)]
-
+    print(coordinates_operation_list)
     if absolute_value:
-        return abs(sum(l) / 2)
+        return abs(sum(coordinates_operation_list) / 2)
     else:
-        return sum(l) / 2
+        return sum(coordinates_operation_list) / 2
 
 
 def multi_geometry_to_single_geometry(geometry):
