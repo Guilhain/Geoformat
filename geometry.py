@@ -230,6 +230,9 @@ def bbox_union(bbox_a, bbox_b):
 def coordinates_to_bbox(coordinates):
     """
     This function return boundaries box (bbox) from geometry coordinates.
+
+    :param coordinates: geometry coordinates
+    :return: Bbox class corresponding to coordinates values
     """
     # if list is not empty
     if coordinates:
@@ -248,8 +251,6 @@ def coordinates_to_bbox(coordinates):
                 if vertex.y > bbox[3]:
                     bbox[3] = vertex.y
         return Bbox(bbox)
-    else:
-        return ()
 
 
 class Geometry:
@@ -360,6 +361,8 @@ class Geometry:
     def reset_variable(self, reset_variable_list):
         """
         When a geometries is created or updated we reset variable that depend of coordinates
+
+        :param reset_variable_list: list of object variable name that we want to reset
         """
 
         for variable in reset_variable_list:
@@ -449,7 +452,7 @@ class MultiPolygon(Geometry):
         Geometry.__init__(self, type=self.__class__.__name__, coordinates=coordinates)
 
 
-class Vertex():
+class Vertex:
     """
     Simple coordinates
     """
@@ -461,7 +464,7 @@ class Vertex():
         return '({}, {})'.format(self.x, self.y)
 
 
-class Segment():
+class Segment:
     """
     Link between two vertex
     """
@@ -473,7 +476,7 @@ class Segment():
         return '({}, {})'.format(self.start, self.end )
 
 
-class Bbox():
+class Bbox:
     """
     Boundary box of a Geometry
     """
@@ -513,7 +516,6 @@ if __name__ == '__main__':
     geometries_list = [point, linestring, polygon, multilinestring, multilinestring, multipolygon]
     geometry_collection = GeometryCollection(geometries=geometries_list)
 
-
     # create empty Geometries
     point_empty = Point()
     linestring_empty = LineString()
@@ -521,11 +523,12 @@ if __name__ == '__main__':
     multipoint_empty = MultiPoint()
     multilinestring_empty = MultiLineString()
     multipolygon_empty = MultiPolygon()
-    geometries_list_empty = [point_empty, linestring_empty, polygon_empty, multilinestring_empty, multilinestring_empty, multipolygon_empty]
+    geometries_list_empty = [point_empty, linestring_empty, polygon_empty, multilinestring_empty, multilinestring_empty,
+                             multipolygon_empty]
     geometry_collection_empty = GeometryCollection(geometries=geometries_list_empty)
 
     # check geometry length (or perimeter)
-    multilinetring_length = multilinestring.length()
+    multilinestring_length = multilinestring.length()
 
     # check geometry area
     polygon_area = polygon.area()
@@ -541,4 +544,3 @@ if __name__ == '__main__':
 
     # get vertex from coordinates
     vertex_list = list(coordinates_to_vertex(multipoint_coordinates))
-
