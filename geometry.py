@@ -13,7 +13,7 @@ def geometry_area(geometry):
             # if geometry is not a point or multilinestring (they are no dimension then no length)
             if 'POLYGON' in geometry['type'].upper():
                 # loop over part
-                for geometry_part in multi_geometry_to_single_geometry(geometry, bbox=False):
+                for geometry_part in multi_geometry_to_single_geometry(geometry):
                     coordinates_list = geometry_part['coordinates']
                     # if there is coordinates
                     if coordinates_list:
