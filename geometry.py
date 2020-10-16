@@ -379,6 +379,7 @@ class GeometryCollection(Geometry):
     def __init__(self, geometries=None):
         Geometry.__init__(self, self.__class__.__name__, geometries=geometries)
         self.geometries_count_in_collection = None
+        self.reset_variable_list.append('geometries_count_in_collection')
 
     def add_geometry(self, geometry):
         """
@@ -485,7 +486,19 @@ class Bbox:
         (self.x_min, self.x_max, self.y_min, self.y_max) = bbox
 
     def __repr__(self):
-        return '({}, {}, {}, {})'.format(self.x_min, self.y_min, self.x_max, self.y_max )
+        return '({}, {}, {}, {})'.format(self.x_min, self.y_min, self.x_max, self.y_max)
+
+
+#
+# class Coordinates:
+#
+#     def add_vertex(self):
+#
+#     def add_ring(self):
+#
+#     def add_hole(self):
+#
+#     def add_part(self):
 
 
 if __name__ == '__main__':
