@@ -394,7 +394,6 @@ class GeometryCollection(Geometry):
     def geometries_count(self):
         """
         Count geometries in collection
-        :return:
         """
         if self.geometries_count_in_collection:
             geometries_count_in_collection = self.geometries_count_in_collection
@@ -453,7 +452,7 @@ class MultiPolygon(Geometry):
         Geometry.__init__(self, type=self.__class__.__name__, coordinates=coordinates)
 
 
-class Vertex:
+class Vertex():
     """
     Simple coordinates
     """
@@ -489,16 +488,16 @@ class Bbox:
         return '({}, {}, {}, {})'.format(self.x_min, self.y_min, self.x_max, self.y_max)
 
 
-#
-# class Coordinates:
-#
-#     def add_vertex(self):
-#
-#     def add_ring(self):
-#
-#     def add_hole(self):
-#
-#     def add_part(self):
+
+class Coordinates:
+
+    def add_vertex(self):
+
+    def add_ring(self):
+
+    def add_hole(self):
+
+    def add_part(self):
 
 
 if __name__ == '__main__':
