@@ -51,6 +51,7 @@ def _get_line_separator(width_column_list):
     """
     return '+-' + '-+-'.join(['-' * width_value for width_value in width_column_list]) + '-+'
 
+
 # TODO add data_type_header
 def get_features_data_table_line(geolayer, field_name_list=None, print_i_feat=True, table_type='RST', light=True,
                                  display_geo_data=True, max_width_coordinates_printing=30, data_type_header=True):
@@ -69,9 +70,16 @@ def get_features_data_table_line(geolayer, field_name_list=None, print_i_feat=Tr
 
     :return: line that compose table
     """
-    # init
-    attributes_values = False
-    geometry_values = False
+    # init attributes_values and geometry_values
+    if 'fields' in geolayer['metadata']:
+        attributes_values = True
+    else:
+        attributes_values = False
+
+    if 'geometry_ref' in geolayer['metadata']:
+        geometry_values = True
+    else:
+        geometry_values = False
 
     if not field_name_list:
         # create field name
