@@ -1,6 +1,112 @@
-import geoformat
 from tests.test_all import test_function
+from geoformat_lib.geoprocessing.geoparameters.lines import (
+    get_slope_between_two_points,
+    get_intercept_from_point_and_slope,
+    get_slope_from_point_and_intercept,
+    line_parameters,
+    perpendicular_line_parameters_at_point,
+    point_at_distance_with_line_parameters,
+    crossing_point_from_lines_parameters
+)
 
+get_slope_between_two_points_parameters = {
+    0: {
+        "point_a": (0, 0),
+        "point_b": (2, 2),
+        "return_value": 1
+    },
+    1: {
+        "point_a": (0, 0),
+        "point_b": (2, -2),
+        "return_value": -1
+    },
+    2: {
+        "point_a": (0, 0),
+        "point_b": (2, 0),
+        "return_value": 0
+    },
+    3: {
+        "point_a": (-3, -3),
+        "point_b": (-3, -5),
+        "return_value": 'VERTICAL'
+    }
+}
+
+get_intercept_from_point_and_slope_parameters = {
+    0: {
+        "point": (2, 2),
+        "slope": 1,
+        "return_value": 0
+    },
+    1: {
+        "point": (2, 2),
+        "slope": -1,
+        "return_value": 4
+    },
+    2: {
+        "point": (-2, -2),
+        "slope": 1,
+        "return_value": 0
+    },
+    3: {
+        "point": (-2, -2),
+        "slope": -1,
+        "return_value": -4
+    },
+    4: {
+        "point": (3, 2),
+        "slope": 3,
+        "return_value": -7
+    },
+    5: {
+        "point": (2, 2),
+        "slope": 0,
+        "return_value": 2
+    },
+    6: {
+        "point": (-2, -2),
+        "slope": 'VERTICAL',
+        "return_value": -2
+    },
+}
+
+get_slope_from_point_and_intercept_parameters = {
+    0: {
+        "point": (2, 2),
+        "return_value": 1,
+        "intercept": 0
+    },
+    1: {
+        "point": (2, 2),
+        "return_value": -1,
+        "intercept": 4
+    },
+    2: {
+        "point": (-2, -2),
+        "return_value": 1,
+        "intercept": 0
+    },
+    3: {
+        "point": (-2, -2),
+        "return_value": -1,
+        "intercept": -4
+    },
+    4: {
+        "point": (3, 2),
+        "return_value": 3,
+        "intercept": -7
+    },
+    5: {
+        "point": (2, 2),
+        "return_value": 0,
+        "intercept": 2
+    },
+    6: {
+        "point": (-2, -2),
+        "return_value": 'VERTICAL',
+        "intercept": False
+    },
+}
 
 line_parameters_parameters = {
     0: {
@@ -133,7 +239,7 @@ point_at_distance_with_line_parameters_parameters = {
     },
 }
 
-crossing_point_from_lines_parameters = {
+crossing_point_from_lines_parameters_parameters = {
     0: {
         'line_parameter_a': {'slope': 0.0, 'intercept': 0.0},
         'line_parameter_b': {'slope': 'VERTICAL', 'intercept': 0.},
@@ -176,14 +282,23 @@ crossing_point_from_lines_parameters = {
     },
 }
 
+# get_slope_between_two_points
+print(test_function(get_slope_between_two_points, get_slope_between_two_points_parameters))
+
+# get_intercept_from_point_and_slope
+print(test_function(get_intercept_from_point_and_slope, get_intercept_from_point_and_slope_parameters))
+
+# get_return_value_from_point_and_intercept_parameters
+print(test_function(get_slope_from_point_and_intercept, get_slope_from_point_and_intercept_parameters))
+
 # line_parameters
-print(test_function(geoformat.line_parameters, line_parameters_parameters))
+print(test_function(line_parameters, line_parameters_parameters))
 
 # perpendicular_line_parameters_at_point
-print(test_function(geoformat.perpendicular_line_parameters_at_point, perpendicular_line_parameters_at_point_parameters))
+print(test_function(perpendicular_line_parameters_at_point, perpendicular_line_parameters_at_point_parameters))
 
 # point_at_distance_with_line_parameters
-print(test_function(geoformat.point_at_distance_with_line_parameters, point_at_distance_with_line_parameters_parameters))
+print(test_function(point_at_distance_with_line_parameters, point_at_distance_with_line_parameters_parameters))
 
 # crossing_point_from_lines_parameters
-print(test_function(geoformat.crossing_point_from_lines_parameters, crossing_point_from_lines_parameters))
+print(test_function(crossing_point_from_lines_parameters, crossing_point_from_lines_parameters_parameters))

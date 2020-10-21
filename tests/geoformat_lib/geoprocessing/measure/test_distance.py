@@ -1,4 +1,9 @@
-import geoformat
+from geoformat_lib.geoprocessing.measure.distance import (
+    euclidean_distance,
+    manhattan_distance,
+    euclidean_distance_point_vs_segment,
+    point_vs_segment_distance
+)
 from tests.test_all import test_function
 
 
@@ -95,37 +100,37 @@ point_vs_segment_distance_parameters = {
     4: {
         'point': (0, 4),
         'segment': ((-5, 4), (5, 4)),
-        'distance_function': geoformat.manhattan_distance,
+        'distance_function': manhattan_distance,
         'return_value': 0,
     },
     5: {
         'point': (0, 3),
         'segment': ((-5, 4), (5, 4)),
-        'distance_function': geoformat.manhattan_distance,
+        'distance_function': manhattan_distance,
         'return_value': 1
     },
     6: {
         'point': (6, 1),
         'segment': ((-5, 4), (5, 4)),
-        'distance_function': geoformat.manhattan_distance,
+        'distance_function': manhattan_distance,
         'return_value': 4
     },
     7: {
         'point': (6, 3),
         'segment': ((-5, 4), (5, 4)),
-        'distance_function': geoformat.manhattan_distance,
+        'distance_function': manhattan_distance,
         'return_value': 2
     }
 }
 
 # euclidean_distance
-print(test_function(geoformat.euclidean_distance, euclidean_distance_parameters))
+print(test_function(euclidean_distance, euclidean_distance_parameters))
 
 # manhattan_distance
-print(test_function(geoformat.manhattan_distance, manhattan_distance_parameters))
+print(test_function(manhattan_distance, manhattan_distance_parameters))
 
 # euclidean_distance_point_vs_segment
-print(test_function(geoformat.euclidean_distance_point_vs_segment, euclidean_distance_point_vs_segment_parameters))
+print(test_function(euclidean_distance_point_vs_segment, euclidean_distance_point_vs_segment_parameters))
 
 # point_vs_segment_distance
-print(test_function(geoformat.point_vs_segment_distance, point_vs_segment_distance_parameters))
+print(test_function(point_vs_segment_distance, point_vs_segment_distance_parameters))

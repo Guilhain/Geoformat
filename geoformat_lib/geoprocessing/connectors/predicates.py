@@ -1,3 +1,7 @@
+from geoformat_lib.geoprocessing.measure.distance import (
+    euclidean_distance,
+    point_vs_segment_distance
+)
 from geoformat_lib.geoprocessing.connectors.operations import segment_to_bbox
 
 # predicate return :
@@ -22,21 +26,67 @@ from geoformat_lib.geoprocessing.connectors.operations import segment_to_bbox
 # ccw_or_cw_segments
 
 
-def point_intersects_point(point_a, point_b):
+def point_intersects_point(point_a, point_b, tolerance=None):
     """
     Return True if point_a and point_b have sames coordinates
+
+    :param point_a:
+    :param point_b:
+    :param tolerance:
+    :return:
     """
-    return point_a[0] == point_b[0] and point_a[1] == point_b[1]
+    if tolerance:
+        intersects = False
+        distance_point_a_to_point_b = euclidean_distance(point_a=point_a, point_b=point_b)
+        if abs(distance_point_a_to_point_b - tolerance) <= tolerance:
+            intersects = True
+    else:
+        intersects = point_a[0] == point_b[0] and point_a[1] == point_b[1]
+
+    return intersects
 
 
-def point_intersects_segment(point, segment):
+# def point_intersects_segment(point, segment):
+#     """
+#     Test if point intersects a segment
+#     """
+#     if point_position_segment(point, segment) == 'ON':
+#         return True
+#     else:
+#         return False
+
+
+def point_intersects_segment(point, segment, tolerance=None):
     """
     Test if point intersects a segment
+    Optionaly we add the consideration of tolerance to our calculations.
+        Using tolerance is 3x more longer than without.
+
+    How is used tolerance :
+        - we transform point that we want to test to two segments that is perpendicular to input segment. These segments
+         have a total length of twice the tolerance value.
+        - we check if this new perpendiculars segment intersects input segment.
+
+    :param point:
+    :param segment:
+    :param tolerance:
+    :return:
     """
-    if point_position_segment(point, segment) == 'ON':
-        return True
+
+    if tolerance:
+        intersects_value = False
+        # because floating value we must define distance output rounding that match with tolerance rounding
+        distance_point_to_segment = point_vs_segment_distance(point=point, segment=segment)
+        if abs(distance_point_to_segment - tolerance) <= tolerance:
+            intersects_value = True
     else:
-        return False
+        # test if point intersects segment basically
+        if point_position_segment(point, segment) == 'ON':
+            return True
+        else:
+            return False
+
+    return intersects_value
 
 
 def point_intersects_bbox(point, bbox):
@@ -54,7 +104,7 @@ def point_intersects_bbox(point, bbox):
     (point_x, point_y) = point
     (bbox_x_min, bbox_y_min, bbox_x_max, bbox_y_max) = bbox
 
-    return point_x >= bbox_x_min and point_x <= bbox_x_max and point_y >= bbox_y_min and point_y <= bbox_y_max
+    return bbox_x_min <= point_x <= bbox_x_max and bbox_y_min <= point_y <= bbox_y_max
 
 
 def segment_intersects_segment(segment_a, segment_b):
@@ -164,7 +214,6 @@ def segment_intersects_bbox(segment, bbox):
         return False
 
 
-
 def bbox_intersects_bbox(bbox_a, bbox_b):
     """
     This function return a Truth Value Testing (True False) that qualifies the rectangle intersection
@@ -190,7 +239,7 @@ def bbox_intersects_bbox(bbox_a, bbox_b):
     return x_min_a <= x_max_b and x_max_a >= x_min_b and y_min_a <= y_max_b and y_max_a >= y_min_b
 
 
-def ccw_or_cw_segments(segment_a, segment_b, precision=None):
+def ccw_or_cw_segments(segment_a, segment_b):
     """
     Return orientation for two consecutive segments. The second coordinate in segment A must be the same
     that the first segment B coordinate.
@@ -221,7 +270,7 @@ def ccw_or_cw_segments(segment_a, segment_b, precision=None):
             return 'CW'  # ↻
 
 
-def point_position_segment(point, segment, precision=None):
+def point_position_segment(point, segment):
     """
     Return position of point regarding a segment
     :param:
@@ -245,3 +294,69 @@ def point_position_segment(point, segment, precision=None):
             return 'ON'
         else:
             return 'NEITHER'
+
+
+if __name__ == '__main__':
+
+    from tests.geoformat_lib.geoprocessing.connectors.test_predicates import point_intersects_segment_parameters
+    import time
+
+    iteration = 100000
+    now = time.time()
+    for i in range(iteration):
+        for key in point_intersects_segment_parameters:
+            point = point_intersects_segment_parameters[key]['point']
+            segment = point_intersects_segment_parameters[key]['segment']
+            point_vs_segment_distance(point, segment)
+
+    print('distance seule', time.time() - now)
+
+    now = time.time()
+    for i in range(iteration):
+        for key in point_intersects_segment_parameters:
+            point = point_intersects_segment_parameters[key]['point']
+            segment = point_intersects_segment_parameters[key]['segment']
+            point_intersects_segment(point, segment)
+
+    print("fonction sans tolerance 1", time.time() - now)
+
+    now = time.time()
+    # for i in range(iteration):
+    #     for key in point_intersects_segment_parameters:
+    #         point = point_intersects_segment_parameters[key]['point']
+    #         segment = point_intersects_segment_parameters[key]['segment']
+    #         tolerance = point_intersects_segment_parameters[key]['tolerance']
+    #         point_intersects_segment_with_tolerance(point, segment, 0, tolerance_type='segment')
+
+    print("fonction sans tolerance 2", time.time() - now)
+
+    now = time.time()
+    for i in range(iteration):
+        for key in point_intersects_segment_parameters:
+            point = point_intersects_segment_parameters[key]['point']
+            segment = point_intersects_segment_parameters[key]['segment']
+            tolerance = point_intersects_segment_parameters[key]['tolerance']
+            point_intersects_segment(point, segment, 0)
+
+    print("fonction sans tolerance 3", time.time() - now)
+
+
+    now = time.time()
+    # for i in range(iteration):
+    #     for key in point_intersects_segment_parameters:
+    #         point = point_intersects_segment_parameters[key]['point']
+    #         segment = point_intersects_segment_parameters[key]['segment']
+    #         tolerance = point_intersects_segment_parameters[key]['tolerance']
+    #         point_intersects_segment_with_tolerance(point, segment, tolerance, tolerance_type='segment')
+
+    print("tolerance segment", time.time() - now)
+
+    now = time.time()
+    for i in range(iteration):
+        for key in point_intersects_segment_parameters:
+            point = point_intersects_segment_parameters[key]['point']
+            segment = point_intersects_segment_parameters[key]['segment']
+            tolerance = point_intersects_segment_parameters[key]['tolerance']
+            point_intersects_segment(point, segment, tolerance)
+
+    print("tolerance distance", time.time() - now)
