@@ -46,7 +46,15 @@ ogr_cod_field_type_to_geoformat_field_type = {
 }
 
 
-def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False, fields_index=True):
+def features_geometry_type_scan(geolayer_or_feature_list):
+    """
+
+    :return:
+    """
+    pass
+
+
+def features_fields_type_scan(geolayer_or_feature_list, field_name=None, try_to_force_type=False, fields_index=True):
     """
     WARNING
         if try_to_force is True : Date, Time and DateTime type cannot be forced
@@ -85,7 +93,7 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
         # OFTWideStringList = 7
 
 
-    :param geolayer: input geolayer
+    :param geolayer_or_feature_list: input geolayer
     :param field_name: (str/list) field_name that we want to scan. If none we scan all field given in geolayer's
     metadata
     :param try_to_force_type: True if we try to test an other type that given type for field
@@ -281,6 +289,16 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
 
         return field_dict
 
+    # check if input data is geolayer or feature
+    if isinstance(geolayer_or_feature_list, list):
+        is_geolayer = False
+        feature_list = geolayer_or_feature_list
+    elif isinstance(geolayer_or_feature_list, dict):
+        is_geolayer = True
+        feature_list = geolayer_or_feature_list["features"]
+    else:
+        raise Exception('geolayer_or_feature_list must be a list of features or')
+
     # init values
     fields_scan = {}
     field_index = 0
@@ -299,8 +317,9 @@ def geolayer_fields_type_scan(geolayer, field_name=None, try_to_force_type=False
 
     # loop on each features
     fields_name_set = set()
-    for i, i_feat in enumerate(geolayer["features"]):
-        feature = geolayer["features"][i_feat]
+    for i, feature in enumerate(feature_list):
+        if is_geolayer:
+            feature = geolayer_or_feature_list["features"][feature]
         if "attributes" in feature:
             if scan_field_name_for_each_feature:
                 field_name_list = feature["attributes"].keys()
@@ -731,10 +750,13 @@ if __name__ == '__main__':
                                      geolayer_attributes_to_force_only_2
     import pprint
     geolayer = geolayer_attributes_to_force_only_2
-    fields_scan = geolayer_fields_type_scan(geolayer=geolayer, try_to_force_type=True)
+    fields_scan = features_fields_type_scan(geolayer_or_feature_list=geolayer, try_to_force_type=True)
     print("scan result")
     pprint.pprint(fields_scan)
     print()
+
+
+
     geolayer_fields_metadata = fields_scan_to_fields_metadata(fields_scan)
     print('METADATA')
     pprint.pprint(geolayer_fields_metadata)
