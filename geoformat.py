@@ -172,7 +172,7 @@ from geoformat_lib.db.db_request import (
 
 # fields conversion
 from geoformat_lib.conversion.fields_conversion import (
-    geolayer_fields_type_scan,
+    features_fields_type_scan,
     fields_scan_to_fields_metadata
 )
 
