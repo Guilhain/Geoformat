@@ -1,3 +1,4 @@
+import copy
 import sys
 import datetime
 
@@ -29,7 +30,7 @@ geoformat_field_type_to_python_type = {
     'Boolean': bool
 }
 
-ogr_integer_to_field_type = {
+ogr_cod_field_type_to_geoformat_field_type = {
     0: 'Integer',
     1: 'IntegerList',
     2: 'Real',
@@ -696,7 +697,6 @@ def recast_field(geolayer_to_recast,
                             feature_field_name_value = [feature_field_name_value]
 
                 # recast value(s)
-                import copy
                 ori_feature_field_name_value = copy.deepcopy(feature_field_name_value)
                 feature_field_name_value = recast_value(field_value=feature_field_name_value,
                                                         recast_value_to_python_type=recast_to_python_type,
@@ -732,6 +732,9 @@ if __name__ == '__main__':
     import pprint
     geolayer = geolayer_attributes_to_force_only_2
     fields_scan = geolayer_fields_type_scan(geolayer=geolayer, try_to_force_type=True)
+    print("scan result")
+    pprint.pprint(fields_scan)
+    print()
     geolayer_fields_metadata = fields_scan_to_fields_metadata(fields_scan)
     print('METADATA')
     pprint.pprint(geolayer_fields_metadata)
