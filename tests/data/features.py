@@ -72,4 +72,7 @@ feature_structure_alpha_3 = {"attributes": {
         }
 }
 
+
+# FEATURES LIST
+feature_list_attribute_only = [feature_attributes_only]
 feature_list_structure_alpha = [feature_structure_alpha_1, feature_structure_alpha_2, feature_structure_alpha_3]
