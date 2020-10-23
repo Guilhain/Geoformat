@@ -206,7 +206,6 @@ def single_geometry_to_multi_geometry(geometry, bbox=True):
     else:
         output_geometry = geometry_collection
 
-
     return output_geometry
 
 
@@ -720,7 +719,8 @@ def wkb_to_geometry(wkb_geometry, bbox=True):
         elif geo_type == 'Point':
             x_y_b = wkb_geometry[start_idx:]
             # check if empty geometry
-            if (endian_big and x_y_b == b'\x7f\xf8\x00\x00\x00\x00\x00\x00\x7f\xf8\x00\x00\x00\x00\x00\x00') or (not endian_big and x_y_b == b'\x00\x00\x00\x00\x00\x00\xf8\x7f\x00\x00\x00\x00\x00\x00\xf8\x7f'):
+            if (endian_big and x_y_b == b'\x7f\xf8\x00\x00\x00\x00\x00\x00\x7f\xf8\x00\x00\x00\x00\x00\x00') or (
+                    not endian_big and x_y_b == b'\x00\x00\x00\x00\x00\x00\xf8\x7f\x00\x00\x00\x00\x00\x00\xf8\x7f'):
                 coordinates_list = []
             # if not empty geometry get coordinates
             else:
@@ -851,7 +851,8 @@ def wkt_to_geometry(wkt_geometry, bbox=True):
         :return: list with wkt geometries in it
         """
         # make a list of allowed geometry : ordered count here (when we will use find())
-        geometry_type_allowed_in_collection_ordered = ["POINT", "LINESTRING", "POLYGON", "MULTIPOINT", "MULTILINESTRING", "MULTIPOLYGON"]
+        geometry_type_allowed_in_collection_ordered = ["POINT", "LINESTRING", "POLYGON", "MULTIPOINT",
+                                                       "MULTILINESTRING", "MULTIPOLYGON"]
         # create reversed geometry type
         reversed_geotype_list = [geotype[::-1] for geotype in geometry_type_allowed_in_collection_ordered]
 
@@ -883,7 +884,7 @@ def wkt_to_geometry(wkt_geometry, bbox=True):
             geometry_in_collection_list.append(geom)
 
             # resize coordinates_wkt_reversed
-            coordinates_wkt_reversed = coordinates_wkt_reversed[geom_idx+1:]
+            coordinates_wkt_reversed = coordinates_wkt_reversed[geom_idx + 1:]
 
         # reverse list to have original geometries order
         geometry_in_collection_list.reverse()
@@ -1076,3 +1077,20 @@ def force_rhr(polygon_geometry):
         raise Exception('geometry must be POLYGON or MULTIPOLYGON')
 
     return output_geometry
+
+
+def geometry_to_bbox(geometry):
+    """
+    Return bbox of input geometry
+    """
+
+    geometry_collection = geometry_to_geometry_collection(geometry)
+    geometry_bbox = None
+    for geometry in geometry_collection:
+        bbox = coordinates_to_bbox(geometry['coordinates'])
+        if geometry_bbox:
+            geometry_bbox = bbox_union(bbox, geometry_bbox)
+        else:
+            geometry_bbox = bbox
+
+    return geometry_bbox

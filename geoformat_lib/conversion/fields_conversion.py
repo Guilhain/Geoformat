@@ -2,6 +2,11 @@ import copy
 import sys
 import datetime
 
+from geoformat_lib.geoprocessing.geoparameters.bbox import (
+    bbox_union
+)
+from geoformat_lib.conversion.geometry_conversion import geometry_to_bbox
+
 python_type_to_field_type = {
     str: 'String',
     (str, list): 'StringList',
@@ -46,12 +51,59 @@ ogr_cod_field_type_to_geoformat_field_type = {
 }
 
 
-def features_geometry_type_scan(geolayer_or_feature_list):
+def features_geometry_ref_scan(geolayer_or_feature_list, extent=True):
     """
 
     :return:
     """
-    pass
+    geometry_type_set = set([])
+
+    # check if input data is geolayer or feature
+    if isinstance(geolayer_or_feature_list, list):
+        is_geolayer = False
+        feature_list = geolayer_or_feature_list
+    elif isinstance(geolayer_or_feature_list, dict):
+        is_geolayer = True
+        feature_list = geolayer_or_feature_list["features"]
+    else:
+        raise Exception('geolayer_or_feature_list must be a list of features or')
+
+    extent_value = None
+    for i, feature in enumerate(feature_list):
+        if is_geolayer:
+            feature = geolayer_or_feature_list["features"][feature]
+
+        # check if geometry
+        if "geometry" in feature:
+            geometry = feature["geometry"]
+            # get geometry type
+            geometry_type = geometry['type']
+            geometry_type_set.update(geometry_type)
+
+            # if extent option in True
+            if extent:
+                if 'bbox' in feature:
+                    bbox = feature['bbox']
+                else:
+                    bbox = geometry_to_bbox(geometry)
+                # compute extent
+                if extent_value:
+                        extent_value = bbox_union(bbox, extent)
+                else:
+                    extent_value = bbox
+
+    # create geometry ref metadata dict
+    geometry_return = {'type': list(geometry_type_set)}
+
+    if len(geometry_type_set) == 1:
+        geometry_return['type'] = geometry_return['type'][0]
+
+    # update extent
+    if extent:
+        geometry_return['extent'] = extent_value
+
+    return geometry_return
+
 
 
 def features_fields_type_scan(geolayer_or_feature_list, field_name=None, try_to_force_type=False, fields_index=True):
@@ -758,8 +810,10 @@ if __name__ == '__main__':
 
 
     geolayer_fields_metadata = fields_scan_to_fields_metadata(fields_scan)
-    print('METADATA')
+    print('Fields METADATA')
     pprint.pprint(geolayer_fields_metadata)
+
+    pprint.pprint()
     if geolayer_fields_metadata:
         if 'metadata' not in geolayer:
             geolayer['metadata'] = {}
