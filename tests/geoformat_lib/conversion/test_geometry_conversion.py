@@ -9,7 +9,8 @@ from geoformat_lib.conversion.geometry_conversion import (
     geometry_to_wkb,
     wkt_to_geometry,
     geometry_to_wkt,
-    force_rhr
+    force_rhr,
+    geometry_to_bbox
 )
 
 from tests.data.geometries import (
@@ -1338,6 +1339,68 @@ force_rhr_parameters = {
     }
 }
 
+geometry_to_bbox_parameters = {
+    0: {
+        "geometry": POINT,
+        "return_value": (-115.81, 37.24, -115.81, 37.24)
+    },
+    1: {
+        "geometry": POINT_EMPTY,
+        "return_value": ()
+    },
+    2: {
+        "geometry": LINESTRING,
+        "return_value": (8.919, 44.4074, 8.923, 44.4075)
+    },
+    3: {
+        "geometry": LINESTRING_EMPTY,
+        "return_value": ()
+    },
+    4: {
+        "geometry": POLYGON,
+        "return_value": (-120.43, -20.28, 23.194, 57.322)
+    },
+    5: {
+        "geometry": POLYGON_EMPTY,
+        "return_value": ()
+    },
+    6: {
+        "geometry": MULTIPOINT,
+        "return_value": (-157.97, 19.61, -155.52, 21.46)
+    },
+    7: {
+        "geometry": MULTIPOINT_EMPTY,
+        "return_value": ()
+    },
+    8: {
+        "geometry": MULTILINESTRING,
+        "return_value": (-130.95, -34.25, 23.15, 77.95)
+    },
+    9: {
+        "geometry": MULTILINESTRING_EMPTY,
+        "return_value": ()
+    },
+    10: {
+        "geometry": MULTIPOLYGON,
+        "return_value": (-130.91, -34.29, 35.12, 77.91)
+    },
+    11: {
+        "geometry": MULTIPOLYGON_EMPTY,
+        "return_value": ()
+    },
+    12: {
+        "geometry": GEOMETRYCOLLECTION,
+        "return_value": (-157.97, -34.29, 35.12, 77.95)
+    },
+    13: {
+        "geometry": GEOMETRYCOLLECTION_EMPTY,
+        "return_value": ()
+    },
+    14: {
+        "geometry": GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES,
+        "return_value": (-130.95, -34.25, 23.194, 77.95)
+    },
+}
 
 # geometry_type_to_2d_geometry_type
 print(test_function(geometry_type_to_2d_geometry_type, geometry_type_to_2d_geometry_type_parameters))
@@ -1371,3 +1434,7 @@ print(test_function(wkt_to_geometry, wkt_to_geometry_parameters))
 
 # force_rhr
 print(test_function(force_rhr, force_rhr_parameters))
+
+# geometry_to_bbox_parameters
+print(test_function(geometry_to_bbox, geometry_to_bbox_parameters))
+
