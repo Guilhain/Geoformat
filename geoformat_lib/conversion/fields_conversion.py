@@ -790,16 +790,23 @@ def recast_field(geolayer_to_recast,
 def feature_list_to_geolayer(feature_list):
     # TODO put in geolayer_conversion.py file
     # Aims :
-    # get features attributes informations
-    # get features geometries informations
+    # get features attributes
+    # get features geometries
     pass
 
 
 if __name__ == '__main__':
 
-    from tests.data.geolayers import geolayer_attributes_only, \
-                                     geolayer_attributes_to_force_only, \
-                                     geolayer_attributes_to_force_only_2
+    from tests.data.geolayers import (
+        geolayer_attributes_only,
+        geolayer_attributes_to_force_only,
+        geolayer_attributes_to_force_only_2
+                                      )
+    from tests.data.features import (
+        feature_list_attribute_only,
+        feature_list_structure_alpha
+    )
+
     import pprint
     geolayer = geolayer_attributes_to_force_only_2
     fields_scan = features_fields_type_scan(geolayer_or_feature_list=geolayer, try_to_force_type=True)
