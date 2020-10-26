@@ -17,6 +17,7 @@ from tests.data.features import (
 
 from geoformat_lib.conversion.fields_conversion import (
     features_geometry_ref_scan,
+    geometries_scan_to_metadata,
     features_fields_type_scan,
     fields_scan_to_fields_metadata
 )
@@ -72,6 +73,73 @@ features_geometry_ref_scan_parameters = {
         'geolayer_or_feature_list': feature_list_geometry_only_with_all_geometries,
         'extent': True,
         'return_value': {'type': {'Point', 'LineString', 'Polygon', 'MultiPoint', 'MultiLineString', 'MultiPolygon', 'GeometryCollection'}, "extent": (-157.97, -34.29, 35.12, 77.95)},
+    }
+}
+
+geometries_scan_to_metadata_parameters = {
+    0: {
+        "geometry_scan": {'type': {'Polygon', 'MultiPolygon'}, "extent": None},
+        "srs": None,
+        "return_value": {'type': {'Polygon', 'MultiPolygon'}}
+    },
+    1: {
+        "geometry_scan": {'type': {'Polygon', 'MultiPolygon'}, "extent": None},
+        "srs": None,
+        "return_value":  {'type': {'Polygon', 'MultiPolygon'}}
+    },
+    2: {
+        "geometry_scan": {'type': None, "extent": None},
+        "srs": None,
+        "return_value": None
+    },
+    3: {
+        "geometry_scan": {'type': {'Polygon'}, "extent": None},
+        "srs": None,
+        "return_value":  {'type': {'Polygon'}}
+    },
+    4: {
+        "geometry_scan": {'type': {'Point', 'LineString', 'Polygon', 'MultiPoint', 'MultiLineString', 'MultiPolygon', 'GeometryCollection'}, "extent": None},
+        "srs": None,
+        "return_value": {'type': {'Point', 'LineString', 'Polygon', 'MultiPoint', 'MultiLineString', 'MultiPolygon', 'GeometryCollection'}}
+    },
+    5: {
+        "geometry_scan": {'type': {'Polygon', 'MultiPolygon'}, "extent": None},
+        "srs": None,
+        "return_value": {'type': {'Polygon', 'MultiPolygon'}}
+    },
+    6: {
+        "geometry_scan": {'type': {'Polygon', 'MultiPolygon'}, "extent": (124277.0, 6050136.0, 1242213.0, 7110430.0)},
+        "srs": None,
+        "return_value": {'type': {'Polygon', 'MultiPolygon'}, "extent": (124277.0, 6050136.0, 1242213.0, 7110430.0)}
+    },
+    7: {
+        "geometry_scan": {'type': None, "extent": None},
+        "srs": None,
+        "return_value": None
+    },
+    8: {
+        "geometry_scan": {'type': {'Polygon'}, "extent": (382932.0, 6743442.0, 790134.0, 6997000.0)},
+        "srs": None,
+        "return_value":  {'type': {'Polygon'}, "extent": (382932.0, 6743442.0, 790134.0, 6997000.0)}
+    },
+    9: {
+        "geometry_scan": {'type': {'Point', 'LineString', 'Polygon', 'MultiPoint', 'MultiLineString', 'MultiPolygon', 'GeometryCollection'}, "extent": (-157.97, -34.29, 35.12, 77.95)},
+        "srs": None,
+        "return_value": {'type': {'Point', 'LineString', 'Polygon', 'MultiPoint', 'MultiLineString', 'MultiPolygon', 'GeometryCollection'}, "extent": (-157.97, -34.29, 35.12, 77.95)}
+    },
+    10: {
+        "geometry_scan": {'type': {'Polygon', 'MultiPolygon'}, "extent": (124277.0, 6050136.0, 1242213.0, 7110430.0)},
+        "srs": 2154,
+        "return_value": {'type': {'Polygon', 'MultiPolygon'},
+                         "extent": (124277.0, 6050136.0, 1242213.0, 7110430.0),
+                         "srs": 2154}
+    },
+    11: {
+        "geometry_scan": {'type': {'Point', 'LineString', 'Polygon', 'MultiPoint', 'MultiLineString', 'MultiPolygon', 'GeometryCollection'}, "extent": (-157.97, -34.29, 35.12, 77.95)},
+        "srs": 4326,
+        "return_value": {'type': {'Point', 'LineString', 'Polygon', 'MultiPoint', 'MultiLineString', 'MultiPolygon', 'GeometryCollection'},
+                         "extent": (-157.97, -34.29, 35.12, 77.95),
+                         "srs": 4326}
     }
 }
 
@@ -2166,6 +2234,9 @@ fields_scan_to_fields_metadata_parameters = {
 
 # features_geometry_ref_scan
 print(test_function(features_geometry_ref_scan, features_geometry_ref_scan_parameters))
+
+# geometries_scan_to_metadata
+print(test_function(geometries_scan_to_metadata, geometries_scan_to_metadata_parameters))
 
 # features_fields_type_scan
 print(test_function(features_fields_type_scan, features_fields_type_scan_parameters))
