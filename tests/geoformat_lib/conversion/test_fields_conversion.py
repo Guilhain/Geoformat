@@ -2,18 +2,78 @@ import datetime
 
 from tests.test_all import test_function
 from tests.data.geolayers import (
+    geolayer_geometry_only,
+    geolayer_data_and_geometry,
+    geolayer_data_only,
     geolayer_attributes_only,
     geolayer_attributes_to_force_only,
 )
 from tests.data.features import (
     feature_list_attribute_only,
-    feature_list_structure_alpha
+    feature_list_structure_alpha,
+    feature_list_geometry_only,
+    feature_list_geometry_only_with_all_geometries
 )
 
 from geoformat_lib.conversion.fields_conversion import (
+    features_geometry_ref_scan,
     features_fields_type_scan,
     fields_scan_to_fields_metadata
 )
+
+
+features_geometry_ref_scan_parameters = {
+    0: {
+        'geolayer_or_feature_list': geolayer_geometry_only,
+        'extent': False,
+        'return_value': {'type': {'Polygon', 'MultiPolygon'}, "extent": None},
+    },
+    1: {
+        'geolayer_or_feature_list': geolayer_data_and_geometry,
+        'extent': False,
+        'return_value': {'type': {'Polygon', 'MultiPolygon'}, "extent": None},
+    },
+    2: {
+        'geolayer_or_feature_list': geolayer_data_only,
+        'extent': False,
+        'return_value': {'type': None, "extent": None},
+    },
+    3: {
+        'geolayer_or_feature_list': feature_list_geometry_only,
+        'extent': False,
+        'return_value': {'type': {'Polygon'}, "extent": None},
+    },
+    4: {
+        'geolayer_or_feature_list': feature_list_geometry_only_with_all_geometries,
+        'extent': False,
+        'return_value': {'type': {'Point', 'LineString', 'Polygon', 'MultiPoint', 'MultiLineString', 'MultiPolygon', 'GeometryCollection'}, "extent": None},
+    },
+    5: {
+        'geolayer_or_feature_list': geolayer_geometry_only,
+        'extent': False,
+        'return_value': {'type': {'Polygon', 'MultiPolygon'}, "extent": None},
+    },
+    6: {
+        'geolayer_or_feature_list': geolayer_data_and_geometry,
+        'extent': True,
+        'return_value': {'type': {'Polygon', 'MultiPolygon'}, "extent": (124277.0, 6050136.0, 1242213.0, 7110430.0)},
+    },
+    7: {
+        'geolayer_or_feature_list': geolayer_data_only,
+        'extent': True,
+        'return_value': {'type': None, "extent": None},
+    },
+    8: {
+        'geolayer_or_feature_list': feature_list_geometry_only,
+        'extent': True,
+        'return_value': {'type': {'Polygon'}, "extent": (382932.0, 6743442.0, 790134.0, 6997000.0)},
+    },
+    9: {
+        'geolayer_or_feature_list': feature_list_geometry_only_with_all_geometries,
+        'extent': True,
+        'return_value': {'type': {'Point', 'LineString', 'Polygon', 'MultiPoint', 'MultiLineString', 'MultiPolygon', 'GeometryCollection'}, "extent": (-157.97, -34.29, 35.12, 77.95)},
+    }
+}
 
 features_fields_type_scan_parameters = {
     0: {
@@ -2103,6 +2163,9 @@ fields_scan_to_fields_metadata_parameters = {
         },
     },
 }
+
+# features_geometry_ref_scan
+print(test_function(features_geometry_ref_scan, features_geometry_ref_scan_parameters))
 
 # features_fields_type_scan
 print(test_function(features_fields_type_scan, features_fields_type_scan_parameters))
