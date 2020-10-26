@@ -78,7 +78,7 @@ def features_geometry_ref_scan(geolayer_or_feature_list, extent=True):
             geometry = feature["geometry"]
             # get geometry type
             geometry_type = geometry['type']
-            geometry_type_set.update(geometry_type)
+            geometry_type_set.update([geometry_type])
 
             # if extent option in True
             if extent:
@@ -88,19 +88,17 @@ def features_geometry_ref_scan(geolayer_or_feature_list, extent=True):
                     bbox = geometry_to_bbox(geometry)
                 # compute extent
                 if extent_value:
-                        extent_value = bbox_union(bbox, extent)
+                        extent_value = bbox_union(bbox, extent_value)
                 else:
                     extent_value = bbox
 
     # create geometry ref metadata dict
-    geometry_return = {'type': list(geometry_type_set)}
-
-    if len(geometry_type_set) == 1:
-        geometry_return['type'] = geometry_return['type'][0]
+    if not geometry_type_set:
+        geometry_type_set = None
+    geometry_return = {'type': geometry_type_set}
 
     # update extent
-    if extent:
-        geometry_return['extent'] = extent_value
+    geometry_return['extent'] = extent_value
 
     return geometry_return
 
@@ -611,6 +609,10 @@ def fields_scan_to_fields_metadata(fields_scan):
     return fields_metadata
 
 
+def geometries_scan_to_metadata(geometry_scan):
+    pass
+
+
 def recast_field(geolayer_to_recast,
                  field_name_to_recast,
                  recast_to_geoformat_type=None,
@@ -814,13 +816,13 @@ if __name__ == '__main__':
     pprint.pprint(fields_scan)
     print()
 
-
-
     geolayer_fields_metadata = fields_scan_to_fields_metadata(fields_scan)
-    print('Fields METADATA')
+    print('METADATA')
+    print('fields')
     pprint.pprint(geolayer_fields_metadata)
-
-    pprint.pprint()
+    print('geometry')
+    geolayer_geometry_metadata= features_geometry_ref_scan(geolayer)
+    pprint.pprint(geolayer_geometry_metadata)
     if geolayer_fields_metadata:
         if 'metadata' not in geolayer:
             geolayer['metadata'] = {}
