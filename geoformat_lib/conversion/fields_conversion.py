@@ -95,13 +95,32 @@ def features_geometry_ref_scan(geolayer_or_feature_list, extent=True):
     # create geometry ref metadata dict
     if not geometry_type_set:
         geometry_type_set = None
-    geometry_return = {'type': geometry_type_set}
 
-    # update extent
-    geometry_return['extent'] = extent_value
+    geometry_return = {'type': geometry_type_set, 'extent': extent_value}
 
     return geometry_return
 
+
+def geometries_scan_to_metadata(geometry_scan, srs=None):
+    """
+    Crete geometry ref metadata dict from geometry scan get from features_geometry_ref_scan
+
+    :param geometry_scan:
+    :param extent:
+    :return:
+    """
+
+    if geometry_scan['type']:
+        geometry_metadata = {'type': geometry_scan['type']}
+        if 'extent' in geometry_scan:
+            if geometry_scan['extent']:
+                geometry_metadata['extent'] = geometry_scan['extent']
+        if srs:
+            geometry_metadata['srs'] = srs
+    else:
+        geometry_metadata = None
+
+    return geometry_metadata
 
 
 def features_fields_type_scan(geolayer_or_feature_list, field_name=None, try_to_force_type=False, fields_index=True):
@@ -609,10 +628,6 @@ def fields_scan_to_fields_metadata(fields_scan):
     return fields_metadata
 
 
-def geometries_scan_to_metadata(geometry_scan):
-    pass
-
-
 def recast_field(geolayer_to_recast,
                  field_name_to_recast,
                  recast_to_geoformat_type=None,
@@ -727,11 +742,6 @@ def recast_field(geolayer_to_recast,
     # write output metadata in geolayer
     if input_metadata != output_metadata:
         geolayer['metadata']['fields'][field_name_to_recast] = output_metadata
-        # TODO delete below
-        print("""new metadata : 
-                from {input_metadata}
-                to {output_metadata}""".format(input_metadata=input_metadata, output_metadata=output_metadata))
-        raise
 
     # rename field
     if rename_to != field_name_to_recast:
@@ -847,6 +857,5 @@ if __name__ == '__main__':
                                         recast_to_geoformat_type=recast_to_type,
                                         resize_width=resize_width,
                                         resize_precision=resize_precision)
-                                        # in_list=field_dict['field_list']) # TODO remove
         print('FEATURES')
         pprint.pprint(geolayer['features'])
