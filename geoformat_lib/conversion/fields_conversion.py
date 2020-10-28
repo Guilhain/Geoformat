@@ -123,7 +123,7 @@ def geometries_scan_to_metadata(geometry_scan, srs=None):
     return geometry_metadata
 
 
-def features_fields_type_scan(geolayer_or_feature_list, field_name=None, try_to_force_type=False, fields_index=True):
+def features_fields_type_scan(geolayer_or_feature_list, field_name_filter=None, try_to_force_type=False, fields_index=True):
     """
     WARNING
         if try_to_force is True : Date, Time and DateTime type cannot be forced
@@ -163,7 +163,7 @@ def features_fields_type_scan(geolayer_or_feature_list, field_name=None, try_to_
 
 
     :param geolayer_or_feature_list: input geolayer
-    :param field_name: (str/list) field_name that we want to scan. If none we scan all field given in geolayer's
+    :param field_name_filter: (str/list) field_name that we want to scan. If none we scan all field given in geolayer's
     metadata
     :param try_to_force_type: True if we try to test an other type that given type for field
     :return: dict with field types parameters
@@ -373,12 +373,12 @@ def features_fields_type_scan(geolayer_or_feature_list, field_name=None, try_to_
     field_index = 0
 
     scan_field_name_for_each_feature = True
-    if field_name:
+    if field_name_filter:
         scan_field_name_for_each_feature = False
-        if isinstance(field_name, str):
-            field_name_list = [field_name]
-        elif isinstance(field_name, (list, tuple, set)):
-            field_name_list = list(field_name)
+        if isinstance(field_name_filter, str):
+            field_name_list = [field_name_filter]
+        elif isinstance(field_name_filter, (list, tuple, set)):
+            field_name_list = list(field_name_filter)
         else:
             raise Exception('field_name must be string value or list')
     else:
@@ -392,11 +392,11 @@ def features_fields_type_scan(geolayer_or_feature_list, field_name=None, try_to_
         if "attributes" in feature:
             if scan_field_name_for_each_feature:
                 field_name_list = feature["attributes"].keys()
-            for i_field, field_name in enumerate(field_name_list):
+            for i_field, field_name_filter in enumerate(field_name_list):
                 # first apparition initialise dico
-                if field_name not in fields_name_set:
-                    fields_name_set.update({field_name})
-                    fields_scan[field_name] = {
+                if field_name_filter not in fields_name_set:
+                    fields_name_set.update({field_name_filter})
+                    fields_scan[field_name_filter] = {
                         "values_in_list": False,
                         "values_out_list": False,
                         "field_list": False,
@@ -413,20 +413,20 @@ def features_fields_type_scan(geolayer_or_feature_list, field_name=None, try_to_
                     # if we create a new field_name in dict not at first feature that means
                     # that for the previous entities the value of the field was None.
                     if i != 0:
-                        fields_scan[field_name]['NoneValue'] = True
+                        fields_scan[field_name_filter]['NoneValue'] = True
                     if try_to_force_type is True:
-                        fields_scan[field_name]['force_type'] = True
+                        fields_scan[field_name_filter]['force_type'] = True
                     # save field field_index
                     field_index += 1
 
                 # if field_name is in feature we deduce type of field value
-                if field_name in feature["attributes"]:
-                    feature_field_value = feature["attributes"][field_name]
-                    fields_scan[field_name] = define_field_type(field_dict=fields_scan[field_name],
-                                                                field_value=feature_field_value,
-                                                                field_try_to_force_type=try_to_force_type)
+                if field_name_filter in feature["attributes"]:
+                    feature_field_value = feature["attributes"][field_name_filter]
+                    fields_scan[field_name_filter] = define_field_type(field_dict=fields_scan[field_name_filter],
+                                                                       field_value=feature_field_value,
+                                                                       field_try_to_force_type=try_to_force_type)
                 else:
-                    fields_scan[field_name]['NoneValue'] = True
+                    fields_scan[field_name_filter]['NoneValue'] = True
 
             # test if missing field name
             if scan_field_name_for_each_feature:
@@ -436,7 +436,7 @@ def features_fields_type_scan(geolayer_or_feature_list, field_name=None, try_to_
                         fields_scan[missing_field_name]['NoneValue'] = True
 
     # deduce output field type
-    for field_name in fields_scan:
+    for field_name_filter in fields_scan:
         if try_to_force_type is True:
             # WARNING
             # When try_to_force_type is TRUE
@@ -446,61 +446,61 @@ def features_fields_type_scan(geolayer_or_feature_list, field_name=None, try_to_
             field_type_set = {}
 
             # numeric fields (float and int)
-            if float not in fields_scan[field_name]['tmp_field_type'] and int in fields_scan[field_name]['tmp_field_type']:
+            if float not in fields_scan[field_name_filter]['tmp_field_type'] and int in fields_scan[field_name_filter]['tmp_field_type']:
                 field_type_set = {float}
                 str_force = False
-            if int not in fields_scan[field_name]['tmp_field_type']:
+            if int not in fields_scan[field_name_filter]['tmp_field_type']:
                 field_type_set = {int}
-                fields_scan[field_name]['field_precision'] = 0
+                fields_scan[field_name_filter]['field_precision'] = 0
                 str_force = False
             # bytes
-            if bytes in fields_scan[field_name]['tmp_field_type'] and float in fields_scan[field_name][
-                'tmp_field_type'] and int in fields_scan[field_name]['tmp_field_type'] and len(fields_scan[field_name][
+            if bytes in fields_scan[field_name_filter]['tmp_field_type'] and float in fields_scan[field_name_filter][
+                'tmp_field_type'] and int in fields_scan[field_name_filter]['tmp_field_type'] and len(fields_scan[field_name_filter][
                 'tmp_field_type']) == 3:
                 field_type_set = {bytes}
                 str_force = False
 
             # datetime / date and time type
-            if len(fields_scan[field_name]['tmp_field_type']) == 1:
-                if datetime.date in fields_scan[field_name]['tmp_field_type']:
+            if len(fields_scan[field_name_filter]['tmp_field_type']) == 1:
+                if datetime.date in fields_scan[field_name_filter]['tmp_field_type']:
                     field_type_set = {datetime.date}
                     str_force = False
-                elif datetime.datetime in fields_scan[field_name]['tmp_field_type']:
+                elif datetime.datetime in fields_scan[field_name_filter]['tmp_field_type']:
                     field_type_set = {datetime.datetime}
                     str_force = False
-                elif datetime.time in fields_scan[field_name]['tmp_field_type']:
+                elif datetime.time in fields_scan[field_name_filter]['tmp_field_type']:
                     field_type_set = {datetime.time}
                     str_force = False
-                elif bool in fields_scan[field_name]['tmp_field_type']:
+                elif bool in fields_scan[field_name_filter]['tmp_field_type']:
                     field_type_set = {bool}
                     str_force = False
 
-            if fields_scan[field_name]['values_in_list'] is True and fields_scan[field_name]['values_out_list'] is True:
+            if fields_scan[field_name_filter]['values_in_list'] is True and fields_scan[field_name_filter]['values_out_list'] is True:
                 str_force = True
 
             # force in str
             if str_force is True:
                 field_type_set = {str}
-            fields_scan[field_name]['tmp_field_type'] = field_type_set
+            fields_scan[field_name_filter]['tmp_field_type'] = field_type_set
 
         # if try_to_force is False
         else:
-            if len(fields_scan[field_name]['tmp_field_type']) > 1:
-                fields_scan[field_name]['field_recast'] = True
+            if len(fields_scan[field_name_filter]['tmp_field_type']) > 1:
+                fields_scan[field_name_filter]['field_recast'] = True
 
-                if str in fields_scan[field_name]['tmp_field_type']:
-                    fields_scan[field_name]['tmp_field_type'] = {str}
+                if str in fields_scan[field_name_filter]['tmp_field_type']:
+                    fields_scan[field_name_filter]['tmp_field_type'] = {str}
                 else:
-                    if bool in fields_scan[field_name]['tmp_field_type'] and int in fields_scan[field_name][
+                    if bool in fields_scan[field_name_filter]['tmp_field_type'] and int in fields_scan[field_name_filter][
                         'tmp_field_type']:
-                        fields_scan[field_name]['tmp_field_type'] = {int}
+                        fields_scan[field_name_filter]['tmp_field_type'] = {int}
 
-                    if float in fields_scan[field_name]['tmp_field_type'] and \
-                            int in fields_scan[field_name]['tmp_field_type'] and \
-                            len(fields_scan[field_name]['tmp_field_type']) == 2:
-                        fields_scan[field_name]['tmp_field_type'] = {float}
+                    if float in fields_scan[field_name_filter]['tmp_field_type'] and \
+                            int in fields_scan[field_name_filter]['tmp_field_type'] and \
+                            len(fields_scan[field_name_filter]['tmp_field_type']) == 2:
+                        fields_scan[field_name_filter]['tmp_field_type'] = {float}
                     else:
-                        fields_scan[field_name]['tmp_field_type'] = {str}
+                        fields_scan[field_name_filter]['tmp_field_type'] = {str}
 
     # Rescan all fields data and determine :
     # - deduce final type of data in field and delete field with only None value
@@ -508,18 +508,18 @@ def features_fields_type_scan(geolayer_or_feature_list, field_name=None, try_to_
     # - field's data must be recast
 
     # write final type field and delete field with only None value ('reindex other field is necessary')
-    for field_name, field_name_dict in fields_scan.items():
+    for field_name_filter, field_name_dict in fields_scan.items():
         # field type
         if len(field_name_dict['tmp_field_type']) == 0:
             idx = field_name_dict['tmp_field_type']['field_index']
-            print('None field', field_name, idx)
+            print('None field', field_name_filter, idx)
             # TODO add option for None field /  delete field and reindex field index
 
         field_type = list(field_name_dict['tmp_field_type'])[0]
         field_name_dict['field_type'] = field_type
 
     # list
-    for field_name, field_name_dict in fields_scan.items():
+    for field_name_filter, field_name_dict in fields_scan.items():
         type_list = False
         if field_name_dict['field_type'] in {str, int, float}:
             if field_name_dict['values_in_list'] is True and field_name_dict['values_out_list'] is False:
@@ -528,7 +528,7 @@ def features_fields_type_scan(geolayer_or_feature_list, field_name=None, try_to_
         field_name_dict['field_list'] = type_list
 
     # determine if field must be recast
-    for field_name, field_name_dict in fields_scan.items():
+    for field_name_filter, field_name_dict in fields_scan.items():
         if len(field_name_dict['native_type']) > 1 or \
                 field_name_dict['native_type'] != field_name_dict['tmp_field_type']:
             field_name_dict['field_recast'] = True
@@ -540,7 +540,7 @@ def features_fields_type_scan(geolayer_or_feature_list, field_name=None, try_to_
                 raise Exception('field_type must be change to str')
 
     # del non output key in dict
-    for field_name, field_name_dict in fields_scan.items():
+    for field_name_filter, field_name_dict in fields_scan.items():
         del field_name_dict['tmp_field_type']
         if fields_index is False:
             del field_name_dict['field_index']
@@ -739,14 +739,14 @@ def recast_field(geolayer_to_recast,
         if 'index' in input_metadata:
             output_metadata["index"] = input_metadata['index']
 
-    # write output metadata in geolayer
+    # write output metadata in geolayer_to_recast
     if input_metadata != output_metadata:
-        geolayer['metadata']['fields'][field_name_to_recast] = output_metadata
+        geolayer_to_recast['metadata']['fields'][field_name_to_recast] = output_metadata
 
     # rename field
     if rename_to != field_name_to_recast:
-        geolayer['metadata']['fields'][rename_to] = geolayer['metadata']['fields'][field_name_to_recast]
-        del geolayer['metadata']['fields'][field_name_to_recast]
+        geolayer_to_recast['metadata']['fields'][rename_to] = geolayer_to_recast['metadata']['fields'][field_name_to_recast]
+        del geolayer_to_recast['metadata']['fields'][field_name_to_recast]
 
     # define python type to recast
     recast_to_python_type = geoformat_field_type_to_python_type[output_metadata['type']]
@@ -799,46 +799,46 @@ def recast_field(geolayer_to_recast,
     return geolayer_to_recast
 
 
-def feature_list_to_geolayer(feature_list):
+def feature_list_to_geolayer(feature_list, geolayer_name, field_name_filter=None, force_field_conversion=False, extent=False, srs=None):
     # TODO put in geolayer_conversion.py file
     # Aims :
-    # get features attributes
-    # get features geometries
-    pass
 
+    # create empty geolayer
+    geolayer = {
+        "metadata": {
+            "name": geolayer_name
+        },
+        "features": {
 
-if __name__ == '__main__':
+        }
+    }
 
-    from tests.data.geolayers import (
-        geolayer_attributes_only,
-        geolayer_attributes_to_force_only,
-        geolayer_attributes_to_force_only_2
-                                      )
-    from tests.data.features import (
-        feature_list_attribute_only,
-        feature_list_structure_alpha
-    )
+    # metadata
+    # get geometry metadata
+    features_geometries_scan = features_geometry_ref_scan(geolayer_or_feature_list=feature_list, extent=extent)
+    geolayer_geometry_metadata = geometries_scan_to_metadata(geometry_scan=features_geometries_scan, srs=srs)
 
-    import pprint
-    geolayer = geolayer_attributes_to_force_only_2
-    fields_scan = features_fields_type_scan(geolayer_or_feature_list=geolayer, try_to_force_type=True)
-    print("scan result")
-    pprint.pprint(fields_scan)
-    print()
+    # get fields metadata
+    features_fields_scan = features_fields_type_scan(geolayer_or_feature_list=feature_list,
+                                                     field_name_filter=field_name_filter,
+                                                     try_to_force_type=force_field_conversion,
+                                                     fields_index=True)
+    geolayer_fields_metadata = fields_scan_to_fields_metadata(fields_scan=features_fields_scan)
 
-    geolayer_fields_metadata = fields_scan_to_fields_metadata(fields_scan)
-    print('METADATA')
-    print('fields')
-    pprint.pprint(geolayer_fields_metadata)
-    print('geometry')
-    geolayer_geometry_metadata= features_geometry_ref_scan(geolayer)
-    pprint.pprint(geolayer_geometry_metadata)
+    # add metadata to geolayer
+    if geolayer_geometry_metadata:
+        geolayer['metadata']['geometry_ref'] = geolayer_geometry_metadata
     if geolayer_fields_metadata:
-        if 'metadata' not in geolayer:
-            geolayer['metadata'] = {}
         geolayer['metadata']['fields'] = geolayer_fields_metadata
-        # try to recast fields (if necessary)
-        for field_name, field_dict in fields_scan.items():
+
+    # add feature to geolayer
+    for i_feat, feature in enumerate(feature_list):
+        geolayer['features'][i_feat] = copy.deepcopy(feature)
+
+
+    # recast field if necessary
+    if geolayer_fields_metadata:
+        for field_name, field_dict in features_fields_scan.items():
             if field_dict['field_recast'] is True:
                 # define type to recast
                 recast_tuple = field_dict['field_type']
@@ -857,5 +857,59 @@ if __name__ == '__main__':
                                         recast_to_geoformat_type=recast_to_type,
                                         resize_width=resize_width,
                                         resize_precision=resize_precision)
-        print('FEATURES')
-        pprint.pprint(geolayer['features'])
+
+
+
+if __name__ == '__main__':
+
+    from geoformat_lib.explore_data.print_data import print_features_data_table
+
+    from tests.data.geolayers import (
+        geolayer_attributes_only,
+        geolayer_attributes_to_force_only,
+        geolayer_attributes_to_force_only_2
+                                      )
+    from tests.data.features import (
+        feature_list_attribute_only,
+        feature_list_structure_alpha
+    )
+
+    # geolayer = geolayer_attributes_to_force_only_2
+    # fields_scan = features_fields_type_scan(geolayer_or_feature_list=geolayer, try_to_force_type=True)
+    # geolayer_fields_metadata = fields_scan_to_fields_metadata(fields_scan)
+    # geometries_scan = features_geometry_ref_scan(geolayer)
+    # geolayer_geometry_metadata = geometries_scan_to_metadata(geometries_scan)
+
+    geolayer = feature_list_to_geolayer(feature_list_structure_alpha,
+                                        geolayer_name='new_geolayer',
+                                        force_field_conversion=True)
+    print(geolayer.keys())
+    print(print_features_data_table(geolayer))
+
+
+    # if geolayer_fields_metadata:
+    #     if 'metadata' not in geolayer:
+    #         geolayer['metadata'] = {}
+    #     geolayer['metadata']['fields'] = geolayer_fields_metadata
+    #     # try to recast fields (if necessary)
+    #     for field_name, field_dict in fields_scan.items():
+    #         if field_dict['field_recast'] is True:
+    #             # define type to recast
+    #             recast_tuple = field_dict['field_type']
+    #             if field_dict['field_list']:
+    #                 recast_tuple = (recast_tuple, list)
+    #             recast_to_type = python_type_to_field_type[recast_tuple]
+    #             # resize width to recast
+    #             resize_width = field_dict['field_width']
+    #             # resize precision to recast
+    #             resize_precision = field_dict['field_precision']
+    #             print()
+    #             print('RECAST', field_name, field_dict)
+    #             print('RECAST TO', recast_to_type)
+    #             geolayer = recast_field(geolayer_to_recast=geolayer,
+    #                                     field_name_to_recast=field_name,
+    #                                     recast_to_geoformat_type=recast_to_type,
+    #                                     resize_width=resize_width,
+    #                                     resize_precision=resize_precision)
+    #     print('FEATURES')
+    #     pprint.pprint(geolayer['features'])
