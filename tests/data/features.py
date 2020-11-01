@@ -74,7 +74,8 @@ feature_structure_alpha_2 = {"attributes": {
         }
 }
 
-feature_structure_alpha_3 = {"attributes": {
+feature_structure_alpha_3 = {
+    "attributes": {
             "field_integer": 149.,
             "field_integer_list": [987, 2345.],
             "field_real": 8789,
@@ -87,7 +88,7 @@ feature_structure_alpha_3 = {"attributes": {
             "field_binary": None,
             "field_boolean": 1,
             # "field_none": None,
-        }
+    }
 }
 
 # FEATURE GEOMETRY ONLY

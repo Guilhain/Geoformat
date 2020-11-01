@@ -123,7 +123,12 @@ def geometries_scan_to_metadata(geometry_scan, crs=None):
     return geometry_metadata
 
 
-def features_fields_type_scan(geolayer_or_feature_list, field_name_filter=None, try_to_force_type=False, fields_index=True):
+def features_fields_type_scan(
+        geolayer_or_feature_list,
+        field_name_filter=None,
+        try_to_force_type=False,
+        fields_index=True
+):
     """
     WARNING
         if try_to_force is True : Date, Time and DateTime type cannot be forced
@@ -162,10 +167,12 @@ def features_fields_type_scan(geolayer_or_feature_list, field_name_filter=None, 
         # OFTWideStringList = 7
 
 
+    :param fields_index:
     :param geolayer_or_feature_list: input geolayer
     :param field_name_filter: (str/list) field_name that we want to scan. If none we scan all field given in geolayer's
     metadata
     :param try_to_force_type: True if we try to test an other type that given type for field
+    :param fields_index: add field position
     :return: dict with field types parameters
     """
 
@@ -204,6 +211,11 @@ def features_fields_type_scan(geolayer_or_feature_list, field_name_filter=None, 
         if isinstance(field_value, (list, tuple, set)):
             values_in_list = True
             values_list = field_value
+            if field_dict['field_list_width']:
+                if len(str(field_value)) > field_dict['field_list_width']:
+                    field_dict['field_list_width'] = len(str(field_value))
+            else:
+                field_dict['field_list_width'] = len(str(field_value))
         else:
             values_out_list = True
             values_list = [field_value]
@@ -404,6 +416,7 @@ def features_fields_type_scan(geolayer_or_feature_list, field_name_filter=None, 
                         "field_type": None,
                         "type_int_bits": 0,
                         "field_width": 0,
+                        "field_list_width": None,
                         "field_precision": 0,
                         "NoneValue": False,
                         "field_index": field_index,
@@ -615,6 +628,10 @@ def fields_scan_to_fields_metadata(fields_scan):
         # get width (if necessary)
         if field_type in {str, float}:
             field_metadata_dict['width'] = field_dict['field_width']
+            # if we transform an list original list to str
+            if field_type is str:
+                if field_dict['field_list_width'] and field_dict['field_list_width'] > field_dict['field_width']:
+                    field_metadata_dict['width'] = field_dict['field_list_width']
         # get precision (if necessary)
         if field_type == float:
             field_metadata_dict['precision'] = field_dict['field_precision']
@@ -843,8 +860,6 @@ def feature_list_to_geolayer(feature_list,
     # add feature to _geolayer
     for i_feat, feature in enumerate(feature_list):
         _geolayer['features'][i_feat] = copy.deepcopy(feature)
-
-    print(_geolayer['metadata']['fields'].keys())
 
     # recast field if necessary
     if geolayer_fields_metadata:
