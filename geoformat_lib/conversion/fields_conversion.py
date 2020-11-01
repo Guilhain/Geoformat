@@ -628,8 +628,8 @@ def fields_scan_to_fields_metadata(fields_scan):
         # get width (if necessary)
         if field_type in {str, float}:
             field_metadata_dict['width'] = field_dict['field_width']
-            # if we transform an list original list to str
-            if field_type is str:
+            # if we transform an list original to str (does not work with StringList type)
+            if field_type is str and field_dict['field_list'] is False:
                 if field_dict['field_list_width'] and field_dict['field_list_width'] > field_dict['field_width']:
                     field_metadata_dict['width'] = field_dict['field_list_width']
         # get precision (if necessary)
