@@ -866,14 +866,15 @@ def feature_list_to_geolayer(feature_list,
         for field_name, field_dict in features_fields_scan.items():
             if field_dict['field_recast'] is True:
                 # define type to recast
-                recast_tuple = field_dict['field_type']
-                if field_dict['field_list']:
-                    recast_tuple = (recast_tuple, list)
-                recast_to_type = python_type_to_field_type[recast_tuple]
+                recast_to_type = _geolayer['metadata']['fields'][field_name]['type']
                 # resize width to recast
-                resize_width = field_dict['field_width']
+                resize_width = None
+                if 'width' in _geolayer['metadata']['fields'][field_name]:
+                    resize_width = _geolayer['metadata']['fields'][field_name]['width']
                 # resize precision to recast
-                resize_precision = field_dict['field_precision']
+                resize_precision = None
+                if 'precision' in _geolayer['metadata']['fields'][field_name]:
+                    resize_precision = _geolayer['metadata']['fields'][field_name]['precision']
                 # recast field in _geolayer
                 _geolayer = recast_field(
                     geolayer_to_recast=_geolayer,
@@ -902,43 +903,11 @@ if __name__ == '__main__':
         feature_list_structure_alpha
     )
 
-    # geolayer = geolayer_attributes_to_force_only_2
-    # fields_scan = features_fields_type_scan(geolayer_or_feature_list=geolayer, try_to_force_type=True)
-    # geolayer_fields_metadata = fields_scan_to_fields_metadata(fields_scan)
-    # geometries_scan = features_geometry_ref_scan(geolayer)
-    # geolayer_geometry_metadata = geometries_scan_to_metadata(geometries_scan)
-
     geolayer = feature_list_to_geolayer(
         feature_list_structure_alpha,
         geolayer_name='new_geolayer',
-        force_field_conversion=False
+        force_field_conversion=True
     )
 
     print(print_features_data_table(geolayer))
 
-    # if geolayer_fields_metadata:
-    #     if 'metadata' not in geolayer:
-    #         geolayer['metadata'] = {}
-    #     geolayer['metadata']['fields'] = geolayer_fields_metadata
-    #     # try to recast fields (if necessary)
-    #     for field_name, field_dict in fields_scan.items():
-    #         if field_dict['field_recast'] is True:
-    #             # define type to recast
-    #             recast_tuple = field_dict['field_type']
-    #             if field_dict['field_list']:
-    #                 recast_tuple = (recast_tuple, list)
-    #             recast_to_type = python_type_to_field_type[recast_tuple]
-    #             # resize width to recast
-    #             resize_width = field_dict['field_width']
-    #             # resize precision to recast
-    #             resize_precision = field_dict['field_precision']
-    #             print()
-    #             print('RECAST', field_name, field_dict)
-    #             print('RECAST TO', recast_to_type)
-    #             geolayer = recast_field(geolayer_to_recast=geolayer,
-    #                                     field_name_to_recast=field_name,
-    #                                     recast_to_geoformat_type=recast_to_type,
-    #                                     resize_width=resize_width,
-    #                                     resize_precision=resize_precision)
-    #     print('FEATURES')
-    #     pprint.pprint(geolayer['features'])
