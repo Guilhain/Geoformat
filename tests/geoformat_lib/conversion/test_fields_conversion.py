@@ -9,8 +9,8 @@ from tests.data.geolayers import (
     geolayer_attributes_to_force_only,
 )
 from tests.data.features import (
-    feature_list_attribute_only,
     feature_list_structure_alpha,
+    feature_list_attribute_only,
     feature_list_geometry_only,
     feature_list_geometry_only_with_all_geometries
 )
@@ -2822,14 +2822,14 @@ feature_list_to_geolayer_parameters = {
                         "field_string": None,
                         "field_date": datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10, microsecond=999).date(),  # 5
                         "field_time": '18:41:04',
-                        "field_binary": "b'\\x00\\x00\\x00\\x00\\x04\\x00\\x00\\x00\\x02\\x00\\x00\\x00\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x01?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00'",
+                        "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
                         "field_boolean": True,
                     },
                 },
                 1: {
                     "attributes": {
                         "field_integer": 1466,
-                        "field_integer_list": [987, 2345.0],
+                        "field_integer_list": [987, 2345],
                         "field_real": 8789.,
                         "field_real_list": [2., 5.],
                         "field_string": "salut",
@@ -2843,9 +2843,9 @@ feature_list_to_geolayer_parameters = {
                 2: {
                     "attributes": {
                         "field_integer": 149,
-                        "field_integer_list": [987, 2345.0],
+                        "field_integer_list": [987, 2345],
                         "field_real": 8789.,
-                        "field_real_list": "[2, 5]",
+                        "field_real_list": [2, 5],
                         "field_string": "2020-03-31 11:22:10.000999",
                         "field_string_list": ['hi', 'mister'],
                         "field_time": "11:22:10.000999",
@@ -2854,6 +2854,48 @@ feature_list_to_geolayer_parameters = {
                         "field_boolean": True,
                     }
                 }
+            }
+        }
+    },
+    2: {
+        "feature_list": feature_list_attribute_only,
+        "geolayer_name": 'attributes_only',
+        "field_name_filter": None,
+        "force_field_conversion": False,
+        "extent": False,
+        "crs": None,
+        "return_value": {
+            "metadata": {
+                "name": "attributes_only",
+                "fields": {
+                    'field_binary': {'index': 9, 'type': 'Binary'},
+                    'field_boolean': {'index': 10, 'type': 'Boolean'},
+                    'field_date': {'index': 6, 'type': 'Date'},
+                    'field_datetime': {'index': 8, 'type': 'DateTime'},
+                    'field_integer': {'index': 0, 'type': 'Integer'},
+                    'field_integer_list': {'index': 1, 'type': 'IntegerList'},
+                    'field_real': {'index': 2, 'type': 'Integer'},
+                    'field_real_list': {'index': 3, 'precision': 5, 'type': 'RealList', 'width': 10},
+                    'field_string': {'index': 4, 'type': 'String', 'width': 5},
+                    'field_string_list': {'index': 5, 'type': 'StringList', 'width': 8},
+                    'field_time': {'index': 7, 'type': 'Time'}
+                }
+            },
+            "features": {
+                "attributes":
+                    {
+                        "field_integer": 586,
+                        "field_integer_list": [5879, 8557],
+                        "field_real": 8789.,
+                        "field_real_list": [89798.3654, 8757.97568],
+                        "field_string": "salut",
+                        "field_string_list": ["bonjour", "monsieur"],
+                        "field_date": date_value,
+                        "field_time": time_value,
+                        "field_datetime": date_time_value,
+                        "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
+                        "field_boolean": True
+                    }
             }
         }
     }
@@ -2875,6 +2917,6 @@ print(test_function(fields_scan_to_fields_metadata, fields_scan_to_fields_metada
 print(test_function(feature_list_to_geolayer, feature_list_to_geolayer_parameters))
 
 if __name__ == '__main__':
-    fields_scan = features_fields_type_scan(feature_list_structure_alpha, try_to_force_type=True)
+    fields_scan = features_fields_type_scan(feature_list_attribute_only, try_to_force_type=True)
     import pprint
     pprint.pprint(fields_scan_to_fields_metadata(fields_scan))
