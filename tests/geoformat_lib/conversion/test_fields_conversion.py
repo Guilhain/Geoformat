@@ -3095,7 +3095,50 @@ feature_list_to_geolayer_parameters = {
                 14: feature_geometry_only_collection_with_empty_geometries,
             }
         }
-    }
+    },
+    8: {
+        "feature_list": feature_list_geometry_only_with_all_geometries,
+        "geolayer_name": 'all_geometries',
+        "field_name_filter": 'foo',
+        "force_field_conversion": True,
+        "extent": True,
+        "crs": 4326,
+        "return_value": {
+            "metadata": {
+                "name": 'all_geometries',
+                "geometry_ref": {
+                    "type": {
+                        'Point',
+                        'LineString',
+                        'Polygon',
+                        'MultiPoint',
+                        'MultiLineString',
+                        'MultiPolygon',
+                        'GeometryCollection'
+                    },
+                    "extent": (-157.97, -34.29, 35.12, 77.95),
+                    "crs": 4326
+                }
+            },
+            "features": {
+                0: feature_geometry_only_point,
+                1: feature_geometry_only_point_empty,
+                2: feature_geometry_only_linestring,
+                3: feature_geometry_only_linestring_empty,
+                4: feature_geometry_only_polygon,
+                5: feature_geometry_only_polygon_empty,
+                6: feature_geometry_only_multipoint,
+                7: feature_geometry_only_multipoint_empty,
+                8: feature_geometry_only_multilinestring,
+                9: feature_geometry_only_multilinestring_empty,
+                10: feature_geometry_only_multipolygon,
+                11: feature_geometry_only_multipolygon_empty,
+                12: feature_geometry_only_collection,
+                13: feature_geometry_only_collection_empty,
+                14: feature_geometry_only_collection_with_empty_geometries,
+            }
+        }
+    },
 }
 
 # features_geometry_ref_scan
