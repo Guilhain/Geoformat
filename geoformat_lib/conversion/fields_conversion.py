@@ -766,7 +766,6 @@ def recast_field(geolayer_to_recast,
         if rename_to != field_name_to_recast:
             geolayer_to_recast['metadata']['fields'][rename_to] = geolayer_to_recast['metadata']['fields'][field_name_to_recast]
             del geolayer_to_recast['metadata']['fields'][field_name_to_recast]
-        print('geolayer_to_recast metadata', geolayer_to_recast['metadata']['fields'].keys())
 
     # define python type to recast
     recast_to_python_type = geoformat_field_type_to_python_type[output_field_metadata['type']]
@@ -776,8 +775,7 @@ def recast_field(geolayer_to_recast,
         in_list = True
     else:
         in_list = False
-    print('\trecast_to', recast_to_geoformat_type, recast_to_python_type)
-    print('\tin_list', in_list)
+
     # loop over features
     for i_feat, feature in geolayer_to_recast['features'].items():
         # if attributes in feature
@@ -800,19 +798,12 @@ def recast_field(geolayer_to_recast,
                             feature_field_name_value = [feature_field_name_value]
 
                 # recast value(s)
-                ori_feature_field_name_value = copy.deepcopy(feature_field_name_value)
                 feature_field_name_value = recast_value(field_value=feature_field_name_value,
                                                         recast_value_to_python_type=recast_to_python_type,
                                                         resize_value_width=resize_width,
                                                         resize_value_precision=resize_precision,
                                                         str_value_encoding=str_encoding)
 
-                ori_hash = hash(str(type(ori_feature_field_name_value)) + str(ori_feature_field_name_value))
-                new_hash = hash(str(type(feature_field_name_value)) + str(feature_field_name_value))
-                print('\t\toriginal value', ori_feature_field_name_value, ori_hash)
-                print('\t\trecasted value', feature_field_name_value, new_hash)
-                if ori_hash != new_hash:
-                    print('\t\t\t change !')
                 # saving recasting data
                 feature['attributes'][field_name_to_recast] = feature_field_name_value
 
