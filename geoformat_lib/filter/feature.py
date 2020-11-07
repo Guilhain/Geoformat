@@ -1,0 +1,109 @@
+from geoformat_lib.conf.format_variable import value_to_iterable_value
+from geoformat_lib.conversion.geometry_conversion import geometry_to_bbox
+from geoformat_lib.geoprocessing.connectors.predicates import bbox_intersects_bbox
+
+
+def feature_filter_geometry(feature, geometry_type_filter=None, bbox_filter=None):
+    """
+    Keeps only :
+        -a certain type of geometries (beware, this function will not filter geometries inside a GeometryCollection)
+        - a geometry that intersect a given bbox.
+
+    :param feature:
+    :param geometry_type_filter:
+    :param bbox_filter:
+    :return:
+    """
+    geometry_type_filter = value_to_iterable_value(geometry_type_filter, set)
+    bbox_filter = value_to_iterable_value(bbox_filter, tuple)
+
+    geometry = {}
+
+    if 'geometry' in feature:
+        if geometry_type_filter:
+            if feature['geometry']['type'] in geometry_type_filter:
+                geometry = feature['geometry']
+            else:
+                geometry = {}
+        else:
+            geometry = feature['geometry']
+
+        if bbox_filter and geometry:
+            geometry_in_bbox = False
+            for bbox in bbox_filter:
+                if 'bbox' in geometry:
+                    geometry_bbox = geometry['bbox']
+                else:
+                    geometry_bbox = geometry_to_bbox(geometry)
+
+                if bbox_intersects_bbox(geometry_bbox, bbox):
+                    geometry_in_bbox = True
+                    break
+
+            if geometry_in_bbox is False:
+                geometry = {}
+
+    return geometry
+
+
+def feature_filter_attributes(feature, field_name_filter=None):
+    """
+    Keeps (filter) only the fields specified in the variable field_name_filter
+
+    :param feature:
+    :param field_name_filter:
+    :return:
+    """
+    # init
+    attributes = None
+
+    # format field_name_filter
+    field_name_filter = value_to_iterable_value(field_name_filter)
+
+    if 'attributes' in feature:
+        if field_name_filter:
+            for field_name in field_name_filter:
+                if field_name in feature["attributes"]:
+                    if attributes:
+                        attributes[field_name] = feature[field_name]
+                    else:
+                        attributes = {field_name: feature[field_name]}
+
+    return attributes
+
+
+def feature_filter(feature, field_name_filter=None, geometry_type_filter=None, bbox_filter=None):
+    """
+    This function apply filter on "attributes" and/or "geometry"
+        Attributes filter
+            - field name filter
+
+        Geometry filter
+            - geometry type filter
+            - bbox filter if feature geometry
+
+    :param feature:
+    :param field_name_filter:
+    :param geometry_type_filter:
+    :param bbox_filter:
+    :return:
+    """
+    new_feature = {}
+    # attributes filter
+    feature_attributes = feature_filter_attributes(
+        feature,
+        field_name_filter=field_name_filter
+    )
+    if feature_attributes:
+        new_feature['attributes'] = feature_attributes
+
+    # geometry filter
+    feature_geometry = feature_filter_geometry(
+        feature,
+        geometry_type_filter=geometry_type_filter,
+        bbox_filter=bbox_filter
+    )
+    if feature_geometry:
+        new_feature['geometry'] = feature_geometry
+
+    return new_feature
