@@ -1,10 +1,10 @@
-import copy
 import sys
 import datetime
 
-from geoformat_lib.geoprocessing.geoparameters.bbox import (
-    bbox_union
-)
+from geoformat_lib.filter.feature import feature_filter
+
+from geoformat_lib.geoprocessing.geoparameters.bbox import bbox_union
+
 from geoformat_lib.conversion.geometry_conversion import geometry_to_bbox
 
 python_type_to_field_type = {
@@ -810,13 +810,17 @@ def recast_field(geolayer_to_recast,
     return geolayer_to_recast
 
 
-def feature_list_to_geolayer(feature_list,
-                             geolayer_name,
-                             field_name_filter=None,
-                             force_field_conversion=False,
-                             extent=False,
-                             crs=None
-                             ):
+def feature_list_to_geolayer(
+        feature_list,
+        geolayer_name,
+        field_name_filter=None,
+        force_field_conversion=False,
+        geometry_type_filter=None,
+        bbox_filter=None,
+        extent=False,
+        crs=None
+):
+
     # TODO put in geolayer_conversion.py file
     # Aims :
 
@@ -831,9 +835,6 @@ def feature_list_to_geolayer(feature_list,
     }
 
     # metadata
-    # get geometry metadata
-    features_geometries_scan = features_geometry_ref_scan(geolayer_or_feature_list=feature_list, extent=extent)
-    geolayer_geometry_metadata = geometries_scan_to_metadata(geometry_scan=features_geometries_scan, crs=crs)
 
     # get fields metadata
     features_fields_scan = features_fields_type_scan(geolayer_or_feature_list=feature_list,
@@ -842,15 +843,28 @@ def feature_list_to_geolayer(feature_list,
                                                      fields_index=True)
     geolayer_fields_metadata = fields_scan_to_fields_metadata(fields_scan=features_fields_scan)
 
+    # get geometry metadata
+    features_geometries_scan = features_geometry_ref_scan(geolayer_or_feature_list=feature_list, extent=extent)
+    geolayer_geometry_metadata = geometries_scan_to_metadata(geometry_scan=features_geometries_scan, crs=crs)
+
     # add metadata to _geolayer
-    if geolayer_geometry_metadata:
-        _geolayer['metadata']['geometry_ref'] = geolayer_geometry_metadata
     if geolayer_fields_metadata:
         _geolayer['metadata']['fields'] = geolayer_fields_metadata
+    if geolayer_geometry_metadata:
+        _geolayer['metadata']['geometry_ref'] = geolayer_geometry_metadata
 
     # add feature to _geolayer
-    for i_feat, feature in enumerate(feature_list):
-        _geolayer['features'][i_feat] = copy.deepcopy(feature)
+    i_feat = 0
+    for feature in feature_list:
+        geolayer_feature = feature_filter(
+            feature=feature,
+            field_name_filter=field_name_filter,
+            geometry_type_filter=geometry_type_filter,
+            bbox_filter=bbox_filter
+        )
+        if geolayer_feature:
+            _geolayer['features'][i_feat] = geolayer_feature
+            i_feat += 1
 
     # recast field if necessary
     if geolayer_fields_metadata:
@@ -883,14 +897,7 @@ if __name__ == '__main__':
 
     from geoformat_lib.explore_data.print_data import print_features_data_table
 
-    from tests.data.geolayers import (
-        geolayer_attributes_only,
-        geolayer_attributes_to_force_only,
-        geolayer_attributes_to_force_only_2
-    )
-
     from tests.data.features import (
-        feature_list_attribute_only,
         feature_list_structure_alpha
     )
 
