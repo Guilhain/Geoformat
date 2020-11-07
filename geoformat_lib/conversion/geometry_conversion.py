@@ -1097,22 +1097,3 @@ def geometry_to_bbox(geometry):
         geometry_bbox = ()
 
     return geometry_bbox
-
-def geometry_to_bbox2(geometry):
-    """
-    Return bbox of input geometry
-    """
-
-    geometry_collection = geometry_to_geometry_collection(geometry, bbox=True)
-    geometry_bbox = None
-    if geometry_collection['geometries']:
-        for geometry in geometry_collection['geometries']:
-            bbox = coordinates_to_bbox(geometry['coordinates'])
-            if geometry_bbox:
-                geometry_bbox = bbox_union(bbox, geometry_bbox)
-            else:
-                geometry_bbox = bbox
-    else:
-        geometry_bbox = ()
-
-    return geometry_bbox
