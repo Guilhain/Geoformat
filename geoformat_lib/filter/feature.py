@@ -15,6 +15,10 @@ def feature_filter_geometry(feature, geometry_type_filter=None, bbox_filter=None
     :return:
     """
     geometry_type_filter = value_to_iterable_value(geometry_type_filter, set)
+    # TODO remove when bbox will be a true object
+    if isinstance(bbox_filter, (list, tuple)):
+        if isinstance(bbox_filter[0], (int, float)):
+            bbox_filter = [bbox_filter]
     bbox_filter = value_to_iterable_value(bbox_filter, tuple)
 
     geometry = {}
@@ -54,22 +58,28 @@ def feature_filter_attributes(feature, field_name_filter=None):
     :param field_name_filter:
     :return:
     """
-    # init
-    attributes = None
 
-    # format field_name_filter
-    field_name_filter = value_to_iterable_value(field_name_filter)
+    # initialize output
+    new_feature_attributes = {}
 
-    if 'attributes' in feature:
-        if field_name_filter:
-            for field_name in field_name_filter:
-                if field_name in feature["attributes"]:
-                    if attributes:
-                        attributes[field_name] = feature[field_name]
-                    else:
-                        attributes = {field_name: feature[field_name]}
+    if field_name_filter:
 
-    return attributes
+        # format field_name_filter
+        field_name_filter = value_to_iterable_value(field_name_filter)
+
+        if 'attributes' in feature:
+            if field_name_filter:
+                for field_name in field_name_filter:
+                    if field_name in feature["attributes"]:
+                        if new_feature_attributes:
+                            new_feature_attributes[field_name] = feature['attributes'][field_name]
+                        else:
+                            new_feature_attributes = {field_name: feature['attributes'][field_name]}
+    else:
+        if 'attributes' in feature:
+            new_feature_attributes = feature['attributes']
+
+    return new_feature_attributes
 
 
 def feature_filter(feature, field_name_filter=None, geometry_type_filter=None, bbox_filter=None):
