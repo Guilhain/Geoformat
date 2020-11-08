@@ -48,6 +48,7 @@ def test_function(function, test_parameters):
 
 
 if __name__ == '__main__':
+    import tests.geoformat_lib.conf.test_format_variable
     import tests.geoformat_lib.conversion.test_bbox_conversion
     import tests.geoformat_lib.conversion.test_coordinates_conversion
     import tests.geoformat_lib.conversion.test_fields_conversion
