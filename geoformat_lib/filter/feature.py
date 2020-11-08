@@ -14,40 +14,42 @@ def feature_filter_geometry(feature, geometry_type_filter=None, bbox_filter=None
     :param bbox_filter:
     :return:
     """
-    geometry_type_filter = value_to_iterable_value(geometry_type_filter, set)
-    # TODO remove when bbox will be a true object
-    if isinstance(bbox_filter, (list, tuple)):
-        if isinstance(bbox_filter[0], (int, float)):
-            bbox_filter = [bbox_filter]
-    bbox_filter = value_to_iterable_value(bbox_filter, tuple)
 
-    geometry = {}
+    if feature:
+        geometry_type_filter = value_to_iterable_value(geometry_type_filter, set)
+        # TODO remove when bbox will be a true object
+        if isinstance(bbox_filter, (list, tuple)):
+            if isinstance(bbox_filter[0], (int, float)):
+                bbox_filter = [bbox_filter]
+        bbox_filter = value_to_iterable_value(bbox_filter, tuple)
 
-    if 'geometry' in feature:
-        if geometry_type_filter:
-            if feature['geometry']['type'] in geometry_type_filter:
-                geometry = feature['geometry']
-            else:
-                geometry = {}
-        else:
-            geometry = feature['geometry']
+        geometry = {}
 
-        if bbox_filter and geometry:
-            geometry_in_bbox = False
-            for bbox in bbox_filter:
-                if 'bbox' in geometry:
-                    geometry_bbox = geometry['bbox']
+        if 'geometry' in feature:
+            if geometry_type_filter:
+                if feature['geometry']['type'] in geometry_type_filter:
+                    geometry = feature['geometry']
                 else:
-                    geometry_bbox = geometry_to_bbox(geometry)
+                    geometry = {}
+            else:
+                geometry = feature['geometry']
 
-                if bbox_intersects_bbox(geometry_bbox, bbox):
-                    geometry_in_bbox = True
-                    break
+            if bbox_filter and geometry:
+                geometry_in_bbox = False
+                for bbox in bbox_filter:
+                    if 'bbox' in geometry:
+                        geometry_bbox = geometry['bbox']
+                    else:
+                        geometry_bbox = geometry_to_bbox(geometry)
 
-            if geometry_in_bbox is False:
-                geometry = {}
+                    if bbox_intersects_bbox(geometry_bbox, bbox):
+                        geometry_in_bbox = True
+                        break
 
-    return geometry
+                if geometry_in_bbox is False:
+                    geometry = {}
+
+        return geometry
 
 
 def feature_filter_attributes(feature, field_name_filter=None):
@@ -59,27 +61,28 @@ def feature_filter_attributes(feature, field_name_filter=None):
     :return:
     """
 
-    # initialize output
-    new_feature_attributes = {}
+    if feature:
+        # initialize output
+        new_feature_attributes = {}
 
-    if field_name_filter:
+        if field_name_filter:
 
-        # format field_name_filter
-        field_name_filter = value_to_iterable_value(field_name_filter)
+            # format field_name_filter
+            field_name_filter = value_to_iterable_value(field_name_filter)
 
-        if 'attributes' in feature:
-            if field_name_filter:
-                for field_name in field_name_filter:
-                    if field_name in feature["attributes"]:
-                        if new_feature_attributes:
-                            new_feature_attributes[field_name] = feature['attributes'][field_name]
-                        else:
-                            new_feature_attributes = {field_name: feature['attributes'][field_name]}
-    else:
-        if 'attributes' in feature:
-            new_feature_attributes = feature['attributes']
+            if 'attributes' in feature:
+                if field_name_filter:
+                    for field_name in field_name_filter:
+                        if field_name in feature["attributes"]:
+                            if new_feature_attributes:
+                                new_feature_attributes[field_name] = feature['attributes'][field_name]
+                            else:
+                                new_feature_attributes = {field_name: feature['attributes'][field_name]}
+        else:
+            if 'attributes' in feature:
+                new_feature_attributes = feature['attributes']
 
-    return new_feature_attributes
+        return new_feature_attributes
 
 
 def feature_filter(feature, field_name_filter=None, geometry_type_filter=None, bbox_filter=None):
@@ -98,6 +101,18 @@ def feature_filter(feature, field_name_filter=None, geometry_type_filter=None, b
     :param bbox_filter:
     :return:
     """
+
+    # init
+    # attributes
+    attributes_filter = False
+    if field_name_filter:
+        attributes_filter = True
+    # geometry
+    geometry_filter = False
+    if geometry_type_filter or bbox_filter:
+        geometry_filter = True
+
+
     new_feature = {}
     # attributes filter
     feature_attributes = feature_filter_attributes(
@@ -116,4 +131,11 @@ def feature_filter(feature, field_name_filter=None, geometry_type_filter=None, b
     if feature_geometry:
         new_feature['geometry'] = feature_geometry
 
-    return new_feature
+    # check if feature is valid
+    if attributes_filter and 'attributes' not in feature:
+        new_feature = None
+    if geometry_filter and 'geometry' not in feature:
+        new_feature = None
+
+    if new_feature:
+        return new_feature

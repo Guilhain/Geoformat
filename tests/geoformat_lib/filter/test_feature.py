@@ -254,7 +254,7 @@ feature_filter_parameters = {
         "field_name_filter": ('NOM_DEPT',),
         "geometry_type_filter": 'Polygon',
         "bbox_filter": None,
-        "return_value": {}
+        "return_value": None
     }
 }
 
