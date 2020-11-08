@@ -92,6 +92,11 @@ feature_structure_alpha_3 = {
 }
 
 # FEATURE GEOMETRY ONLY
+feature_dpt_data_only_a = {"attributes": {"CODE_DEPT": "53", "NOM_DEPT": "MAYENNE"}}
+feature_dpt_data_only_b = {"attributes": {"CODE_DEPT": "02", "NOM_DEPT": "AISNE"}}
+feature_dpt_data_only_c = {"attributes": {"CODE_DEPT": "95", "NOM_DEPT": "VAL-D'OISE"}}
+feature_dpt_data_only_d = {"attributes": {"CODE_DEPT": "56", "NOM_DEPT": "MORBIHAN"}}
+
 feature_dpt_geometry_only_a = {
             "geometry": {
                 "type": "Polygon",
