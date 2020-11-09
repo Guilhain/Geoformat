@@ -498,6 +498,9 @@ def perf_test_ogr(nb_iteration):
 
 
 nb_it = 10000
+from shapely import speedups
+speedups.enable()
+print(speedups.enabled)
 print('geoformat', perf_test_geoformat(nb_it))
 print('shapefy', perf_test_shapely(nb_it))
 print('ogr', perf_test_ogr(nb_it))
