@@ -2823,17 +2823,16 @@ feature_list_to_geolayer_parameters = {
             "metadata": {
                 "name": "new_geolayer",
                 "fields": {
-                     'field_binary': {'type': 'Binary', 'index': 7},
-                     'field_boolean': {'type': 'Boolean', 'index': 8,},
-                     'field_date': {'type': 'Date', 'index': 5},
-                     'field_datetime': {'type': 'DateTime', 'index': 10, },
-                     'field_integer': {'type': 'Integer', 'index': 0,},
-                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
-                     'field_real': { 'type': 'Real', 'width': 7, 'precision': 4, 'index': 2,},
-                     'field_real_list': {'index': 3, 'precision': 4, 'type': 'RealList', 'width': 19},
-                     'field_string': {'index': 4, 'type': 'String', 'width': 26},
-                     'field_string_list': {'index': 9, 'type': 'StringList', 'width': 16},
-                     'field_time': {'index': 6, 'type': 'String', 'width': 15}
+                    'field_integer': {'type': 'Integer', 'index': 0, },
+                    'field_integer_list': {'type': 'IntegerList', 'index': 1},
+                    'field_real': {'type': 'Real', 'width': 7, 'precision': 4, 'index': 2, },
+                    'field_real_list': {'type': 'RealList', 'width': 19, 'precision': 4, 'index': 3},
+                    'field_string': {'type': 'String', 'width': 26, 'index': 4},
+                    'field_date': {'type': 'Date', 'index': 5},
+                    'field_time': {'type': 'String', 'width': 15, 'index': 6},
+                    'field_binary': {'type': 'Binary', 'index': 7},
+                    'field_boolean': {'type': 'Boolean', 'index': 8,},
+                    'field_string_list': {'index': 9, 'type': 'StringList', 'width': 16},
                 }
             },
             "features": {
@@ -4333,6 +4332,6 @@ print(test_function(fields_scan_to_fields_metadata, fields_scan_to_fields_metada
 # feature_list_to_geolayer
 print(test_function(feature_list_to_geolayer, feature_list_to_geolayer_parameters))
 
-if __name__ == '__main__':
-    from geoformat_lib.explore_data.print_data import print_features_data_table
-    print(print_features_data_table(feature_list_to_geolayer(feature_list_data_and_geometry, geolayer_name='extract_dpt', field_name_filter='NOM_DEPT')))
+# if __name__ == '__main__':
+#     from geoformat_lib.explore_data.print_data import print_features_data_table
+#     print(print_features_data_table(feature_list_to_geolayer(feature_list_data_and_geometry, geolayer_name='extract_dpt', field_name_filter='NOM_DEPT')))
