@@ -150,7 +150,8 @@ from geoformat_lib.conversion.geometry_conversion import (
     wkb_to_geometry,
     wkt_to_geometry,
     geometry_to_wkt,
-    force_rhr
+    force_rhr,
+    geometry_to_bbox
 )
 
 # precision tolerance conversion
