@@ -3,7 +3,7 @@ from geoformat_lib.conversion.geometry_conversion import geometry_to_bbox
 from geoformat_lib.geoprocessing.connectors.predicates import bbox_intersects_bbox
 
 
-def feature_filter_geometry(feature, geometry_type_filter=None, bbox_filter=None):
+def feature_filter_geometry(feature, geometry_type_filter=None, bbox_filter=None, bbox=True):
     """
     Keeps only :
         - a certain type of geometries (beware, this function will not filter geometries inside a GeometryCollection)
@@ -51,6 +51,14 @@ def feature_filter_geometry(feature, geometry_type_filter=None, bbox_filter=None
                 if geometry_in_bbox is False:
                     geometry = {}
 
+            # if bbox option is activate we compute it
+            if bbox and geometry:
+                if 'bbox' not in feature['geometry']:
+                    if geometry['type'] == 'GeometryCollection':
+                        for geometry in geometry['geometries']:
+                            geometry['bbox'] = geometry_to_bbox(geometry)
+                    geometry['bbox'] = geometry_to_bbox(geometry)
+
         return geometry
 
 
@@ -87,7 +95,7 @@ def feature_filter_attributes(feature, field_name_filter=None):
         return new_feature_attributes
 
 
-def feature_filter(feature, field_name_filter=None, geometry_type_filter=None, bbox_filter=None):
+def feature_filter(feature, field_name_filter=None, geometry_type_filter=None, bbox_filter=None, bbox=True):
     """
     This function apply filter on "attributes" and/or "geometry"
         Attributes filter
@@ -129,7 +137,8 @@ def feature_filter(feature, field_name_filter=None, geometry_type_filter=None, b
     feature_geometry = feature_filter_geometry(
         feature,
         geometry_type_filter=geometry_type_filter,
-        bbox_filter=bbox_filter
+        bbox_filter=bbox_filter,
+        bbox=bbox
     )
     if feature_geometry:
         new_feature['geometry'] = feature_geometry
