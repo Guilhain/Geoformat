@@ -100,12 +100,7 @@ feature_dpt_data_only_d = {"attributes": {"CODE_DEPT": "56", "NOM_DEPT": "MORBIH
 feature_dpt_geometry_only_a = {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    382932.3000000679,
-                    6743442.20000129,
-                    474394.400000041,
-                    6833996.200001025,
-                ),
+                "bbox": (382932.0, 6743442.0, 474394.0, 6833996.0),
                 "coordinates": [
                     [
                         [399495.0, 6830885.0],
@@ -164,12 +159,7 @@ feature_dpt_geometry_only_a = {
 feature_dpt_geometry_only_b = {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    698137.4000000003,
-                    6861428.200000933,
-                    790134.3999999897,
-                    6996999.700000562,
-                ),
+                "bbox": (698137.0, 6861428.0, 790134.0, 6997000.0),
                 "coordinates": [
                     [
                         [776081.0, 6923412.0],
@@ -235,12 +225,7 @@ feature_dpt_geometry_only_b = {
 feature_dpt_geometry_only_c = {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    598361.2000000152,
-                    6867928.0000009155,
-                    670084.3000000045,
-                    6904386.500000815,
-                ),
+                "bbox": (698137.0, 6861428.0, 790134.0, 6997000.0),
                 "coordinates": [
                     [
                         [598361.0, 6887345.0],
@@ -279,12 +264,7 @@ feature_dpt_geometry_only_c = {
 feature_dpt_geometry_only_d = {
             "geometry": {
                 "type": "MultiPolygon",
-                "bbox": (
-                    202166.0000000996,
-                    6704695.500001433,
-                    322364.80000008084,
-                    6807535.100001141,
-                ),
+                "bbox": (202166.0, 6704696.0, 322365.0, 6807535.0),
                 "coordinates": [
                     [
                         [
@@ -361,12 +341,6 @@ feature_dpt_geometry_only_d = {
 feature_dpt_data_and_geometry_a = {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    382932.3000000679,
-                    6743442.20000129,
-                    474394.400000041,
-                    6833996.200001025,
-                ),
                 "coordinates": [
                     [
                         [399495.0, 6830885.0],
@@ -425,12 +399,6 @@ feature_dpt_data_and_geometry_a = {
 feature_dpt_data_and_geometry_b = {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    698137.4000000003,
-                    6861428.200000933,
-                    790134.3999999897,
-                    6996999.700000562,
-                ),
                 "coordinates": [
                     [
                         [776081.0, 6923412.0],
@@ -496,12 +464,6 @@ feature_dpt_data_and_geometry_b = {
 feature_dpt_data_and_geometry_c = {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    598361.2000000152,
-                    6867928.0000009155,
-                    670084.3000000045,
-                    6904386.500000815,
-                ),
                 "coordinates": [
                     [
                         [598361.0, 6887345.0],
@@ -539,12 +501,6 @@ feature_dpt_data_and_geometry_c = {
 feature_dpt_data_and_geometry_d = {
             "geometry": {
                 "type": "MultiPolygon",
-                "bbox": (
-                    202166.0000000996,
-                    6704695.500001433,
-                    322364.80000008084,
-                    6807535.100001141,
-                ),
                 "coordinates": [
                     [
                         [
@@ -670,3 +626,7 @@ feature_list_geometry_only_with_all_geometries = [
     feature_geometry_only_collection_with_empty_geometries
 ]
 feature_list_structure_alpha = [feature_structure_alpha_1, feature_structure_alpha_2, feature_structure_alpha_3]
+
+if __name__ == '__main__':
+    import geoformat
+    print(geoformat.geometry_to_bbox(feature_dpt_data_and_geometry_d['geometry']))
