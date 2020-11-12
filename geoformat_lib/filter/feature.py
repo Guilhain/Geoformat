@@ -55,9 +55,14 @@ def feature_filter_geometry(feature, geometry_type_filter=None, bbox_filter=None
             if bbox and geometry:
                 if 'bbox' not in feature['geometry']:
                     if geometry['type'] == 'GeometryCollection':
-                        for geometry in geometry['geometries']:
-                            geometry['bbox'] = geometry_to_bbox(geometry)
-                    geometry['bbox'] = geometry_to_bbox(geometry)
+                        for geometry_in_collection in geometry['geometries']:
+                            geometry_in_collection_bbox = geometry_to_bbox(geometry_in_collection)
+                            if geometry_in_collection_bbox:
+                                geometry_in_collection['bbox'] = geometry_in_collection_bbox
+
+                    geometry_bbox = geometry_to_bbox(geometry)
+                    if geometry_bbox:
+                        geometry['bbox'] = geometry_bbox
 
         return geometry
 
