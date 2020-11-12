@@ -1,9 +1,13 @@
+import copy
 import sys
 import datetime
+
+from geoformat_lib.conf.format_variable import value_to_iterable_value
 
 from geoformat_lib.filter.feature import feature_filter
 
 from geoformat_lib.geoprocessing.geoparameters.bbox import bbox_union
+from geoformat_lib.geoprocessing.connectors.predicates import bbox_intersects_bbox
 
 from geoformat_lib.conversion.geometry_conversion import geometry_to_bbox
 
@@ -51,11 +55,23 @@ ogr_cod_field_type_to_geoformat_field_type = {
 }
 
 
-def features_geometry_ref_scan(geolayer_or_feature_list, extent=True):
+def features_geometry_ref_scan(
+        geolayer_or_feature_list,
+        geometry_type_filter=None,
+        bbox_filter=None,
+        extent=True,
+):
     """
-
+    loop on each features and deduce geometries metadata
     :return:
     """
+
+    # initialize
+    geometry_type_filter = value_to_iterable_value(geometry_type_filter, set)
+    if isinstance(bbox_filter, (list, tuple)):
+        if isinstance(bbox_filter[0], (int, float)):
+            bbox_filter = [bbox_filter]
+    bbox_filter = value_to_iterable_value(bbox_filter, set)
     geometry_type_set = set([])
 
     # check if input data is geolayer or feature
@@ -78,6 +94,32 @@ def features_geometry_ref_scan(geolayer_or_feature_list, extent=True):
             geometry = feature["geometry"]
             # get geometry type
             geometry_type = geometry['type']
+
+            # check geometry type
+            if geometry_type_filter:
+                # if geometry not in geometry_type_filter we loop on next feature
+                if geometry_type not in geometry_type_filter:
+                    continue
+
+            # check bbox
+            if bbox_filter:
+                if "bbox" in geometry:
+                    feature_bbox = geometry['bbox']
+                else:
+                    feature_bbox = geometry_to_bbox(geometry)
+
+                geometry_in_bbox = False
+                # loop on each bbox from bbox_filter
+                for bbox in bbox_filter:
+                    if bbox_intersects_bbox(bbox, feature_bbox):
+                        geometry_in_bbox = True
+                        break
+
+                # if geometry not in bbox we loop on next feature
+                if geometry_in_bbox is False:
+                    continue
+
+            # add geometry type in geometry_type_set
             geometry_type_set.update([geometry_type])
 
             # if extent option in True
@@ -101,18 +143,21 @@ def features_geometry_ref_scan(geolayer_or_feature_list, extent=True):
     return geometry_return
 
 
-def geometries_scan_to_metadata(geometry_scan, crs=None):
+def geometries_scan_to_metadata(geometry_scan,
+                                crs=None,
+                                extent=True,
+):
     """
     Crete geometry ref metadata dict from geometry scan get from features_geometry_ref_scan
 
     :param geometry_scan:
-    :param extent:
+    :param bbox_extent:
     :return:
     """
 
     if geometry_scan['type']:
         geometry_metadata = {'type': geometry_scan['type']}
-        if 'extent' in geometry_scan:
+        if extent and 'extent' in geometry_scan:
             if geometry_scan['extent']:
                 geometry_metadata['extent'] = geometry_scan['extent']
         if crs:
@@ -817,12 +862,11 @@ def feature_list_to_geolayer(
         force_field_conversion=False,
         geometry_type_filter=None,
         bbox_filter=None,
-        extent=False,
+        bbox_extent=True,
         crs=None
 ):
 
     # TODO put in geolayer_conversion.py file
-    # Aims :
 
     # create empty _geolayer
     _geolayer = {
@@ -837,15 +881,28 @@ def feature_list_to_geolayer(
     # metadata
 
     # get fields metadata
-    features_fields_scan = features_fields_type_scan(geolayer_or_feature_list=feature_list,
-                                                     field_name_filter=field_name_filter,
-                                                     try_to_force_type=force_field_conversion,
-                                                     fields_index=True)
-    geolayer_fields_metadata = fields_scan_to_fields_metadata(fields_scan=features_fields_scan)
+    features_fields_scan = features_fields_type_scan(
+        geolayer_or_feature_list=feature_list,
+        field_name_filter=field_name_filter,
+        try_to_force_type=force_field_conversion,
+        fields_index=True
+    )
+    geolayer_fields_metadata = fields_scan_to_fields_metadata(
+        fields_scan=features_fields_scan
+    )
 
     # get geometry metadata
-    features_geometries_scan = features_geometry_ref_scan(geolayer_or_feature_list=feature_list, extent=extent)
-    geolayer_geometry_metadata = geometries_scan_to_metadata(geometry_scan=features_geometries_scan, crs=crs)
+    features_geometries_scan = features_geometry_ref_scan(
+        geolayer_or_feature_list=feature_list,
+        geometry_type_filter=geometry_type_filter,
+        bbox_filter=bbox_filter,
+        extent=bbox_extent
+    )
+    geolayer_geometry_metadata = geometries_scan_to_metadata(
+        geometry_scan=features_geometries_scan,
+        crs=crs,
+        extent=bbox_extent
+    )
 
     # add metadata to _geolayer
     if geolayer_fields_metadata:
@@ -856,12 +913,15 @@ def feature_list_to_geolayer(
     # add feature to _geolayer
     i_feat = 0
     for feature in feature_list:
+        geolayer_feature = copy.deepcopy(feature)
         geolayer_feature = feature_filter(
-            feature=feature,
+            feature=geolayer_feature,
             field_name_filter=field_name_filter,
             geometry_type_filter=geometry_type_filter,
-            bbox_filter=bbox_filter
+            bbox_filter=bbox_filter,
+            bbox=bbox_extent
         )
+
         if geolayer_feature:
             _geolayer['features'][i_feat] = geolayer_feature
             i_feat += 1
@@ -891,21 +951,4 @@ def feature_list_to_geolayer(
 
     return _geolayer
 
-
-
-if __name__ == '__main__':
-
-    from geoformat_lib.explore_data.print_data import print_features_data_table
-
-    from tests.data.features import (
-        feature_list_structure_alpha
-    )
-
-    geolayer = feature_list_to_geolayer(
-        feature_list_structure_alpha,
-        geolayer_name='new_geolayer',
-        force_field_conversion=True
-    )
-
-    print(print_features_data_table(geolayer))
 
