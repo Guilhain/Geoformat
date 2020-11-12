@@ -39,6 +39,21 @@ from tests.data.features import (
     time_value
 )
 
+from tests.data.coordinates import (
+    point_coordinates,
+    linestring_coordinates,
+    polygon_coordinates,
+    multipoint_coordinates,
+    multilinestring_coordinates,
+    multipolygon_coordinates,
+    point_coordinates_3d,
+    linestring_coordinates_3d,
+    polygon_coordinates_3d,
+    multipoint_coordinates_3d,
+    multilinestring_coordinates_3d,
+    multipolygon_coordinates_3d
+)
+
 from geoformat_lib.conversion.fields_conversion import (
     features_geometry_ref_scan,
     geometries_scan_to_metadata,
@@ -102,70 +117,88 @@ features_geometry_ref_scan_parameters = {
 }
 
 geometries_scan_to_metadata_parameters = {
-    0: {
-        "geometry_scan": {'type': {'Polygon', 'MultiPolygon'}, "extent": None},
-        "crs": None,
-        "return_value": {'type': {'Polygon', 'MultiPolygon'}}
-    },
-    1: {
-        "geometry_scan": {'type': {'Polygon', 'MultiPolygon'}, "extent": None},
-        "crs": None,
-        "return_value":  {'type': {'Polygon', 'MultiPolygon'}}
-    },
-    2: {
-        "geometry_scan": {'type': None, "extent": None},
-        "crs": None,
-        "return_value": None
-    },
-    3: {
-        "geometry_scan": {'type': {'Polygon'}, "extent": None},
-        "crs": None,
-        "return_value":  {'type': {'Polygon'}}
-    },
-    4: {
-        "geometry_scan": {'type': {'Point', 'LineString', 'Polygon', 'MultiPoint', 'MultiLineString', 'MultiPolygon', 'GeometryCollection'}, "extent": None},
-        "crs": None,
-        "return_value": {'type': {'Point', 'LineString', 'Polygon', 'MultiPoint', 'MultiLineString', 'MultiPolygon', 'GeometryCollection'}}
-    },
-    5: {
-        "geometry_scan": {'type': {'Polygon', 'MultiPolygon'}, "extent": None},
-        "crs": None,
-        "return_value": {'type': {'Polygon', 'MultiPolygon'}}
-    },
-    6: {
+    # 0: {
+    #     "geometry_scan": {'type': {'Polygon', 'MultiPolygon'}, "extent": None},
+    #     "extent": False,
+    #     "crs": None,
+    #     "return_value": {'type': {'Polygon', 'MultiPolygon'}}
+    # },
+    # 1: {
+    #     "geometry_scan": {'type': {'Polygon', 'MultiPolygon'}, "extent": None},
+    #     "extent": True,
+    #     "crs": None,
+    #     "return_value":  {'type': {'Polygon', 'MultiPolygon'}}
+    # },
+    # 2: {
+    #     "geometry_scan": {'type': None, "extent": None},
+    #     "extent": False,
+    #     "crs": None,
+    #     "return_value": None
+    # },
+    # 3: {
+    #     "geometry_scan": {'type': None, "extent": None},
+    #     "extent": True,
+    #     "crs": None,
+    #     "return_value": None
+    # },
+    # 4: {
+    #     "geometry_scan": {'type': {'Polygon'}, "extent": None},
+    #     "crs": None,
+    #     "extent": True,
+    #     "return_value":  {'type': {'Polygon'}}
+    # },
+    # 5: {
+    #     "geometry_scan": {'type': {'Point', 'LineString', 'Polygon', 'MultiPoint', 'MultiLineString', 'MultiPolygon', 'GeometryCollection'}, "extent": None},
+    #     "crs": None,
+    #     "extent": True,
+    #     "return_value": {'type': {'Point', 'LineString', 'Polygon', 'MultiPoint', 'MultiLineString', 'MultiPolygon', 'GeometryCollection'}}
+    # },
+    # 6: {
+    #     "geometry_scan": {'type': {'Polygon', 'MultiPolygon'}, "extent": None},
+    #     "crs": None,
+    #     "extent": True,
+    #     "return_value": {'type': {'Polygon', 'MultiPolygon'}}
+    # },
+    7: {
         "geometry_scan": {'type': {'Polygon', 'MultiPolygon'}, "extent": (124277.0, 6050136.0, 1242213.0, 7110430.0)},
         "crs": None,
+        "extent": True,
         "return_value": {'type': {'Polygon', 'MultiPolygon'}, "extent": (124277.0, 6050136.0, 1242213.0, 7110430.0)}
     },
-    7: {
-        "geometry_scan": {'type': None, "extent": None},
-        "crs": None,
-        "return_value": None
-    },
-    8: {
-        "geometry_scan": {'type': {'Polygon'}, "extent": (382932.0, 6743442.0, 790134.0, 6997000.0)},
-        "crs": None,
-        "return_value":  {'type': {'Polygon'}, "extent": (382932.0, 6743442.0, 790134.0, 6997000.0)}
-    },
-    9: {
-        "geometry_scan": {'type': {'Point', 'LineString', 'Polygon', 'MultiPoint', 'MultiLineString', 'MultiPolygon', 'GeometryCollection'}, "extent": (-157.97, -34.29, 35.12, 77.95)},
-        "crs": None,
-        "return_value": {'type': {'Point', 'LineString', 'Polygon', 'MultiPoint', 'MultiLineString', 'MultiPolygon', 'GeometryCollection'}, "extent": (-157.97, -34.29, 35.12, 77.95)}
-    },
-    10: {
-        "geometry_scan": {'type': {'Polygon', 'MultiPolygon'}, "extent": (124277.0, 6050136.0, 1242213.0, 7110430.0)},
-        "crs": 2154,
-        "return_value": {'type': {'Polygon', 'MultiPolygon'},
-                         "extent": (124277.0, 6050136.0, 1242213.0, 7110430.0),
-                         "crs": 2154}
-    },
-    11: {
-        "geometry_scan": {'type': {'Point', 'LineString', 'Polygon', 'MultiPoint', 'MultiLineString', 'MultiPolygon', 'GeometryCollection'}, "extent": (-157.97, -34.29, 35.12, 77.95)},
-        "crs": 4326,
-        "return_value": {'type': {'Point', 'LineString', 'Polygon', 'MultiPoint', 'MultiLineString', 'MultiPolygon', 'GeometryCollection'},
-                         "extent": (-157.97, -34.29, 35.12, 77.95),
-                         "crs": 4326}
-    }
+    # 8: {
+    #     "geometry_scan": {'type': None, "extent": None},
+    #     "crs": None,
+    #     "extent": True,
+    #     "return_value": None
+    # },
+    # 9: {
+    #     "geometry_scan": {'type': {'Polygon'}, "extent": (382932.0, 6743442.0, 790134.0, 6997000.0)},
+    #     "crs": None,
+    #     "extent": True,
+    #     "return_value":  {'type': {'Polygon'}, "extent": (382932.0, 6743442.0, 790134.0, 6997000.0)}
+    # },
+    # 10: {
+    #     "geometry_scan": {'type': {'Point', 'LineString', 'Polygon', 'MultiPoint', 'MultiLineString', 'MultiPolygon', 'GeometryCollection'}, "extent": (-157.97, -34.29, 35.12, 77.95)},
+    #     "crs": None,
+    #     "extent": True,
+    #     "return_value": {'type': {'Point', 'LineString', 'Polygon', 'MultiPoint', 'MultiLineString', 'MultiPolygon', 'GeometryCollection'}, "extent": (-157.97, -34.29, 35.12, 77.95)}
+    # },
+    # 11: {
+    #     "geometry_scan": {'type': {'Polygon', 'MultiPolygon'}, "extent": (124277.0, 6050136.0, 1242213.0, 7110430.0)},
+    #     "extent": True,
+    #     "crs": 2154,
+    #     "return_value": {'type': {'Polygon', 'MultiPolygon'},
+    #                      "extent": (124277.0, 6050136.0, 1242213.0, 7110430.0),
+    #                      "crs": 2154}
+    # },
+    # 12: {
+    #     "geometry_scan": {'type': {'Point', 'LineString', 'Polygon', 'MultiPoint', 'MultiLineString', 'MultiPolygon', 'GeometryCollection'}, "extent": (-157.97, -34.29, 35.12, 77.95)},
+    #     "extent": True,
+    #     "crs": 4326,
+    #     "return_value": {'type': {'Point', 'LineString', 'Polygon', 'MultiPoint', 'MultiLineString', 'MultiPolygon', 'GeometryCollection'},
+    #                      "extent": (-157.97, -34.29, 35.12, 77.95),
+    #                      "crs": 4326}
+    # }
 }
 
 features_fields_type_scan_parameters = {
@@ -2743,326 +2776,327 @@ fields_scan_to_fields_metadata_parameters = {
 }
 
 feature_list_to_geolayer_parameters = {
-    0: {
-        "feature_list": feature_list_structure_alpha,
-        "geolayer_name": 'new_geolayer',
-        "field_name_filter": None,
-        "force_field_conversion": False,
-        "extent": False,
-        "crs": None,
-        "return_value": {
-            "metadata": {
-                "name": "new_geolayer",
-                "fields": {
-                    'field_integer': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 0},
-                    'field_integer_list': {'type': 'String', 'width': 13, 'index': 1},
-                    'field_real': {'type': 'String', 'width': 7, 'index': 2},
-                    'field_real_list': {'type': 'String', 'width': 19, 'index': 3},
-                    'field_string': {'type': 'String', 'width': 26, 'index': 4},
-                    'field_date': {'type': 'Date', 'index': 5},
-                    'field_time': {'type': 'String', 'width': 15, 'index': 6},
-                    'field_binary': {'type': 'String', 'width': 201, 'index': 7},
-                    'field_boolean': {'type': 'String', 'width': 5, 'index': 8},
-                    'field_string_list': {'type': 'String', 'width': 16, 'index': 9},
-                    'field_datetime': {'type': 'DateTime', 'index': 10}
-                }
-            },
-            "features": {
-                0:  {
-                    "attributes": {
-                        "field_integer": 586.,
-                        "field_integer_list": "[5879, 8557]",
-                        "field_real": "8789.98",
-                        "field_real_list": "[89798.3654, 8757.]",
-                        "field_string": None,
-                        "field_date": datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10, microsecond=999).date(),  # 5
-                        "field_time": '18:41:04',
-                        "field_binary": "b'\\x00\\x00\\x00\\x00\\x04\\x00\\x00\\x00\\x02\\x00\\x00\\x00\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x01?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00'",
-                        "field_boolean": "True",
-                    },
-                },
-                1: {
-                    "attributes": {
-                        "field_integer": 1466.,
-                        "field_integer_list": "[987, 2345.0]", #  good value "[987, 2345.0]",
-                        "field_real": "8789",
-                        "field_real_list": "[2, 5]",
-                        "field_string": "salut",
-                        "field_string_list": "['hi', 'mister']",
-                        "field_time": "11:22:10.000999",
-                        "field_datetime": datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10, microsecond=999),
-                        "field_binary": str(b'\x00\x00\x00\x00\x01@\xef\xf3k\n=p\xa4@\xbd\xe6\x8b\x02\x0cI\xba'),
-                        "field_boolean": "False",
-                    }
-                },
-                2: {
-                    "attributes": {
-                        "field_integer": 149.,
-                        "field_integer_list": "[987, 2345.0]",  # good value "[987, 2345.0]"
-                        "field_real": "8789",
-                        "field_real_list": "[2, 5]",
-                        "field_string": "2020-03-31 11:22:10.000999",
-                        "field_string_list": "['hi', 'mister']",
-                        "field_time": "11:22:10.000999",
-                        "field_datetime": datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10, microsecond=999),
-                        "field_binary": None,
-                        "field_boolean": "1",
-                    }
-                }
-            }
-        }
-    },
-    1: {
-        "feature_list": feature_list_structure_alpha,
-        "geolayer_name": 'new_geolayer',
-        "field_name_filter": None,
-        "force_field_conversion": True,
-        "extent": False,
-        "crs": None,
-        "return_value": {
-            "metadata": {
-                "name": "new_geolayer",
-                "fields": {
-                    'field_integer': {'type': 'Integer', 'index': 0, },
-                    'field_integer_list': {'type': 'IntegerList', 'index': 1},
-                    'field_real': {'type': 'Real', 'width': 7, 'precision': 4, 'index': 2, },
-                    'field_real_list': {'type': 'RealList', 'width': 19, 'precision': 4, 'index': 3},
-                    'field_string': {'type': 'String', 'width': 26, 'index': 4},
-                    'field_date': {'type': 'Date', 'index': 5},
-                    'field_time': {'type': 'String', 'width': 15, 'index': 6},
-                    'field_binary': {'type': 'Binary', 'index': 7},
-                    'field_boolean': {'type': 'Boolean', 'index': 8,},
-                    'field_string_list': {'index': 9, 'type': 'StringList', 'width': 16},
-                }
-            },
-            "features": {
-                0:  {
-                    "attributes": {
-                        "field_integer": 586,
-                        "field_integer_list": [5879, 8557],
-                        "field_real": 8789.98,
-                        "field_real_list": [89798.3654, 8757.],
-                        "field_string": None,
-                        "field_date": datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10, microsecond=999).date(),  # 5
-                        "field_time": '18:41:04',
-                        "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
-                        "field_boolean": True,
-                    },
-                },
-                1: {
-                    "attributes": {
-                        "field_integer": 1466,
-                        "field_integer_list": [987, 2345],
-                        "field_real": 8789.,
-                        "field_real_list": [2., 5.],
-                        "field_string": "salut",
-                        "field_string_list": ['hi', 'mister'],
-                        "field_time": "11:22:10.000999",
-                        "field_datetime": datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10, microsecond=999),
-                        "field_binary": b'\x00\x00\x00\x00\x01@\xef\xf3k\n=p\xa4@\xbd\xe6\x8b\x02\x0cI\xba',
-                        "field_boolean": False,
-                    }
-                },
-                2: {
-                    "attributes": {
-                        "field_integer": 149,
-                        "field_integer_list": [987, 2345],
-                        "field_real": 8789.,
-                        "field_real_list": [2, 5],
-                        "field_string": "2020-03-31 11:22:10.000999",
-                        "field_string_list": ['hi', 'mister'],
-                        "field_time": "11:22:10.000999",
-                        "field_datetime": datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10, microsecond=999),
-                        "field_binary": None,
-                        "field_boolean": True,
-                    }
-                }
-            }
-        }
-    },
-    2: {
-        "feature_list": feature_list_attribute_only,
-        "geolayer_name": 'attributes_only',
-        "field_name_filter": None,
-        "force_field_conversion": False,
-        "extent": False,
-        "crs": None,
-        "return_value": {
-            "metadata": {
-                "name": "attributes_only",
-                "fields": {
-                    'field_binary': {'index': 9, 'type': 'Binary'},
-                    'field_boolean': {'index': 10, 'type': 'Boolean'},
-                    'field_date': {'index': 6, 'type': 'Date'},
-                    'field_datetime': {'index': 8, 'type': 'DateTime'},
-                    'field_integer': {'index': 0, 'type': 'Integer'},
-                    'field_integer_list': {'index': 1, 'type': 'IntegerList'},
-                    'field_real': {'index': 2, 'precision': 0, 'type': 'Real', 'width': 6},
-                    'field_real_list': {'index': 3, 'precision': 5, 'type': 'RealList', 'width': 10},
-                    'field_string': {'index': 4, 'type': 'String', 'width': 5},
-                    'field_string_list': {'index': 5, 'type': 'StringList', 'width': 8},
-                    'field_time': {'index': 7, 'type': 'Time'}
-                }
-            },
-            "features": {
-                0: {
-                    "attributes":
-                        {
-                            "field_integer": 586,
-                            "field_integer_list": [5879, 8557],
-                            "field_real": 8789.,
-                            "field_real_list": [89798.3654, 8757.97568],
-                            "field_string": "salut",
-                            "field_string_list": ["bonjour", "monsieur"],
-                            "field_date": date_value,
-                            "field_time": time_value,
-                            "field_datetime": date_time_value,
-                            "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
-                            "field_boolean": True
-                        }
-                }
-            }
-        }
-    },
-    3: {
-        "feature_list": feature_list_attribute_only,
-        "geolayer_name": 'attributes_only',
-        "field_name_filter": None,
-        "force_field_conversion": True,
-        "extent": False,
-        "crs": None,
-        "return_value": {
-            "metadata": {
-                "name": "attributes_only",
-                "fields": {
-                    'field_binary': {'index': 9, 'type': 'Binary'},
-                    'field_boolean': {'index': 10, 'type': 'Boolean'},
-                    'field_date': {'index': 6, 'type': 'Date'},
-                    'field_datetime': {'index': 8, 'type': 'DateTime'},
-                    'field_integer': {'index': 0, 'type': 'Integer'},
-                    'field_integer_list': {'index': 1, 'type': 'IntegerList'},
-                    'field_real': {'index': 2, 'type': 'Integer'},
-                    'field_real_list': {'index': 3, 'precision': 5, 'type': 'RealList', 'width': 10},
-                    'field_string': {'index': 4, 'type': 'String', 'width': 5},
-                    'field_string_list': {'index': 5, 'type': 'StringList', 'width': 8},
-                    'field_time': {'index': 7, 'type': 'Time'}
-                }
-            },
-            "features": {
-                0: {
-                    "attributes":
-                        {
-                            "field_integer": 586,
-                            "field_integer_list": [5879, 8557],
-                            "field_real": 8789,
-                            "field_real_list": [89798.3654, 8757.97568],
-                            "field_string": "salut",
-                            "field_string_list": ["bonjour", "monsieur"],
-                            "field_date": date_value,
-                            "field_time": time_value,
-                            "field_datetime": date_time_value,
-                            "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
-                            "field_boolean": True
-                        }
-                }
-            }
-        }
-    },
-    4: {
-        "feature_list": feature_list_geometry_only,
-        "geolayer_name": 'geometry_only',
-        "field_name_filter": None,
-        "force_field_conversion": False,
-        "extent": False,
-        "crs": None,
-        "return_value": {
-            "metadata": {
-                "name": "geometry_only",
-                "geometry_ref": {
-                    "type": {"Polygon", "MultiPolygon"}
-                },
-            },
-            "features": {
-                0: feature_list_geometry_only[0],
-                1: feature_list_geometry_only[1],
-                2: feature_list_geometry_only[2],
-                3: feature_list_geometry_only[3],
-            }
-        }
-    },
-    5: {
-        "feature_list": feature_list_geometry_only,
-        "geolayer_name": 'geometry_only',
-        "field_name_filter": None,
-        "force_field_conversion": False,
-        "extent": True,
-        "crs": 2154,
-        "return_value": {
-            "metadata": {
-                "name": "geometry_only",
-                "geometry_ref": {
-                    "type": {"Polygon", "MultiPolygon"},
-                    "crs": 2154,
-                    "extent": (202166.0, 6704696.0, 790134.0, 6997000.0),
-                },
-            },
-            "features": {
-                0: feature_list_geometry_only[0],
-                1: feature_list_geometry_only[1],
-                2: feature_list_geometry_only[2],
-                3: feature_list_geometry_only[3],
-            }
-        }
-    },
-    6: {
-        "feature_list": feature_list_geometry_only_with_all_geometries,
-        "geolayer_name": 'all_geometries',
-        "field_name_filter": None,
-        "force_field_conversion": False,
-        "extent": True,
-        "crs": 4326,
-        "return_value": {
-            "metadata": {
-                "name": 'all_geometries',
-                "geometry_ref": {
-                    "type": {
-                        'Point',
-                        'LineString',
-                        'Polygon',
-                        'MultiPoint',
-                        'MultiLineString',
-                        'MultiPolygon',
-                        'GeometryCollection'
-                    },
-                    "extent": (-157.97, -34.29, 35.12, 77.95),
-                    "crs": 4326
-                }
-            },
-            "features": {
-                0: feature_geometry_only_point,
-                1: feature_geometry_only_point_empty,
-                2: feature_geometry_only_linestring,
-                3: feature_geometry_only_linestring_empty,
-                4: feature_geometry_only_polygon,
-                5: feature_geometry_only_polygon_empty,
-                6: feature_geometry_only_multipoint,
-                7: feature_geometry_only_multipoint_empty,
-                8: feature_geometry_only_multilinestring,
-                9: feature_geometry_only_multilinestring_empty,
-                10: feature_geometry_only_multipolygon,
-                11: feature_geometry_only_multipolygon_empty,
-                12: feature_geometry_only_collection,
-                13: feature_geometry_only_collection_empty,
-                14: feature_geometry_only_collection_with_empty_geometries,
-            }
-        }
-    },
+    # 0: {
+    #     "feature_list": feature_list_structure_alpha,
+    #     "geolayer_name": 'new_geolayer',
+    #     "field_name_filter": None,
+    #     "force_field_conversion": False,
+    #     "bbox_extent": False,
+    #     "crs": None,
+    #     "return_value": {
+    #         "metadata": {
+    #             "name": "new_geolayer",
+    #             "fields": {
+    #                 'field_integer': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 0},
+    #                 'field_integer_list': {'type': 'String', 'width': 13, 'index': 1},
+    #                 'field_real': {'type': 'String', 'width': 7, 'index': 2},
+    #                 'field_real_list': {'type': 'String', 'width': 19, 'index': 3},
+    #                 'field_string': {'type': 'String', 'width': 26, 'index': 4},
+    #                 'field_date': {'type': 'Date', 'index': 5},
+    #                 'field_time': {'type': 'String', 'width': 15, 'index': 6},
+    #                 'field_binary': {'type': 'String', 'width': 201, 'index': 7},
+    #                 'field_boolean': {'type': 'String', 'width': 5, 'index': 8},
+    #                 'field_string_list': {'type': 'String', 'width': 16, 'index': 9},
+    #                 'field_datetime': {'type': 'DateTime', 'index': 10}
+    #             }
+    #         },
+    #         "features": {
+    #             0:  {
+    #                 "attributes": {
+    #                     "field_integer": 586.,
+    #                     "field_integer_list": "[5879, 8557]",
+    #                     "field_real": "8789.98",
+    #                     "field_real_list": "[89798.3654, 8757.]",
+    #                     "field_string": None,
+    #                     "field_date": datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10, microsecond=999).date(),  # 5
+    #                     "field_time": '18:41:04',
+    #                     "field_binary": "b'\\x00\\x00\\x00\\x00\\x04\\x00\\x00\\x00\\x02\\x00\\x00\\x00\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x01?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00'",
+    #                     "field_boolean": "True",
+    #                 },
+    #             },
+    #             1: {
+    #                 "attributes": {
+    #                     "field_integer": 1466.,
+    #                     "field_integer_list": "[987, 2345.0]", #  good value "[987, 2345.0]",
+    #                     "field_real": "8789",
+    #                     "field_real_list": "[2, 5]",
+    #                     "field_string": "salut",
+    #                     "field_string_list": "['hi', 'mister']",
+    #                     "field_time": "11:22:10.000999",
+    #                     "field_datetime": datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10, microsecond=999),
+    #                     "field_binary": str(b'\x00\x00\x00\x00\x01@\xef\xf3k\n=p\xa4@\xbd\xe6\x8b\x02\x0cI\xba'),
+    #                     "field_boolean": "False",
+    #                 }
+    #             },
+    #             2: {
+    #                 "attributes": {
+    #                     "field_integer": 149.,
+    #                     "field_integer_list": "[987, 2345.0]",  # good value "[987, 2345.0]"
+    #                     "field_real": "8789",
+    #                     "field_real_list": "[2, 5]",
+    #                     "field_string": "2020-03-31 11:22:10.000999",
+    #                     "field_string_list": "['hi', 'mister']",
+    #                     "field_time": "11:22:10.000999",
+    #                     "field_datetime": datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10, microsecond=999),
+    #                     "field_binary": None,
+    #                     "field_boolean": "1",
+    #                 }
+    #             }
+    #         }
+    #     }
+    # },
+    # 1: {
+    #     "feature_list": feature_list_structure_alpha,
+    #     "geolayer_name": 'new_geolayer',
+    #     "field_name_filter": None,
+    #     "force_field_conversion": True,
+    #     "bbox_extent": False,
+    #     "crs": None,
+    #     "return_value": {
+    #         "metadata": {
+    #             "name": "new_geolayer",
+    #             "fields": {
+    #                 'field_integer': {'type': 'Integer', 'index': 0, },
+    #                 'field_integer_list': {'type': 'IntegerList', 'index': 1},
+    #                 'field_real': {'type': 'Real', 'width': 7, 'precision': 4, 'index': 2, },
+    #                 'field_real_list': {'type': 'RealList', 'width': 19, 'precision': 4, 'index': 3},
+    #                 'field_string': {'type': 'String', 'width': 26, 'index': 4},
+    #                 'field_date': {'type': 'Date', 'index': 5},
+    #                 'field_time': {'type': 'String', 'width': 15, 'index': 6},
+    #                 'field_binary': {'type': 'Binary', 'index': 7},
+    #                 'field_boolean': {'type': 'Boolean', 'index': 8},
+    #                 'field_string_list': {'type': 'StringList', 'width': 16, 'index': 9, },
+    #                 'field_datetime': {'type': 'DateTime', 'index': 10},
+    #             }
+    #         },
+    #         "features": {
+    #             0:  {
+    #                 "attributes": {
+    #                     "field_integer": 586,
+    #                     "field_integer_list": [5879, 8557],
+    #                     "field_real": 8789.98,
+    #                     "field_real_list": [89798.3654, 8757.],
+    #                     "field_string": None,
+    #                     "field_date": datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10, microsecond=999).date(),  # 5
+    #                     "field_time": '18:41:04',
+    #                     "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
+    #                     "field_boolean": True,
+    #                 },
+    #             },
+    #             1: {
+    #                 "attributes": {
+    #                     "field_integer": 1466,
+    #                     "field_integer_list": [987, 2345],
+    #                     "field_real": 8789.,
+    #                     "field_real_list": [2., 5.],
+    #                     "field_string": "salut",
+    #                     "field_string_list": ['hi', 'mister'],
+    #                     "field_time": "11:22:10.000999",
+    #                     "field_datetime": datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10, microsecond=999),
+    #                     "field_binary": b'\x00\x00\x00\x00\x01@\xef\xf3k\n=p\xa4@\xbd\xe6\x8b\x02\x0cI\xba',
+    #                     "field_boolean": False,
+    #                 }
+    #             },
+    #             2: {
+    #                 "attributes": {
+    #                     "field_integer": 149,
+    #                     "field_integer_list": [987, 2345],
+    #                     "field_real": 8789.,
+    #                     "field_real_list": [2, 5],
+    #                     "field_string": "2020-03-31 11:22:10.000999",
+    #                     "field_string_list": ['hi', 'mister'],
+    #                     "field_time": "11:22:10.000999",
+    #                     "field_datetime": datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10, microsecond=999),
+    #                     "field_binary": None,
+    #                     "field_boolean": True,
+    #                 }
+    #             }
+    #         }
+    #     }
+    # },
+    # 2: {
+    #     "feature_list": feature_list_attribute_only,
+    #     "geolayer_name": 'attributes_only',
+    #     "field_name_filter": None,
+    #     "force_field_conversion": False,
+    #     "bbox_extent": False,
+    #     "crs": None,
+    #     "return_value": {
+    #         "metadata": {
+    #             "name": "attributes_only",
+    #             "fields": {
+    #                 'field_binary': {'index': 9, 'type': 'Binary'},
+    #                 'field_boolean': {'index': 10, 'type': 'Boolean'},
+    #                 'field_date': {'index': 6, 'type': 'Date'},
+    #                 'field_datetime': {'index': 8, 'type': 'DateTime'},
+    #                 'field_integer': {'index': 0, 'type': 'Integer'},
+    #                 'field_integer_list': {'index': 1, 'type': 'IntegerList'},
+    #                 'field_real': {'index': 2, 'precision': 0, 'type': 'Real', 'width': 6},
+    #                 'field_real_list': {'index': 3, 'precision': 5, 'type': 'RealList', 'width': 10},
+    #                 'field_string': {'index': 4, 'type': 'String', 'width': 5},
+    #                 'field_string_list': {'index': 5, 'type': 'StringList', 'width': 8},
+    #                 'field_time': {'index': 7, 'type': 'Time'}
+    #             }
+    #         },
+    #         "features": {
+    #             0: {
+    #                 "attributes":
+    #                     {
+    #                         "field_integer": 586,
+    #                         "field_integer_list": [5879, 8557],
+    #                         "field_real": 8789.,
+    #                         "field_real_list": [89798.3654, 8757.97568],
+    #                         "field_string": "salut",
+    #                         "field_string_list": ["bonjour", "monsieur"],
+    #                         "field_date": date_value,
+    #                         "field_time": time_value,
+    #                         "field_datetime": date_time_value,
+    #                         "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
+    #                         "field_boolean": True
+    #                     }
+    #             }
+    #         }
+    #     }
+    # },
+    # 3: {
+    #     "feature_list": feature_list_attribute_only,
+    #     "geolayer_name": 'attributes_only',
+    #     "field_name_filter": None,
+    #     "force_field_conversion": True,
+    #     "bbox_extent": False,
+    #     "crs": None,
+    #     "return_value": {
+    #         "metadata": {
+    #             "name": "attributes_only",
+    #             "fields": {
+    #                 'field_binary': {'index': 9, 'type': 'Binary'},
+    #                 'field_boolean': {'index': 10, 'type': 'Boolean'},
+    #                 'field_date': {'index': 6, 'type': 'Date'},
+    #                 'field_datetime': {'index': 8, 'type': 'DateTime'},
+    #                 'field_integer': {'index': 0, 'type': 'Integer'},
+    #                 'field_integer_list': {'index': 1, 'type': 'IntegerList'},
+    #                 'field_real': {'index': 2, 'type': 'Integer'},
+    #                 'field_real_list': {'index': 3, 'precision': 5, 'type': 'RealList', 'width': 10},
+    #                 'field_string': {'index': 4, 'type': 'String', 'width': 5},
+    #                 'field_string_list': {'index': 5, 'type': 'StringList', 'width': 8},
+    #                 'field_time': {'index': 7, 'type': 'Time'}
+    #             }
+    #         },
+    #         "features": {
+    #             0: {
+    #                 "attributes":
+    #                     {
+    #                         "field_integer": 586,
+    #                         "field_integer_list": [5879, 8557],
+    #                         "field_real": 8789,
+    #                         "field_real_list": [89798.3654, 8757.97568],
+    #                         "field_string": "salut",
+    #                         "field_string_list": ["bonjour", "monsieur"],
+    #                         "field_date": date_value,
+    #                         "field_time": time_value,
+    #                         "field_datetime": date_time_value,
+    #                         "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
+    #                         "field_boolean": True
+    #                     }
+    #             }
+    #         }
+    #     }
+    # },
+    # 4: {
+    #     "feature_list": feature_list_geometry_only,
+    #     "geolayer_name": 'geometry_only',
+    #     "field_name_filter": None,
+    #     "force_field_conversion": False,
+    #     "bbox_extent": False,
+    #     "crs": None,
+    #     "return_value": {
+    #         "metadata": {
+    #             "name": "geometry_only",
+    #             "geometry_ref": {
+    #                 "type": {"Polygon", "MultiPolygon"}
+    #             },
+    #         },
+    #         "features": {
+    #             0: feature_list_geometry_only[0],
+    #             1: feature_list_geometry_only[1],
+    #             2: feature_list_geometry_only[2],
+    #             3: feature_list_geometry_only[3],
+    #         }
+    #     }
+    # },
+    # 5: {
+    #     "feature_list": feature_list_geometry_only,
+    #     "geolayer_name": 'geometry_only',
+    #     "field_name_filter": None,
+    #     "force_field_conversion": False,
+    #     "bbox_extent": True,
+    #     "crs": 2154,
+    #     "return_value": {
+    #         "metadata": {
+    #             "name": "geometry_only",
+    #             "geometry_ref": {
+    #                 "type": {"Polygon", "MultiPolygon"},
+    #                 "crs": 2154,
+    #                 "extent": (202166.0, 6704696.0, 790134.0, 6997000.0),
+    #             },
+    #         },
+    #         "features": {
+    #             0: feature_list_geometry_only[0],
+    #             1: feature_list_geometry_only[1],
+    #             2: feature_list_geometry_only[2],
+    #             3: feature_list_geometry_only[3],
+    #         }
+    #     }
+    # },
+    # 6: {
+    #     "feature_list": feature_list_geometry_only_with_all_geometries,
+    #     "geolayer_name": 'all_geometries',
+    #     "field_name_filter": None,
+    #     "force_field_conversion": False,
+    #     "bbox_extent": False,
+    #     "crs": 4326,
+    #     "return_value": {
+    #         "metadata": {
+    #             "name": 'all_geometries',
+    #             "geometry_ref": {
+    #                 "type": {
+    #                     'Point',
+    #                     'LineString',
+    #                     'Polygon',
+    #                     'MultiPoint',
+    #                     'MultiLineString',
+    #                     'MultiPolygon',
+    #                     'GeometryCollection'
+    #                 },
+    #                 "crs": 4326
+    #             }
+    #         },
+    #         "features": {                0: feature_geometry_only_point,
+    #             1: feature_geometry_only_point_empty,
+    #             2: feature_geometry_only_linestring,
+    #             3: feature_geometry_only_linestring_empty,
+    #             4: feature_geometry_only_polygon,
+    #             5: feature_geometry_only_polygon_empty,
+    #             6: feature_geometry_only_multipoint,
+    #             7: feature_geometry_only_multipoint_empty,
+    #             8: feature_geometry_only_multilinestring,
+    #             9: feature_geometry_only_multilinestring_empty,
+    #             10: feature_geometry_only_multipolygon,
+    #             11: feature_geometry_only_multipolygon_empty,
+    #             12: feature_geometry_only_collection,
+    #             13: feature_geometry_only_collection_empty,
+    #             14: feature_geometry_only_collection_with_empty_geometries,
+    #         }
+    #     }
+    # },
     7: {
         "feature_list": feature_list_geometry_only_with_all_geometries,
         "geolayer_name": 'all_geometries',
         "field_name_filter": 'foo',
         "force_field_conversion": True,
-        "extent": True,
+        "bbox_extent": True,
+        "geometry_type_filter": None,
+        "bbox_filter": None,
         "crs": 4326,
         "return_value": {
             "metadata": {
@@ -3082,21 +3116,21 @@ feature_list_to_geolayer_parameters = {
                 }
             },
             "features": {
-                0: feature_geometry_only_point,
+                0: {"geometry": {"type": "Point", "coordinates": point_coordinates, 'bbox': (-115.81, 37.24, -115.81, 37.24)}},
                 1: feature_geometry_only_point_empty,
-                2: feature_geometry_only_linestring,
+                2: {"geometry": {"type": "LineString", "coordinates": linestring_coordinates, 'bbox': (8.919, 44.4074, 8.923, 44.4075)}},
                 3: feature_geometry_only_linestring_empty,
-                4: feature_geometry_only_polygon,
+                4: {"geometry": {"type": "Polygon", "coordinates": polygon_coordinates, 'bbox': (-120.43, -20.28, 23.194, 57.322)}},
                 5: feature_geometry_only_polygon_empty,
-                6: feature_geometry_only_multipoint,
+                6: {"geometry": {"type": "MultiPoint", "coordinates": multipoint_coordinates, 'bbox': (-157.97, 19.61, -155.52, 21.46)}},
                 7: feature_geometry_only_multipoint_empty,
-                8: feature_geometry_only_multilinestring,
+                8: {"geometry": {"type": "MultiLineString", "coordinates": multilinestring_coordinates, 'bbox': (-130.95, -34.25, 23.15, 77.95)}},
                 9: feature_geometry_only_multilinestring_empty,
-                10: feature_geometry_only_multipolygon,
+                10: {"geometry": {"type": "MultiPolygon", "coordinates": multipolygon_coordinates, 'bbox': (-130.91, -34.29, 35.12, 77.91)}},
                 11: feature_geometry_only_multipolygon_empty,
-                12: feature_geometry_only_collection,
+                12: {"geometry": {'type': 'GeometryCollection', 'geometries': [{'type': 'Point', 'coordinates': [-115.81, 37.24], 'bbox': (-115.81, 37.24, -115.81, 37.24)}, {'type': 'LineString', 'coordinates': [[8.919, 44.4074], [8.923, 44.4075]], 'bbox': (8.919, 44.4074, 8.923, 44.4075)}, {'type': 'Polygon', 'coordinates': [[[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]], [[-5.21, 23.51], [15.21, -10.81], [-20.51, 1.51], [-5.21, 23.51]]], 'bbox': (-120.43, -20.28, 23.194, 57.322)}, {'type': 'MultiPoint', 'coordinates': [[-155.52, 19.61], [-156.22, 20.74], [-157.97, 21.46]], 'bbox': (-157.97, 19.61, -155.52, 21.46)}, {'type': 'MultiLineString', 'coordinates': [[[3.75, 9.25], [-130.95, 1.52]], [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]]], 'bbox': (-130.95, -34.25, 23.15, 77.95)}, {'type': 'MultiPolygon', 'coordinates': [[[[3.78, 9.28], [-130.91, 1.52], [35.12, 72.234], [3.78, 9.28]]], [[[23.18, -34.29], [-1.31, -4.61], [3.41, 77.91], [23.18, -34.29]]]], 'bbox': (-130.91, -34.29, 35.12, 77.91)}], 'bbox': (-157.97, -34.29, 35.12, 77.95)}},
                 13: feature_geometry_only_collection_empty,
-                14: feature_geometry_only_collection_with_empty_geometries,
+                14: {"geometry": {'type': 'GeometryCollection', 'geometries': [{'type': 'Point', 'coordinates': []}, {'type': 'LineString', 'coordinates': [[8.919, 44.4074], [8.923, 44.4075]], 'bbox': (8.919, 44.4074, 8.923, 44.4075)}, {'type': 'Polygon', 'coordinates': [[[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]], [[-5.21, 23.51], [15.21, -10.81], [-20.51, 1.51], [-5.21, 23.51]]], 'bbox': (-120.43, -20.28, 23.194, 57.322)}, {'type': 'MultiPoint', 'coordinates': []}, {'type': 'MultiLineString', 'coordinates': [[[3.75, 9.25], [-130.95, 1.52]], [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]]], 'bbox': (-130.95, -34.25, 23.15, 77.95)}, {'type': 'MultiPolygon', 'coordinates': []}], 'bbox': (-130.95, -34.25, 23.194, 77.95)}},
             }
         }
     },
@@ -3105,7 +3139,7 @@ feature_list_to_geolayer_parameters = {
         "geolayer_name": 'all_geometries',
         "field_name_filter": 'foo',
         "force_field_conversion": True,
-        "extent": True,
+        "bbox_extent": False,
         "crs": 4326,
         "return_value": {
             "metadata": {
@@ -3120,7 +3154,6 @@ feature_list_to_geolayer_parameters = {
                         'MultiPolygon',
                         'GeometryCollection'
                     },
-                    "extent": (-157.97, -34.29, 35.12, 77.95),
                     "crs": 4326
                 }
             },
@@ -3148,7 +3181,7 @@ feature_list_to_geolayer_parameters = {
         "geolayer_name": 'data_and_geometries',
         "field_name_filter": None,
         "force_field_conversion": False,
-        "extent": False,
+        "bbox_extent": False,
         "crs": 2154,
         "return_value": {
             "metadata": {
@@ -3178,7 +3211,7 @@ feature_list_to_geolayer_parameters = {
         "geolayer_name": 'data_and_geometries',
         "field_name_filter": None,
         "force_field_conversion": True,
-        "extent": True,
+        "bbox_extent": True,
         "crs": None,
         "return_value": {
             "metadata": {
@@ -3199,12 +3232,7 @@ feature_list_to_geolayer_parameters = {
                 0: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    382932.3000000679,
-                    6743442.20000129,
-                    474394.400000041,
-                    6833996.200001025,
-                ),
+                "bbox": (382932.0, 6743442.0, 474394.0, 6833996.0),
                 "coordinates": [
                     [
                         [399495.0, 6830885.0],
@@ -3263,12 +3291,7 @@ feature_list_to_geolayer_parameters = {
                 1: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    698137.4000000003,
-                    6861428.200000933,
-                    790134.3999999897,
-                    6996999.700000562,
-                ),
+                "bbox": (698137.0, 6861428.0, 790134.0, 6997000.0),
                 "coordinates": [
                     [
                         [776081.0, 6923412.0],
@@ -3334,12 +3357,7 @@ feature_list_to_geolayer_parameters = {
                 2: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    598361.2000000152,
-                    6867928.0000009155,
-                    670084.3000000045,
-                    6904386.500000815,
-                ),
+                "bbox": (598361.0, 6867928.0, 670084.0, 6904387.0),
                 "coordinates": [
                     [
                         [598361.0, 6887345.0],
@@ -3377,12 +3395,7 @@ feature_list_to_geolayer_parameters = {
                 3: {
             "geometry": {
                 "type": "MultiPolygon",
-                "bbox": (
-                    202166.0000000996,
-                    6704695.500001433,
-                    322364.80000008084,
-                    6807535.100001141,
-                ),
+                "bbox": (202166.0, 6704696.0, 322365.0, 6807535.0),
                 "coordinates": [
                     [
                         [
@@ -3464,7 +3477,7 @@ feature_list_to_geolayer_parameters = {
         "geolayer_name": 'data_and_geometries',
         "field_name_filter": ['NOM_DEPT', 'CODE_DEPT'],
         "force_field_conversion": True,
-        "extent": True,
+        "bbox_extent": True,
         "crs": None,
         "return_value": {
             "metadata": {
@@ -3485,12 +3498,7 @@ feature_list_to_geolayer_parameters = {
                 0: {
                     "geometry": {
                         "type": "Polygon",
-                        "bbox": (
-                            382932.3000000679,
-                            6743442.20000129,
-                            474394.400000041,
-                            6833996.200001025,
-                        ),
+                        "bbox": (382932.0, 6743442.0, 474394.0, 6833996.0),
                         "coordinates": [
                             [
                                 [399495.0, 6830885.0],
@@ -3549,12 +3557,7 @@ feature_list_to_geolayer_parameters = {
                 1: {
                     "geometry": {
                         "type": "Polygon",
-                        "bbox": (
-                            698137.4000000003,
-                            6861428.200000933,
-                            790134.3999999897,
-                            6996999.700000562,
-                        ),
+                        "bbox": (698137.0, 6861428.0, 790134.0, 6997000.0),
                         "coordinates": [
                             [
                                 [776081.0, 6923412.0],
@@ -3620,12 +3623,7 @@ feature_list_to_geolayer_parameters = {
                 2: {
                     "geometry": {
                         "type": "Polygon",
-                        "bbox": (
-                            598361.2000000152,
-                            6867928.0000009155,
-                            670084.3000000045,
-                            6904386.500000815,
-                        ),
+                        "bbox": (598361.0, 6867928.0, 670084.0, 6904387.0),
                         "coordinates": [
                             [
                                 [598361.0, 6887345.0],
@@ -3663,12 +3661,7 @@ feature_list_to_geolayer_parameters = {
                 3: {
                     "geometry": {
                         "type": "MultiPolygon",
-                        "bbox": (
-                            202166.0000000996,
-                            6704695.500001433,
-                            322364.80000008084,
-                            6807535.100001141,
-                        ),
+                        "bbox": (202166.0, 6704696.0, 322365.0, 6807535.0),
                         "coordinates": [
                             [
                                 [
@@ -3750,7 +3743,7 @@ feature_list_to_geolayer_parameters = {
         "geolayer_name": 'data_and_geometries',
         "field_name_filter": ['NOM_DEPT'],
         "force_field_conversion": True,
-        "extent": True,
+        "bbox_extent": True,
         "crs": None,
         "return_value": {
             "metadata": {
@@ -3770,12 +3763,7 @@ feature_list_to_geolayer_parameters = {
                 0: {
                     "geometry": {
                         "type": "Polygon",
-                        "bbox": (
-                            382932.3000000679,
-                            6743442.20000129,
-                            474394.400000041,
-                            6833996.200001025,
-                        ),
+                        "bbox": (382932.0, 6743442.0, 474394.0, 6833996.0),
                         "coordinates": [
                             [
                                 [399495.0, 6830885.0],
@@ -3834,12 +3822,7 @@ feature_list_to_geolayer_parameters = {
                 1: {
                     "geometry": {
                         "type": "Polygon",
-                        "bbox": (
-                            698137.4000000003,
-                            6861428.200000933,
-                            790134.3999999897,
-                            6996999.700000562,
-                        ),
+                        "bbox": (698137.0, 6861428.0, 790134.0, 6997000.0),
                         "coordinates": [
                             [
                                 [776081.0, 6923412.0],
@@ -3905,12 +3888,7 @@ feature_list_to_geolayer_parameters = {
                 2: {
                     "geometry": {
                         "type": "Polygon",
-                        "bbox": (
-                            598361.2000000152,
-                            6867928.0000009155,
-                            670084.3000000045,
-                            6904386.500000815,
-                        ),
+                        "bbox": (598361.0, 6867928.0, 670084.0, 6904387.0),
                         "coordinates": [
                             [
                                 [598361.0, 6887345.0],
@@ -3948,12 +3926,7 @@ feature_list_to_geolayer_parameters = {
                 3: {
                     "geometry": {
                         "type": "MultiPolygon",
-                        "bbox": (
-                            202166.0000000996,
-                            6704695.500001433,
-                            322364.80000008084,
-                            6807535.100001141,
-                        ),
+                        "bbox": (202166.0, 6704696.0, 322365.0, 6807535.0),
                         "coordinates": [
                             [
                                 [
@@ -4035,7 +4008,9 @@ feature_list_to_geolayer_parameters = {
         "geolayer_name": 'data_and_geometries',
         "field_name_filter": 'NOM_DEPT',
         "force_field_conversion": True,
-        "extent": True,
+        "geometry_type_filter": None,
+        "bbox_filter": None,
+        "bbox_extent": True,
         "crs": None,
         "return_value": {
             "metadata": {
@@ -4053,14 +4028,10 @@ feature_list_to_geolayer_parameters = {
             },
             "features": {
                 0: {
+                    "attributes": {"NOM_DEPT": "MAYENNE"},
                     "geometry": {
                         "type": "Polygon",
-                        "bbox": (
-                            382932.3000000679,
-                            6743442.20000129,
-                            474394.400000041,
-                            6833996.200001025,
-                        ),
+                        "bbox": (382932.0, 6743442.0, 474394.0, 6833996.0),
                         "coordinates": [
                             [
                                 [399495.0, 6830885.0],
@@ -4114,17 +4085,12 @@ feature_list_to_geolayer_parameters = {
                             ]
                         ],
                     },
-                    "attributes": {"NOM_DEPT": "MAYENNE"},
                 },
                 1: {
+                    "attributes": {"NOM_DEPT": "AISNE"},
                     "geometry": {
                         "type": "Polygon",
-                        "bbox": (
-                            698137.4000000003,
-                            6861428.200000933,
-                            790134.3999999897,
-                            6996999.700000562,
-                        ),
+                        "bbox": (698137.0, 6861428.0, 790134.0, 6997000.0),
                         "coordinates": [
                             [
                                 [776081.0, 6923412.0],
@@ -4185,17 +4151,12 @@ feature_list_to_geolayer_parameters = {
                             ]
                         ],
                     },
-                    "attributes": {"NOM_DEPT": "AISNE"},
                 },
                 2: {
+                    "attributes": {"NOM_DEPT": "VAL-D'OISE"},
                     "geometry": {
                         "type": "Polygon",
-                        "bbox": (
-                            598361.2000000152,
-                            6867928.0000009155,
-                            670084.3000000045,
-                            6904386.500000815,
-                        ),
+                        "bbox": (598361.0, 6867928.0, 670084.0, 6904387.0),
                         "coordinates": [
                             [
                                 [598361.0, 6887345.0],
@@ -4228,17 +4189,12 @@ feature_list_to_geolayer_parameters = {
                             ]
                         ],
                     },
-                    "attributes": {"NOM_DEPT": "VAL-D'OISE"},
                 },
                 3: {
+                    "attributes": {"NOM_DEPT": "MORBIHAN"},
                     "geometry": {
                         "type": "MultiPolygon",
-                        "bbox": (
-                            202166.0000000996,
-                            6704695.500001433,
-                            322364.80000008084,
-                            6807535.100001141,
-                        ),
+                        "bbox": (202166.0, 6704696.0, 322365.0, 6807535.0),
                         "coordinates": [
                             [
                                 [
@@ -4310,7 +4266,173 @@ feature_list_to_geolayer_parameters = {
                             ],
                         ],
                     },
+                },
+            }
+        }
+    },
+    14: {
+        "feature_list": feature_list_data_and_geometry,
+        "geolayer_name": 'data_and_geometries',
+        "field_name_filter": 'NOM_DEPT',
+        "force_field_conversion": True,
+        "geometry_type_filter": "MultiPolygon",
+        "bbox_filter": None,
+        "bbox_extent": True,
+        "crs": None,
+        "return_value": {
+            "metadata": {
+                "name": 'data_and_geometries',
+                "fields": {
+                    "NOM_DEPT": {"type": "String", "width": 10, "index": 0}
+                },
+                "geometry_ref": {
+                    "type": {
+                        'MultiPolygon'
+                    },
+                    "extent": (202166.0, 6704696.0, 322365.0, 6807535.0),
+                }
+            },
+            "features": {
+                0: {
                     "attributes": {"NOM_DEPT": "MORBIHAN"},
+                    "geometry": {
+                        "type": "MultiPolygon",
+                        "bbox": (202166.0, 6704696.0, 322365.0, 6807535.0),
+                        "coordinates": [
+                            [
+                                [
+                                    [229520.0, 6710085.0],
+                                    [240383.0, 6704696.0],
+                                    [240163.0, 6708285.0],
+                                    [235835.0, 6713741.0],
+                                    [229006.0, 6716339.0],
+                                    [229520.0, 6710085.0],
+                                ]
+                            ],
+                            [
+                                [
+                                    [212687.0, 6770001.0],
+                                    [211559.0, 6762660.0],
+                                    [216528.0, 6752538.0],
+                                    [224759.0, 6753321.0],
+                                    [234540.0, 6747533.0],
+                                    [234220.0, 6745025.0],
+                                    [240082.0, 6736634.0],
+                                    [251238.0, 6736509.0],
+                                    [260889.0, 6740570.0],
+                                    [266327.0, 6740184.0],
+                                    [271833.0, 6736526.0],
+                                    [269308.0, 6731426.0],
+                                    [263161.0, 6733044.0],
+                                    [258643.0, 6731063.0],
+                                    [263631.0, 6725691.0],
+                                    [274085.0, 6728424.0],
+                                    [283689.0, 6728526.0],
+                                    [290663.0, 6724762.0],
+                                    [288997.0, 6719519.0],
+                                    [300067.0, 6720583.0],
+                                    [315995.0, 6726944.0],
+                                    [317487.0, 6738014.0],
+                                    [315562.0, 6748257.0],
+                                    [318803.0, 6749864.0],
+                                    [322365.0, 6758359.0],
+                                    [317839.0, 6765781.0],
+                                    [320890.0, 6769878.0],
+                                    [317014.0, 6776765.0],
+                                    [309516.0, 6779524.0],
+                                    [306739.0, 6782705.0],
+                                    [310549.0, 6787938.0],
+                                    [306966.0, 6794650.0],
+                                    [300637.0, 6793781.0],
+                                    [298204.0, 6799128.0],
+                                    [291749.0, 6798375.0],
+                                    [285132.0, 6789099.0],
+                                    [280665.0, 6785525.0],
+                                    [277875.0, 6787107.0],
+                                    [279762.0, 6794931.0],
+                                    [270150.0, 6795768.0],
+                                    [252150.0, 6805897.0],
+                                    [246074.0, 6807146.0],
+                                    [242780.0, 6802066.0],
+                                    [233945.0, 6800703.0],
+                                    [229439.0, 6804532.0],
+                                    [212675.0, 6807535.0],
+                                    [202658.0, 6804638.0],
+                                    [202166.0, 6798131.0],
+                                    [205220.0, 6785800.0],
+                                    [211608.0, 6786141.0],
+                                    [216607.0, 6782805.0],
+                                    [223352.0, 6780867.0],
+                                    [221788.0, 6771592.0],
+                                    [212687.0, 6770001.0],
+                                ]
+                            ],
+                        ],
+                    },
+                },
+            }
+        }
+    },
+    15: {
+        "feature_list": feature_list_data_and_geometry,
+        "geolayer_name": 'data_and_geometries',
+        "field_name_filter": 'NOM_DEPT',
+        "force_field_conversion": True,
+        "geometry_type_filter": "Polygon",
+        "bbox_filter": (599361, 6868928, 669084, 6903387),
+        "bbox_extent": True,
+        "crs": None,
+        "return_value": {
+            "metadata": {
+                "name": 'data_and_geometries',
+                "fields": {
+                    "NOM_DEPT": {"type": "String", "width": 10, "index": 0}
+                },
+                "geometry_ref": {
+                    "type": {
+                        'Polygon'
+                    },
+                    "extent": (598361.0, 6867928.0, 670084.0, 6904387.0),
+                }
+            },
+            "features": {
+                0: {
+                    "attributes": {"NOM_DEPT": "VAL-D'OISE"},
+                    "geometry": {
+                        "type": "Polygon",
+                        "bbox": (598361.0, 6867928.0, 670084.0, 6904387.0),
+                        "coordinates": [
+                            [
+                                [598361.0, 6887345.0],
+                                [603102.0, 6887292.0],
+                                [606678.0, 6883543.0],
+                                [614076.0, 6886919.0],
+                                [622312.0, 6880731.0],
+                                [628641.0, 6878089.0],
+                                [633062.0, 6879807.0],
+                                [641836.0, 6872490.0],
+                                [641404.0, 6867928.0],
+                                [648071.0, 6872567.0],
+                                [653619.0, 6875101.0],
+                                [660416.0, 6872923.0],
+                                [667303.0, 6878971.0],
+                                [670084.0, 6886723.0],
+                                [659205.0, 6894147.0],
+                                [652314.0, 6895981.0],
+                                [649761.0, 6898738.0],
+                                [645465.0, 6895048.0],
+                                [633020.0, 6901508.0],
+                                [626847.0, 6897876.0],
+                                [618689.0, 6896449.0],
+                                [612180.0, 6899061.0],
+                                [608283.0, 6898554.0],
+                                [605624.0, 6904387.0],
+                                [603501.0, 6902160.0],
+                                [601892.0, 6893098.0],
+                                [598361.0, 6887345.0],
+                            ]
+                        ],
+                    },
                 },
             }
         }
@@ -4332,6 +4454,3 @@ print(test_function(fields_scan_to_fields_metadata, fields_scan_to_fields_metada
 # feature_list_to_geolayer
 print(test_function(feature_list_to_geolayer, feature_list_to_geolayer_parameters))
 
-# if __name__ == '__main__':
-#     from geoformat_lib.explore_data.print_data import print_features_data_table
-#     print(print_features_data_table(feature_list_to_geolayer(feature_list_data_and_geometry, geolayer_name='extract_dpt', field_name_filter='NOM_DEPT')))
