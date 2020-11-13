@@ -51,24 +51,23 @@ if __name__ == '__main__':
     import tests.geoformat_lib.conf.test_format_variable
     import tests.geoformat_lib.conversion.test_bbox_conversion
     import tests.geoformat_lib.conversion.test_coordinates_conversion
+    import tests.geoformat_lib.conversion.test_feature_conversion
     import tests.geoformat_lib.conversion.test_fields_conversion
     import tests.geoformat_lib.conversion.test_geometry_conversion
-    import tests.geoformat_lib.conversion.test_segment_conversion
     import tests.geoformat_lib.conversion.test_precision_tolerance_conversion
+    import tests.geoformat_lib.conversion.test_segment_conversion
     import tests.geoformat_lib.explore_data.test_print_data
+    import tests.geoformat_lib.filter.test_feature
     import tests.geoformat_lib.geoprocessing.connectors.test_operations
     import tests.geoformat_lib.geoprocessing.connectors.test_predicates
     import tests.geoformat_lib.geoprocessing.geoparameters.test_bbox
     import tests.geoformat_lib.geoprocessing.geoparameters.test_boundaries
     import tests.geoformat_lib.geoprocessing.geoparameters.test_lines
+    import tests.geoformat_lib.geoprocessing.measure.test_area
     import tests.geoformat_lib.geoprocessing.measure.test_distance
     import tests.geoformat_lib.geoprocessing.measure.test_length
-    import tests.geoformat_lib.geoprocessing.measure.test_area
+    import tests.geoformat_lib.geoprocessing.test_area
     import tests.geoformat_lib.geoprocessing.test_length
     import tests.geoformat_lib.geoprocessing.test_line_merge
     import tests.geoformat_lib.geoprocessing.test_split
-    import tests.geoformat_lib.geoprocessing.test_area
     import tests.geoformat_lib.index.geometry.test_grid
-
-
-
