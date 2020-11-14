@@ -113,88 +113,88 @@ features_geometry_ref_scan_parameters = {
 }
 
 geometries_scan_to_metadata_parameters = {
-    # 0: {
-    #     "geometry_scan": {'type': {'Polygon', 'MultiPolygon'}, "extent": None},
-    #     "extent": False,
-    #     "crs": None,
-    #     "return_value": {'type': {'Polygon', 'MultiPolygon'}}
-    # },
-    # 1: {
-    #     "geometry_scan": {'type': {'Polygon', 'MultiPolygon'}, "extent": None},
-    #     "extent": True,
-    #     "crs": None,
-    #     "return_value":  {'type': {'Polygon', 'MultiPolygon'}}
-    # },
-    # 2: {
-    #     "geometry_scan": {'type': None, "extent": None},
-    #     "extent": False,
-    #     "crs": None,
-    #     "return_value": None
-    # },
-    # 3: {
-    #     "geometry_scan": {'type': None, "extent": None},
-    #     "extent": True,
-    #     "crs": None,
-    #     "return_value": None
-    # },
-    # 4: {
-    #     "geometry_scan": {'type': {'Polygon'}, "extent": None},
-    #     "crs": None,
-    #     "extent": True,
-    #     "return_value":  {'type': {'Polygon'}}
-    # },
-    # 5: {
-    #     "geometry_scan": {'type': {'Point', 'LineString', 'Polygon', 'MultiPoint', 'MultiLineString', 'MultiPolygon', 'GeometryCollection'}, "extent": None},
-    #     "crs": None,
-    #     "extent": True,
-    #     "return_value": {'type': {'Point', 'LineString', 'Polygon', 'MultiPoint', 'MultiLineString', 'MultiPolygon', 'GeometryCollection'}}
-    # },
-    # 6: {
-    #     "geometry_scan": {'type': {'Polygon', 'MultiPolygon'}, "extent": None},
-    #     "crs": None,
-    #     "extent": True,
-    #     "return_value": {'type': {'Polygon', 'MultiPolygon'}}
-    # },
+    0: {
+        "geometry_scan": {'type': {'Polygon', 'MultiPolygon'}, "extent": None},
+        "extent": False,
+        "crs": None,
+        "return_value": {'type': {'Polygon', 'MultiPolygon'}}
+    },
+    1: {
+        "geometry_scan": {'type': {'Polygon', 'MultiPolygon'}, "extent": None},
+        "extent": True,
+        "crs": None,
+        "return_value":  {'type': {'Polygon', 'MultiPolygon'}}
+    },
+    2: {
+        "geometry_scan": {'type': None, "extent": None},
+        "extent": False,
+        "crs": None,
+        "return_value": None
+    },
+    3: {
+        "geometry_scan": {'type': None, "extent": None},
+        "extent": True,
+        "crs": None,
+        "return_value": None
+    },
+    4: {
+        "geometry_scan": {'type': {'Polygon'}, "extent": None},
+        "crs": None,
+        "extent": True,
+        "return_value":  {'type': {'Polygon'}}
+    },
+    5: {
+        "geometry_scan": {'type': {'Point', 'LineString', 'Polygon', 'MultiPoint', 'MultiLineString', 'MultiPolygon', 'GeometryCollection'}, "extent": None},
+        "crs": None,
+        "extent": True,
+        "return_value": {'type': {'Point', 'LineString', 'Polygon', 'MultiPoint', 'MultiLineString', 'MultiPolygon', 'GeometryCollection'}}
+    },
+    6: {
+        "geometry_scan": {'type': {'Polygon', 'MultiPolygon'}, "extent": None},
+        "crs": None,
+        "extent": True,
+        "return_value": {'type': {'Polygon', 'MultiPolygon'}}
+    },
     7: {
         "geometry_scan": {'type': {'Polygon', 'MultiPolygon'}, "extent": (124277.0, 6050136.0, 1242213.0, 7110430.0)},
         "crs": None,
         "extent": True,
         "return_value": {'type': {'Polygon', 'MultiPolygon'}, "extent": (124277.0, 6050136.0, 1242213.0, 7110430.0)}
     },
-    # 8: {
-    #     "geometry_scan": {'type': None, "extent": None},
-    #     "crs": None,
-    #     "extent": True,
-    #     "return_value": None
-    # },
-    # 9: {
-    #     "geometry_scan": {'type': {'Polygon'}, "extent": (382932.0, 6743442.0, 790134.0, 6997000.0)},
-    #     "crs": None,
-    #     "extent": True,
-    #     "return_value":  {'type': {'Polygon'}, "extent": (382932.0, 6743442.0, 790134.0, 6997000.0)}
-    # },
-    # 10: {
-    #     "geometry_scan": {'type': {'Point', 'LineString', 'Polygon', 'MultiPoint', 'MultiLineString', 'MultiPolygon', 'GeometryCollection'}, "extent": (-157.97, -34.29, 35.12, 77.95)},
-    #     "crs": None,
-    #     "extent": True,
-    #     "return_value": {'type': {'Point', 'LineString', 'Polygon', 'MultiPoint', 'MultiLineString', 'MultiPolygon', 'GeometryCollection'}, "extent": (-157.97, -34.29, 35.12, 77.95)}
-    # },
-    # 11: {
-    #     "geometry_scan": {'type': {'Polygon', 'MultiPolygon'}, "extent": (124277.0, 6050136.0, 1242213.0, 7110430.0)},
-    #     "extent": True,
-    #     "crs": 2154,
-    #     "return_value": {'type': {'Polygon', 'MultiPolygon'},
-    #                      "extent": (124277.0, 6050136.0, 1242213.0, 7110430.0),
-    #                      "crs": 2154}
-    # },
-    # 12: {
-    #     "geometry_scan": {'type': {'Point', 'LineString', 'Polygon', 'MultiPoint', 'MultiLineString', 'MultiPolygon', 'GeometryCollection'}, "extent": (-157.97, -34.29, 35.12, 77.95)},
-    #     "extent": True,
-    #     "crs": 4326,
-    #     "return_value": {'type': {'Point', 'LineString', 'Polygon', 'MultiPoint', 'MultiLineString', 'MultiPolygon', 'GeometryCollection'},
-    #                      "extent": (-157.97, -34.29, 35.12, 77.95),
-    #                      "crs": 4326}
-    # }
+    8: {
+        "geometry_scan": {'type': None, "extent": None},
+        "crs": None,
+        "extent": True,
+        "return_value": None
+    },
+    9: {
+        "geometry_scan": {'type': {'Polygon'}, "extent": (382932.0, 6743442.0, 790134.0, 6997000.0)},
+        "crs": None,
+        "extent": True,
+        "return_value":  {'type': {'Polygon'}, "extent": (382932.0, 6743442.0, 790134.0, 6997000.0)}
+    },
+    10: {
+        "geometry_scan": {'type': {'Point', 'LineString', 'Polygon', 'MultiPoint', 'MultiLineString', 'MultiPolygon', 'GeometryCollection'}, "extent": (-157.97, -34.29, 35.12, 77.95)},
+        "crs": None,
+        "extent": True,
+        "return_value": {'type': {'Point', 'LineString', 'Polygon', 'MultiPoint', 'MultiLineString', 'MultiPolygon', 'GeometryCollection'}, "extent": (-157.97, -34.29, 35.12, 77.95)}
+    },
+    11: {
+        "geometry_scan": {'type': {'Polygon', 'MultiPolygon'}, "extent": (124277.0, 6050136.0, 1242213.0, 7110430.0)},
+        "extent": True,
+        "crs": 2154,
+        "return_value": {'type': {'Polygon', 'MultiPolygon'},
+                         "extent": (124277.0, 6050136.0, 1242213.0, 7110430.0),
+                         "crs": 2154}
+    },
+    12: {
+        "geometry_scan": {'type': {'Point', 'LineString', 'Polygon', 'MultiPoint', 'MultiLineString', 'MultiPolygon', 'GeometryCollection'}, "extent": (-157.97, -34.29, 35.12, 77.95)},
+        "extent": True,
+        "crs": 4326,
+        "return_value": {'type': {'Point', 'LineString', 'Polygon', 'MultiPoint', 'MultiLineString', 'MultiPolygon', 'GeometryCollection'},
+                         "extent": (-157.97, -34.29, 35.12, 77.95),
+                         "crs": 4326}
+    }
 }
 
 features_fields_type_scan_parameters = {
