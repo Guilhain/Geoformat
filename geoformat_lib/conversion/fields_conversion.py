@@ -8,7 +8,7 @@ from geoformat_lib.filter.feature import feature_filter
 
 from geoformat_lib.geoprocessing.geoparameters.bbox import bbox_union
 from geoformat_lib.geoprocessing.connectors.predicates import bbox_intersects_bbox
-
+from geoformat_lib.conversion.feature_conversion import feature_serialize
 from geoformat_lib.conversion.geometry_conversion import geometry_to_bbox
 
 python_type_to_field_type = {
@@ -863,7 +863,8 @@ def feature_list_to_geolayer(
         geometry_type_filter=None,
         bbox_filter=None,
         bbox_extent=True,
-        crs=None
+        crs=None,
+        serialize=False
 ):
 
     # TODO put in geolayer_conversion.py file
@@ -921,8 +922,11 @@ def feature_list_to_geolayer(
             bbox_filter=bbox_filter,
             bbox=bbox_extent
         )
-
+        # if feature
         if geolayer_feature:
+            # if feature must be serialized
+            if serialize:
+                geolayer_feature = feature_serialize(geolayer_feature)
             _geolayer['features'][i_feat] = geolayer_feature
             i_feat += 1
 
