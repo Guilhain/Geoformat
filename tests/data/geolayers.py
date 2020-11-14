@@ -17,6 +17,10 @@ from tests.data.features import (
     feature_dpt_data_and_geometry_b,
     feature_dpt_data_and_geometry_c,
     feature_dpt_data_and_geometry_d,
+    feature_dpt_data_and_geometry_a_serialized,
+    feature_dpt_data_and_geometry_b_serialized,
+    feature_dpt_data_and_geometry_c_serialized,
+    feature_dpt_data_and_geometry_d_serialized,
 )
 
 date_time_value = datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10, microsecond=999)
@@ -12115,6 +12119,52 @@ geolayer_data_only = {
         94: {"attributes": {"CODE_DEPT": "75", "NOM_DEPT": "PARIS"}},
         95: {"attributes": {"CODE_DEPT": "93", "NOM_DEPT": "SEINE-SAINT-DENIS"}},
     },
+}
+
+feature_list_data_and_geometry_geolayer = {
+    "metadata": {
+        "name": 'data_and_geometries',
+        "fields": {
+            "CODE_DEPT": {"type": "String", "width": 2, "index": 0},
+            "NOM_DEPT": {"type": "String", "width": 10, "index": 1}
+        },
+        "geometry_ref": {
+            "type": {
+                'Polygon',
+                'MultiPolygon'
+            },
+            "crs": 2154
+        }
+    },
+    "features": {
+        0: feature_dpt_data_and_geometry_a,
+        1: feature_dpt_data_and_geometry_b,
+        2: feature_dpt_data_and_geometry_c,
+        3: feature_dpt_data_and_geometry_d,
+    }
+}
+
+feature_list_data_and_geometry_serialized_geolayer = {
+    "metadata": {
+        "name": 'data_and_geometries',
+        "fields": {
+            "CODE_DEPT": {"type": "String", "width": 2, "index": 0},
+            "NOM_DEPT": {"type": "String", "width": 10, "index": 1}
+        },
+        "geometry_ref": {
+            "type": {
+                'Polygon',
+                'MultiPolygon'
+            },
+            "crs": 2154
+        }
+    },
+    "features": {
+        0: feature_dpt_data_and_geometry_a_serialized,
+        1: feature_dpt_data_and_geometry_b_serialized,
+        2: feature_dpt_data_and_geometry_c_serialized,
+        3: feature_dpt_data_and_geometry_d_serialized,
+    }
 }
 
 geolayer_for_index = {
