@@ -18,6 +18,8 @@ from tests.data.geometries import (
     GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES
 )
 
+from geoformat_lib.conversion.geometry_conversion import geometry_to_wkb
+
 date_time_value = datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10, microsecond=999)
 date_value = date_time_value.date()
 time_value = date_time_value.time()
@@ -574,6 +576,24 @@ feature_dpt_data_and_geometry_d = {
             },
             "attributes": {"CODE_DEPT": "56", "NOM_DEPT": "MORBIHAN"},
         }
+
+
+feature_dpt_data_and_geometry_a_serialized = {
+    "attributes": str(feature_dpt_data_and_geometry_a['attributes']),
+    "geometry": geometry_to_wkb(feature_dpt_data_and_geometry_a['geometry'])
+}
+feature_dpt_data_and_geometry_b_serialized = {
+    "attributes": str(feature_dpt_data_and_geometry_b['attributes']),
+    "geometry": geometry_to_wkb(feature_dpt_data_and_geometry_b['geometry'])
+}
+feature_dpt_data_and_geometry_c_serialized = {
+    "attributes": str(feature_dpt_data_and_geometry_c['attributes']),
+    "geometry": geometry_to_wkb(feature_dpt_data_and_geometry_c['geometry'])
+}
+feature_dpt_data_and_geometry_d_serialized = {
+    "attributes": str(feature_dpt_data_and_geometry_d['attributes']),
+    "geometry": geometry_to_wkb(feature_dpt_data_and_geometry_d['geometry'])
+}
 
 feature_geometry_only_point = {"geometry": POINT}
 feature_geometry_only_point_empty = {"geometry": POINT_EMPTY}
