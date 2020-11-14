@@ -8,6 +8,8 @@ from tests.data.geolayers import (
     geolayer_data_only,
     geolayer_attributes_only,
     geolayer_attributes_to_force_only,
+    feature_list_data_and_geometry_geolayer,
+    feature_list_data_and_geometry_serialized_geolayer
 )
 from tests.data.features import (
     feature_list_structure_alpha,
@@ -45,13 +47,7 @@ from tests.data.coordinates import (
     polygon_coordinates,
     multipoint_coordinates,
     multilinestring_coordinates,
-    multipolygon_coordinates,
-    point_coordinates_3d,
-    linestring_coordinates_3d,
-    polygon_coordinates_3d,
-    multipoint_coordinates_3d,
-    multilinestring_coordinates_3d,
-    multipolygon_coordinates_3d
+    multipolygon_coordinates
 )
 
 from geoformat_lib.conversion.fields_conversion import (
@@ -2776,319 +2772,319 @@ fields_scan_to_fields_metadata_parameters = {
 }
 
 feature_list_to_geolayer_parameters = {
-    # 0: {
-    #     "feature_list": feature_list_structure_alpha,
-    #     "geolayer_name": 'new_geolayer',
-    #     "field_name_filter": None,
-    #     "force_field_conversion": False,
-    #     "bbox_extent": False,
-    #     "crs": None,
-    #     "return_value": {
-    #         "metadata": {
-    #             "name": "new_geolayer",
-    #             "fields": {
-    #                 'field_integer': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 0},
-    #                 'field_integer_list': {'type': 'String', 'width': 13, 'index': 1},
-    #                 'field_real': {'type': 'String', 'width': 7, 'index': 2},
-    #                 'field_real_list': {'type': 'String', 'width': 19, 'index': 3},
-    #                 'field_string': {'type': 'String', 'width': 26, 'index': 4},
-    #                 'field_date': {'type': 'Date', 'index': 5},
-    #                 'field_time': {'type': 'String', 'width': 15, 'index': 6},
-    #                 'field_binary': {'type': 'String', 'width': 201, 'index': 7},
-    #                 'field_boolean': {'type': 'String', 'width': 5, 'index': 8},
-    #                 'field_string_list': {'type': 'String', 'width': 16, 'index': 9},
-    #                 'field_datetime': {'type': 'DateTime', 'index': 10}
-    #             }
-    #         },
-    #         "features": {
-    #             0:  {
-    #                 "attributes": {
-    #                     "field_integer": 586.,
-    #                     "field_integer_list": "[5879, 8557]",
-    #                     "field_real": "8789.98",
-    #                     "field_real_list": "[89798.3654, 8757.]",
-    #                     "field_string": None,
-    #                     "field_date": datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10, microsecond=999).date(),  # 5
-    #                     "field_time": '18:41:04',
-    #                     "field_binary": "b'\\x00\\x00\\x00\\x00\\x04\\x00\\x00\\x00\\x02\\x00\\x00\\x00\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x01?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00'",
-    #                     "field_boolean": "True",
-    #                 },
-    #             },
-    #             1: {
-    #                 "attributes": {
-    #                     "field_integer": 1466.,
-    #                     "field_integer_list": "[987, 2345.0]", #  good value "[987, 2345.0]",
-    #                     "field_real": "8789",
-    #                     "field_real_list": "[2, 5]",
-    #                     "field_string": "salut",
-    #                     "field_string_list": "['hi', 'mister']",
-    #                     "field_time": "11:22:10.000999",
-    #                     "field_datetime": datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10, microsecond=999),
-    #                     "field_binary": str(b'\x00\x00\x00\x00\x01@\xef\xf3k\n=p\xa4@\xbd\xe6\x8b\x02\x0cI\xba'),
-    #                     "field_boolean": "False",
-    #                 }
-    #             },
-    #             2: {
-    #                 "attributes": {
-    #                     "field_integer": 149.,
-    #                     "field_integer_list": "[987, 2345.0]",  # good value "[987, 2345.0]"
-    #                     "field_real": "8789",
-    #                     "field_real_list": "[2, 5]",
-    #                     "field_string": "2020-03-31 11:22:10.000999",
-    #                     "field_string_list": "['hi', 'mister']",
-    #                     "field_time": "11:22:10.000999",
-    #                     "field_datetime": datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10, microsecond=999),
-    #                     "field_binary": None,
-    #                     "field_boolean": "1",
-    #                 }
-    #             }
-    #         }
-    #     }
-    # },
-    # 1: {
-    #     "feature_list": feature_list_structure_alpha,
-    #     "geolayer_name": 'new_geolayer',
-    #     "field_name_filter": None,
-    #     "force_field_conversion": True,
-    #     "bbox_extent": False,
-    #     "crs": None,
-    #     "return_value": {
-    #         "metadata": {
-    #             "name": "new_geolayer",
-    #             "fields": {
-    #                 'field_integer': {'type': 'Integer', 'index': 0, },
-    #                 'field_integer_list': {'type': 'IntegerList', 'index': 1},
-    #                 'field_real': {'type': 'Real', 'width': 7, 'precision': 4, 'index': 2, },
-    #                 'field_real_list': {'type': 'RealList', 'width': 19, 'precision': 4, 'index': 3},
-    #                 'field_string': {'type': 'String', 'width': 26, 'index': 4},
-    #                 'field_date': {'type': 'Date', 'index': 5},
-    #                 'field_time': {'type': 'String', 'width': 15, 'index': 6},
-    #                 'field_binary': {'type': 'Binary', 'index': 7},
-    #                 'field_boolean': {'type': 'Boolean', 'index': 8},
-    #                 'field_string_list': {'type': 'StringList', 'width': 16, 'index': 9, },
-    #                 'field_datetime': {'type': 'DateTime', 'index': 10},
-    #             }
-    #         },
-    #         "features": {
-    #             0:  {
-    #                 "attributes": {
-    #                     "field_integer": 586,
-    #                     "field_integer_list": [5879, 8557],
-    #                     "field_real": 8789.98,
-    #                     "field_real_list": [89798.3654, 8757.],
-    #                     "field_string": None,
-    #                     "field_date": datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10, microsecond=999).date(),  # 5
-    #                     "field_time": '18:41:04',
-    #                     "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
-    #                     "field_boolean": True,
-    #                 },
-    #             },
-    #             1: {
-    #                 "attributes": {
-    #                     "field_integer": 1466,
-    #                     "field_integer_list": [987, 2345],
-    #                     "field_real": 8789.,
-    #                     "field_real_list": [2., 5.],
-    #                     "field_string": "salut",
-    #                     "field_string_list": ['hi', 'mister'],
-    #                     "field_time": "11:22:10.000999",
-    #                     "field_datetime": datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10, microsecond=999),
-    #                     "field_binary": b'\x00\x00\x00\x00\x01@\xef\xf3k\n=p\xa4@\xbd\xe6\x8b\x02\x0cI\xba',
-    #                     "field_boolean": False,
-    #                 }
-    #             },
-    #             2: {
-    #                 "attributes": {
-    #                     "field_integer": 149,
-    #                     "field_integer_list": [987, 2345],
-    #                     "field_real": 8789.,
-    #                     "field_real_list": [2, 5],
-    #                     "field_string": "2020-03-31 11:22:10.000999",
-    #                     "field_string_list": ['hi', 'mister'],
-    #                     "field_time": "11:22:10.000999",
-    #                     "field_datetime": datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10, microsecond=999),
-    #                     "field_binary": None,
-    #                     "field_boolean": True,
-    #                 }
-    #             }
-    #         }
-    #     }
-    # },
-    # 2: {
-    #     "feature_list": feature_list_attribute_only,
-    #     "geolayer_name": 'attributes_only',
-    #     "field_name_filter": None,
-    #     "force_field_conversion": False,
-    #     "bbox_extent": False,
-    #     "crs": None,
-    #     "return_value": {
-    #         "metadata": {
-    #             "name": "attributes_only",
-    #             "fields": {
-    #                 'field_binary': {'index': 9, 'type': 'Binary'},
-    #                 'field_boolean': {'index': 10, 'type': 'Boolean'},
-    #                 'field_date': {'index': 6, 'type': 'Date'},
-    #                 'field_datetime': {'index': 8, 'type': 'DateTime'},
-    #                 'field_integer': {'index': 0, 'type': 'Integer'},
-    #                 'field_integer_list': {'index': 1, 'type': 'IntegerList'},
-    #                 'field_real': {'index': 2, 'precision': 0, 'type': 'Real', 'width': 6},
-    #                 'field_real_list': {'index': 3, 'precision': 5, 'type': 'RealList', 'width': 10},
-    #                 'field_string': {'index': 4, 'type': 'String', 'width': 5},
-    #                 'field_string_list': {'index': 5, 'type': 'StringList', 'width': 8},
-    #                 'field_time': {'index': 7, 'type': 'Time'}
-    #             }
-    #         },
-    #         "features": {
-    #             0: {
-    #                 "attributes":
-    #                     {
-    #                         "field_integer": 586,
-    #                         "field_integer_list": [5879, 8557],
-    #                         "field_real": 8789.,
-    #                         "field_real_list": [89798.3654, 8757.97568],
-    #                         "field_string": "salut",
-    #                         "field_string_list": ["bonjour", "monsieur"],
-    #                         "field_date": date_value,
-    #                         "field_time": time_value,
-    #                         "field_datetime": date_time_value,
-    #                         "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
-    #                         "field_boolean": True
-    #                     }
-    #             }
-    #         }
-    #     }
-    # },
-    # 3: {
-    #     "feature_list": feature_list_attribute_only,
-    #     "geolayer_name": 'attributes_only',
-    #     "field_name_filter": None,
-    #     "force_field_conversion": True,
-    #     "bbox_extent": False,
-    #     "crs": None,
-    #     "return_value": {
-    #         "metadata": {
-    #             "name": "attributes_only",
-    #             "fields": {
-    #                 'field_binary': {'index': 9, 'type': 'Binary'},
-    #                 'field_boolean': {'index': 10, 'type': 'Boolean'},
-    #                 'field_date': {'index': 6, 'type': 'Date'},
-    #                 'field_datetime': {'index': 8, 'type': 'DateTime'},
-    #                 'field_integer': {'index': 0, 'type': 'Integer'},
-    #                 'field_integer_list': {'index': 1, 'type': 'IntegerList'},
-    #                 'field_real': {'index': 2, 'type': 'Integer'},
-    #                 'field_real_list': {'index': 3, 'precision': 5, 'type': 'RealList', 'width': 10},
-    #                 'field_string': {'index': 4, 'type': 'String', 'width': 5},
-    #                 'field_string_list': {'index': 5, 'type': 'StringList', 'width': 8},
-    #                 'field_time': {'index': 7, 'type': 'Time'}
-    #             }
-    #         },
-    #         "features": {
-    #             0: {
-    #                 "attributes":
-    #                     {
-    #                         "field_integer": 586,
-    #                         "field_integer_list": [5879, 8557],
-    #                         "field_real": 8789,
-    #                         "field_real_list": [89798.3654, 8757.97568],
-    #                         "field_string": "salut",
-    #                         "field_string_list": ["bonjour", "monsieur"],
-    #                         "field_date": date_value,
-    #                         "field_time": time_value,
-    #                         "field_datetime": date_time_value,
-    #                         "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
-    #                         "field_boolean": True
-    #                     }
-    #             }
-    #         }
-    #     }
-    # },
-    # 4: {
-    #     "feature_list": feature_list_geometry_only,
-    #     "geolayer_name": 'geometry_only',
-    #     "field_name_filter": None,
-    #     "force_field_conversion": False,
-    #     "bbox_extent": False,
-    #     "crs": None,
-    #     "return_value": {
-    #         "metadata": {
-    #             "name": "geometry_only",
-    #             "geometry_ref": {
-    #                 "type": {"Polygon", "MultiPolygon"}
-    #             },
-    #         },
-    #         "features": {
-    #             0: feature_list_geometry_only[0],
-    #             1: feature_list_geometry_only[1],
-    #             2: feature_list_geometry_only[2],
-    #             3: feature_list_geometry_only[3],
-    #         }
-    #     }
-    # },
-    # 5: {
-    #     "feature_list": feature_list_geometry_only,
-    #     "geolayer_name": 'geometry_only',
-    #     "field_name_filter": None,
-    #     "force_field_conversion": False,
-    #     "bbox_extent": True,
-    #     "crs": 2154,
-    #     "return_value": {
-    #         "metadata": {
-    #             "name": "geometry_only",
-    #             "geometry_ref": {
-    #                 "type": {"Polygon", "MultiPolygon"},
-    #                 "crs": 2154,
-    #                 "extent": (202166.0, 6704696.0, 790134.0, 6997000.0),
-    #             },
-    #         },
-    #         "features": {
-    #             0: feature_list_geometry_only[0],
-    #             1: feature_list_geometry_only[1],
-    #             2: feature_list_geometry_only[2],
-    #             3: feature_list_geometry_only[3],
-    #         }
-    #     }
-    # },
-    # 6: {
-    #     "feature_list": feature_list_geometry_only_with_all_geometries,
-    #     "geolayer_name": 'all_geometries',
-    #     "field_name_filter": None,
-    #     "force_field_conversion": False,
-    #     "bbox_extent": False,
-    #     "crs": 4326,
-    #     "return_value": {
-    #         "metadata": {
-    #             "name": 'all_geometries',
-    #             "geometry_ref": {
-    #                 "type": {
-    #                     'Point',
-    #                     'LineString',
-    #                     'Polygon',
-    #                     'MultiPoint',
-    #                     'MultiLineString',
-    #                     'MultiPolygon',
-    #                     'GeometryCollection'
-    #                 },
-    #                 "crs": 4326
-    #             }
-    #         },
-    #         "features": {                0: feature_geometry_only_point,
-    #             1: feature_geometry_only_point_empty,
-    #             2: feature_geometry_only_linestring,
-    #             3: feature_geometry_only_linestring_empty,
-    #             4: feature_geometry_only_polygon,
-    #             5: feature_geometry_only_polygon_empty,
-    #             6: feature_geometry_only_multipoint,
-    #             7: feature_geometry_only_multipoint_empty,
-    #             8: feature_geometry_only_multilinestring,
-    #             9: feature_geometry_only_multilinestring_empty,
-    #             10: feature_geometry_only_multipolygon,
-    #             11: feature_geometry_only_multipolygon_empty,
-    #             12: feature_geometry_only_collection,
-    #             13: feature_geometry_only_collection_empty,
-    #             14: feature_geometry_only_collection_with_empty_geometries,
-    #         }
-    #     }
-    # },
+    0: {
+        "feature_list": feature_list_structure_alpha,
+        "geolayer_name": 'new_geolayer',
+        "field_name_filter": None,
+        "force_field_conversion": False,
+        "bbox_extent": False,
+        "crs": None,
+        "return_value": {
+            "metadata": {
+                "name": "new_geolayer",
+                "fields": {
+                    'field_integer': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 0},
+                    'field_integer_list': {'type': 'String', 'width': 13, 'index': 1},
+                    'field_real': {'type': 'String', 'width': 7, 'index': 2},
+                    'field_real_list': {'type': 'String', 'width': 19, 'index': 3},
+                    'field_string': {'type': 'String', 'width': 26, 'index': 4},
+                    'field_date': {'type': 'Date', 'index': 5},
+                    'field_time': {'type': 'String', 'width': 15, 'index': 6},
+                    'field_binary': {'type': 'String', 'width': 201, 'index': 7},
+                    'field_boolean': {'type': 'String', 'width': 5, 'index': 8},
+                    'field_string_list': {'type': 'String', 'width': 16, 'index': 9},
+                    'field_datetime': {'type': 'DateTime', 'index': 10}
+                }
+            },
+            "features": {
+                0:  {
+                    "attributes": {
+                        "field_integer": 586.,
+                        "field_integer_list": "[5879, 8557]",
+                        "field_real": "8789.98",
+                        "field_real_list": "[89798.3654, 8757.]",
+                        "field_string": None,
+                        "field_date": datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10, microsecond=999).date(),  # 5
+                        "field_time": '18:41:04',
+                        "field_binary": "b'\\x00\\x00\\x00\\x00\\x04\\x00\\x00\\x00\\x02\\x00\\x00\\x00\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x01?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00'",
+                        "field_boolean": "True",
+                    },
+                },
+                1: {
+                    "attributes": {
+                        "field_integer": 1466.,
+                        "field_integer_list": "[987, 2345.0]", #  good value "[987, 2345.0]",
+                        "field_real": "8789",
+                        "field_real_list": "[2, 5]",
+                        "field_string": "salut",
+                        "field_string_list": "['hi', 'mister']",
+                        "field_time": "11:22:10.000999",
+                        "field_datetime": datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10, microsecond=999),
+                        "field_binary": str(b'\x00\x00\x00\x00\x01@\xef\xf3k\n=p\xa4@\xbd\xe6\x8b\x02\x0cI\xba'),
+                        "field_boolean": "False",
+                    }
+                },
+                2: {
+                    "attributes": {
+                        "field_integer": 149.,
+                        "field_integer_list": "[987, 2345.0]",  # good value "[987, 2345.0]"
+                        "field_real": "8789",
+                        "field_real_list": "[2, 5]",
+                        "field_string": "2020-03-31 11:22:10.000999",
+                        "field_string_list": "['hi', 'mister']",
+                        "field_time": "11:22:10.000999",
+                        "field_datetime": datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10, microsecond=999),
+                        "field_binary": None,
+                        "field_boolean": "1",
+                    }
+                }
+            }
+        }
+    },
+    1: {
+        "feature_list": feature_list_structure_alpha,
+        "geolayer_name": 'new_geolayer',
+        "field_name_filter": None,
+        "force_field_conversion": True,
+        "bbox_extent": False,
+        "crs": None,
+        "return_value": {
+            "metadata": {
+                "name": "new_geolayer",
+                "fields": {
+                    'field_integer': {'type': 'Integer', 'index': 0, },
+                    'field_integer_list': {'type': 'IntegerList', 'index': 1},
+                    'field_real': {'type': 'Real', 'width': 7, 'precision': 4, 'index': 2, },
+                    'field_real_list': {'type': 'RealList', 'width': 19, 'precision': 4, 'index': 3},
+                    'field_string': {'type': 'String', 'width': 26, 'index': 4},
+                    'field_date': {'type': 'Date', 'index': 5},
+                    'field_time': {'type': 'String', 'width': 15, 'index': 6},
+                    'field_binary': {'type': 'Binary', 'index': 7},
+                    'field_boolean': {'type': 'Boolean', 'index': 8},
+                    'field_string_list': {'type': 'StringList', 'width': 16, 'index': 9, },
+                    'field_datetime': {'type': 'DateTime', 'index': 10},
+                }
+            },
+            "features": {
+                0:  {
+                    "attributes": {
+                        "field_integer": 586,
+                        "field_integer_list": [5879, 8557],
+                        "field_real": 8789.98,
+                        "field_real_list": [89798.3654, 8757.],
+                        "field_string": None,
+                        "field_date": datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10, microsecond=999).date(),  # 5
+                        "field_time": '18:41:04',
+                        "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
+                        "field_boolean": True,
+                    },
+                },
+                1: {
+                    "attributes": {
+                        "field_integer": 1466,
+                        "field_integer_list": [987, 2345],
+                        "field_real": 8789.,
+                        "field_real_list": [2., 5.],
+                        "field_string": "salut",
+                        "field_string_list": ['hi', 'mister'],
+                        "field_time": "11:22:10.000999",
+                        "field_datetime": datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10, microsecond=999),
+                        "field_binary": b'\x00\x00\x00\x00\x01@\xef\xf3k\n=p\xa4@\xbd\xe6\x8b\x02\x0cI\xba',
+                        "field_boolean": False,
+                    }
+                },
+                2: {
+                    "attributes": {
+                        "field_integer": 149,
+                        "field_integer_list": [987, 2345],
+                        "field_real": 8789.,
+                        "field_real_list": [2, 5],
+                        "field_string": "2020-03-31 11:22:10.000999",
+                        "field_string_list": ['hi', 'mister'],
+                        "field_time": "11:22:10.000999",
+                        "field_datetime": datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10, microsecond=999),
+                        "field_binary": None,
+                        "field_boolean": True,
+                    }
+                }
+            }
+        }
+    },
+    2: {
+        "feature_list": feature_list_attribute_only,
+        "geolayer_name": 'attributes_only',
+        "field_name_filter": None,
+        "force_field_conversion": False,
+        "bbox_extent": False,
+        "crs": None,
+        "return_value": {
+            "metadata": {
+                "name": "attributes_only",
+                "fields": {
+                    'field_binary': {'index': 9, 'type': 'Binary'},
+                    'field_boolean': {'index': 10, 'type': 'Boolean'},
+                    'field_date': {'index': 6, 'type': 'Date'},
+                    'field_datetime': {'index': 8, 'type': 'DateTime'},
+                    'field_integer': {'index': 0, 'type': 'Integer'},
+                    'field_integer_list': {'index': 1, 'type': 'IntegerList'},
+                    'field_real': {'index': 2, 'precision': 0, 'type': 'Real', 'width': 6},
+                    'field_real_list': {'index': 3, 'precision': 5, 'type': 'RealList', 'width': 10},
+                    'field_string': {'index': 4, 'type': 'String', 'width': 5},
+                    'field_string_list': {'index': 5, 'type': 'StringList', 'width': 8},
+                    'field_time': {'index': 7, 'type': 'Time'}
+                }
+            },
+            "features": {
+                0: {
+                    "attributes":
+                        {
+                            "field_integer": 586,
+                            "field_integer_list": [5879, 8557],
+                            "field_real": 8789.,
+                            "field_real_list": [89798.3654, 8757.97568],
+                            "field_string": "salut",
+                            "field_string_list": ["bonjour", "monsieur"],
+                            "field_date": date_value,
+                            "field_time": time_value,
+                            "field_datetime": date_time_value,
+                            "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
+                            "field_boolean": True
+                        }
+                }
+            }
+        }
+    },
+    3: {
+        "feature_list": feature_list_attribute_only,
+        "geolayer_name": 'attributes_only',
+        "field_name_filter": None,
+        "force_field_conversion": True,
+        "bbox_extent": False,
+        "crs": None,
+        "return_value": {
+            "metadata": {
+                "name": "attributes_only",
+                "fields": {
+                    'field_binary': {'index': 9, 'type': 'Binary'},
+                    'field_boolean': {'index': 10, 'type': 'Boolean'},
+                    'field_date': {'index': 6, 'type': 'Date'},
+                    'field_datetime': {'index': 8, 'type': 'DateTime'},
+                    'field_integer': {'index': 0, 'type': 'Integer'},
+                    'field_integer_list': {'index': 1, 'type': 'IntegerList'},
+                    'field_real': {'index': 2, 'type': 'Integer'},
+                    'field_real_list': {'index': 3, 'precision': 5, 'type': 'RealList', 'width': 10},
+                    'field_string': {'index': 4, 'type': 'String', 'width': 5},
+                    'field_string_list': {'index': 5, 'type': 'StringList', 'width': 8},
+                    'field_time': {'index': 7, 'type': 'Time'}
+                }
+            },
+            "features": {
+                0: {
+                    "attributes":
+                        {
+                            "field_integer": 586,
+                            "field_integer_list": [5879, 8557],
+                            "field_real": 8789,
+                            "field_real_list": [89798.3654, 8757.97568],
+                            "field_string": "salut",
+                            "field_string_list": ["bonjour", "monsieur"],
+                            "field_date": date_value,
+                            "field_time": time_value,
+                            "field_datetime": date_time_value,
+                            "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
+                            "field_boolean": True
+                        }
+                }
+            }
+        }
+    },
+    4: {
+        "feature_list": feature_list_geometry_only,
+        "geolayer_name": 'geometry_only',
+        "field_name_filter": None,
+        "force_field_conversion": False,
+        "bbox_extent": False,
+        "crs": None,
+        "return_value": {
+            "metadata": {
+                "name": "geometry_only",
+                "geometry_ref": {
+                    "type": {"Polygon", "MultiPolygon"}
+                },
+            },
+            "features": {
+                0: feature_list_geometry_only[0],
+                1: feature_list_geometry_only[1],
+                2: feature_list_geometry_only[2],
+                3: feature_list_geometry_only[3],
+            }
+        }
+    },
+    5: {
+        "feature_list": feature_list_geometry_only,
+        "geolayer_name": 'geometry_only',
+        "field_name_filter": None,
+        "force_field_conversion": False,
+        "bbox_extent": True,
+        "crs": 2154,
+        "return_value": {
+            "metadata": {
+                "name": "geometry_only",
+                "geometry_ref": {
+                    "type": {"Polygon", "MultiPolygon"},
+                    "crs": 2154,
+                    "extent": (202166.0, 6704696.0, 790134.0, 6997000.0),
+                },
+            },
+            "features": {
+                0: feature_list_geometry_only[0],
+                1: feature_list_geometry_only[1],
+                2: feature_list_geometry_only[2],
+                3: feature_list_geometry_only[3],
+            }
+        }
+    },
+    6: {
+        "feature_list": feature_list_geometry_only_with_all_geometries,
+        "geolayer_name": 'all_geometries',
+        "field_name_filter": None,
+        "force_field_conversion": False,
+        "bbox_extent": False,
+        "crs": 4326,
+        "return_value": {
+            "metadata": {
+                "name": 'all_geometries',
+                "geometry_ref": {
+                    "type": {
+                        'Point',
+                        'LineString',
+                        'Polygon',
+                        'MultiPoint',
+                        'MultiLineString',
+                        'MultiPolygon',
+                        'GeometryCollection'
+                    },
+                    "crs": 4326
+                }
+            },
+            "features": {                0: feature_geometry_only_point,
+                1: feature_geometry_only_point_empty,
+                2: feature_geometry_only_linestring,
+                3: feature_geometry_only_linestring_empty,
+                4: feature_geometry_only_polygon,
+                5: feature_geometry_only_polygon_empty,
+                6: feature_geometry_only_multipoint,
+                7: feature_geometry_only_multipoint_empty,
+                8: feature_geometry_only_multilinestring,
+                9: feature_geometry_only_multilinestring_empty,
+                10: feature_geometry_only_multipolygon,
+                11: feature_geometry_only_multipolygon_empty,
+                12: feature_geometry_only_collection,
+                13: feature_geometry_only_collection_empty,
+                14: feature_geometry_only_collection_with_empty_geometries,
+            }
+        }
+    },
     7: {
         "feature_list": feature_list_geometry_only_with_all_geometries,
         "geolayer_name": 'all_geometries',
@@ -3183,28 +3179,7 @@ feature_list_to_geolayer_parameters = {
         "force_field_conversion": False,
         "bbox_extent": False,
         "crs": 2154,
-        "return_value": {
-            "metadata": {
-                "name": 'data_and_geometries',
-                "fields": {
-                    "CODE_DEPT": {"type": "String", "width": 2, "index": 0},
-                    "NOM_DEPT": {"type": "String", "width": 10, "index": 1}
-                },
-                "geometry_ref": {
-                    "type": {
-                        'Polygon',
-                        'MultiPolygon'
-                    },
-                    "crs": 2154
-                }
-            },
-            "features": {
-                0: feature_dpt_data_and_geometry_a,
-                1: feature_dpt_data_and_geometry_b,
-                2: feature_dpt_data_and_geometry_c,
-                3: feature_dpt_data_and_geometry_d,
-            }
-        }
+        "return_value": feature_list_data_and_geometry_geolayer
     },
     10: {
         "feature_list": feature_list_data_and_geometry,
@@ -4437,6 +4412,19 @@ feature_list_to_geolayer_parameters = {
             }
         }
     },
+    16: {
+        "feature_list": feature_list_data_and_geometry,
+        "geolayer_name": 'data_and_geometries',
+        "field_name_filter": None,
+        "force_field_conversion": False,
+        "geometry_type_filter": None,
+        "bbox_filter": None,
+        "bbox_extent": False,
+        "crs": 2154,
+        "serialize": True,
+        "return_value": feature_list_data_and_geometry_serialized_geolayer
+
+    }
 }
 
 # features_geometry_ref_scan
