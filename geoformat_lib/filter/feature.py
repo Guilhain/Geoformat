@@ -75,6 +75,8 @@ def feature_filter_attributes(feature, field_name_filter=None):
     :param field_name_filter: field name that we want to keep in feature (if present in feature).
     :return: attributes part of feature (beware this is not a feature on output but only attributes part)
     """
+    # initialize input
+    field_name_filter = value_to_iterable_value(field_name_filter, list)
 
     if feature:
         # initialize output
@@ -119,16 +121,20 @@ def feature_filter(feature, field_name_filter=None, geometry_type_filter=None, b
     :return: filtered feature
     """
 
-    # init
+    # initialize input variable
     # attributes
     attributes_filter = False
+    field_name_filter = value_to_iterable_value(field_name_filter, output_iterable_type=list)
     if field_name_filter:
         attributes_filter = True
     # geometry
     geometry_filter = False
+    geometry_type_filter = value_to_iterable_value(geometry_type_filter, output_iterable_type=set)
+    bbox_filter = value_to_iterable_value(bbox_filter, output_iterable_type=tuple)
     if geometry_type_filter or bbox_filter:
         geometry_filter = True
 
+    # initialize output variable
     new_feature = {}
     # attributes filter
     feature_attributes = feature_filter_attributes(

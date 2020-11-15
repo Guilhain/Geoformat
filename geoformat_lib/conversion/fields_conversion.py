@@ -180,11 +180,12 @@ def features_fields_type_scan(
             # TODO when python 3.7 > we can use fromisoformat
 
 
-    TODO delete bellow key that are not bellow
+    TODO delete key(s) that are not bellow
     input fields_scan some of this keys are useful (this fields are used in fields_scan_to_fields_metadata()) :
         "field_type"
         "field_list"
         "field_width"
+        "field_list_width"
         "field_precision"
         "field_index"
 
@@ -415,6 +416,7 @@ def features_fields_type_scan(
 
         return field_dict
 
+    # init values
     # check if input data is geolayer or feature
     if isinstance(geolayer_or_feature_list, list):
         is_geolayer = False
@@ -423,23 +425,23 @@ def features_fields_type_scan(
         is_geolayer = True
         feature_list = geolayer_or_feature_list["features"]
     else:
-        raise Exception('geolayer_or_feature_list must be a list of features or')
-
-    # init values
-    fields_scan = {}
-    field_index = 0
+        raise Exception('geolayer_or_feature_list must be a list of features or a Geolayer')
 
     scan_field_name_for_each_feature = True
     if field_name_filter:
         scan_field_name_for_each_feature = False
-        if isinstance(field_name_filter, str):
-            field_name_list = [field_name_filter]
-        elif isinstance(field_name_filter, (list, tuple, set)):
-            field_name_list = list(field_name_filter)
-        else:
-            raise Exception('field_name must be string value or list')
+        field_name_list = value_to_iterable_value(field_name_filter, list)
+        # if isinstance(field_name_filter, str):
+        #     field_name_list = [field_name_filter]
+        # elif isinstance(field_name_filter, (list, tuple, set)):
+        #     field_name_list = list(field_name_filter)
+        # else:
+        #     raise Exception('field_name must be string value or list')
     else:
         field_name_list = None
+
+    fields_scan = {}
+    field_index = 0
 
     # loop on each features
     fields_name_set = set()
@@ -447,6 +449,7 @@ def features_fields_type_scan(
         if is_geolayer:
             feature = geolayer_or_feature_list["features"][feature]
         if "attributes" in feature:
+            # if we loop on each field in feature, we get all fields in features
             if scan_field_name_for_each_feature:
                 field_name_list = feature["attributes"].keys()
             for i_field, field_name_filter in enumerate(field_name_list):
@@ -869,6 +872,16 @@ def feature_list_to_geolayer(
 
     # TODO put in geolayer_conversion.py file
 
+    # initialize input variable
+    feature_list = value_to_iterable_value(feature_list, list)
+    field_name_filter = value_to_iterable_value(field_name_filter, list)
+    geometry_type_filter = value_to_iterable_value(geometry_type_filter, list)
+    if isinstance(bbox_filter, (list, tuple)):     # TODO remove when bbox will be an object
+        if isinstance(bbox_filter[0], (int, float)):     # TODO remove when bbox will be an object
+            bbox_filter = [bbox_filter]
+    bbox_filter = value_to_iterable_value(bbox_filter, set)
+
+    # initialize output variable
     # create empty _geolayer
     _geolayer = {
         "metadata": {
@@ -880,7 +893,6 @@ def feature_list_to_geolayer(
     }
 
     # metadata
-
     # get fields metadata
     features_fields_scan = features_fields_type_scan(
         geolayer_or_feature_list=feature_list,
