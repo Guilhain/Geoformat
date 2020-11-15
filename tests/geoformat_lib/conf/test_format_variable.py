@@ -9,17 +9,17 @@ value_to_iterable_value_parameters = {
     },
     1: {
         "value": 'foo',
-        "iterable_type": list,
+        "output_iterable_type": list,
         "return_value": ['foo']
     },
     2: {
         "value": 'foo',
-        "iterable_type": tuple,
+        "output_iterable_type": tuple,
         "return_value": ('foo',)
     },
     3: {
         "value": 'foo',
-        "iterable_type": set,
+        "output_iterable_type": set,
         "return_value": {'foo'}
     },
     4: {
@@ -36,67 +36,67 @@ value_to_iterable_value_parameters = {
     },
     7: {
         "value": ['foo'],
-        "iterable_type": tuple,
+        "output_iterable_type": tuple,
         "return_value": ('foo',)
     },
     8: {
         "value": ('foo',),
-        "iterable_type": tuple,
+        "output_iterable_type": tuple,
         "return_value": ('foo',)
     },
     9: {
         "value": {'foo'},
-        "iterable_type": tuple,
+        "output_iterable_type": tuple,
         "return_value": ('foo',)
     },
     10: {
         "value": ['foo'],
-        "iterable_type": set,
+        "output_iterable_type": set,
         "return_value": {'foo'}
     },
     11: {
         "value": ('foo',),
-        "iterable_type": set,
+        "output_iterable_type": set,
         "return_value": {'foo'}
     },
     12: {
         "value": {'foo'},
-        "iterable_type": set,
+        "output_iterable_type": set,
         "return_value": {'foo'}
     },
     13: {
         "value": ['foo', 'bar'],
-        "iterable_type": set,
+        "output_iterable_type": set,
         "return_value": {'foo', 'bar'}
     },
     14: {
         "value": ('foo', 'bar'),
-        "iterable_type": set,
+        "output_iterable_type": set,
         "return_value": {'foo', 'bar'}
     },
     15: {
         "value": {'foo', 'bar'},
-        "iterable_type": set,
+        "output_iterable_type": set,
         "return_value": {'bar', 'foo'}
     },
     16: {
         "value": ['foo', 'bar'],
-        "iterable_type": tuple,
+        "output_iterable_type": tuple,
         "return_value": ('foo', 'bar')
     },
     17: {
         "value": ('foo', 'bar'),
-        "iterable_type": tuple,
+        "output_iterable_type": tuple,
         "return_value": ('foo', 'bar')
     },
     18: {
         "value": ['foo', 'bar'],
-        "iterable_type": list,
+        "output_iterable_type": list,
         "return_value": ['foo', 'bar']
     },
     19: {
         "value": ('foo', 'bar'),
-        "iterable_type": list,
+        "output_iterable_type": list,
         "return_value": ['foo', 'bar']
     },
 
