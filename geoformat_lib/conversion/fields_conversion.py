@@ -345,9 +345,10 @@ def features_fields_type_scan(
                             elif abs(float_value - int_value) != 0:
                                 field_dict["tmp_field_type"].update({int})
                             else:
-                                int_size = sys.getsizeof(value)
-                                if field_dict["type_int_bits"] < int_size:
-                                    field_dict["type_int_bits"] = int_size
+                                pass
+                                # int_size = sys.getsizeof(value)
+                                # if field_dict["type_int_bits"] < int_size:
+                                #     field_dict["type_int_bits"] = int_size
 
                             # for bytes value
                             if value_type is bytes:
@@ -368,9 +369,9 @@ def features_fields_type_scan(
                             field_dict["tmp_field_type"].update({bool})
                         else:
                             field_dict["tmp_field_type"].update({int})
-                            int_size = sys.getsizeof(value)
-                            if int_size > field_dict["type_int_bits"]:
-                                field_dict["type_int_bits"] = int_size
+                            # int_size = sys.getsizeof(value)
+                            # if int_size > field_dict["type_int_bits"]:
+                            #     field_dict["type_int_bits"] = int_size
                     # date
                     elif isinstance(value, datetime.time):
                         field_dict["tmp_field_type"].update({datetime.time})
@@ -431,12 +432,6 @@ def features_fields_type_scan(
     if field_name_filter:
         scan_field_name_for_each_feature = False
         field_name_list = value_to_iterable_value(field_name_filter, list)
-        # if isinstance(field_name_filter, str):
-        #     field_name_list = [field_name_filter]
-        # elif isinstance(field_name_filter, (list, tuple, set)):
-        #     field_name_list = list(field_name_filter)
-        # else:
-        #     raise Exception('field_name must be string value or list')
     else:
         field_name_list = None
 
@@ -462,7 +457,7 @@ def features_fields_type_scan(
                         "field_list": False,
                         "tmp_field_type": set(),
                         "field_type": None,
-                        "type_int_bits": 0,
+                        # "type_int_bits": 0,
                         "field_width": 0,
                         "field_list_width": None,
                         "field_precision": 0,
