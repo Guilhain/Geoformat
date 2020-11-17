@@ -189,7 +189,7 @@ def features_fields_type_scan(
         "field_precision"
         "field_index"
 
-    when try_to_force_type is True type priority :
+    when _try_to_force_type is True type priority :
              list(str(float(int(bool))
 
     ####  Data Type
@@ -275,7 +275,7 @@ def features_fields_type_scan(
                         value = None
 
             if value is None:
-                field_dict["NoneValue"] = True
+                field_dict["none_value"] = True
             # if value is not None
             else:
                 # determine value_to_force type
@@ -417,7 +417,210 @@ def features_fields_type_scan(
 
         return field_dict
 
-    # init values
+    def loop_on_each_features(_feature_list, _is_geolayer, _scan_field_name_for_each_feature, _field_name_list):
+        """
+        Loop on each feature (in feature_list or geolayer)
+
+        :param _feature_list:
+        :param _is_geolayer:
+        :param _scan_field_name_for_each_feature:
+        :return:
+        """
+
+        # init output values
+        fields_scan = {}
+        field_index = 0
+        fields_name_set = set()
+
+        # loop on each features
+        for i, feature in enumerate(_feature_list):
+            if _is_geolayer:
+                feature = geolayer_or_feature_list["features"][feature]
+            if "attributes" in feature:
+                # if we loop on each field in feature, we get all fields in feature
+                if _scan_field_name_for_each_feature:
+                    _field_name_list = feature["attributes"].keys()
+
+                # we loop on feature's fields
+                # if field does not exists in fields_name_set we create it enter in fields_scan
+                for i_field, field_name_filter in enumerate(_field_name_list):
+                    # first apparition initialise dico
+                    if field_name_filter not in fields_name_set:
+                        fields_name_set.update({field_name_filter})
+                        fields_scan[field_name_filter] = {
+                            "values_in_list": False,
+                            "values_out_list": False,
+                            "field_list": False,
+                            "tmp_field_type": set(),
+                            "field_type": None,
+                            "field_width": 0,
+                            "field_list_width": None,
+                            "field_precision": 0,
+                            "none_value": False,
+                            "not_none_value": False,
+                            "field_index": field_index,
+                            "field_recast": False,
+                            "native_type": set()
+                        }
+                        # if we create a new field_name in dict not at first feature that means
+                        # that for the previous entities the value of the field was None.
+                        if i != 0:
+                            fields_scan[field_name_filter]['none_value'] = True
+                        if try_to_force_type is True:
+                            fields_scan[field_name_filter]['force_type'] = True
+                        # save field field_index
+                        field_index += 1
+
+                    # if field_name is in feature we deduce type of field value
+                    if field_name_filter in feature["attributes"]:
+                        feature_field_value = feature["attributes"][field_name_filter]
+                        fields_scan[field_name_filter] = define_field_type(field_dict=fields_scan[field_name_filter],
+                                                                           field_value=feature_field_value,
+                                                                           field_try_to_force_type=try_to_force_type)
+                    else:
+                        fields_scan[field_name_filter]['none_value'] = True
+
+                # test if missing field name
+                if _scan_field_name_for_each_feature:
+                    missing_field_name_set = (fields_name_set.difference(_field_name_list))
+                    if missing_field_name_set:
+                        for missing_field_name in missing_field_name_set:
+                            fields_scan[missing_field_name]['none_value'] = True
+
+        return fields_scan
+
+    def deduce_fields_type_from_raw_metadata(_feature_list_fields_scan, _try_to_force_type):
+
+        # deduce output field type
+        for _field_name_filter in _feature_list_fields_scan:
+            if _try_to_force_type is True:
+                # WARNING
+                # When _try_to_force_type is TRUE
+                # types stored in 'tmp_field_type' can contains types that are NOT compatible with data thus we
+                # can DEDUCE the type.
+                str_force = True
+                field_type_set = {}
+
+                # numeric fields (float and int)
+                if float not in _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] and int in \
+                        _feature_list_fields_scan[_field_name_filter]['tmp_field_type']:
+                    field_type_set = {float}
+                    str_force = False
+                if int not in _feature_list_fields_scan[_field_name_filter]['tmp_field_type']:
+                    field_type_set = {int}
+                    _feature_list_fields_scan[_field_name_filter]['field_precision'] = 0
+                    str_force = False
+                # bytes
+                if bytes in _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] and float in \
+                        _feature_list_fields_scan[_field_name_filter][
+                            'tmp_field_type'] and int in _feature_list_fields_scan[_field_name_filter][
+                    'tmp_field_type'] and len(_feature_list_fields_scan[_field_name_filter][
+                                                  'tmp_field_type']) == 3:
+                    field_type_set = {bytes}
+                    str_force = False
+
+                # datetime / date and time type
+                if len(_feature_list_fields_scan[_field_name_filter]['tmp_field_type']) == 1:
+                    if datetime.date in _feature_list_fields_scan[_field_name_filter]['tmp_field_type']:
+                        field_type_set = {datetime.date}
+                        str_force = False
+                    elif datetime.datetime in _feature_list_fields_scan[_field_name_filter]['tmp_field_type']:
+                        field_type_set = {datetime.datetime}
+                        str_force = False
+                    elif datetime.time in _feature_list_fields_scan[_field_name_filter]['tmp_field_type']:
+                        field_type_set = {datetime.time}
+                        str_force = False
+                    elif bool in _feature_list_fields_scan[_field_name_filter]['tmp_field_type']:
+                        field_type_set = {bool}
+                        str_force = False
+
+                if _feature_list_fields_scan[_field_name_filter]['values_in_list'] is True and \
+                        _feature_list_fields_scan[_field_name_filter]['values_out_list'] is True:
+                    str_force = True
+
+                # force in str
+                if str_force is True:
+                    field_type_set = {str}
+                _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] = field_type_set
+
+            # if try_to_force is False
+            else:
+                if len(_feature_list_fields_scan[_field_name_filter]['tmp_field_type']) > 1:
+                    _feature_list_fields_scan[_field_name_filter]['field_recast'] = True
+
+                    if str in _feature_list_fields_scan[_field_name_filter]['tmp_field_type']:
+                        _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] = {str}
+                    else:
+                        if bool in _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] and int in \
+                                _feature_list_fields_scan[_field_name_filter][
+                                    'tmp_field_type']:
+                            _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] = {int}
+
+                        if float in _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] and \
+                                int in _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] and \
+                                len(_feature_list_fields_scan[_field_name_filter]['tmp_field_type']) == 2:
+                            _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] = {float}
+                        else:
+                            _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] = {str}
+
+        # Rescan all fields data and determine :
+        # - deduce final type of data in field and delete field with only None value
+        # - are on a list (only for str / int / float datas)
+
+        # write final type field and delete field with only None value ('reindex other field is necessary')
+        for _field_name_filter, field_name_dict in _feature_list_fields_scan.items():
+            # field type
+            if len(field_name_dict['tmp_field_type']) == 0:
+                idx = field_name_dict['tmp_field_type']['field_index']
+                print('None field', _field_name_filter, idx)
+                # TODO add option for None field /  delete field and reindex field index
+
+            field_type = list(field_name_dict['tmp_field_type'])[0]
+            field_name_dict['field_type'] = field_type
+
+        # list
+        for _field_name_filter, field_name_dict in _feature_list_fields_scan.items():
+            type_list = False
+            if field_name_dict['field_type'] in {str, int, float}:
+                if field_name_dict['values_in_list'] is True and field_name_dict['values_out_list'] is False:
+                    type_list = True
+
+            field_name_dict['field_list'] = type_list
+
+        return _feature_list_fields_scan
+
+    def check_field_to_delete(_feature_list_fields_scan):
+        
+        for field_name_filter, field_name_dict in _feature_list_fields_scan.items():
+            field_name_dict['delete_field'] = False
+            if field_name_dict['none_value'] is True and field_name_dict['not_none_value'] is False:
+                field_name_dict['delete_field'] = True
+
+        return _feature_list_fields_scan
+            
+
+    def check_field_to_recast(_feature_list_fields_scan):
+        """
+
+        :param _feature_list_fields_scan:
+        :return:
+        """
+
+        # determine if field must be recast
+        for field_name_filter, field_name_dict in _feature_list_fields_scan.items():
+            if len(field_name_dict['native_type']) > 1 or \
+                    field_name_dict['native_type'] != field_name_dict['tmp_field_type']:
+                field_name_dict['field_recast'] = True
+            if field_name_dict['field_type'] in {str, int, float}:
+                if field_name_dict['values_in_list'] is True and field_name_dict['values_out_list'] is True:
+                    field_name_dict['field_recast'] = True
+            else:
+                if field_name_dict['values_in_list'] is True:
+                    raise Exception('field_type must be change to str')
+
+        return _feature_list_fields_scan
+
+    # init input values
     # check if input data is geolayer or feature
     if isinstance(geolayer_or_feature_list, list):
         is_geolayer = False
@@ -435,173 +638,31 @@ def features_fields_type_scan(
     else:
         field_name_list = None
 
-    fields_scan = {}
-    field_index = 0
+    # loop on each features and get raw metadata
+    feature_list_fields_scan = loop_on_each_features(
+        _feature_list=feature_list,
+        _is_geolayer=is_geolayer,
+        _scan_field_name_for_each_feature=scan_field_name_for_each_feature,
+        _field_name_list=field_name_list
+    )
 
-    # loop on each features
-    fields_name_set = set()
-    for i, feature in enumerate(feature_list):
-        if is_geolayer:
-            feature = geolayer_or_feature_list["features"][feature]
-        if "attributes" in feature:
-            # if we loop on each field in feature, we get all fields in features
-            if scan_field_name_for_each_feature:
-                field_name_list = feature["attributes"].keys()
-            for i_field, field_name_filter in enumerate(field_name_list):
-                # first apparition initialise dico
-                if field_name_filter not in fields_name_set:
-                    fields_name_set.update({field_name_filter})
-                    fields_scan[field_name_filter] = {
-                        "values_in_list": False,
-                        "values_out_list": False,
-                        "field_list": False,
-                        "tmp_field_type": set(),
-                        "field_type": None,
-                        # "type_int_bits": 0,
-                        "field_width": 0,
-                        "field_list_width": None,
-                        "field_precision": 0,
-                        "NoneValue": False,
-                        "field_index": field_index,
-                        "field_recast": False,
-                        "native_type": set()
-                    }
-                    # if we create a new field_name in dict not at first feature that means
-                    # that for the previous entities the value of the field was None.
-                    if i != 0:
-                        fields_scan[field_name_filter]['NoneValue'] = True
-                    if try_to_force_type is True:
-                        fields_scan[field_name_filter]['force_type'] = True
-                    # save field field_index
-                    field_index += 1
+    # from raw metadata deduce field type
+    feature_list_fields_scan = deduce_fields_type_from_raw_metadata(
+        _feature_list_fields_scan=feature_list_fields_scan,
+        _try_to_force_type=try_to_force_type
+    )
+    # check if field(s) must be delete
 
-                # if field_name is in feature we deduce type of field value
-                if field_name_filter in feature["attributes"]:
-                    feature_field_value = feature["attributes"][field_name_filter]
-                    fields_scan[field_name_filter] = define_field_type(field_dict=fields_scan[field_name_filter],
-                                                                       field_value=feature_field_value,
-                                                                       field_try_to_force_type=try_to_force_type)
-                else:
-                    fields_scan[field_name_filter]['NoneValue'] = True
+    # check if field(s) must be recast or not
+    feature_list_fields_scan = check_field_to_recast(_feature_list_fields_scan=feature_list_fields_scan)
 
-            # test if missing field name
-            if scan_field_name_for_each_feature:
-                missing_field_name_set = (fields_name_set.difference(field_name_list))
-                if missing_field_name_set:
-                    for missing_field_name in missing_field_name_set:
-                        fields_scan[missing_field_name]['NoneValue'] = True
-
-    # deduce output field type
-    for field_name_filter in fields_scan:
-        if try_to_force_type is True:
-            # WARNING
-            # When try_to_force_type is TRUE
-            # types stored in 'tmp_field_type' can contains types that are NOT compatible with data thus we can DEDUCE
-            # the type.
-            str_force = True
-            field_type_set = {}
-
-            # numeric fields (float and int)
-            if float not in fields_scan[field_name_filter]['tmp_field_type'] and int in fields_scan[field_name_filter]['tmp_field_type']:
-                field_type_set = {float}
-                str_force = False
-            if int not in fields_scan[field_name_filter]['tmp_field_type']:
-                field_type_set = {int}
-                fields_scan[field_name_filter]['field_precision'] = 0
-                str_force = False
-            # bytes
-            if bytes in fields_scan[field_name_filter]['tmp_field_type'] and float in fields_scan[field_name_filter][
-                'tmp_field_type'] and int in fields_scan[field_name_filter]['tmp_field_type'] and len(fields_scan[field_name_filter][
-                'tmp_field_type']) == 3:
-                field_type_set = {bytes}
-                str_force = False
-
-            # datetime / date and time type
-            if len(fields_scan[field_name_filter]['tmp_field_type']) == 1:
-                if datetime.date in fields_scan[field_name_filter]['tmp_field_type']:
-                    field_type_set = {datetime.date}
-                    str_force = False
-                elif datetime.datetime in fields_scan[field_name_filter]['tmp_field_type']:
-                    field_type_set = {datetime.datetime}
-                    str_force = False
-                elif datetime.time in fields_scan[field_name_filter]['tmp_field_type']:
-                    field_type_set = {datetime.time}
-                    str_force = False
-                elif bool in fields_scan[field_name_filter]['tmp_field_type']:
-                    field_type_set = {bool}
-                    str_force = False
-
-            if fields_scan[field_name_filter]['values_in_list'] is True and fields_scan[field_name_filter]['values_out_list'] is True:
-                str_force = True
-
-            # force in str
-            if str_force is True:
-                field_type_set = {str}
-            fields_scan[field_name_filter]['tmp_field_type'] = field_type_set
-
-        # if try_to_force is False
-        else:
-            if len(fields_scan[field_name_filter]['tmp_field_type']) > 1:
-                fields_scan[field_name_filter]['field_recast'] = True
-
-                if str in fields_scan[field_name_filter]['tmp_field_type']:
-                    fields_scan[field_name_filter]['tmp_field_type'] = {str}
-                else:
-                    if bool in fields_scan[field_name_filter]['tmp_field_type'] and int in fields_scan[field_name_filter][
-                        'tmp_field_type']:
-                        fields_scan[field_name_filter]['tmp_field_type'] = {int}
-
-                    if float in fields_scan[field_name_filter]['tmp_field_type'] and \
-                            int in fields_scan[field_name_filter]['tmp_field_type'] and \
-                            len(fields_scan[field_name_filter]['tmp_field_type']) == 2:
-                        fields_scan[field_name_filter]['tmp_field_type'] = {float}
-                    else:
-                        fields_scan[field_name_filter]['tmp_field_type'] = {str}
-
-    # Rescan all fields data and determine :
-    # - deduce final type of data in field and delete field with only None value
-    # - are on a list (only for str / int / float datas)
-    # - field's data must be recast
-
-    # write final type field and delete field with only None value ('reindex other field is necessary')
-    for field_name_filter, field_name_dict in fields_scan.items():
-        # field type
-        if len(field_name_dict['tmp_field_type']) == 0:
-            idx = field_name_dict['tmp_field_type']['field_index']
-            print('None field', field_name_filter, idx)
-            # TODO add option for None field /  delete field and reindex field index
-
-        field_type = list(field_name_dict['tmp_field_type'])[0]
-        field_name_dict['field_type'] = field_type
-
-    # list
-    for field_name_filter, field_name_dict in fields_scan.items():
-        type_list = False
-        if field_name_dict['field_type'] in {str, int, float}:
-            if field_name_dict['values_in_list'] is True and field_name_dict['values_out_list'] is False:
-                type_list = True
-
-        field_name_dict['field_list'] = type_list
-
-    # determine if field must be recast
-    for field_name_filter, field_name_dict in fields_scan.items():
-        if len(field_name_dict['native_type']) > 1 or \
-                field_name_dict['native_type'] != field_name_dict['tmp_field_type']:
-            field_name_dict['field_recast'] = True
-        if field_name_dict['field_type'] in {str, int, float}:
-            if field_name_dict['values_in_list'] is True and field_name_dict['values_out_list'] is True:
-                field_name_dict['field_recast'] = True
-        else:
-            if field_name_dict['values_in_list'] is True:
-                raise Exception('field_type must be change to str')
-
-    # del non output key in dict
-    for field_name_filter, field_name_dict in fields_scan.items():
+    # clean output
+    for field_name_filter, field_name_dict in feature_list_fields_scan.items():
         del field_name_dict['tmp_field_type']
         if fields_index is False:
             del field_name_dict['field_index']
 
-    return fields_scan
+    return feature_list_fields_scan
 
 
 def fields_scan_to_fields_metadata(fields_scan):
