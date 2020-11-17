@@ -180,15 +180,6 @@ def features_fields_type_scan(
             # TODO when python 3.7 > we can use fromisoformat
 
 
-    TODO delete key(s) that are not bellow
-    input fields_scan some of this keys are useful (this fields are used in fields_scan_to_fields_metadata()) :
-        "field_type"
-        "field_list"
-        "field_width"
-        "field_list_width"
-        "field_precision"
-        "field_index"
-
     when _try_to_force_type is True type priority :
              list(str(float(int(bool))
 
@@ -251,6 +242,8 @@ def features_fields_type_scan(
             except TypeError:
                 return None
 
+
+        # init variable
         values_in_list = False
         values_out_list = False
 
@@ -278,6 +271,7 @@ def features_fields_type_scan(
                 field_dict["none_value"] = True
             # if value is not None
             else:
+                field_dict["not_none_value"] = True
                 # determine value_to_force type
                 value_type = type(value)
                 field_dict['native_type'].update({value_type})
@@ -460,7 +454,8 @@ def features_fields_type_scan(
                             "not_none_value": False,
                             "field_index": field_index,
                             "field_recast": False,
-                            "native_type": set()
+                            "native_type": set(),
+                            "force_type": False,
                         }
                         # if we create a new field_name in dict not at first feature that means
                         # that for the previous entities the value of the field was None.
@@ -490,7 +485,12 @@ def features_fields_type_scan(
         return fields_scan
 
     def deduce_fields_type_from_raw_metadata(_feature_list_fields_scan, _try_to_force_type):
+        """
 
+        :param _feature_list_fields_scan:
+        :param _try_to_force_type:
+        :return:
+        """
         # deduce output field type
         for _field_name_filter in _feature_list_fields_scan:
             if _try_to_force_type is True:
@@ -590,14 +590,17 @@ def features_fields_type_scan(
         return _feature_list_fields_scan
 
     def check_field_to_delete(_feature_list_fields_scan):
-        
+        """
+
+        :param _feature_list_fields_scan:
+        :return:
+        """
         for field_name_filter, field_name_dict in _feature_list_fields_scan.items():
-            field_name_dict['delete_field'] = False
+            field_name_dict['field_delete'] = False
             if field_name_dict['none_value'] is True and field_name_dict['not_none_value'] is False:
-                field_name_dict['delete_field'] = True
+                field_name_dict['field_delete'] = True
 
         return _feature_list_fields_scan
-            
 
     def check_field_to_recast(_feature_list_fields_scan):
         """
@@ -651,7 +654,9 @@ def features_fields_type_scan(
         _feature_list_fields_scan=feature_list_fields_scan,
         _try_to_force_type=try_to_force_type
     )
+
     # check if field(s) must be delete
+    feature_list_fields_scan = check_field_to_delete(_feature_list_fields_scan=feature_list_fields_scan)
 
     # check if field(s) must be recast or not
     feature_list_fields_scan = check_field_to_recast(_feature_list_fields_scan=feature_list_fields_scan)
@@ -913,6 +918,15 @@ def recast_field(geolayer_to_recast,
 
     return geolayer_to_recast
 
+
+def drop_field(geolayer, field_index=True):
+    """
+
+    :param geolayer:
+    :param field_index:
+    :return:
+    """
+    pass
 
 def feature_list_to_geolayer(
         feature_list,
