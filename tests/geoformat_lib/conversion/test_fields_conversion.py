@@ -2248,6 +2248,30 @@ features_fields_type_scan_parameters = {
             },
         },
     },
+    39: {
+        "geolayer_or_feature_list": geolayer_attributes_to_force_only,
+        "field_name_filter": 'field_none',
+        "try_to_force_type": True,
+        "fields_index": True,
+        "return_value": {
+            "field_none": {
+                "values_in_list": False,
+                "values_out_list": True,
+                "field_list": False,
+                "field_type": None,
+                "field_width": 0,
+                "field_list_width": None,
+                "field_precision": 0,
+                "none_value": True,
+                "not_none_value": False,
+                "field_index": 0,
+                "field_recast": False,
+                "native_type": set(),
+                "force_type": True,
+                "field_delete": True
+            },
+        }
+    }
 }
 
 fields_scan_to_fields_metadata_parameters = {
@@ -4659,18 +4683,18 @@ feature_list_to_geolayer_parameters = {
     }
 }
 
-# features_geometry_ref_scan
-print(test_function(features_geometry_ref_scan, features_geometry_ref_scan_parameters))
-
-# geometries_scan_to_metadata
-print(test_function(geometries_scan_to_metadata, geometries_scan_to_metadata_parameters))
+# # features_geometry_ref_scan
+# print(test_function(features_geometry_ref_scan, features_geometry_ref_scan_parameters))
+#
+# # geometries_scan_to_metadata
+# print(test_function(geometries_scan_to_metadata, geometries_scan_to_metadata_parameters))
 
 # features_fields_type_scan
 print(test_function(features_fields_type_scan, features_fields_type_scan_parameters))
 
-# fields_scan_to_fields_metadata
-print(test_function(fields_scan_to_fields_metadata, fields_scan_to_fields_metadata_parameters))
+# # fields_scan_to_fields_metadata
+# print(test_function(fields_scan_to_fields_metadata, fields_scan_to_fields_metadata_parameters))
 
-# feature_list_to_geolayer
-print(test_function(feature_list_to_geolayer, feature_list_to_geolayer_parameters))
+# # feature_list_to_geolayer
+# print(test_function(feature_list_to_geolayer, feature_list_to_geolayer_parameters))
 

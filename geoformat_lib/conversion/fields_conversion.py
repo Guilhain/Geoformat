@@ -242,7 +242,6 @@ def features_fields_type_scan(
             except TypeError:
                 return None
 
-
         # init variable
         values_in_list = False
         values_out_list = False
@@ -266,7 +265,7 @@ def features_fields_type_scan(
                 if isinstance(value, str):
                     if value == '' or value.upper() == 'NULL' or value.upper() == 'NONE':
                         value = None
-
+            # check if value is None
             if value is None:
                 field_dict["none_value"] = True
             # if value is not None
@@ -339,10 +338,8 @@ def features_fields_type_scan(
                             elif abs(float_value - int_value) != 0:
                                 field_dict["tmp_field_type"].update({int})
                             else:
+                                # here force value is int
                                 pass
-                                # int_size = sys.getsizeof(value)
-                                # if field_dict["type_int_bits"] < int_size:
-                                #     field_dict["type_int_bits"] = int_size
 
                             # for bytes value
                             if value_type is bytes:
@@ -498,50 +495,60 @@ def features_fields_type_scan(
                 # When _try_to_force_type is TRUE
                 # types stored in 'tmp_field_type' can contains types that are NOT compatible with data thus we
                 # can DEDUCE the type.
-                str_force = True
-                field_type_set = {}
-
-                # numeric fields (float and int)
-                if float not in _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] and int in \
-                        _feature_list_fields_scan[_field_name_filter]['tmp_field_type']:
-                    field_type_set = {float}
-                    str_force = False
-                if int not in _feature_list_fields_scan[_field_name_filter]['tmp_field_type']:
-                    field_type_set = {int}
-                    _feature_list_fields_scan[_field_name_filter]['field_precision'] = 0
-                    str_force = False
-                # bytes
-                if bytes in _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] and float in \
-                        _feature_list_fields_scan[_field_name_filter][
-                            'tmp_field_type'] and int in _feature_list_fields_scan[_field_name_filter][
-                    'tmp_field_type'] and len(_feature_list_fields_scan[_field_name_filter][
-                                                  'tmp_field_type']) == 3:
-                    field_type_set = {bytes}
-                    str_force = False
-
-                # datetime / date and time type
-                if len(_feature_list_fields_scan[_field_name_filter]['tmp_field_type']) == 1:
-                    if datetime.date in _feature_list_fields_scan[_field_name_filter]['tmp_field_type']:
-                        field_type_set = {datetime.date}
-                        str_force = False
-                    elif datetime.datetime in _feature_list_fields_scan[_field_name_filter]['tmp_field_type']:
-                        field_type_set = {datetime.datetime}
-                        str_force = False
-                    elif datetime.time in _feature_list_fields_scan[_field_name_filter]['tmp_field_type']:
-                        field_type_set = {datetime.time}
-                        str_force = False
-                    elif bool in _feature_list_fields_scan[_field_name_filter]['tmp_field_type']:
-                        field_type_set = {bool}
-                        str_force = False
-
-                if _feature_list_fields_scan[_field_name_filter]['values_in_list'] is True and \
-                        _feature_list_fields_scan[_field_name_filter]['values_out_list'] is True:
+                if _feature_list_fields_scan[_field_name_filter]['tmp_field_type']:
                     str_force = True
+                    field_type_set = {}
+                    # numeric fields (float and int)
+                    if float not in _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] and int in \
+                            _feature_list_fields_scan[_field_name_filter]['tmp_field_type']:
+                        field_type_set = {float}
+                        str_force = False
+                    if int not in _feature_list_fields_scan[_field_name_filter]['tmp_field_type']:
+                        field_type_set = {int}
+                        _feature_list_fields_scan[_field_name_filter]['field_precision'] = 0
+                        str_force = False
+                    # bytes
+                    if bytes in _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] and float in \
+                            _feature_list_fields_scan[_field_name_filter][
+                                'tmp_field_type'] and int in _feature_list_fields_scan[_field_name_filter][
+                        'tmp_field_type'] and len(_feature_list_fields_scan[_field_name_filter][
+                                                      'tmp_field_type']) == 3:
+                        field_type_set = {bytes}
+                        str_force = False
 
-                # force in str
-                if str_force is True:
-                    field_type_set = {str}
-                _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] = field_type_set
+                    # datetime / date and time type
+                    if len(_feature_list_fields_scan[_field_name_filter]['tmp_field_type']) == 1:
+                        if _feature_list_fields_scan[_field_name_filter]['tmp_field_type']:
+                            if datetime.date in _feature_list_fields_scan[_field_name_filter]['tmp_field_type']:
+                                field_type_set = {datetime.date}
+                                str_force = False
+                            elif datetime.datetime in _feature_list_fields_scan[_field_name_filter]['tmp_field_type']:
+                                field_type_set = {datetime.datetime}
+                                str_force = False
+                            elif datetime.time in _feature_list_fields_scan[_field_name_filter]['tmp_field_type']:
+                                field_type_set = {datetime.time}
+                                str_force = False
+                            elif bool in _feature_list_fields_scan[_field_name_filter]['tmp_field_type']:
+                                field_type_set = {bool}
+                                str_force = False
+
+                    # define if value in list must be forced to str
+                    if _feature_list_fields_scan[_field_name_filter]['values_in_list'] is True and \
+                            _feature_list_fields_scan[_field_name_filter]['values_out_list'] is True:
+                        str_force = True
+
+                    # force in str
+                    if str_force is True:
+                        field_type_set = {str}
+
+                    _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] = field_type_set
+
+                else:
+                    # for  integer value
+                    if _feature_list_fields_scan[_field_name_filter]['not_none_value'] is True:
+                        _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] = {int}
+                        _feature_list_fields_scan[_field_name_filter]['field_precision'] = 0
+
 
             # if try_to_force is False
             else:
@@ -565,18 +572,17 @@ def features_fields_type_scan(
 
         # Rescan all fields data and determine :
         # - deduce final type of data in field and delete field with only None value
-        # - are on a list (only for str / int / float datas)
+        # - are on a list (only for str / int / float data)
 
         # write final type field and delete field with only None value ('reindex other field is necessary')
         for _field_name_filter, field_name_dict in _feature_list_fields_scan.items():
-            # field type
-            if len(field_name_dict['tmp_field_type']) == 0:
-                idx = field_name_dict['tmp_field_type']['field_index']
-                print('None field', _field_name_filter, idx)
-                # TODO add option for None field /  delete field and reindex field index
-
-            field_type = list(field_name_dict['tmp_field_type'])[0]
-            field_name_dict['field_type'] = field_type
+            # determine field type
+            if field_name_dict['tmp_field_type']:
+                field_type = list(field_name_dict['tmp_field_type'])[0]
+                field_name_dict['field_type'] = field_type
+            else:
+                # for none type field
+                field_name_dict['field_delete'] = True
 
         # list
         for _field_name_filter, field_name_dict in _feature_list_fields_scan.items():
@@ -614,10 +620,12 @@ def features_fields_type_scan(
             if len(field_name_dict['native_type']) > 1 or \
                     field_name_dict['native_type'] != field_name_dict['tmp_field_type']:
                 field_name_dict['field_recast'] = True
+            print(field_name_dict['field_type'])
             if field_name_dict['field_type'] in {str, int, float}:
                 if field_name_dict['values_in_list'] is True and field_name_dict['values_out_list'] is True:
                     field_name_dict['field_recast'] = True
             else:
+                print(_feature_list_fields_scan)
                 if field_name_dict['values_in_list'] is True:
                     raise Exception('field_type must be change to str')
 
