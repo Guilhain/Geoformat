@@ -337,9 +337,6 @@ def features_fields_type_scan(
                             # be int
                             elif abs(float_value - int_value) != 0:
                                 field_dict["tmp_field_type"].update({int})
-                            else:
-                                # here force value is int
-                                pass
 
                             # for bytes value
                             if value_type is bytes:
@@ -620,12 +617,10 @@ def features_fields_type_scan(
             if len(field_name_dict['native_type']) > 1 or \
                     field_name_dict['native_type'] != field_name_dict['tmp_field_type']:
                 field_name_dict['field_recast'] = True
-            print(field_name_dict['field_type'])
             if field_name_dict['field_type'] in {str, int, float}:
                 if field_name_dict['values_in_list'] is True and field_name_dict['values_out_list'] is True:
                     field_name_dict['field_recast'] = True
             else:
-                print(_feature_list_fields_scan)
                 if field_name_dict['values_in_list'] is True:
                     raise Exception('field_type must be change to str')
 
@@ -676,6 +671,19 @@ def features_fields_type_scan(
             del field_name_dict['field_index']
 
     return feature_list_fields_scan
+
+
+def reorder_metadata_field_index(fields_metadata, reorder_field_index):
+
+    # sort index
+    reorder_field_index.sort()
+    # loop on each index
+    for idx in reversed(reorder_field_index):
+        for field_name, field_metadata in fields_metadata.items():
+            if field_metadata['index'] > idx:
+                field_metadata['index'] = field_metadata['index'] - 1
+
+    return fields_metadata
 
 
 def fields_scan_to_fields_metadata(fields_scan):
@@ -731,33 +739,44 @@ def fields_scan_to_fields_metadata(fields_scan):
         field_name_list[field_idx] = field_name
 
     # loop on fields and create field metadata dict
+    reorder_field_index = []
     for field_name in field_name_list:
-        field_metadata_dict = {}
         field_dict = fields_scan[field_name]
-        # determine field type
-        field_type = field_dict['field_type']
-        field_type_key = field_type
-        if field_dict['field_list'] is True:
-            field_type_key = (field_type_key, list)
-        # add data in field_metadata_dict
-        # get type
-        field_metadata_dict['type'] = python_type_to_field_type[field_type_key]
-        # get width (if necessary)
-        if field_type in {str, float}:
-            field_metadata_dict['width'] = field_dict['field_width']
-            # if we transform an list original to str (does not work with StringList type)
-            if field_type is str and field_dict['field_list'] is False:
-                if field_dict['field_list_width'] and field_dict['field_list_width'] > field_dict['field_width']:
-                    field_metadata_dict['width'] = field_dict['field_list_width']
-        # get precision (if necessary)
-        if field_type == float:
-            field_metadata_dict['precision'] = field_dict['field_precision']
-        # get field_index (if require)
-        if 'field_index' in field_dict:
-            field_metadata_dict['index'] = field_dict['field_index']
+        if field_dict['field_delete'] is False:
+            field_metadata_dict = {}
+            # determine field type
+            field_type = field_dict['field_type']
+            field_type_key = field_type
+            if field_dict['field_list'] is True:
+                field_type_key = (field_type_key, list)
+            # add data in field_metadata_dict
+            # get type
+            field_metadata_dict['type'] = python_type_to_field_type[field_type_key]
+            # get width (if necessary)
+            if field_type in {str, float}:
+                field_metadata_dict['width'] = field_dict['field_width']
+                # if we transform an list original to str (does not work with StringList type)
+                if field_type is str and field_dict['field_list'] is False:
+                    if field_dict['field_list_width'] and field_dict['field_list_width'] > field_dict['field_width']:
+                        field_metadata_dict['width'] = field_dict['field_list_width']
+            # get precision (if necessary)
+            if field_type == float:
+                field_metadata_dict['precision'] = field_dict['field_precision']
+            # get field_index (if require)
+            if 'field_index' in field_dict:
+                field_metadata_dict['index'] = field_dict['field_index']
 
-        # write field metadata in fields metadata
-        fields_metadata[field_name] = field_metadata_dict
+            # write field metadata in fields metadata
+            fields_metadata[field_name] = field_metadata_dict
+
+        else:
+            # if field must be deleted and fields have an index (we have to reorder it)
+            if 'field_index' in field_dict:
+                reorder_field_index.append(field_dict['field_index'])
+
+    # if we need to reorder field index
+    if reorder_field_index:
+        fields_metadata = reorder_metadata_field_index(fields_metadata=fields_metadata, reorder_field_index=reorder_field_index)
 
     return fields_metadata
 
@@ -927,14 +946,44 @@ def recast_field(geolayer_to_recast,
     return geolayer_to_recast
 
 
-def drop_field(geolayer, field_index=True):
+def drop_field(geolayer, filed_name_to_drop, field_index=True):
     """
 
     :param geolayer:
+    :param filed_name_to_drop:
     :param field_index:
     :return:
     """
-    pass
+
+    # initialize input
+    filed_name_to_drop = value_to_iterable_value(value=filed_name_to_drop, output_iterable_type=list)
+    reorder_field_index = []
+
+    # delete field in metadata (reindex field if field_index is True)
+    for field_name in filed_name_to_drop:
+        if field_name in geolayer['metadata']['fields']:
+            if field_index:
+                if "field_index" in geolayer['metadata']['fields'][field_name]:
+                    reorder_field_index.append(geolayer['metadata']['fields'][field_name]['field_index'])
+            # delete field
+            del geolayer['metadata']['fields'][field_name]
+
+    # reorder field index
+    if reorder_field_index:
+        geolayer['metadata'] = reorder_metadata_field_index(
+            fields_metadata=geolayer['metadata'],
+            reorder_field_index=reorder_field_index
+        )
+
+    # delete field in features
+    for i_feat, feature in geolayer['features'].items():
+        if 'attributes' in feature:
+            for field_name in filed_name_to_drop:
+                if field_name in feature['attributes']:
+                    del feature['attributes'][field_name]
+
+    return geolayer
+
 
 def feature_list_to_geolayer(
         feature_list,
