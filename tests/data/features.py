@@ -34,6 +34,7 @@ feature_attributes_only = {
             "field_real_list": [89798.3654, 8757.97568],
             "field_string": "salut",
             "field_string_list": ["bonjour", "monsieur"],
+            "field_none": None,
             "field_date": date_value,
             "field_time": time_value,
             "field_datetime": date_time_value,
@@ -50,13 +51,13 @@ feature_structure_alpha_1 = {"attributes": {
             "field_real": "8789.98",  # 2
             "field_real_list": "[89798.3654, 8757.]",  # 3
             "field_string": None,  # 4
-            # missing intentionaly field_string_list  # 9
+            # missing intentionaly field_string_list  # 10
             "field_date": date_value,  # 5
             "field_time": '18:41:04',  # 6
-            # missing intentionaly date_time  # 10
+            # missing intentionaly date_time  # 11
             "field_binary": "b'\\x00\\x00\\x00\\x00\\x04\\x00\\x00\\x00\\x02\\x00\\x00\\x00\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x01?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00'",  # 7
             "field_boolean": True,  # 8
-            "field_none": None,
+            "field_none": None,  # 9
         }
 }
 
@@ -89,7 +90,7 @@ feature_structure_alpha_3 = {
             "field_datetime": date_time_value,
             "field_binary": None,
             "field_boolean": 1,
-            "field_none": None,
+            "field_none": "NULL",
     }
 }
 
