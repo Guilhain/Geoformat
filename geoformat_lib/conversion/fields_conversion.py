@@ -674,6 +674,18 @@ def features_fields_type_scan(
 
 
 def reorder_metadata_field_index(fields_metadata, reorder_field_index):
+    """
+    This function is used when a field is deleted in a geolayer.
+
+    Reorder "index" key in fields_metadata for step(s) specified in reorder_field_index.
+
+    :param fields_metadata:
+    :param reorder_field_index:
+    :return:
+    """
+
+    # init reorder field index
+    reorder_field_index = value_to_iterable_value(reorder_field_index, list)
 
     # sort index
     reorder_field_index.sort()
@@ -781,14 +793,16 @@ def fields_scan_to_fields_metadata(fields_scan):
     return fields_metadata
 
 
-def recast_field(geolayer_to_recast,
-                 field_name_to_recast,
-                 recast_to_geoformat_type=None,
-                 rename_to=None,
-                 resize_width=None,
-                 resize_precision=None,
-                 reindex=None,
-                 str_encoding='utf8'):
+def recast_field(
+    geolayer_to_recast,
+    field_name_to_recast,
+    recast_to_geoformat_type=None,
+    rename_to=None,
+    resize_width=None,
+    resize_precision=None,
+    reindex=None,
+    str_encoding='utf8'
+):
     """
     process :
         xx. determine if is a list (or must be put in a list)
@@ -838,6 +852,7 @@ def recast_field(geolayer_to_recast,
                             field_value = eval(field_value)
                         else:
                             field_value = recast_value_to_python_type(field_value)
+
                     # change precision
                     if recast_value_to_python_type == float and resize_value_precision:
                         field_value = round(field_value, resize_value_precision)
@@ -859,17 +874,20 @@ def recast_field(geolayer_to_recast,
 
         return output_value
 
+
     # update metadata
     # type
+
+    geolayer_to_recast = copy.deepcopy(geolayer_to_recast)
     input_feld_metadata = geolayer_to_recast['metadata']['fields'][field_name_to_recast]
-    if recast_to_geoformat_type:
+    if recast_to_geoformat_type is not None:
         output_field_metadata = {'type': recast_to_geoformat_type}
     else:
         output_field_metadata = {'type': input_feld_metadata['type']}
 
     # width
     if output_field_metadata['type'] in {'Real', 'RealList', 'String', 'StringList'}:
-        if resize_width:
+        if resize_width is not None:
             output_field_metadata['width'] = resize_width
         else:
             if "width" in input_feld_metadata:
@@ -878,16 +896,16 @@ def recast_field(geolayer_to_recast,
                 raise Exception("resize_width must be filled for type : {data_type}".format(data_type=output_field_metadata['type']))
     # precision
     if output_field_metadata['type'] in {'Real', 'RealList'}:
-        if resize_precision:
+        if resize_precision is not None:
             output_field_metadata['precision'] = resize_precision
         else:
             if "precision" in input_feld_metadata:
                 output_field_metadata['precision'] = input_feld_metadata['precision']
             else:
                 raise Exception(
-                    "resize_precision must be filled for type : {data_type}".format(data_type=output_field_metadata['type']))
+                    "resize_precision must be filled for {data_type} type".format(data_type=output_field_metadata['type']))
     # index
-    if reindex:
+    if reindex is not None:
         output_field_metadata['index'] = reindex
     else:
         if 'index' in input_feld_metadata:
@@ -898,7 +916,9 @@ def recast_field(geolayer_to_recast,
         geolayer_to_recast['metadata']['fields'][field_name_to_recast] = output_field_metadata
 
     # rename field
-    if rename_to:
+    if rename_to is not None:
+        if rename_to in geolayer_to_recast['metadata']['fields']:
+            raise Exception('field {rename_to} still exists on geolayer'.format(rename_to=rename_to))
         if rename_to != field_name_to_recast:
             geolayer_to_recast['metadata']['fields'][rename_to] = geolayer_to_recast['metadata']['fields'][field_name_to_recast]
             del geolayer_to_recast['metadata']['fields'][field_name_to_recast]
@@ -927,7 +947,11 @@ def recast_field(geolayer_to_recast,
                 else:
                     # if result must be in list
                     if in_list is True:
-                        eval_feature_field_name_value = eval(feature_field_name_value)
+                        try:
+                            eval_feature_field_name_value = eval(feature_field_name_value)
+                        except TypeError:
+                            eval_feature_field_name_value = [feature_field_name_value]
+
                         if isinstance(eval_feature_field_name_value, list):
                             feature_field_name_value = eval_feature_field_name_value
                         else:
@@ -946,39 +970,36 @@ def recast_field(geolayer_to_recast,
     return geolayer_to_recast
 
 
-def drop_field(geolayer, filed_name_to_drop, field_index=True):
+def drop_field(geolayer, field_name_to_drop):
     """
 
     :param geolayer:
-    :param filed_name_to_drop:
-    :param field_index:
+    :param field_name_to_drop:
     :return:
     """
 
     # initialize input
-    filed_name_to_drop = value_to_iterable_value(value=filed_name_to_drop, output_iterable_type=list)
+    field_name_to_drop = value_to_iterable_value(value=field_name_to_drop, output_iterable_type=list)
     reorder_field_index = []
-
-    # delete field in metadata (reindex field if field_index is True)
-    for field_name in filed_name_to_drop:
+    # delete field in metadata
+    for field_name in field_name_to_drop:
         if field_name in geolayer['metadata']['fields']:
-            if field_index:
-                if "field_index" in geolayer['metadata']['fields'][field_name]:
-                    reorder_field_index.append(geolayer['metadata']['fields'][field_name]['field_index'])
+            if "index" in geolayer['metadata']['fields'][field_name]:
+                reorder_field_index.append(geolayer['metadata']['fields'][field_name]['index'])
             # delete field
             del geolayer['metadata']['fields'][field_name]
 
     # reorder field index
     if reorder_field_index:
-        geolayer['metadata'] = reorder_metadata_field_index(
-            fields_metadata=geolayer['metadata'],
+        geolayer['metadata']['fields'] = reorder_metadata_field_index(
+            fields_metadata=geolayer['metadata']['fields'],
             reorder_field_index=reorder_field_index
         )
 
     # delete field in features
     for i_feat, feature in geolayer['features'].items():
         if 'attributes' in feature:
-            for field_name in filed_name_to_drop:
+            for field_name in field_name_to_drop:
                 if field_name in feature['attributes']:
                     del feature['attributes'][field_name]
 
@@ -1068,6 +1089,12 @@ def feature_list_to_geolayer(
                 geolayer_feature = feature_serialize(geolayer_feature)
             _geolayer['features'][i_feat] = geolayer_feature
             i_feat += 1
+
+    # drop field if necessary
+    if geolayer_fields_metadata:
+        for field_name, field_dict in features_fields_scan.items():
+            if field_dict['field_delete'] is True:
+                _geolayer = drop_field(geolayer=_geolayer, field_name_to_drop=field_name)
 
     # recast field if necessary
     if geolayer_fields_metadata:
