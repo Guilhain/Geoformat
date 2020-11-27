@@ -39,6 +39,20 @@ geoformat_field_type_to_python_type = {
     'Boolean': bool
 }
 
+recast_black_list = {
+    'Integer': {'Binary', 'Date', 'Time', 'DateTime'},
+    'IntegerList': {'Real', 'Integer', 'Binary', 'Date', 'Time', 'DateTime'},
+    'Real': {'Binary', 'Date', 'Time', 'DateTime'},
+    'RealList': {'Binary', 'Date', 'Time', 'DateTime'},
+    'String': set(),
+    'StringList': set(),
+    'Binary': {'Integer', 'IntegerList', 'Real', 'RealList', 'Date', 'Time', 'DateTime', 'Boolean'},
+    'Date': {'Integer', 'IntegerList', 'Real', 'RealList', 'Binary', 'Time', 'Boolean'},
+    'Time': {'Integer', 'IntegerList', 'Real', 'RealList', 'Binary', 'Date', 'Boolean'},
+    'DateTime': {'Integer', 'IntegerList', 'Real', 'RealList', 'Binary', 'Date', 'Boolean'},
+    'Boolean': {'Binary'}
+}
+
 ogr_cod_field_type_to_geoformat_field_type = {
     0: 'Integer',
     1: 'IntegerList',
@@ -876,22 +890,30 @@ def recast_field(
 
 
     # update metadata
-    # type
 
     geolayer_to_recast = copy.deepcopy(geolayer_to_recast)
-    input_feld_metadata = geolayer_to_recast['metadata']['fields'][field_name_to_recast]
+    input_field_metadata = geolayer_to_recast['metadata']['fields'][field_name_to_recast]
+    input_field_type = input_field_metadata['type']
+    # check if recasting is compatible with actual type
+    if recast_to_geoformat_type in recast_black_list[input_field_type]:
+        raise Exception("Input type {input_type} cannot recast to {recast_type} type".format(
+            input_type=input_field_type,
+            recast_type=recast_to_geoformat_type
+        ))
+
     if recast_to_geoformat_type is not None:
         output_field_metadata = {'type': recast_to_geoformat_type}
     else:
-        output_field_metadata = {'type': input_feld_metadata['type']}
+        output_field_metadata = {'type': input_field_metadata['type']}
 
     # width
     if output_field_metadata['type'] in {'Real', 'RealList', 'String', 'StringList'}:
+        print(output_field_metadata['type'], resize_width)
         if resize_width is not None:
             output_field_metadata['width'] = resize_width
         else:
-            if "width" in input_feld_metadata:
-                output_field_metadata['width'] = input_feld_metadata['width']
+            if "width" in input_field_metadata:
+                output_field_metadata['width'] = input_field_metadata['width']
             else:
                 raise Exception("resize_width must be filled for type : {data_type}".format(data_type=output_field_metadata['type']))
     # precision
@@ -899,8 +921,8 @@ def recast_field(
         if resize_precision is not None:
             output_field_metadata['precision'] = resize_precision
         else:
-            if "precision" in input_feld_metadata:
-                output_field_metadata['precision'] = input_feld_metadata['precision']
+            if "precision" in input_field_metadata:
+                output_field_metadata['precision'] = input_field_metadata['precision']
             else:
                 raise Exception(
                     "resize_precision must be filled for {data_type} type".format(data_type=output_field_metadata['type']))
@@ -908,11 +930,11 @@ def recast_field(
     if reindex is not None:
         output_field_metadata['index'] = reindex
     else:
-        if 'index' in input_feld_metadata:
-            output_field_metadata["index"] = input_feld_metadata['index']
+        if 'index' in input_field_metadata:
+            output_field_metadata["index"] = input_field_metadata['index']
 
     # write output metadata in geolayer_to_recast
-    if input_feld_metadata != output_field_metadata:
+    if input_field_metadata != output_field_metadata:
         geolayer_to_recast['metadata']['fields'][field_name_to_recast] = output_field_metadata
 
     # rename field
