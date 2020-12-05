@@ -7661,8 +7661,526 @@ recast_field_parameters = {
                 }
             }
         }
+    },
+    40: {
+        "geolayer_to_recast": geolayer_attributes_only,
+        "field_name_to_recast": 'field_binary',
+        "recast_to_geoformat_type": 'String',
+        "rename_to": None,
+        "resize_width": 201,
+        "resize_precision": None,
+        "reindex": None,
+        "str_encoding": 'utf8',
+        "return_value": {
+            'metadata': {
+                'name': 'attributes_only',
+                'fields': {
+                    'field_integer': {'type': 'Integer', 'index': 0},
+                    'field_integer_list': {'type': 'IntegerList', 'index': 1},
+                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
+                    'field_string': {'type': 'String', 'width': 5, 'index': 4},
+                    'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
+                    'field_date': {'type': 'Date', 'index': 6},
+                    'field_time': {'type': 'Time', 'index': 7},
+                    'field_datetime': {'type': 'DateTime', 'index': 8},
+                    'field_binary': {'type': 'String', 'width': 201, 'index': 9},
+                    'field_boolean': {'type': 'Boolean', 'index': 10}
+                }
+            },
+            'features': {
+                0: {
+                    "attributes":
+                        {
+                            "field_integer": 586,
+                            "field_integer_list": [5879, 8557],
+                            "field_real": 8789.,
+                            "field_real_list": [89798.3654, 8757.97568],
+                            "field_string": "salut",
+                            "field_string_list": ['bonjour', 'monsieur'],
+                            "field_none": None,
+                            "field_date": date_value,
+                            "field_time": time_value,
+                            "field_datetime": date_time_value,
+                            "field_binary": "b'\\x00\\x00\\x00\\x00\\x04\\x00\\x00\\x00\\x02\\x00\\x00\\x00\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x01?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00'",
+                            "field_boolean": True
+                        }
+                }
+            }
+        }
+    },
+    41: {
+        "geolayer_to_recast": geolayer_attributes_only,
+        "field_name_to_recast": 'field_binary',
+        "recast_to_geoformat_type": 'StringList',
+        "rename_to": None,
+        "resize_width": 201,
+        "resize_precision": None,
+        "reindex": None,
+        "str_encoding": 'utf8',
+        "return_value": {
+            'metadata': {
+                'name': 'attributes_only',
+                'fields': {
+                    'field_integer': {'type': 'Integer', 'index': 0},
+                    'field_integer_list': {'type': 'IntegerList', 'index': 1},
+                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
+                    'field_string': {'type': 'String', 'width': 5, 'index': 4},
+                    'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
+                    'field_date': {'type': 'Date', 'index': 6},
+                    'field_time': {'type': 'Time', 'index': 7},
+                    'field_datetime': {'type': 'DateTime', 'index': 8},
+                    'field_binary': {'type': 'StringList', 'width': 201, 'index': 9},
+                    'field_boolean': {'type': 'Boolean', 'index': 10}
+                }
+            },
+            'features': {
+                0: {
+                    "attributes":
+                        {
+                            "field_integer": 586,
+                            "field_integer_list": [5879, 8557],
+                            "field_real": 8789.,
+                            "field_real_list": [89798.3654, 8757.97568],
+                            "field_string": "salut",
+                            "field_string_list": ['bonjour', 'monsieur'],
+                            "field_none": None,
+                            "field_date": date_value,
+                            "field_time": time_value,
+                            "field_datetime": date_time_value,
+                            "field_binary": ["b'\\x00\\x00\\x00\\x00\\x04\\x00\\x00\\x00\\x02\\x00\\x00\\x00\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x01?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00'"],
+                            "field_boolean": True
+                        }
+                }
+            }
+        }
+    },
+    42: {
+        "geolayer_to_recast": geolayer_attributes_only,
+        "field_name_to_recast": 'field_binary',
+        "recast_to_geoformat_type": 'StringList',
+        "rename_to": None,
+        "resize_width": 201,
+        "resize_precision": None,
+        "reindex": None,
+        "str_encoding": 'utf8',
+        "return_value": {
+            'metadata': {
+                'name': 'attributes_only',
+                'fields': {
+                    'field_integer': {'type': 'Integer', 'index': 0},
+                    'field_integer_list': {'type': 'IntegerList', 'index': 1},
+                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
+                    'field_string': {'type': 'String', 'width': 5, 'index': 4},
+                    'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
+                    'field_date': {'type': 'Date', 'index': 6},
+                    'field_time': {'type': 'Time', 'index': 7},
+                    'field_datetime': {'type': 'DateTime', 'index': 8},
+                    'field_binary': {'type': 'StringList', 'width': 201, 'index': 9},
+                    'field_boolean': {'type': 'Boolean', 'index': 10}
+                }
+            },
+            'features': {
+                0: {
+                    "attributes":
+                        {
+                            "field_integer": 586,
+                            "field_integer_list": [5879, 8557],
+                            "field_real": 8789.,
+                            "field_real_list": [89798.3654, 8757.97568],
+                            "field_string": "salut",
+                            "field_string_list": ['bonjour', 'monsieur'],
+                            "field_none": None,
+                            "field_date": date_value,
+                            "field_time": time_value,
+                            "field_datetime": date_time_value,
+                            "field_binary": ["b'\\x00\\x00\\x00\\x00\\x04\\x00\\x00\\x00\\x02\\x00\\x00\\x00\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x01?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00'"],
+                            "field_boolean": True
+                        }
+                }
+            }
+        }
+    },
+    43: {
+        "geolayer_to_recast": geolayer_attributes_only,
+        "field_name_to_recast": 'field_binary',
+        "recast_to_geoformat_type": 'Boolean',
+        "rename_to": None,
+        "resize_width": None,
+        "resize_precision": None,
+        "reindex": None,
+        "str_encoding": 'utf8',
+        "return_value": {
+            'metadata': {
+                'name': 'attributes_only',
+                'fields': {
+                    'field_integer': {'type': 'Integer', 'index': 0},
+                    'field_integer_list': {'type': 'IntegerList', 'index': 1},
+                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
+                    'field_string': {'type': 'String', 'width': 5, 'index': 4},
+                    'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
+                    'field_date': {'type': 'Date', 'index': 6},
+                    'field_time': {'type': 'Time', 'index': 7},
+                    'field_datetime': {'type': 'DateTime', 'index': 8},
+                    'field_binary': {'type': 'Boolean', 'index': 9},
+                    'field_boolean': {'type': 'Boolean', 'index': 10}
+                }
+            },
+            'features': {
+                0: {
+                    "attributes":
+                        {
+                            "field_integer": 586,
+                            "field_integer_list": [5879, 8557],
+                            "field_real": 8789.,
+                            "field_real_list": [89798.3654, 8757.97568],
+                            "field_string": "salut",
+                            "field_string_list": ['bonjour', 'monsieur'],
+                            "field_none": None,
+                            "field_date": date_value,
+                            "field_time": time_value,
+                            "field_datetime": date_time_value,
+                            "field_binary": True,
+                            "field_boolean": True
+                        }
+                }
+            }
+        }
+    },
+    44: {
+        "geolayer_to_recast": geolayer_attributes_only,
+        "field_name_to_recast": 'field_boolean',
+        "recast_to_geoformat_type": 'Integer',
+        "rename_to": None,
+        "resize_width": None,
+        "resize_precision": None,
+        "reindex": None,
+        "str_encoding": 'utf8',
+        "return_value": {
+            'metadata': {
+                'name': 'attributes_only',
+                'fields': {
+                    'field_integer': {'type': 'Integer', 'index': 0},
+                    'field_integer_list': {'type': 'IntegerList', 'index': 1},
+                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
+                    'field_string': {'type': 'String', 'width': 5, 'index': 4},
+                    'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
+                    'field_date': {'type': 'Date', 'index': 6},
+                    'field_time': {'type': 'Time', 'index': 7},
+                    'field_datetime': {'type': 'DateTime', 'index': 8},
+                    'field_binary': {'type': 'Binary', 'index': 9},
+                    'field_boolean': {'type': 'Integer', 'index': 10}
+                }
+            },
+            'features': {
+                0: {
+                    "attributes":
+                        {
+                            "field_integer": 586,
+                            "field_integer_list": [5879, 8557],
+                            "field_real": 8789.,
+                            "field_real_list": [89798.3654, 8757.97568],
+                            "field_string": "salut",
+                            "field_string_list": ['bonjour', 'monsieur'],
+                            "field_none": None,
+                            "field_date": date_value,
+                            "field_time": time_value,
+                            "field_datetime": date_time_value,
+                            "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
+                            "field_boolean": 1
+                        }
+                }
+            }
+        }
+    },
+    45: {
+        "geolayer_to_recast": geolayer_attributes_only,
+        "field_name_to_recast": 'field_boolean',
+        "recast_to_geoformat_type": 'IntegerList',
+        "rename_to": None,
+        "resize_width": None,
+        "resize_precision": None,
+        "reindex": None,
+        "str_encoding": 'utf8',
+        "return_value": {
+            'metadata': {
+                'name': 'attributes_only',
+                'fields': {
+                    'field_integer': {'type': 'Integer', 'index': 0},
+                    'field_integer_list': {'type': 'IntegerList', 'index': 1},
+                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
+                    'field_string': {'type': 'String', 'width': 5, 'index': 4},
+                    'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
+                    'field_date': {'type': 'Date', 'index': 6},
+                    'field_time': {'type': 'Time', 'index': 7},
+                    'field_datetime': {'type': 'DateTime', 'index': 8},
+                    'field_binary': {'type': 'Binary', 'index': 9},
+                    'field_boolean': {'type': 'IntegerList', 'index': 10}
+                }
+            },
+            'features': {
+                0: {
+                    "attributes":
+                        {
+                            "field_integer": 586,
+                            "field_integer_list": [5879, 8557],
+                            "field_real": 8789.,
+                            "field_real_list": [89798.3654, 8757.97568],
+                            "field_string": "salut",
+                            "field_string_list": ['bonjour', 'monsieur'],
+                            "field_none": None,
+                            "field_date": date_value,
+                            "field_time": time_value,
+                            "field_datetime": date_time_value,
+                            "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
+                            "field_boolean": [1]
+                        }
+                }
+            }
+        }
+    },
+    46: {
+        "geolayer_to_recast": geolayer_attributes_only,
+        "field_name_to_recast": 'field_boolean',
+        "recast_to_geoformat_type": 'Real',
+        "rename_to": None,
+        "resize_width": 2,
+        "resize_precision": 1,
+        "reindex": None,
+        "str_encoding": 'utf8',
+        "return_value": {
+            'metadata': {
+                'name': 'attributes_only',
+                'fields': {
+                    'field_integer': {'type': 'Integer', 'index': 0},
+                    'field_integer_list': {'type': 'IntegerList', 'index': 1},
+                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
+                    'field_string': {'type': 'String', 'width': 5, 'index': 4},
+                    'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
+                    'field_date': {'type': 'Date', 'index': 6},
+                    'field_time': {'type': 'Time', 'index': 7},
+                    'field_datetime': {'type': 'DateTime', 'index': 8},
+                    'field_binary': {'type': 'Binary', 'index': 9},
+                    'field_boolean': {'type': 'Real', 'width': 2, 'precision': 1, 'index': 10}
+                }
+            },
+            'features': {
+                0: {
+                    "attributes":
+                        {
+                            "field_integer": 586,
+                            "field_integer_list": [5879, 8557],
+                            "field_real": 8789.,
+                            "field_real_list": [89798.3654, 8757.97568],
+                            "field_string": "salut",
+                            "field_string_list": ['bonjour', 'monsieur'],
+                            "field_none": None,
+                            "field_date": date_value,
+                            "field_time": time_value,
+                            "field_datetime": date_time_value,
+                            "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
+                            "field_boolean": 1.
+                        }
+                }
+            }
+        }
+    },
+    47: {
+        "geolayer_to_recast": geolayer_attributes_only,
+        "field_name_to_recast": 'field_boolean',
+        "recast_to_geoformat_type": 'RealList',
+        "rename_to": None,
+        "resize_width": 2,
+        "resize_precision": 1,
+        "reindex": None,
+        "str_encoding": 'utf8',
+        "return_value": {
+            'metadata': {
+                'name': 'attributes_only',
+                'fields': {
+                    'field_integer': {'type': 'Integer', 'index': 0},
+                    'field_integer_list': {'type': 'IntegerList', 'index': 1},
+                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
+                    'field_string': {'type': 'String', 'width': 5, 'index': 4},
+                    'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
+                    'field_date': {'type': 'Date', 'index': 6},
+                    'field_time': {'type': 'Time', 'index': 7},
+                    'field_datetime': {'type': 'DateTime', 'index': 8},
+                    'field_binary': {'type': 'Binary', 'index': 9},
+                    'field_boolean': {'type': 'RealList', 'width': 2, 'precision': 1, 'index': 10}
+                }
+            },
+            'features': {
+                0: {
+                    "attributes":
+                        {
+                            "field_integer": 586,
+                            "field_integer_list": [5879, 8557],
+                            "field_real": 8789.,
+                            "field_real_list": [89798.3654, 8757.97568],
+                            "field_string": "salut",
+                            "field_string_list": ['bonjour', 'monsieur'],
+                            "field_none": None,
+                            "field_date": date_value,
+                            "field_time": time_value,
+                            "field_datetime": date_time_value,
+                            "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
+                            "field_boolean": [1.]
+                        }
+                }
+            }
+        }
+    },
+    48: {
+        "geolayer_to_recast": geolayer_attributes_only,
+        "field_name_to_recast": 'field_boolean',
+        "recast_to_geoformat_type": 'String',
+        "rename_to": None,
+        "resize_width": 4,
+        "resize_precision": None,
+        "reindex": None,
+        "str_encoding": 'utf8',
+        "return_value": {
+            'metadata': {
+                'name': 'attributes_only',
+                'fields': {
+                    'field_integer': {'type': 'Integer', 'index': 0},
+                    'field_integer_list': {'type': 'IntegerList', 'index': 1},
+                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
+                    'field_string': {'type': 'String', 'width': 5, 'index': 4},
+                    'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
+                    'field_date': {'type': 'Date', 'index': 6},
+                    'field_time': {'type': 'Time', 'index': 7},
+                    'field_datetime': {'type': 'DateTime', 'index': 8},
+                    'field_binary': {'type': 'Binary', 'index': 9},
+                    'field_boolean': {'type': 'String', 'width': 4, 'index': 10}
+                }
+            },
+            'features': {
+                0: {
+                    "attributes":
+                        {
+                            "field_integer": 586,
+                            "field_integer_list": [5879, 8557],
+                            "field_real": 8789.,
+                            "field_real_list": [89798.3654, 8757.97568],
+                            "field_string": "salut",
+                            "field_string_list": ['bonjour', 'monsieur'],
+                            "field_none": None,
+                            "field_date": date_value,
+                            "field_time": time_value,
+                            "field_datetime": date_time_value,
+                            "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
+                            "field_boolean": "True"
+                        }
+                }
+            }
+        }
+    },
+    49: {
+        "geolayer_to_recast": geolayer_attributes_only,
+        "field_name_to_recast": 'field_boolean',
+        "recast_to_geoformat_type": 'StringList',
+        "rename_to": None,
+        "resize_width": 4,
+        "resize_precision": None,
+        "reindex": None,
+        "str_encoding": 'utf8',
+        "return_value": {
+            'metadata': {
+                'name': 'attributes_only',
+                'fields': {
+                    'field_integer': {'type': 'Integer', 'index': 0},
+                    'field_integer_list': {'type': 'IntegerList', 'index': 1},
+                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
+                    'field_string': {'type': 'String', 'width': 5, 'index': 4},
+                    'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
+                    'field_date': {'type': 'Date', 'index': 6},
+                    'field_time': {'type': 'Time', 'index': 7},
+                    'field_datetime': {'type': 'DateTime', 'index': 8},
+                    'field_binary': {'type': 'Binary', 'index': 9},
+                    'field_boolean': {'type': 'StringList', 'width': 4, 'index': 10}
+                }
+            },
+            'features': {
+                0: {
+                    "attributes":
+                        {
+                            "field_integer": 586,
+                            "field_integer_list": [5879, 8557],
+                            "field_real": 8789.,
+                            "field_real_list": [89798.3654, 8757.97568],
+                            "field_string": "salut",
+                            "field_string_list": ['bonjour', 'monsieur'],
+                            "field_none": None,
+                            "field_date": date_value,
+                            "field_time": time_value,
+                            "field_datetime": date_time_value,
+                            "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
+                            "field_boolean": ["True"]
+                        }
+                }
+            }
+        }
+    },
+    50: {
+        "geolayer_to_recast": geolayer_attributes_only,
+        "field_name_to_recast": 'field_boolean',
+        "recast_to_geoformat_type": 'Binary',
+        "rename_to": None,
+        "resize_width": None,
+        "resize_precision": None,
+        "reindex": None,
+        "str_encoding": 'utf8',
+        "return_value": {
+            'metadata': {
+                'name': 'attributes_only',
+                'fields': {
+                    'field_integer': {'type': 'Integer', 'index': 0},
+                    'field_integer_list': {'type': 'IntegerList', 'index': 1},
+                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
+                    'field_string': {'type': 'String', 'width': 5, 'index': 4},
+                    'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
+                    'field_date': {'type': 'Date', 'index': 6},
+                    'field_time': {'type': 'Time', 'index': 7},
+                    'field_datetime': {'type': 'DateTime', 'index': 8},
+                    'field_binary': {'type': 'Binary', 'index': 9},
+                    'field_boolean': {'type': 'Binary', 'index': 10}
+                }
+            },
+            'features': {
+                0: {
+                    "attributes":
+                        {
+                            "field_integer": 586,
+                            "field_integer_list": [5879, 8557],
+                            "field_real": 8789.,
+                            "field_real_list": [89798.3654, 8757.97568],
+                            "field_string": "salut",
+                            "field_string_list": ['bonjour', 'monsieur'],
+                            "field_none": None,
+                            "field_date": date_value,
+                            "field_time": time_value,
+                            "field_datetime": date_time_value,
+                            "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
+                            "field_boolean": b'\x00'
+                        }
+                }
+            }
+        }
     }
 }
+
 
 recast_black_list = {
     'Integer': {'Binary', 'Date', 'Time', 'DateTime'},
@@ -7671,13 +8189,12 @@ recast_black_list = {
     'RealList': {'Integer', 'Real', 'Binary', 'Date', 'Time', 'DateTime'},
     'String': {'Binary', 'Date', 'Time', 'DateTime'},
     'StringList': {'Integer', 'Real', 'Binary', 'Date', 'Time', 'DateTime'},
-    'Binary': {'Integer', 'IntegerList', 'Real', 'RealList', 'Date', 'Time', 'DateTime'},
     'Date': {'Integer', 'IntegerList', 'Real', 'RealList', 'Binary', 'Time', 'DateTime'},
     'Time': {'Integer', 'IntegerList', 'Real', 'RealList', 'Binary', 'Date', 'DateTime'},
     'DateTime': {'Integer', 'IntegerList', 'Real', 'RealList', 'Binary'},
-    'Boolean': {'Binary'}
+    'Binary': {'Integer', 'IntegerList', 'Real', 'RealList', 'Date', 'Time', 'DateTime'},
+    'Boolean': {'Date', 'Time', 'DateTime'}
 }
-
 
 # # features_geometry_ref_scan
 # print(test_function(features_geometry_ref_scan, features_geometry_ref_scan_parameters))
