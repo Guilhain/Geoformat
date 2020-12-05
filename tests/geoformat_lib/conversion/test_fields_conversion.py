@@ -8196,23 +8196,23 @@ recast_black_list = {
     'Boolean': {'Date', 'Time', 'DateTime'}
 }
 
-# # features_geometry_ref_scan
-# print(test_function(features_geometry_ref_scan, features_geometry_ref_scan_parameters))
-#
-# # geometries_scan_to_metadata
-# print(test_function(geometries_scan_to_metadata, geometries_scan_to_metadata_parameters))
-#
-# # features_fields_type_scan
-# print(test_function(features_fields_type_scan, features_fields_type_scan_parameters))
-#
-# # fields_scan_to_fields_metadata
-# print(test_function(fields_scan_to_fields_metadata, fields_scan_to_fields_metadata_parameters))
-#
-# # feature_list_to_geolayer
-# print(test_function(feature_list_to_geolayer, feature_list_to_geolayer_parameters))
-#
-# # drop_field
-# print(test_function(drop_field, drop_field_parameters))
+# features_geometry_ref_scan
+print(test_function(features_geometry_ref_scan, features_geometry_ref_scan_parameters))
+
+# geometries_scan_to_metadata
+print(test_function(geometries_scan_to_metadata, geometries_scan_to_metadata_parameters))
+
+# features_fields_type_scan
+print(test_function(features_fields_type_scan, features_fields_type_scan_parameters))
+
+# fields_scan_to_fields_metadata
+print(test_function(fields_scan_to_fields_metadata, fields_scan_to_fields_metadata_parameters))
+
+# feature_list_to_geolayer
+print(test_function(feature_list_to_geolayer, feature_list_to_geolayer_parameters))
+
+# drop_field
+print(test_function(drop_field, drop_field_parameters))
 
 # recast_fields
 print(test_function(recast_field, recast_field_parameters))
