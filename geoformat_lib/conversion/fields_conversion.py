@@ -1,5 +1,4 @@
 import copy
-import sys
 import datetime
 
 from geoformat_lib.conf.format_variable import value_to_iterable_value
