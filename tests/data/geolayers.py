@@ -2,6 +2,7 @@ import datetime
 
 from tests.data.features import (
     feature_attributes_only,
+    feature_attributes_only_boolean_false,
     feature_structure_alpha_1,
     feature_structure_alpha_2,
     feature_structure_alpha_3,
@@ -46,6 +47,27 @@ geolayer_attributes_only = {
     },
     'features': {
         0: feature_attributes_only
+    }
+}
+geolayer_attributes_only_boolean_false = {
+    'metadata': {
+        'name': 'attributes_only',
+        'fields': {
+            'field_integer': {'type': 'Integer', 'index': 0},
+            'field_integer_list': {'type': 'IntegerList', 'index': 1},
+            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+            'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
+            'field_string': {'type': 'String', 'width': 5, 'index': 4},
+            'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
+            'field_date': {'type': 'Date', 'index': 6},
+            'field_time': {'type': 'Time', 'index': 7},
+            'field_datetime': {'type': 'DateTime', 'index': 8},
+            'field_binary': {'type': 'Binary', 'index': 9},
+            'field_boolean': {'type': 'Boolean', 'index': 10}
+        }
+    },
+    'features': {
+        0: feature_attributes_only_boolean_false
     }
 }
 

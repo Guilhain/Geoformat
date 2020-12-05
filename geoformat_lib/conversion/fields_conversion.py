@@ -49,7 +49,7 @@ recast_black_list = {
     'Time': {'Integer', 'IntegerList', 'Real', 'RealList', 'Binary', 'Date', 'DateTime'},
     'DateTime': {'Integer', 'IntegerList', 'Real', 'RealList', 'Binary'},
     'Binary': {'Integer', 'IntegerList', 'Real', 'RealList', 'Date', 'Time', 'DateTime'},
-    'Boolean': {'Date', 'Time', 'DateTime'}
+    'Boolean': {'IntegerList', 'RealList', 'Date', 'Time', 'DateTime'}
 }
 
 ogr_cod_field_type_to_geoformat_field_type = {

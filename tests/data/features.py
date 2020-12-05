@@ -43,6 +43,24 @@ feature_attributes_only = {
         }
 }
 
+feature_attributes_only_boolean_false = {
+    "attributes":
+        {
+            "field_integer": 0,
+            "field_integer_list": [0, 0],
+            "field_real": 0.,
+            "field_real_list": [],
+            "field_string": "",
+            "field_string_list": ["False", "0"],
+            "field_none": None,
+            "field_date": date_value,
+            "field_time": time_value,
+            "field_datetime": date_time_value,
+            "field_binary": b'',
+            "field_boolean": False
+        }
+}
+
 
 # 3 FEATURES WITH SAME ATTRIBUTES STRUCTURE (NAMED ALFA)
 feature_structure_alpha_1 = {"attributes": {

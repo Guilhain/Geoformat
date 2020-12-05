@@ -7,6 +7,7 @@ from tests.data.geolayers import (
     geolayer_data_and_geometry,
     geolayer_data_only,
     geolayer_attributes_only,
+    geolayer_attributes_only_boolean_false,
     geolayer_attributes_to_force_only,
     feature_list_data_and_geometry_geolayer,
     feature_list_data_and_geometry_serialized_geolayer
@@ -8178,7 +8179,195 @@ recast_field_parameters = {
                 }
             }
         }
-    }
+    },
+    51: {
+        "geolayer_to_recast": geolayer_attributes_only_boolean_false,
+        "field_name_to_recast": 'field_integer',
+        "recast_to_geoformat_type": 'Boolean',
+        "rename_to": None,
+        "resize_width": None,
+        "resize_precision": None,
+        "reindex": None,
+        "str_encoding": 'utf8',
+        "return_value": {
+            'metadata': {
+                'name': 'attributes_only',
+                'fields': {
+                    'field_integer': {'type': 'Boolean', 'index': 0},
+                    'field_integer_list': {'type': 'IntegerList', 'index': 1},
+                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
+                    'field_string': {'type': 'String', 'width': 5, 'index': 4},
+                    'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
+                    'field_date': {'type': 'Date', 'index': 6},
+                    'field_time': {'type': 'Time', 'index': 7},
+                    'field_datetime': {'type': 'DateTime', 'index': 8},
+                    'field_binary': {'type': 'Binary', 'index': 9},
+                    'field_boolean': {'type': 'Boolean', 'index': 10}
+                }
+            },
+            'features': {
+                0: {
+                    "attributes":
+                        {
+                            "field_integer": False,
+                            "field_integer_list": [0, 0],
+                            "field_real": 0.,
+                            "field_real_list": [],
+                            "field_string": "",
+                            "field_string_list": ["False", "0"],
+                            "field_none": None,
+                            "field_date": date_value,
+                            "field_time": time_value,
+                            "field_datetime": date_time_value,
+                            "field_binary": b'',
+                            "field_boolean": False
+                        }
+                }
+            }
+        }
+    },
+    52: {
+        "geolayer_to_recast": geolayer_attributes_only_boolean_false,
+        "field_name_to_recast": 'field_real',
+        "recast_to_geoformat_type": 'Boolean',
+        "rename_to": None,
+        "resize_width": None,
+        "resize_precision": None,
+        "reindex": None,
+        "str_encoding": 'utf8',
+        "return_value": {
+            'metadata': {
+                'name': 'attributes_only',
+                'fields': {
+                    'field_integer': {'type': 'Integer', 'index': 0},
+                    'field_integer_list': {'type': 'IntegerList', 'index': 1},
+                    'field_real': {'type': 'Boolean', 'index': 2},
+                    'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
+                    'field_string': {'type': 'String', 'width': 5, 'index': 4},
+                    'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
+                    'field_date': {'type': 'Date', 'index': 6},
+                    'field_time': {'type': 'Time', 'index': 7},
+                    'field_datetime': {'type': 'DateTime', 'index': 8},
+                    'field_binary': {'type': 'Binary', 'index': 9},
+                    'field_boolean': {'type': 'Boolean', 'index': 10}
+                }
+            },
+            'features': {
+                0: {
+                    "attributes":
+                        {
+                            "field_integer": 0,
+                            "field_integer_list": [0, 0],
+                            "field_real": False,
+                            "field_real_list": [],
+                            "field_string": "",
+                            "field_string_list": ["False", "0"],
+                            "field_none": None,
+                            "field_date": date_value,
+                            "field_time": time_value,
+                            "field_datetime": date_time_value,
+                            "field_binary": b'',
+                            "field_boolean": False
+                        }
+                }
+            }
+        }
+    },
+    53: {
+        "geolayer_to_recast": geolayer_attributes_only_boolean_false,
+        "field_name_to_recast": 'field_string',
+        "recast_to_geoformat_type": 'Boolean',
+        "rename_to": None,
+        "resize_width": None,
+        "resize_precision": None,
+        "reindex": None,
+        "str_encoding": 'utf8',
+        "return_value": {
+            'metadata': {
+                'name': 'attributes_only',
+                'fields': {
+                    'field_integer': {'type': 'Integer', 'index': 0},
+                    'field_integer_list': {'type': 'IntegerList', 'index': 1},
+                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
+                    'field_string': {'type': 'Boolean', 'index': 4},
+                    'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
+                    'field_date': {'type': 'Date', 'index': 6},
+                    'field_time': {'type': 'Time', 'index': 7},
+                    'field_datetime': {'type': 'DateTime', 'index': 8},
+                    'field_binary': {'type': 'Binary', 'index': 9},
+                    'field_boolean': {'type': 'Boolean', 'index': 10}
+                }
+            },
+            'features': {
+                0: {
+                    "attributes":
+                        {
+                            "field_integer": 0,
+                            "field_integer_list": [0, 0],
+                            "field_real": 0.,
+                            "field_real_list": [],
+                            "field_string": False,
+                            "field_string_list": ["False", "0"],
+                            "field_none": None,
+                            "field_date": date_value,
+                            "field_time": time_value,
+                            "field_datetime": date_time_value,
+                            "field_binary": b'',
+                            "field_boolean": False
+                        }
+                }
+            }
+        }
+    },
+    54: {
+        "geolayer_to_recast": geolayer_attributes_only_boolean_false,
+        "field_name_to_recast": 'field_binary',
+        "recast_to_geoformat_type": 'Boolean',
+        "rename_to": None,
+        "resize_width": None,
+        "resize_precision": None,
+        "reindex": None,
+        "str_encoding": 'utf8',
+        "return_value": {
+            'metadata': {
+                'name': 'attributes_only',
+                'fields': {
+                    'field_integer': {'type': 'Integer', 'index': 0},
+                    'field_integer_list': {'type': 'IntegerList', 'index': 1},
+                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
+                    'field_string': {'type': 'String', 'width': 5, 'index': 4},
+                    'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
+                    'field_date': {'type': 'Date', 'index': 6},
+                    'field_time': {'type': 'Time', 'index': 7},
+                    'field_datetime': {'type': 'DateTime', 'index': 8},
+                    'field_binary': {'type': 'Boolean', 'index': 9},
+                    'field_boolean': {'type': 'Boolean', 'index': 10}
+                }
+            },
+            'features': {
+                0: {
+                    "attributes":
+                        {
+                            "field_integer": 0,
+                            "field_integer_list": [0, 0],
+                            "field_real": 0.,
+                            "field_real_list": [],
+                            "field_string": "",
+                            "field_string_list": ["False", "0"],
+                            "field_none": None,
+                            "field_date": date_value,
+                            "field_time": time_value,
+                            "field_datetime": date_time_value,
+                            "field_binary": False,
+                            "field_boolean": False
+                        }
+                }
+            }
+        }
+    },
 }
 
 
@@ -8193,7 +8382,7 @@ recast_black_list = {
     'Time': {'Integer', 'IntegerList', 'Real', 'RealList', 'Binary', 'Date', 'DateTime'},
     'DateTime': {'Integer', 'IntegerList', 'Real', 'RealList', 'Binary'},
     'Binary': {'Integer', 'IntegerList', 'Real', 'RealList', 'Date', 'Time', 'DateTime'},
-    'Boolean': {'Date', 'Time', 'DateTime'}
+    'Boolean': {'IntegerList', 'RealList', 'Date', 'Time', 'DateTime'}
 }
 
 # features_geometry_ref_scan
