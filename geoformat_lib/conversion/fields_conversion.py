@@ -46,11 +46,11 @@ recast_black_list = {
     'RealList': {'Integer', 'Real', 'Binary', 'Date', 'Time', 'DateTime'},
     'String': {'Binary', 'Date', 'Time', 'DateTime'},
     'StringList': {'Integer', 'Real', 'Binary', 'Date', 'Time', 'DateTime'},
-    'Binary': {'Integer', 'IntegerList', 'Real', 'RealList', 'Date', 'Time', 'DateTime'},
     'Date': {'Integer', 'IntegerList', 'Real', 'RealList', 'Binary', 'Time', 'DateTime'},
     'Time': {'Integer', 'IntegerList', 'Real', 'RealList', 'Binary', 'Date', 'DateTime'},
     'DateTime': {'Integer', 'IntegerList', 'Real', 'RealList', 'Binary'},
-    'Boolean': {'Binary'}
+    'Binary': {'Integer', 'IntegerList', 'Real', 'RealList', 'Date', 'Time', 'DateTime'},
+    'Boolean': {'Date', 'Time', 'DateTime'}
 }
 
 ogr_cod_field_type_to_geoformat_field_type = {
@@ -989,7 +989,7 @@ def recast_field(
                     if in_list is True:
                         try:
                             eval_feature_field_name_value = eval(feature_field_name_value)
-                        except (TypeError, NameError):
+                        except (TypeError, NameError, ValueError):
                             eval_feature_field_name_value = [feature_field_name_value]
 
                         if isinstance(eval_feature_field_name_value, list):
