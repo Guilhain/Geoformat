@@ -872,12 +872,14 @@ def recast_field(
                 if field_value is not None:
                     # recast value
                     if field_value_type != recast_value_to_python_type:
-                        if (recast_value_to_python_type is bytes or recast_value_to_python_type is bool) and field_value_type is str:
+                        if recast_value_to_python_type is bytes and field_value_type is str:
                             field_value = eval(field_value)
                         elif recast_value_to_python_type is datetime.date and field_value_type is datetime.datetime:
                             field_value = field_value.date()
                         elif recast_value_to_python_type is datetime.time and field_value_type is datetime.datetime:
                             field_value = field_value.time()
+                        elif recast_value_to_python_type is bool and field_value_type is str and field_value.upper() == 'FALSE':
+                            field_value = False
                         else:
                             try:
                                 field_value = recast_value_to_python_type(field_value)
