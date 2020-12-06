@@ -40,17 +40,18 @@ geoformat_field_type_to_python_type = {
 
 recast_black_list = {
     'Integer': {'Binary', 'Date', 'Time', 'DateTime'},
-    'IntegerList': {'Real', 'Integer', 'Binary', 'Date', 'Time', 'DateTime'},
+    'IntegerList': {'Real', 'Integer', 'Binary', 'Date', 'Time', 'DateTime', 'Boolean'},
     'Real': {'Binary', 'Date', 'Time', 'DateTime'},
-    'RealList': {'Integer', 'Real', 'Binary', 'Date', 'Time', 'DateTime'},
+    'RealList': {'Integer', 'Real', 'Binary', 'Date', 'Time', 'DateTime', 'Boolean'},
     'String': {'Binary', 'Date', 'Time', 'DateTime'},
-    'StringList': {'Integer', 'Real', 'Binary', 'Date', 'Time', 'DateTime'},
+    'StringList': {'Integer', 'Real', 'Binary', 'Date', 'Time', 'DateTime', 'Boolean'},
     'Date': {'Integer', 'IntegerList', 'Real', 'RealList', 'Binary', 'Time', 'DateTime'},
     'Time': {'Integer', 'IntegerList', 'Real', 'RealList', 'Binary', 'Date', 'DateTime'},
     'DateTime': {'Integer', 'IntegerList', 'Real', 'RealList', 'Binary'},
     'Binary': {'Integer', 'IntegerList', 'Real', 'RealList', 'Date', 'Time', 'DateTime'},
-    'Boolean': {'IntegerList', 'RealList', 'Date', 'Time', 'DateTime'}
+    'Boolean': {'IntegerList', 'RealList', 'StringList', 'Date', 'Time', 'DateTime'}
 }
+
 
 ogr_cod_field_type_to_geoformat_field_type = {
     0: 'Integer',
@@ -156,15 +157,17 @@ def features_geometry_ref_scan(
     return geometry_return
 
 
-def geometries_scan_to_metadata(geometry_scan,
-                                crs=None,
-                                extent=True,
-                                ):
+def geometries_scan_to_metadata(
+    geometry_scan,
+    crs=None,
+    extent=True,
+):
     """
     Crete geometry ref metadata dict from geometry scan get from features_geometry_ref_scan
 
     :param geometry_scan:
-    :param bbox_extent:
+    :param crs:
+    :param extent:
     :return:
     """
 
@@ -808,14 +811,14 @@ def fields_scan_to_fields_metadata(fields_scan):
 
 
 def recast_field(
-        geolayer_to_recast,
-        field_name_to_recast,
-        recast_to_geoformat_type=None,
-        rename_to=None,
-        resize_width=None,
-        resize_precision=None,
-        reindex=None,
-        str_encoding='utf8'
+    geolayer_to_recast,
+    field_name_to_recast,
+    recast_to_geoformat_type=None,
+    rename_to=None,
+    resize_width=None,
+    resize_precision=None,
+    reindex=None,
+    str_encoding='utf8'
 ):
     """
     process :
@@ -834,8 +837,13 @@ def recast_field(
     :return:
     """
 
-    def recast_value(field_value, recast_value_to_python_type, resize_value_width, resize_value_precision,
-                     str_value_encoding='utf8'):
+    def recast_value(
+            field_value,
+            recast_value_to_python_type,
+            resize_value_width,
+            resize_value_precision,
+            str_value_encoding='utf8'
+    ):
         """
         Recast a typed value (field_value) to another typed (recast_to_type) value.
 
@@ -864,7 +872,7 @@ def recast_field(
                 if field_value is not None:
                     # recast value
                     if field_value_type != recast_value_to_python_type:
-                        if recast_value_to_python_type is bytes and field_value_type is str:
+                        if (recast_value_to_python_type is bytes or recast_value_to_python_type is bool) and field_value_type is str:
                             field_value = eval(field_value)
                         elif recast_value_to_python_type is datetime.date and field_value_type is datetime.datetime:
                             field_value = field_value.date()
@@ -1056,8 +1064,6 @@ def feature_list_to_geolayer(
         crs=None,
         serialize=False
 ):
-    # TODO put in geolayer_conversion.py file
-
     # initialize input variable
     feature_list = value_to_iterable_value(feature_list, list)
     field_name_filter = value_to_iterable_value(field_name_filter, list)

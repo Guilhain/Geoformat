@@ -47,11 +47,11 @@ feature_attributes_only_boolean_false = {
     "attributes":
         {
             "field_integer": 0,
-            "field_integer_list": [0, 0],
+            "field_integer_list": [],
             "field_real": 0.,
             "field_real_list": [],
-            "field_string": "",
-            "field_string_list": ["False", "0"],
+            "field_string": "False",
+            "field_string_list": [],
             "field_none": None,
             "field_date": date_value,
             "field_time": time_value,
