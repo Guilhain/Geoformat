@@ -1,5 +1,10 @@
 import datetime
 
+from tests.data.fields_metadata import (
+    geolayer_attributes_only_fields_metadata,
+    geolayer_data_and_geometry_fields_metadata
+)
+
 from tests.data.features import (
     feature_attributes_only,
     feature_attributes_only_boolean_false,
@@ -31,19 +36,7 @@ time_value = date_time_value.time()
 geolayer_attributes_only = {
     'metadata': {
         'name': 'attributes_only',
-        'fields': {
-            'field_integer': {'type': 'Integer', 'index': 0},
-            'field_integer_list': {'type': 'IntegerList', 'index': 1},
-            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
-            'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
-            'field_string': {'type': 'String', 'width': 5, 'index': 4},
-            'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
-            'field_date': {'type': 'Date', 'index': 6},
-            'field_time': {'type': 'Time', 'index': 7},
-            'field_datetime': {'type': 'DateTime', 'index': 8},
-            'field_binary': {'type': 'Binary', 'index': 9},
-            'field_boolean': {'type': 'Boolean', 'index': 10}
-        }
+        'fields': geolayer_attributes_only_fields_metadata
     },
     'features': {
         0: feature_attributes_only
@@ -52,35 +45,12 @@ geolayer_attributes_only = {
 geolayer_attributes_only_boolean_false = {
     'metadata': {
         'name': 'attributes_only',
-        'fields': {
-            'field_integer': {'type': 'Integer', 'index': 0},
-            'field_integer_list': {'type': 'IntegerList', 'index': 1},
-            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
-            'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
-            'field_string': {'type': 'String', 'width': 5, 'index': 4},
-            'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
-            'field_date': {'type': 'Date', 'index': 6},
-            'field_time': {'type': 'Time', 'index': 7},
-            'field_datetime': {'type': 'DateTime', 'index': 8},
-            'field_binary': {'type': 'Binary', 'index': 9},
-            'field_boolean': {'type': 'Boolean', 'index': 10}
-        }
+        'fields': geolayer_attributes_only_fields_metadata
     },
     'features': {
         0: feature_attributes_only_boolean_false
     }
 }
-
-
-# }
-
-# geolayer_attributes_only = {
-#     'metadata': {'name': 'attributes_only'},
-#     'features': {
-#         0: feature_attributes_only
-#     }
-# }
-
 
 geolayer_attributes_to_force_only = {
     'metadata': {'name': 'geolayer_attributes_to_force_only'},
@@ -102,10 +72,7 @@ geolayer_attributes_to_force_only_2 = {
 
 geolayer_data_and_geometry = {
     "metadata": {
-        "fields": {
-            "CODE_DEPT": {"type": 4, "width": 2, "precision": 0, "index": 0},
-            "NOM_DEPT": {"type": 4, "width": 2, "precision": 0, "index": 1},
-        },
+        "fields": geolayer_data_and_geometry_fields_metadata,
         "geometry_ref": {"type": "Polygon", "crs": 2154},
         "name": "FRANCE_DPT_GENERALIZE_LAMB93_ROUND_DATA_AND_GEOMETRY",
     },
@@ -12062,10 +12029,7 @@ geolayer_geometry_only = {
 
 geolayer_data_only = {
     "metadata": {
-        "fields": {
-            "CODE_DEPT": {"type": 4, "width": 2, "precision": 0, "index": 0},
-            "NOM_DEPT": {"type": 4, "width": 2, "precision": 0, "index": 1},
-        },
+        "fields": geolayer_data_and_geometry_fields_metadata,
         "name": "FRANCE_DPT_GENERALIZE_LAMB93_ROUND_DATA_ONLY",
     },
     "features": {
@@ -12171,10 +12135,7 @@ geolayer_data_only = {
 feature_list_data_and_geometry_geolayer = {
     "metadata": {
         "name": 'data_and_geometries',
-        "fields": {
-            "CODE_DEPT": {"type": "String", "width": 2, "index": 0},
-            "NOM_DEPT": {"type": "String", "width": 10, "index": 1}
-        },
+        "fields": geolayer_data_and_geometry_fields_metadata,
         "geometry_ref": {
             "type": {
                 'Polygon',
@@ -12194,10 +12155,7 @@ feature_list_data_and_geometry_geolayer = {
 feature_list_data_and_geometry_serialized_geolayer = {
     "metadata": {
         "name": 'data_and_geometries',
-        "fields": {
-            "CODE_DEPT": {"type": "String", "width": 2, "index": 0},
-            "NOM_DEPT": {"type": "String", "width": 10, "index": 1}
-        },
+        "fields": geolayer_data_and_geometry_fields_metadata,
         "geometry_ref": {
             "type": {
                 'Polygon',
