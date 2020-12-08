@@ -76,11 +76,16 @@ def features_geometry_ref_scan(
         extent=True,
 ):
     """
-    loop on each features and deduce geometries metadata
-    :return:
-    """
+    Loop on each features on a geolayer or a list and deduce geometries metadata from it.
 
-    # initialize
+    :param geolayer_or_feature_list: geolayer or features list to scan
+    :param geometry_type_filter: filter on geolayer_or_feature_list only geometry type sepcified on this variable
+           (can be a list)
+    :param bbox_filter: filter on features geometry that intersects bbox (can be a list)
+    :param extent: if True add geolayer extent to geometry metadata
+    :return: geometry scan result
+    """
+    # init
     geometry_type_filter = value_to_iterable_value(geometry_type_filter, set)
     if isinstance(bbox_filter, (list, tuple)):
         if isinstance(bbox_filter[0], (int, float)):
@@ -163,14 +168,13 @@ def geometries_scan_to_metadata(
     extent=True,
 ):
     """
-    Crete geometry ref metadata dict from geometry scan get from features_geometry_ref_scan
+    Crete geometry metadata dict from geometry scan get from features_geometry_ref_scan.
 
-    :param geometry_scan:
-    :param crs:
-    :param extent:
-    :return:
+    :param geometry_scan: result from features_geometry_ref_scan function
+    :param crs: coordinates reference system of features contains in geolayer
+    :param extent: if True add extent geolyer to geometry metadata
+    :return: geometry metadata
     """
-
     if geometry_scan['type']:
         geometry_metadata = {'type': geometry_scan['type']}
         if extent and 'extent' in geometry_scan:
@@ -191,42 +195,13 @@ def features_fields_type_scan(
         fields_index=True
 ):
     """
-    WARNING
-        if try_to_force is True : Date, Time and DateTime type cannot be forced
-            # TODO when python 3.7 > we can use fromisoformat
+    Loop on each features on a geolayer or a list and deduce fields metadata from it.
 
-
-    when _try_to_force_type is True type priority :
-             list(str(float(int(bool))
-
-    ####  Data Type
-        # OFSTBoolean = 1
-        # OFSTFloat32 = 3
-        # OFSTInt16 = 2
-        # OFSTNone = 0
-        # OFTBinary = 8
-        # OFTDate = 9
-        # OFTDateTime = 11
-        # OFTInteger = 0
-        # OFTInteger64 = 12
-        # OFTInteger64List = 13
-        # OFTIntegerList = 1
-        # OFTReal = 2
-        # OFTRealList = 3
-        # OFTString = 4
-        # OFTStringList = 5
-        # OFTTime = 10
-        # OFTWideString = 6
-        # OFTWideStringList = 7
-
-
-    :param fields_index:
-    :param geolayer_or_feature_list: input geolayer
-    :param field_name_filter: (str/list) field_name that we want to scan. If none we scan all field given in geolayer's
-    metadata
-    :param try_to_force_type: True if we try to test an other type that given type for field
-    :param fields_index: add field position
-    :return: dict with field types parameters
+    :param geolayer_or_feature_list: geolayer_or_feature_list: geolayer or features list to scan
+    :param field_name_filter: filter only on sprecified field_name (can be a list)
+    :param try_to_force_type: option that can force the Type of value on geolayer or features list
+    :param fields_index: if True add field index position on field_name contians in geolayer or features list
+    :return: fields scan result
     """
 
     def define_field_type(field_dict, field_value, field_try_to_force_type=False):
@@ -421,14 +396,20 @@ def features_fields_type_scan(
 
         return field_dict
 
-    def loop_on_each_features(_feature_list, _is_geolayer, _scan_field_name_for_each_feature, _field_name_list):
+    def loop_on_each_features(
+        _geolayer_or_feature_list,
+        _is_geolayer,
+        _scan_field_name_for_each_feature,
+        _field_name_list
+    ):
         """
-        Loop on each feature (in feature_list or geolayer)
+        Loop on each feature (in feature_list or geolayer).
 
-        :param _feature_list:
-        :param _is_geolayer:
-        :param _scan_field_name_for_each_feature:
-        :return:
+        :param _geolayer_or_feature_list: list of all features or geolayer
+        :param _is_geolayer: True if _feature_list is geolayer / False if feature_list.
+        :param _scan_field_name_for_each_feature: is True all field name in features will be scan.
+        :param _field_name_list: field name list that we want to scan on geolayer or feature list.
+        :return: result from fields scan of each features
         """
 
         # init output values
@@ -437,7 +418,7 @@ def features_fields_type_scan(
         fields_name_set = set()
 
         # loop on each features
-        for i, feature in enumerate(_feature_list):
+        for i, feature in enumerate(_geolayer_or_feature_list):
             if _is_geolayer:
                 feature = geolayer_or_feature_list["features"][feature]
             if "attributes" in feature:
@@ -496,10 +477,11 @@ def features_fields_type_scan(
 
     def deduce_fields_type_from_raw_metadata(_feature_list_fields_scan, _try_to_force_type):
         """
+        From raw metadata result deduce field type.
 
-        :param _feature_list_fields_scan:
-        :param _try_to_force_type:
-        :return:
+        :param _feature_list_fields_scan: raw metadata dict
+        :param _try_to_force_type: True if you want force type value
+        :return: raw metadata dict with feature type in it.
         """
         # deduce output field type
         for _field_name_filter in _feature_list_fields_scan:
@@ -610,34 +592,36 @@ def features_fields_type_scan(
 
     def check_field_to_delete(_feature_list_fields_scan):
         """
+        Scan field scan result : add key 'field_delete' and deduce if field must be deleted or not
 
-        :param _feature_list_fields_scan:
-        :return:
+        :param _feature_list_fields_scan: fields scan dict
+        :return: _feature_list_fields_scan with 'field_delete' key
         """
-        for field_name_filter, field_name_dict in _feature_list_fields_scan.items():
-            field_name_dict['field_delete'] = False
-            if field_name_dict['none_value'] is True and field_name_dict['not_none_value'] is False:
-                field_name_dict['field_delete'] = True
+        for _field_name_filter, _field_name_dict in _feature_list_fields_scan.items():
+            _field_name_dict['field_delete'] = False
+            if _field_name_dict['none_value'] is True and _field_name_dict['not_none_value'] is False:
+                _field_name_dict['field_delete'] = True
 
         return _feature_list_fields_scan
 
     def check_field_to_recast(_feature_list_fields_scan):
         """
+        Scan field scan result : update key 'field_recast' and deduce if field must be recast or not
 
-        :param _feature_list_fields_scan:
-        :return:
+        :param _feature_list_fields_scan: fields scan dict
+        :return:  _feature_list_fields_scan with 'field_recast' updated
         """
 
         # determine if field must be recast
-        for field_name_filter, field_name_dict in _feature_list_fields_scan.items():
-            if len(field_name_dict['native_type']) > 1 or \
-                    field_name_dict['native_type'] != field_name_dict['tmp_field_type']:
-                field_name_dict['field_recast'] = True
-            if field_name_dict['field_type'] in {str, int, float}:
-                if field_name_dict['values_in_list'] is True and field_name_dict['values_out_list'] is True:
-                    field_name_dict['field_recast'] = True
+        for _field_name_filter, _field_name_dict in _feature_list_fields_scan.items():
+            if len(_field_name_dict['native_type']) > 1 or \
+                    _field_name_dict['native_type'] != _field_name_dict['tmp_field_type']:
+                _field_name_dict['field_recast'] = True
+            if _field_name_dict['field_type'] in {str, int, float}:
+                if _field_name_dict['values_in_list'] is True and _field_name_dict['values_out_list'] is True:
+                    _field_name_dict['field_recast'] = True
             else:
-                if field_name_dict['values_in_list'] is True:
+                if _field_name_dict['values_in_list'] is True:
                     raise Exception('field_type must be change to str')
 
         return _feature_list_fields_scan
@@ -662,7 +646,7 @@ def features_fields_type_scan(
 
     # loop on each features and get raw metadata
     feature_list_fields_scan = loop_on_each_features(
-        _feature_list=feature_list,
+        _geolayer_or_feature_list=feature_list,
         _is_geolayer=is_geolayer,
         _scan_field_name_for_each_feature=scan_field_name_for_each_feature,
         _field_name_list=field_name_list
@@ -689,15 +673,15 @@ def features_fields_type_scan(
     return feature_list_fields_scan
 
 
-def reorder_metadata_field_index(fields_metadata, reorder_field_index):
+def reorder_metadata_field_index_after_field_drop(fields_metadata, reorder_field_index):
     """
     This function is used when a field is deleted in a geolayer.
 
     Reorder "index" key in fields_metadata for step(s) specified in reorder_field_index.
 
-    :param fields_metadata:
-    :param reorder_field_index:
-    :return:
+    :param fields_metadata: field metadata from geolayer
+    :param reorder_field_index: list that contains original index to delete field.
+    :return: fields_metadata with field index reordered after field delete
     """
 
     # init reorder field index
@@ -718,7 +702,7 @@ def fields_scan_to_fields_metadata(fields_scan):
     """
     Deduce fields metadata from fields scan result.
 
-    list of field's type and  :
+    List of field's type and necessary keys :
 
         | type          | width    | precision | index    |
         |---------------|----------|-----------|----------|
@@ -734,14 +718,6 @@ def fields_scan_to_fields_metadata(fields_scan):
         | 'DateTime'    | None     | None      | Optional |
         | 'Boolean'     | None     | None      | Optional |
 
-    structure of fields metadata :
-        dict that contains a dict by fields.
-        fields_metadata = {'field_name' : {}}
-        the field's dict can contains 4 keys
-            type (mandatory):
-            width (optional): required for txt and
-            precision (optional) : required for real
-            index (optional) : field position
 
         example :
             field_metadata  = {
@@ -804,8 +780,8 @@ def fields_scan_to_fields_metadata(fields_scan):
 
     # if we need to reorder field index
     if reorder_field_index:
-        fields_metadata = reorder_metadata_field_index(fields_metadata=fields_metadata,
-                                                       reorder_field_index=reorder_field_index)
+        fields_metadata = reorder_metadata_field_index_after_field_drop(fields_metadata=fields_metadata,
+                                                                        reorder_field_index=reorder_field_index)
 
     return fields_metadata
 
@@ -817,24 +793,19 @@ def recast_field(
     rename_to=None,
     resize_width=None,
     resize_precision=None,
-    reindex=None,
-    str_encoding='utf8'
+    reindex=None
 ):
     """
-    process :
-        xx. determine if is a list (or must be put in a list)
-        xx. if recast type / width / precision
-            xx.x.
+    This function allow to recast a field.
 
-    :param geolayer_to_recast:
-    :param field_name_to_recast:
-    :param recast_to_geoformat_type:
-    :param rename_to:
-    :param resize_width:
-    :param resize_precision:
-    :param reindex:
-    :param str_encoding:
-    :return:
+    :param geolayer_to_recast: geolayer that you want to recast
+    :param field_name_to_recast: field name that we want to recast
+    :param recast_to_geoformat_type: if you want to change field type enter a new field type
+    :param rename_to: if you want rename field enter new field name
+    :param resize_width: if you want to resize width enter new width
+    :param resize_precision: if you want to change field precision enter new precision
+    :param reindex: if you want to change field index position enter new index.
+    :return: field recasted on geolayer
     """
 
     def recast_value(
@@ -842,16 +813,15 @@ def recast_field(
             recast_value_to_python_type,
             resize_value_width,
             resize_value_precision,
-            str_value_encoding='utf8'
     ):
         """
         Recast a typed value (field_value) to another typed (recast_to_type) value.
 
-        :param field_value:
-        :param recast_value_to_python_type:
-        :param resize_value_width:
-        :param resize_value_precision:
-        :return:
+        :param field_value: field value in feature
+        :param recast_value_to_python_type: recast field_value to python type
+        :param resize_value_width: new width for value
+        :param resize_value_precision: new precision for value
+        :return: recast value
         """
         # put value in list
         if isinstance(field_value, list):
@@ -912,7 +882,6 @@ def recast_field(
         return output_value
 
     # update metadata
-
     geolayer_to_recast = copy.deepcopy(geolayer_to_recast)
     input_field_metadata = geolayer_to_recast['metadata']['fields'][field_name_to_recast]
     input_field_type = input_field_metadata['type']
@@ -1010,8 +979,8 @@ def recast_field(
                 feature_field_name_value = recast_value(field_value=feature_field_name_value,
                                                         recast_value_to_python_type=recast_to_python_type,
                                                         resize_value_width=resize_width,
-                                                        resize_value_precision=resize_precision,
-                                                        str_value_encoding=str_encoding)
+                                                        resize_value_precision=resize_precision
+                                                        )
 
                 # saving recasting data
                 feature['attributes'][field_name_to_recast] = feature_field_name_value
@@ -1021,10 +990,11 @@ def recast_field(
 
 def drop_field(geolayer, field_name_to_drop):
     """
+    This function allow to drop a field in geolayer.
 
-    :param geolayer:
-    :param field_name_to_drop:
-    :return:
+    :param geolayer: input geolayer.
+    :param field_name_to_drop: field name in geolayer to drop.
+    :return: geolayer with field drop.
     """
 
     # initialize input
@@ -1040,7 +1010,7 @@ def drop_field(geolayer, field_name_to_drop):
 
     # reorder field index
     if reorder_field_index:
-        geolayer['metadata']['fields'] = reorder_metadata_field_index(
+        geolayer['metadata']['fields'] = reorder_metadata_field_index_after_field_drop(
             fields_metadata=geolayer['metadata']['fields'],
             reorder_field_index=reorder_field_index
         )
@@ -1066,6 +1036,22 @@ def feature_list_to_geolayer(
         crs=None,
         serialize=False
 ):
+    """
+    Create a geolayer with an input feature list.
+
+    :param feature_list: features list that we want to transform to geolayer.
+    :param geolayer_name: name for geolayer.
+    :param field_name_filter: field_name that we want to keep in geolayer (can be a list).
+    :param force_field_conversion: True if you want to force value in field (can change field type) / False if you want
+           to deduce field type without forcing field type.
+    :param geometry_type_filter: keep only features with geometry type in this variable (can be a list).
+    :param bbox_filter: keep only feature that intersects bbox (can be a list of bbox).
+    :param bbox_extent: add "bbox" key in each features and "extent" key in geometry metadata.
+    :param crs: coordinates spatila reference for geolayer.
+    :param serialize: True if features in geolayer are serialized (can reduce performance) / False if not.
+    :return: Return geolayer that contains features in feature_list depending on the options specified at the start
+    of this function.
+    """
     # initialize input variable
     feature_list = value_to_iterable_value(feature_list, list)
     field_name_filter = value_to_iterable_value(field_name_filter, list)
