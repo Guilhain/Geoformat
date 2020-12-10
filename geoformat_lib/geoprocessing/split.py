@@ -52,7 +52,6 @@ def linestring_split_by_point(linestring, point, tolerance=None, bbox=True):
     # transform point and linestring to multipoint and multilinestring
     multilinestring = single_geometry_to_multi_geometry(linestring)
     multi_point = single_geometry_to_multi_geometry(point)
-
     for _point in coordinates_to_point(multi_point['coordinates']):
         segment_split_list = []
         for _linestring in multi_geometry_to_single_geometry(multilinestring):
@@ -78,7 +77,7 @@ def linestring_split_by_point(linestring, point, tolerance=None, bbox=True):
                         if segment_split_list[-1]:
                             # if first point to segment is equal to last point to last segment in segment_split_list
                             # we create a new split
-                            if _point == segment[0] and segment[0] == segment_split_list[-1][-1][1]:
+                            if point_intersects_point(_point, segment[0], tolerance) and segment[0] == segment_split_list[-1][-1][1]:
                                 segment_split_list.append([])
                         segment_split_list[-1].append(segment)
                 else:
