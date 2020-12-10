@@ -11,9 +11,9 @@ geolayer_attributes_only_fields_metadata = {
     'field_datetime': {'type': 'DateTime', 'index': 8},
     'field_binary': {'type': 'Binary', 'index': 9},
     'field_boolean': {'type': 'Boolean', 'index': 10}
-        }
+}
 
-geolayer_data_and_geometry_fields_metadata = {
+geolayer_data_fields_metadata = {
     'CODE_DEPT': {'type': 'String', 'width': 2, 'index': 0},
     'NOM_DEPT': {'type': 'String', 'width': 10, 'index': 1}
 }
