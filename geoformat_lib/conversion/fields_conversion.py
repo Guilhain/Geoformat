@@ -673,6 +673,62 @@ def features_fields_type_scan(
     return feature_list_fields_scan
 
 
+def reorder_field_index_after_changing_a_field_index(fields_metadata, field_name, new_index):
+    """
+    This function allow to change field's index position.
+    
+    :param fields_metadata: geolayer fields metadata
+    :param field_name: field_name that we want to re index
+    :param new_index: new index
+    :return: fields_metadata updated
+    """
+    output_fields_metadata = copy.deepcopy(fields_metadata)
+    # check if field exists in output_fields_metadata
+    if field_name in output_fields_metadata:
+        # if "index" key is in output_fields_metadata
+        if 'index' in output_fields_metadata[field_name]:
+            field_name_original_index = output_fields_metadata[field_name]['index']
+        # if not we create it
+        else:
+            for i_field, (field_name_in_metadata, field_metadata) in enumerate(fields_metadata.items()):
+                fields_metadata['index'] = i_field
+                if field_name_in_metadata == field_name:
+                    field_name_original_index = i_field
+
+        if new_index != field_name_original_index:
+            # check if new index is superior or equal than 0
+            if new_index >= 0:
+                # check if new index is not superior than existing
+                if new_index < len(output_fields_metadata):
+                    for i_field, (field_name_in_metadata, field_metadata) in enumerate(output_fields_metadata.items()):
+                        # get index value for field_name_in_metadata / create it if not exists
+                        field_name_in_metadata_idx = field_metadata['index']
+
+                        # update index for field name
+                        if field_name_in_metadata == field_name:
+                            output_fields_metadata[field_name_in_metadata]['index'] = new_index
+                        else:
+                            # re index other files
+                            if field_name_original_index < field_name_in_metadata_idx <= new_index:
+                                output_fields_metadata[field_name_in_metadata]['index'] -= 1
+                                field_name_in_metadata_idx -= 1
+
+                            # re indexes other fields whose value is higher than the value of the field that you want
+                            # to re-index.
+                            if field_name_in_metadata_idx == new_index:
+                                output_fields_metadata[field_name_in_metadata]['index'] += 1
+                else:
+                    raise Exception('new index filed name cannot be superior to {nb_fields}'.format(
+                        nb_fields=len(output_fields_metadata)-1))
+            else:
+                raise Exception('new index for field name {field_name} must be superior or equal than 0'.format(
+                    field_name=field_name))
+    else:
+        raise Exception('field name {field_name} not exists'.format(field_name=field_name))
+
+    return output_fields_metadata
+
+
 def reorder_metadata_field_index_after_field_drop(fields_metadata, reorder_field_index):
     """
     This function is used when a field is deleted in a geolayer.

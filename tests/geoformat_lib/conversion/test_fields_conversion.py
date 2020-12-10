@@ -12,6 +12,12 @@ from tests.data.geolayers import (
     feature_list_data_and_geometry_geolayer,
     feature_list_data_and_geometry_serialized_geolayer
 )
+
+from tests.data.fields_metadata import (
+    geolayer_attributes_only_fields_metadata,
+    geolayer_data_fields_metadata
+)
+
 from tests.data.features import (
     feature_list_structure_alpha,
     feature_list_attribute_only,
@@ -55,6 +61,8 @@ from geoformat_lib.conversion.fields_conversion import (
     features_geometry_ref_scan,
     geometries_scan_to_metadata,
     features_fields_type_scan,
+    reorder_field_index_after_changing_a_field_index,
+    reorder_metadata_field_index_after_field_drop,
     fields_scan_to_fields_metadata,
     feature_list_to_geolayer,
     drop_field,
@@ -2361,6 +2369,350 @@ features_fields_type_scan_parameters = {
                 "field_delete": False
             },
         },
+    },
+}
+
+reorder_field_index_after_changing_a_field_index_parameters = {
+    0: {
+        "fields_metadata": geolayer_data_fields_metadata,
+        "field_name": "NOM_DEPT",
+        "new_index": 0,
+        "return_value": {
+            'NOM_DEPT': {'type': 'String', 'width': 10, 'index': 0},
+            'CODE_DEPT': {'type': 'String', 'width': 2, 'index': 1},
+        }
+    },
+    1: {
+        "fields_metadata": geolayer_data_fields_metadata,
+        "field_name": "CODE_DEPT",
+        "new_index": 1,
+        "return_value": {
+            'NOM_DEPT': {'type': 'String', 'width': 10, 'index': 0},
+            'CODE_DEPT': {'type': 'String', 'width': 2, 'index': 1},
+        }
+    },
+    2: {
+        "fields_metadata": geolayer_attributes_only_fields_metadata,
+        "field_name": "field_integer",
+        "new_index": 10,
+        "return_value": {
+            'field_integer': {'type': 'Integer', 'index': 10},
+            'field_integer_list': {'type': 'IntegerList', 'index': 0},
+            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 1},
+            'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 2},
+            'field_string': {'type': 'String', 'width': 5, 'index': 3},
+            'field_string_list': {'type': 'StringList', 'width': 8, 'index': 4},
+            'field_date': {'type': 'Date', 'index': 5},
+            'field_time': {'type': 'Time', 'index': 6},
+            'field_datetime': {'type': 'DateTime', 'index': 7},
+            'field_binary': {'type': 'Binary', 'index': 8},
+            'field_boolean': {'type': 'Boolean', 'index': 9}
+        }
+    },
+    3: {
+        "fields_metadata": geolayer_attributes_only_fields_metadata,
+        "field_name": "field_date",
+        "new_index": 10,
+        "return_value": {
+            'field_integer': {'type': 'Integer', 'index': 0},
+            'field_integer_list': {'type': 'IntegerList', 'index': 1},
+            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+            'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
+            'field_string': {'type': 'String', 'width': 5, 'index': 4},
+            'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
+            'field_date': {'type': 'Date', 'index': 10},
+            'field_time': {'type': 'Time', 'index': 6},
+            'field_datetime': {'type': 'DateTime', 'index': 7},
+            'field_binary': {'type': 'Binary', 'index': 8},
+            'field_boolean': {'type': 'Boolean', 'index': 9}
+        }
+    },
+    4: {
+        "fields_metadata": geolayer_attributes_only_fields_metadata,
+        "field_name": "field_string",
+        "new_index": 0,
+        "return_value": {
+            'field_integer': {'type': 'Integer', 'index': 1},
+            'field_integer_list': {'type': 'IntegerList', 'index': 2},
+            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 3},
+            'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 4},
+            'field_string': {'type': 'String', 'width': 5, 'index': 0},
+            'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
+            'field_date': {'type': 'Date', 'index': 6},
+            'field_time': {'type': 'Time', 'index': 7},
+            'field_datetime': {'type': 'DateTime', 'index': 8},
+            'field_binary': {'type': 'Binary', 'index': 9},
+            'field_boolean': {'type': 'Boolean', 'index': 10}
+        }
+    },
+    5: {
+        "fields_metadata": geolayer_attributes_only_fields_metadata,
+        "field_name": "field_string",
+        "new_index": 1,
+        "return_value": {
+            'field_integer': {'type': 'Integer', 'index': 0},
+            'field_integer_list': {'type': 'IntegerList', 'index': 2},
+            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 3},
+            'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 4},
+            'field_string': {'type': 'String', 'width': 5, 'index': 1},
+            'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
+            'field_date': {'type': 'Date', 'index': 6},
+            'field_time': {'type': 'Time', 'index': 7},
+            'field_datetime': {'type': 'DateTime', 'index': 8},
+            'field_binary': {'type': 'Binary', 'index': 9},
+            'field_boolean': {'type': 'Boolean', 'index': 10}
+        }
+    },
+    6: {
+        "fields_metadata": geolayer_attributes_only_fields_metadata,
+        "field_name": "field_string",
+        "new_index": 2,
+        "return_value": {
+            'field_integer': {'type': 'Integer', 'index': 0},
+            'field_integer_list': {'type': 'IntegerList', 'index': 1},
+            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 3},
+            'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 4},
+            'field_string': {'type': 'String', 'width': 5, 'index': 2},
+            'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
+            'field_date': {'type': 'Date', 'index': 6},
+            'field_time': {'type': 'Time', 'index': 7},
+            'field_datetime': {'type': 'DateTime', 'index': 8},
+            'field_binary': {'type': 'Binary', 'index': 9},
+            'field_boolean': {'type': 'Boolean', 'index': 10}
+        }
+    },
+    7: {
+        "fields_metadata": geolayer_attributes_only_fields_metadata,
+        "field_name": "field_string",
+        "new_index": 3,
+        "return_value": {
+            'field_integer': {'type': 'Integer', 'index': 0},
+            'field_integer_list': {'type': 'IntegerList', 'index': 1},
+            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+            'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 4},
+            'field_string': {'type': 'String', 'width': 5, 'index': 3},
+            'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
+            'field_date': {'type': 'Date', 'index': 6},
+            'field_time': {'type': 'Time', 'index': 7},
+            'field_datetime': {'type': 'DateTime', 'index': 8},
+            'field_binary': {'type': 'Binary', 'index': 9},
+            'field_boolean': {'type': 'Boolean', 'index': 10}
+        }
+    },
+    8: {
+        "fields_metadata": geolayer_attributes_only_fields_metadata,
+        "field_name": "field_string",
+        "new_index": 4,
+        "return_value": {
+            'field_integer': {'type': 'Integer', 'index': 0},
+            'field_integer_list': {'type': 'IntegerList', 'index': 1},
+            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+            'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
+            'field_string': {'type': 'String', 'width': 5, 'index': 4},
+            'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
+            'field_date': {'type': 'Date', 'index': 6},
+            'field_time': {'type': 'Time', 'index': 7},
+            'field_datetime': {'type': 'DateTime', 'index': 8},
+            'field_binary': {'type': 'Binary', 'index': 9},
+            'field_boolean': {'type': 'Boolean', 'index': 10}
+        }
+    },
+    9: {
+        "fields_metadata": geolayer_attributes_only_fields_metadata,
+        "field_name": "field_string",
+        "new_index": 5,
+        "return_value": {
+            'field_integer': {'type': 'Integer', 'index': 0},
+            'field_integer_list': {'type': 'IntegerList', 'index': 1},
+            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+            'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
+            'field_string': {'type': 'String', 'width': 5, 'index': 5},
+            'field_string_list': {'type': 'StringList', 'width': 8, 'index': 4},
+            'field_date': {'type': 'Date', 'index': 6},
+            'field_time': {'type': 'Time', 'index': 7},
+            'field_datetime': {'type': 'DateTime', 'index': 8},
+            'field_binary': {'type': 'Binary', 'index': 9},
+            'field_boolean': {'type': 'Boolean', 'index': 10}
+        }
+    },
+    10: {
+        "fields_metadata": geolayer_attributes_only_fields_metadata,
+        "field_name": "field_string",
+        "new_index": 6,
+        "return_value": {
+            'field_integer': {'type': 'Integer', 'index': 0},
+            'field_integer_list': {'type': 'IntegerList', 'index': 1},
+            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+            'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
+            'field_string': {'type': 'String', 'width': 5, 'index': 4},
+            'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
+            'field_date': {'type': 'Date', 'index': 6},
+            'field_time': {'type': 'Time', 'index': 7},
+            'field_datetime': {'type': 'DateTime', 'index': 8},
+            'field_binary': {'type': 'Binary', 'index': 9},
+            'field_boolean': {'type': 'Boolean', 'index': 10}
+        }
+    },
+    11: {
+        "fields_metadata": geolayer_attributes_only_fields_metadata,
+        "field_name": "field_string",
+        "new_index": 7,
+        "return_value": {
+            'field_integer': {'type': 'Integer', 'index': 0},
+            'field_integer_list': {'type': 'IntegerList', 'index': 1},
+            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+            'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
+            'field_string': {'type': 'String', 'width': 5, 'index': 7},
+            'field_string_list': {'type': 'StringList', 'width': 8, 'index': 4},
+            'field_date': {'type': 'Date', 'index': 5},
+            'field_time': {'type': 'Time', 'index': 6},
+            'field_datetime': {'type': 'DateTime', 'index': 8},
+            'field_binary': {'type': 'Binary', 'index': 9},
+            'field_boolean': {'type': 'Boolean', 'index': 10}
+        }
+    },
+    12: {
+        "fields_metadata": geolayer_attributes_only_fields_metadata,
+        "field_name": "field_string",
+        "new_index": 8,
+        "return_value": {
+            'field_integer': {'type': 'Integer', 'index': 0},
+            'field_integer_list': {'type': 'IntegerList', 'index': 1},
+            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+            'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
+            'field_string': {'type': 'String', 'width': 5, 'index': 8},
+            'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
+            'field_date': {'type': 'Date', 'index': 6},
+            'field_time': {'type': 'Time', 'index': 7},
+            'field_datetime': {'type': 'DateTime', 'index': 9},
+            'field_binary': {'type': 'Binary', 'index': 10},
+            'field_boolean': {'type': 'Boolean', 'index': 11}
+        }
+    },
+    13: {
+        "fields_metadata": geolayer_attributes_only_fields_metadata,
+        "field_name": "field_string",
+        "new_index": 9,
+        "return_value": {
+            'field_integer': {'type': 'Integer', 'index': 0},
+            'field_integer_list': {'type': 'IntegerList', 'index': 1},
+            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+            'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
+            'field_string': {'type': 'String', 'width': 5, 'index': 9},
+            'field_string_list': {'type': 'StringList', 'width': 8, 'index': 4},
+            'field_date': {'type': 'Date', 'index': 5},
+            'field_time': {'type': 'Time', 'index': 6},
+            'field_datetime': {'type': 'DateTime', 'index': 7},
+            'field_binary': {'type': 'Binary', 'index': 8},
+            'field_boolean': {'type': 'Boolean', 'index': 10}
+        }
+    },
+    14: {
+        "fields_metadata": geolayer_attributes_only_fields_metadata,
+        "field_name": "field_string",
+        "new_index": 10,
+        "return_value": {
+            'field_integer': {'type': 'Integer', 'index': 0},
+            'field_integer_list': {'type': 'IntegerList', 'index': 1},
+            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+            'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
+            'field_string': {'type': 'String', 'width': 5, 'index': 10},
+            'field_string_list': {'type': 'StringList', 'width': 8, 'index': 4},
+            'field_date': {'type': 'Date', 'index': 5},
+            'field_time': {'type': 'Time', 'index': 6},
+            'field_datetime': {'type': 'DateTime', 'index': 7},
+            'field_binary': {'type': 'Binary', 'index': 8},
+            'field_boolean': {'type': 'Boolean', 'index': 9}
+        }
+    },
+
+}
+
+reorder_metadata_field_index_after_field_drop_parameters = {
+    0: {
+        "fields_metadata": {
+            'NOM_DEPT': {'type': 'String', 'width': 10, 'index': 1}
+        },
+        "reorder_field_index": 0,
+        "return_value": {'NOM_DEPT': {'type': 'String', 'width': 10, 'index': 0}}
+    },
+    1: {
+        "fields_metadata": {'CODE_DEPT': {'type': 'String', 'width': 2, 'index': 0}},
+        "reorder_field_index": 1,
+        "return_value": {'CODE_DEPT': {'type': 'String', 'width': 2, 'index': 0}}
+    },
+    2: {
+        "fields_metadata": {
+            'field_integer': {'type': 'Integer', 'index': 0},
+            'field_integer_list': {'type': 'IntegerList', 'index': 1},
+            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+            'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
+            'field_date': {'type': 'Date', 'index': 6},
+            'field_time': {'type': 'Time', 'index': 7},
+            'field_datetime': {'type': 'DateTime', 'index': 8},
+            'field_binary': {'type': 'Binary', 'index': 9},
+            'field_boolean': {'type': 'Boolean', 'index': 10}
+        },
+        "reorder_field_index": [4, 5],
+        "return_value": {
+            'field_integer': {'type': 'Integer', 'index': 0},
+            'field_integer_list': {'type': 'IntegerList', 'index': 1},
+            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+            'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
+            'field_date': {'type': 'Date', 'index': 4},
+            'field_time': {'type': 'Time', 'index': 5},
+            'field_datetime': {'type': 'DateTime', 'index': 6},
+            'field_binary': {'type': 'Binary', 'index': 7},
+            'field_boolean': {'type': 'Boolean', 'index': 8}
+        }
+    },
+    3: {
+        "fields_metadata": {
+            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+            'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
+            'field_string': {'type': 'String', 'width': 5, 'index': 4},
+            'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
+            'field_date': {'type': 'Date', 'index': 6},
+            'field_time': {'type': 'Time', 'index': 7},
+            'field_datetime': {'type': 'DateTime', 'index': 8},
+            'field_binary': {'type': 'Binary', 'index': 9},
+            'field_boolean': {'type': 'Boolean', 'index': 10}
+        },
+        "reorder_field_index": [0, 1],
+        "return_value": {
+            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 0},
+            'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 1},
+            'field_string': {'type': 'String', 'width': 5, 'index': 2},
+            'field_string_list': {'type': 'StringList', 'width': 8, 'index': 3},
+            'field_date': {'type': 'Date', 'index': 4},
+            'field_time': {'type': 'Time', 'index': 5},
+            'field_datetime': {'type': 'DateTime', 'index': 6},
+            'field_binary': {'type': 'Binary', 'index': 7},
+            'field_boolean': {'type': 'Boolean', 'index': 8}
+        }
+    },
+    4: {
+        "fields_metadata": {
+            'field_integer': {'type': 'Integer', 'index': 0},
+            'field_integer_list': {'type': 'IntegerList', 'index': 1},
+            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+            'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
+            'field_string': {'type': 'String', 'width': 5, 'index': 4},
+            'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
+            'field_date': {'type': 'Date', 'index': 6},
+            'field_time': {'type': 'Time', 'index': 7}
+        },
+        "reorder_field_index": [8, 9, 10],
+        "return_value":  {
+            'field_integer': {'type': 'Integer', 'index': 0},
+            'field_integer_list': {'type': 'IntegerList', 'index': 1},
+            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+            'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
+            'field_string': {'type': 'String', 'width': 5, 'index': 4},
+            'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
+            'field_date': {'type': 'Date', 'index': 6},
+            'field_time': {'type': 'Time', 'index': 7},
+        }
     },
 }
 
@@ -5816,7 +6168,6 @@ recast_field_parameters = {
         "resize_width": 3,
         "resize_precision": 1,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -5862,7 +6213,6 @@ recast_field_parameters = {
         "resize_width": 3,
         "resize_precision": 0,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -5908,7 +6258,6 @@ recast_field_parameters = {
         "resize_width": 3,
         "resize_precision": 0,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -5954,7 +6303,6 @@ recast_field_parameters = {
         "resize_width": 2,
         "resize_precision": 0,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -6000,7 +6348,6 @@ recast_field_parameters = {
         "resize_width": 2,
         "resize_precision": 0,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -6046,7 +6393,6 @@ recast_field_parameters = {
         "resize_width": 3,
         "resize_precision": 2,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -6092,7 +6438,6 @@ recast_field_parameters = {
         "resize_width": None,
         "resize_precision": None,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -6138,7 +6483,6 @@ recast_field_parameters = {
         "resize_width": None,
         "resize_precision": None,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -6184,7 +6528,6 @@ recast_field_parameters = {
         "resize_width": 6,
         "resize_precision": 2,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -6230,7 +6573,6 @@ recast_field_parameters = {
         "resize_width": 16,
         "resize_precision": None,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -6276,7 +6618,6 @@ recast_field_parameters = {
         "resize_width": 4,
         "resize_precision": None,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -6322,7 +6663,6 @@ recast_field_parameters = {
         "resize_width": 4,
         "resize_precision": None,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -6368,7 +6708,6 @@ recast_field_parameters = {
         "resize_width": None,
         "resize_precision": None,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -6414,7 +6753,6 @@ recast_field_parameters = {
         "resize_width": None,
         "resize_precision": None,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -6460,7 +6798,6 @@ recast_field_parameters = {
         "resize_width": None,
         "resize_precision": None,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -6506,7 +6843,6 @@ recast_field_parameters = {
         "resize_width": None,
         "resize_precision": None,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -6552,7 +6888,6 @@ recast_field_parameters = {
         "resize_width": 4,
         "resize_precision": None,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -6598,7 +6933,6 @@ recast_field_parameters = {
         "resize_width": 4,
         "resize_precision": None,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -6644,7 +6978,6 @@ recast_field_parameters = {
         "resize_width": 4,
         "resize_precision": None,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -6690,7 +7023,6 @@ recast_field_parameters = {
         "resize_width": None,
         "resize_precision": None,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -6736,7 +7068,6 @@ recast_field_parameters = {
         "resize_width": None,
         "resize_precision": None,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -6782,7 +7113,6 @@ recast_field_parameters = {
         "resize_width": None,
         "resize_precision": None,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -6828,7 +7158,6 @@ recast_field_parameters = {
         "resize_width": 24,
         "resize_precision": None,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -6874,7 +7203,6 @@ recast_field_parameters = {
         "resize_width": 10,
         "resize_precision": None,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -6920,7 +7248,6 @@ recast_field_parameters = {
         "resize_width": None,
         "resize_precision": None,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -6967,7 +7294,6 @@ recast_field_parameters = {
         "resize_width": None,
         "resize_precision": None,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -7014,7 +7340,6 @@ recast_field_parameters = {
         "resize_width": 23,
         "resize_precision": None,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -7061,7 +7386,6 @@ recast_field_parameters = {
         "resize_width": 10,
         "resize_precision": None,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -7108,7 +7432,6 @@ recast_field_parameters = {
         "resize_width": 10,
         "resize_precision": None,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -7155,7 +7478,6 @@ recast_field_parameters = {
         "resize_width": None,
         "resize_precision": None,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -7202,7 +7524,6 @@ recast_field_parameters = {
         "resize_width": 15,
         "resize_precision": None,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -7249,7 +7570,6 @@ recast_field_parameters = {
         "resize_width": 15,
         "resize_precision": None,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -7296,7 +7616,6 @@ recast_field_parameters = {
         "resize_width": 15,
         "resize_precision": None,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -7343,7 +7662,6 @@ recast_field_parameters = {
         "resize_width": 26,
         "resize_precision": None,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -7390,7 +7708,6 @@ recast_field_parameters = {
         "resize_width": 26,
         "resize_precision": None,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -7437,7 +7754,6 @@ recast_field_parameters = {
         "resize_width": None,
         "resize_precision": None,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -7484,7 +7800,6 @@ recast_field_parameters = {
         "resize_width": None,
         "resize_precision": None,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -7531,7 +7846,6 @@ recast_field_parameters = {
         "resize_width": None,
         "resize_precision": None,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -7578,7 +7892,6 @@ recast_field_parameters = {
         "resize_width": 201,
         "resize_precision": None,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -7625,7 +7938,6 @@ recast_field_parameters = {
         "resize_width": 201,
         "resize_precision": None,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -7672,7 +7984,6 @@ recast_field_parameters = {
         "resize_width": 201,
         "resize_precision": None,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -7719,7 +8030,6 @@ recast_field_parameters = {
         "resize_width": None,
         "resize_precision": None,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -7766,7 +8076,6 @@ recast_field_parameters = {
         "resize_width": None,
         "resize_precision": None,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -7813,7 +8122,6 @@ recast_field_parameters = {
         "resize_width": 2,
         "resize_precision": 1,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -7860,7 +8168,6 @@ recast_field_parameters = {
         "resize_width": 4,
         "resize_precision": None,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -7907,7 +8214,6 @@ recast_field_parameters = {
         "resize_width": None,
         "resize_precision": None,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -7954,7 +8260,6 @@ recast_field_parameters = {
         "resize_width": None,
         "resize_precision": None,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -8001,7 +8306,6 @@ recast_field_parameters = {
         "resize_width": None,
         "resize_precision": None,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -8048,7 +8352,6 @@ recast_field_parameters = {
         "resize_width": None,
         "resize_precision": None,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -8095,7 +8398,6 @@ recast_field_parameters = {
         "resize_width": None,
         "resize_precision": None,
         "reindex": None,
-        "str_encoding": 'utf8',
         "return_value": {
             'metadata': {
                 'name': 'attributes_only',
@@ -8137,20 +8439,6 @@ recast_field_parameters = {
 }
 
 
-recast_black_list = {
-    'Integer': {'Binary', 'Date', 'Time', 'DateTime'},
-    'IntegerList': {'Real', 'Integer', 'Binary', 'Date', 'Time', 'DateTime', 'Boolean'},
-    'Real': {'Binary', 'Date', 'Time', 'DateTime'},
-    'RealList': {'Integer', 'Real', 'Binary', 'Date', 'Time', 'DateTime', 'Boolean'},
-    'String': {'Binary', 'Date', 'Time', 'DateTime'},
-    'StringList': {'Integer', 'Real', 'Binary', 'Date', 'Time', 'DateTime', 'Boolean'},
-    'Date': {'Integer', 'IntegerList', 'Real', 'RealList', 'Binary', 'Time', 'DateTime'},
-    'Time': {'Integer', 'IntegerList', 'Real', 'RealList', 'Binary', 'Date', 'DateTime'},
-    'DateTime': {'Integer', 'IntegerList', 'Real', 'RealList', 'Binary'},
-    'Binary': {'Integer', 'IntegerList', 'Real', 'RealList', 'Date', 'Time', 'DateTime'},
-    'Boolean': {'IntegerList', 'RealList', 'StringList', 'Date', 'Time', 'DateTime'}
-}
-
 # features_geometry_ref_scan
 print(test_function(features_geometry_ref_scan, features_geometry_ref_scan_parameters))
 
@@ -8159,6 +8447,16 @@ print(test_function(geometries_scan_to_metadata, geometries_scan_to_metadata_par
 
 # features_fields_type_scan
 print(test_function(features_fields_type_scan, features_fields_type_scan_parameters))
+
+# reorder_field_index_after_changing_a_field_index_parameters
+print(test_function(reorder_field_index_after_changing_a_field_index,
+                    reorder_field_index_after_changing_a_field_index_parameters))
+# reorder_metadata_field_index_after_field_drop
+print(test_function(
+    reorder_metadata_field_index_after_field_drop,
+    reorder_metadata_field_index_after_field_drop_parameters
+)
+      )
 
 # fields_scan_to_fields_metadata
 print(test_function(fields_scan_to_fields_metadata, fields_scan_to_fields_metadata_parameters))
