@@ -104,7 +104,12 @@ from geoformat_lib.conversion.geometry_conversion import (
 # grid index
 from geoformat_lib.index.geometry.grid import (
     bbox_to_g_id,
-    create_grid_index
+    point_to_g_id,
+    g_id_to_bbox,
+    g_id_to_point,
+    g_id_neighbor_in_grid_index,
+    create_grid_index,
+    grid_index_to_geolayer
 )
 
 # driver
