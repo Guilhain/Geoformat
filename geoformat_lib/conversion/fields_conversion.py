@@ -673,7 +673,7 @@ def features_fields_type_scan(
     return feature_list_fields_scan
 
 
-def reorder_field_index_after_changing_a_field_index(fields_metadata, field_name, new_index):
+def update_field_index(fields_metadata, field_name, new_index):
     """
     This function allow to change field's index position.
     
@@ -690,8 +690,8 @@ def reorder_field_index_after_changing_a_field_index(fields_metadata, field_name
             field_name_original_index = output_fields_metadata[field_name]['index']
         # if not we create it
         else:
-            for i_field, (field_name_in_metadata, field_metadata) in enumerate(fields_metadata.items()):
-                fields_metadata['index'] = i_field
+            for i_field, field_name_in_metadata in enumerate(output_fields_metadata):
+                output_fields_metadata[field_name_in_metadata]['index'] = int(i_field)
                 if field_name_in_metadata == field_name:
                     field_name_original_index = i_field
 
@@ -708,14 +708,14 @@ def reorder_field_index_after_changing_a_field_index(fields_metadata, field_name
                         if field_name_in_metadata == field_name:
                             output_fields_metadata[field_name_in_metadata]['index'] = new_index
                         else:
-                            # re index other files
+                            # re index other fields
+                            # minus index when field index is between field_name_original_index and new_index
                             if field_name_original_index < field_name_in_metadata_idx <= new_index:
                                 output_fields_metadata[field_name_in_metadata]['index'] -= 1
                                 field_name_in_metadata_idx -= 1
 
-                            # re indexes other fields whose value is higher than the value of the field that you want
-                            # to re-index.
-                            if field_name_in_metadata_idx == new_index:
+                            # plus indexes when field index is between new_index and field_name_original_index
+                            if new_index <= field_name_in_metadata_idx < field_name_original_index:
                                 output_fields_metadata[field_name_in_metadata]['index'] += 1
                 else:
                     raise Exception('new index filed name cannot be superior to {nb_fields}'.format(
@@ -979,10 +979,11 @@ def recast_field(
                         data_type=output_field_metadata['type']))
     # index
     if reindex is not None:
-        output_field_metadata['index'] = reindex
-    else:
-        if 'index' in input_field_metadata:
-            output_field_metadata["index"] = input_field_metadata['index']
+        output_field_metadata = update_field_index(
+            fields_metadata=output_field_metadata,
+            field_name=field_name_to_recast,
+            new_index=reindex
+        )
 
     # write output metadata in geolayer_to_recast
     if input_field_metadata != output_field_metadata:
