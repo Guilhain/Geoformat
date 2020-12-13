@@ -29,17 +29,40 @@
 #   Coralie Rabiniaux
 
 import sys
+import zlib
 
 from osgeo import osr
 
 # GEOFORMAT conf variables
+from geoformat_lib.conf.driver_variable import (
+    OGR_FORMAT_CSV,
+    OGR_FORMAT_KML,
+    OGR_FORMAT_POSTGRESQL,
+    OGR_FORMAT_GEOJSON,
+    OGR_FORMAT_XLSX,
+    OGR_FORMAT_ESRI_SHAPEFILE,
+    OGR_DRIVER_NAMES)
+
+from geoformat_lib.conf.geometry_variable import GEOMETRY_TYPE, GEOMETRY_CODE_TO_GEOMETRY_TYPE, GEOFORMAT_GEOMETRY_TYPE
 
 # predicates
+from geoformat_lib.geoprocessing.connectors.predicates import (
+    point_intersects_point,
+    point_intersects_segment,
+    point_intersects_bbox,
+    segment_intersects_bbox,
+    segment_intersects_segment,
+    bbox_intersects_bbox,
+    point_position_segment,
+    ccw_or_cw_segments
+)
 
 # operations
 from geoformat_lib.geoprocessing.connectors.operations import (
     coordinates_to_point,
-    coordinates_to_bbox
+    coordinates_to_segment,
+    coordinates_to_bbox,
+    segment_to_bbox
 )
 
 # Geoprocessing
@@ -47,59 +70,134 @@ from geoformat_lib.geoprocessing.connectors.operations import (
 # measure
 # distance
 from geoformat_lib.geoprocessing.measure.distance import (
-    euclidean_distance
+    euclidean_distance,
+    manhattan_distance,
+    point_vs_segment_distance,
+    euclidean_distance_point_vs_segment
 )
 # length
+from geoformat_lib.geoprocessing.measure.length import segment_length
+from geoformat_lib.geoprocessing.length import geometry_length
 
 # area
+from geoformat_lib.geoprocessing.measure.area import shoelace_formula
+from geoformat_lib.geoprocessing.area import geometry_area
 
 # line merge
+from geoformat_lib.geoprocessing.line_merge import line_merge
 
 # split
+from geoformat_lib.geoprocessing.split import (
+    segment_split_by_point,
+    linestring_split_by_point
+)
 
 # geoparameters -> lines
 from geoformat_lib.geoprocessing.geoparameters.lines import (
     line_parameters,
     perpendicular_line_parameters_at_point,
-    point_at_distance_with_line_parameters
+    point_at_distance_with_line_parameters,
+    crossing_point_from_lines_parameters
 )
 
 # boundaries
+from geoformat_lib.geoprocessing.geoparameters import boundaries
 
 # geoparameters -> bbox
 from geoformat_lib.geoprocessing.geoparameters.bbox import (
-    bbox_union
+    bbox_union,
+    extent_bbox,
+    point_bbox_position
 )
 
 # bbox conversion
+from geoformat_lib.conversion.bbox_conversion import (
+    envelope_to_bbox,
+    bbox_to_envelope,
+    bbox_extent_to_2d_bbox_extent
+)
 
 # bytes conversion
+from geoformat_lib.conversion.bytes_conversion import (
+    int_to_4_bytes_integer,
+    float_to_double_8_bytes_array,
+    coordinates_list_to_bytes,
+    double_8_bytes_to_float,
+    integer_4_bytes_to_int
+)
 
 # coordinates conversion
+from geoformat_lib.conversion.coordinates_conversion import (
+    format_coordinates,
+    coordinates_to_2d_coordinates
+)
 
 # geolayer conversion
+from geoformat_lib.conversion.geolayer_conversion import (
+    multi_geometry_to_single_geometry_geolayer,
+    geolayer_to_2d_geolayer
+)
 
 # geometry conversion
 from geoformat_lib.conversion.geometry_conversion import (
+    geometry_type_to_2d_geometry_type,
+    geometry_to_2d_geometry,
+    geometry_to_geometry_collection,
+    multi_geometry_to_single_geometry,
     ogr_geometry_to_geometry,
-    geometry_to_ogr_geometry
+    geometry_to_ogr_geometry,
+    geometry_to_wkb,
+    wkb_to_geometry,
+    wkt_to_geometry,
+    geometry_to_wkt,
+    force_rhr,
+    geometry_to_bbox
 )
 
 # precision tolerance conversion
+from geoformat_lib.conversion.precision_tolerance_conversion import (
+    deduce_rounding_value_from_float,
+    deduce_precision_from_round
+)
 
 # segment conversion
+from geoformat_lib.conversion.segment_conversion import (
+    segment_list_to_linestring
+)
 
 # database operation
+from geoformat_lib.db.db_request import (
+    sql,
+    sql_select_to_geolayer
+)
 
 # fields conversion
+from geoformat_lib.conversion.fields_conversion import (
+    features_fields_type_scan,
+    fields_scan_to_fields_metadata
+)
 
 # geometry conversion
 from geoformat_lib.conversion.geometry_conversion import (
+    bbox_extent_to_2d_bbox_extent,
+    geometry_type_to_2d_geometry_type,
+    geometry_to_2d_geometry,
     geometry_to_geometry_collection
 )
 
 # data printing
+from geoformat_lib.explore_data.print_data import (
+    get_features_data_table_line,
+    print_features_data_table,
+    get_metadata_field_table_line,
+    print_metadata_field_table
+)
 # random geometries
+from geoformat_lib.explore_data.random_geometry import (
+    random_point,
+    random_segment,
+    random_bbox
+)
 
 # grid index
 from geoformat_lib.index.geometry.grid import (
@@ -108,11 +206,16 @@ from geoformat_lib.index.geometry.grid import (
     g_id_to_bbox,
     g_id_to_point,
     g_id_neighbor_in_grid_index,
-    create_grid_index,
-    grid_index_to_geolayer
+    create_grid_index
 )
 
 # driver
+from geoformat_lib.driver.ogr.ogr_driver import (
+    ogr_layer_to_geolayer,
+    ogr_layers_to_geocontainer,
+    geolayer_to_ogr_layer,
+    geocontainer_to_ogr_format
+)
 
 __version__ = 20201020
 
@@ -477,184 +580,6 @@ def clause_order_by(geolayer, order_parameters):
 # TOOLS
 #
 ###
-
-
-def field_statistics(geolayer, statistic_field, bessel_correction=True):
-    """
-    This function return a dictionary with statistics result in it.
-
-        statistic_key : SUM, MEAN, MIN, MAX, RANGE, STD, COUNT, FIRST, LAST, VARIANCE, WEIGHTED_MEAN, COVARIANCE
-
-    INPUT / OUTPUT field type table :
-         One field is required :
-            SUM : if original field type is real or integer       | output original field type
-            MEAN : if original field type is real or integer      | output real
-            MIN : if original field type is real or integer       | output original field type
-            MAX : if original field type is real or integer       | output original field type
-            RANGE : if original field type is real or integer     | output original field type
-            STD : if original field type is real or integer       | output real
-            COUNT :  original field type doesn't matter           | output integer
-            FIRST : original field type doesn't matter            | output original field type
-            LAST : original field type doesn't matter             | output original field type
-            VARIANCE : if original field type is real or integer  | output real
-
-        Two fields are required :
-            WEIGHTED_MEAN : fields type is real or integer        | output real
-            COVARIANCE : fields type is real or integer           | output real
-
-
-    statistic_fields :
-        structure example [(field_name_A, statistic_key),
-                           ((field_name_a, field_name_c), statistic_key),
-                           (...),
-                           (field_name_X, statistic_key_1),
-                           (field_name_X, statistic_key_2)]
-
-    bassel_correction : if True in case of VARIANCE calculation apply bessel correction :
-        https://en.wikipedia.org/wiki/Bessel%27s_correction
-
-    output structure : dict 
-        output example : {  field_name_a: {statistic_key: statistic value}
-                            (field_name_a, field_name_c) : {statistic_key: statistic value}
-                            field_name_x {statistic_key_1: statistic value,
-                                         {statistic_key_2: statistic value}
-                        }
-
-    :param geolayer:
-    :param statistic_field: list of tuples
-    :param bessel_correction: boolean
-    :return: dict
-    """
-
-    valid_field_type = {0, 1, 2, 3, 10, 11, 12, 13}
-    statistic_keys = {'SUM', 'MEAN', 'MIN', 'MAX', 'RANGE', 'STD', 'COUNT', 'FIRST', 'LAST', 'VARIANCE',
-                      'WEIGHTED_MEAN', 'COVARIANCE'}
-
-    # test if field in statistic_field are valid
-    for i_stat, (field_value, statistic_type) in enumerate(statistic_field):
-        if isinstance(field_value, str):
-            if 'fields' in geolayer['metadata']:
-                field_name_type = geolayer["metadata"]['fields'][field_value]['type']
-                if field_name_type not in valid_field_type or statistic_type not in statistic_keys:
-                    statistic_field[i_stat] = None
-        elif isinstance(field_value, (list, tuple, set)):
-            for field_name in field_value:
-                if isinstance(field_name, str):
-                    if 'fields' in geolayer['metadata']:
-                        field_name_type = geolayer["metadata"]['fields'][field_name]['type']
-                        if field_name_type not in valid_field_type or statistic_type not in statistic_keys:
-                            statistic_field[i_stat] = None
-        else:
-            print('error : field_name type is not correct')
-
-    statistic_field = [value for value in statistic_field if value is not None]
-
-    statistic_result = [0] * len(statistic_field)
-
-    for fid, i_feat in enumerate(geolayer['features']):
-        feature = geolayer['features'][i_feat]
-
-        # if feature is serialized
-        if 'feature_serialize' in geolayer['metadata']:
-            if geolayer['metadata']['feature_serialize']:
-                feature = eval(feature)
-
-        for i, (field_name, statistic_type) in enumerate(statistic_field):
-
-            if statistic_type.upper() == 'SUM':
-                statistic_result[i] += feature['attributes'][field_name]
-            elif statistic_type.upper() == 'MEAN':
-                if fid == 0:
-                    statistic_result[i] = feature['attributes'][field_name]
-                else:
-                    statistic_result[i] = (statistic_result[i] * fid + feature['attributes'][field_name]) / (
-                            fid + 1)
-            elif statistic_type.upper() == 'WEIGHTED_MEAN':
-                (field_name_a, field_name_b) = field_name
-                value_field_a = feature['attributes'][field_name_a]
-                value_field_b = feature['attributes'][field_name_b]
-                if fid == 0:
-                    statistic_result[i] = (value_field_a * value_field_b, value_field_b)
-                else:
-                    statistic_result[i] = (statistic_result[i][0] + value_field_a * value_field_b, statistic_result[i][1] +value_field_b)
-                # last iteration
-                if fid == len(geolayer['features']) - 1:
-                    statistic_result[i] = statistic_result[i][0] / statistic_result[i][1]
-            elif statistic_type.upper() == 'COVARIANCE':
-                (field_name_a, field_name_b) = field_name
-                value_a = feature['attributes'][field_name_a]
-                value_b = feature['attributes'][field_name_b]
-                if fid == 0:
-                    product_sum = 0.
-                    means = field_statistics(geolayer, [(field_name_a, 'MEAN'), (field_name_b, 'MEAN')])
-                    mean_a = means[field_name_a]['MEAN']
-                    mean_b = means[field_name_b]['MEAN']
-                product = (value_a - mean_a) * (value_b - mean_b)
-                product_sum += product
-
-                # if last iteration
-                if fid == len(geolayer['features']) - 1:
-                    result_value = product_sum / (len(geolayer['features']))
-                    statistic_result[i] = result_value
-
-            elif statistic_type.upper() == 'MIN':
-                if fid == 0:
-                    statistic_result[i] = feature['attributes'][field_name]
-                statistic_result[i] = min(statistic_result[i], feature['attributes'][field_name])
-            elif statistic_type.upper() == 'MAX':
-                if fid == 0:
-                    statistic_result[i] = feature['attributes'][field_name]
-                statistic_result[i] = max(statistic_result[i], feature['attributes'][field_name])
-            elif statistic_type.upper() == 'RANGE':
-                if fid == 0:
-                    save_min = feature['attributes'][field_name]
-                    save_max = feature['attributes'][field_name]
-                save_min = min(save_min, feature['attributes'][field_name])
-                save_max = max(save_max, feature['attributes'][field_name])
-                statistic_result[i] = save_max - save_min
-
-            elif statistic_type.upper() in ['STD', 'VARIANCE']:
-                if fid == 0:
-                    # saving values in a list
-                    statistic_result[i] = [0] * len(geolayer['features'])
-                    statistic_result[i][0] = feature['attributes'][field_name]
-                else:
-                    statistic_result[i][fid] = feature['attributes'][field_name]
-                # if last iteration
-                if fid == len(geolayer['features']) - 1:
-                    nb_value = len(statistic_result[i])
-                    mean_value = sum(statistic_result[i]) / nb_value
-                    mean_deviation = [(value - mean_value) ** 2 for value in statistic_result[i]]
-                    if statistic_type.upper() == 'STD':
-                        if bessel_correction:
-                            result_value = (sum(mean_deviation) / (nb_value - 1)) ** 0.5
-                        else:
-                            result_value = (sum(mean_deviation) / (nb_value)) ** 0.5
-                    else:
-                        if bessel_correction:
-                            result_value = (sum(mean_deviation) / (nb_value - 1))
-                        else:
-                            result_value = (sum(mean_deviation) / nb_value)
-                    statistic_result[i] = result_value
-
-            # for all field type
-            if statistic_type.upper() == 'COUNT':
-                statistic_result[i] += 1
-            elif statistic_type.upper() == 'FIRST':
-                if fid == 0:
-                    statistic_result[i] = feature['attributes'][field_name]
-            elif statistic_type.upper() == 'LAST':
-                statistic_result[i] = feature['attributes'][field_name]
-
-    # write results in dico result
-    dico_result = {}
-    for i_stat, (field_name, statistic_type) in enumerate(statistic_field):
-        try:
-            dico_result[field_name][statistic_type] = statistic_result[i_stat]
-        except KeyError:
-            dico_result[field_name] = {statistic_type: statistic_result[i_stat]}
-
-    return dico_result
 
 
 def upgrade_geometry(geometry, geometry_type_filter=None):
