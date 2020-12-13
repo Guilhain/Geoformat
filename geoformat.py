@@ -29,40 +29,17 @@
 #   Coralie Rabiniaux
 
 import sys
-import zlib
 
 from osgeo import osr
 
 # GEOFORMAT conf variables
-from geoformat_lib.conf.driver_variable import (
-    OGR_FORMAT_CSV,
-    OGR_FORMAT_KML,
-    OGR_FORMAT_POSTGRESQL,
-    OGR_FORMAT_GEOJSON,
-    OGR_FORMAT_XLSX,
-    OGR_FORMAT_ESRI_SHAPEFILE,
-    OGR_DRIVER_NAMES)
-
-from geoformat_lib.conf.geometry_variable import GEOMETRY_TYPE, GEOMETRY_CODE_TO_GEOMETRY_TYPE, GEOFORMAT_GEOMETRY_TYPE
 
 # predicates
-from geoformat_lib.geoprocessing.connectors.predicates import (
-    point_intersects_point,
-    point_intersects_segment,
-    point_intersects_bbox,
-    segment_intersects_bbox,
-    segment_intersects_segment,
-    bbox_intersects_bbox,
-    point_position_segment,
-    ccw_or_cw_segments
-)
 
 # operations
 from geoformat_lib.geoprocessing.connectors.operations import (
     coordinates_to_point,
-    coordinates_to_segment,
-    coordinates_to_bbox,
-    segment_to_bbox
+    coordinates_to_bbox
 )
 
 # Geoprocessing
@@ -70,152 +47,67 @@ from geoformat_lib.geoprocessing.connectors.operations import (
 # measure
 # distance
 from geoformat_lib.geoprocessing.measure.distance import (
-    euclidean_distance,
-    manhattan_distance,
-    point_vs_segment_distance,
-    euclidean_distance_point_vs_segment
+    euclidean_distance
 )
 # length
-from geoformat_lib.geoprocessing.measure.length import segment_length
-from geoformat_lib.geoprocessing.length import geometry_length
 
 # area
-from geoformat_lib.geoprocessing.measure.area import shoelace_formula
-from geoformat_lib.geoprocessing.area import geometry_area
 
 # line merge
-from geoformat_lib.geoprocessing.line_merge import line_merge
 
 # split
-from geoformat_lib.geoprocessing.split import (
-    segment_split_by_point,
-    linestring_split_by_point
-)
 
 # geoparameters -> lines
 from geoformat_lib.geoprocessing.geoparameters.lines import (
     line_parameters,
     perpendicular_line_parameters_at_point,
-    point_at_distance_with_line_parameters,
-    crossing_point_from_lines_parameters
+    point_at_distance_with_line_parameters
 )
 
 # boundaries
-from geoformat_lib.geoprocessing.geoparameters import boundaries
 
 # geoparameters -> bbox
 from geoformat_lib.geoprocessing.geoparameters.bbox import (
-    bbox_union,
-    extent_bbox,
-    point_bbox_position
+    bbox_union
 )
 
 # bbox conversion
-from geoformat_lib.conversion.bbox_conversion import (
-    envelope_to_bbox,
-    bbox_to_envelope,
-    bbox_extent_to_2d_bbox_extent
-)
 
 # bytes conversion
-from geoformat_lib.conversion.bytes_conversion import (
-    int_to_4_bytes_integer,
-    float_to_double_8_bytes_array,
-    coordinates_list_to_bytes,
-    double_8_bytes_to_float,
-    integer_4_bytes_to_int
-)
 
 # coordinates conversion
-from geoformat_lib.conversion.coordinates_conversion import (
-    format_coordinates,
-    coordinates_to_2d_coordinates
-)
 
 # geolayer conversion
-from geoformat_lib.conversion.geolayer_conversion import (
-    multi_geometry_to_single_geometry_geolayer,
-    geolayer_to_2d_geolayer
-)
 
 # geometry conversion
 from geoformat_lib.conversion.geometry_conversion import (
-    geometry_type_to_2d_geometry_type,
-    geometry_to_2d_geometry,
-    geometry_to_geometry_collection,
-    multi_geometry_to_single_geometry,
     ogr_geometry_to_geometry,
-    geometry_to_ogr_geometry,
-    geometry_to_wkb,
-    wkb_to_geometry,
-    wkt_to_geometry,
-    geometry_to_wkt,
-    force_rhr,
-    geometry_to_bbox
+    geometry_to_ogr_geometry
 )
 
 # precision tolerance conversion
-from geoformat_lib.conversion.precision_tolerance_conversion import (
-    deduce_rounding_value_from_float,
-    deduce_precision_from_round
-)
 
 # segment conversion
-from geoformat_lib.conversion.segment_conversion import (
-    segment_list_to_linestring
-)
 
 # database operation
-from geoformat_lib.db.db_request import (
-    sql,
-    sql_select_to_geolayer
-)
 
 # fields conversion
-from geoformat_lib.conversion.fields_conversion import (
-    features_fields_type_scan,
-    fields_scan_to_fields_metadata
-)
 
 # geometry conversion
 from geoformat_lib.conversion.geometry_conversion import (
-    bbox_extent_to_2d_bbox_extent,
-    geometry_type_to_2d_geometry_type,
-    geometry_to_2d_geometry,
     geometry_to_geometry_collection
 )
 
 # data printing
-from geoformat_lib.explore_data.print_data import (
-    get_features_data_table_line,
-    print_features_data_table,
-    get_metadata_field_table_line,
-    print_metadata_field_table
-)
 # random geometries
-from geoformat_lib.explore_data.random_geometry import (
-    random_point,
-    random_segment,
-    random_bbox
-)
 
 # grid index
 from geoformat_lib.index.geometry.grid import (
     bbox_to_g_id,
-    point_to_g_id,
-    g_id_to_bbox,
-    g_id_to_point,
-    g_id_neighbor_in_grid_index,
     create_grid_index
 )
 
 # driver
-from geoformat_lib.driver.ogr.ogr_driver import (
-    ogr_layer_to_geolayer,
-    ogr_layers_to_geocontainer,
-    geolayer_to_ogr_layer,
-    geocontainer_to_ogr_format
-)
 
 __version__ = 20201020
 
@@ -1192,40 +1084,6 @@ def union_by_split(geometry_list, split_factor=2):
 
         else:
             return geometry_list[0]
-
-
-def grid_index_to_geolayer(grid_index, name='grid_index', crs=None, features_serialize=False):
-    geolayer = {'features': {}, 'metadata': {'name': name, 'geometry_ref': {'type': 'Polygon'}, }}
-
-    if crs:
-        geolayer['metadata']['geometry_ref']['crs'] = crs
-
-    # create field
-    geolayer['metadata']['fields'] = {'g_id': {'type': 4, 'width': 254, 'precision': 0, 'index': 0},
-                                      'i_feat_list': {'type': 1, 'width': 0, 'precision': 0, 'index': 1}}
-    # add feature
-    for i_feat, g_id in enumerate(grid_index['index']):
-        feature = {
-            'attributes': {'g_id': g_id, 'i_feat_list': grid_index['index'][g_id]},
-            'geometry': {
-                'type': 'Polygon',
-                'coordinates': bbox_to_polygon_coordinates(
-                    g_id_to_bbox(
-                        g_id,
-                        mesh_size=grid_index['metadata']['mesh_size'],
-                        x_grid_origin=grid_index['metadata']['x_grid_origin'],
-                        y_grid_origin=grid_index['metadata']['y_grid_origin']
-                    )
-                )
-            }
-        }
-
-        if features_serialize:
-            feature = str(feature)
-
-        geolayer['features'][i_feat] = feature
-
-    return geolayer
 
 
 def create_pk(geolayer, pk_field_name):

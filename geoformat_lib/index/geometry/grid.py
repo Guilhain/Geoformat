@@ -1,6 +1,7 @@
+from geoformat import bbox_to_polygon_coordinates
 from geoformat_lib.geoprocessing.geoparameters.bbox import point_bbox_position
 from geoformat_lib.geoprocessing.connectors.operations import coordinates_to_bbox
-
+from geoformat_lib.conversion.feature_conversion import feature_serialize
 
 ########################################################################################################################
 #
@@ -306,3 +307,47 @@ def create_grid_index(geolayer, mesh_size=None, x_grid_origin=0, y_grid_origin=0
                 index_dict['index'][g_id] = [i_feat]
 
     return index_dict
+
+
+def grid_index_to_geolayer(grid_index, name='grid_index', crs=None, features_serialize=False):
+    """
+    Create geolayer associate to grid index.
+
+    :param grid_index: reference grid index
+    :param name: name of geolayer
+    :param crs: coordinates reference system
+    :param features_serialize: True feature will be serialized / False feature are not serializes
+    :return:  geolayer associate to grid index
+    """
+
+    geolayer = {'features': {}, 'metadata': {'name': name, 'geometry_ref': {'type': 'Polygon'}, }}
+
+    if crs:
+        geolayer['metadata']['geometry_ref']['crs'] = crs
+
+    # create field
+    geolayer['metadata']['fields'] = {'g_id': {'type': 'String', 'width': 254, 'index': 0},
+                                      'i_feat_list': {'type': 'Integer', 'index': 1}}
+    # add feature
+    for i_feat, g_id in enumerate(grid_index['index']):
+        feature = {
+            'attributes': {'g_id': g_id, 'i_feat_list': grid_index['index'][g_id]},
+            'geometry': {
+                'type': 'Polygon',
+                'coordinates': bbox_to_polygon_coordinates(
+                    g_id_to_bbox(
+                        g_id,
+                        mesh_size=grid_index['metadata']['mesh_size'],
+                        x_grid_origin=grid_index['metadata']['x_grid_origin'],
+                        y_grid_origin=grid_index['metadata']['y_grid_origin']
+                    )
+                )
+            }
+        }
+
+        if features_serialize:
+            feature = feature_serialize(feature)
+
+        geolayer['features'][i_feat] = feature
+
+    return geolayer

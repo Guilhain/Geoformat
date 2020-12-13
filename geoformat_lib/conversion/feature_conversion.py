@@ -5,6 +5,14 @@ from geoformat_lib.conversion.geometry_conversion import (
 
 
 def feature_serialize(feature):
+    """
+    Serialize feature.
+        "attributes" are converted to string. TODO serialize in bytes.
+        "geometry' are converted to WKB.
+
+    :param feature: feature that we want to convert
+    :return: feature serialized
+    """
     serialized_feature = {}
     if 'attributes' in feature:
         serialized_feature["attributes"] = str(feature['attributes'])
@@ -16,6 +24,13 @@ def feature_serialize(feature):
 
 
 def feature_deserialize(serialized_feature, bbox=True):
+    """
+    Convert serialized feature to non serialized feature
+
+    :param serialized_feature: feature serialized
+    :param bbox: True if you want to add bbox information geometry key
+    :return: non serialized geometry
+    """
     feature = {}
     if "attributes" in serialized_feature:
         feature["attributes"] = eval(serialized_feature["attributes"])
