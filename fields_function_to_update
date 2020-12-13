@@ -1,4 +1,4 @@
-- field_statistics (need tests)
-- grid_index_to_geolayer (need tests)
+- field_statistics (need tests / check import and setup.py)
+- grid_index_to_geolayer (need tests / )
 - ogr_layer_to_geolayer
 - geolayer_to_ogr_layer
