@@ -219,26 +219,7 @@ from geoformat_lib.driver.ogr.ogr_driver import (
 
 __version__ = 20201210
 
-DATA_TYPE = {
-    "OFSTBoolean": 1,
-    "OFSTFloat32": 3,
-    "OFSTInt16": 2,
-    "OFSTNone": 0,
-    "OFTBinary": 8,
-    "OFTDate": 9,
-    "OFTDateTime": 11,
-    "OFTInteger": 0,
-    "OFTInteger64": 12,
-    "OFTInteger64List": 13,
-    "OFTIntegerList": 1,
-    "OFTReal": 2,
-    "OFTRealList": 3,
-    "OFTString": 4,
-    "OFTStringList": 5,
-    "OFTTime": 10,
-    "OFTWideString": 6,
-    "OFTWideStringList": 7
-}
+
 
 
 def version(version_value=__version__, verbose=True):
