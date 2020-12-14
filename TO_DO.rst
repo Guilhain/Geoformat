@@ -21,6 +21,22 @@ a geometry name must be agnostic. it is always tested in uppercase and is restit
 - 'MultiPolygon',
 - 'GeometryCollection'
 
+DATA OR ATTRIBUTES
+------------------
+
+        | type          | width    | precision | index    |
+        +===============+==========+===========+==========+
+        | 'Integer'     | None     | None      | Optional |
+        | 'IntegerList' | None     | None      | Optional |
+        | 'Real'        | Required | Required  | Optional |
+        | 'RealList'    | Required | Required  | Optional |
+        | 'String'      | Required | None      | Optional |
+        | 'StringList'  | Required | None      | Optional |
+        | 'Binary'      | None     | None      | Optional |
+        | 'Date'        | None     | None      | Optional |
+        | 'Time'        | None     | None      | Optional |
+        | 'DateTime'    | None     | None      | Optional |
+        | 'Boolean'     | None     | None      | Optional |
 
 Active Branch
 =============
