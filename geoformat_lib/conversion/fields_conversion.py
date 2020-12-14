@@ -68,6 +68,9 @@ ogr_cod_field_type_to_geoformat_field_type = {
     11: 'DateTime'
 }
 
+field_metadata_width_required = {'Real', 'RealList', 'String', 'StringList'}
+field_metadata_precision_required = {'Real', 'RealList'}
+
 
 def features_geometry_ref_scan(
         geolayer_or_feature_list,
@@ -773,7 +776,6 @@ def fields_scan_to_fields_metadata(fields_scan):
         | 'Time'        | None     | None      | Optional |
         | 'DateTime'    | None     | None      | Optional |
         | 'Boolean'     | None     | None      | Optional |
-
 
         example :
             field_metadata  = {
