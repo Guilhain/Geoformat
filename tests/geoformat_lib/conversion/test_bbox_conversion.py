@@ -1,7 +1,8 @@
 from geoformat_lib.conversion.bbox_conversion import (
     envelope_to_bbox,
     bbox_to_envelope,
-    bbox_extent_to_2d_bbox_extent
+    bbox_extent_to_2d_bbox_extent,
+    bbox_to_polygon_coordinates
 )
 
 from tests.test_all import test_function
@@ -71,6 +72,12 @@ bbox_extent_to_2d_bbox_extent_parameters = {
     },
 }
 
+bbox_to_polygon_coordinates_parameters = {
+    0: {
+        'bbox': (-10, -10, 10, 10),
+        'return_value': [[[-10, -10], [-10, 10],  [10, 10], [10, -10], [-10, -10]]]
+    },
+}
 # bbox_to_envelope
 print(test_function(bbox_to_envelope, bbox_to_envelope_parameters))
 
@@ -79,3 +86,6 @@ print(test_function(envelope_to_bbox, envelope_to_bbox_parameters))
 
 # bbox_extent_to_2d_bbox_extent
 print(test_function(bbox_extent_to_2d_bbox_extent, bbox_extent_to_2d_bbox_extent_parameters))
+
+# bbox_to_polygon_coordinates
+print(test_function(bbox_to_polygon_coordinates, bbox_to_polygon_coordinates_parameters))

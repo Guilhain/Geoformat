@@ -39,3 +39,15 @@ def bbox_extent_to_2d_bbox_extent(bbox_extent):
     bbox = (bbox_extent[0], bbox_extent[1], bbox_extent[mid_idx], bbox_extent[mid_idx + 1])
 
     return bbox
+
+
+def bbox_to_polygon_coordinates(bbox):
+    """
+    This function send polygon coordinates from a gives bbox
+
+    :param bbox: input bbox
+    :return: polygon coordinates
+    """
+    (x_min, y_min, x_max, y_max) = bbox
+
+    return [[[x_min, y_min], [x_min, y_max], [x_max, y_max], [x_max, y_min], [x_min, y_min]]]

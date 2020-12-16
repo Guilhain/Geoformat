@@ -114,7 +114,8 @@ from geoformat_lib.geoprocessing.geoparameters.bbox import (
 from geoformat_lib.conversion.bbox_conversion import (
     envelope_to_bbox,
     bbox_to_envelope,
-    bbox_extent_to_2d_bbox_extent
+    bbox_extent_to_2d_bbox_extent,
+    bbox_to_polygon_coordinates
 )
 
 # bytes conversion
@@ -931,15 +932,7 @@ def reproject_geolayer(geolayer, out_crs, in_crs=None, bbox_extent=True):
     return geolayer
 
 
-def bbox_to_polygon_coordinates(bbox):
-    """
-    This function send polygon coordinates from a gives bbox
-    :param bbox:
-    :return:
-    """
-    (x_min, y_min, x_max, y_max) = bbox
 
-    return [[(x_min, y_min), (x_min, y_max), (x_max, y_max), (x_max, y_min), (x_min, y_min)]]
 
 
 def union_by_split(geometry_list, split_factor=2):
