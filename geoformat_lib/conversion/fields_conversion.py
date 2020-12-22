@@ -1,5 +1,6 @@
 import copy
 import datetime
+import string
 
 from geoformat_lib.conf.format_variable import value_to_iterable_value
 
@@ -43,7 +44,7 @@ recast_black_list = {
     'IntegerList': {'Real', 'Integer', 'Binary', 'Date', 'Time', 'DateTime', 'Boolean'},
     'Real': {'Binary', 'Date', 'Time', 'DateTime'},
     'RealList': {'Integer', 'Real', 'Binary', 'Date', 'Time', 'DateTime', 'Boolean'},
-    'String': {'Binary', 'Date', 'Time', 'DateTime'},
+    'String': {'Date', 'Time', 'DateTime'},
     'StringList': {'Integer', 'Real', 'Binary', 'Date', 'Time', 'DateTime', 'Boolean'},
     'Date': {'Integer', 'IntegerList', 'Real', 'RealList', 'Binary', 'Time', 'DateTime'},
     'Time': {'Integer', 'IntegerList', 'Real', 'RealList', 'Binary', 'Date', 'DateTime'},
@@ -866,6 +867,17 @@ def recast_field(
     :return: field recasted on geolayer
     """
 
+    def is_hexadecimal(s):
+        """
+        Check if input string value is hexadecimal or not
+
+        :param s:
+        :return:
+        """
+        hex_digits = set(string.hexdigits)
+        # if s is long, then it is faster to check against a set
+        return all(c in hex_digits for c in s)
+
     def recast_value(
             field_value,
             recast_value_to_python_type,
@@ -901,7 +913,14 @@ def recast_field(
                     # recast value
                     if field_value_type != recast_value_to_python_type:
                         if recast_value_to_python_type is bytes and field_value_type is str:
-                            field_value = eval(field_value)
+                            # if field_value is hexadecimal we convert it to bytes
+                            if is_hexadecimal(field_value):
+                                field_value = bytes.fromhex(field_value)
+                            else:
+                                field_value = eval(field_value)
+                        elif recast_value_to_python_type is str and field_value_type is bytes:
+                            # recast bytes to hexadecimal string
+                            field_value = field_value.hex()
                         elif recast_value_to_python_type is datetime.date and field_value_type is datetime.datetime:
                             field_value = field_value.date()
                         elif recast_value_to_python_type is datetime.time and field_value_type is datetime.datetime:
@@ -979,19 +998,25 @@ def recast_field(
                 raise Exception(
                     "resize_precision must be filled for {data_type} type".format(
                         data_type=output_field_metadata['type']))
-    # index
-    if reindex is not None:
-        output_field_metadata = update_field_index(
-            fields_metadata=output_field_metadata,
-            field_name=field_name_to_recast,
-            new_index=reindex
-        )
+
+    # add index if exists
+    if 'index' in input_field_metadata:
+        output_field_metadata['index'] = input_field_metadata['index']
 
     # write output metadata in geolayer_to_recast
     if input_field_metadata != output_field_metadata:
         geolayer_to_recast['metadata']['fields'][field_name_to_recast] = output_field_metadata
 
-    # rename field
+    # re index
+    if reindex is not None:
+        output_fields_metadata = update_field_index(
+            fields_metadata=geolayer_to_recast['metadata']['fields'],
+            field_name=field_name_to_recast,
+            new_index=reindex
+        )
+        geolayer_to_recast['metadata']['fields'] = output_fields_metadata
+
+    # rename field in metadata
     if rename_to is not None:
         if rename_to in geolayer_to_recast['metadata']['fields']:
             raise Exception('field {rename_to} still exists on geolayer'.format(rename_to=rename_to))
@@ -999,6 +1024,7 @@ def recast_field(
             geolayer_to_recast['metadata']['fields'][rename_to] = geolayer_to_recast['metadata']['fields'][
                 field_name_to_recast]
             del geolayer_to_recast['metadata']['fields'][field_name_to_recast]
+
 
     # define python type to recast
     recast_to_python_type = geoformat_field_type_to_python_type[output_field_metadata['type']]
@@ -1034,6 +1060,7 @@ def recast_field(
                         else:
                             feature_field_name_value = [feature_field_name_value]
 
+
                 # recast value(s)
                 feature_field_name_value = recast_value(field_value=feature_field_name_value,
                                                         recast_value_to_python_type=recast_to_python_type,
@@ -1043,6 +1070,11 @@ def recast_field(
 
                 # saving recasting data
                 feature['attributes'][field_name_to_recast] = feature_field_name_value
+
+                # update field_name change
+                if rename_to is not None:
+                    feature['attributes'][rename_to] = feature['attributes'][field_name_to_recast]
+                    del feature['attributes'][field_name_to_recast]
 
     return geolayer_to_recast
 
@@ -1106,7 +1138,7 @@ def feature_list_to_geolayer(
     :param geometry_type_filter: keep only features with geometry type in this variable (can be a list).
     :param bbox_filter: keep only feature that intersects bbox (can be a list of bbox).
     :param bbox_extent: add "bbox" key in each features and "extent" key in geometry metadata.
-    :param crs: coordinates spatila reference for geolayer.
+    :param crs: coordinates spatial reference for geolayer.
     :param serialize: True if features in geolayer are serialized (can reduce performance) / False if not.
     :return: Return geolayer that contains features in feature_list depending on the options specified at the start
     of this function.
