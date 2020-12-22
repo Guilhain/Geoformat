@@ -647,7 +647,7 @@ def wkb_to_geometry(wkb_geometry, bbox=True):
     elif geometry_endian_b == 1:
         endian_big = False
     else:
-        raise ValueError('wkb format must begin by \x00 for BIG or \x01 for LITTLE endian')
+        raise ValueError('wkb format must begin by "\x00" for BIG or "\x01" for LITTLE endian')
     # get geotype of geometry
     geo_type_b = wkb_geometry[1:5]
     if endian_big is False:
