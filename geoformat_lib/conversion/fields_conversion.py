@@ -73,6 +73,18 @@ field_metadata_width_required = {'Real', 'RealList', 'String', 'StringList'}
 field_metadata_precision_required = {'Real', 'RealList'}
 
 
+def is_hexadecimal(s):
+    """
+    Check if input string value is hexadecimal or not
+
+    :param s:
+    :return:
+    """
+    hex_digits = set(string.hexdigits)
+    # if s is long, then it is faster to check against a set
+    return all(c in hex_digits for c in s)
+
+
 def features_geometry_ref_scan(
         geolayer_or_feature_list,
         geometry_type_filter=None,
@@ -373,6 +385,12 @@ def features_fields_type_scan(
                                                        field_value=value,
                                                        field_try_to_force_type=field_try_to_force_type)
 
+                # define if str is always hexadecimal
+                if isinstance(value, str):
+                    if field_dict['str_is_always_hexadecimal'] is None or \
+                            field_dict['str_is_always_hexadecimal'] is True:
+                        field_dict['str_is_always_hexadecimal'] = is_hexadecimal(value)
+
                 # Define width
                 width_value = len(str(value))
                 if width_value > field_dict["field_width"]:
@@ -451,6 +469,7 @@ def features_fields_type_scan(
                             "field_recast": False,
                             "native_type": set(),
                             "force_type": False,
+                            "str_is_always_hexadecimal": None
                         }
                         # if we create a new field_name in dict not at first feature that means
                         # that for the previous entities the value of the field was None.
@@ -866,17 +885,6 @@ def recast_field(
     :param reindex: if you want to change field index position enter new index.
     :return: field recasted on geolayer
     """
-
-    def is_hexadecimal(s):
-        """
-        Check if input string value is hexadecimal or not
-
-        :param s:
-        :return:
-        """
-        hex_digits = set(string.hexdigits)
-        # if s is long, then it is faster to check against a set
-        return all(c in hex_digits for c in s)
 
     def recast_value(
             field_value,
