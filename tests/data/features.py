@@ -106,7 +106,7 @@ feature_structure_alpha_3 = {
             # missing intentionaly field_date
             "field_time": time_value,
             "field_datetime": date_time_value,
-            "field_binary": None,
+            "field_binary": '000000000140eff36b0a3d70a440bde68b020c49ba',
             "field_boolean": 1,
             "field_none": "NULL",
     }
@@ -665,7 +665,3 @@ feature_list_geometry_only_with_all_geometries = [
     feature_geometry_only_collection_with_empty_geometries
 ]
 feature_list_structure_alpha = [feature_structure_alpha_1, feature_structure_alpha_2, feature_structure_alpha_3]
-
-if __name__ == '__main__':
-    import geoformat
-    print(geoformat.geometry_to_bbox(feature_dpt_data_and_geometry_d['geometry']))
