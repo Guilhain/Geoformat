@@ -1421,7 +1421,7 @@ features_fields_type_scan_parameters = {
                 "field_recast": True,
                 "native_type": {str, bytes},
                 "force_type": True,
-                "str_is_always_hexadecimal": True,
+                "str_is_always_hexadecimal": False,
                 "field_delete": False
             }
         },
@@ -1487,7 +1487,7 @@ features_fields_type_scan_parameters = {
                 "field_index": 1,
                 "field_recast": True,
                 "native_type": {str, int, float},
-                "str_is_always_hexadecimal": None,
+                "str_is_always_hexadecimal": False,
                 "force_type": True,
                 "field_delete": False
             },
@@ -1504,7 +1504,7 @@ features_fields_type_scan_parameters = {
                 "field_index": 2,
                 "field_recast": True,
                 "native_type": {str, int},
-                "str_is_always_hexadecimal": None,
+                "str_is_always_hexadecimal": False,
                 "force_type": True,
                 "field_delete": False
             },
@@ -1521,7 +1521,7 @@ features_fields_type_scan_parameters = {
                 "field_index": 3,
                 "field_recast": True,
                 "native_type": {str, int},
-                "str_is_always_hexadecimal": None,
+                "str_is_always_hexadecimal": False,
                 "force_type": True,
                 "field_delete": False
             },
@@ -1573,7 +1573,7 @@ features_fields_type_scan_parameters = {
                 "field_recast": True,
                 "native_type": {str, datetime.time},
                 "force_type": True,
-                "str_is_always_hexadecimal": None,
+                "str_is_always_hexadecimal": False,
                 "field_delete": False
             },
             "field_binary": {
@@ -1590,7 +1590,7 @@ features_fields_type_scan_parameters = {
                 "field_recast": True,
                 "native_type": {str, bytes},
                 "force_type": True,
-                "str_is_always_hexadecimal": True,
+                "str_is_always_hexadecimal": False,
                 "field_delete": False
             },
             "field_boolean": {
@@ -1910,7 +1910,7 @@ features_fields_type_scan_parameters = {
                 "not_none_value": True,
                 "field_recast": True,
                 "native_type": {str, int, float},
-                "str_is_always_hexadecimal": None,
+                "str_is_always_hexadecimal": False,
                 "force_type": False,
                 "field_delete": False
             },
@@ -1927,7 +1927,7 @@ features_fields_type_scan_parameters = {
                 "field_recast": True,
                 "native_type": {str, int},
                 "force_type": False,
-                "str_is_always_hexadecimal": None,
+                "str_is_always_hexadecimal": False,
                 "field_delete": False
             },
             "field_real_list": {
@@ -1943,7 +1943,7 @@ features_fields_type_scan_parameters = {
                 "field_recast": True,
                 "native_type": {str, int},
                 "force_type": False,
-                "str_is_always_hexadecimal": None,
+                "str_is_always_hexadecimal": False,
                 "field_delete": False
             },
             "field_string": {
@@ -1959,7 +1959,7 @@ features_fields_type_scan_parameters = {
                 "field_recast": True,
                 "native_type": {str, datetime.datetime},
                 "force_type": False,
-                "str_is_always_hexadecimal": None,
+                "str_is_always_hexadecimal": False,
                 "field_delete": False
             },
             "field_date": {
@@ -1991,6 +1991,7 @@ features_fields_type_scan_parameters = {
                 "field_recast": True,
                 "native_type": {str, datetime.time},
                 "force_type": False,
+                "str_is_always_hexadecimal": False,
                 "field_delete": False
             },
             "field_binary": {
@@ -2006,7 +2007,7 @@ features_fields_type_scan_parameters = {
                 "field_recast": True,
                 "native_type": {str, bytes},
                 "force_type": False,
-                "str_is_always_hexadecimal": None,
+                "str_is_always_hexadecimal": False,
                 "field_delete": False
             },
             "field_boolean": {
@@ -2038,7 +2039,7 @@ features_fields_type_scan_parameters = {
                 "field_recast": False,
                 "native_type": {str},
                 "force_type": False,
-                "str_is_always_hexadecimal": None,
+                "str_is_always_hexadecimal": False,
                 "field_delete": False
             },
             "field_string_list": {
@@ -2054,7 +2055,7 @@ features_fields_type_scan_parameters = {
                 "field_recast": False,
                 "native_type": {str},
                 "force_type": False,
-                "str_is_always_hexadecimal": None,
+                "str_is_always_hexadecimal": False,
                 "field_delete": False
             },
             "field_datetime": {
@@ -2163,7 +2164,7 @@ features_fields_type_scan_parameters = {
                 "field_recast": False,
                 "native_type": {str},
                 "force_type": True,
-                "str_is_always_hexadecimal": None,
+                "str_is_always_hexadecimal": False,
                 "field_delete": False
             },
             "field_string_list": {
@@ -2180,7 +2181,7 @@ features_fields_type_scan_parameters = {
                 "field_recast": False,
                 "native_type": {str},
                 "force_type": True,
-                "str_is_always_hexadecimal": None,
+                "str_is_always_hexadecimal": False,
                 "field_delete": False
             },
             "field_none": {
@@ -2322,6 +2323,7 @@ features_fields_type_scan_parameters = {
                 "field_recast": True,
                 "native_type": {str, int, float},
                 "force_type": False,
+                "str_is_always_hexadecimal": False,
                 "field_delete": False
             },
             "field_real": {
@@ -2337,6 +2339,7 @@ features_fields_type_scan_parameters = {
                 "field_recast": True,
                 "native_type": {str, int},
                 "force_type": False,
+                "str_is_always_hexadecimal": False,
                 "field_delete": False
             },
             "field_real_list": {
@@ -2352,6 +2355,7 @@ features_fields_type_scan_parameters = {
                 "field_recast": True,
                 "native_type": {str, int},
                 "force_type": False,
+                "str_is_always_hexadecimal": False,
                 "field_delete": False
             },
             "field_string": {
@@ -2367,6 +2371,7 @@ features_fields_type_scan_parameters = {
                 "field_recast": True,
                 "native_type": {str, datetime.datetime},
                 "force_type": False,
+                "str_is_always_hexadecimal": False,
                 "field_delete": False
             },
             "field_date": {
@@ -2382,6 +2387,7 @@ features_fields_type_scan_parameters = {
                 "field_recast": False,
                 "native_type": {datetime.date},
                 "force_type": False,
+                "str_is_always_hexadecimal": None,
                 "field_delete": False
             },
             "field_time": {
@@ -2397,6 +2403,7 @@ features_fields_type_scan_parameters = {
                 "field_recast": True,
                 "native_type": {str, datetime.time},
                 "force_type": False,
+                "str_is_always_hexadecimal": False,
                 "field_delete": False
             },
             "field_binary": {
@@ -2412,7 +2419,7 @@ features_fields_type_scan_parameters = {
                 "field_recast": True,
                 "native_type": {str, bytes},
                 "force_type": False,
-                "str_is_always_hexadecimal": None,
+                "str_is_always_hexadecimal": False,
                 "field_delete": False
             },
             "field_boolean": {
@@ -2444,7 +2451,7 @@ features_fields_type_scan_parameters = {
                 "field_recast": False,
                 "native_type": {str},
                 "force_type": False,
-                "str_is_always_hexadecimal": None,
+                "str_is_always_hexadecimal": False,
                 "field_delete": False
             },
             "field_string_list": {
@@ -2460,7 +2467,7 @@ features_fields_type_scan_parameters = {
                 "field_recast": False,
                 "native_type": {str},
                 "force_type": False,
-                "str_is_always_hexadecimal": None,
+                "str_is_always_hexadecimal": False,
                 "field_delete": False
             },
             "field_datetime": {
