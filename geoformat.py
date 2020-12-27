@@ -221,8 +221,6 @@ from geoformat_lib.driver.ogr.ogr_driver import (
 __version__ = 20201210
 
 
-
-
 def version(version_value=__version__, verbose=True):
     version_dev = 'Alpha'
     if verbose:
