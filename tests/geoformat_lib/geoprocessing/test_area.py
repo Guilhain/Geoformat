@@ -78,5 +78,12 @@ geometry_area_parameters = {
     },
 }
 
-# geometry_area
-print(test_function(geometry_area, geometry_area_parameters))
+
+def test_all():
+    # geometry_area
+    print(test_function(geometry_area, geometry_area_parameters))
+
+
+if __name__ == '__main__':
+    test_all()
+

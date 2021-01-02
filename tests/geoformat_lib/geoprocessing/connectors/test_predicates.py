@@ -571,26 +571,31 @@ point_position_segment_parameters = {
 }
 
 
-# point_intersects_point
-print(test_function(point_intersects_point, point_intersects_point_parameters))
+def test_all():
+    # point_intersects_point
+    print(test_function(point_intersects_point, point_intersects_point_parameters))
 
-# point_intersects_segment
-print(test_function(point_intersects_segment, point_intersects_segment_parameters))
+    # point_intersects_segment
+    print(test_function(point_intersects_segment, point_intersects_segment_parameters))
 
-# point_intersects_bbox
-print(test_function(point_intersects_bbox, point_intersects_bbox_parameters))
+    # point_intersects_bbox
+    print(test_function(point_intersects_bbox, point_intersects_bbox_parameters))
 
-# segment_intersects_segment
-print(test_function(segment_intersects_segment, segment_intersects_segment_parameters))
+    # segment_intersects_segment
+    print(test_function(segment_intersects_segment, segment_intersects_segment_parameters))
 
-# segment_intersects_bbox
-print(test_function(segment_intersects_bbox, segment_intersects_bbox_parameters))
+    # segment_intersects_bbox
+    print(test_function(segment_intersects_bbox, segment_intersects_bbox_parameters))
 
-# bbox_intersects_bbox
-print(test_function(bbox_intersects_bbox, bbox_intersects_bbox_parameters))
+    # bbox_intersects_bbox
+    print(test_function(bbox_intersects_bbox, bbox_intersects_bbox_parameters))
 
-# ccw_or_cw_segments
-print(test_function(ccw_or_cw_segments, ccw_or_cw_segments_parameters))
+    # ccw_or_cw_segments
+    print(test_function(ccw_or_cw_segments, ccw_or_cw_segments_parameters))
 
-# point_position_segment
-print(test_function(point_position_segment, point_position_segment_parameters))
+    # point_position_segment
+    print(test_function(point_position_segment, point_position_segment_parameters))
+
+
+if __name__ == '__main__':
+    test_all()

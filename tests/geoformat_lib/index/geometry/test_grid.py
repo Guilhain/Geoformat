@@ -982,43 +982,48 @@ def test_alea_bbox_to_g_id_to_bbox(nb_iteration):
     return True
 
 
-# bbox_to_g_id
-print(test_function(bbox_to_g_id, bbox_to_g_id_parameters))
+def test_all():
+    # bbox_to_g_id
+    print(test_function(bbox_to_g_id, bbox_to_g_id_parameters))
 
-# point_to_g_id
-print(test_function(point_to_g_id, point_to_g_id_parameters))
+    # point_to_g_id
+    print(test_function(point_to_g_id, point_to_g_id_parameters))
 
-# g_id_to_bbox
-print(test_function(g_id_to_bbox, g_id_to_bbox_parameters))
+    # g_id_to_bbox
+    print(test_function(g_id_to_bbox, g_id_to_bbox_parameters))
 
-# g_id_to_point
-print(test_function(g_id_to_point, g_id_to_point_parameters))
+    # g_id_to_point
+    print(test_function(g_id_to_point, g_id_to_point_parameters))
 
-# g_id_neighbor_in_grid_index
-print(test_function(g_id_neighbor_in_grid_index, g_id_neighbor_in_grid_index_parameters))
+    # g_id_neighbor_in_grid_index
+    print(test_function(g_id_neighbor_in_grid_index, g_id_neighbor_in_grid_index_parameters))
 
-#  create_grid_index
-print(test_function(create_grid_index, create_grid_index_parameters))
-
-
-iteration = 1000000
-alea_point_to_g_id_to_bbox = test_alea_point_to_g_id_to_bbox(nb_iteration=iteration)
-if alea_point_to_g_id_to_bbox:
-    print('Func test point_to_g_id / g_id_to_bbox / point_intersect_bbox OK')
-else:
-    print('Func test point_to_g_id / g_id_to_bbox / point_intersect_bbox NOK')
-
-iteration = 10000
-alea_bbox_to_g_id_to_bbox = test_alea_segment_to_g_id_to_bbox(nb_iteration=iteration)
-if alea_bbox_to_g_id_to_bbox:
-    print('Func test segment_to_bbox / bbox_to_g_id / g_id_to_bbox / bbox_intersects_bbox OK')
-else:
-    print('Func segment_to_bbox/ test bbox_to_g_id / g_id_to_bbox / bbox_intersects_bbox NOK')
+    #  create_grid_index
+    print(test_function(create_grid_index, create_grid_index_parameters))
 
 
-iteration = 10000
-alea_bbox_to_g_id_to_bbox = test_alea_bbox_to_g_id_to_bbox(nb_iteration=iteration)
-if alea_bbox_to_g_id_to_bbox:
-    print('Func test bbox_to_g_id / g_id_to_bbox / bbox_intersects_bbox OK')
-else:
-    print('Func test bbox_to_g_id / g_id_to_bbox / bbox_intersects_bbox NOK')
+    iteration = 1000000
+    alea_point_to_g_id_to_bbox = test_alea_point_to_g_id_to_bbox(nb_iteration=iteration)
+    if alea_point_to_g_id_to_bbox:
+        print('Func test point_to_g_id / g_id_to_bbox / point_intersect_bbox OK')
+    else:
+        print('Func test point_to_g_id / g_id_to_bbox / point_intersect_bbox NOK')
+
+    iteration = 10000
+    alea_bbox_to_g_id_to_bbox = test_alea_segment_to_g_id_to_bbox(nb_iteration=iteration)
+    if alea_bbox_to_g_id_to_bbox:
+        print('Func test segment_to_bbox / bbox_to_g_id / g_id_to_bbox / bbox_intersects_bbox OK')
+    else:
+        print('Func segment_to_bbox/ test bbox_to_g_id / g_id_to_bbox / bbox_intersects_bbox NOK')
+
+
+    iteration = 10000
+    alea_bbox_to_g_id_to_bbox = test_alea_bbox_to_g_id_to_bbox(nb_iteration=iteration)
+    if alea_bbox_to_g_id_to_bbox:
+        print('Func test bbox_to_g_id / g_id_to_bbox / bbox_intersects_bbox OK')
+    else:
+        print('Func test bbox_to_g_id / g_id_to_bbox / bbox_intersects_bbox NOK')
+
+
+if __name__ == '__main__':
+    test_all()

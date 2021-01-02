@@ -71,3 +71,27 @@ if __name__ == '__main__':
     import tests.geoformat_lib.geoprocessing.test_line_merge
     import tests.geoformat_lib.geoprocessing.test_split
     import tests.geoformat_lib.index.geometry.test_grid
+
+    tests.geoformat_lib.conf.test_format_variable.test_all()
+    tests.geoformat_lib.conversion.test_bbox_conversion.test_all()
+    tests.geoformat_lib.conversion.test_coordinates_conversion.test_all()
+    tests.geoformat_lib.conversion.test_feature_conversion.test_all()
+    tests.geoformat_lib.conversion.test_fields_conversion.test_all()
+    tests.geoformat_lib.conversion.test_geometry_conversion.test_all()
+    tests.geoformat_lib.conversion.test_precision_tolerance_conversion.test_all()
+    tests.geoformat_lib.conversion.test_segment_conversion.test_all()
+    tests.geoformat_lib.explore_data.test_print_data.test_all()
+    tests.geoformat_lib.filter.test_feature.test_all()
+    tests.geoformat_lib.geoprocessing.connectors.test_operations.test_all()
+    tests.geoformat_lib.geoprocessing.connectors.test_predicates.test_all()
+    tests.geoformat_lib.geoprocessing.geoparameters.test_bbox.test_all()
+    tests.geoformat_lib.geoprocessing.geoparameters.test_boundaries.test_all()
+    tests.geoformat_lib.geoprocessing.geoparameters.test_lines.test_all()
+    tests.geoformat_lib.geoprocessing.measure.test_area.test_all()
+    tests.geoformat_lib.geoprocessing.measure.test_distance.test_all()
+    tests.geoformat_lib.geoprocessing.measure.test_length.test_all()
+    tests.geoformat_lib.geoprocessing.test_area.test_all()
+    tests.geoformat_lib.geoprocessing.test_length.test_all()
+    tests.geoformat_lib.geoprocessing.test_line_merge.test_all()
+    tests.geoformat_lib.geoprocessing.test_split.test_all()
+    tests.geoformat_lib.index.geometry.test_grid.test_all()

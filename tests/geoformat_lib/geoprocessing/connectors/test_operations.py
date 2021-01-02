@@ -151,14 +151,20 @@ segment_to_bbox_parameters = {
     },
 }
 
-# coordinates_to_point
-print(test_function(coordinates_to_point, coordinates_to_point_parameters))
 
-# coordinates_to_segment
-print(test_function(coordinates_to_segment, coordinates_to_segment_parameters))
+def test_all():
+    # coordinates_to_point
+    print(test_function(coordinates_to_point, coordinates_to_point_parameters))
 
-# coordinates_to_bbox
-print(test_function(coordinates_to_bbox, coordinates_to_bbox_parameters))
+    # coordinates_to_segment
+    print(test_function(coordinates_to_segment, coordinates_to_segment_parameters))
 
-# segment_to_bbox
-print(test_function(segment_to_bbox, segment_to_bbox_parameters))
+    # coordinates_to_bbox
+    print(test_function(coordinates_to_bbox, coordinates_to_bbox_parameters))
+
+    # segment_to_bbox
+    print(test_function(segment_to_bbox, segment_to_bbox_parameters))
+
+
+if __name__ == '__main__':
+    test_all()

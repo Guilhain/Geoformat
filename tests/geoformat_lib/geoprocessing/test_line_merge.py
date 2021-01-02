@@ -346,5 +346,11 @@ line_merge_parameters = {
     }
 }
 
-# line merge
-print(test_function(line_merge, line_merge_parameters))
+
+def test_all():
+    # line merge
+    print(test_function(line_merge, line_merge_parameters))
+
+
+if __name__ == '__main__':
+    test_all()

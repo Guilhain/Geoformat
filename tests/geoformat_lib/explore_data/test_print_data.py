@@ -695,5 +695,11 @@ print_features_data_table_parameters = {
 #     }
 # }
 
-# print_features_data_table
-print(test_function(print_features_data_table, print_features_data_table_parameters))
+
+def test_all():
+    # print_features_data_table
+    print(test_function(print_features_data_table, print_features_data_table_parameters))
+
+
+if __name__ == '__main__':
+    test_all()

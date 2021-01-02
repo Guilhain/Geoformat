@@ -47,5 +47,11 @@ shoelace_formula_parameters = {
     },
 }
 
-# shoelace_formula
-print(test_function(shoelace_formula, shoelace_formula_parameters))
+
+def test_all():
+    # shoelace_formula
+    print(test_function(shoelace_formula, shoelace_formula_parameters))
+
+
+if __name__ == '__main__':
+    test_all()

@@ -102,5 +102,11 @@ value_to_iterable_value_parameters = {
 
 }
 
-# value_to_iterable_value
-print(test_function(value_to_iterable_value, value_to_iterable_value_parameters))
+
+def test_all():
+    # value_to_iterable_value
+    print(test_function(value_to_iterable_value, value_to_iterable_value_parameters))
+
+
+if __name__ == '__main__':
+    test_all()

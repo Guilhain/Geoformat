@@ -63,6 +63,11 @@ segment_length_parameters = {
     }
 }
 
-# segment length
-print(test_function(segment_length, segment_length_parameters))
 
+def test_all():
+    # segment length
+    print(test_function(segment_length, segment_length_parameters))
+
+
+if __name__ == '__main__':
+    test_all()

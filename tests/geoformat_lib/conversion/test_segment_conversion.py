@@ -89,5 +89,11 @@ segment_list_to_linestring_parameters = {
     },
 }
 
-# segment_list_to_linestring
-print(test_function(segment_list_to_linestring, segment_list_to_linestring_parameters))
+
+def test_all():
+    # segment_list_to_linestring
+    print(test_function(segment_list_to_linestring, segment_list_to_linestring_parameters))
+
+
+if __name__ == '__main__':
+    test_all()

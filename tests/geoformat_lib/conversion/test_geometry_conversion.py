@@ -1402,39 +1402,44 @@ geometry_to_bbox_parameters = {
     },
 }
 
-# geometry_type_to_2d_geometry_type
-print(test_function(geometry_type_to_2d_geometry_type, geometry_type_to_2d_geometry_type_parameters))
+def test_all():
 
-# geometry_to_2d_geometry
-print(test_function(geometry_to_2d_geometry, geometry_to_2d_geometry_parameters))
+    # geometry_type_to_2d_geometry_type
+    print(test_function(geometry_type_to_2d_geometry_type, geometry_type_to_2d_geometry_type_parameters))
 
-# geometry_to_geometry_collection
-print(test_function(geometry_to_geometry_collection, geometry_to_geometry_collection_parameters))
+    # geometry_to_2d_geometry
+    print(test_function(geometry_to_2d_geometry, geometry_to_2d_geometry_parameters))
 
-# multi_geometry_to_single_geometry
-print(test_function(multi_geometry_to_single_geometry, multi_geometry_to_single_geometry_parameters))
+    # geometry_to_geometry_collection
+    print(test_function(geometry_to_geometry_collection, geometry_to_geometry_collection_parameters))
 
-# single_geometry_to_multi_geometry
-print(test_function(single_geometry_to_multi_geometry, single_geometry_to_multi_geometry_parameters))
+    # multi_geometry_to_single_geometry
+    print(test_function(multi_geometry_to_single_geometry, multi_geometry_to_single_geometry_parameters))
 
-# geometry_to_multi_geometry
-print(test_function(geometry_to_multi_geometry, geometry_to_multi_geometry_parameters))
+    # single_geometry_to_multi_geometry
+    print(test_function(single_geometry_to_multi_geometry, single_geometry_to_multi_geometry_parameters))
 
-# geometry_to_wkb
-print(test_function(geometry_to_wkb, geometry_to_wkb_parameters))
+    # geometry_to_multi_geometry
+    print(test_function(geometry_to_multi_geometry, geometry_to_multi_geometry_parameters))
 
-# wkb_to_geometry
-print(test_function(wkb_to_geometry, wkb_to_geometry_parameters))
+    # geometry_to_wkb
+    print(test_function(geometry_to_wkb, geometry_to_wkb_parameters))
 
-# geometry_to_wkt
-print(test_function(geometry_to_wkt, geometry_to_wkt_parameters))
+    # wkb_to_geometry
+    print(test_function(wkb_to_geometry, wkb_to_geometry_parameters))
 
-# wkt_to_geometry
-print(test_function(wkt_to_geometry, wkt_to_geometry_parameters))
+    # geometry_to_wkt
+    print(test_function(geometry_to_wkt, geometry_to_wkt_parameters))
 
-# force_rhr
-print(test_function(force_rhr, force_rhr_parameters))
+    # wkt_to_geometry
+    print(test_function(wkt_to_geometry, wkt_to_geometry_parameters))
 
-# geometry_to_bbox_parameters
-print(test_function(geometry_to_bbox, geometry_to_bbox_parameters))
+    # force_rhr
+    print(test_function(force_rhr, force_rhr_parameters))
+
+    # geometry_to_bbox_parameters
+    print(test_function(geometry_to_bbox, geometry_to_bbox_parameters))
+
+if __name__ == '__main__':
+    test_all()
 

@@ -78,8 +78,14 @@ feature_deserialize_parameters = {
     }
 }
 
-# feature_serialize_parameters
-print(test_function(feature_serialize, feature_serialize_parameters))
 
-# feature_deserialize_parameters
-print(test_function(feature_deserialize, feature_deserialize_parameters))
+def test_all():
+    # feature_serialize_parameters
+    print(test_function(feature_serialize, feature_serialize_parameters))
+
+    # feature_deserialize_parameters
+    print(test_function(feature_deserialize, feature_deserialize_parameters))
+
+
+if __name__ == '__main__':
+    test_all()

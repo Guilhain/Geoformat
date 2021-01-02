@@ -682,8 +682,14 @@ linestring_split_by_point_parameters = {
     }
 }
 
-# segment_split_by_point
-print(test_function(segment_split_by_point, segment_split_by_point_parameters))
 
-# linestring_split_by_point
-print(test_function(linestring_split_by_point, linestring_split_by_point_parameters))
+def test_all():
+    # segment_split_by_point
+    print(test_function(segment_split_by_point, segment_split_by_point_parameters))
+
+    # linestring_split_by_point
+    print(test_function(linestring_split_by_point, linestring_split_by_point_parameters))
+
+
+if __name__ == '__main__':
+    test_all()

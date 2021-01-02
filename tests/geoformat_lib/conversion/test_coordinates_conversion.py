@@ -258,8 +258,14 @@ coordinates_to_2d_coordinates_parameters = {
 
 }
 
-# format_coordinates
-print(test_function(format_coordinates, format_coordinates_parameters))
 
-# coordinates_to_2d_coordinates
-print(test_function(coordinates_to_2d_coordinates, coordinates_to_2d_coordinates_parameters))
+def test_all():
+    # format_coordinates
+    print(test_function(format_coordinates, format_coordinates_parameters))
+
+    # coordinates_to_2d_coordinates
+    print(test_function(coordinates_to_2d_coordinates, coordinates_to_2d_coordinates_parameters))
+
+
+if __name__ == '__main__':
+    test_all()

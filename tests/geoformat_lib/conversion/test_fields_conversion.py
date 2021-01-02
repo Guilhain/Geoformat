@@ -10,7 +10,9 @@ from tests.data.geolayers import (
     geolayer_attributes_only_boolean_false,
     geolayer_attributes_to_force_only,
     feature_list_data_and_geometry_geolayer,
-    feature_list_data_and_geometry_serialized_geolayer
+    feature_list_data_and_geometry_serialized_geolayer,
+    geolayer_fields_with_bytes_values,
+    geolayer_fields_with_bytes_values_forced
 )
 
 from tests.data.fields_metadata import (
@@ -25,6 +27,7 @@ from tests.data.features import (
     feature_list_geometry_only,
     feature_list_data_and_geometry,
     feature_list_geometry_only_with_all_geometries,
+    feature_list_bytes_attributes,
     feature_dpt_data_and_geometry_a,
     feature_dpt_data_and_geometry_b,
     feature_dpt_data_and_geometry_c,
@@ -46,7 +49,8 @@ from tests.data.features import (
     feature_geometry_only_collection_with_empty_geometries,
     date_time_value,
     date_value,
-    time_value
+    time_value,
+    feature_attributes_bytes_only_a
 )
 
 from tests.data.coordinates import (
@@ -69,6 +73,14 @@ from geoformat_lib.conversion.fields_conversion import (
     drop_field,
     recast_field
 )
+
+from tests.data.geometries import (
+    POINT_WKB_BIG_ENDIAN,
+    GEOMETRYCOLLECTION_WKB_BIG_ENDIAN,
+    POINT_WKB_HEX_BIG_ENDIAN,
+    GEOMETRYCOLLECTION_WKB_HEX_BIG_ENDIAN
+)
+
 
 
 features_geometry_ref_scan_parameters = {
@@ -208,6 +220,7 @@ geometries_scan_to_metadata_parameters = {
                          "crs": 4326}
     }
 }
+
 
 features_fields_type_scan_parameters = {
     0: {
@@ -1421,7 +1434,7 @@ features_fields_type_scan_parameters = {
                 "field_recast": True,
                 "native_type": {str, bytes},
                 "force_type": True,
-                "str_is_always_hexadecimal": False,
+                "str_is_always_hexadecimal": True,
                 "field_delete": False
             }
         },
@@ -1590,7 +1603,7 @@ features_fields_type_scan_parameters = {
                 "field_recast": True,
                 "native_type": {str, bytes},
                 "force_type": True,
-                "str_is_always_hexadecimal": False,
+                "str_is_always_hexadecimal": True,
                 "field_delete": False
             },
             "field_boolean": {
@@ -2488,6 +2501,217 @@ features_fields_type_scan_parameters = {
             },
         },
     },
+    39: {
+        "geolayer_or_feature_list": feature_list_bytes_attributes,
+        "field_name_filter": None,
+        "try_to_force_type": False,
+        "fields_index": True,
+        "return_value": {
+            "field_bytes": {
+                "values_in_list": False,
+                "values_out_list": True,
+                "field_list": False,
+                "field_type": bytes,
+                "field_width": 1647,
+                "field_list_width": None,
+                "field_precision": 0,
+                "none_value": True,
+                "not_none_value": True,
+                "field_index": 0,
+                "field_recast": False,
+                "native_type": {bytes},
+                "force_type": False,
+                "str_is_always_hexadecimal": None,
+                "field_delete": False,
+                },
+            "field_hexa_a": {
+                "values_in_list": False,
+                "values_out_list": True,
+                "field_list": False,
+                "field_type": str,
+                "field_width": 1116,
+                "field_list_width": None,
+                "field_precision": 0,
+                "none_value": True,
+                "not_none_value": True,
+                "field_index": 1,
+                "field_recast": False,
+                "native_type": {str},
+                "force_type": False,
+                "str_is_always_hexadecimal": True,
+                "field_delete": False,
+                },
+            "field_hexa_b": {
+                "values_in_list": False,
+                "values_out_list": True,
+                "field_list": False,
+                "field_type": str,
+                "field_width": 1116,
+                "field_list_width": None,
+                "field_precision": 0,
+                "none_value": False,
+                "not_none_value": True,
+                "field_index": 2,
+                "field_recast": False,
+                "native_type": {str},
+                "force_type": False,
+                "str_is_always_hexadecimal": False,
+                "field_delete": False,
+                },
+            "field_bytes_hexa_a": {
+                "values_in_list": False,
+                "values_out_list": True,
+                "field_list": False,
+                "field_type": str,
+                "field_width": 1647,
+                "field_list_width": None,
+                "field_precision": 0,
+                "none_value": True,
+                "not_none_value": True,
+                "field_index": 3,
+                "field_recast": True,
+                "native_type": {str, bytes},
+                "force_type": False,
+                "str_is_always_hexadecimal": True,
+                "field_delete": False,
+                },
+            "field_bytes_hexa_b": {
+                "values_in_list": False,
+                "values_out_list": True,
+                "field_list": False,
+                "field_type": str,
+                "field_width": 1116,
+                "field_list_width": None,
+                "field_precision": 0,
+                "none_value": False,
+                "not_none_value": True,
+                "field_index": 4,
+                "field_recast": True,
+                "native_type": {bytes, str},
+                "force_type": False,
+                "str_is_always_hexadecimal": False,
+                "field_delete": False,
+                },
+        },
+    },
+    40: {
+        "geolayer_or_feature_list": feature_list_bytes_attributes,
+        "field_name_filter": None,
+        "try_to_force_type": True,
+        "fields_index": True,
+        "return_value": {
+            "field_bytes": {
+                "values_in_list": False,
+                "values_out_list": True,
+                "field_list": False,
+                "field_type": bytes,
+                "field_width": 1647,
+                "field_list_width": None,
+                "field_precision": 0,
+                "none_value": True,
+                "not_none_value": True,
+                "field_index": 0,
+                "field_recast": False,
+                "native_type": {bytes},
+                "force_type": True,
+                "str_is_always_hexadecimal": None,
+                "field_delete": False,
+            },
+            "field_hexa_a": {
+                "values_in_list": False,
+                "values_out_list": True,
+                "field_list": False,
+                "field_type": bytes,
+                "field_width": 1116,
+                "field_list_width": None,
+                "field_precision": 0,
+                "none_value": True,
+                "not_none_value": True,
+                "field_index": 1,
+                "field_recast": True,
+                "native_type": {str},
+                "force_type": True,
+                "str_is_always_hexadecimal": True,
+                "field_delete": False,
+            },
+            "field_hexa_b": {
+                "values_in_list": False,
+                "values_out_list": True,
+                "field_list": False,
+                "field_type": str,
+                "field_width": 1116,
+                "field_list_width": None,
+                "field_precision": 0,
+                "none_value": False,
+                "not_none_value": True,
+                "field_index": 2,
+                "field_recast": False,
+                "native_type": {str},
+                "force_type": True,
+                "str_is_always_hexadecimal": False,
+                "field_delete": False,
+            },
+            "field_bytes_hexa_a": {
+                "values_in_list": False,
+                "values_out_list": True,
+                "field_list": False,
+                "field_type": bytes,
+                "field_width": 1647,
+                "field_list_width": None,
+                "field_precision": 0,
+                "none_value": True,
+                "not_none_value": True,
+                "field_index": 3,
+                "field_recast": True,
+                "native_type": {str, bytes},
+                "force_type": True,
+                "str_is_always_hexadecimal": True,
+                "field_delete": False,
+            },
+            "field_bytes_hexa_b": {
+                "values_in_list": False,
+                "values_out_list": True,
+                "field_list": False,
+                "field_type": str,
+                "field_width": 1116,
+                "field_list_width": None,
+                "field_precision": 0,
+                "none_value": False,
+                "not_none_value": True,
+                "field_index": 4,
+                "field_recast": True,
+                "native_type": {bytes, str},
+                "force_type": True,
+                "str_is_always_hexadecimal": False,
+                "field_delete": False,
+            },
+        }
+    },
+    41: {
+        "geolayer_or_feature_list": feature_list_data_and_geometry,
+        "field_name_filter": ['CODE_DEPT'],
+        "try_to_force_type": True,
+        "fields_index": True,
+        "return_value": {
+            "CODE_DEPT": {
+                "values_in_list": False,
+                "values_out_list": True,
+                "field_list": False,
+                "field_type": int,
+                "field_width": 2,
+                "field_list_width": None,
+                "field_precision": 0,
+                "none_value": False,
+                "not_none_value": True,
+                "field_index": 0,
+                "field_recast": True,
+                "native_type": {str},
+                "force_type": True,
+                "str_is_always_hexadecimal": True,
+                "field_delete": False,
+            },
+        }
+    }
 }
 
 update_field_index_parameters = {
@@ -4317,6 +4541,30 @@ fields_scan_to_fields_metadata_parameters = {
             "field_binary": {"type": "Binary", "index": 9},
             "field_boolean":  {"type": "Boolean", "index": 10}
         }
+    },
+    6: {
+        "fields_scan": {
+            "field_binary": {
+                "values_in_list": False,
+                "values_out_list": True,
+                "field_list": False,
+                "field_type": bytes,
+                "field_width": 201,
+                "field_list_width": None,
+                "field_precision": 0,
+                "none_value": False,
+                "not_none_value": True,
+                "field_index": 0,
+                "field_recast": True,
+                "native_type": {str, bytes},
+                "force_type": True,
+                "str_is_always_hexadecimal": True,
+                "field_delete": False
+            }
+        },
+        "return_value": {
+            "field_binary": {"type": "Binary", 'index': 0}
+        }
     }
 }
 
@@ -5977,6 +6225,30 @@ feature_list_to_geolayer_parameters = {
         "serialize": True,
         "return_value": feature_list_data_and_geometry_serialized_geolayer
 
+    },
+    17: {
+        "feature_list": feature_list_bytes_attributes,
+        "geolayer_name": 'bytes_values',
+        "field_name_filter": None,
+        "force_field_conversion": False,
+        "geometry_type_filter": None,
+        "bbox_filter": None,
+        "bbox_extent": False,
+        "crs": None,
+        "serialize": False,
+        "return_value": geolayer_fields_with_bytes_values
+    },
+    18: {
+        "feature_list": feature_list_bytes_attributes,
+        "geolayer_name": 'bytes_values',
+        "field_name_filter": None,
+        "force_field_conversion": True,
+        "geometry_type_filter": None,
+        "bbox_filter": None,
+        "bbox_extent": False,
+        "crs": None,
+        "serialize": False,
+        "return_value": geolayer_fields_with_bytes_values_forced
     }
 }
 
@@ -8797,36 +9069,187 @@ recast_field_parameters = {
             }
         }
     },
+    51: {
+        "geolayer_to_recast": geolayer_attributes_only_boolean_false,
+        "field_name_to_recast": 'field_binary',
+        "recast_to_geoformat_type": 'Boolean',
+        "rename_to": 'field_binary_to_bool',
+        "resize_width": None,
+        "resize_precision": None,
+        "reindex": 5,
+        "return_value": {
+            'metadata': {
+                'name': 'attributes_only',
+                'fields': {
+                    'field_integer': {'type': 'Integer', 'index': 0},
+                    'field_integer_list': {'type': 'IntegerList', 'index': 1},
+                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
+                    'field_string': {'type': 'String', 'width': 5, 'index': 4},
+                    'field_string_list': {'type': 'StringList', 'width': 8, 'index': 6},
+                    'field_date': {'type': 'Date', 'index': 7},
+                    'field_time': {'type': 'Time', 'index': 8},
+                    'field_datetime': {'type': 'DateTime', 'index': 9},
+                    'field_binary_to_bool': {'type': 'Boolean', 'index': 5},
+                    'field_boolean': {'type': 'Boolean', 'index': 10}
+                }
+            },
+            'features': {
+                0: {
+                    "attributes":
+                        {
+                            "field_integer": 0,
+                            "field_integer_list": [],
+                            "field_real": 0.,
+                            "field_real_list": [],
+                            "field_string": "False",
+                            "field_string_list": [],
+                            "field_none": None,
+                            "field_date": date_value,
+                            "field_time": time_value,
+                            "field_datetime": date_time_value,
+                            "field_binary_to_bool": False,
+                            "field_boolean": False
+                        }
+                }
+            }
+        }
+    },
+    52: {
+        "geolayer_to_recast": geolayer_fields_with_bytes_values,
+        "field_name_to_recast": 'field_hexa_a',
+        "recast_to_geoformat_type": 'Binary',
+        "rename_to": None,
+        "resize_width": None,
+        "resize_precision": None,
+        "reindex": None,
+        "return_value": {
+            "metadata": {
+                "name": "bytes_values",
+                "fields": {
+                    'field_bytes': {'type': 'Binary', 'index': 0},
+                     'field_hexa_a': {'type': 'Binary', 'index': 1},
+                     'field_hexa_b': {'type': 'String', 'width': 1116, 'index': 2},
+                     'field_bytes_hexa_a': {'type': 'String', 'width': 1647, 'index': 3},
+                     'field_bytes_hexa_b': {'type': 'String', 'width': 1116, 'index': 4}
+                }
+            },
+            "features": {
+                0: {
+                    "attributes": {
+                        "field_bytes": POINT_WKB_BIG_ENDIAN,
+                        "field_hexa_a": None,
+                        "field_hexa_b": POINT_WKB_HEX_BIG_ENDIAN,
+                        "field_bytes_hexa_a": POINT_WKB_HEX_BIG_ENDIAN,
+                        "field_bytes_hexa_b": "hello world"
+                    }
+                },
+                1: {
+                    "attributes": {
+                        "field_bytes": None,
+                        "field_hexa_a": bytes.fromhex(POINT_WKB_HEX_BIG_ENDIAN),
+                        "field_hexa_b": 'hello world',
+                        "field_bytes_hexa_a": None,
+                        "field_bytes_hexa_b": POINT_WKB_BIG_ENDIAN.hex()
+                    }
+                },
+                2: {
+                    "attributes": {
+                        "field_bytes": GEOMETRYCOLLECTION_WKB_BIG_ENDIAN,
+                        "field_hexa_a": bytes.fromhex(GEOMETRYCOLLECTION_WKB_HEX_BIG_ENDIAN),
+                        "field_hexa_b": GEOMETRYCOLLECTION_WKB_HEX_BIG_ENDIAN,
+                        "field_bytes_hexa_a": GEOMETRYCOLLECTION_WKB_BIG_ENDIAN.hex(),
+                        "field_bytes_hexa_b": GEOMETRYCOLLECTION_WKB_HEX_BIG_ENDIAN
+                    }
+                },
+            }
+        }
+    },
+    53: {
+        "geolayer_to_recast": geolayer_fields_with_bytes_values_forced,
+        "field_name_to_recast": 'field_bytes_hexa_a',
+        "recast_to_geoformat_type": 'String',
+        "rename_to": None,
+        "resize_width": 1647,
+        "resize_precision": None,
+        "reindex": None,
+        "return_value": {
+            "metadata": {
+                "name": "bytes_values",
+                "fields": {
+                    'field_bytes': {'type': 'Binary', 'index': 0},
+                     'field_hexa_a': {'type': 'Binary', 'index': 1},
+                     'field_hexa_b': {'type': 'String', 'width': 1116, 'index': 2},
+                     'field_bytes_hexa_a': {'type': 'String', 'width': 1647, 'index': 3},
+                     'field_bytes_hexa_b':  {'type': 'String', 'width': 1116, 'index': 4}
+                }
+            },
+            "features": {
+                0: {
+                    "attributes": {
+                        "field_bytes": POINT_WKB_BIG_ENDIAN,
+                        "field_hexa_a": None,
+                        "field_hexa_b": POINT_WKB_HEX_BIG_ENDIAN,
+                        "field_bytes_hexa_a": POINT_WKB_HEX_BIG_ENDIAN,
+                        "field_bytes_hexa_b": "hello world"
+                    }
+                },
+                1: {
+                    "attributes": {
+                        "field_bytes": None,
+                        "field_hexa_a": bytes.fromhex(POINT_WKB_HEX_BIG_ENDIAN),
+                        "field_hexa_b": 'hello world',
+                        "field_bytes_hexa_a": None,
+                        "field_bytes_hexa_b": POINT_WKB_BIG_ENDIAN.hex()
+                    }
+                },
+                2: {
+                    "attributes": {
+                        "field_bytes": GEOMETRYCOLLECTION_WKB_BIG_ENDIAN,
+                        "field_hexa_a": bytes.fromhex(GEOMETRYCOLLECTION_WKB_HEX_BIG_ENDIAN),
+                        "field_hexa_b": GEOMETRYCOLLECTION_WKB_HEX_BIG_ENDIAN,
+                        "field_bytes_hexa_a": GEOMETRYCOLLECTION_WKB_BIG_ENDIAN.hex(),
+                        "field_bytes_hexa_b": GEOMETRYCOLLECTION_WKB_HEX_BIG_ENDIAN
+                    }
+                },
+            }
+        }
+    }
 }
 
 
-# features_geometry_ref_scan
-print(test_function(features_geometry_ref_scan, features_geometry_ref_scan_parameters))
+def test_all():
+    # features_geometry_ref_scan
+    print(test_function(features_geometry_ref_scan, features_geometry_ref_scan_parameters))
 
-# geometries_scan_to_metadata
-print(test_function(geometries_scan_to_metadata, geometries_scan_to_metadata_parameters))
+    # geometries_scan_to_metadata
+    print(test_function(geometries_scan_to_metadata, geometries_scan_to_metadata_parameters))
 
-# features_fields_type_scan
-print(test_function(features_fields_type_scan, features_fields_type_scan_parameters))
+    # features_fields_type_scan
+    print(test_function(features_fields_type_scan, features_fields_type_scan_parameters))
 
-# update_field_index
-print(test_function(update_field_index, update_field_index_parameters))
+    # update_field_index
+    print(test_function(update_field_index, update_field_index_parameters))
 
-# reorder_metadata_field_index_after_field_drop
-print(test_function(
-    reorder_metadata_field_index_after_field_drop,
-    reorder_metadata_field_index_after_field_drop_parameters
-)
-      )
+    # reorder_metadata_field_index_after_field_drop
+    print(test_function(
+        reorder_metadata_field_index_after_field_drop,
+        reorder_metadata_field_index_after_field_drop_parameters
+    )
+          )
 
-# fields_scan_to_fields_metadata
-print(test_function(fields_scan_to_fields_metadata, fields_scan_to_fields_metadata_parameters))
+    # fields_scan_to_fields_metadata
+    print(test_function(fields_scan_to_fields_metadata, fields_scan_to_fields_metadata_parameters))
 
-# feature_list_to_geolayer
-print(test_function(feature_list_to_geolayer, feature_list_to_geolayer_parameters))
+    # feature_list_to_geolayer
+    print(test_function(feature_list_to_geolayer, feature_list_to_geolayer_parameters))
 
-# drop_field
-print(test_function(drop_field, drop_field_parameters))
+    # drop_field
+    print(test_function(drop_field, drop_field_parameters))
 
-# recast_fields
-print(test_function(recast_field, recast_field_parameters))
+    # recast_fields
+    print(test_function(recast_field, recast_field_parameters))
+
+
+if __name__ == '__main__':
+    test_all()

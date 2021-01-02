@@ -123,14 +123,20 @@ point_vs_segment_distance_parameters = {
     }
 }
 
-# euclidean_distance
-print(test_function(euclidean_distance, euclidean_distance_parameters))
 
-# manhattan_distance
-print(test_function(manhattan_distance, manhattan_distance_parameters))
+def test_all():
+    # euclidean_distance
+    print(test_function(euclidean_distance, euclidean_distance_parameters))
 
-# euclidean_distance_point_vs_segment
-print(test_function(euclidean_distance_point_vs_segment, euclidean_distance_point_vs_segment_parameters))
+    # manhattan_distance
+    print(test_function(manhattan_distance, manhattan_distance_parameters))
 
-# point_vs_segment_distance
-print(test_function(point_vs_segment_distance, point_vs_segment_distance_parameters))
+    # euclidean_distance_point_vs_segment
+    print(test_function(euclidean_distance_point_vs_segment, euclidean_distance_point_vs_segment_parameters))
+
+    # point_vs_segment_distance
+    print(test_function(point_vs_segment_distance, point_vs_segment_distance_parameters))
+
+
+if __name__ == '__main__':
+    test_all()

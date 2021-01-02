@@ -136,11 +136,17 @@ point_bbox_position_parameters = {
     },
 }
 
-# bbox_extent
-print(test_function(extent_bbox, extent_bbox_parameters))
 
-# bbox_union
-print(test_function(bbox_union, bbox_union_parameters))
+def test_all():
+    # bbox_extent
+    print(test_function(extent_bbox, extent_bbox_parameters))
 
-# point_bbox_position
-print(test_function(point_bbox_position, point_bbox_position_parameters))
+    # bbox_union
+    print(test_function(bbox_union, bbox_union_parameters))
+
+    # point_bbox_position
+    print(test_function(point_bbox_position, point_bbox_position_parameters))
+
+
+if __name__ == '__main__':
+    test_all()

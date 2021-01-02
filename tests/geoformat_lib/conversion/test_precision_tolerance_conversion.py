@@ -43,8 +43,13 @@ deduce_precision_from_round_parameters = {
     }
 }
 
-# deduce_rounding_value_from_float
-print(test_function(deduce_rounding_value_from_float, deduce_rounding_value_from_float_parameters))
 
-# deduce_precision_from_round
-print(test_function(deduce_precision_from_round, deduce_precision_from_round_parameters))
+def test_all():
+    # deduce_rounding_value_from_float
+    print(test_function(deduce_rounding_value_from_float, deduce_rounding_value_from_float_parameters))
+
+    # deduce_precision_from_round
+    print(test_function(deduce_precision_from_round, deduce_precision_from_round_parameters))
+
+if __name__ == '__main__':
+    test_all()

@@ -21,5 +21,11 @@ ccw_or_cw_boundary_parameters = {
     }
 }
 
-# ccw_or_cw_boundary
-print(test_function(ccw_or_cw_boundary, ccw_or_cw_boundary_parameters))
+
+def test_all():
+    # ccw_or_cw_boundary
+    print(test_function(ccw_or_cw_boundary, ccw_or_cw_boundary_parameters))
+
+
+if __name__ == '__main__':
+    test_all()

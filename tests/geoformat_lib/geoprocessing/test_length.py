@@ -92,5 +92,11 @@ geometry_length_parameters = {
     },
 }
 
-# geometry length
-print(test_function(geometry_length, geometry_length_parameters))
+
+def test_all():
+    # geometry length
+    print(test_function(geometry_length, geometry_length_parameters))
+
+
+if __name__ == '__main__':
+    test_all()

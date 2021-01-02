@@ -282,23 +282,29 @@ crossing_point_from_lines_parameters_parameters = {
     },
 }
 
-# get_slope_between_two_points
-print(test_function(get_slope_between_two_points, get_slope_between_two_points_parameters))
 
-# get_intercept_from_point_and_slope
-print(test_function(get_intercept_from_point_and_slope, get_intercept_from_point_and_slope_parameters))
+def test_all():
+    # get_slope_between_two_points
+    print(test_function(get_slope_between_two_points, get_slope_between_two_points_parameters))
 
-# get_return_value_from_point_and_intercept_parameters
-print(test_function(get_slope_from_point_and_intercept, get_slope_from_point_and_intercept_parameters))
+    # get_intercept_from_point_and_slope
+    print(test_function(get_intercept_from_point_and_slope, get_intercept_from_point_and_slope_parameters))
 
-# line_parameters
-print(test_function(line_parameters, line_parameters_parameters))
+    # get_return_value_from_point_and_intercept_parameters
+    print(test_function(get_slope_from_point_and_intercept, get_slope_from_point_and_intercept_parameters))
 
-# perpendicular_line_parameters_at_point
-print(test_function(perpendicular_line_parameters_at_point, perpendicular_line_parameters_at_point_parameters))
+    # line_parameters
+    print(test_function(line_parameters, line_parameters_parameters))
 
-# point_at_distance_with_line_parameters
-print(test_function(point_at_distance_with_line_parameters, point_at_distance_with_line_parameters_parameters))
+    # perpendicular_line_parameters_at_point
+    print(test_function(perpendicular_line_parameters_at_point, perpendicular_line_parameters_at_point_parameters))
 
-# crossing_point_from_lines_parameters
-print(test_function(crossing_point_from_lines_parameters, crossing_point_from_lines_parameters_parameters))
+    # point_at_distance_with_line_parameters
+    print(test_function(point_at_distance_with_line_parameters, point_at_distance_with_line_parameters_parameters))
+
+    # crossing_point_from_lines_parameters
+    print(test_function(crossing_point_from_lines_parameters, crossing_point_from_lines_parameters_parameters))
+
+
+if __name__ == '__main__':
+    test_all()

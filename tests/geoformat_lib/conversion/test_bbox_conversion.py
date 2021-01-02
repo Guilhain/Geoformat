@@ -78,14 +78,20 @@ bbox_to_polygon_coordinates_parameters = {
         'return_value': [[[-10, -10], [-10, 10],  [10, 10], [10, -10], [-10, -10]]]
     },
 }
-# bbox_to_envelope
-print(test_function(bbox_to_envelope, bbox_to_envelope_parameters))
 
-# envelope_to_bbox
-print(test_function(envelope_to_bbox, envelope_to_bbox_parameters))
+def test_all():
+    # bbox_to_envelope
+    print(test_function(bbox_to_envelope, bbox_to_envelope_parameters))
 
-# bbox_extent_to_2d_bbox_extent
-print(test_function(bbox_extent_to_2d_bbox_extent, bbox_extent_to_2d_bbox_extent_parameters))
+    # envelope_to_bbox
+    print(test_function(envelope_to_bbox, envelope_to_bbox_parameters))
 
-# bbox_to_polygon_coordinates
-print(test_function(bbox_to_polygon_coordinates, bbox_to_polygon_coordinates_parameters))
+    # bbox_extent_to_2d_bbox_extent
+    print(test_function(bbox_extent_to_2d_bbox_extent, bbox_extent_to_2d_bbox_extent_parameters))
+
+    # bbox_to_polygon_coordinates
+    print(test_function(bbox_to_polygon_coordinates, bbox_to_polygon_coordinates_parameters))
+
+
+if __name__ == '__main__':
+    test_all()
