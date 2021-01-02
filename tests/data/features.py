@@ -15,7 +15,11 @@ from tests.data.geometries import (
     MULTIPOLYGON_EMPTY,
     GEOMETRYCOLLECTION,
     GEOMETRYCOLLECTION_EMPTY,
-    GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES
+    GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES,
+    POINT_WKB_BIG_ENDIAN,
+    GEOMETRYCOLLECTION_WKB_BIG_ENDIAN,
+    POINT_WKB_HEX_BIG_ENDIAN,
+    GEOMETRYCOLLECTION_WKB_HEX_BIG_ENDIAN
 )
 
 from geoformat_lib.conversion.geometry_conversion import geometry_to_wkb
@@ -630,6 +634,24 @@ feature_geometry_only_collection = {"geometry": GEOMETRYCOLLECTION}
 feature_geometry_only_collection_empty = {"geometry": GEOMETRYCOLLECTION_EMPTY}
 feature_geometry_only_collection_with_empty_geometries = {"geometry": GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES}
 
+feature_attributes_bytes_only_a = {"attributes": {
+    "field_bytes": POINT_WKB_BIG_ENDIAN,
+    "field_hexa_a": None,
+    "field_hexa_b": POINT_WKB_HEX_BIG_ENDIAN,
+    "field_bytes_hexa_a": POINT_WKB_HEX_BIG_ENDIAN,
+    "field_bytes_hexa_b": "hello world"}}
+feature_attributes_bytes_only_b = {"attributes": {
+    "field_bytes": None,
+    "field_hexa_a": POINT_WKB_HEX_BIG_ENDIAN,
+    "field_hexa_b": 'hello world',
+    "field_bytes_hexa_a": None,
+    "field_bytes_hexa_b": POINT_WKB_BIG_ENDIAN}}
+feature_attributes_bytes_only_c = {"attributes": {
+    "field_bytes": GEOMETRYCOLLECTION_WKB_BIG_ENDIAN,
+    "field_hexa_a": GEOMETRYCOLLECTION_WKB_HEX_BIG_ENDIAN,
+    "field_hexa_b": GEOMETRYCOLLECTION_WKB_HEX_BIG_ENDIAN,
+    "field_bytes_hexa_a":GEOMETRYCOLLECTION_WKB_BIG_ENDIAN ,
+    "field_bytes_hexa_b": GEOMETRYCOLLECTION_WKB_HEX_BIG_ENDIAN}}
 
 # FEATURES LIST
 feature_list_attribute_only = [feature_attributes_only]
@@ -665,3 +687,9 @@ feature_list_geometry_only_with_all_geometries = [
     feature_geometry_only_collection_with_empty_geometries
 ]
 feature_list_structure_alpha = [feature_structure_alpha_1, feature_structure_alpha_2, feature_structure_alpha_3]
+
+feature_list_bytes_attributes = [
+    feature_attributes_bytes_only_a,
+    feature_attributes_bytes_only_b,
+    feature_attributes_bytes_only_c
+]

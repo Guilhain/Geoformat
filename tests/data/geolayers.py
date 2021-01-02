@@ -27,7 +27,18 @@ from tests.data.features import (
     feature_dpt_data_and_geometry_b_serialized,
     feature_dpt_data_and_geometry_c_serialized,
     feature_dpt_data_and_geometry_d_serialized,
+    feature_attributes_bytes_only_a,
+    feature_attributes_bytes_only_b,
+    feature_attributes_bytes_only_c,
 )
+
+from tests.data.geometries import (
+    POINT_WKB_BIG_ENDIAN,
+    GEOMETRYCOLLECTION_WKB_BIG_ENDIAN,
+    POINT_WKB_HEX_BIG_ENDIAN,
+    GEOMETRYCOLLECTION_WKB_HEX_BIG_ENDIAN
+)
+
 
 date_time_value = datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10, microsecond=999)
 date_value = date_time_value.date()
@@ -12131,6 +12142,83 @@ geolayer_data_only = {
         95: {"attributes": {"CODE_DEPT": "93", "NOM_DEPT": "SEINE-SAINT-DENIS"}},
     },
 }
+
+geolayer_fields_with_bytes_values = {
+    "metadata": {
+        "name": "bytes_values",
+        "fields": {
+            'field_bytes': {'type': 'Binary', 'index': 0},
+             'field_hexa_a': {'type': 'String', 'width': 1116, 'index': 1},
+             'field_hexa_b': {'type': 'String', 'width': 1116, 'index': 2},
+             'field_bytes_hexa_a': {'type': 'String', 'width': 1647, 'index': 3},
+             'field_bytes_hexa_b': {'type': 'String', 'width': 1116, 'index': 4}
+        }
+    },
+    "features": {
+        0: feature_attributes_bytes_only_a,
+        1: {
+            "attributes": {
+                "field_bytes": None,
+                "field_hexa_a": POINT_WKB_HEX_BIG_ENDIAN,
+                "field_hexa_b": 'hello world',
+                "field_bytes_hexa_a": None,
+                "field_bytes_hexa_b": POINT_WKB_BIG_ENDIAN.hex()
+            }
+        },
+        2: {
+            "attributes": {
+                "field_bytes": GEOMETRYCOLLECTION_WKB_BIG_ENDIAN,
+                "field_hexa_a": GEOMETRYCOLLECTION_WKB_HEX_BIG_ENDIAN,
+                "field_hexa_b": GEOMETRYCOLLECTION_WKB_HEX_BIG_ENDIAN,
+                "field_bytes_hexa_a": GEOMETRYCOLLECTION_WKB_BIG_ENDIAN.hex(),
+                "field_bytes_hexa_b": GEOMETRYCOLLECTION_WKB_HEX_BIG_ENDIAN
+            }
+        },
+    }
+}
+
+geolayer_fields_with_bytes_values_forced = {
+    "metadata": {
+        "name": "bytes_values",
+        "fields": {
+            'field_bytes': {'type': 'Binary', 'index': 0},
+             'field_hexa_a': {'type': 'Binary', 'index': 1},
+             'field_hexa_b': {'type': 'String', 'width': 1116, 'index': 2},
+             'field_bytes_hexa_a': {'type': 'Binary', 'index': 3},
+             'field_bytes_hexa_b':  {'type': 'String', 'width': 1116, 'index': 4}
+        }
+    },
+    "features": {
+        0: {
+            "attributes": {
+                "field_bytes": POINT_WKB_BIG_ENDIAN,
+                "field_hexa_a": None,
+                "field_hexa_b": POINT_WKB_HEX_BIG_ENDIAN,
+                "field_bytes_hexa_a": bytes.fromhex(POINT_WKB_HEX_BIG_ENDIAN),
+                "field_bytes_hexa_b": "hello world"
+            }
+        },
+        1: {
+            "attributes": {
+                "field_bytes": None,
+                "field_hexa_a": bytes.fromhex(POINT_WKB_HEX_BIG_ENDIAN),
+                "field_hexa_b": 'hello world',
+                "field_bytes_hexa_a": None,
+                "field_bytes_hexa_b": POINT_WKB_BIG_ENDIAN.hex()
+            }
+        },
+        2: {
+            "attributes": {
+                "field_bytes": GEOMETRYCOLLECTION_WKB_BIG_ENDIAN,
+                "field_hexa_a": bytes.fromhex(GEOMETRYCOLLECTION_WKB_HEX_BIG_ENDIAN),
+                "field_hexa_b": GEOMETRYCOLLECTION_WKB_HEX_BIG_ENDIAN,
+                "field_bytes_hexa_a": GEOMETRYCOLLECTION_WKB_BIG_ENDIAN,
+                "field_bytes_hexa_b": GEOMETRYCOLLECTION_WKB_HEX_BIG_ENDIAN
+            }
+        },
+    }
+}
+
 
 feature_list_data_and_geometry_geolayer = {
     "metadata": {
