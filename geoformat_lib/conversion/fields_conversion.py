@@ -281,6 +281,7 @@ def features_fields_type_scan(
                 # determine value_to_force type
                 value_type = type(value)
                 field_dict['native_type'].update({value_type})
+                test_hexadecimal = True
                 # if try to force activate
                 if field_try_to_force_type is True:
                     # we try to deduce if value_to_force is a list
@@ -301,6 +302,8 @@ def features_fields_type_scan(
 
                             if isinstance(eval_value, bytes):
                                 field_dict['tmp_field_type'].update({bytes})
+                                # we do not need to test hexadecimal for this value
+                                test_hexadecimal = False
 
                             # for this two new value_to_force recast is necessary
                             field_dict['field_recast'] = True
@@ -387,9 +390,10 @@ def features_fields_type_scan(
 
                 # define if str is always hexadecimal
                 if isinstance(value, str):
-                    if field_dict['str_is_always_hexadecimal'] is None or \
-                            field_dict['str_is_always_hexadecimal'] is True:
+                    if (field_dict['str_is_always_hexadecimal'] is None or field_dict[
+                        'str_is_always_hexadecimal'] is True) and test_hexadecimal is True:
                         field_dict['str_is_always_hexadecimal'] = is_hexadecimal(value)
+                    field_dict["tmp_field_type"].update({str})
 
                 # Define width
                 width_value = len(str(value))
@@ -514,6 +518,7 @@ def features_fields_type_scan(
                 # types stored in 'tmp_field_type' can contains types that are NOT compatible with data thus we
                 # can DEDUCE the type.
                 if _feature_list_fields_scan[_field_name_filter]['tmp_field_type']:
+
                     str_force = True
                     field_type_set = {}
                     # numeric fields (float and int)
@@ -521,16 +526,30 @@ def features_fields_type_scan(
                             _feature_list_fields_scan[_field_name_filter]['tmp_field_type']:
                         field_type_set = {float}
                         str_force = False
+
                     if int not in _feature_list_fields_scan[_field_name_filter]['tmp_field_type']:
                         field_type_set = {int}
                         _feature_list_fields_scan[_field_name_filter]['field_precision'] = 0
                         str_force = False
+
                     # bytes
                     if bytes in _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] and float in \
                             _feature_list_fields_scan[_field_name_filter][
                                 'tmp_field_type'] and int in _feature_list_fields_scan[_field_name_filter][
-                        'tmp_field_type'] and len(_feature_list_fields_scan[_field_name_filter][
-                                                      'tmp_field_type']) == 3:
+                        'tmp_field_type']:
+                        # if there is other type in 'tmp_field_type' it must be str else we force to str
+                        if _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] - {int, float, bytes} == {str} or _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] - {int, float, bytes} == set():
+                            # if str is always hexadecimal then it's a bytes valid
+                            if str in _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] and _feature_list_fields_scan[_field_name_filter]['str_is_always_hexadecimal'] is False:
+                                str_force = True
+                            else:
+                                field_type_set = {bytes}
+                                str_force = False
+                        else:
+                            str_force = True
+                    # bytes 2 (if data is only hexadecimal but not integer only)
+                    if _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] - {float, str, int} == set() and\
+                            _feature_list_fields_scan[_field_name_filter]['str_is_always_hexadecimal'] is True and int not in field_type_set:
                         field_type_set = {bytes}
                         str_force = False
 
