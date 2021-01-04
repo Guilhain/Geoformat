@@ -167,7 +167,7 @@ def ogr_layer_to_geolayer(
         write_metadata = True
         # vérification si field_name_filter renseigné
         if field_name_filter:
-            # si field_name est dans field_name_filter (gestion de la case)
+            # si field_name est dans field_name_filter (gestion de la casse)
             if field_name.upper() not in field_name_filter_up:
                 write_metadata = False
             else:
@@ -251,9 +251,9 @@ def ogr_layer_to_geolayer(
             if i_feat_writed == feature_limit:
                 break
 
+        # create empty feature
+        new_feature = {}
         if write_feature:
-            # creation d'un dictionnaire vide pour chaque entité
-            new_feature = {}
 
             ################################################################################################################
             #
@@ -632,11 +632,12 @@ def geolayer_to_ogr_layer(
                 error_message += '\t' + error +'\n'
             raise Exception(error_message)
 
-
+        ogr_layer_field_type = {}
         for field_name in field_name_list:
             # récupération des informations nécessaire à la création des champs
             geoformat_field_type = geolayer['metadata']['fields'][field_name]['type']
-            field_type  =geoformat_field_type_to_ogr_field_type[geoformat_field_type]
+            field_type = geoformat_field_type_to_ogr_field_type[geoformat_field_type]
+            ogr_layer_field_type[field_name] = field_type
             if isinstance(field_type, tuple):
                 (field_type, field_sub_type) = field_type
             else:
@@ -647,8 +648,16 @@ def geolayer_to_ogr_layer(
             # création de la définition du champ (type, longueur, precision
             field = ogr.FieldDefn(field_name, field_type)
             field.SetSubType(field_sub_type)
+            # ogr does not allow precision at 0 for real and realList
+            if field_type in {2, 3} and field_precision == 0:
+                field_width += 1
+                field_precision += 1
+
             field.SetWidth(field_width)
             field.SetPrecision(field_precision)
+
+            if field_name == 'field_datetime':
+                print(field_name, field.GetTypeName())
 
             # création du champ
             layer.CreateField(field)
@@ -693,10 +702,10 @@ def geolayer_to_ogr_layer(
                 value_field = feature_geoformat['attributes'].get(field_name)
                 # if field value exists and is not NULL
                 if value_field is not None:
-                    if field_type == 8:
+                    # convert binary field to hex and write it with SetFieldBinaryFromHexString
+                    if ogr_layer_field_type[field_name] == 8:
                         value_field = value_field.hex()
                         feature_ogr.SetFieldBinaryFromHexString(true_field_name, value_field)
-                        # feature_ogr.SetField(true_field_name, value_field)
                     else:
                         # write data if error change field_value to string
                         try:
