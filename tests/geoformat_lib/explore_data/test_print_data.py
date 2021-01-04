@@ -679,21 +679,29 @@ print_features_data_table_parameters = {
 """
     }
 }
-#
-# print_metadata_field_table_parameters = {
-#     0: {
-#         "return_value":
-#     },
-#     1: {
-#         "return_value":
-#     },
-#     2: {
-#         "return_value":
-#     },
-#     3: {
-#         "return_value":
-#     }
-# }
+
+
+print_metadata_field_table_parameters = {
+    0: {
+        "geolayer": geolayer_data_and_geometry,
+        "field_name_list": None,
+        "key_field_name":'field name',
+        "order_value": False,
+        "table_type": 'RST',
+        "light": True,
+        "data_type_header": True,
+        "return_value": """+-----------+------+-------+-----------+-------+
+| field name| type | width | precision | index |
++===========+======+=======+===========+=======+
+| CODE_DEPT | 4    | 2     | 0         | 0     |
+| NOM_DEPT  | 4    | 2     | 0         | 1     |
++-----------+------+-------+-----------+-------+
+"""
+    }
+}
 
 # print_features_data_table
 print(test_function(print_features_data_table, print_features_data_table_parameters))
+
+# print_metadata_field_table
+print(test_function(print_metadata_field_table, print_metadata_field_table_parameters))
