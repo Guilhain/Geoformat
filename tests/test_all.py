@@ -71,6 +71,7 @@ if __name__ == '__main__':
     import tests.geoformat_lib.geoprocessing.test_line_merge
     import tests.geoformat_lib.geoprocessing.test_split
     import tests.geoformat_lib.index.geometry.test_grid
+    import tests.geoformat_lib.processing.data.test_field_statistics
 
     tests.geoformat_lib.conf.test_format_variable.test_all()
     tests.geoformat_lib.conversion.test_bbox_conversion.test_all()
@@ -95,3 +96,4 @@ if __name__ == '__main__':
     tests.geoformat_lib.geoprocessing.test_line_merge.test_all()
     tests.geoformat_lib.geoprocessing.test_split.test_all()
     tests.geoformat_lib.index.geometry.test_grid.test_all()
+    tests.geoformat_lib.processing.data.test_field_statistics.test_all()
