@@ -50,17 +50,6 @@ clean typo in functions :
     - segment_intersects_segment
     ✔ segment_intersects_bbox
 
-grid_index_origin
-----------------
-
-Concern this functions :
-
-To do :
-- transform parameter x_grid_origin and y_grid_origin to a simple point named grid_origin_point
-- allow to have an mesh size different for height and width (allow rectangular grid) and update process to
-compute automatically mesh size
-- update test
-- put all concerned functions in a separate module
 
 Convex Hull
 --------------
@@ -70,9 +59,15 @@ sources : https://en.wikibooks.org/wiki/Algorithm_Implementation/Geometry/Convex
 
 Distance
 ----------
-- create function to calculate distance between (point / segment / bbox)
+- create function to calculate distance between (✔point / ✔segment / bbox)
 - allow to uses different distances types like (Euclidean, Manhattan, Minkowski, Tchebychev ...)
 - create generic function st_distance() between two geometries
+
+Clauses
+-------
+
+- Update clause where and add new tests
+- i_feat list transform to set (most compatible with combinations and intersections)
 
 
 BUGS
@@ -84,11 +79,11 @@ Idea(s)
 - in line_merge() function add as option : Precision for floatting number (must be added)
     - add precision to all function with coordinates
     - thinking globaly precision in coordinates
-- clause WHERE -> i_feat list transform to set (most compatible with combinations and intersections)
 - create a geolayer with a list of features [WIP in add_geojson_lib branch]
 - create new geolayer skeleton inspire from existing geolayer
-- add ogr layer in ogr_layer_to geolayer [KML / GML/ MAPINFO FILE /  SQL LITE]
-- add ogr data source object in ogr_layers_to_geolayer
+- add ogr layer in ogr_layer_to geolayer [KML / GML/ MAPINFO FILE /  SQL LITE] [may be it's better to create our own driver ?]
+
+
 - add translation and rotation geometry :
     def matrixRotation(x, y , angle):
         import numpy as np
@@ -126,3 +121,16 @@ line_merge
     if linestring overlap ? [POSTGIS : do not do that, we do not too]
     WARNING line merge can reverse under geom order {not same order as postgis}
     what we do when geometry are duplicated in geometry ? [same as postgis]
+
+
+grid_index_origin
+----------------
+
+Concern this functions :
+
+To do :
+- ✔ transform parameter x_grid_origin and y_grid_origin to a simple point named grid_origin_point
+- ✔ allow to have an mesh size different for height and width (allow rectangular grid) and update process to
+compute automatically mesh size
+- ✔ update test
+- ✔ put all concerned functions in a separate module
