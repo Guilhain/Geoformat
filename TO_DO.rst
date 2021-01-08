@@ -65,7 +65,7 @@ Distance
 
 Clauses
 -------
-
+- Generalise use to value_to_iterable_value and update it for this usage
 - Update clause where and add new tests
 - i_feat list transform to set (most compatible with combinations and intersections)
 
