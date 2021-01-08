@@ -54,7 +54,7 @@ def _get_line_separator(width_column_list):
 
 # TODO add data_type_header
 def get_features_data_table_line(geolayer, field_name_list=None, print_i_feat=True, table_type='RST', light=True,
-                                 display_geo_data=True, max_width_coordinates_printing=30, data_type_header=True):
+                                 display_geo_data=True, max_width_coordinates_printing=30, limit=None, data_type_header=True):
     """
     Returns a generator to display the attribute data of a geolayer
     
@@ -109,7 +109,10 @@ def get_features_data_table_line(geolayer, field_name_list=None, print_i_feat=Tr
             max_width_value_list += [len('type'), len('coordinates')]
 
     # scan geolayer data for determine output width table
-    for i_feat, feature in geolayer['features'].items():
+    for i_limit, (i_feat, feature) in enumerate(geolayer['features'].items()):
+        # if limit we stop loop
+        if limit and i_limit == limit:
+            break
         # if feature is serialized
         if 'feature_serialize' in geolayer['metadata']:
             if geolayer['metadata']['feature_serialize'] is True:
@@ -182,7 +185,10 @@ def get_features_data_table_line(geolayer, field_name_list=None, print_i_feat=Tr
     yield _get_header_separator(max_width_value_list, table_type=table_type)
 
     # generate line for each value in geolayer
-    for i_feat, feature in geolayer['features'].items():
+    for i_limit, (i_feat, feature) in enumerate(geolayer['features'].items()):
+        # if limit we stop loop
+        if limit and i_limit == limit:
+            break
         # if feature is serialized
         if 'feature_serialize' in geolayer['metadata']:
             if geolayer['metadata']['feature_serialize'] is True:
@@ -248,7 +254,8 @@ def print_features_data_table(geolayer,
                               light=True,
                               display_geo_data=True,
                               max_width_coordinates_printing=30,
-                              data_type_header=True):
+                              data_type_header=True,
+                              limit=None):
     """
     Print geolayer features attributes and/or geometry when exists.
 
@@ -261,18 +268,22 @@ def print_features_data_table(geolayer,
     :param max_width_coordinates_printing: if display_geo_data is True you can choose the max width of coordinates
     column. (if None all coordinates are print).
     :param data_type_header: print table header
+    :param limit: if you want just print x features.
 
     :return: line that compose table
     """
     return_value = ''
-    for line in get_features_data_table_line(geolayer=geolayer,
-                                             field_name_list=field_name_list,
-                                             print_i_feat=print_i_feat,
-                                             table_type=table_type,
-                                             light=light,
-                                             display_geo_data=display_geo_data,
-                                             max_width_coordinates_printing=max_width_coordinates_printing,
-                                             data_type_header=True):
+    for i_line, line in enumerate(get_features_data_table_line(
+        geolayer=geolayer,
+        field_name_list=field_name_list,
+        print_i_feat=print_i_feat,
+        table_type=table_type,
+        light=light,
+        display_geo_data=display_geo_data,
+        max_width_coordinates_printing=max_width_coordinates_printing,
+        data_type_header=True,
+        limit=limit
+    )):
         return_value += line + '\n'
 
     return return_value
@@ -303,9 +314,7 @@ def get_metadata_field_table_line(geolayer,
 
     dict_data = geolayer['metadata']['fields']
     if not field_name_list:
-        # field_name_list = dict_data.items()[0][1].keys()
-        key_0 = list(dict_data.keys())[0]
-        field_name_list = list(dict_data[key_0].keys())
+        field_name_list = ['type', 'width', 'precision', 'index']
 
     max_width_value_list = [len(str(field_name)) for field_name in field_name_list]
 
@@ -315,7 +324,7 @@ def get_metadata_field_table_line(geolayer,
     # compute max width for data_value
     key_max_width = 0
     for i_field, key in enumerate(dict_data):
-        width_value_list = [len(str(dict_data[key][field_name])) for field_name in field_name_list]
+        width_value_list = [len(str(dict_data[key][field_name])) if field_name in dict_data[key] else len('None') for field_name in field_name_list]
         # compute width data_value
         for i_width_value, width_value in enumerate(width_value_list):
             if width_value > max_width_value_list[i_width_value]:
@@ -349,7 +358,7 @@ def get_metadata_field_table_line(geolayer,
 
     # for i_field, key in enumerate(dict_data):
     for i_feat in call_feature_order:
-        field_value_list = [i_feat] + [dict_data[i_feat][field_name] for field_name in field_name_list]
+        field_value_list = [i_feat] + [dict_data[i_feat][field_name] if field_name in dict_data[i_feat] else None for field_name in field_name_list]
         yield _get_line(field_value_list, max_width_value_list)
         if not light:
             yield line_separator
