@@ -3,9 +3,9 @@ import datetime
 from tests.test_all import test_function
 
 from tests.data.geolayers import (
-    geolayer_geometry_only,
-    geolayer_data_and_geometry,
-    geolayer_data_only,
+    geolayer_fr_dept_geometry_only,
+    geolayer_fr_dept_data_and_geometry,
+    geolayer_fr_dept_data_only,
     geolayer_attributes_only,
     geolayer_attributes_only_boolean_false,
     geolayer_attributes_to_force_only,
@@ -85,17 +85,17 @@ from tests.data.geometries import (
 
 features_geometry_ref_scan_parameters = {
     0: {
-        'geolayer_or_feature_list': geolayer_geometry_only,
+        'geolayer_or_feature_list': geolayer_fr_dept_geometry_only,
         'extent': False,
         'return_value': {'type': {'Polygon', 'MultiPolygon'}, "extent": None},
     },
     1: {
-        'geolayer_or_feature_list': geolayer_data_and_geometry,
+        'geolayer_or_feature_list': geolayer_fr_dept_data_and_geometry,
         'extent': False,
         'return_value': {'type': {'Polygon', 'MultiPolygon'}, "extent": None},
     },
     2: {
-        'geolayer_or_feature_list': geolayer_data_only,
+        'geolayer_or_feature_list': geolayer_fr_dept_data_only,
         'extent': False,
         'return_value': {'type': None, "extent": None},
     },
@@ -110,17 +110,17 @@ features_geometry_ref_scan_parameters = {
         'return_value': {'type': {'Point', 'LineString', 'Polygon', 'MultiPoint', 'MultiLineString', 'MultiPolygon', 'GeometryCollection'}, "extent": None},
     },
     5: {
-        'geolayer_or_feature_list': geolayer_geometry_only,
+        'geolayer_or_feature_list': geolayer_fr_dept_geometry_only,
         'extent': False,
         'return_value': {'type': {'Polygon', 'MultiPolygon'}, "extent": None},
     },
     6: {
-        'geolayer_or_feature_list': geolayer_data_and_geometry,
+        'geolayer_or_feature_list': geolayer_fr_dept_data_and_geometry,
         'extent': True,
         'return_value': {'type': {'Polygon', 'MultiPolygon'}, "extent": (124277.0, 6050136.0, 1242213.0, 7110430.0)},
     },
     7: {
-        'geolayer_or_feature_list': geolayer_data_only,
+        'geolayer_or_feature_list': geolayer_fr_dept_data_only,
         'extent': True,
         'return_value': {'type': None, "extent": None},
     },
