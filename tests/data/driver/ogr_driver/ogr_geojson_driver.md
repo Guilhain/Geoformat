@@ -1,9 +1,9 @@
 # geojson driver with OGR
 
-# metadata
+## metadata
 Unsurprisingly, metadata information (width, precision) outside of type is imprecise on the geojson driver.
 
-# attributes
+## attributes
 
 OGR geojson driver does not allow binary fields -> ideally they should be converted to hexadecimal text
 
