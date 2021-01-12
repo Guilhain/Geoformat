@@ -656,9 +656,6 @@ def geolayer_to_ogr_layer(
             field.SetWidth(field_width)
             field.SetPrecision(field_precision)
 
-            if field_name == 'field_datetime':
-                print(field_name, field.GetTypeName())
-
             # création du champ
             layer.CreateField(field)
 
