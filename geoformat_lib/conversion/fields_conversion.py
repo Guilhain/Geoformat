@@ -77,8 +77,8 @@ def is_hexadecimal(s):
     """
     Check if input string value is hexadecimal or not
 
-    :param s:
-    :return:
+    :param s: input string
+    :return: True if hexadecimal / False if not hexadecimal
     """
     hex_digits = set(string.hexdigits)
     # if s is long, then it is faster to check against a set
