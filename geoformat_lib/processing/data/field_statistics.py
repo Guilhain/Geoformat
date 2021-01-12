@@ -1,3 +1,5 @@
+from geoformat_lib.conf.format_variable import value_to_iterable_value
+
 def field_statistics(geolayer, statistic_field, bessel_correction=True):
     """
     This function return a dictionary with statistics result in it.
@@ -29,7 +31,7 @@ def field_statistics(geolayer, statistic_field, bessel_correction=True):
                            (field_name_X, statistic_key_1),
                            (field_name_X, statistic_key_2)]
 
-    bassel_correction : if True in case of VARIANCE calculation apply bessel correction :
+    bassel_correction : if True in case of STD or VARIANCE calculation apply bessel correction :
         https://en.wikipedia.org/wiki/Bessel%27s_correction
 
     output structure : dict
@@ -41,7 +43,7 @@ def field_statistics(geolayer, statistic_field, bessel_correction=True):
 
     :param geolayer: input geolayer that contains data
     :param statistic_field:
-    :param bessel_correction: boolean
+    :param bessel_correction: if True in case of STD or VARIANCE calculation apply bessel correction
     :return: dict
     """
 
@@ -144,16 +146,15 @@ def field_statistics(geolayer, statistic_field, bessel_correction=True):
                     nb_value = len(statistic_result[i])
                     mean_value = sum(statistic_result[i]) / nb_value
                     mean_deviation = [(value - mean_value) ** 2 for value in statistic_result[i]]
-                    if statistic_type.upper() == 'STD':
-                        if bessel_correction:
-                            result_value = (sum(mean_deviation) / (nb_value - 1)) ** 0.5
-                        else:
-                            result_value = (sum(mean_deviation) / (nb_value)) ** 0.5
+
+                    if bessel_correction:
+                        result_value = sum(mean_deviation) / (nb_value - 1)
                     else:
-                        if bessel_correction:
-                            result_value = (sum(mean_deviation) / (nb_value - 1))
-                        else:
-                            result_value = (sum(mean_deviation) / nb_value)
+                        result_value = sum(mean_deviation) / nb_value
+
+                    if statistic_type.upper() == 'STD':
+                        result_value = result_value ** 0.5
+
                     statistic_result[i] = result_value
 
             # for all field type
