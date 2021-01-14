@@ -137,7 +137,7 @@ from geoformat_lib.conversion.coordinates_conversion import (
 from geoformat_lib.conversion.geolayer_conversion import (
     multi_geometry_to_single_geometry_geolayer,
     geolayer_to_2d_geolayer,
-    create_geolayer_from_i_feat_list
+    create_geolayer_from_i_feat_list,
 )
 
 # geometry conversion
@@ -174,10 +174,7 @@ from geoformat_lib.db.db_request import (
 )
 
 # fields conversion
-from geoformat_lib.conversion.fields_conversion import (
-    features_fields_type_scan,
-    fields_scan_to_fields_metadata
-)
+from geoformat_lib.conversion.feature_conversion import features_fields_type_scan
 
 # geometry conversion
 from geoformat_lib.conversion.geometry_conversion import (
@@ -239,8 +236,6 @@ def version(version_value=__version__, verbose=True):
         return '{version_dev} version {version_number}'.format(version_dev=version_dev, version_number=version_value)
     else:
         return version_value
-
-
 
 ####
 #
@@ -420,8 +415,6 @@ def merge_geometries(geom_a, geom_b, bbox=True):
                     del new_geom['geometries'][i_geom]['bbox']
 
     return new_geom
-
-
 
 def point_on_segment_range(segment, step_distance, offset_distance=None):
     """
@@ -615,9 +608,6 @@ def reproject_geolayer(geolayer, out_crs, in_crs=None, bbox_extent=True):
         geolayer['metadata']['geometry_ref']['extent'] = bbox_extent
 
     return geolayer
-
-
-
 
 
 def union_by_split(geometry_list, split_factor=2):
@@ -953,14 +943,4 @@ def create_adjacency_matrix(geolayer, mesh_size=None):
     matrix_dict['metadata'] = {'type': 'adjacency'}
 
     return matrix_dict
-
-
-def create_layer_from_i_feat_list(geolayer, i_feat_list, feature_serialize=False, reset_i_feat=True):
-    """ DEPRECATED """
-    return create_geolayer_from_i_feat_list(geolayer,
-                                            i_feat_list,
-                                            feature_serialize=feature_serialize,
-                                            reset_i_feat=reset_i_feat)
-
-
 
