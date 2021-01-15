@@ -1,16 +1,20 @@
 import copy
 import datetime
-import string
 
-from geoformat_lib.conf.format_variable import value_to_iterable_value
-from geoformat_lib.conversion.fields_conversion import drop_field, recast_field
-from geoformat_lib.conversion.geolayer_conversion import (
-    geometries_scan_to_metadata,
+from geoformat_lib.conf.format_variable import value_to_iterable_value, is_hexadecimal
+
+from geoformat_lib.conversion.fields_conversion import (
+    drop_field,
+    recast_field
+)
+from geoformat_lib.conversion.metadata_conversion import (
+    geometries_scan_to_geometries_metadata,
     fields_scan_to_fields_metadata
 )
 from geoformat_lib.conversion.geometry_conversion import (
     geometry_to_wkb,
-    wkb_to_geometry, geometry_to_bbox
+    wkb_to_geometry,
+    geometry_to_bbox
 )
 from geoformat_lib.filter.feature import feature_filter
 from geoformat_lib.geoprocessing.connectors.predicates import bbox_intersects_bbox
@@ -51,18 +55,6 @@ def feature_deserialize(serialized_feature, bbox=True):
         feature["geometry"] = wkb_to_geometry(serialized_feature["geometry"], bbox=bbox)
 
     return feature
-
-
-def is_hexadecimal(s):
-    """
-    Check if input string value is hexadecimal or not
-
-    :param s: input string
-    :return: True if hexadecimal / False if not hexadecimal
-    """
-    hex_digits = set(string.hexdigits)
-    # if s is long, then it is faster to check against a set
-    return all(c in hex_digits for c in s)
 
 
 def features_geometry_ref_scan(
@@ -735,7 +727,7 @@ def feature_list_to_geolayer(
         bbox_filter=bbox_filter,
         extent=bbox_extent
     )
-    geolayer_geometry_metadata = geometries_scan_to_metadata(
+    geolayer_geometry_metadata = geometries_scan_to_geometries_metadata(
         geometry_scan=features_geometries_scan,
         crs=crs,
         extent=bbox_extent

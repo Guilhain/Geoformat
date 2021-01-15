@@ -1,57 +1,16 @@
 import copy
 import datetime
 
-from geoformat_lib.conf.format_variable import value_to_iterable_value
+from geoformat_lib.conf.fields_variable import (
+    geoformat_field_type_to_python_type,
+    recast_black_list
+)
+from geoformat_lib.conf.format_variable import (
+    value_to_iterable_value,
+    is_hexadecimal
+)
 
-from geoformat_lib.conversion.feature_conversion import is_hexadecimal
-from geoformat_lib.conversion.geolayer_conversion import reorder_metadata_field_index_after_field_drop
-
-geoformat_field_type_to_python_type = {
-    'Integer': int,
-    'IntegerList': int,
-    'Real': float,
-    'RealList': float,
-    'String': str,
-    'StringList': str,
-    'Binary': bytes,
-    'Date': datetime.date,
-    'Time': datetime.time,
-    'DateTime': datetime.datetime,
-    'Boolean': bool
-}
-
-recast_black_list = {
-    'Integer': {'Binary', 'Date', 'Time', 'DateTime'},
-    'IntegerList': {'Real', 'Integer', 'Binary', 'Date', 'Time', 'DateTime', 'Boolean'},
-    'Real': {'Binary', 'Date', 'Time', 'DateTime'},
-    'RealList': {'Integer', 'Real', 'Binary', 'Date', 'Time', 'DateTime', 'Boolean'},
-    'String': {'Date', 'Time', 'DateTime'},
-    'StringList': {'Integer', 'Real', 'Binary', 'Date', 'Time', 'DateTime', 'Boolean'},
-    'Date': {'Integer', 'IntegerList', 'Real', 'RealList', 'Binary', 'Time', 'DateTime'},
-    'Time': {'Integer', 'IntegerList', 'Real', 'RealList', 'Binary', 'Date', 'DateTime'},
-    'DateTime': {'Integer', 'IntegerList', 'Real', 'RealList', 'Binary'},
-    'Binary': {'Integer', 'IntegerList', 'Real', 'RealList', 'Date', 'Time', 'DateTime'},
-    'Boolean': {'IntegerList', 'RealList', 'StringList', 'Date', 'Time', 'DateTime'}
-}
-
-
-ogr_cod_field_type_to_geoformat_field_type = {
-    0: 'Integer',
-    1: 'IntegerList',
-    2: 'Real',
-    3: 'RealList',
-    4: 'String',
-    5: 'StringList',
-    6: 'String',  # WideString
-    7: 'StringList',  # WideStringList
-    8: 'Binary',
-    9: 'Date',
-    10: 'Time',
-    11: 'DateTime'
-}
-
-field_metadata_width_required = {'Real', 'RealList', 'String', 'StringList'}
-field_metadata_precision_required = {'Real', 'RealList'}
+from geoformat_lib.conversion.metadata_conversion import reorder_metadata_field_index_after_field_drop
 
 
 def update_field_index(fields_metadata, field_name, new_index):
@@ -368,5 +327,3 @@ def drop_field(geolayer, field_name_to_drop):
                     del feature['attributes'][field_name]
 
     return geolayer
-
-

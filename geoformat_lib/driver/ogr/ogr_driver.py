@@ -13,14 +13,20 @@ from geoformat_lib.conf.driver_variable import (
     OGR_FORMAT_POSTGRESQL,
     field_driver_uncompatibility
 )
-from geoformat_lib.conf.geometry_variable import GEOMETRY_CODE_TO_GEOMETRY_TYPE, GEOMETRY_TYPE
-from geoformat_lib.conversion.geometry_conversion import ogr_geometry_to_geometry, geometry_to_ogr_geometry
+from geoformat_lib.conf.geometry_variable import (
+    GEOMETRY_CODE_TO_GEOMETRY_TYPE,
+    GEOMETRY_TYPE
+)
+from geoformat_lib.conversion.geometry_conversion import (
+    ogr_geometry_to_geometry,
+    geometry_to_ogr_geometry
+)
 from geoformat_lib.geoprocessing.connectors.predicates import bbox_intersects_bbox
 from geoformat_lib.geoprocessing.geoparameters.bbox import bbox_union
-from geoformat_lib.conversion.fields_conversion import (
+from geoformat_lib.conf.fields_variable import (
     field_metadata_width_required,
     field_metadata_precision_required
-    )
+)
 from geoformat_lib.conversion.feature_conversion import (
     feature_serialize,
     feature_deserialize
@@ -324,7 +330,7 @@ def ogr_layer_to_geolayer(
                     new_feature['attributes'][field_name] = field_value
 
             if serialize:
-                new_feature = serialize(new_feature)
+                new_feature = feature_serialize(new_feature)
 
             geolayer['features'][i_feat_writed] = new_feature
             i_feat_writed += 1
