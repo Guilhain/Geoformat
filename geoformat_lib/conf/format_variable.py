@@ -1,3 +1,4 @@
+import string
 
 
 def value_to_iterable_value(value, output_iterable_type=list):
@@ -31,3 +32,15 @@ def value_to_iterable_value(value, output_iterable_type=list):
         output_value = None
 
     return output_value
+
+
+def is_hexadecimal(s):
+    """
+    Check if input string value is hexadecimal or not
+
+    :param s: input string
+    :return: True if hexadecimal / False if not hexadecimal
+    """
+    hex_digits = set(string.hexdigits)
+    # if s is long, then it is faster to check against a set
+    return all(c in hex_digits for c in s)
