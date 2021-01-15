@@ -53,7 +53,9 @@ if __name__ == '__main__':
     import tests.geoformat_lib.conversion.test_coordinates_conversion
     import tests.geoformat_lib.conversion.test_feature_conversion
     import tests.geoformat_lib.conversion.test_fields_conversion
+    import tests.geoformat_lib.conversion.test_geolayer_conversion
     import tests.geoformat_lib.conversion.test_geometry_conversion
+    import tests.geoformat_lib.conversion.test_metadata_conversion
     import tests.geoformat_lib.conversion.test_precision_tolerance_conversion
     import tests.geoformat_lib.conversion.test_segment_conversion
     import tests.geoformat_lib.explore_data.test_print_data
@@ -78,7 +80,9 @@ if __name__ == '__main__':
     tests.geoformat_lib.conversion.test_coordinates_conversion.test_all()
     tests.geoformat_lib.conversion.test_feature_conversion.test_all()
     tests.geoformat_lib.conversion.test_fields_conversion.test_all()
+    tests.geoformat_lib.conversion.test_geolayer_conversion.test_all()
     tests.geoformat_lib.conversion.test_geometry_conversion.test_all()
+    tests.geoformat_lib.conversion.test_metadata_conversion.test_all()
     tests.geoformat_lib.conversion.test_precision_tolerance_conversion.test_all()
     tests.geoformat_lib.conversion.test_segment_conversion.test_all()
     tests.geoformat_lib.explore_data.test_print_data.test_all()
