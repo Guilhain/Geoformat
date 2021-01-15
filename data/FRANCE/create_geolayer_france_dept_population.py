@@ -1,6 +1,6 @@
 from geoformat_lib.driver.ogr.ogr_driver import ogr_layer_to_geolayer
 from geoformat_lib.processing.data.clauses import clause_group_by
-from geoformat_lib.conversion.fields_conversion import feature_list_to_geolayer
+from geoformat_lib.conversion.feature_conversion import feature_list_to_geolayer
 from geoformat_lib.geoprocessing.area import geometry_area
 
 
