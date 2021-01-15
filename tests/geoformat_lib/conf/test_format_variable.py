@@ -1,6 +1,9 @@
 from tests.test_all import test_function
 
-from geoformat_lib.conf.format_variable import value_to_iterable_value
+from geoformat_lib.conf.format_variable import (
+    value_to_iterable_value,
+    is_hexadecimal
+)
 
 value_to_iterable_value_parameters = {
     0: {
@@ -102,10 +105,36 @@ value_to_iterable_value_parameters = {
 
 }
 
+is_hexadecimal_parameters = {
+    0: {
+        "s": "Hello world",
+        "return_value": False
+    },
+    1: {
+        "s": '1234567890',
+        "return_value": True
+    },
+    2: {
+        "s": "ABCDEFabcdef",
+        "return_value": True
+    },
+    3: {
+        "s": "ABCDEFabcdef1234567890",
+        "return_value": True
+    },
+    4: {
+        "s": "ABCDEFabcdef1234567890_",
+        "return_value": False
+    },
+}
+
 
 def test_all():
     # value_to_iterable_value
     print(test_function(value_to_iterable_value, value_to_iterable_value_parameters))
+
+    # is hexadecimal
+    print(test_function(is_hexadecimal, is_hexadecimal_parameters))
 
 
 if __name__ == '__main__':
