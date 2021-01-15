@@ -76,6 +76,10 @@ BUGS
 
 Idea(s)
 ========
+
+- Refacto geolayer conversion :
+    - recompute metadata when create_geolayer_from_i_feat_list is used ?
+    - make generics function for options :  feature serialize /
 - in line_merge() function add as option : Precision for floatting number (must be added)
     - add precision to all function with coordinates
     - thinking globaly precision in coordinates
