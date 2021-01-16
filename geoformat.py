@@ -133,6 +133,22 @@ from geoformat_lib.conversion.coordinates_conversion import (
     coordinates_to_2d_coordinates
 )
 
+# features conversion
+from geoformat_lib.conversion.feature_conversion import (
+    feature_serialize,
+    feature_deserialize,
+    features_geometry_ref_scan,
+    features_fields_type_scan,
+    feature_list_to_geolayer
+)
+
+# fields conversion
+from geoformat_lib.conversion.fields_conversion import (
+    update_field_index,
+    recast_field,
+    drop_field
+)
+
 # geolayer conversion
 from geoformat_lib.conversion.geolayer_conversion import (
     multi_geometry_to_single_geometry_geolayer,
@@ -156,6 +172,13 @@ from geoformat_lib.conversion.geometry_conversion import (
     geometry_to_bbox
 )
 
+# metadata conversion
+from geoformat_lib.conversion.metadata_conversion import (
+    geometries_scan_to_geometries_metadata,
+    fields_scan_to_fields_metadata,
+    reorder_metadata_field_index_after_field_drop
+)
+
 # precision tolerance conversion
 from geoformat_lib.conversion.precision_tolerance_conversion import (
     deduce_rounding_value_from_float,
@@ -172,9 +195,6 @@ from geoformat_lib.db.db_request import (
     sql,
     sql_select_to_geolayer
 )
-
-# fields conversion
-from geoformat_lib.conversion.feature_conversion import features_fields_type_scan
 
 # geometry conversion
 from geoformat_lib.conversion.geometry_conversion import (
@@ -196,6 +216,13 @@ from geoformat_lib.explore_data.random_geometry import (
     random_point,
     random_segment,
     random_bbox
+)
+
+# filter
+from geoformat_lib.filter.feature import (
+    feature_filter_geometry,
+    feature_filter_attributes,
+    feature_filter
 )
 
 # grid index
@@ -224,10 +251,10 @@ from geoformat_lib.processing.data.clauses import (
     clause_order_by,
 )
 
-# fields statistics
+# processing data
 from geoformat_lib.processing.data.field_statistics import field_statistics
 
-__version__ = 20201210
+__version__ = 20210116
 
 
 def version(version_value=__version__, verbose=True):
