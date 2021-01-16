@@ -49,9 +49,9 @@ setup(
                 'geoformat_lib.geoprocessing.length',
                 'geoformat_lib.geoprocessing.line_merge',
                 'geoformat_lib.geoprocessing.split',
-                'geoformat_lib.index.geometry.grid'
-                'geoformat_lib.processing.data.clauses'
-                'geoformat_lib.processing.data.field_statistics'
+                'geoformat_lib.index.geometry.grid',
+                'geoformat_lib.processing.data.clauses',
+                'geoformat_lib.processing.data.field_statistics',
                 ],
     classifiers=[
         'Development Status :: 3 - Alpha',
