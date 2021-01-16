@@ -1,4 +1,19 @@
 from geoformat_lib.explore_data.print_data import print_features_data_table, print_metadata_field_table
+import time
+
+
+def measure_time(func):
+    def time_it(*args, **kwargs):
+        time_started = time.time()
+        func(*args, **kwargs)
+        time_elapsed = time.time()
+        print("{execute} running time is {sec} seconds".format(
+            execute=func.__name__,
+            sec=round(time_elapsed - time_started, 4)
+            )
+        )
+
+    return time_it
 
 def compare_geolayer(geolayer_a, geolayer_b):
 

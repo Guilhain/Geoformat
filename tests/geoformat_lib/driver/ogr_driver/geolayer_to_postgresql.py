@@ -1,8 +1,9 @@
 from tests.data.geolayers import geolayer_attributes_only
 from geoformat_lib.driver.ogr.ogr_driver import geolayer_to_ogr_layer, ogr_layer_to_geolayer
-from tests.data.driver.ogr_driver.compare_ogr_files import compare_geolayer
+from tests.data.driver.ogr_driver.compare_ogr_files import compare_geolayer, measure_time
 
 
+@measure_time
 def test_postgresql_attributes(attributes_geolayer):
     host = 'localhost'
     database = 'test'
