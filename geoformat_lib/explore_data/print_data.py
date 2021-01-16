@@ -338,6 +338,8 @@ def get_metadata_field_table_line(geolayer,
             call_feature_order[idx] = key
 
     # add max key width to key width value list
+    if len(key_field_name) > key_max_width:
+        key_max_width  = len(key_field_name)
     max_width_value_list = [key_max_width] + max_width_value_list
 
     # add key_field_name to field_name_list

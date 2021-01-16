@@ -690,14 +690,14 @@ print_metadata_field_table_parameters = {
         "table_type": 'RST',
         "light": True,
         "data_type_header": True,
-        "return_value": """+-----------+--------+-------+-----------+-------+
-| field name| type   | width | precision | index |
-+===========+========+=======+===========+=======+
-| CODE_DEPT | String | 2     | None      | 0     |
-| NOM_DEPT  | String | 10    | None      | 1     |
-+-----------+--------+-------+-----------+-------+
+        "return_value": """+------------+--------+-------+-----------+-------+
+| field name | type   | width | precision | index |
++============+========+=======+===========+=======+
+| CODE_DEPT  | String | 2     | None      | 0     |
+| NOM_DEPT   | String | 10    | None      | 1     |
++------------+--------+-------+-----------+-------+
 """
-    }
+    },
 }
 
 
