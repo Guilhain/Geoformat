@@ -284,30 +284,31 @@ def ogr_layer_to_geolayer(
 
                 # bbox and extent must be computed
                 if bbox_extent or temp_bbox_extent:
-                    geom_json = ogr_geometry_to_geometry(geom, True)
+                    geometry = ogr_geometry_to_geometry(geom, True)
                     if bbox_extent:
                         # modify extent in metadata
                         if geolayer['metadata']['geometry_ref']['extent'] is None:
-                            geolayer['metadata']['geometry_ref']['extent'] = geom_json['bbox']
+                            geolayer['metadata']['geometry_ref']['extent'] = geometry['bbox']
                         else:
                             extent_bbox = geolayer['metadata']['geometry_ref']['extent']
-                            extent_bbox = bbox_union(extent_bbox, geom_json['bbox'])
+                            extent_bbox = bbox_union(extent_bbox, geometry['bbox'])
                             geolayer['metadata']['geometry_ref']['extent'] = extent_bbox
                 else:
-                    geom_json = ogr_geometry_to_geometry(geom, False)
+                    geometry = ogr_geometry_to_geometry(geom, False)
 
+                # check if geometry bbox intersects bbox filter
                 if bbox_filter:
-                    feat_bbox = geom_json['bbox']
+                    feat_bbox = geometry['bbox']
                     if bbox_intersects_bbox(bbox_filter, feat_bbox):
                         if bbox_extent:
-                            new_feature['geometry'] = geom_json
+                            new_feature['geometry'] = geometry
                         else:
-                            del geom_json['bbox']
-                            new_feature['geometry'] = geom_json
+                            del geometry['bbox']
+                            new_feature['geometry'] = geometry
                     else:
                         write_feature = False
                 else:
-                    new_feature['geometry'] = geom_json
+                    new_feature['geometry'] = geometry
 
         ################################################################################################################
         #
@@ -689,10 +690,10 @@ def geolayer_to_ogr_layer(
 
         # if geometry in feature
         if 'geometry' in feature_geoformat:
-            # get geometry in geometry format like
-            geom_json = feature_geoformat['geometry']
+            # get geometry
+            geometry = feature_geoformat['geometry']
             # transform geometry to ogr geometry
-            geom_ogr = geometry_to_ogr_geometry(geom_json)
+            geom_ogr = geometry_to_ogr_geometry(geometry)
             # add geometry in ogr feature object
             feature_ogr.SetGeometry(geom_ogr)
 
