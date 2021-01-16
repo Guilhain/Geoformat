@@ -8,11 +8,11 @@ def test_postgresql_attributes(attributes_geolayer):
     host = 'localhost'
     database = 'test'
     user = 'postgres'
-    pwd = 'postgres'
+    password = 'postgres'
     port = 5432
 
     pg = "PG: host={host} dbname={db_name} user={user} password={password} port={port}"
-    pg_connect = pg.format(host=host, db_name=database, user=user, password=pwd, port=port)
+    pg_connect = pg.format(host=host, db_name=database, user=user, password=password, port=port)
 
     path_geolayer_attirbutes_only = pg_connect
 
