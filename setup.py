@@ -19,19 +19,24 @@ setup(
     long_description_content_type='text/markdown',
     py_modules=['geoformat',
                 'geoformat_lib.conf.driver_variable',
+                'geoformat_lib.conf.fields_variable',
                 'geoformat_lib.conf.format_variable',
                 'geoformat_lib.conf.geometry_variable',
                 'geoformat_lib.conversion.bbox_conversion',
                 'geoformat_lib.conversion.bytes_conversion',
                 'geoformat_lib.conversion.coordinates_conversion',
+                'geoformat_lib.conversion.feature_conversion',
+                'geoformat_lib.conversion.fields_conversion',
                 'geoformat_lib.conversion.geolayer_conversion',
                 'geoformat_lib.conversion.geometry_conversion',
+                'geoformat_lib.conversion.metadata_conversion',
                 'geoformat_lib.conversion.precision_tolerance_conversion',
                 'geoformat_lib.conversion.segment_conversion',
                 'geoformat_lib.db.db_request',
                 'geoformat_lib.driver.ogr.ogr_driver',
                 'geoformat_lib.explore_data.print_data',
                 'geoformat_lib.explore_data.random_geometry',
+                'geoformat_lib.filter.feature',
                 'geoformat_lib.geoprocessing.connectors.operations',
                 'geoformat_lib.geoprocessing.connectors.predicates',
                 'geoformat_lib.geoprocessing.geoparameters.bbox',
@@ -45,6 +50,8 @@ setup(
                 'geoformat_lib.geoprocessing.line_merge',
                 'geoformat_lib.geoprocessing.split',
                 'geoformat_lib.index.geometry.grid'
+                'geoformat_lib.processing.data.clauses'
+                'geoformat_lib.processing.data.field_statistics'
                 ],
     classifiers=[
         'Development Status :: 3 - Alpha',
