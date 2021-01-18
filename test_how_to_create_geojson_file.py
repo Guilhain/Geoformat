@@ -62,5 +62,3 @@ path_list.append(path)
 with open(path, 'w') as file_to_write:
     geojson.dump(my_feature_collection, file_to_write)
 
-from osgeo import ogr
-
