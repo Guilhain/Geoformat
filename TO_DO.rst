@@ -11,28 +11,28 @@ Default values :
     field_name_filter=None,
     bbox_extent=True,
     bbox_filter=None,
-    feature_serialize=False,
+    serialize=False,
     feature_limit=None,
     feature_offset=None,
-    clean_data=False
+    clean_data=False ?
 
 options list with concerned objects and keys
 
 | option name       | obj concern        | attribute | geometry  |
 | ----------------- | ------------------ | --------- | --------- |
-| layer_id          | geolayer           | no matter | no matter |
+| layer_id_or_name  | geolayer           | no matter | no matter |
 | field_name_filter | geolayer / feature | True      | False     |
 | bbox_extent       | geolayer / feature | False     | True      |
 | bbox_filter       | feature            | False     | True      |
-| feature_serialize | feature            | both      | both      |
+| serialize         | feature            | both      | both      |
 | feature_limit     | feature            | no matter | no matter |
-| feature_offset    | geolayer           | no matter | no matter |
+| feature_offset    | feature            | no matter | no matter |
 | clean_data        | geolayer/feature   | True      | False     |
 
 
 GEOMETRIES
 ----------
-When it is possible force geometries coordinates data like input is an MULTI GEOMETRY
+When it is possible force geometries coordinates data like input is a Geometry Collection
 
 variables
 ---------
@@ -50,16 +50,44 @@ a geometry name must be agnostic. it is always tested in uppercase and is restit
 - 'MultiPolygon',
 - 'GeometryCollection'
 
+DATA OR ATTRIBUTES
+------------------
+
+        | type          | width    | precision | index    |
+        +===============+==========+===========+==========+
+        | 'Integer'     | None     | None      | Optional |
+        | 'IntegerList' | None     | None      | Optional |
+        | 'Real'        | Required | Required  | Optional |
+        | 'RealList'    | Required | Required  | Optional |
+        | 'String'      | Required | None      | Optional |
+        | 'StringList'  | Required | None      | Optional |
+        | 'Binary'      | None     | None      | Optional |
+        | 'Date'        | None     | None      | Optional |
+        | 'Time'        | None     | None      | Optional |
+        | 'DateTime'    | None     | None      | Optional |
+        | 'Boolean'     | None     | None      | Optional |
 
 Active Branch
 =============
+
+TODO in master
+----------------
+
+allow functions with geometry in input to works with EMPTY geometries
+
+clean typo in functions :
+    - segment_intersects_segment
+    ✔ segment_intersects_bbox
+
 
 add_geojson_lib
 ---------------
 
 - Add new homemade driver to read Geojson file
 - Add new homemade driver to write Geojson file
-- Redefine concept of Geolayer and Geocontainer and how options are articulated AND write a documentation
+- Redefine concept of Geolayer and Geocontainer
+    - how options are articulated
+    - write a documentation
 - create generic function to create geometry on feature
 - create generic function to create attribute on feature
 - create generic function to create geolayer
@@ -68,31 +96,93 @@ add_geojson_lib
 
 
 Convex Hull
------------
+--------------
 
 sources : https://en.wikibooks.org/wiki/Algorithm_Implementation/Geometry/Convex_hull/Monotone_chain
 
 
+Distance
+----------
+- create function to calculate distance between (✔point / ✔segment / bbox)
+- allow to uses different distances types like (Euclidean, Manhattan, Minkowski, Tchebychev ...)
+- create generic function st_distance() between two geometries
+
+Clauses
+-------
+- Generalise use to value_to_iterable_value and update it for this usage
+- Update clause where and add new tests
+- i_feat list transform to set (most compatible with combinations and intersections)
+
+
+BUGS
+=====
+- expertise this function : upgrade_geometry()
+
 Idea(s)
 ========
+
+- Refacto geolayer conversion :
+    - recompute metadata when create_geolayer_from_i_feat_list is used ?
+    - make generics function for options :  feature serialize / geometry bbox filter / geometry X formating
+- in line_merge() function add as option : Precision for floatting number (must be added)
+    - add precision to all function with coordinates
+    - thinking globaly precision in coordinates
+- create a geolayer with a list of features [WIP in add_geojson_lib branch]
 - with Python 3.6 all dictonnary are ordered then "index" key in fields metadata is no need to be supported ?
 - create a geolayer with a list of features
 - review this feature clause_where_combination
 - add function in MAP_1635_2049 inside script.py
 - create new geolayer skeleton inspire from existing geolayer
-- add ogr layer in ogr_layer_to geolayer
-- add ogr data source object in ogr_layers_to_geolayer
-
-Old Branch
-==========
-
-Clause(s)
----------
-
-- Harmonise output
-- use index (if exists)
-- add multiple value (cobminatio)in order_by [CANCEL]
-- add multiple combination in where [CANCEL]
+- add ogr layer in ogr_layer_to geolayer [KML / GML/ MAPINFO FILE /  SQL LITE] [may be it's better to create our own driver ?]
 
 
+- add translation and rotation geometry :
+    def matrixRotation(x, y , angle):
+        import numpy as np
+        coordinate = np.matrix([[x],[y], [1]])
+        rotation =  np.matrix([[math.cos(angle), math.sin(angle), 0], [-math.sin(angle), math.cos(angle), 0], [0, 0, 1]])
 
+        result = rotation * coordinate
+
+        return result.item(0), result.item(1)
+
+
+    def matrixTranslation(x, y, transX, transY):
+        import numpy as np
+        coordinate = np.matrix([[x],[y], [1]])
+        translation = np.matrix([[1,0, transX],[0,1, transY],[0,0,1]])
+
+        result = translation * coordinate
+
+        return result.item(0), result.item(1)
+
+
+Old active Branch
+=================
+
+new_order_by_speedup
+--------------------
+    Testing branch for ordering a geolayer with a set of values
+
+line_merge
+----------
+    Just merge when 2 points in extremity of lines are same (yes sir' exectp is it's a ring)
+    Geometry collection [we force geometry to geometry collection at beggining)
+    Warning when input geometry under linestring is a ring (she start and end at same point) [it's ok}
+    Precision for floatting number (must be added)
+    if linestring overlap ? [POSTGIS : do not do that, we do not too]
+    WARNING line merge can reverse under geom order {not same order as postgis}
+    what we do when geometry are duplicated in geometry ? [same as postgis]
+
+
+grid_index_origin
+----------------
+
+Concern this functions :
+
+To do :
+- ✔ transform parameter x_grid_origin and y_grid_origin to a simple point named grid_origin_point
+- ✔ allow to have an mesh size different for height and width (allow rectangular grid) and update process to
+compute automatically mesh size
+- ✔ update test
+- ✔ put all concerned functions in a separate module
