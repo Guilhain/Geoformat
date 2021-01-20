@@ -139,7 +139,11 @@ from geoformat_lib.conversion.feature_conversion import (
     feature_deserialize,
     features_geometry_ref_scan,
     features_fields_type_scan,
-    feature_list_to_geolayer
+    feature_list_to_geolayer,
+    feature_filter_geometry,
+    feature_filter_attributes,
+    feature_filter,
+    features_filter
 )
 
 # fields conversion
@@ -219,11 +223,6 @@ from geoformat_lib.explore_data.random_geometry import (
 )
 
 # filter
-from geoformat_lib.filter.feature import (
-    feature_filter_geometry,
-    feature_filter_attributes,
-    feature_filter
-)
 
 # grid index
 from geoformat_lib.index.geometry.grid import (
