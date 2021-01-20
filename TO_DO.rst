@@ -18,16 +18,17 @@ Default values :
 
 options list with concerned objects and keys
 
-| option name       | obj concern        | attribute | geometry  |
-| ----------------- | ------------------ | --------- | --------- |
-| layer_id_or_name  | geolayer           | no matter | no matter |
-| field_name_filter | geolayer / feature | True      | False     |
-| bbox_extent       | geolayer / feature | False     | True      |
-| bbox_filter       | feature            | False     | True      |
-| serialize         | feature            | both      | both      |
-| feature_limit     | feature            | no matter | no matter |
-| feature_offset    | feature            | no matter | no matter |
-| clean_data        | geolayer/feature   | True      | False     |
+| option name          | obj concern        | attribute | geometry  |
+| -------------------- | ------------------ | --------- | --------- |
+| layer_id_or_name     | geolayer           | no matter | no matter |
+| field_name_filter    | geolayer / feature | True      | False     |
+| geometry_type_filter | geolayer / feature | no matter | True      |
+| bbox_extent          | geolayer / feature | False     | True      |
+| bbox_filter          | feature            | False     | True      |
+| serialize            | feature            | both      | both      |
+| feature_limit        | geolayer           | no matter | no matter |
+| feature_offset       | geolayer           | no matter | no matter |
+| clean_data           | geolayer / feature | True      | False     |
 
 
 GEOMETRIES
