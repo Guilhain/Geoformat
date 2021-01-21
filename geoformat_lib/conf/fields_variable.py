@@ -13,6 +13,21 @@ geoformat_field_type_to_python_type = {
     'DateTime': datetime.datetime,
     'Boolean': bool
 }
+
+geoformat_field_type_to_postgresql_type = {
+    'Integer': 'integer',
+    'IntegerList': "integer[]",
+    'Real': 'numeric',
+    'RealList': 'numeric[]',
+    'String': 'character varying',
+    'StringList': 'character varying[]',
+    'Binary': 'binary',
+    'Date': 'date',
+    'Time': 'time',
+    'DateTime': 'datetime',
+    'Boolean': 'boolean'
+}
+
 python_type_to_field_type = {
     str: 'String',
     (str, list): 'StringList',
