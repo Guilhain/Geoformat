@@ -32,6 +32,8 @@ from geoformat_lib.conversion.feature_conversion import (
     feature_deserialize
 )
 
+from geoformat_lib.conf.decorator import measure_time
+
 DATA_TYPE = {
     "OFSTBoolean": 1,
     "OFSTFloat32": 3,
@@ -89,6 +91,7 @@ ogr_field_type_to_geoformat_field_type = {
 }
 
 
+@measure_time
 def ogr_layer_to_geolayer(
     path,
     layer_id_or_name=None,
