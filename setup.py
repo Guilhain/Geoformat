@@ -36,7 +36,6 @@ setup(
                 'geoformat_lib.driver.ogr.ogr_driver',
                 'geoformat_lib.explore_data.print_data',
                 'geoformat_lib.explore_data.random_geometry',
-                'geoformat_lib.filter.feature',
                 'geoformat_lib.geoprocessing.connectors.operations',
                 'geoformat_lib.geoprocessing.connectors.predicates',
                 'geoformat_lib.geoprocessing.geoparameters.bbox',
