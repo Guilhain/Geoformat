@@ -232,7 +232,8 @@ from geoformat_lib.index.geometry.grid import (
     g_id_to_bbox,
     g_id_to_point,
     g_id_neighbor_in_grid_index,
-    create_grid_index
+    create_grid_index,
+    grid_index_to_geolayer
 )
 
 # driver
@@ -254,7 +255,7 @@ from geoformat_lib.processing.data.clauses import (
 # processing data
 from geoformat_lib.processing.data.field_statistics import field_statistics
 
-__version__ = 20210116
+__version__ = 20210121
 
 
 def version(version_value=__version__, verbose=True):
