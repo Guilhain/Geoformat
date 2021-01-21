@@ -807,6 +807,7 @@ def feature_filter_geometry(feature, geometry_type_filter=None, bbox_filter=None
     """
 
     if feature:
+        feature = copy.deepcopy(feature)
         geometry_type_filter = value_to_iterable_value(geometry_type_filter, set)
         # TODO remove when bbox will be an object
         if isinstance(bbox_filter, (list, tuple)):
@@ -815,7 +816,6 @@ def feature_filter_geometry(feature, geometry_type_filter=None, bbox_filter=None
         bbox_filter = value_to_iterable_value(bbox_filter, tuple)
 
         geometry = {}
-
         if 'geometry' in feature:
             if geometry_type_filter:
                 if feature['geometry']['type'] in geometry_type_filter:
@@ -827,13 +827,13 @@ def feature_filter_geometry(feature, geometry_type_filter=None, bbox_filter=None
 
             if bbox_filter and geometry:
                 geometry_in_bbox = False
-                for bbox in bbox_filter:
+                for bbox_in_filter in bbox_filter:
                     if 'bbox' in geometry:
                         geometry_bbox = geometry['bbox']
                     else:
                         geometry_bbox = geometry_to_bbox(geometry)
 
-                    if bbox_intersects_bbox(geometry_bbox, bbox):
+                    if bbox_intersects_bbox(geometry_bbox, bbox_in_filter):
                         geometry_in_bbox = True
                         break
 
@@ -949,7 +949,6 @@ def feature_filter(
     )
     if feature_geometry:
         new_feature['geometry'] = feature_geometry
-
     # check if feature is valid
     if attributes_filter and 'attributes' not in new_feature and 'geometry' not in new_feature:
         new_feature = None
@@ -958,7 +957,7 @@ def feature_filter(
 
     if new_feature:
         if serialize:
-            feature = feature_serialize(feature_serialize)
+            new_feature = feature_serialize(new_feature)
 
         return new_feature
 
