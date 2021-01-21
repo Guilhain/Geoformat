@@ -4571,6 +4571,28 @@ feature_filter_geometry_parameters = {
                                                                        'bbox': (-130.95, -34.25, 23.15, 77.95)},
                                                                       {'type': 'MultiPolygon', 'coordinates': []}],
                          'bbox': (-130.95, -34.25, 23.194, 77.95)}
+    },
+    29: {
+        "feature": feature_geometry_only_collection_with_empty_geometries,
+        "geometry_type_filter": None,
+        "bbox_filter": None,
+        "bbox": False,
+        "return_value": {
+            'type': 'GeometryCollection',
+            'geometries': [
+                {'type': 'Point', 'coordinates': []},
+                {'type': 'LineString','coordinates': [[8.919, 44.4074], [8.923, 44.4075]]},
+                {'type': 'Polygon', 'coordinates': [[[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15],
+                                                     [2.38, 57.322]], [[-5.21, 23.51], [15.21, -10.81],
+                                                                       [-20.51, 1.51], [-5.21, 23.51]]],
+                },
+                {'type': 'MultiPoint', 'coordinates': []},
+                {'type': 'MultiLineString', 'coordinates': [[[3.75, 9.25], [-130.95, 1.52]], [[23.15, -34.25],
+                                                                                              [-1.35, -4.65],
+                                                                                              [3.45, 77.95]]],
+                },
+                {'type': 'MultiPolygon', 'coordinates': []}],
+        }
     }
 
 }
@@ -4637,6 +4659,7 @@ feature_filter_parameters = {
         "field_name_filter": ['CODE_DEPT', 'NOM_DEPT'],
         "geometry_type_filter": None,
         "bbox_filter": None,
+        "bbox": True,
         "return_value": feature_dpt_data_only_a
     },
     1: {
@@ -4644,6 +4667,7 @@ feature_filter_parameters = {
         "field_name_filter": ('NOM_DEPT',),
         "geometry_type_filter": None,
         "bbox_filter": None,
+        "bbox": True,
         "return_value": {"attributes": {"NOM_DEPT": "MAYENNE"}}
     },
     2: {
@@ -4651,6 +4675,7 @@ feature_filter_parameters = {
         "field_name_filter": None,
         "geometry_type_filter": 'Polygon',
         "bbox_filter": None,
+        "bbox": True,
         "return_value": None
     },
     3: {
@@ -4658,6 +4683,7 @@ feature_filter_parameters = {
         "field_name_filter": 'foo',
         "geometry_type_filter": 'Polygon',
         "bbox_filter": None,
+        "bbox": True,
         "return_value": None
     },
     4: {
@@ -4665,6 +4691,7 @@ feature_filter_parameters = {
         "field_name_filter": ('NOM_DEPT', 'foo'),
         "geometry_type_filter": None,
         "bbox_filter": None,
+        "bbox": True,
         "return_value": {"attributes": {"NOM_DEPT": "MAYENNE"}}
     },
     5: {
@@ -4672,6 +4699,7 @@ feature_filter_parameters = {
         "field_name_filter": None,
         "geometry_type_filter": None,
         "bbox_filter": (-10, -10, 10, 10),
+        "bbox": True,
         "return_value": None
     },
     6: {
@@ -4679,6 +4707,7 @@ feature_filter_parameters = {
         "field_name_filter": ('NOM_DEPT',),
         "geometry_type_filter": 'Polygon',
         "bbox_filter": (-10, -10, 10, 10),
+        "bbox": True,
         "return_value": None
     },
     7: {
@@ -4686,6 +4715,7 @@ feature_filter_parameters = {
         "field_name_filter": ('NOM_DEPT',),
         "geometry_type_filter": 'Polygon',
         "bbox_filter": (-10, -10, 10, 10),
+        "bbox": True,
         "return_value": None
     },
     8: {
@@ -4693,6 +4723,7 @@ feature_filter_parameters = {
         "field_name_filter": None,
         "geometry_type_filter": 'Polygon',
         "bbox_filter": None,
+        "bbox": True,
         "return_value": feature_dpt_geometry_only_a
     },
     9: {
@@ -4700,6 +4731,7 @@ feature_filter_parameters = {
         "field_name_filter": None,
         "geometry_type_filter": 'Polygon',
         "bbox_filter": (382900, 6743400, 474400, 6834000),
+        "bbox": True,
         "return_value": feature_dpt_geometry_only_a
     },
     10: {
@@ -4707,6 +4739,7 @@ feature_filter_parameters = {
         "field_name_filter": None,
         "geometry_type_filter": 'Point',
         "bbox_filter": (382900, 6743400, 474400, 6834000),
+        "bbox": True,
         "return_value": None
     },
     11: {
@@ -4714,6 +4747,7 @@ feature_filter_parameters = {
         "field_name_filter": None,
         "geometry_type_filter": 'MultiPolygon',
         "bbox_filter": (382900, 6743400, 474400, 6834000),
+        "bbox": True,
         "return_value": None
     },
     12: {
@@ -4721,6 +4755,7 @@ feature_filter_parameters = {
         "field_name_filter": None,
         "geometry_type_filter": 'Polygon',
         "bbox_filter": (-10, -10, 10, 10),
+        "bbox": True,
         "return_value": None
     },
     13: {
@@ -4728,6 +4763,7 @@ feature_filter_parameters = {
         "field_name_filter": None,
         "geometry_type_filter": 'Polygon',
         "bbox_filter": (-10, -10, 10, 10),
+        "bbox": True,
         "return_value": None,
     },
     14: {
@@ -4735,6 +4771,7 @@ feature_filter_parameters = {
         "field_name_filter": 'foo',
         "geometry_type_filter": 'Polygon',
         "bbox_filter": (-10, -10, 10, 10),
+        "bbox": True,
         "return_value": None
     },
     15: {
@@ -4742,6 +4779,7 @@ feature_filter_parameters = {
         "field_name_filter": None,
         "geometry_type_filter": None,
         "bbox_filter": [(-10, -10, 10, 10), (382900, 6743400, 474400, 6834000)],
+        "bbox": True,
         "return_value": feature_dpt_geometry_only_a
     },
     16: {
@@ -4749,6 +4787,7 @@ feature_filter_parameters = {
         "field_name_filter": 'foo',
         "geometry_type_filter": None,
         "bbox_filter": None,
+        "bbox": True,
         "return_value": feature_dpt_geometry_only_a
     },
     17: {
@@ -4756,6 +4795,7 @@ feature_filter_parameters = {
         "field_name_filter": ['foo', 'bar'],
         "geometry_type_filter": None,
         "bbox_filter": None,
+        "bbox": False,
         "return_value": {"geometry": feature_dpt_data_and_geometry_a['geometry']}
     },
     18: {
@@ -4763,6 +4803,7 @@ feature_filter_parameters = {
         "field_name_filter": ['foo', 'bar', 'NOM_DEPT'],
         "geometry_type_filter": None,
         "bbox_filter": None,
+        "bbox": False,
         "return_value": {
             "attributes": {'NOM_DEPT': feature_dpt_data_and_geometry_a['attributes']['NOM_DEPT']},
             "geometry": feature_dpt_data_and_geometry_a['geometry']
@@ -4773,6 +4814,7 @@ feature_filter_parameters = {
         "field_name_filter": ['foo', 'bar', 'NOM_DEPT'],
         "geometry_type_filter": 'Polygon',
         "bbox_filter": None,
+        "bbox": False,
         "return_value": {
             "attributes": {'NOM_DEPT': feature_dpt_data_and_geometry_a['attributes']['NOM_DEPT']},
             "geometry": feature_dpt_data_and_geometry_a['geometry']
@@ -4783,6 +4825,7 @@ feature_filter_parameters = {
         "field_name_filter": ['foo', 'bar', 'NOM_DEPT'],
         "geometry_type_filter": 'LineString',
         "bbox_filter": None,
+        "bbox": True,
         "return_value": None
     },
     21: {
@@ -4790,6 +4833,7 @@ feature_filter_parameters = {
         "field_name_filter": ['foo', 'bar', 'NOM_DEPT'],
         "geometry_type_filter": None,
         "bbox_filter": (-10, -10, 10, 10),
+        "bbox": True,
         "return_value": None
     },
     22: {
@@ -4797,6 +4841,7 @@ feature_filter_parameters = {
         "field_name_filter": ['foo', 'bar', 'NOM_DEPT'],
         "geometry_type_filter": None,
         "bbox_filter": (-10, -10, 10, 10),
+        "bbox": True,
         "return_value": None
     },
     23: {
@@ -4804,6 +4849,7 @@ feature_filter_parameters = {
         "field_name_filter": None,
         "geometry_type_filter": "MultiPolygon",
         "bbox_filter": None,
+        "bbox": True,
         "return_value": None
     },
     24: {
@@ -4811,6 +4857,7 @@ feature_filter_parameters = {
         "field_name_filter": 'foo',
         "geometry_type_filter": None,
         "bbox_filter": None,
+        "bbox": False,
         "return_value": {"geometry": feature_dpt_data_and_geometry_a['geometry']}
     },
     25: {
@@ -4818,6 +4865,7 @@ feature_filter_parameters = {
         "field_name_filter": None,
         "geometry_type_filter": 'Polygon',
         "bbox_filter": [(-10, -10, 10, 10), (382900, 6743400, 474400, 6834000)],
+        "bbox": False,
         "return_value": feature_dpt_data_and_geometry_a
     },
     26: {
@@ -4825,6 +4873,7 @@ feature_filter_parameters = {
         "field_name_filter": 'foo',
         "geometry_type_filter": 'Polygon',
         "bbox_filter": [(-10, -10, 10, 10), (382900, 6743400, 474400, 6834000)],
+        "bbox": False,
         "return_value": {'geometry': feature_dpt_data_and_geometry_a['geometry']}
     },
     27: {
@@ -4832,6 +4881,7 @@ feature_filter_parameters = {
         "field_name_filter": ['foo', 'NOM_DEPT'],
         "geometry_type_filter": 'Polygon',
         "bbox_filter": [(-10, -10, 10, 10), (382900, 6743400, 474400, 6834000)],
+        "bbox": False,
         "return_value": {"attributes": {'NOM_DEPT': feature_dpt_data_and_geometry_a['attributes']['NOM_DEPT']},
                          'geometry': feature_dpt_data_and_geometry_a['geometry']}
     },
