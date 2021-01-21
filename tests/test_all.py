@@ -59,7 +59,6 @@ if __name__ == '__main__':
     import tests.geoformat_lib.conversion.test_precision_tolerance_conversion
     import tests.geoformat_lib.conversion.test_segment_conversion
     import tests.geoformat_lib.explore_data.test_print_data
-    import tests.geoformat_lib.filter.test_feature
     import tests.geoformat_lib.geoprocessing.connectors.test_operations
     import tests.geoformat_lib.geoprocessing.connectors.test_predicates
     import tests.geoformat_lib.geoprocessing.geoparameters.test_bbox
@@ -86,7 +85,6 @@ if __name__ == '__main__':
     tests.geoformat_lib.conversion.test_precision_tolerance_conversion.test_all()
     tests.geoformat_lib.conversion.test_segment_conversion.test_all()
     tests.geoformat_lib.explore_data.test_print_data.test_all()
-    tests.geoformat_lib.filter.test_feature.test_all()
     tests.geoformat_lib.geoprocessing.connectors.test_operations.test_all()
     tests.geoformat_lib.geoprocessing.connectors.test_predicates.test_all()
     tests.geoformat_lib.geoprocessing.geoparameters.test_bbox.test_all()
