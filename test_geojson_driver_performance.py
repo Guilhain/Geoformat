@@ -6,72 +6,8 @@ import glob
 
 from geoformat_lib.conf.decorator import measure_time
 
-# path = 'data/geojson/traces-du-reseau-ferre-idf.geojson'
-# path = '/home/guilhain/PycharmProjects/Geoformat/data/geojson/traces-du-reseau-ferre-idf.geojson'
-# path_directory = 'data/geojson/'
-# geolayer = geojson_file_to_geolayer(path)
-#
-# print(geolayer['metadata']['name'])
-# print(geolayer['metadata'].keys())
-# print(geolayer['metadata']['fields'].keys())
-# print(geolayer['metadata']['geometry_ref'])
-# print(len(geolayer['features']), 'features')
 
-
-# file_path_list = [
-# '/home/guilhain/PycharmProjects/Geoformat/data/geojson/MultiPoint.geojson',
-# '/home/guilhain/PycharmProjects/Geoformat/data/geojson/MultiLineString.geojson',
-# '/home/guilhain/PycharmProjects/Geoformat/data/geojson/Point.geojson',
-# '/home/guilhain/PycharmProjects/Geoformat/data/geojson/MultiPolygon.geojson',
-# '/home/guilhain/PycharmProjects/Geoformat/data/geojson/LineString.geojson',
-# '/home/guilhain/PycharmProjects/Geoformat/data/geojson/Polygon.geojson'
-# ]
-file_path_list = glob.glob("data/geojson/*")
-folder_path = "/home/gaverlant/PycharmProjects/GAV/Geoformat/data/geojson/"
-file_path_list = ["data/geojson/traces-du-reseau-ferre-idf.geojson"]
-# file_path_list = 'data/geojson/Feature_MultiLineString.geojson'
-
-# for file_path in file_path_list:
-#     print(file_path)
-#     print(geojson_file_to_geolayer(file_path))
-
-# @measure_time
-def test_geojson_file_to_geolayer(
-    path,
-    field_name_filter=None,
-    bbox_extent=True,
-    bbox_filter=None,
-    feature_serialize=False,
-    feature_limit=None,
-    feature_offset=None,
-    clean_data=False,
-):
-    geolayer, now_loading, now_feature_list, now_features_to_geolayer, now_time_first_loop, now_fields_type_scan, now_clean_data, now_feature_validator, now_feature, now_now_geolayer_metadata = geoformat_driver_geojson.geojson_file_to_geolayer(
-        path,
-        field_name_filter=field_name_filter,
-        bbox_extent=bbox_extent,
-        bbox_filter=bbox_filter,
-        feature_serialize=feature_serialize,
-        feature_limit=feature_limit,
-        feature_offset=feature_offset,
-        clean_data=clean_data,
-    )
-
-
-    return (
-        geolayer,
-        now_loading,
-        now_feature_list,
-        now_features_to_geolayer,
-        now_time_first_loop,
-        now_fields_type_scan,
-        now_clean_data,
-        now_feature_validator,
-        now_feature,
-        now_now_geolayer_metadata
-    )
-
-# @measure_time
+@measure_time
 def test_geojson_file_with_ogr(
     path,
     field_name_filter=None,
@@ -95,7 +31,8 @@ def test_geojson_file_with_ogr(
 
     return geolayer
 
-# @measure_time
+
+@measure_time
 def test_geojson_file_to_geocontainer(
     path,
     field_name_filter=None,
@@ -119,7 +56,8 @@ def test_geojson_file_to_geocontainer(
     )
     return geocontainer
 
-# @measure_time
+
+@measure_time
 def test_geojson_file_to_geocontainer_with_ogr(
     path,
     field_name_filter=None,
@@ -141,77 +79,106 @@ def test_geojson_file_to_geocontainer_with_ogr(
     return geocontainer
 
 
-
 if __name__ == '__main__':
 
-    field_name_filter = ["extcode", "res_com", "mode"]
+    #######
+    #
+    # TEST FEATURE
+    #
+    #######
+
+    # path_directory = 'data/geojson/'
+    # geolayer = geojson_file_to_geolayer(path)
+    #
+    # print(geolayer['metadata']['name'])
+    # print(geolayer['metadata'].keys())
+    # print(geolayer['metadata']['fields'].keys())
+    # print(geolayer['metadata']['geometry_ref'])
+    # print(len(geolayer['features']), 'features')
+
+    # file_path_list = [
+    # '/home/guilhain/PycharmProjects/Geoformat/data/geojson/MultiPoint.geojson',
+    # '/home/guilhain/PycharmProjects/Geoformat/data/geojson/MultiLineString.geojson',
+    # '/home/guilhain/PycharmProjects/Geoformat/data/geojson/Point.geojson',
+    # '/home/guilhain/PycharmProjects/Geoformat/data/geojson/MultiPolygon.geojson',
+    # '/home/guilhain/PycharmProjects/Geoformat/data/geojson/LineString.geojson',
+    # '/home/guilhain/PycharmProjects/Geoformat/data/geojson/Polygon.geojson'
+    # ]
+    #
+    # file_path_list = glob.glob("data/geojson/*")
+    # folder_path = "/home/gaverlant/PycharmProjects/GAV/Geoformat/data/geojson/"
+
+    #######
+    #
+    # METRO
+    #
+    #######
+
+    # file_path_list = ["data/geojson/traces-du-reseau-ferre-idf.geojson"]
+    #
+    # field_name_filter = ["extcode", "res_com", "mode"]
+    # bbox_extent = False
+    # bbox_filter = [2.3574, 48.8608, 2.373, 48.868]
+    # serialize = False
+    # feature_limit = None
+    # feature_offset = None
+    # clean_data = True
+
+    #######
+    #
+    # COASTLINE
+    #
+    #######
+
+    coast_line_10_path = 'data/NATURAL_EARTH_DATA/ne_10m_coastline/ne_10m_coastline.shp'
+    coast_line_10_geojson_path = 'data/geojson/ne_10m_coastline.geojson'
+
+    # coast_line_10_geolayer = geoformat.ogr_layer_to_geolayer(coast_line_10_path)
+    # geoformat.geolayer_to_ogr_layer(coast_line_10_geolayer, coast_line_10_geojson_path, 'geojson')
+
+    path = coast_line_10_geojson_path
+    file_path_list = [coast_line_10_geojson_path]
+    field_name_filter = None
+    geometry_type_filter = None
     bbox_extent = False
-    bbox_filter = [2.3574, 48.8608, 2.373, 48.868]
-    feature_serialize = False
+    bbox_filter = None
+    serialize = False
     feature_limit = None
     feature_offset = None
     clean_data = True
 
-    now = time.time()
-    now_now_loading = 0
-    now_now_feature_list = 0
-    now_now_features_to_geolayer = 0
-    now_now_time_first_loop = 0
-    now_now_fields_type_scan = 0
-    now_now_clean_data = 0
-    now_now_feature_validator = 0
-    now_now_feature = 0
-    now_now_geolayer_metadata = 0
+    for path in file_path_list:
+        geolayer = geoformat_driver_geojson.geojson_file_to_geolayer(
+            path,
+            field_name_filter=field_name_filter,
+            geometry_type_filter=geometry_type_filter,
+            bbox_extent=bbox_extent,
+            bbox_filter=bbox_filter,
+            serialize=serialize,
+            feature_limit=feature_limit,
+            feature_offset=feature_offset,
+            clean_data=clean_data,
+        )
 
-    number = 1
+        print(geoformat.print_metadata_field_table(geolayer))
+        print(geoformat.print_features_data_table(geolayer))
 
-    for i in range(number):
-        for path in file_path_list:
-            geolayer, now_loading, now_feature_list, now_features_to_geolayer, now_time_first_loop, now_fields_type_scan, now_clean_data, now_feature_validator, now_feature, now_geolayer_metadata = test_geojson_file_to_geolayer(
-                path,
-                field_name_filter=field_name_filter,
-                bbox_extent=bbox_extent,
-                bbox_filter=bbox_filter,
-                feature_serialize=feature_serialize,
-                feature_limit=feature_limit,
-                feature_offset=feature_offset,
-                clean_data=clean_data,
-            )
+    ogr_geolayer = geoformat.ogr_layer_to_geolayer(coast_line_10_path)
 
-            now_now_loading += now_loading
-            now_now_feature_list += now_feature_list
-            now_now_features_to_geolayer += now_features_to_geolayer
-            now_time_first_loop += now_time_first_loop
-            now_now_fields_type_scan += now_fields_type_scan
-            now_now_clean_data += now_clean_data
-            now_now_feature_validator += now_feature_validator
-            now_now_feature += now_feature
-            now_now_geolayer_metadata += now_geolayer_metadata
 
-    print("geojson_file_to_geolayer", time.time() - now)
-    print("\t loading", now_now_loading)
-    print("\t feature_list", now_now_feature_list)
-    print("\t features_to_geolayer", now_now_features_to_geolayer)
-    print("\t\t first time loop", now_now_time_first_loop)
-    print("\t\t\t feature_validator", now_now_feature_validator)
-    print("\t\t\t feature", now_now_feature)
-    print("\t\t now_geolayer_metadata", now_now_geolayer_metadata)
-    print("\t\t fields_type_scan", now_now_fields_type_scan)
-    print("\t\t now_clean_data", now_now_clean_data)
-
-    now = time.time()
-    for i in range(number):
-        for path in file_path_list:
-            test_geojson_file_with_ogr(
-                path,
-                field_name_filter=field_name_filter,
-                bbox_extent=bbox_extent,
-                bbox_filter=bbox_filter,
-                feature_serialize=feature_serialize,
-                feature_limit=feature_limit,
-                feature_offset=feature_offset,
-                clean_data=clean_data,
-            )
+    # now = time.time()
+    # for i in range(number):
+    #     for path in file_path_list:
+    #         test_geojson_file_with_ogr(
+    #             path,
+    #             field_name_filter=field_name_filter,
+    #             bbox_extent=bbox_extent,
+    #             bbox_filter=bbox_filter,
+    #             feature_serialize=feature_serialize,
+    #             feature_limit=feature_limit,
+    #             feature_offset=feature_offset,
+    #             clean_data=clean_data,
+    #         )
     # print("\ngeojson_file_with_ogr", time.time() - now)
 
     #
