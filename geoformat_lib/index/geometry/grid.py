@@ -328,7 +328,7 @@ def grid_index_to_geolayer(grid_index, name='grid_index', crs=None, features_ser
 
     # create field
     geolayer['metadata']['fields'] = {'g_id': {'type': 'String', 'width': 254, 'index': 0},
-                                      'i_feat_list': {'type': 'Integer', 'index': 1}}
+                                      'i_feat_list': {'type': 'IntegerList', 'index': 1}}
     # add feature
     for i_feat, g_id in enumerate(grid_index['index']):
         feature = {
