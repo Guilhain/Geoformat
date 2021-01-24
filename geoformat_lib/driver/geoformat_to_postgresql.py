@@ -119,6 +119,7 @@ def geolayer_to_postgres(
             table_fields_structure += ', '
         table_fields_structure += geometry_ref_to_geometry_field_structure(geometry_column_name)
 
+    # create table
     create_table_request = """
     CREATE TABLE {schema}.{table_name} ({table_fields_structure});
     """.format(schema=schema, table_name=table_name, table_fields_structure=table_fields_structure)
