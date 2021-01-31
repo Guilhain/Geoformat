@@ -21,10 +21,10 @@ geoformat_field_type_to_postgresql_type = {
     'RealList': 'numeric[]',
     'String': 'character varying',
     'StringList': 'character varying[]',
-    'Binary': 'binary',
+    'Binary': 'bytea',
     'Date': 'date',
     'Time': 'time',
-    'DateTime': 'datetime',
+    'DateTime': 'timestamp',
     'Boolean': 'boolean'
 }
 
