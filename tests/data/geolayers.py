@@ -31,6 +31,21 @@ from tests.data.features import (
     feature_attributes_bytes_only_a,
     feature_attributes_bytes_only_b,
     feature_attributes_bytes_only_c,
+    feature_geometry_only_point,
+    feature_geometry_only_point_empty,
+    feature_geometry_only_linestring,
+    feature_geometry_only_linestring_empty,
+    feature_geometry_only_polygon,
+    feature_geometry_only_polygon_empty,
+    feature_geometry_only_multipoint,
+    feature_geometry_only_multipoint_empty,
+    feature_geometry_only_multilinestring,
+    feature_geometry_only_multilinestring_empty,
+    feature_geometry_only_multipolygon,
+    feature_geometry_only_multipolygon_empty,
+    feature_geometry_only_collection,
+    feature_geometry_only_collection_empty,
+    feature_geometry_only_collection_with_empty_geometries,
 )
 
 from tests.data.geometries import (
@@ -70,6 +85,33 @@ geolayer_attributes_to_force_only = {
         0: feature_structure_alpha_1,
         1: feature_structure_alpha_2,
         2: feature_structure_alpha_3
+    }
+}
+
+geolayer_geometry_only_all_geometries_type = {
+    "metadata": {
+        "name": 'all_geometry_type_only',
+        "geometry_ref": {
+            'type': {'Point', 'LineString', 'Polygon', 'MultiPoint', 'MultiLineString', 'MultiPolygon', 'GeometryCollection'},
+            'crs': 4326
+        }
+    },
+    "features": {
+        0: feature_geometry_only_point,
+        1: feature_geometry_only_point_empty,
+        2: feature_geometry_only_linestring,
+        3: feature_geometry_only_linestring_empty,
+        4: feature_geometry_only_polygon,
+        5: feature_geometry_only_polygon_empty,
+        6: feature_geometry_only_multipoint,
+        7: feature_geometry_only_multipoint_empty,
+        8: feature_geometry_only_multilinestring,
+        9: feature_geometry_only_multilinestring_empty,
+        10: feature_geometry_only_multipolygon,
+        11: feature_geometry_only_multipolygon_empty,
+        12: feature_geometry_only_collection,
+        13: feature_geometry_only_collection_empty,
+        14: feature_geometry_only_collection_with_empty_geometries,
     }
 }
 
