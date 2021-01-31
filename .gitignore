@@ -1,5 +1,5 @@
 *.pyc
 data/*
 dist/
-tests/geoformat_lib/driver/ogr_driver/data/
+tests/geoformat_lib/driver/ogr/data/
 geoformat.egg-info/
