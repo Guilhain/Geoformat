@@ -1,8 +1,8 @@
 from geoformat_lib.conf.fields_variable import geoformat_field_type_to_postgresql_type
-from geoformat_lib.conversion.geometry_conversion import geometry_to_wkb
+from geoformat_lib.conversion.geometry_conversion import geometry_to_wkb, geometry_to_wkt
 
 import psycopg2
-
+import psycopg2.extras
 
 def fields_metadata_to_create_table_fields_structure(fields_metadata):
     field_structure_list = [None] * len(fields_metadata)
@@ -18,40 +18,78 @@ def fields_metadata_to_create_table_fields_structure(fields_metadata):
     return table_fields_structure
 
 
-def geometry_ref_to_geometry_field_structure(geometry_field_name):
-    return '{geometry_field_name} geometry'.format(geometry_field_name=geometry_field_name)
+def geometry_ref_to_geometry_field_structure(geometry_ref, geometry_field_name, constraint_geometry_type, srid=None):
+
+    geometry_type = geometry_ref.get('type', None)
+    geometry_field = '{geometry_field_name} geometry'.format(geometry_field_name=geometry_field_name)
+    add_geometry_metadata = []
+
+    # get geometry type
+    if geometry_type:
+        if constraint_geometry_type is True and len(geometry_type) == 1:
+            add_geometry_metadata.append("'{geometry_type}'".format(geometry_type=geometry_type))
+        else:
+            add_geometry_metadata.append("'Geometry'")
+    # get srid
+    if srid:
+        add_geometry_metadata.append('{srid}'.format(srid=srid))
+
+    # add geometry metadata
+    if add_geometry_metadata:
+        if len(add_geometry_metadata) > 1:
+            add_geometry_metadata = ', '.join(add_geometry_metadata)
+        else:
+            add_geometry_metadata = add_geometry_metadata[0]
+
+        geometry_field = '{geometry_field}({add_geometry_metadata})'.format(
+            geometry_field=geometry_field,
+            add_geometry_metadata=add_geometry_metadata
+        )
 
 
-def format_values(geolayer):
+    return geometry_field
 
-    fields_metadata = geolayer['metadata']['fields']
+
+def format_values(geolayer, srid=None):
+
+    fields_metadata = geolayer['metadata'].get('fields', [])
     nb_features = len(geolayer['features'])
-    nb_fields = len(geolayer['metadata']['fields'])
+    nb_fields = len(fields_metadata)
 
-    geometry_field = False
+    # add geometry field if necessary
     if 'geometry_ref' in geolayer['metadata']:
-        geometry_field = True
-
-    if geometry_field:
         nb_fields += 1
 
+
     field_structure_list = [None] * len(fields_metadata)
-    for i_field, (field_name, field_metadata) in enumerate(fields_metadata.items()):
-        field_index = field_metadata.get('index', i_field)
-        field_structure_list[field_index] = field_name
+    # if there is field
+    if fields_metadata:
+        for i_field, (field_name, field_metadata) in enumerate(fields_metadata.items()):
+            field_index = field_metadata.get('index', i_field)
+            field_structure_list[field_index] = field_name
 
     values = [None] * nb_features
     for ii, (i_feat, feature) in enumerate(geolayer['features'].items()):
-
-        feature_attributes = feature['attributes']
+        # add attributes data if exists
+        feature_attributes = feature.get('attributes', None)
         feature_values_format = [None] * nb_fields
         for i_field, fields_name in enumerate(field_structure_list):
             feature_values_format[i_field] = feature_attributes[fields_name]
 
+        # add geometry if exists
         if 'geometry' in feature:
             feature_geometry = feature['geometry']
-            feature_geometry_wkb = geometry_to_wkb(feature_geometry)
-            feature_values_format[-1] = feature_geometry_wkb
+            if srid:
+                feature_geometry_wkt = geometry_to_wkt(feature_geometry)
+                geometry_to_wkb(feature_geometry)
+                feature_geometry_for_pg = 'SRID={srid};{feature_geometry_wkt}'.format(
+                    feature_geometry_wkt=feature_geometry_wkt,
+                    srid=srid
+                )
+            else:
+                feature_geometry_for_pg = geometry_to_wkb(feature_geometry)
+
+            feature_values_format[-1] = feature_geometry_for_pg
 
         values[ii] = feature_values_format
 
@@ -83,7 +121,8 @@ def geolayer_to_postgres(
         port=5432,
         schema='public',
         geometry_column_name='geom',
-        overwrite=True
+        overwrite=True,
+        constraint_geometry_type=False,
 ):
     # connect to database
     conn_string = "host={host} user={user} dbname={dbname} password={password} port={port}".format(
@@ -97,6 +136,12 @@ def geolayer_to_postgres(
 
     # get table name
     table_name = geolayer['metadata']['name']
+
+    # create schema if not exists
+    create_schema_request = """
+    CREATE SCHEMA IF NOT EXISTS {schema};
+    """.format(schema=schema)
+    cursor.execute(create_schema_request)
 
     # if overwrite
     if overwrite:
@@ -114,10 +159,19 @@ def geolayer_to_postgres(
 
     # add geometry field
     geolayer_geometry_metadata = geolayer['metadata'].get('geometry_ref', None)
+    srid = None
     if geolayer_geometry_metadata:
         if table_fields_structure:
             table_fields_structure += ', '
-        table_fields_structure += geometry_ref_to_geometry_field_structure(geometry_column_name)
+
+        srid = geolayer_geometry_metadata.get('crs', None)
+
+        table_fields_structure += geometry_ref_to_geometry_field_structure(
+            geolayer_geometry_metadata,
+            geometry_column_name,
+            constraint_geometry_type,
+            srid=srid
+        )
 
     # create table
     create_table_request = """
@@ -127,6 +181,5 @@ def geolayer_to_postgres(
     database_connection.commit()
 
     # insert into with batch execute
-    values = format_values(geolayer)
+    values = format_values(geolayer, srid=srid)
     method_execute_batch(connection=database_connection, cursor=cursor, schema=schema, table_name=table_name, values=values)
-
