@@ -4,7 +4,6 @@ from geoformat_lib.driver.ogr.ogr_driver import geolayer_to_ogr_layer, ogr_layer
 from tests.geoformat_lib.driver.ogr_driver.compare_ogr_files import compare_geolayer, measure_time
 
 
-@measure_time
 def test_shapefile_attributes(attributes_geolayer):
 
     # recast field_binary to string (because ogr does not allow binary field in geojson format)

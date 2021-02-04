@@ -4,10 +4,8 @@ import geoformat
 from geoformat_lib.driver.ogr.ogr_driver import ogr_layer_to_geolayer
 import glob
 
-from geoformat_lib.conf.decorator import measure_time
+from geoformat_lib.conf.decorator import timeit
 
-
-@measure_time
 def test_geojson_file_with_ogr(
     path,
     field_name_filter=None,
@@ -32,7 +30,6 @@ def test_geojson_file_with_ogr(
     return geolayer
 
 
-@measure_time
 def test_geojson_file_to_geocontainer(
     path,
     field_name_filter=None,
@@ -57,7 +54,6 @@ def test_geojson_file_to_geocontainer(
     return geocontainer
 
 
-@measure_time
 def test_geojson_file_to_geocontainer_with_ogr(
     path,
     field_name_filter=None,
@@ -147,6 +143,8 @@ if __name__ == '__main__':
     feature_offset = None
     clean_data = True
 
+    log_time = {}
+
     for path in file_path_list:
         geolayer = geoformat_driver_geojson.geojson_file_to_geolayer(
             path,
@@ -158,12 +156,15 @@ if __name__ == '__main__':
             feature_limit=feature_limit,
             feature_offset=feature_offset,
             clean_data=clean_data,
+            log_time=log_time
         )
 
-        print(geoformat.print_metadata_field_table(geolayer))
-        print(geoformat.print_features_data_table(geolayer))
+    print(log_time)
 
-    ogr_geolayer = geoformat.ogr_layer_to_geolayer(coast_line_10_path)
+        # print(geoformat.print_metadata_field_table(geolayer))
+        # print(geoformat.print_features_data_table(geolayer))
+
+    # ogr_geolayer = geoformat.ogr_layer_to_geolayer(coast_line_10_path)
 
 
     # now = time.time()

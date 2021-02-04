@@ -19,7 +19,7 @@ from geoformat_lib.conversion.geometry_conversion import (
 from geoformat_lib.geoprocessing.connectors.predicates import bbox_intersects_bbox
 from geoformat_lib.geoprocessing.geoparameters.bbox import bbox_union
 
-from geoformat_lib.conf.decorator import measure_time
+from geoformat_lib.conf.decorator import timeit
 
 
 def feature_serialize(feature):
@@ -370,10 +370,10 @@ def features_fields_type_scan(
         return field_dict
 
     def loop_on_each_features(
-        _geolayer_or_feature_list,
-        _is_geolayer,
-        _scan_field_name_for_each_feature,
-        _field_name_list
+            _geolayer_or_feature_list,
+            _is_geolayer,
+            _scan_field_name_for_each_feature,
+            _field_name_list
     ):
         """
         Loop on each feature (in feature_list or geolayer).
@@ -485,9 +485,12 @@ def features_fields_type_scan(
                                 'tmp_field_type'] and int in _feature_list_fields_scan[_field_name_filter][
                         'tmp_field_type']:
                         # if there is other type in 'tmp_field_type' it must be str else we force to str
-                        if _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] - {int, float, bytes} == {str} or _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] - {int, float, bytes} == set():
+                        if _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] - {int, float, bytes} == {
+                            str} or _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] - {int, float,
+                                                                                                       bytes} == set():
                             # if str is always hexadecimal then it's a bytes valid
-                            if str in _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] and _feature_list_fields_scan[_field_name_filter]['str_is_always_hexadecimal'] is False:
+                            if str in _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] and \
+                                    _feature_list_fields_scan[_field_name_filter]['str_is_always_hexadecimal'] is False:
                                 str_force = True
                             else:
                                 field_type_set = {bytes}
@@ -495,8 +498,9 @@ def features_fields_type_scan(
                         else:
                             str_force = True
                     # bytes 2 (if data is only hexadecimal but not integer only)
-                    if _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] - {float, str, int} == set() and\
-                            _feature_list_fields_scan[_field_name_filter]['str_is_always_hexadecimal'] is True and int not in field_type_set:
+                    if _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] - {float, str, int} == set() and \
+                            _feature_list_fields_scan[_field_name_filter][
+                                'str_is_always_hexadecimal'] is True and int not in field_type_set:
                         field_type_set = {bytes}
                         str_force = False
 
@@ -661,8 +665,7 @@ def features_fields_type_scan(
 
     return feature_list_fields_scan
 
-
-@measure_time
+@timeit
 def feature_list_to_geolayer(
         feature_list,
         geolayer_name,
@@ -672,7 +675,8 @@ def feature_list_to_geolayer(
         bbox_filter=None,
         bbox_extent=True,
         crs=None,
-        serialize=False
+        serialize=False,
+        log_time=None
 ):
     """
     Create a geolayer with an input feature list.
@@ -892,12 +896,12 @@ def feature_filter_attributes(feature, field_name_filter=None):
 
 
 def feature_filter(
-    feature,
-    serialize=None,
-    field_name_filter=None,
-    geometry_type_filter=None,
-    bbox_filter=None,
-    bbox=True
+        feature,
+        serialize=None,
+        field_name_filter=None,
+        geometry_type_filter=None,
+        bbox_filter=None,
+        bbox=True
 ):
     """
     This function apply filter on "attributes" and/or "geometry"
@@ -970,9 +974,8 @@ def features_filter(
         serialize=None,
         bbox_extent=True,
         feature_limit=None,
-        feature_offset=None
+        feature_offset=None,
 ):
-
     # if input is a geolayer
     if isinstance(geolayer_feature_list_or_generator, dict):
         feature_i_feat_list, geolayer_feature_list_or_generator = zip(*geolayer_feature_list_or_generator['features'])
@@ -983,7 +986,8 @@ def features_filter(
             if i_feat < feature_offset:
                 continue
 
-        output_feature = feature_filter(feature, serialize, field_name_filter, geometry_type_filter, bbox_filter, bbox_extent)
+        output_feature = feature_filter(feature, serialize, field_name_filter, geometry_type_filter, bbox_filter,
+                                        bbox_extent)
 
         if output_feature:
             yield output_feature

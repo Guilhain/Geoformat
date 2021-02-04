@@ -6,10 +6,12 @@ import geojson
 import geoformat
 import time
 
-from geoformat_lib.conf.decorator import measure_time
+
 from geoformat_lib.conversion.feature_conversion import feature_list_to_geolayer, feature_filter, features_filter
 from geoformat_lib.conf.geometry_variable import GEOFORMAT_GEOMETRY_TYPE
 
+
+from geoformat_lib.conf.decorator import timeit
 
 def get_layer_name(path, data):
 
@@ -20,8 +22,8 @@ def path_checker(path):
 
     pass
 
-@measure_time
-def load_data(path):
+@timeit
+def load_data(path, log_time=None):
 
     # verify that path exist
     if os.path.isfile(path):
@@ -537,11 +539,7 @@ def attributes_to_feature(attributes, geometry=None):
 #
 #     return geolayer
 
-@measure_time
-def json_object_to_feature_generator(
-    json_object
-):
-
+def json_object_to_feature_generator(json_object):
     # if it's a Feature Collection
     if json_object["type"] == "FeatureCollection":
         for i_feat, json_feature in enumerate(json_object["features"]):
@@ -686,7 +684,8 @@ def geojson_file_to_geocontainer(
     if len(geocontainer["layers"]) > 0:
         return geocontainer
 
-@measure_time
+
+@timeit
 def geojson_file_to_geolayer(
     path,
     field_name_filter=None,
@@ -696,10 +695,40 @@ def geojson_file_to_geolayer(
     serialize=False,
     feature_limit=None,
     feature_offset=None,
-    clean_data=False
+    clean_data=False,
+    log_time=None
 ):
+
+    @timeit
+    def get_features_list(
+            features_generator,
+            field_name_filter,
+            geometry_type_filter,
+            bbox_filter, serialize,
+            bbox_extent,
+            feature_limit,
+            feature_offset,
+            log_time=None
+    ):
+
+        features_list = [
+            feature for feature in features_filter(
+                features_generator,
+                field_name_filter=field_name_filter,
+                geometry_type_filter=geometry_type_filter,
+                bbox_filter=bbox_filter,
+                serialize=serialize,
+                bbox_extent=bbox_extent,
+                feature_limit=feature_limit,
+                feature_offset=feature_offset
+            )
+        ]
+
+        return features_list
+
+
     # load data and get name
-    json_dict, name = load_data(path)
+    json_dict, name = load_data(path, log_time=log_time)
 
     # get layer name
 
@@ -710,22 +739,22 @@ def geojson_file_to_geolayer(
         )
         if features_generator:
             # filter features
-            features_list = [
-                feature for feature in features_filter(
-                    features_generator,
-                    field_name_filter=field_name_filter,
-                    geometry_type_filter=geometry_type_filter,
-                    bbox_filter=bbox_filter,
-                    serialize=serialize,
-                    bbox_extent=bbox_extent,
-                    feature_limit=feature_limit,
-                    feature_offset=feature_offset)
-            ]
+            features_list = get_features_list(
+                features_generator=features_generator,
+                field_name_filter=field_name_filter,
+                geometry_type_filter=geometry_type_filter,
+                bbox_filter=bbox_filter,
+                serialize=serialize,
+                bbox_extent=bbox_extent,
+                feature_limit=feature_limit,
+                feature_offset=feature_offset,
+                log_time=log_time)
 
             # create geolayer from filter feature list
             geolayer = feature_list_to_geolayer(
                 feature_list=features_list,
                 geolayer_name=name,
+                log_time=log_time
             )
 
         return geolayer
