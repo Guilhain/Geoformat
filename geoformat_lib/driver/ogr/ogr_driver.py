@@ -641,7 +641,7 @@ def geolayer_to_ogr_layer(
 
         ogr_layer_field_type = {}
         for field_name in field_name_list:
-            # récupération des informations nécessaire à la création des champs
+            # get necessary data to create field
             geoformat_field_type = geolayer['metadata']['fields'][field_name]['type']
             field_type = geoformat_field_type_to_ogr_field_type[geoformat_field_type]
             ogr_layer_field_type[field_name] = field_type
