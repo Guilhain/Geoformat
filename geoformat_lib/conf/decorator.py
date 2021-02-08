@@ -49,21 +49,6 @@ class Timer:
         self._print_function_timer(indent=indent)
 
 
-# https://medium.com/pythonhive/python-decorator-to-measure-the-execution-time-of-methods-fa04cb6bb36d
-def measure_time(func):
-    def time_it(*args, **kwargs):
-        time_started = time.time()
-        result = func(*args, **kwargs)
-        time_elapsed = time.time()
-        print("{execute} running time is {sec} seconds.".format(
-            execute=func.__name__,
-            sec=round(time_elapsed - time_started, 4)
-        ))
-        return result
-
-    return time_it
-
-
 def timeit(func):
 
     def timed(*args, **kw):
@@ -80,13 +65,6 @@ def timeit(func):
                     if stac.function in function_timer.function_in_it:
                         function_timer = function_timer.function_in_it[stac.function]
                     else:
-                        # function_timer[stac.function] =   {}
-                        # function_timer = function_timer[stac.function]
-
-                        # add new timer in actual timer list in it
-
-                        # new_timer = Timer(stac.function)
-                        # function_timer.function_in_it[stac.function] = new_timer
                         function_timer.add_child_timer(stac.function)
                         function_timer = function_timer.get_child_timer(stac.function)
 
@@ -95,14 +73,7 @@ def timeit(func):
                 function_timer.add_time(execute_time)
             else:
                 function_timer.add_child_timer(child_name=current_function_name, time_ms=execute_time)
-                # function_timer[current_function_name] = execute_time
 
-            # name = kw.get('log_name', current_function_name)
-            # if name in kw['log_time']:
-            #     print('add', execute_time)
-            #     kw['log_time'][name] += execute_time
-            # else:
-            #     kw['log_time'][name] = execute_time
         else:
             print('%r  %2.2f ms' % (current_function_name, execute_time))
         return result
