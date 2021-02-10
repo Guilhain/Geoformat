@@ -1,11 +1,13 @@
 from geoformat_lib.conf.format_variable import value_to_iterable_value
 from geoformat_lib.conf.fields_variable import python_type_to_field_type
+from geoformat_lib.conf.decorator import timeit
 
-
+@timeit
 def geometries_scan_to_geometries_metadata(
     geometry_scan,
     crs=None,
     extent=True,
+    log_time=None
 ):
     """
     Crete geometry metadata dict from geometry scan get from features_geometry_ref_scan.
@@ -27,8 +29,8 @@ def geometries_scan_to_geometries_metadata(
 
     return geometry_metadata
 
-
-def fields_scan_to_fields_metadata(fields_scan):
+@timeit
+def fields_scan_to_fields_metadata(fields_scan, log_time=None):
     """
     Deduce fields metadata from fields scan result.
 
