@@ -58,11 +58,13 @@ def feature_deserialize(serialized_feature, bbox=True):
     return feature
 
 
+@timeit
 def features_geometry_ref_scan(
         geolayer_or_feature_list,
         geometry_type_filter=None,
         bbox_filter=None,
         extent=True,
+        log_time=None
 ):
     """
     Loop on each features on a geolayer or a list and deduce geometries metadata from it.
@@ -151,11 +153,13 @@ def features_geometry_ref_scan(
     return geometry_return
 
 
+@timeit
 def features_fields_type_scan(
         geolayer_or_feature_list,
         field_name_filter=None,
         try_to_force_type=False,
-        fields_index=True
+        fields_index=True,
+        log_time=None
 ):
     """
     Loop on each features on a geolayer or a list and deduce fields metadata from it.
@@ -665,6 +669,7 @@ def features_fields_type_scan(
 
     return feature_list_fields_scan
 
+
 @timeit
 def feature_list_to_geolayer(
         feature_list,
@@ -720,10 +725,12 @@ def feature_list_to_geolayer(
         geolayer_or_feature_list=feature_list,
         field_name_filter=field_name_filter,
         try_to_force_type=force_field_conversion,
-        fields_index=True
+        fields_index=True,
+        log_time=log_time
     )
     geolayer_fields_metadata = fields_scan_to_fields_metadata(
-        fields_scan=features_fields_scan
+        fields_scan=features_fields_scan,
+        log_time=log_time
     )
 
     # get geometry metadata
@@ -731,12 +738,14 @@ def feature_list_to_geolayer(
         geolayer_or_feature_list=feature_list,
         geometry_type_filter=geometry_type_filter,
         bbox_filter=bbox_filter,
-        extent=bbox_extent
+        extent=bbox_extent,
+        log_time=log_time
     )
     geolayer_geometry_metadata = geometries_scan_to_geometries_metadata(
         geometry_scan=features_geometries_scan,
         crs=crs,
-        extent=bbox_extent
+        extent=bbox_extent,
+        log_time=log_time
     )
 
     # add metadata to _geolayer
@@ -754,7 +763,8 @@ def feature_list_to_geolayer(
             field_name_filter=field_name_filter,
             geometry_type_filter=geometry_type_filter,
             bbox_filter=bbox_filter,
-            bbox=bbox_extent
+            bbox=bbox_extent,
+            log_time=log_time
         )
         # if feature
         if geolayer_feature:
@@ -790,7 +800,8 @@ def feature_list_to_geolayer(
                     field_name_to_recast=field_name,
                     recast_to_geoformat_type=recast_to_type,
                     resize_width=resize_width,
-                    resize_precision=resize_precision
+                    resize_precision=resize_precision,
+                    log_time=log_time
                 )
 
     return _geolayer
@@ -895,13 +906,15 @@ def feature_filter_attributes(feature, field_name_filter=None):
         return new_feature_attributes
 
 
+@timeit
 def feature_filter(
         feature,
         serialize=None,
         field_name_filter=None,
         geometry_type_filter=None,
         bbox_filter=None,
-        bbox=True
+        bbox=True,
+        log_time=None
 ):
     """
     This function apply filter on "attributes" and/or "geometry"
@@ -965,7 +978,7 @@ def feature_filter(
 
         return new_feature
 
-
+@timeit
 def features_filter(
         geolayer_feature_list_or_generator,
         field_name_filter=None,
@@ -975,6 +988,7 @@ def features_filter(
         bbox_extent=True,
         feature_limit=None,
         feature_offset=None,
+        log_time=None
 ):
     # if input is a geolayer
     if isinstance(geolayer_feature_list_or_generator, dict):
@@ -986,8 +1000,15 @@ def features_filter(
             if i_feat < feature_offset:
                 continue
 
-        output_feature = feature_filter(feature, serialize, field_name_filter, geometry_type_filter, bbox_filter,
-                                        bbox_extent)
+        output_feature = feature_filter(
+            feature=feature,
+            serialize=serialize,
+            field_name_filter=field_name_filter,
+            geometry_type_filter=geometry_type_filter,
+            bbox_filter=bbox_filter,
+            bbox=bbox_extent,
+            log_time=log_time
+        )
 
         if output_feature:
             yield output_feature
