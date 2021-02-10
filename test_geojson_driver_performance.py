@@ -4,7 +4,7 @@ import geoformat
 from geoformat_lib.driver.ogr.ogr_driver import ogr_layer_to_geolayer
 import glob
 
-from geoformat_lib.conf.decorator import timeit
+from geoformat_lib.conf.decorator import timeit, Timer
 
 def test_geojson_file_with_ogr(
     path,
@@ -143,7 +143,7 @@ if __name__ == '__main__':
     feature_offset = None
     clean_data = True
 
-    log_time = {}
+    log_time = Timer(timer_name='test')
 
     for path in file_path_list:
         geolayer = geoformat_driver_geojson.geojson_file_to_geolayer(
@@ -159,7 +159,7 @@ if __name__ == '__main__':
             log_time=log_time
         )
 
-    print(log_time)
+    log_time.print()
 
         # print(geoformat.print_metadata_field_table(geolayer))
         # print(geoformat.print_features_data_table(geolayer))
