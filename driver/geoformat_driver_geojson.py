@@ -4,10 +4,10 @@ import os
 import sys
 import geojson
 import geoformat
-import time
 
 
-from geoformat_lib.conversion.feature_conversion import feature_list_to_geolayer, feature_filter, features_filter
+
+from geoformat_lib.conversion.feature_conversion import feature_list_to_geolayer, features_filter
 from geoformat_lib.conf.geometry_variable import GEOFORMAT_GEOMETRY_TYPE
 
 
@@ -720,7 +720,8 @@ def geojson_file_to_geolayer(
                 serialize=serialize,
                 bbox_extent=bbox_extent,
                 feature_limit=feature_limit,
-                feature_offset=feature_offset
+                feature_offset=feature_offset,
+                log_time=log_time
             )
         ]
 
