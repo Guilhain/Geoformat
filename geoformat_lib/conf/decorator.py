@@ -75,7 +75,11 @@ def timeit(func):
                 function_timer.add_child_timer(child_name=current_function_name, time_ms=execute_time)
 
         else:
-            print('%r  %2.2f ms' % (current_function_name, execute_time))
+            print('{current_function_name} : {execute_time} ms'.format(
+                    current_function_name=current_function_name,
+                    execute_time=execute_time
+                )
+            )
         return result
 
     return timed
