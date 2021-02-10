@@ -12,6 +12,8 @@ from geoformat_lib.conf.format_variable import (
 
 from geoformat_lib.conversion.metadata_conversion import reorder_metadata_field_index_after_field_drop
 
+from geoformat_lib.conf.decorator import timeit
+
 
 def update_field_index(fields_metadata, field_name, new_index):
     """
@@ -68,7 +70,7 @@ def update_field_index(fields_metadata, field_name, new_index):
 
     return output_fields_metadata
 
-
+@timeit
 def recast_field(
     geolayer_to_recast,
     field_name_to_recast,
@@ -76,7 +78,8 @@ def recast_field(
     rename_to=None,
     resize_width=None,
     resize_precision=None,
-    reindex=None
+    reindex=None,
+    log_time=None
 ):
     """
     This function allow to recast a field.
