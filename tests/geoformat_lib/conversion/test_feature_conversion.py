@@ -181,6 +181,7 @@ features_geometry_ref_scan_parameters = {
         'return_value': {'type': {'Point', 'LineString', 'Polygon', 'MultiPoint', 'MultiLineString', 'MultiPolygon', 'GeometryCollection'}, "extent": (-157.97, -34.29, 35.12, 77.95)},
     }
 }
+
 features_fields_type_scan_parameters = {
     0: {
         "geolayer_or_feature_list": geolayer_attributes_only,
@@ -3112,6 +3113,7 @@ features_fields_type_scan_parameters = {
         }
     }
 }
+
 feature_list_to_geolayer_parameters = {
     0: {
         "feature_list": feature_list_structure_alpha,
@@ -3124,7 +3126,7 @@ feature_list_to_geolayer_parameters = {
             "metadata": {
                 "name": "new_geolayer",
                 "fields": {
-                    'field_integer': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 0},
+                    'field_integer': {'type': 'Real', 'width': 4, 'precision': 0, 'index': 0},
                     'field_integer_list': {'type': 'String', 'width': 13, 'index': 1},
                     'field_real': {'type': 'String', 'width': 7, 'index': 2},
                     'field_real_list': {'type': 'String', 'width': 19, 'index': 3},
@@ -3199,8 +3201,8 @@ feature_list_to_geolayer_parameters = {
                 "fields": {
                     'field_integer': {'type': 'Integer', 'index': 0, },
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
-                    'field_real': {'type': 'Real', 'width': 7, 'precision': 4, 'index': 2, },
-                    'field_real_list': {'type': 'RealList', 'width': 19, 'precision': 4, 'index': 3},
+                    'field_real': {'type': 'Real', 'width': 6, 'precision': 2, 'index': 2, },
+                    'field_real_list': {'type': 'RealList', 'width': 9, 'precision': 4, 'index': 3},
                     'field_string': {'type': 'String', 'width': 26, 'index': 4},
                     'field_date': {'type': 'Date', 'index': 5},
                     'field_time': {'type': 'String', 'width': 15, 'index': 6},
@@ -3272,7 +3274,7 @@ feature_list_to_geolayer_parameters = {
                     'field_datetime': {'index': 8, 'type': 'DateTime'},
                     'field_integer': {'index': 0, 'type': 'Integer'},
                     'field_integer_list': {'index': 1, 'type': 'IntegerList'},
-                    'field_real': {'index': 2, 'precision': 0, 'type': 'Real', 'width': 6},
+                    'field_real': {'index': 2, 'precision': 0, 'type': 'Real', 'width': 4},
                     'field_real_list': {'index': 3, 'precision': 5, 'type': 'RealList', 'width': 10},
                     'field_string': {'index': 4, 'type': 'String', 'width': 5},
                     'field_string_list': {'index': 5, 'type': 'StringList', 'width': 8},
@@ -4798,20 +4800,20 @@ feature_list_to_geolayer_parameters = {
 
 
 def test_all():
-    # # feature_serialize_parameters
-    # print(test_function(feature_serialize, feature_serialize_parameters))
-    #
-    # # feature_deserialize_parameters
-    # print(test_function(feature_deserialize, feature_deserialize_parameters))
-    #
-    # # features_geometry_ref_scan
-    # print(test_function(features_geometry_ref_scan, features_geometry_ref_scan_parameters))
+    # feature_serialize_parameters
+    print(test_function(feature_serialize, feature_serialize_parameters))
+
+    # feature_deserialize_parameters
+    print(test_function(feature_deserialize, feature_deserialize_parameters))
+
+    # features_geometry_ref_scan
+    print(test_function(features_geometry_ref_scan, features_geometry_ref_scan_parameters))
 
     # features_fields_type_scan
     print(test_function(features_fields_type_scan, features_fields_type_scan_parameters))
 
-    # # feature_list_to_geolayer
-    # print(test_function(feature_list_to_geolayer, feature_list_to_geolayer_parameters))
+    # feature_list_to_geolayer
+    print(test_function(feature_list_to_geolayer, feature_list_to_geolayer_parameters))
 
 
 if __name__ == '__main__':
