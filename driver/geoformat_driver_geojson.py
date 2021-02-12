@@ -727,11 +727,8 @@ def geojson_file_to_geolayer(
 
         return features_list
 
-
     # load data and get name
     json_dict, name = load_data(path, log_time=log_time)
-
-    # get layer name
 
     if json_dict:
         # create feature generator from file
@@ -749,7 +746,8 @@ def geojson_file_to_geolayer(
                 bbox_extent=bbox_extent,
                 feature_limit=feature_limit,
                 feature_offset=feature_offset,
-                log_time=log_time)
+                log_time=log_time
+            )
 
             # create geolayer from filter feature list
             geolayer = feature_list_to_geolayer(
@@ -758,5 +756,4 @@ def geojson_file_to_geolayer(
                 log_time=log_time
             )
 
-        return geolayer
-
+            return geolayer
