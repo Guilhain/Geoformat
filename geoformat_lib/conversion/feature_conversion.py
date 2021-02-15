@@ -21,8 +21,8 @@ from geoformat_lib.geoprocessing.geoparameters.bbox import bbox_union
 
 from geoformat_lib.conf.decorator import timeit
 
-
-def feature_serialize(feature):
+@timeit
+def feature_serialize(feature, log_time=None):
     """
     Serialize feature.
         "attributes" are converted to string. TODO serialize in bytes.
@@ -158,7 +158,8 @@ def features_fields_type_scan(
         geolayer_or_feature_list,
         field_name_filter=None,
         try_to_force_type=False,
-        fields_index=True
+        fields_index=True,
+        log_time=None
 ):
     """
     Loop on each features on a geolayer or a list and deduce fields metadata from it.
@@ -781,9 +782,8 @@ def feature_list_to_geolayer(
     # add feature to _geolayer
     i_feat = 0
     for feature in feature_list:
-        geolayer_feature = copy.deepcopy(feature)
         geolayer_feature = feature_filter(
-            feature=geolayer_feature,
+            feature=feature,
             field_name_filter=field_name_filter,
             geometry_type_filter=geometry_type_filter,
             bbox_filter=bbox_filter,
@@ -794,7 +794,7 @@ def feature_list_to_geolayer(
         if geolayer_feature:
             # if feature must be serialized
             if serialize:
-                geolayer_feature = feature_serialize(geolayer_feature)
+                geolayer_feature = feature_serialize(geolayer_feature, log_time=log_time)
             _geolayer['features'][i_feat] = geolayer_feature
             i_feat += 1
 
@@ -802,7 +802,7 @@ def feature_list_to_geolayer(
     if geolayer_fields_metadata:
         for field_name, field_dict in features_fields_scan.items():
             if field_dict['field_delete'] is True:
-                _geolayer = drop_field(geolayer=_geolayer, field_name_to_drop=field_name)
+                _geolayer = drop_field(geolayer=_geolayer, field_name_to_drop=field_name, log_time=log_time)
 
     # recast field if necessary
     if geolayer_fields_metadata:
