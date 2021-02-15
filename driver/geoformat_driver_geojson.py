@@ -539,7 +539,9 @@ def attributes_to_feature(attributes, geometry=None):
 #
 #     return geolayer
 
-def json_object_to_feature_generator(json_object):
+def json_object_to_feature_generator(
+        json_object,
+):
     # if it's a Feature Collection
     if json_object["type"] == "FeatureCollection":
         for i_feat, json_feature in enumerate(json_object["features"]):
@@ -686,6 +688,40 @@ def geojson_file_to_geocontainer(
 
 
 @timeit
+def from_geojson_get_features_list(
+        geojson_in_dict,
+        field_name_filter,
+        geometry_type_filter,
+        bbox_filter, serialize,
+        bbox_extent,
+        feature_limit,
+        feature_offset,
+        log_time=None
+):
+
+    # create feature generator from file
+    features_generator = json_object_to_feature_generator(
+        json_object=geojson_in_dict
+    )
+
+    # get features list
+    features_list = [
+        feature for feature in features_filter(
+            geolayer_feature_list_or_generator=features_generator,
+            field_name_filter=field_name_filter,
+            geometry_type_filter=geometry_type_filter,
+            bbox_filter=bbox_filter,
+            serialize=serialize,
+            bbox_extent=bbox_extent,
+            feature_limit=feature_limit,
+            feature_offset=feature_offset,
+            log_time=log_time
+        )
+    ]
+
+    return features_list
+
+@timeit
 def geojson_file_to_geolayer(
     path,
     field_name_filter=None,
@@ -699,61 +735,35 @@ def geojson_file_to_geolayer(
     log_time=None
 ):
 
-    @timeit
-    def get_features_list(
-            features_generator,
-            field_name_filter,
-            geometry_type_filter,
-            bbox_filter, serialize,
-            bbox_extent,
-            feature_limit,
-            feature_offset,
-            log_time=None
-    ):
-
-        features_list = [
-            feature for feature in features_filter(
-                features_generator,
-                field_name_filter=field_name_filter,
-                geometry_type_filter=geometry_type_filter,
-                bbox_filter=bbox_filter,
-                serialize=serialize,
-                bbox_extent=bbox_extent,
-                feature_limit=feature_limit,
-                feature_offset=feature_offset,
-                log_time=log_time
-            )
-        ]
-
-        return features_list
-
     # load data and get name
-    json_dict, name = load_data(path, log_time=log_time)
+    data_geojson_in_dict, name = load_data(path, log_time=log_time)
 
-    if json_dict:
-        # create feature generator from file
-        features_generator = json_object_to_feature_generator(
-            json_object=json_dict
+    if data_geojson_in_dict:
+        # filter features
+        features_list = from_geojson_get_features_list(
+            geojson_in_dict=data_geojson_in_dict,
+            field_name_filter=field_name_filter,
+            geometry_type_filter=geometry_type_filter,
+            bbox_filter=bbox_filter,
+            serialize=None,
+            bbox_extent=False,
+            feature_limit=feature_limit,
+            feature_offset=feature_offset,
+            log_time=log_time
         )
-        if features_generator:
-            # filter features
-            features_list = get_features_list(
-                features_generator=features_generator,
-                field_name_filter=field_name_filter,
-                geometry_type_filter=geometry_type_filter,
-                bbox_filter=bbox_filter,
-                serialize=serialize,
-                bbox_extent=bbox_extent,
-                feature_limit=feature_limit,
-                feature_offset=feature_offset,
-                log_time=log_time
-            )
 
-            # create geolayer from filter feature list
-            geolayer = feature_list_to_geolayer(
-                feature_list=features_list,
-                geolayer_name=name,
-                log_time=log_time
-            )
+        # create geolayer from filter feature list
+        geolayer = feature_list_to_geolayer(
+            feature_list=features_list,
+            geolayer_name=name,
+            field_name_filter=None,
+            force_field_conversion=False,
+            geometry_type_filter=None,
+            bbox_filter=None,
+            bbox_extent=bbox_extent,
+            crs=None,
+            serialize=serialize,
+            log_time=log_time
+        )
 
-            return geolayer
+        return geolayer
