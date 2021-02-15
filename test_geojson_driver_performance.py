@@ -3,8 +3,11 @@ import time
 import geoformat
 from geoformat_lib.driver.ogr.ogr_driver import ogr_layer_to_geolayer
 import glob
+import copy
 
-from geoformat_lib.conf.decorator import timeit, Timer
+from geoformat_lib.conf.decorator import timeit
+from geoformat_lib.conf.timer import Timer
+
 
 def test_geojson_file_with_ogr(
     path,
@@ -144,7 +147,8 @@ if __name__ == '__main__':
     clean_data = True
 
     log_time = Timer(timer_name='test')
-
+    # log_time = None
+    now = time.time()
     for path in file_path_list:
         geolayer = geoformat_driver_geojson.geojson_file_to_geolayer(
             path,
@@ -158,8 +162,11 @@ if __name__ == '__main__':
             clean_data=clean_data,
             log_time=log_time
         )
-
-    log_time.print()
+    print(time.time()-now)
+    features_list = log_time.print(time_unit='ms')
+    from geoformat_lib.conversion.feature_conversion import feature_list_to_geolayer
+    from geoformat_lib.explore_data.print_data import print_features_data_table
+    print(print_features_data_table(geolayer=feature_list_to_geolayer(features_list, geolayer_name='timer')))
 
         # print(geoformat.print_metadata_field_table(geolayer))
         # print(geoformat.print_features_data_table(geolayer))
