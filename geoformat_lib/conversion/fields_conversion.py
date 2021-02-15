@@ -297,8 +297,8 @@ def recast_field(
 
     return geolayer_to_recast
 
-
-def drop_field(geolayer, field_name_to_drop):
+@timeit
+def drop_field(geolayer, field_name_to_drop, log_time=None):
     """
     This function allow to drop a field in geolayer.
 
