@@ -121,8 +121,10 @@ def recast_field(
             field_value_type = type(field_value)
             # if value is a list we iterate overt it
             if field_value_type == list:
-                field_value_list[i_value] = recast_value(field_value=field_value,
-                                                         recast_value_to_python_type=recast_value_to_python_type)
+                field_value_list[i_value] = recast_value(
+                    field_value=field_value,
+                    recast_value_to_python_type=recast_value_to_python_type
+                )
             else:
                 # we cannot retype a None value
                 if field_value is not None:
@@ -160,6 +162,7 @@ def recast_field(
                     if recast_value_to_python_type in {str, float} and resize_value_width:
                         if recast_value_to_python_type is float:
                             field_value = str(field_value)
+                            resize_value_width += 1  # add comma width
                         field_value = field_value[:resize_value_width]
                         if recast_value_to_python_type is float:
                             field_value = float(field_value)

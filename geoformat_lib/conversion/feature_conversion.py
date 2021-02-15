@@ -158,8 +158,7 @@ def features_fields_type_scan(
         geolayer_or_feature_list,
         field_name_filter=None,
         try_to_force_type=False,
-        fields_index=True,
-        log_time=None
+        fields_index=True
 ):
     """
     Loop on each features on a geolayer or a list and deduce fields metadata from it.
@@ -175,6 +174,9 @@ def features_fields_type_scan(
         """
         Return from a given list deduce type of data's in it.
         To work this function need field dict that is the summary of all data type for the field
+
+        TODO : big refacto to do here :
+                - work with sub-functions by field type (which takes try_to_force as parameter)
 
         :param field_dict: field's dictionary that type you want to know
         :param field_value: value_to_force in field
@@ -207,11 +209,11 @@ def features_fields_type_scan(
         if isinstance(field_value, (list, tuple, set)):
             values_in_list = True
             values_list = field_value
-            if field_dict['field_list_width']:
-                if len(str(field_value)) > field_dict['field_list_width']:
-                    field_dict['field_list_width'] = len(str(field_value))
+            if field_dict['field_width_list']:
+                if len(str(field_value)) > field_dict['field_width_list']:
+                    field_dict['field_width_list'] = len(str(field_value))
             else:
-                field_dict['field_list_width'] = len(str(field_value))
+                field_dict['field_width_list'] = len(str(field_value))
         else:
             values_out_list = True
             values_list = [field_value]
@@ -318,9 +320,6 @@ def features_fields_type_scan(
                             field_dict["tmp_field_type"].update({bool})
                         else:
                             field_dict["tmp_field_type"].update({int})
-                            # int_size = sys.getsizeof(value)
-                            # if int_size > field_dict["type_int_bits"]:
-                            #     field_dict["type_int_bits"] = int_size
                     # date
                     elif isinstance(value, datetime.time):
                         field_dict["tmp_field_type"].update({datetime.time})
@@ -348,21 +347,40 @@ def features_fields_type_scan(
 
                 # Define width
                 width_value = len(str(value))
-                if width_value > field_dict["field_width"]:
-                    field_dict["field_width"] = width_value
+                if width_value > field_dict["field_width_str"]:
+                    field_dict["field_width_str"] = width_value
 
-                # Define precision
+                # Define precision and modify with if necessary
                 if field_try_to_force_type is False:
                     float_value = value
                 if isinstance(float_value, float):
-                    after_comma_values = str(value).split(".")[-1]
-                    if after_comma_values == '0':
-                        precision_value = 0
+                    value_split = str(value).split(".")
+                    if len(value_split) == 2:
+                        before_comma_value, after_comma_values = value_split
                     else:
-                        precision_value = len(after_comma_values)
+                        before_comma_value = value_split[-1]
+                        after_comma_values = '0'
 
-                    if precision_value > field_dict["field_precision"]:
-                        field_dict["field_precision"] = precision_value
+                    if after_comma_values == '0':
+                        width_after_comma = 0
+                    else:
+                        width_after_comma = len(after_comma_values)
+
+                    if before_comma_value == '0':
+                        width_before_comma = 0
+                    else:
+                        width_before_comma = len(before_comma_value)
+
+                    if width_after_comma > field_dict["field_precision"]:
+                        field_dict["field_precision"] = width_after_comma
+                        field_dict["width_after_comma"] = width_after_comma
+
+                    if width_before_comma > field_dict["width_before_comma"]:
+                        field_dict["width_before_comma"] = width_before_comma
+
+                    # update width
+                    if field_dict["width_before_comma"] + field_dict["width_after_comma"] > field_dict["field_width_float"]:
+                        field_dict["field_width_float"] = field_dict["width_before_comma"] + field_dict["width_after_comma"]
 
             # if list or not
             if values_in_list is True and field_dict["values_in_list"] is False:
@@ -374,10 +392,11 @@ def features_fields_type_scan(
         return field_dict
 
     def loop_on_each_features(
-            _geolayer_or_feature_list,
-            _is_geolayer,
-            _scan_field_name_for_each_feature,
-            _field_name_list
+        _geolayer_or_feature_list,
+        _is_geolayer,
+        _scan_field_name_for_each_feature,
+        _field_name_list,
+        _try_to_force_type
     ):
         """
         Loop on each feature (in feature_list or geolayer).
@@ -386,6 +405,7 @@ def features_fields_type_scan(
         :param _is_geolayer: True if _feature_list is geolayer / False if feature_list.
         :param _scan_field_name_for_each_feature: is True all field name in features will be scan.
         :param _field_name_list: field name list that we want to scan on geolayer or feature list.
+        :param _try_to_force_type: option that can force the Type of value on geolayer or features list.
         :return: result from fields scan of each features
         """
 
@@ -415,8 +435,8 @@ def features_fields_type_scan(
                             "field_list": False,
                             "tmp_field_type": set(),
                             "field_type": None,
-                            "field_width": 0,
-                            "field_list_width": None,
+                            "field_width_str": 0,
+                            "field_width_list": None,
                             "field_precision": 0,
                             "none_value": False,
                             "not_none_value": False,
@@ -424,13 +444,16 @@ def features_fields_type_scan(
                             "field_recast": False,
                             "native_type": set(),
                             "force_type": False,
-                            "str_is_always_hexadecimal": None
+                            "str_is_always_hexadecimal": None,
+                            "field_width_float": 0,
+                            "width_before_comma": 0,
+                            "width_after_comma": 0,
                         }
                         # if we create a new field_name in dict not at first feature that means
                         # that for the previous entities the value of the field was None.
                         if i != 0:
                             fields_scan[field_name_filter]['none_value'] = True
-                        if try_to_force_type is True:
+                        if _try_to_force_type is True:
                             fields_scan[field_name_filter]['force_type'] = True
                         # save field field_index
                         field_index += 1
@@ -440,7 +463,7 @@ def features_fields_type_scan(
                         feature_field_value = feature["attributes"][field_name_filter]
                         fields_scan[field_name_filter] = define_field_type(field_dict=fields_scan[field_name_filter],
                                                                            field_value=feature_field_value,
-                                                                           field_try_to_force_type=try_to_force_type)
+                                                                           field_try_to_force_type=_try_to_force_type)
                     else:
                         fields_scan[field_name_filter]['none_value'] = True
 
@@ -646,7 +669,8 @@ def features_fields_type_scan(
         _geolayer_or_feature_list=feature_list,
         _is_geolayer=is_geolayer,
         _scan_field_name_for_each_feature=scan_field_name_for_each_feature,
-        _field_name_list=field_name_list
+        _field_name_list=field_name_list,
+        _try_to_force_type=try_to_force_type
     )
 
     # from raw metadata deduce field type
