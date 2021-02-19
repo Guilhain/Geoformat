@@ -87,12 +87,30 @@ class Timer:
                 for feature in function_timer._get_features(indent=indent+1, time_unit=time_unit):
                     yield feature
 
+    def _get_real_time(self, function_dict={}, function_path=[]):
+
+
+
+        if self.function_in_it:
+            function_dict[self.name] = {'decorator_time': self.decorator_time, 'path': list(function_path)}
+            function_path.append(self.name)
+            for child_name, child in self.function_in_it.items():
+                for
+        # we
+        else:
+            yield self.name, self.decorator_time
+
+
+
 
     def print(self, time_unit='ms'):
         # indent = 0
         # print(self._print_timer(indent=indent, time_unit=time_unit))
         # indent = 1
         # self._print_function_timer(indent=indent, time_unit=time_unit)
+
+        # get time
+
 
         indent = 0
         features_list = [self._get_feature(indent=indent, time_unit=time_unit)]
