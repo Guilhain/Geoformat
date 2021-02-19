@@ -4,6 +4,7 @@ from geoformat_lib.conversion.geometry_conversion import geometry_to_wkb, geomet
 import psycopg2
 import psycopg2.extras
 
+
 def fields_metadata_to_create_table_fields_structure(fields_metadata):
     field_structure_list = [None] * len(fields_metadata)
     for i_field, (field_name, field_metadata) in enumerate(fields_metadata.items()):
@@ -46,7 +47,6 @@ def geometry_ref_to_geometry_field_structure(geometry_ref, geometry_field_name, 
             add_geometry_metadata=add_geometry_metadata
         )
 
-
     return geometry_field
 
 
@@ -59,7 +59,6 @@ def format_values(geolayer, srid=None):
     # add geometry field if necessary
     if 'geometry_ref' in geolayer['metadata']:
         nb_fields += 1
-
 
     field_structure_list = [None] * len(fields_metadata)
     # if there is field
