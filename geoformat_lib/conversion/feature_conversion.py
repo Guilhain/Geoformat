@@ -778,6 +778,8 @@ def feature_list_to_geolayer(
         _geolayer['metadata']['fields'] = geolayer_fields_metadata
     if geolayer_geometry_metadata:
         _geolayer['metadata']['geometry_ref'] = geolayer_geometry_metadata
+    if serialize is True:
+        _geolayer['metadata']['feature_serialize'] = True
 
     # add feature to _geolayer
     i_feat = 0
