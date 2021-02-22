@@ -120,17 +120,35 @@ def method_execute_batch(connection, cursor, schema, table_name, values):
 
 
 def geolayer_to_postgres(
-        geolayer,
-        host,
-        database_name,
-        user,
-        password,
-        port=5432,
-        schema='public',
-        geometry_column_name='geom',
-        overwrite=True,
-        constraint_geometry_type=False,
+    geolayer,
+    host,
+    database_name,
+    user,
+    password,
+    port=5432,
+    schema='public',
+    geometry_column_name='geom',
+    overwrite=True,
+    constraint_geometry_type=False,
+    consider_width_and_precision=True
 ):
+    """
+    Convert geolayer to table in postgresql database
+
+    :param geolayer: input geolayer that we want create in postgresql
+    :param host: host of postgresql server
+    :param database_name: name of database
+    :param user: name of user
+    :param password: password for user
+    :param port: port of database (default 5432).
+    :param schema: name of the schema in which we want to insert the data (default public).
+    :param geometry_column_name: name of geometry column (default geom).
+    :param overwrite: True if table exists we drop it / False if table exists process fail (default True).
+    :param constraint_geometry_type: geometry field in postgis can be forced to a single geometry type. True if want to
+    add this constraint (it is only possible if geolayer contain only one geometry's type) / False if you wan't it
+    (by default).
+    :param consider_width_and_precision: add precision and width when create field
+    """
     # connect to database
     conn_string = "host={host} user={user} dbname={dbname} password={password} port={port}".format(
         host=host,
@@ -189,4 +207,10 @@ def geolayer_to_postgres(
 
     # insert into with batch execute
     values = format_values(geolayer, srid=srid)
-    method_execute_batch(connection=database_connection, cursor=cursor, schema=schema, table_name=table_name, values=values)
+    method_execute_batch(
+        connection=database_connection,
+        cursor=cursor,
+        schema=schema,
+        table_name=table_name,
+        values=values
+    )
