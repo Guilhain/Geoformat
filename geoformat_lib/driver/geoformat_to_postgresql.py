@@ -1,4 +1,5 @@
 from geoformat_lib.conf.fields_variable import geoformat_field_type_to_postgresql_type
+from geoformat_lib.conversion.feature_conversion import feature_deserialize
 from geoformat_lib.conversion.geometry_conversion import geometry_to_wkb, geometry_to_wkt
 
 import psycopg2
@@ -67,8 +68,15 @@ def format_values(geolayer, srid=None):
             field_index = field_metadata.get('index', i_field)
             field_structure_list[field_index] = field_name
 
+    # if features are serialized
+    serialize = geolayer['metadata'].get('feature_serialize', False)
+
     values = [None] * nb_features
     for ii, (i_feat, feature) in enumerate(geolayer['features'].items()):
+        # if features are serialized in geolayer we deserialize it
+        if serialize is True:
+            feature = feature_deserialize(feature, bbox=False)
+
         # add attributes data if exists
         feature_attributes = feature.get('attributes', None)
         feature_values_format = [None] * nb_fields
