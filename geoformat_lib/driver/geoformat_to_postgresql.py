@@ -6,11 +6,22 @@ import psycopg2
 import psycopg2.extras
 
 
-def fields_metadata_to_create_table_fields_structure(fields_metadata):
-    field_structure_list = [None] * len(fields_metadata)
-    for i_field, (field_name, field_metadata) in enumerate(fields_metadata.items()):
+def fields_metadata_to_create_table_fields_structure(geolayer_fields_metadata, consider_width_and_precision):
+    field_structure_list = [None] * len(geolayer_fields_metadata)
+
+    for i_field, (field_name, field_metadata) in enumerate(geolayer_fields_metadata.items()):
         field_type = field_metadata['type']
         field_type_pg = geoformat_field_type_to_postgresql_type[field_type]
+        if consider_width_and_precision:
+            if field_type in {'Real', 'String'}:
+                width = field_metadata['width']
+                if field_type == 'Real':
+                    precision = field_metadata['precision']
+                    suffix = '({width}, {precision})'.format(width=width, precision=precision)
+                else:
+                    suffix = '({width})'.format(width=width)
+                field_type_pg = field_type_pg + suffix
+
         field_structure = '{field_name} {field_type_pg}'.format(field_name=field_name, field_type_pg=field_type_pg)
         field_index = field_metadata.get('index', i_field)
         field_structure_list[field_index] = field_structure
@@ -80,8 +91,8 @@ def format_values(geolayer, srid=None):
         # add attributes data if exists
         feature_attributes = feature.get('attributes', None)
         feature_values_format = [None] * nb_fields
-        for i_field, fields_name in enumerate(field_structure_list):
-            feature_values_format[i_field] = feature_attributes[fields_name]
+        for i_field, field_name in enumerate(field_structure_list):
+            feature_values_format[i_field] = feature_attributes[field_name]
 
         # add geometry if exists
         if 'geometry' in feature:
@@ -133,7 +144,7 @@ def geolayer_to_postgres(
     consider_width_and_precision=True
 ):
     """
-    Convert geolayer to table in postgresql database
+    Convert geolayer to table in postgresql database.
 
     :param geolayer: input geolayer that we want create in postgresql
     :param host: host of postgresql server
@@ -147,7 +158,7 @@ def geolayer_to_postgres(
     :param constraint_geometry_type: geometry field in postgis can be forced to a single geometry type. True if want to
     add this constraint (it is only possible if geolayer contain only one geometry's type) / False if you wan't it
     (by default).
-    :param consider_width_and_precision: add precision and width when create field
+    :param consider_width_and_precision: add precision and width when create field (default True).
     """
     # connect to database
     conn_string = "host={host} user={user} dbname={dbname} password={password} port={port}".format(
@@ -180,7 +191,10 @@ def geolayer_to_postgres(
     geolayer_fields_metadata = geolayer['metadata'].get('fields', None)
     table_fields_structure = ''
     if geolayer_fields_metadata:
-        table_fields_structure = fields_metadata_to_create_table_fields_structure(geolayer_fields_metadata)
+        table_fields_structure = fields_metadata_to_create_table_fields_structure(
+            geolayer_fields_metadata=geolayer_fields_metadata,
+            consider_width_and_precision=consider_width_and_precision
+        )
 
     # add geometry field
     geolayer_geometry_metadata = geolayer['metadata'].get('geometry_ref', None)
