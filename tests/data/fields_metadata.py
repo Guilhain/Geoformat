@@ -29,5 +29,5 @@ geolayer_attributes_only_fields_metadata_without_index = {
 
 geolayer_data_fields_metadata = {
     'CODE_DEPT': {'type': 'String', 'width': 2, 'index': 0},
-    'NOM_DEPT': {'type': 'String', 'width': 10, 'index': 1}
+    'NOM_DEPT': {'type': 'String', 'width': 23, 'index': 1}
 }
