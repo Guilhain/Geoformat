@@ -694,7 +694,7 @@ print_metadata_field_table_parameters = {
 | field name | type   | width | precision | index |
 +============+========+=======+===========+=======+
 | CODE_DEPT  | String | 2     | None      | 0     |
-| NOM_DEPT   | String | 10    | None      | 1     |
+| NOM_DEPT   | String | 23    | None      | 1     |
 +------------+--------+-------+-----------+-------+
 """
     },
