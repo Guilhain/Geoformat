@@ -3,7 +3,8 @@ import datetime
 
 from tests.data.fields_metadata import (
     geolayer_attributes_only_fields_metadata,
-    geolayer_data_fields_metadata
+    geolayer_data_fields_metadata_complete,
+    geolayer_data_fields_metadata_extract
 )
 
 from tests.data.features import (
@@ -151,7 +152,7 @@ geolayer_attributes_to_force_only_2 = {
 
 geolayer_fr_dept_data_and_geometry = {
     "metadata": {
-        "fields": geolayer_data_fields_metadata,
+        "fields": geolayer_data_fields_metadata_complete,
         "geometry_ref": {"type": "Polygon", "crs": 2154},
         "name": "FRANCE_DPT_GENERALIZE_LAMB93_ROUND_DATA_AND_GEOMETRY",
     },
@@ -12108,7 +12109,7 @@ geolayer_fr_dept_geometry_only = {
 
 geolayer_fr_dept_data_only = {
     "metadata": {
-        "fields": geolayer_data_fields_metadata,
+        "fields": geolayer_data_fields_metadata_extract,
         "name": "FRANCE_DPT_GENERALIZE_LAMB93_ROUND_DATA_ONLY",
     },
     "features": {
@@ -12426,7 +12427,7 @@ geolayer_fields_with_bytes_values_forced = {
 feature_list_data_and_geometry_geolayer = {
     "metadata": {
         "name": 'data_and_geometries',
-        "fields": geolayer_data_fields_metadata,
+        "fields": geolayer_data_fields_metadata_extract,
         "geometry_ref": {
             "type": {
                 'Polygon',
@@ -12446,7 +12447,7 @@ feature_list_data_and_geometry_geolayer = {
 feature_list_data_and_geometry_serialized_geolayer = {
     "metadata": {
         "name": 'data_and_geometries',
-        "fields": geolayer_data_fields_metadata,
+        "fields": geolayer_data_fields_metadata_extract,
         "geometry_ref": {
             "type": {
                 'Polygon',
