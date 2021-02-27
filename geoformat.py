@@ -255,7 +255,7 @@ from geoformat_lib.processing.data.clauses import (
 # processing data
 from geoformat_lib.processing.data.field_statistics import field_statistics
 
-__version__ = 20210212
+__version__ = 20210227
 
 
 def version(version_value=__version__, verbose=True):
