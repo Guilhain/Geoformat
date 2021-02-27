@@ -88,6 +88,31 @@ geolayer_attributes_to_force_only = {
     }
 }
 
+geolayer_attributes_to_force_only_forced = {
+    'metadata': {
+        'name': 'geolayer_attributes_to_force_only',
+        'fields': {
+            'field_integer': {'type': 'Integer', 'index': 0},
+            'field_integer_list': {'type': 'IntegerList', 'index': 1},
+            'field_real': {'type': 'Real', 'width': 6, 'precision': 2, 'index': 2},
+            'field_real_list': {'type': 'RealList', 'width': 19, 'precision': 4, 'index': 3},
+            'field_string': {'type': 'String', 'width': 26, 'index': 4},
+            'field_date': {'type': 'Date', 'index': 5},
+            'field_time': {'type': 'String', 'width': 15, 'index': 6},
+            'field_binary': {'type': 'Binary', 'index': 7}, 'field_boolean': {'type': 'Boolean', 'index': 8},
+            'field_string_list': {'type': 'StringList', 'width': 16, 'index': 9},
+            'field_datetime': {'type': 'DateTime', 'index': 10}
+        }
+    },
+    'features': {
+        0: {'attributes': {'field_integer': 586, 'field_integer_list': [5879, 8557], 'field_real': 8789.98, 'field_real_list': [89798.3654, 8757.0], 'field_string': None, 'field_date': datetime.date(2020, 3, 31), 'field_time': '18:41:04', 'field_binary': b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00', 'field_boolean': True}},
+        1: {'attributes': {'field_integer': 1466, 'field_integer_list': [987, 2345], 'field_real': 8789.0, 'field_real_list': [2.0, 5.0], 'field_string': 'salut', 'field_string_list': ['hi', 'mister'], 'field_time': '11:22:10.000999', 'field_datetime': datetime.datetime(2020, 3, 31, 11, 22, 10, 999), 'field_binary': b'\x00\x00\x00\x00\x01@\xef\xf3k\n=p\xa4@\xbd\xe6\x8b\x02\x0cI\xba', 'field_boolean': False}},
+        2: {'attributes': {'field_integer': 149, 'field_integer_list': [987, 2345], 'field_real': 8789.0, 'field_real_list': [2.0, 5.0], 'field_string': '2020-03-31 11:22:10.000999', 'field_string_list': ['hi', 'mister'], 'field_time': '11:22:10.000999', 'field_datetime': datetime.datetime(2020, 3, 31, 11, 22, 10, 999), 'field_binary': b'\x00\x00\x00\x00\x01@\xef\xf3k\n=p\xa4@\xbd\xe6\x8b\x02\x0cI\xba', 'field_boolean': True}}
+    }
+}
+
+
+
 geolayer_geometry_only_all_geometries_type = {
     "metadata": {
         "name": 'all_geometry_type_only',
