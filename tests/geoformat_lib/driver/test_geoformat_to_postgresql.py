@@ -73,3 +73,17 @@ geolayer_to_postgres(
     constraint_geometry_type=False,
     consider_width_and_precision=True
 )
+
+geolayer_to_postgres(
+    geolayer=geolayer_attributes_only_boolean_false,
+    host=host,
+    database_name=database_name,
+    user=user,
+    password=password,
+    port=port,
+    schema=schema,
+    geometry_column_name='geom',
+    overwrite=True,
+    constraint_geometry_type=False,
+    consider_width_and_precision=True
+)
