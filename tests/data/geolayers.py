@@ -71,7 +71,7 @@ geolayer_attributes_only = {
 }
 geolayer_attributes_only_boolean_false = {
     'metadata': {
-        'name': 'attributes_only',
+        'name': 'attributes_only_boolean_false',
         'fields': geolayer_attributes_only_fields_metadata
     },
     'features': {
