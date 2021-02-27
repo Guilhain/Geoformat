@@ -72,7 +72,7 @@ def format_values(geolayer, srid=None):
     if 'geometry_ref' in geolayer['metadata']:
         nb_fields += 1
 
-    field_structure_list = [None] * len(fields_metadata)
+    field_structure_list = [None] * nb_fields
     # if there is field
     if fields_metadata:
         for i_field, (field_name, field_metadata) in enumerate(fields_metadata.items()):
@@ -84,15 +84,18 @@ def format_values(geolayer, srid=None):
 
     values = [None] * nb_features
     for ii, (i_feat, feature) in enumerate(geolayer['features'].items()):
+        feature_values_format = [None] * nb_fields
         # if features are serialized in geolayer we deserialize it
         if serialize is True:
             feature = feature_deserialize(feature, bbox=False)
 
         # add attributes data if exists
         feature_attributes = feature.get('attributes', None)
-        feature_values_format = [None] * nb_fields
-        for i_field, field_name in enumerate(field_structure_list):
-            feature_values_format[i_field] = feature_attributes[field_name]
+        if feature_attributes:
+            # write field value if exists
+            for i_field, field_name in enumerate(field_structure_list):
+                if field_name in feature_attributes:
+                    feature_values_format[i_field] = feature_attributes[field_name]
 
         # add geometry if exists
         if 'geometry' in feature:
@@ -107,6 +110,7 @@ def format_values(geolayer, srid=None):
             else:
                 feature_geometry_for_pg = geometry_to_wkb(feature_geometry)
 
+            # add geometry to feature_values_format
             feature_values_format[-1] = feature_geometry_for_pg
 
         values[ii] = feature_values_format
@@ -117,14 +121,14 @@ def format_values(geolayer, srid=None):
 def method_execute_batch(connection, cursor, schema, table_name, values):
     nb_fields = len(values[0])
     field_struct = ', '.join(['%s'] * nb_fields)
-    insert_into_request = "INSERT INTO {schema}.{table} VALUES ({field_struct})"
+    insert_into_request = "INSERT INTO {schema}.{table} VALUES ({field_struct})".format(
+        schema=schema,
+        table=table_name,
+        field_struct=field_struct
+    )
     psycopg2.extras.execute_batch(
         cursor,
-        insert_into_request.format(
-            schema=schema,
-            table=table_name,
-            field_struct=field_struct
-            ),
+        insert_into_request,
         values
     )
     connection.commit()
