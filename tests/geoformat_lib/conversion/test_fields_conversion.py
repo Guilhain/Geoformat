@@ -12,7 +12,7 @@ from tests.data.geolayers import (
 from tests.data.fields_metadata import (
     geolayer_attributes_only_fields_metadata,
     geolayer_attributes_only_fields_metadata_without_index,
-    geolayer_data_fields_metadata
+    geolayer_data_fields_metadata_extract
 )
 
 from tests.data.features import (
@@ -36,7 +36,7 @@ from tests.data.geometries import (
 
 update_field_index_parameters = {
     0: {
-        "fields_metadata": geolayer_data_fields_metadata,
+        "fields_metadata": geolayer_data_fields_metadata_extract,
         "field_name": "NOM_DEPT",
         "new_index": 0,
         "return_value": {
@@ -45,7 +45,7 @@ update_field_index_parameters = {
         }
     },
     1: {
-        "fields_metadata": geolayer_data_fields_metadata,
+        "fields_metadata": geolayer_data_fields_metadata_extract,
         "field_name": "CODE_DEPT",
         "new_index": 1,
         "return_value": {
@@ -3038,7 +3038,7 @@ recast_field_parameters = {
         "reindex": None,
         "return_value": {
             'metadata': {
-                'name': 'attributes_only',
+                'name': 'attributes_only_boolean_false',
                 'fields': {
                     'field_integer': {'type': 'Boolean', 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
@@ -3084,7 +3084,7 @@ recast_field_parameters = {
         "reindex": None,
         "return_value": {
             'metadata': {
-                'name': 'attributes_only',
+                'name': 'attributes_only_boolean_false',
                 'fields': {
                     'field_integer': {'type': 'Integer', 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
@@ -3130,7 +3130,7 @@ recast_field_parameters = {
         "reindex": None,
         "return_value": {
             'metadata': {
-                'name': 'attributes_only',
+                'name': 'attributes_only_boolean_false',
                 'fields': {
                     'field_integer': {'type': 'Integer', 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
@@ -3176,7 +3176,7 @@ recast_field_parameters = {
         "reindex": None,
         "return_value": {
             'metadata': {
-                'name': 'attributes_only',
+                'name': 'attributes_only_boolean_false',
                 'fields': {
                     'field_integer': {'type': 'Integer', 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
@@ -3222,7 +3222,7 @@ recast_field_parameters = {
         "reindex": 2,
         "return_value": {
             'metadata': {
-                'name': 'attributes_only',
+                'name': 'attributes_only_boolean_false',
                 'fields': {
                     'field_integer': {'type': 'Integer', 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
@@ -3268,7 +3268,7 @@ recast_field_parameters = {
         "reindex": 5,
         "return_value": {
             'metadata': {
-                'name': 'attributes_only',
+                'name': 'attributes_only_boolean_false',
                 'fields': {
                     'field_integer': {'type': 'Integer', 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
@@ -3314,7 +3314,7 @@ recast_field_parameters = {
         "reindex": 5,
         "return_value": {
             'metadata': {
-                'name': 'attributes_only',
+                'name': 'attributes_only_boolean_false',
                 'fields': {
                     'field_integer': {'type': 'Integer', 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},

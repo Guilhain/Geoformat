@@ -3,7 +3,8 @@ import datetime
 
 from tests.data.fields_metadata import (
     geolayer_attributes_only_fields_metadata,
-    geolayer_data_fields_metadata
+    geolayer_data_fields_metadata_complete,
+    geolayer_data_fields_metadata_extract
 )
 
 from tests.data.features import (
@@ -31,6 +32,21 @@ from tests.data.features import (
     feature_attributes_bytes_only_a,
     feature_attributes_bytes_only_b,
     feature_attributes_bytes_only_c,
+    feature_geometry_only_point,
+    feature_geometry_only_point_empty,
+    feature_geometry_only_linestring,
+    feature_geometry_only_linestring_empty,
+    feature_geometry_only_polygon,
+    feature_geometry_only_polygon_empty,
+    feature_geometry_only_multipoint,
+    feature_geometry_only_multipoint_empty,
+    feature_geometry_only_multilinestring,
+    feature_geometry_only_multilinestring_empty,
+    feature_geometry_only_multipolygon,
+    feature_geometry_only_multipolygon_empty,
+    feature_geometry_only_collection,
+    feature_geometry_only_collection_empty,
+    feature_geometry_only_collection_with_empty_geometries,
 )
 
 from tests.data.geometries import (
@@ -56,7 +72,7 @@ geolayer_attributes_only = {
 }
 geolayer_attributes_only_boolean_false = {
     'metadata': {
-        'name': 'attributes_only',
+        'name': 'attributes_only_boolean_false',
         'fields': geolayer_attributes_only_fields_metadata
     },
     'features': {
@@ -73,6 +89,58 @@ geolayer_attributes_to_force_only = {
     }
 }
 
+geolayer_attributes_to_force_only_forced = {
+    'metadata': {
+        'name': 'geolayer_attributes_to_force_only',
+        'fields': {
+            'field_integer': {'type': 'Integer', 'index': 0},
+            'field_integer_list': {'type': 'IntegerList', 'index': 1},
+            'field_real': {'type': 'Real', 'width': 6, 'precision': 2, 'index': 2},
+            'field_real_list': {'type': 'RealList', 'width': 19, 'precision': 4, 'index': 3},
+            'field_string': {'type': 'String', 'width': 26, 'index': 4},
+            'field_date': {'type': 'Date', 'index': 5},
+            'field_time': {'type': 'String', 'width': 15, 'index': 6},
+            'field_binary': {'type': 'Binary', 'index': 7}, 'field_boolean': {'type': 'Boolean', 'index': 8},
+            'field_string_list': {'type': 'StringList', 'width': 16, 'index': 9},
+            'field_datetime': {'type': 'DateTime', 'index': 10}
+        }
+    },
+    'features': {
+        0: {'attributes': {'field_integer': 586, 'field_integer_list': [5879, 8557], 'field_real': 8789.98, 'field_real_list': [89798.3654, 8757.0], 'field_string': None, 'field_date': datetime.date(2020, 3, 31), 'field_time': '18:41:04', 'field_binary': b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00', 'field_boolean': True}},
+        1: {'attributes': {'field_integer': 1466, 'field_integer_list': [987, 2345], 'field_real': 8789.0, 'field_real_list': [2.0, 5.0], 'field_string': 'salut', 'field_string_list': ['hi', 'mister'], 'field_time': '11:22:10.000999', 'field_datetime': datetime.datetime(2020, 3, 31, 11, 22, 10, 999), 'field_binary': b'\x00\x00\x00\x00\x01@\xef\xf3k\n=p\xa4@\xbd\xe6\x8b\x02\x0cI\xba', 'field_boolean': False}},
+        2: {'attributes': {'field_integer': 149, 'field_integer_list': [987, 2345], 'field_real': 8789.0, 'field_real_list': [2.0, 5.0], 'field_string': '2020-03-31 11:22:10.000999', 'field_string_list': ['hi', 'mister'], 'field_time': '11:22:10.000999', 'field_datetime': datetime.datetime(2020, 3, 31, 11, 22, 10, 999), 'field_binary': b'\x00\x00\x00\x00\x01@\xef\xf3k\n=p\xa4@\xbd\xe6\x8b\x02\x0cI\xba', 'field_boolean': True}}
+    }
+}
+
+
+
+geolayer_geometry_only_all_geometries_type = {
+    "metadata": {
+        "name": 'all_geometry_type_only',
+        "geometry_ref": {
+            'type': {'Point', 'LineString', 'Polygon', 'MultiPoint', 'MultiLineString', 'MultiPolygon', 'GeometryCollection'},
+            'crs': 4326
+        }
+    },
+    "features": {
+        0: feature_geometry_only_point,
+        1: feature_geometry_only_point_empty,
+        2: feature_geometry_only_linestring,
+        3: feature_geometry_only_linestring_empty,
+        4: feature_geometry_only_polygon,
+        5: feature_geometry_only_polygon_empty,
+        6: feature_geometry_only_multipoint,
+        7: feature_geometry_only_multipoint_empty,
+        8: feature_geometry_only_multilinestring,
+        9: feature_geometry_only_multilinestring_empty,
+        10: feature_geometry_only_multipolygon,
+        11: feature_geometry_only_multipolygon_empty,
+        12: feature_geometry_only_collection,
+        13: feature_geometry_only_collection_empty,
+        14: feature_geometry_only_collection_with_empty_geometries,
+    }
+}
+
 geolayer_attributes_to_force_only_2 = {
     'metadata': {'name': 'geolayer_attributes_to_force_only'},
     'features': {
@@ -84,7 +152,7 @@ geolayer_attributes_to_force_only_2 = {
 
 geolayer_fr_dept_data_and_geometry = {
     "metadata": {
-        "fields": geolayer_data_fields_metadata,
+        "fields": geolayer_data_fields_metadata_complete,
         "geometry_ref": {"type": "Polygon", "crs": 2154},
         "name": "FRANCE_DPT_GENERALIZE_LAMB93_ROUND_DATA_AND_GEOMETRY",
     },
@@ -12041,7 +12109,7 @@ geolayer_fr_dept_geometry_only = {
 
 geolayer_fr_dept_data_only = {
     "metadata": {
-        "fields": geolayer_data_fields_metadata,
+        "fields": geolayer_data_fields_metadata_extract,
         "name": "FRANCE_DPT_GENERALIZE_LAMB93_ROUND_DATA_ONLY",
     },
     "features": {
@@ -12359,7 +12427,7 @@ geolayer_fields_with_bytes_values_forced = {
 feature_list_data_and_geometry_geolayer = {
     "metadata": {
         "name": 'data_and_geometries',
-        "fields": geolayer_data_fields_metadata,
+        "fields": geolayer_data_fields_metadata_extract,
         "geometry_ref": {
             "type": {
                 'Polygon',
@@ -12379,7 +12447,7 @@ feature_list_data_and_geometry_geolayer = {
 feature_list_data_and_geometry_serialized_geolayer = {
     "metadata": {
         "name": 'data_and_geometries',
-        "fields": geolayer_data_fields_metadata,
+        "fields": geolayer_data_fields_metadata_extract,
         "geometry_ref": {
             "type": {
                 'Polygon',
