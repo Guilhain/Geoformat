@@ -1,4 +1,4 @@
-from driver import geoformat_driver_geojson
+from geoformat_lib.driver import geoformat_to_geojson
 import time
 import geoformat
 from geoformat_lib.driver.ogr.ogr_driver import ogr_layer_to_geolayer
@@ -150,7 +150,7 @@ if __name__ == '__main__':
     # log_time = None
     now = time.time()
     for path in file_path_list:
-        geolayer = geoformat_driver_geojson.geojson_file_to_geolayer(
+        geolayer = geoformat_to_geojson.geojson_file_to_geolayer(
             path,
             field_name_filter=field_name_filter,
             geometry_type_filter=geometry_type_filter,
