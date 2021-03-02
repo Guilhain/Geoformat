@@ -159,14 +159,11 @@ if __name__ == '__main__':
             serialize=serialize,
             feature_limit=feature_limit,
             feature_offset=feature_offset,
-            clean_data=clean_data,
             log_time=log_time
         )
     print(time.time()-now)
     features_list = log_time.print(time_unit='ms')
-    from geoformat_lib.conversion.feature_conversion import feature_list_to_geolayer
-    from geoformat_lib.explore_data.print_data import print_features_data_table
-    print(print_features_data_table(geolayer=feature_list_to_geolayer(features_list, geolayer_name='timer')))
+
 
         # print(geoformat.print_metadata_field_table(geolayer))
         # print(geoformat.print_features_data_table(geolayer))

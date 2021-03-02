@@ -1,4 +1,19 @@
+import pprint
 
+
+def _format_time(time_value, time_unit=None, round_value=None):
+
+    if time_unit is None:
+        time_factor = 1
+    else:
+        time_factor = time_unit_factor[time_unit]
+
+    format_time = time_value * time_factor
+
+    if round_value is not None:
+        format_time = round(format_time, round_value)
+
+    return format_time
 
 class Timer:
 
@@ -62,6 +77,7 @@ class Timer:
         return str_return
 
 
+
     def _get_feature(self, indent=0, time_unit='ms', round_value=3):
 
         if indent:
@@ -72,11 +88,11 @@ class Timer:
         feature = {"attributes": {'function_name': '{indent_txt}{name}'.format(indent_txt=indent_txt.expandtabs(), name=self.name)}}
         if self.count_call:
             format_time_field_name = 'time_{time_unit}'.format(time_unit=time_unit)
-            format_time = round(self.time_ms * time_unit_factor[time_unit], round_value)
-            feature['attributes'][format_time_field_name] = format_time
+            time_value = _format_time(time_value=self.time_ms, time_unit=time_unit, round_value=round_value)
+            feature['attributes'][format_time_field_name] = time_value
             feature['attributes']['count_call'] = self.count_call
-            feature['attributes']['mean_time_by_call'] = round(format_time/self.count_call, round_value)
-            feature['attributes']['decorator_time'] = round(self.decorator_time* time_unit_factor[time_unit], round_value)
+            feature['attributes']['mean_time_by_call'] = _format_time(time_value=time_value/self.count_call, round_value=round_value)
+            feature['attributes']['decorator_time'] = _format_time(time_value=self.decorator_time, time_unit=time_unit, round_value=round_value)
 
         return feature
 
@@ -87,7 +103,7 @@ class Timer:
                 for feature in function_timer._get_features(indent=indent+1, time_unit=time_unit):
                     yield feature
 
-    def _get_real_time(self, function_dict={}, function_path=[]):
+    def _get_real_time(self, function_dict=None, function_path=None, time_unit=None, round_value=2):
         """
         Create
         :param function_dict:
@@ -95,23 +111,46 @@ class Timer:
         :return:
         """
 
+        if function_dict is None:
+            function_dict = {}
+        if function_path is None:
+            function_path = []
+
+        # function_path.append(self.name)
+        function_dict[tuple(function_path + [self.name])] = {'decorator_time':  self.decorator_time}
+        # _format_time(time_value=self.decorator_time, time_unit=time_unit, round_value=round_value)
+
         if self.function_in_it:
-            function_dict[self.name] = {'decorator_time': self.decorator_time, 'path': list(function_path)}
-            function_path.append(self.name)
-            # for child_name, child in self.function_in_it.items():
-            #     for
+            function_path = function_path + [self.name]
+            for child_name, child in self.function_in_it.items():
+                child_function_dict = child._get_real_time(function_path=function_path)
+                for key, value in child_function_dict.items():
+                    function_dict[key] = value
+
+        return function_dict
 
 
-
+        # if self.function_in_it:
+        #     for child_name, child in self.function_in_it.items():
+        #         function_dict, function_path = child._get_real_time(function_dict=function_dict, function_path=function_path)
+        # else:
+        #     return function_dict, function_path
 
 
     def print(self, time_unit='ms'):
+
+
         indent = 0
         features_list = [self._get_feature(indent=indent, time_unit=time_unit)]
         indent =1
         features_list += [feature for feature in self._get_features(indent, time_unit=time_unit)]
+        from geoformat_lib.conversion.feature_conversion import feature_list_to_geolayer
+        from geoformat_lib.explore_data.print_data import print_features_data_table
+        print(print_features_data_table(geolayer=feature_list_to_geolayer(features_list, geolayer_name='timer')))
 
-        return features_list
+        function_dict = self._get_real_time(time_unit='s', round_value=3)
+        pprint.pprint(function_dict)
+
 
 
 time_unit_factor = {
