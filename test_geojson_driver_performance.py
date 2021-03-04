@@ -162,15 +162,9 @@ if __name__ == '__main__':
             log_time=log_time
         )
     print(time.time()-now)
-    features_list = log_time.print(time_unit='ms')
-
-
-        # print(geoformat.print_metadata_field_table(geolayer))
-        # print(geoformat.print_features_data_table(geolayer))
+    log_time.print(time_unit='ms')
 
     # ogr_geolayer = geoformat.ogr_layer_to_geolayer(coast_line_10_path)
-
-
     # now = time.time()
     # for i in range(number):
     #     for path in file_path_list:
