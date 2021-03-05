@@ -148,7 +148,6 @@ if __name__ == '__main__':
 
     log_time = Timer(timer_name='test')
     # log_time = None
-    now = time.time()
     for path in file_path_list:
         geolayer = geoformat_to_geojson.geojson_file_to_geolayer(
             path,
@@ -161,7 +160,6 @@ if __name__ == '__main__':
             feature_offset=feature_offset,
             log_time=log_time
         )
-    print(time.time()-now)
     log_time.print(time_unit='ms')
 
     # ogr_geolayer = geoformat.ogr_layer_to_geolayer(coast_line_10_path)

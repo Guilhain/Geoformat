@@ -1,14 +1,14 @@
 import pprint
 
 time_unit_factor = {
-    'h': 1/3600,
-    "min": 1/60,
+    'h': 1 / 3600,
+    "min": 1 / 60,
     "s": 1,
     "ms": 1000
 }
 
-def _format_time(time_value, time_unit=None, round_value=None):
 
+def _format_time(time_value, time_unit=None, round_value=None):
     if time_unit is None:
         time_factor = 1
     else:
@@ -20,6 +20,7 @@ def _format_time(time_value, time_unit=None, round_value=None):
         format_time = round(format_time, round_value)
 
     return format_time
+
 
 class Timer:
 
@@ -55,7 +56,7 @@ class Timer:
     def _print_function_timer(self, indent=0, time_unit='ms'):
         if self.function_in_it:
             for function_timer_name, function_timer in self.function_in_it.items():
-                function_timer._print_function_timer(indent=indent+1, time_unit=time_unit)
+                function_timer._print_function_timer(indent=indent + 1, time_unit=time_unit)
 
     def _print_timer(self, indent, time_unit='ms', round_value=3):
         if indent:
@@ -74,17 +75,21 @@ class Timer:
                 time=format_time,
                 time_unit=time_unit,
                 nb_call=self.count_call,
-                time_call=round(format_time/self.count_call, round_value)
+                time_call=round(format_time / self.count_call, round_value)
             )
 
         # add decorator time
-        decorator_time = round(self.decorator_time* time_unit_factor[time_unit], round_value)
+        decorator_time = round(self.decorator_time * time_unit_factor[time_unit], round_value)
         str_return += ', decorator time: {decorator_time}'.format(decorator_time=decorator_time)
         return str_return
 
+    def _get_feature(self, time_field_list, indent=0, path=None, path_tree_dict=None):
 
+        if path is None:
+            path = []
 
-    def _get_feature(self, indent=0, time_unit='ms', path=[], path_tree_dict=[]):
+        if path_tree_dict is None:
+            path_tree_dict = {}
 
         if indent:
             indent_txt = '\t' * indent
@@ -102,31 +107,30 @@ class Timer:
             }
         }
         if self.count_call:
-            format_time_field_name = 'time_{time_unit}'.format(time_unit=time_unit)
             time_value = self.time_ms
+            format_time_field_name, format_decorator_time_field_name, format_mean_time_field_name, format_true_time_field_name = time_field_list
             feature['attributes'][format_time_field_name] = time_value
+            feature['attributes'][format_decorator_time_field_name] = self.decorator_time
             feature['attributes']['count_call'] = self.count_call
-            feature['attributes']['mean_time_by_call'] = time_value/self.count_call
-            feature['attributes']['decorator_time'] = self.decorator_time
+            feature['attributes'][format_mean_time_field_name] = time_value / self.count_call
 
             # compute true time
             if path in path_tree_dict:
-                format_true_time_field_name = 'true_{}'.format(format_time_field_name)
-                if path == ('test', 'geojson_file_to_geolayer', 'from_geojson_get_features_list', 'features_filter'):
-                    print(time_value, path_tree_dict[path], time_value - path_tree_dict[path])
                 feature['attributes'][format_true_time_field_name] = time_value - path_tree_dict[path]
 
         return feature
 
-    def _get_features(self, indent=0, time_unit='ms', path=[], path_tree_dict={}):
+    def _get_features(self, time_field_list, indent=0, path=[], path_tree_dict={}):
         if self.function_in_it:
             path = path + [self.name]
             for function_timer_name, function_timer in self.function_in_it.items():
-                yield function_timer._get_feature(indent=indent, time_unit=time_unit, path=path, path_tree_dict=path_tree_dict)
-                for feature in function_timer._get_features(indent=indent+1, time_unit=time_unit, path=path, path_tree_dict=path_tree_dict):
+                yield function_timer._get_feature(time_field_list=time_field_list, indent=indent, path=path,
+                                                  path_tree_dict=path_tree_dict)
+                for feature in function_timer._get_features(time_field_list=time_field_list, indent=indent + 1, path=path,
+                                                            path_tree_dict=path_tree_dict):
                     yield feature
 
-    def _get_associate_decorator_time_for_function_path(self, function_dict=None, function_path=None, time_unit=None, round_value=2):
+    def _get_associate_decorator_time_for_function_path(self, function_dict=None, function_path=None):
         """
         Create dict with path in key and decorator time associate to given path
         :param function_dict:
@@ -140,17 +144,18 @@ class Timer:
             function_path = []
 
         # function_path.append(self.name)
-        function_dict[tuple(function_path + [self.name])] = {'decorator_time':  self.decorator_time}
+        function_dict[tuple(function_path + [self.name])] = {'decorator_time': self.decorator_time}
 
         if self.function_in_it:
             function_path = function_path + [self.name]
             for child_name, child in self.function_in_it.items():
-                child_function_dict = child._get_associate_decorator_time_for_function_path(function_path=function_path)
+                child_function_dict = child._get_associate_decorator_time_for_function_path(
+                    function_dict=function_dict,
+                    function_path=function_path)
                 for key, value in child_function_dict.items():
                     function_dict[key] = value
 
         return function_dict
-
 
     def _get_sum_of_decorator_time_for_function_path(self, function_path_decorator_time):
         """
@@ -172,14 +177,14 @@ class Timer:
                     path_tree_dict[request_path_tuple] = 0  # zero because value is added in second loop
                     # loop on path_list to add child decorator time
                     for path_tuple_2 in path_list:
-                        # if chiled path
-                        if request_path_tuple == path_tuple_2[:len_request_path_tuple] and len(path_tuple_2) > len_request_path_tuple:
+                        # if child path
+                        if request_path_tuple == path_tuple_2[:len_request_path_tuple] and len(
+                                path_tuple_2) > len_request_path_tuple:
                             # add child decorator time
-                            path_tree_dict[request_path_tuple] += function_path_decorator_time[path_tuple_2]['decorator_time']
-                    print('finish', request_path_tuple, path_tree_dict[request_path_tuple])
+                            path_tree_dict[request_path_tuple] += function_path_decorator_time[path_tuple_2][
+                                'decorator_time']
 
         return path_tree_dict
-
 
     def _get_format_field_time(self, features_list, time_field_list, time_unit, round_value=3):
         """
@@ -207,22 +212,31 @@ class Timer:
     def print(self, time_unit='ms', round_value=3):
 
         # we create a dictionary that store decorator time for each call
-        function_path_decorator_time = self._get_associate_decorator_time_for_function_path(
-            time_unit='s',
-            round_value=3
-        )
+        function_path_decorator_time = self._get_associate_decorator_time_for_function_path()
         # we create a dictionary that sum decorator time for function
         path_tree_dict = self._get_sum_of_decorator_time_for_function_path(
             function_path_decorator_time=function_path_decorator_time
         )
-        # create features that store time informations
+        # create features that store time information
+        # compute time field
+        format_time_field_name = 'time_{}'.format(time_unit)
+        format_mean_time_field_name = 'mean_time_by_call_{}'.format(time_unit)
+        format_decorator_time_field_name = 'decorator_time_{}'.format(time_unit)
+        format_true_time_field_name = 'true_{}'.format(format_time_field_name)
+        time_field_list = [
+            format_time_field_name,
+            format_mean_time_field_name,
+            format_decorator_time_field_name,
+            format_true_time_field_name
+        ]
         indent = 0
-        features_list = [self._get_feature(indent=indent, time_unit=time_unit, path=[], path_tree_dict=path_tree_dict)]
-        indent =1
-        features_list += [feature for feature in self._get_features(indent, time_unit=time_unit, path=[], path_tree_dict=path_tree_dict)]
+        features_list = [self._get_feature(time_field_list=time_field_list, indent=indent, path=[], path_tree_dict=path_tree_dict)]
+        indent = 1
+        features_list += [feature for feature in
+                          self._get_features(time_field_list=time_field_list, indent=indent, path=[], path_tree_dict=path_tree_dict)]
 
         # format time field in given unit
-        time_field_list = ['time_ms', 'mean_time_by_call', 'decorator_time', 'true_time_ms']
+
         features_list = self._get_format_field_time(features_list, time_field_list, time_unit, round_value=round_value)
 
         # we print result
