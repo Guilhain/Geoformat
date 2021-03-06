@@ -12454,7 +12454,8 @@ feature_list_data_and_geometry_serialized_geolayer = {
                 'MultiPolygon'
             },
             "crs": 2154
-        }
+        },
+        "feature_serialize": True
     },
     "features": {
         0: feature_dpt_data_and_geometry_a_serialized,
