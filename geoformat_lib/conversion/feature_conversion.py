@@ -966,13 +966,10 @@ def feature_filter(
         # initialize input variable
         # attributes
         attributes_filter = False
-        field_name_filter = value_to_iterable_value(field_name_filter, output_iterable_type=list)
         if field_name_filter:
             attributes_filter = True
         # geometry
         geometry_filter = False
-        geometry_type_filter = value_to_iterable_value(geometry_type_filter, output_iterable_type=set)
-        bbox_filter = value_to_iterable_value(bbox_filter, output_iterable_type=tuple)
         if geometry_type_filter or bbox_filter:
             geometry_filter = True
 
@@ -995,17 +992,19 @@ def feature_filter(
         )
         if feature_geometry:
             new_feature['geometry'] = feature_geometry
+
         # check if feature is valid
         if attributes_filter and 'attributes' not in new_feature and 'geometry' not in new_feature:
             new_feature = None
-        if new_feature and geometry_filter and 'geometry' not in new_feature:
+
+        if geometry_filter and new_feature and 'geometry' not in new_feature:
             new_feature = None
 
         if new_feature:
             if serialize:
                 new_feature = feature_serialize(new_feature)
 
-        return new_feature
+            return new_feature
 
     else:
         return feature
