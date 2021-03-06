@@ -6,6 +6,7 @@ import geojson
 import geoformat
 
 from geoformat_lib.conversion.feature_conversion import feature_list_to_geolayer, features_filter
+from geoformat_lib.conf.format_variable import value_to_iterable_value
 from geoformat_lib.conf.geometry_variable import GEOFORMAT_GEOMETRY_TYPE
 from geoformat_lib.conf.decorator import timeit
 
@@ -241,6 +242,10 @@ def geojson_file_to_geolayer(
     feature_offset=None,
     log_time=None
 ):
+    # init and prepare variable
+    field_name_filter = value_to_iterable_value(field_name_filter, output_iterable_type=list)
+    geometry_type_filter = value_to_iterable_value(geometry_type_filter, output_iterable_type=set)
+    bbox_filter = value_to_iterable_value(bbox_filter, output_iterable_type=tuple)
 
     # load data and get name
     data_geojson_in_dict, name = load_data(path, log_time=log_time)
