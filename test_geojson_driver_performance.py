@@ -162,6 +162,10 @@ if __name__ == '__main__':
         )
     log_time.print(time_unit='ms')
 
+    geolayer_2 = geoformat.ogr_layer_to_geolayer(path)
+
+
+
     # ogr_geolayer = geoformat.ogr_layer_to_geolayer(coast_line_10_path)
     # now = time.time()
     # for i in range(number):
