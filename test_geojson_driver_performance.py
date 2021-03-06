@@ -140,7 +140,7 @@ if __name__ == '__main__':
     field_name_filter = None
     geometry_type_filter = None
     bbox_extent = False
-    bbox_filter = None
+    bbox_filter =  [2.3574, 48.8608, 2.373, 48.868]
     serialize = False
     feature_limit = None
     feature_offset = None
@@ -160,7 +160,9 @@ if __name__ == '__main__':
             feature_offset=feature_offset,
             log_time=log_time
         )
+        print('nb features', len(geolayer['features']))
     log_time.print(time_unit='ms')
+
 
     geolayer_2 = geoformat.ogr_layer_to_geolayer(path)
 
