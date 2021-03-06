@@ -108,7 +108,7 @@ class Timer:
         }
         if self.count_call:
             time_value = self.time_ms
-            format_time_field_name, format_decorator_time_field_name, format_mean_time_field_name, format_true_time_field_name = time_field_list
+            format_time_field_name, format_decorator_time_field_name, format_mean_time_field_name, format_true_time_field_name, format_true_mean_time_field_name = time_field_list
             feature['attributes'][format_time_field_name] = time_value
             feature['attributes'][format_decorator_time_field_name] = self.decorator_time
             feature['attributes']['count_call'] = self.count_call
@@ -117,7 +117,7 @@ class Timer:
             # compute true time
             if path in path_tree_dict:
                 feature['attributes'][format_true_time_field_name] = time_value - path_tree_dict[path]
-
+                feature['attributes'][format_true_mean_time_field_name] = feature['attributes'][format_true_time_field_name] / self.count_call
         return feature
 
     def _get_features(self, time_field_list, indent=0, path=[], path_tree_dict={}):
@@ -223,11 +223,13 @@ class Timer:
         format_mean_time_field_name = 'mean_time_by_call_{}'.format(time_unit)
         format_decorator_time_field_name = 'decorator_time_{}'.format(time_unit)
         format_true_time_field_name = 'true_{}'.format(format_time_field_name)
+        format_true_mean_time_field_name = 'true_{}'.format(format_mean_time_field_name)
         time_field_list = [
             format_time_field_name,
             format_mean_time_field_name,
             format_decorator_time_field_name,
-            format_true_time_field_name
+            format_true_time_field_name,
+            format_true_mean_time_field_name
         ]
         indent = 0
         features_list = [self._get_feature(time_field_list=time_field_list, indent=indent, path=[], path_tree_dict=path_tree_dict)]
@@ -236,7 +238,6 @@ class Timer:
                           self._get_features(time_field_list=time_field_list, indent=indent, path=[], path_tree_dict=path_tree_dict)]
 
         # format time field in given unit
-
         features_list = self._get_format_field_time(features_list, time_field_list, time_unit, round_value=round_value)
 
         # we print result
