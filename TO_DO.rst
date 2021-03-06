@@ -122,6 +122,8 @@ BUGS
 Idea(s)
 ========
 
+- generalize everywhere value_to_iterable_value but not in basical function only on functionnal function (functions that call basical function)
+
 - Refacto geolayer conversion :
     - recompute metadata when create_geolayer_from_i_feat_list is used ?
     - make generics function for options :  feature serialize / geometry bbox filter / geometry X formating
