@@ -254,7 +254,7 @@ from geoformat_lib.processing.data.clauses import (
 # processing data
 from geoformat_lib.processing.data.field_statistics import field_statistics
 
-__version__ = 20210227
+__version__ = 20210307
 
 
 def version(version_value=__version__, verbose=True):
@@ -442,6 +442,7 @@ def merge_geometries(geom_a, geom_b, bbox=True):
                     del new_geom['geometries'][i_geom]['bbox']
 
     return new_geom
+
 
 def point_on_segment_range(segment, step_distance, offset_distance=None):
     """
@@ -866,7 +867,7 @@ def i_feat_to_adjacency_neighbor(i_feat, adjacency_matrix, neighbor_set=None):
         neighbor_set = set([i_feat])
 
     # set store i_feat neighbor's
-    i_feat_neighbor_set = set(matrix_adjacency[i_feat])
+    i_feat_neighbor_set = set(adjacency_matrix[i_feat])
     # difference result between the list of neighbors already scanned and i_feat neighbors
     # Anyway, it's the list of new neighbors we haven't scanned yet.
     new_neighbor_set = set(i_feat_neighbor_set.difference(neighbor_set))
@@ -882,12 +883,12 @@ def i_feat_to_adjacency_neighbor(i_feat, adjacency_matrix, neighbor_set=None):
             # new set of neighbors who have never been scanned before
             new_new_neighbor_set = i_feat_neighbor_set.difference(neighbor_set)
             # add the neighbor to the result list
-            neighbor_set.update(set([neighbor]))
+            neighbor_set.update({neighbor})
             # we add the new neighbors never scanned before
             new_neighbor_set_copy.update(new_new_neighbor_set)
 
             # we delete the scanned neighbor
-            new_neighbor_set_copy = new_neighbor_set_copy.difference(set([neighbor]))
+            new_neighbor_set_copy = new_neighbor_set_copy.difference({neighbor})
 
             i += 1
         # adding to new_neighbor_set ew neighbors that have never been scanned before
@@ -997,97 +998,3 @@ def create_layer_from_i_feat_list(geolayer, i_feat_list, feature_serialize=False
             new_layer['feaures'][i_feat] = new_feature
 
     return new_layer
-
-
-# -----------------------------------------------------------------------------------------------------------------------
-
-# def export_geolayer_to_csv(save_path, geocontainer):
-#     """
-#     'export_geolayer_to_csv' permet d'exporter la table de correspondance dans un fichier au format csv.
-#     Elle exporte que la tc de la geocontainer mais on pourrait rajouter aussi l'export dans autres layers.
-#     On peut donner l'ordre des champs pour écrire dans le fichier en sortie.
-#     'wb' et pas 'w' pour supprimer l'interligne vide entre chaque feature.
-#     extrasaction='ignore' : permet d'ignorer si certains champs de la layer ne sont pas compris dans la sélection des
-#     field_name renseigné.
-#     field_name : permet de donner les champs et leur ordre d'écriture dans la layer_out
-#
-#     :param save_path: chemin + nom du fichier + extension du fichier en sortie
-#     :param geocontainer: datasource de référence
-#     """
-#
-#     layer_tc = geocontainer['layers']['tc']
-#
-#     with open(save_path, 'wb') as csvfile:
-#         field_name = ('CODE_REF', 'EXIST_A', 'EXIST_B', 'ETAT_TC', 'REF_A', 'REF_B')
-#         writer = csv.DictWriter(csvfile, fieldnames=field_name, extrasaction='ignore')
-#         writer.writeheader()
-#         for i_feat in layer_tc['features']:
-#             writer.writerow(layer_tc['features'][i_feat]['attributes'])
-
-# -----------------------------------------------------------------------------------------------------------------------
-
-def save(geolayer, path, output_type='TXT'):
-    """
-    'save' est une procedure de sauvegarde des layers au geoformat. Elle prend en compte plusieurs formats (txt, bin ou
-    zip). Pour autant, le binaire proposé ici n'est pas exactement du binaire, cela reste à vérifier.
-
-    :param geolayer: nom du directionnaire / géolayer à enregistrer
-    :param path: chemin d'enregistrement + le nom du fichier qu'on veut en sortie + l'extension
-    :param output_type: format de sauvegarde : texte, binaire, ou compressé
-    """
-    # save au format txt
-    if output_type == 'TXT':
-        with open(path, 'w') as geolayer_txt:
-            geolayer_txt.write(str(geolayer))
-
-    # save au format binaire
-    # attention wb permet pas d'enregistré en binaire
-    elif output_type == 'BIN':
-        with open(path, 'wb') as geolayer_bin:
-            geolayer_bin.write(str(geolayer))
-
-    # save au format binaire compressé
-    elif output_type == 'ZIP':
-        save_zip = zlib.compress(str(geolayer))
-        with open(path, 'wb') as geolayer_zip:
-            geolayer_zip.write(save_zip)
-
-    # message error si format de save pas reconnu
-    else:
-        sys.exit("error output_type not recognize")
-
-
-# -----------------------------------------------------------------------------------------------------------------------
-
-def load(path, input_type='TXT'):
-    """
-    'load' est une fonction de téléchargement de layers au geoformat. Elle permet de lire plusieurs formats (txt, bin ou
-    zip). Pour autant, le binaire proposé ici n'est pas exactement du binaire, cela reste à vérifier.
-
-    :param load_path: chemin du fichier à télécharger
-    :param input_type: format du fichier à télécahrger
-    """
-
-    try:
-        # load format txt
-        if input_type == 'TXT':
-            with open(path, 'r') as load_txt:
-                file_load = load_txt.read()
-
-        # load format bin
-        elif input_type == 'BIN':
-            with open(path, 'rb') as load_bin:
-                file_load = load_bin.read()
-
-        # load format zip
-        elif input_type == 'ZIP':
-            with open(path, 'rb') as load_txt_compress:
-                file_load = zlib.decompress(load_txt_compress.read())
-
-    # message d'erreur
-    except:
-        print('Error : savefile_type and input are not same')
-
-    return eval(file_load)
-
-# -----------------------------------------------------------------------------------------------------------------------
