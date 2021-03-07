@@ -9,8 +9,10 @@ from geoformat_lib.conversion.feature_conversion import feature_list_to_geolayer
 from geoformat_lib.conf.format_variable import value_to_iterable_value
 from geoformat_lib.conf.geometry_variable import GEOFORMAT_GEOMETRY_TYPE
 
+from geoformat_lib.conf.decorator import timeit
 
-def load_data(path, log_time=None):
+
+def load_data(path):
 
     # verify that path exist
     if os.path.isfile(path):
@@ -202,8 +204,7 @@ def from_geojson_get_features_list(
         bbox_filter, serialize,
         bbox_extent,
         feature_limit,
-        feature_offset,
-        log_time=None
+        feature_offset
 ):
 
     # create feature generator from file
@@ -222,7 +223,6 @@ def from_geojson_get_features_list(
             bbox_extent=bbox_extent,
             feature_limit=feature_limit,
             feature_offset=feature_offset,
-            log_time=log_time
         )
     ]
 
@@ -238,7 +238,6 @@ def geojson_file_to_geolayer(
     serialize=False,
     feature_limit=None,
     feature_offset=None,
-    log_time=None
 ):
     # init and prepare variable
     field_name_filter = value_to_iterable_value(field_name_filter, output_iterable_type=list)
@@ -246,7 +245,7 @@ def geojson_file_to_geolayer(
     bbox_filter = value_to_iterable_value(bbox_filter, output_iterable_type=tuple)
 
     # load data and get name
-    data_geojson_in_dict, name = load_data(path, log_time=log_time)
+    data_geojson_in_dict, name = load_data(path)
 
     if data_geojson_in_dict:
         # filter features
@@ -258,8 +257,7 @@ def geojson_file_to_geolayer(
             serialize=None,
             bbox_extent=False,
             feature_limit=feature_limit,
-            feature_offset=feature_offset,
-            log_time=log_time
+            feature_offset=feature_offset
         )
 
         # create geolayer from filter feature list
@@ -273,7 +271,6 @@ def geojson_file_to_geolayer(
             bbox_extent=bbox_extent,
             crs=None,
             serialize=serialize,
-            log_time=log_time
         )
 
         return geolayer

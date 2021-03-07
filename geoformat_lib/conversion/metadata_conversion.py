@@ -5,8 +5,7 @@ from geoformat_lib.conf.fields_variable import python_type_to_field_type
 def geometries_scan_to_geometries_metadata(
     geometry_scan,
     crs=None,
-    extent=True,
-    log_time=None
+    extent=True
 ):
     """
     Crete geometry metadata dict from geometry scan get from features_geometry_ref_scan.
@@ -29,7 +28,7 @@ def geometries_scan_to_geometries_metadata(
     return geometry_metadata
 
 
-def fields_scan_to_fields_metadata(fields_scan, log_time=None):
+def fields_scan_to_fields_metadata(fields_scan):
     """
     Deduce fields metadata from fields scan result.
 

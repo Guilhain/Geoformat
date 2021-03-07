@@ -45,7 +45,7 @@ def timeit(func):
         else:
             print('{current_function_name} : {execute_time} ms'.format(
                     current_function_name=current_function_name,
-                    execute_time=execute_time
+                    execute_time=execute_time*1000
                 )
             )
 

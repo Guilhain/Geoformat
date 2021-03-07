@@ -76,8 +76,7 @@ def recast_field(
     rename_to=None,
     resize_width=None,
     resize_precision=None,
-    reindex=None,
-    log_time=None
+    reindex=None
 ):
     """
     This function allow to recast a field.
@@ -296,7 +295,7 @@ def recast_field(
     return geolayer_to_recast
 
 
-def drop_field(geolayer, field_name_to_drop, log_time=None):
+def drop_field(geolayer, field_name_to_drop):
     """
     This function allow to drop a field in geolayer.
 

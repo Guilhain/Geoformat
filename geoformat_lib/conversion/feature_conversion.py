@@ -20,7 +20,7 @@ from geoformat_lib.geoprocessing.connectors.predicates import bbox_intersects_bb
 from geoformat_lib.geoprocessing.geoparameters.bbox import bbox_union
 
 
-def feature_serialize(feature, log_time=None):
+def feature_serialize(feature):
     """
     Serialize feature.
         "attributes" are converted to string. TODO serialize in bytes.
@@ -60,8 +60,7 @@ def features_geometry_ref_scan(
         geolayer_or_feature_list,
         geometry_type_filter=None,
         bbox_filter=None,
-        extent=True,
-        log_time=None
+        extent=True
 ):
     """
     Loop on each features on a geolayer or a list and deduce geometries metadata from it.
@@ -154,8 +153,7 @@ def features_fields_type_scan(
         geolayer_or_feature_list,
         field_name_filter=None,
         try_to_force_type=False,
-        fields_index=True,
-        log_time=None
+        fields_index=True
 ):
     """
     Loop on each features on a geolayer or a list and deduce fields metadata from it.
@@ -700,8 +698,7 @@ def feature_list_to_geolayer(
         bbox_filter=None,
         bbox_extent=True,
         crs=None,
-        serialize=False,
-        log_time=None
+        serialize=False
 ):
     """
     Create a geolayer with an input feature list.
@@ -745,12 +742,10 @@ def feature_list_to_geolayer(
         geolayer_or_feature_list=feature_list,
         field_name_filter=field_name_filter,
         try_to_force_type=force_field_conversion,
-        fields_index=True,
-        log_time=log_time
+        fields_index=True
     )
     geolayer_fields_metadata = fields_scan_to_fields_metadata(
-        fields_scan=features_fields_scan,
-        log_time=log_time
+        fields_scan=features_fields_scan
     )
 
     # get geometry metadata
@@ -758,14 +753,12 @@ def feature_list_to_geolayer(
         geolayer_or_feature_list=feature_list,
         geometry_type_filter=geometry_type_filter,
         bbox_filter=bbox_filter,
-        extent=bbox_extent,
-        log_time=log_time
+        extent=bbox_extent
     )
     geolayer_geometry_metadata = geometries_scan_to_geometries_metadata(
         geometry_scan=features_geometries_scan,
         crs=crs,
-        extent=bbox_extent,
-        log_time=log_time
+        extent=bbox_extent
     )
 
     # add metadata to _geolayer
@@ -785,15 +778,14 @@ def feature_list_to_geolayer(
             field_name_filter=field_name_filter,
             geometry_type_filter=geometry_type_filter,
             bbox_filter=bbox_filter,
-            bbox=bbox_extent,
-            log_time=log_time
+            bbox=bbox_extent
         )
 
         # if feature
         if feature:
             # if feature must be serialized
             if serialize:
-                feature = feature_serialize(feature, log_time=log_time)
+                feature = feature_serialize(feature)
             _geolayer['features'][i_feat] = feature
             i_feat += 1
 
@@ -801,7 +793,7 @@ def feature_list_to_geolayer(
     if geolayer_fields_metadata:
         for field_name, field_dict in features_fields_scan.items():
             if field_dict['field_delete'] is True:
-                _geolayer = drop_field(geolayer=_geolayer, field_name_to_drop=field_name, log_time=log_time)
+                _geolayer = drop_field(geolayer=_geolayer, field_name_to_drop=field_name)
 
     # recast field if necessary
     if geolayer_fields_metadata:
@@ -823,8 +815,7 @@ def feature_list_to_geolayer(
                     field_name_to_recast=field_name,
                     recast_to_geoformat_type=recast_to_type,
                     resize_width=resize_width,
-                    resize_precision=resize_precision,
-                    log_time=log_time
+                    resize_precision=resize_precision
                 )
 
     return _geolayer
@@ -930,13 +921,12 @@ def feature_filter_attributes(feature, field_name_filter=None):
 
 
 def feature_filter(
-        feature,
-        serialize=None,
-        field_name_filter=None,
-        geometry_type_filter=None,
-        bbox_filter=None,
-        bbox=True,
-        log_time=None
+    feature,
+    serialize=None,
+    field_name_filter=None,
+    geometry_type_filter=None,
+    bbox_filter=None,
+    bbox=True
 ):
     """
     This function apply filter on "attributes" and/or "geometry"
@@ -947,12 +937,15 @@ def feature_filter(
             - geometry type filter
             - bbox filter if feature geometry
 
+
+    :param serialize: if you want serialize your data
     :param feature: feature that we want filter
     :param field_name_filter: field name that we want to keep in feature (if present in feature).
     :param geometry_type_filter: Geometry(ies) type(s) that we want to keep in feature.
         If type not existing the feature is None.
     :param bbox_filter: if bbox(s) intersects features return feature. If feature not intersecting bbox function return
         None
+    :param bbox: if you want compute feature geometry bbox
     :return: filtered feature
     """
     # check value to deduce if we must filter feature or not
@@ -1005,15 +998,14 @@ def feature_filter(
 
 
 def features_filter(
-        geolayer_feature_list_or_generator,
-        field_name_filter=None,
-        geometry_type_filter=None,
-        bbox_filter=None,
-        serialize=None,
-        bbox_extent=True,
-        feature_limit=None,
-        feature_offset=None,
-        log_time=None
+    geolayer_feature_list_or_generator,
+    field_name_filter=None,
+    geometry_type_filter=None,
+    bbox_filter=None,
+    serialize=None,
+    bbox_extent=True,
+    feature_limit=None,
+    feature_offset=None
 ):
     # if input is a geolayer
     if isinstance(geolayer_feature_list_or_generator, dict):
@@ -1032,7 +1024,6 @@ def features_filter(
             geometry_type_filter=geometry_type_filter,
             bbox_filter=bbox_filter,
             bbox=bbox_extent,
-            log_time=log_time
         )
 
         if output_feature:

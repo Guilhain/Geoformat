@@ -145,7 +145,7 @@ if __name__ == '__main__':
     feature_offset = None
     clean_data = True
 
-    log_time = Timer(timer_name='test')
+    # log_time = Timer(timer_name='test')
     # log_time = None
     for path in file_path_list:
         geolayer = geoformat_to_geojson.geojson_file_to_geolayer(
@@ -157,10 +157,10 @@ if __name__ == '__main__':
             serialize=serialize,
             feature_limit=feature_limit,
             feature_offset=feature_offset,
-            log_time=log_time
+            # log_time=log_time
         )
         print('nb features', len(geolayer['features']))
-    log_time.print(time_unit='ms')
+    # log_time.print(time_unit='ms')
 
 
     geolayer_2 = geoformat.ogr_layer_to_geolayer(path)
