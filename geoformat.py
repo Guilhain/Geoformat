@@ -254,6 +254,10 @@ from geoformat_lib.processing.data.clauses import (
 # processing data
 from geoformat_lib.processing.data.field_statistics import field_statistics
 
+# geoformat driver
+from geoformat_lib.driver.geojson_to_geoformat import geojson_to_geolayer
+from geoformat_lib.driver.geoformat_to_postgresql import geolayer_to_postgres
+
 __version__ = 20210307
 
 

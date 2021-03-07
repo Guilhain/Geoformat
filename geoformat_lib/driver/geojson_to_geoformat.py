@@ -3,7 +3,7 @@ import json
 import os
 import sys
 import geojson
-import geoformat
+
 
 from geoformat_lib.conversion.feature_conversion import feature_list_to_geolayer, features_filter
 from geoformat_lib.conf.format_variable import value_to_iterable_value
@@ -122,7 +122,7 @@ def geojson_object_to_feature(geojson_object, bbox_extent=True):
         yield feature
 
 
-def geojson_file_to_geocontainer(
+def geojson_to_geocontainer(
     path,
     field_name_filter=None,
     bbox_extent=True,
@@ -160,7 +160,7 @@ def geojson_file_to_geocontainer(
     geometry_in_geolayer = False
     for path in geojson_path_list:
         # recuperate geolayer
-        geolayer = geojson_file_to_geolayer(
+        geolayer = geojson_to_geolayer(
             path,
             field_name_filter=field_name_filter,
             bbox_extent=bbox_extent,
@@ -229,7 +229,7 @@ def from_geojson_get_features_list(
     return features_list
 
 
-def geojson_file_to_geolayer(
+def geojson_to_geolayer(
     path,
     field_name_filter=None,
     geometry_type_filter=None,
