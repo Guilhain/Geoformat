@@ -962,7 +962,7 @@ def create_adjacency_matrix(geolayer, mesh_size=None):
                     if geolayer['metadata']['feature_serialize']:
                         feature_b = eval(feature_b)
 
-                feature_b_ogr_geom = geojson_to_ogr_geom(feature_b['geometry'])
+                feature_b_ogr_geom = geometry_to_ogr_geometry(feature_b['geometry'])
 
                 if feature_a_ogr_geom.Intersects(feature_b_ogr_geom):
                     matrix_dict['matrix'][i_feat].append(neighbour_i_feat)
