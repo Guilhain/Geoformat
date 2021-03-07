@@ -5,7 +5,6 @@ from geoformat_lib.driver.ogr.ogr_driver import ogr_layer_to_geolayer
 import glob
 import copy
 
-from geoformat_lib.conf.decorator import timeit
 from geoformat_lib.conf.timer import Timer
 
 
@@ -140,7 +139,7 @@ if __name__ == '__main__':
     field_name_filter = None
     geometry_type_filter = None
     bbox_extent = False
-    bbox_filter =  [2.3574, 48.8608, 2.373, 48.868]
+    bbox_filter = None
     serialize = False
     feature_limit = None
     feature_offset = None

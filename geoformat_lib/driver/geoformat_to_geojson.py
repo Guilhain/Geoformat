@@ -8,9 +8,8 @@ import geoformat
 from geoformat_lib.conversion.feature_conversion import feature_list_to_geolayer, features_filter
 from geoformat_lib.conf.format_variable import value_to_iterable_value
 from geoformat_lib.conf.geometry_variable import GEOFORMAT_GEOMETRY_TYPE
-from geoformat_lib.conf.decorator import timeit
 
-@timeit
+
 def load_data(path, log_time=None):
 
     # verify that path exist
@@ -196,7 +195,6 @@ def geojson_file_to_geocontainer(
         return geocontainer
 
 
-@timeit
 def from_geojson_get_features_list(
         geojson_in_dict,
         field_name_filter,
@@ -230,7 +228,7 @@ def from_geojson_get_features_list(
 
     return features_list
 
-@timeit
+
 def geojson_file_to_geolayer(
     path,
     field_name_filter=None,

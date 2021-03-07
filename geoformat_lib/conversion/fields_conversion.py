@@ -12,8 +12,6 @@ from geoformat_lib.conf.format_variable import (
 
 from geoformat_lib.conversion.metadata_conversion import reorder_metadata_field_index_after_field_drop
 
-from geoformat_lib.conf.decorator import timeit
-
 
 def update_field_index(fields_metadata, field_name, new_index):
     """
@@ -70,7 +68,7 @@ def update_field_index(fields_metadata, field_name, new_index):
 
     return output_fields_metadata
 
-@timeit
+
 def recast_field(
     geolayer_to_recast,
     field_name_to_recast,
@@ -297,7 +295,7 @@ def recast_field(
 
     return geolayer_to_recast
 
-@timeit
+
 def drop_field(geolayer, field_name_to_drop, log_time=None):
     """
     This function allow to drop a field in geolayer.

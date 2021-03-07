@@ -32,7 +32,6 @@ from geoformat_lib.conversion.feature_conversion import (
     feature_deserialize
 )
 
-from geoformat_lib.conf.decorator import timeit
 
 DATA_TYPE = {
     "OFSTBoolean": 1,
@@ -90,7 +89,7 @@ ogr_field_type_to_geoformat_field_type = {
     (2, 3): 'Real',
 }
 
-@timeit
+
 def ogr_layer_to_geolayer(
     path,
     layer_id_or_name=None,

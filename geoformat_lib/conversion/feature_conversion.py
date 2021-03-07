@@ -19,9 +19,7 @@ from geoformat_lib.conversion.geometry_conversion import (
 from geoformat_lib.geoprocessing.connectors.predicates import bbox_intersects_bbox
 from geoformat_lib.geoprocessing.geoparameters.bbox import bbox_union
 
-from geoformat_lib.conf.decorator import timeit
 
-@timeit
 def feature_serialize(feature, log_time=None):
     """
     Serialize feature.
@@ -58,7 +56,6 @@ def feature_deserialize(serialized_feature, bbox=True):
     return feature
 
 
-@timeit
 def features_geometry_ref_scan(
         geolayer_or_feature_list,
         geometry_type_filter=None,
@@ -153,7 +150,6 @@ def features_geometry_ref_scan(
     return geometry_return
 
 
-@timeit
 def features_fields_type_scan(
         geolayer_or_feature_list,
         field_name_filter=None,
@@ -695,7 +691,6 @@ def features_fields_type_scan(
     return feature_list_fields_scan
 
 
-@timeit
 def feature_list_to_geolayer(
         feature_list,
         geolayer_name,
@@ -934,7 +929,6 @@ def feature_filter_attributes(feature, field_name_filter=None):
         return new_feature_attributes
 
 
-@timeit
 def feature_filter(
         feature,
         serialize=None,
@@ -1009,7 +1003,7 @@ def feature_filter(
     else:
         return feature
 
-@timeit
+
 def features_filter(
         geolayer_feature_list_or_generator,
         field_name_filter=None,
