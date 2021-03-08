@@ -2,6 +2,7 @@ import glob
 import json
 import os
 import sys
+import geojson
 
 from geoformat_lib.conversion.feature_conversion import feature_list_to_geolayer, features_filter
 from geoformat_lib.conversion.geometry_conversion import geometry_to_bbox, bbox_union
@@ -83,7 +84,6 @@ def json_object_to_feature_generator(
 
 
 def geojson_object_to_feature(geojson_object, bbox_extent=True):
-    import geojson
 
     if isinstance(geojson_object, geojson.feature.FeatureCollection):
 
