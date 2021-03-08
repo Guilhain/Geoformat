@@ -19,6 +19,7 @@ setup(
     long_description_content_type='text/markdown',
     py_modules=['geoformat',
                 'requirements',
+                'geoformat_lib.conf.decorator'
                 'geoformat_lib.conf.driver_variable',
                 'geoformat_lib.conf.fields_variable',
                 'geoformat_lib.conf.format_variable',

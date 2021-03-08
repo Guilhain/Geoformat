@@ -9,8 +9,6 @@ from geoformat_lib.conversion.geometry_conversion import geometry_to_bbox, bbox_
 from geoformat_lib.conf.format_variable import value_to_iterable_value
 from geoformat_lib.conf.geometry_variable import GEOFORMAT_GEOMETRY_TYPE
 
-from geoformat_lib.conf.decorator import timeit
-
 
 def load_data(path):
 
