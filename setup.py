@@ -18,7 +18,7 @@ setup(
     long_description=read_me_file_txt,
     long_description_content_type='text/markdown',
     py_modules=['geoformat',
-                'requirements'
+                'requirements',
                 'geoformat_lib.conf.driver_variable',
                 'geoformat_lib.conf.fields_variable',
                 'geoformat_lib.conf.format_variable',
