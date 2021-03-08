@@ -1,2 +1,2 @@
 geojson
-psychopg2
+psycopg2
