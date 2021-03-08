@@ -201,7 +201,8 @@ def from_geojson_get_features_list(
         geojson_in_dict,
         field_name_filter,
         geometry_type_filter,
-        bbox_filter, serialize,
+        bbox_filter,
+        serialize,
         bbox_extent,
         feature_limit,
         feature_offset
@@ -239,6 +240,19 @@ def geojson_to_geolayer(
     feature_limit=None,
     feature_offset=None,
 ):
+    """
+        Convert geojson file to geolayer
+
+    :param path: path to geojson file
+    :param field_name_filter: field_name that we want to keep in geolayer (can be a list).
+    :param geometry_type_filter: keep only features with geometry type in this variable (can be a list).
+    :param bbox_extent: add "bbox" key in each features and "extent" key in geometry metadata.
+    :param bbox_filter: keep only feature that intersects bbox (can be a list of bbox).
+    :param serialize: True if features in geolayer are serialized (can reduce performance) / False if not.
+    :param feature_limit: constrains the number of rows returned in output geolayer.
+    :param feature_offset: skip feature before beginning to given line number.
+    :return geolayer: geolayer
+    """
     # init and prepare variable
     field_name_filter = value_to_iterable_value(field_name_filter, output_iterable_type=list)
     geometry_type_filter = value_to_iterable_value(geometry_type_filter, output_iterable_type=set)
