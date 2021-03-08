@@ -34,6 +34,8 @@ setup(
                 'geoformat_lib.conversion.segment_conversion',
                 'geoformat_lib.db.db_request',
                 'geoformat_lib.driver.ogr.ogr_driver',
+                'geoformat_lib.driver.ogr.geoformat_to_postgresql',
+                'geoformat_lib.driver.ogr.geojson_to_geoformat',
                 'geoformat_lib.explore_data.print_data',
                 'geoformat_lib.explore_data.random_geometry',
                 'geoformat_lib.geoprocessing.connectors.operations',
