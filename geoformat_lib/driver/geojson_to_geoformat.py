@@ -2,10 +2,9 @@ import glob
 import json
 import os
 import sys
-import geojson
-
 
 from geoformat_lib.conversion.feature_conversion import feature_list_to_geolayer, features_filter
+from geoformat_lib.conversion.geometry_conversion import geometry_to_bbox, bbox_union
 from geoformat_lib.conf.format_variable import value_to_iterable_value
 from geoformat_lib.conf.geometry_variable import GEOFORMAT_GEOMETRY_TYPE
 
@@ -84,6 +83,7 @@ def json_object_to_feature_generator(
 
 
 def geojson_object_to_feature(geojson_object, bbox_extent=True):
+    import geojson
 
     if isinstance(geojson_object, geojson.feature.FeatureCollection):
 
@@ -107,7 +107,7 @@ def geojson_object_to_feature(geojson_object, bbox_extent=True):
         if "geometry" in geojson_object:
             feature["geometry"] = dict(geojson_object["geometry"])
             if bbox_extent:
-                feature["geometry"]["bbox"] = geoformat.geometry_to_bbox(
+                feature["geometry"]["bbox"] = geometry_to_bbox(
                     geojson_object["geometry"]
                 )
 
@@ -116,7 +116,7 @@ def geojson_object_to_feature(geojson_object, bbox_extent=True):
     else:
         feature = {"geometry": dict(geojson_object)}
         if bbox_extent:
-            feature["geometry"]["bbox"] = geoformat.geometry_to_bbox(
+            feature["geometry"]["bbox"] = geometry_to_bbox(
                 feature["geometry"]
             )
         yield feature
@@ -180,7 +180,7 @@ def geojson_to_geocontainer(
                 geometry_first = False
             # if bbox_extent and not first
             if bbox_extent and not geometry_first and geometry_in_geolayer:
-                geocontainer_extent = geoformat.bbox_union(
+                geocontainer_extent = bbox_union(
                     geocontainer_extent, geolayer["metadata"]["geometry_ref"]["extent"]
                 )
 
