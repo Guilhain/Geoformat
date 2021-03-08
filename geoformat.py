@@ -975,30 +975,3 @@ def create_adjacency_matrix(geolayer, mesh_size=None):
     matrix_dict['metadata'] = {'type': 'adjacency'}
 
     return matrix_dict
-
-
-def create_layer_from_i_feat_list(geolayer, i_feat_list, feature_serialize=False, reset_i_feat=True):
-    """
-    Create a new layer with i_feat_list from an input layer
-    """
-    new_layer = {
-        'metadata': dict(geolayer['metadata'])
-    }
-
-    if feature_serialize:
-        geolayer['metadata']['feature_serialize'] = True
-
-    new_layer['features'] = {}
-    for new_i_feat, i_feat in enumerate(i_feat_list):
-        if i_feat in geolayer['features']:
-            if feature_serialize:
-                new_feature = str(geolayer['features'][i_feat])
-            else:
-                new_feature = geolayer['features'][i_feat]
-
-        if reset_i_feat:
-            new_layer['features'][new_i_feat] = new_feature
-        else:
-            new_layer['feaures'][i_feat] = new_feature
-
-    return new_layer
