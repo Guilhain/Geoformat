@@ -12559,3 +12559,25 @@ geolayer_for_index_border_width_height = {
     },
 }
 
+geolayer_grid_3_3 = {
+    'metadata': {
+        'name': 'grid_3_3',
+        'geometry_ref': {
+            'type': 'Polygon'
+        },
+        'fields': {
+            'g_id': {'type': 'String', 'width': 254, 'index': 0}
+        }
+    },
+    'features': {
+        0: {'attributes': {'g_id': (0, 0)}, 'geometry': {'type': 'Polygon', 'coordinates': [[[0.0, 0.0], [0.0, 3.0], [3.0, 3.0], [3.0, 0.0], [0.0, 0.0]]]}},
+        1: {'attributes': {'g_id': (0, 1)}, 'geometry': {'type': 'Polygon', 'coordinates': [[[0.0, 3.0], [0.0, 6.0], [3.0, 6.0], [3.0, 3.0], [0.0, 3.0]]]}},
+        2: {'attributes': {'g_id': (0, 2)}, 'geometry': {'type': 'Polygon', 'coordinates': [[[0.0, 6.0], [0.0, 9.0], [3.0, 9.0], [3.0, 6.0], [0.0, 6.0]]]}},
+        3: {'attributes': {'g_id': (1, 0)}, 'geometry': {'type': 'Polygon', 'coordinates': [[[3.0, 0.0], [3.0, 3.0], [6.0, 3.0], [6.0, 0.0], [3.0, 0.0]]]}},
+        4: {'attributes': {'g_id': (1, 1)}, 'geometry': {'type': 'Polygon', 'coordinates': [[[3.0, 3.0], [3.0, 6.0], [6.0, 6.0], [6.0, 3.0], [3.0, 3.0]]]}},
+        5: {'attributes': {'g_id': (1, 2)}, 'geometry': {'type': 'Polygon', 'coordinates': [[[3.0, 6.0], [3.0, 9.0], [6.0, 9.0], [6.0, 6.0], [3.0, 6.0]]]}},
+        6: {'attributes': {'g_id': (2, 0)}, 'geometry': {'type': 'Polygon', 'coordinates': [[[6.0, 0.0], [6.0, 3.0], [9.0, 3.0], [9.0, 0.0], [6.0, 0.0]]]}},
+        7: {'attributes': {'g_id': (2, 1)}, 'geometry': {'type': 'Polygon', 'coordinates': [[[6.0, 3.0], [6.0, 6.0], [9.0, 6.0], [9.0, 3.0], [6.0, 3.0]]]}},
+        8: {'attributes': {'g_id': (2, 2)}, 'geometry': {'type': 'Polygon', 'coordinates': [[[6.0, 6.0], [6.0, 9.0], [9.0, 9.0], [9.0, 6.0], [6.0, 6.0]]]}}
+    }
+}
