@@ -4,7 +4,7 @@ try:
     from osgeo import ogr
     from osgeo import osr
     import_ogr_sucess = True
-except:
+except ImportError:
     import_ogr_sucess = False
 
 
@@ -18,6 +18,8 @@ from geoformat_lib.conversion.bytes_conversion import big_endian_wkb_geometry_ty
 from geoformat_lib.geoprocessing.connectors.operations import coordinates_to_bbox
 from geoformat_lib.geoprocessing.geoparameters.bbox import bbox_union
 from geoformat_lib.geoprocessing.geoparameters.boundaries import ccw_or_cw_boundary
+
+from geoformat_lib.conf.error_messages import import_ogr_error
 
 geometry_type_to_dimension = {
     'Point': 2,
@@ -374,26 +376,30 @@ def ogr_geometry_to_geometry(ogr_geometry, bbox=True):
 
                 return coordinates_list, tuple(bbox)
 
-    dico = {}
-    ogr_geom_type = ogr_geometry.GetGeometryType()
-    dico['type'] = GEOMETRY_CODE_TO_GEOMETRY_TYPE[ogr_geom_type]
 
-    # adding bbox
-    if bbox is True:
-        coordinates, bbox = coordinates_loop(ogr_geometry, True)
-        dico['bbox'] = bbox
+    if import_ogr_sucess:
+        dico = {}
+        ogr_geom_type = ogr_geometry.GetGeometryType()
+        dico['type'] = GEOMETRY_CODE_TO_GEOMETRY_TYPE[ogr_geom_type]
+
+        # adding bbox
+        if bbox is True:
+            coordinates, bbox = coordinates_loop(ogr_geometry, True)
+            dico['bbox'] = bbox
+        else:
+            coordinates, bbox = coordinates_loop(ogr_geometry, False)
+
+        # adding coordinates for geometries
+        # if GeometryCollection
+        if ogr_geom_type != 7:
+            dico['coordinates'] = coordinates
+        # for others geometries
+        else:
+            dico['geometries'] = coordinates
+
+        return dico
     else:
-        coordinates, bbox = coordinates_loop(ogr_geometry, False)
-
-    # adding coordinates for geometries
-    # if GeometryCollection
-    if ogr_geom_type != 7:
-        dico['coordinates'] = coordinates
-    # for others geometries
-    else:
-        dico['geometries'] = coordinates
-
-    return dico
+        raise Exception(import_ogr_error)
 
 
 def geometry_to_ogr_geometry(geometry):
@@ -453,33 +459,36 @@ def geometry_to_ogr_geometry(geometry):
 
             return ogr_geom
 
-    geo_type = geometry['type']
-    if geo_type.upper() == 'POINT':
-        ogr_geom = ogr.Geometry(ogr.wkbPoint)
-    elif geo_type.upper() == 'LINESTRING':
-        ogr_geom = ogr.Geometry(ogr.wkbLineString)
-    elif geo_type.upper() == 'POLYGON':
-        ogr_geom = ogr.Geometry(ogr.wkbPolygon)
-    elif geo_type.upper() == 'MULTIPOINT':
-        ogr_geom = ogr.Geometry(ogr.wkbMultiPoint)
-    elif geo_type.upper() == 'MULTILINESTRING':
-        ogr_geom = ogr.Geometry(ogr.wkbMultiLineString)
-    elif geo_type.upper() == 'MULTIPOLYGON':
-        ogr_geom = ogr.Geometry(ogr.wkbMultiPolygon)
-    elif geo_type.upper() == 'GEOMETRYCOLLECTION':
-        ogr_geom = ogr.Geometry(ogr.wkbGeometryCollection)
-    elif geo_type.upper() == 'NO GEOMETRY':
-        ogr_geom = ogr.Geometry(ogr.wkbNone)
-    elif geo_type.upper() == 'GEOMETRY':
-        ogr_geom = ogr.Geometry(ogr.wkbUnknown)
+    if import_ogr_sucess:
+        geo_type = geometry['type']
+        if geo_type.upper() == 'POINT':
+            ogr_geom = ogr.Geometry(ogr.wkbPoint)
+        elif geo_type.upper() == 'LINESTRING':
+            ogr_geom = ogr.Geometry(ogr.wkbLineString)
+        elif geo_type.upper() == 'POLYGON':
+            ogr_geom = ogr.Geometry(ogr.wkbPolygon)
+        elif geo_type.upper() == 'MULTIPOINT':
+            ogr_geom = ogr.Geometry(ogr.wkbMultiPoint)
+        elif geo_type.upper() == 'MULTILINESTRING':
+            ogr_geom = ogr.Geometry(ogr.wkbMultiLineString)
+        elif geo_type.upper() == 'MULTIPOLYGON':
+            ogr_geom = ogr.Geometry(ogr.wkbMultiPolygon)
+        elif geo_type.upper() == 'GEOMETRYCOLLECTION':
+            ogr_geom = ogr.Geometry(ogr.wkbGeometryCollection)
+        elif geo_type.upper() == 'NO GEOMETRY':
+            ogr_geom = ogr.Geometry(ogr.wkbNone)
+        elif geo_type.upper() == 'GEOMETRY':
+            ogr_geom = ogr.Geometry(ogr.wkbUnknown)
 
-    if geo_type.upper() != 'NO GEOMETRY':
-        if geo_type.upper() != 'GEOMETRYCOLLECTION':
-            ogr_geom = coordinates_loop(geometry['coordinates'], ogr_geom)
-        else:
-            ogr_geom = coordinates_loop(geometry['geometries'], ogr_geom)
+        if geo_type.upper() != 'NO GEOMETRY':
+            if geo_type.upper() != 'GEOMETRYCOLLECTION':
+                ogr_geom = coordinates_loop(geometry['coordinates'], ogr_geom)
+            else:
+                ogr_geom = coordinates_loop(geometry['geometries'], ogr_geom)
 
-    return ogr_geom
+        return ogr_geom
+    else:
+        raise Exception(import_ogr_error)
 
 
 def geometry_to_wkb(geometry, endian_big=True):
@@ -1147,4 +1156,4 @@ def reproject_geometry(geometry, in_crs, out_crs, bbox_extent=True):
 
         return geometry
     else:
-        raise Exception("cannot run this function ! Python-gdal library not exists")
+        raise Exception(import_ogr_error)
