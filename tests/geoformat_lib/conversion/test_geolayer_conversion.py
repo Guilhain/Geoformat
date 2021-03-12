@@ -102,7 +102,7 @@ reproject_geolayer_parameters = {
         "geolayer": geolayer_fr_dept_data_and_geometry,
         "out_crs": 4326,
         "in_crs": None,
-        "bbox_extent": True,
+        "bbox": True,
         "return_value": {
             "metadata": {
                 "fields": {
@@ -6412,7 +6412,7 @@ reproject_geolayer_parameters = {
         "geolayer": geolayer_fr_dept_data_and_geometry,
         "out_crs": 4326,
         "in_crs": 2154,
-        "bbox_extent": True,
+        "bbox": True,
         "return_value": {
             "metadata": {
                 "fields": {
