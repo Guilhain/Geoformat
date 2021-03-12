@@ -10,7 +10,8 @@ from geoformat_lib.conversion.geometry_conversion import (
     wkt_to_geometry,
     geometry_to_wkt,
     force_rhr,
-    geometry_to_bbox
+    geometry_to_bbox,
+    reproject_geometry
 )
 
 from tests.data.geometries import (
@@ -1402,6 +1403,59 @@ geometry_to_bbox_parameters = {
     },
 }
 
+reproject_geometry_parameters = {
+    0: {
+        "geometry": POINT,
+        "in_crs": 4326,
+        "out_crs": 3857,
+        "bbox_extent": True,
+        "return_value": {'type': 'Point', 'bbox': (float('inf'), float('inf'), float('inf'), float('inf')), 'coordinates': [float('inf'), float('inf')]}
+    },
+    1: {
+        "geometry": LINESTRING,
+        "in_crs": 4326,
+        "out_crs": 3857,
+        "bbox_extent": True,
+        "return_value": {'type': 'LineString', 'bbox': (4943409.155453217, 996892.806351677, 4943420.2874022955, 997343.5367578071), 'coordinates': [[4943409.155453217, 996892.806351677], [4943420.2874022955, 997343.5367578071]]}
+    },
+    2: {
+        "geometry": POLYGON,
+        "in_crs": 4326,
+        "out_crs": 3857,
+        "bbox_extent": True,
+        "return_value": {'type': 'Polygon', 'bbox': (-120.43, -20.28, 23.194, 57.322), 'coordinates': [[[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]], [[-5.21, 23.51], [15.21, -10.81], [-20.51, 1.51], [-5.21, 23.51]]]}
+    },
+    3: {
+        "geometry": MULTIPOINT,
+        "in_crs": 4326,
+        "out_crs": 3857,
+        "bbox_extent": True,
+        "return_value": {'type': 'MultiPoint', 'bbox': (-157.97, 20.74, float('inf'), float('inf')), 'coordinates': [[float('inf'), float('inf')], [-156.22, 20.74], [-157.97, 21.46]]}
+    },
+    4: {
+        "geometry": MULTILINESTRING,
+        "in_crs": 4326,
+        "out_crs": 3857,
+        "bbox_extent": True,
+        "return_value": {'type': 'MultiLineString', 'bbox': (-130.95, -34.25, 23.15, 77.95), 'coordinates': [[[3.75, 9.25], [-130.95, 1.52]], [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]]]}
+    },
+    5: {
+        "geometry": MULTIPOLYGON,
+        "in_crs": 4326,
+        "out_crs": 3857,
+        "bbox_extent": True,
+        "return_value": {'type': 'MultiPolygon', 'bbox': (-130.91, -34.29, 35.12, 77.91), 'coordinates': [[[[3.78, 9.28], [-130.91, 1.52], [35.12, 72.234], [3.78, 9.28]]], [[[23.18, -34.29], [-1.31, -4.61], [3.41, 77.91], [23.18, -34.29]]]]}
+    },
+    6: {
+        "geometry": GEOMETRYCOLLECTION,
+        "in_crs": 4326,
+        "out_crs": 3857,
+        "bbox_extent": True,
+        "return_value": {'type': 'GeometryCollection', 'bbox': (-157.97, -34.29, float('inf'), float('inf')), 'geometries': [{'type': 'Point', 'bbox': (float('inf'), float('inf'), float('inf'), float('inf')), 'coordinates': [float('inf'), float('inf')]}, {'type': 'LineString', 'bbox': (8.919, 44.4074, 8.923, 44.4075), 'coordinates': [[8.919, 44.4074], [8.923, 44.4075]]}, {'type': 'Polygon', 'bbox': (-120.43, -20.28, 23.194, 57.322), 'coordinates': [[[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]], [[-5.21, 23.51], [15.21, -10.81], [-20.51, 1.51], [-5.21, 23.51]]]}, {'type': 'MultiPoint', 'bbox': (-157.97, 19.61, -155.52, 21.46), 'coordinates': [[-155.52, 19.61], [-156.22, 20.74], [-157.97, 21.46]]}, {'type': 'MultiLineString', 'bbox': (-130.95, -34.25, 23.15, 77.95), 'coordinates': [[[3.75, 9.25], [-130.95, 1.52]], [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]]]}, {'type': 'MultiPolygon', 'bbox': (-130.91, -34.29, 35.12, 77.91), 'coordinates': [[[[3.78, 9.28], [-130.91, 1.52], [35.12, 72.234], [3.78, 9.28]]], [[[23.18, -34.29], [-1.31, -4.61], [3.41, 77.91], [23.18, -34.29]]]]}]}
+    },
+}
+
+
 def test_all():
 
     # geometry_type_to_2d_geometry_type
@@ -1439,6 +1493,9 @@ def test_all():
 
     # geometry_to_bbox_parameters
     print(test_function(geometry_to_bbox, geometry_to_bbox_parameters))
+
+    # reproject_geometry
+    print(test_function(reproject_geometry, reproject_geometry_parameters))
 
 if __name__ == '__main__':
     test_all()

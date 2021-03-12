@@ -29,40 +29,15 @@
 #   Coralie Rabiniaux
 
 import sys
-import zlib
-
-from osgeo import osr
 
 # GEOFORMAT conf variables
-from geoformat_lib.conf.driver_variable import (
-    OGR_FORMAT_CSV,
-    OGR_FORMAT_KML,
-    OGR_FORMAT_POSTGRESQL,
-    OGR_FORMAT_GEOJSON,
-    OGR_FORMAT_XLSX,
-    OGR_FORMAT_ESRI_SHAPEFILE,
-    OGR_DRIVER_NAMES)
-
-from geoformat_lib.conf.geometry_variable import GEOMETRY_TYPE, GEOMETRY_CODE_TO_GEOMETRY_TYPE, GEOFORMAT_GEOMETRY_TYPE
 
 # predicates
-from geoformat_lib.geoprocessing.connectors.predicates import (
-    point_intersects_point,
-    point_intersects_segment,
-    point_intersects_bbox,
-    segment_intersects_bbox,
-    segment_intersects_segment,
-    bbox_intersects_bbox,
-    point_position_segment,
-    ccw_or_cw_segments
-)
 
 # operations
 from geoformat_lib.geoprocessing.connectors.operations import (
     coordinates_to_point,
-    coordinates_to_segment,
-    coordinates_to_bbox,
-    segment_to_bbox
+    coordinates_to_bbox
 )
 
 # Geoprocessing
@@ -70,193 +45,75 @@ from geoformat_lib.geoprocessing.connectors.operations import (
 # measure
 # distance
 from geoformat_lib.geoprocessing.measure.distance import (
-    euclidean_distance,
-    manhattan_distance,
-    point_vs_segment_distance,
-    euclidean_distance_point_vs_segment
+    euclidean_distance
 )
 # length
-from geoformat_lib.geoprocessing.measure.length import segment_length
-from geoformat_lib.geoprocessing.length import geometry_length
 
 # area
-from geoformat_lib.geoprocessing.measure.area import shoelace_formula
-from geoformat_lib.geoprocessing.area import geometry_area
 
 # line merge
-from geoformat_lib.geoprocessing.line_merge import line_merge
 
 # split
-from geoformat_lib.geoprocessing.split import (
-    segment_split_by_point,
-    linestring_split_by_point
-)
 
 # geoparameters -> lines
 from geoformat_lib.geoprocessing.geoparameters.lines import (
     line_parameters,
     perpendicular_line_parameters_at_point,
-    point_at_distance_with_line_parameters,
-    crossing_point_from_lines_parameters
+    point_at_distance_with_line_parameters
 )
 
 # boundaries
-from geoformat_lib.geoprocessing.geoparameters import boundaries
 
 # geoparameters -> bbox
 from geoformat_lib.geoprocessing.geoparameters.bbox import (
-    bbox_union,
-    extent_bbox,
-    point_bbox_position
+    bbox_union
 )
 
 # bbox conversion
-from geoformat_lib.conversion.bbox_conversion import (
-    envelope_to_bbox,
-    bbox_to_envelope,
-    bbox_extent_to_2d_bbox_extent,
-    bbox_to_polygon_coordinates
-)
 
 # bytes conversion
-from geoformat_lib.conversion.bytes_conversion import (
-    int_to_4_bytes_integer,
-    float_to_double_8_bytes_array,
-    coordinates_list_to_bytes,
-    double_8_bytes_to_float,
-    integer_4_bytes_to_int
-)
 
 # coordinates conversion
-from geoformat_lib.conversion.coordinates_conversion import (
-    format_coordinates,
-    coordinates_to_2d_coordinates
-)
 
 # features conversion
-from geoformat_lib.conversion.feature_conversion import (
-    feature_serialize,
-    feature_deserialize,
-    features_geometry_ref_scan,
-    features_fields_type_scan,
-    feature_list_to_geolayer,
-    feature_filter_geometry,
-    feature_filter_attributes,
-    feature_filter,
-    features_filter
-)
 
 # fields conversion
-from geoformat_lib.conversion.fields_conversion import (
-    update_field_index,
-    recast_field,
-    drop_field
-)
 
 # geolayer conversion
-from geoformat_lib.conversion.geolayer_conversion import (
-    multi_geometry_to_single_geometry_geolayer,
-    geolayer_to_2d_geolayer,
-    create_geolayer_from_i_feat_list,
-)
 
 # geometry conversion
 from geoformat_lib.conversion.geometry_conversion import (
-    geometry_type_to_2d_geometry_type,
-    geometry_to_2d_geometry,
-    geometry_to_geometry_collection,
-    multi_geometry_to_single_geometry,
     ogr_geometry_to_geometry,
-    geometry_to_ogr_geometry,
-    geometry_to_wkb,
-    wkb_to_geometry,
-    wkt_to_geometry,
-    geometry_to_wkt,
-    force_rhr,
-    geometry_to_bbox
+    geometry_to_ogr_geometry
 )
 
 # metadata conversion
-from geoformat_lib.conversion.metadata_conversion import (
-    geometries_scan_to_geometries_metadata,
-    fields_scan_to_fields_metadata,
-    reorder_metadata_field_index_after_field_drop
-)
 
 # precision tolerance conversion
-from geoformat_lib.conversion.precision_tolerance_conversion import (
-    deduce_rounding_value_from_float,
-    deduce_precision_from_round
-)
 
 # segment conversion
-from geoformat_lib.conversion.segment_conversion import (
-    segment_list_to_linestring
-)
 
 # database operation
-from geoformat_lib.db.db_request import (
-    sql,
-    sql_select_to_geolayer
-)
 
 # geometry conversion
 from geoformat_lib.conversion.geometry_conversion import (
-    bbox_extent_to_2d_bbox_extent,
-    geometry_type_to_2d_geometry_type,
-    geometry_to_2d_geometry,
     geometry_to_geometry_collection
 )
 
 # data printing
-from geoformat_lib.explore_data.print_data import (
-    get_features_data_table_line,
-    print_features_data_table,
-    get_metadata_field_table_line,
-    print_metadata_field_table
-)
 # random geometries
-from geoformat_lib.explore_data.random_geometry import (
-    random_point,
-    random_segment,
-    random_bbox
-)
 
 # filter
 
 # grid index
-from geoformat_lib.index.geometry.grid import (
-    bbox_to_g_id,
-    point_to_g_id,
-    g_id_to_bbox,
-    g_id_to_point,
-    g_id_neighbor_in_grid_index,
-    create_grid_index,
-    grid_index_to_geolayer
-)
 
 # driver
-from geoformat_lib.driver.ogr.ogr_driver import (
-    ogr_layer_to_geolayer,
-    ogr_layers_to_geocontainer,
-    geolayer_to_ogr_layer,
-    geocontainer_to_ogr_format
-)
 
 # clauses
-from geoformat_lib.processing.data.clauses import (
-    clause_group_by,
-    clause_where,
-    clause_where_combination,
-    clause_order_by,
-)
 
 # processing data
-from geoformat_lib.processing.data.field_statistics import field_statistics
 
 # geoformat driver
-from geoformat_lib.driver.geojson_to_geoformat import geojson_to_geolayer
-from geoformat_lib.driver.geoformat_to_postgresql import geolayer_to_postgres
 
 __version__ = 20210308.3
 
@@ -273,181 +130,6 @@ def version(version_value=__version__, verbose=True):
 # TOOLS
 #
 ###
-
-
-def upgrade_geometry(geometry, geometry_type_filter=None):
-    """
-    Transform a given geometry to a GeometryCollection, all inside geometries are transformed to MULTI geometries.
-    Optionally you can add a geometry_type_filter (if you'r geometry input is an GeometryCollection) in this case only
-    filtred geometry type will be return
-    """
-    if isinstance(geometry, dict):
-        if geometry['type'].upper() == 'GEOMETRYCOLLECTION':
-            geometry_list = geometry['geometries']
-        else:
-            geometry_list = [geometry]
-
-    if geometry_type_filter:
-        if isinstance(geometry_type_filter, str):
-            geometry_type_filter = {geometry_type_filter.upper()}
-        elif isinstance(geometry_type_filter, (list, tuple, set)):
-            geometry_type_filter = set(geometry_type_filter)
-        else:
-            print('geometry_type_filter must be a geometry type or a list of geometry type')
-    else:
-        geometry_type_filter = {'POINT', 'LINESTRING', 'POLYGON', 'MULTIPOINT', 'MULTILINESTRING', 'MULTIPOLYGON', 'GEOMETRY', 'GEOMETRYCOLLECTION'}
-
-    result_geometry_list = []
-    for geometry in geometry_list:
-        if geometry['type'].upper() in geometry_type_filter:
-            result_geometry = dict(geometry)
-            if not 'MULTI' in result_geometry['type'].upper():
-                result_geometry['coordinates'] = [result_geometry['coordinates']]
-                result_geometry['type'] = 'Multi' + result_geometry['type']
-            result_geometry_list.append(result_geometry)
-
-    return {'type': 'GeometryCollection', 'geometries': result_geometry_list}
-
-
-def merge_geometries(geom_a, geom_b, bbox=True):
-    """
-    geom_a
-    geom_b
-    bbox = True (default) + 5 % time
-
-
-    Return a merging geometry result of adding two differents geometries
-    !! Carfull this function does not "union" two geometry but merge two geometry !!
-
-    Merging Table :
-
-        Single AND Single
-            Point + Point = MultiPoint
-            LineString + LineString = MultiLineString
-            Polygon + Polygon = MultiPolygon
-
-        Single AND Multi
-            Point + MultiPoint = MultiPoint
-            LineString  + MultiLineString = MultiLineString
-            Polygon + MultiPolygon = MultiPolygon
-
-        Mixed Geometries Types and GeometryCollection
-            Point + Polygon = GeometryCollection(Point, Polygon)
-            GeometryCollection(Polygon + LineString) + LineSting = GeometryCollection(Polygon + MultiLineString)
-            GeometryCollection(MultiPolygon, LineString), GeometryCollection(MultiPoint, LineString)
-                = GeometryCollection(MultiPolygon, MultiLineString, MultiPoint)
-
-
-
-    How does it works ?
-
-        - first if geometry categories are the same
-
-        - if geometry categories are differents or GeometryCollection
-            We will have a GeometryCollection
-
-    """
-    new_geom = {}
-
-    # if same geometry category (Point, MultiPoint), (LineString, MultiLineString), (Polygon, MultiPolygon)
-    if geom_a['type'].replace('Multi', '') == geom_b['type'].replace('Multi', '') and geom_a[
-        'type'] != 'GeometryCollection' and geom_b['type'] != 'GeometryCollection':
-        new_geom['type'] = str(geom_a['type'])
-        new_geom['coordinates'] = list(geom_a['coordinates'])
-
-        if 'Multi' in new_geom['type']:
-            if 'Multi' in geom_b['type']:
-                for geom_coordinates in geom_b['coordinates']:
-                    new_geom['coordinates'].append(geom_coordinates)
-            else:
-                new_geom['coordinates'].append(geom_b['coordinates'])
-
-        else:
-            new_geom['type'] = 'Multi' + new_geom['type']
-            if 'Multi' in geom_b['type']:
-                geom = [new_geom['coordinates']]
-                for geom_coordinates in geom_b['coordinates']:
-                    geom.append(geom_coordinates)
-                new_geom['coordinates'] = geom
-            else:
-                new_geom['coordinates'] = [new_geom['coordinates'], geom_b['coordinates']]
-    else:
-        # new_geom['type'] = 'GeometryCollection'
-        if geom_a['type'] == 'GeometryCollection' and geom_b['type'] == 'GeometryCollection':
-            # first loop on geom_a geometries
-            for i_a, geojson_geometrie_a in enumerate(geom_a['geometries']):
-                if i_a == 0:
-                    new_geom = geojson_geometrie_a
-                else:
-
-                    new_geom = merge_geometries(new_geom, geojson_geometrie_a, bbox=bbox)
-
-            # add geom_ b geometries
-            for geojson_geometrie_b in geom_b['geometries']:
-                new_geom = merge_geometries(new_geom, geojson_geometrie_b, bbox=bbox)
-
-
-        elif geom_a['type'] == 'GeometryCollection' or geom_b['type'] == 'GeometryCollection':
-            if geom_a['type'] == 'GeometryCollection':
-                ori_geom_collect = dict(geom_a)
-                ori_geom_simple = dict(geom_b)
-            else:
-                ori_geom_collect = dict(geom_b)
-                ori_geom_simple = dict(geom_a)
-
-            # first loop on ori_geom_collect geometries
-            for i_a, geojson_geometrie_a in enumerate(ori_geom_collect['geometries']):
-                if i_a == 0:
-                    new_geom = geojson_geometrie_a
-                else:
-                    new_geom = merge_geometries(new_geom, geojson_geometrie_a, bbox=bbox)
-
-            added_geom = False
-            # then we see if ori_geom_simple as similar geom type in ori_geom_collect else we had
-            for i_geom, geojson_geom in enumerate(new_geom['geometries']):
-                if geojson_geom['type'].replace('Multi', '') == ori_geom_simple['type'].replace('Multi', ''):
-                    replace_geom = merge_geometries(geojson_geom, ori_geom_simple)
-                    new_geom['geometries'][i_geom] = replace_geom
-                    added_geom = True
-                    # end loop
-                    break
-
-            if not added_geom:
-                # if not break we had ori_geom_simple to new_geom GEOMETRYCOLLECTION
-                new_geom['geometries'] = new_geom['geometries'] + [dict(ori_geom_simple)]
-
-        else:
-            new_geom['type'] = 'GeometryCollection'
-            new_geom['geometries'] = [dict(geom_a), dict(geom_b)]
-
-    # recompute bbox
-    if bbox:
-        if new_geom['type'] == 'GeometryCollection':
-            for i_geom, geom in enumerate(new_geom['geometries']):
-                geom_bbox = coordinates_to_bbox(geom['coordinates'])
-                new_geom['geometries'][i_geom]['bbox'] = geom_bbox
-                if i_geom == 0:
-                    geom_coll_extent = geom_bbox
-                else:
-                    geom_coll_extent = bbox_union(geom_coll_extent, geom_bbox)
-
-            new_geom['bbox'] = geom_coll_extent
-
-        else:
-            new_geom['bbox'] = coordinates_to_bbox(new_geom['coordinates'])
-    else:
-        if 'bbox' in new_geom:
-            del new_geom['bbox']
-
-        if new_geom['type'] == 'GeometryCollection':
-
-            for i_geom, geom in enumerate(new_geom['geometries']):
-                if 'bbox' in geom:
-                    del new_geom['geometries'][i_geom]['bbox']
-
-    return new_geom
-
-
 def point_on_segment_range(segment, step_distance, offset_distance=None):
     """
     Iterator send point coordinates on a segment at a given step distance.
@@ -561,87 +243,6 @@ def points_on_linestring_distance(linestring, step_distance, offset_distance=Non
             yield point
 
 
-def reproject_geometry(geometry, in_crs, out_crs, bbox_extent=True):
-    """
-    Reproject a geometry with an input coordinate reference system to an output coordinate system
-
-    * GDAL/OSR dependencie :
-        AssignSpatialReference()
-        ImportFromEPSG()
-        SpatialReference()
-        TransformTo()
-    *
-
-    :param geometry: input geometry
-    :param in_crs: input coordinate reference system
-    :param out_crs: output coordinate system
-    :return: output geometry
-    """
-    ogr_geometry = geometry_to_ogr_geometry(geometry)
-
-    # Assign spatial ref
-    ## Input
-    if isinstance(in_crs, int):
-        in_proj = osr.SpatialReference()
-        in_proj.ImportFromEPSG(in_crs)
-    elif isinstance(in_crs, str):
-        in_proj = osr.SpatialReference(in_crs)
-    else:
-        print('crs value must be a ESPG code or a  OGC WKT projection')
-
-    ## Output
-    if isinstance(out_crs, int):
-        out_proj = osr.SpatialReference()
-        out_proj.ImportFromEPSG(out_crs)
-    elif isinstance(out_crs, str):
-        out_proj = osr.SpatialReference(out_crs)
-    else:
-        print('crs value must be a ESPG code or a  OGC WKT projection')
-
-    ogr_geometry.AssignSpatialReference(in_proj)
-    ogr_geometry.TransformTo(out_proj)
-
-    geometry = ogr_geometry_to_geometry(ogr_geometry)
-    if bbox_extent:
-        geometry['bbox'] = coordinates_to_bbox(geometry['coordinates'])
-
-    return geometry
-
-
-def reproject_geolayer(geolayer, out_crs, in_crs=None, bbox_extent=True):
-
-    if not in_crs:
-        in_crs = geolayer['metadata']['geometry_ref']['crs']
-
-    # change metadata
-    geolayer['metadata']['geometry_ref']['crs'] = out_crs
-
-    if bbox_extent:
-        geolayer['metadata']['geometry_ref']['extent'] = None
-
-    # reproject geometry
-    for i_feat in geolayer['features']:
-        feature = geolayer['features'][i_feat]
-
-        # if geometry in feature
-        if 'geometry' in feature.keys():
-            feature_geometry = feature['geometry']
-            new_geometry = reproject_geometry(feature_geometry, in_crs, out_crs, bbox_extent)
-            if geolayer['metadata']['geometry_ref']['extent'] is None:
-                geolayer['metadata']['geometry_ref']['extent'] = new_geometry['bbox']
-            else:
-                bbox_extent = geolayer['metadata']['geometry_ref']['extent']
-                geolayer['metadata']['geometry_ref']['extent'] = bbox_union(bbox_extent, new_geometry['bbox'])
-
-            # assign new geometry
-            feature['geometry'] = new_geometry
-
-    if bbox_extent:
-        geolayer['metadata']['geometry_ref']['extent'] = bbox_extent
-
-    return geolayer
-
-
 def union_by_split(geometry_list, split_factor=2):
     """
     Union geometry list with split list method (split_factor default 2 by 2)
@@ -730,28 +331,6 @@ def create_pk(geolayer, pk_field_name):
     # geolayer['metadata']['constraints']['pk'][pk_field_name] = pk_dico
 
     return pk_dico
-
-
-def create_attribute_index(geolayer, field_name):
-    index_dict = {'type': 'hashtable', 'index': {}}
-
-    # récupération de la valeur du champs à indexer
-    for i_feat in geolayer['features']:
-        feature = geolayer['features'][i_feat]
-
-        # if feature is serialized
-        if 'feature_serialize' in geolayer['metadata']:
-            if geolayer['metadata']['feature_serialize']:
-                feature = eval(feature)
-
-        field_value = feature['attributes'][field_name]
-
-        try:
-            index_dict['index'][field_value].append(i_feat)
-        except KeyError:
-            index_dict['index'][field_value] = [i_feat]
-
-    return index_dict
 
 
 def pairwise(iterable):
@@ -856,122 +435,3 @@ def coordinates_to_centroid(coordinates, precision=None):
     return centroid
 
 
-########################################################################################################################
-#
-# Adjacency matrix
-#
-########################################################################################################################
-
-def i_feat_to_adjacency_neighbor(i_feat, adjacency_matrix, neighbor_set=None):
-    """
-    Use adjacency matrix to find all i_feat neighbor's
-    """
-
-    if not neighbor_set:
-        neighbor_set = set([i_feat])
-
-    # set store i_feat neighbor's
-    i_feat_neighbor_set = set(adjacency_matrix[i_feat])
-    # difference result between the list of neighbors already scanned and i_feat neighbors
-    # Anyway, it's the list of new neighbors we haven't scanned yet.
-    new_neighbor_set = set(i_feat_neighbor_set.difference(neighbor_set))
-    # copy previous set
-    new_neighbor_set_copy = set(new_neighbor_set)
-
-    i = 0
-    while new_neighbor_set_copy:
-        # Loop scan every new neighbor
-        for neighbor in new_neighbor_set:
-            # set store i_feat neighbor's
-            i_feat_neighbor_set = set(adjacency_matrix[neighbor])
-            # new set of neighbors who have never been scanned before
-            new_new_neighbor_set = i_feat_neighbor_set.difference(neighbor_set)
-            # add the neighbor to the result list
-            neighbor_set.update({neighbor})
-            # we add the new neighbors never scanned before
-            new_neighbor_set_copy.update(new_new_neighbor_set)
-
-            # we delete the scanned neighbor
-            new_neighbor_set_copy = new_neighbor_set_copy.difference({neighbor})
-
-            i += 1
-        # adding to new_neighbor_set ew neighbors that have never been scanned before
-        new_neighbor_set = set(new_neighbor_set_copy)
-
-    return list(neighbor_set)
-
-
-def create_adjacency_matrix(geolayer, mesh_size=None):
-    """
-    Creating an adjacency matrix
-
-    * GDAL/OGR dependencie :
-        Intersects
-    *
-    """
-
-    matrix_dict = {}
-
-    try:
-        input_grid_idx = geolayer['metadata']['constraints']['index']['geometry']
-    except:
-        input_grid_idx = create_grid_index(geolayer, mesh_size=mesh_size)
-
-    mesh_size = input_grid_idx['metadata']['mesh_size']
-
-    # Création de la clé unique du dictionnaire de résultat (préparation du stockage des résultats)
-    matrix_dict['matrix'] = {i_feat: [] for i_feat in geolayer['features']}
-
-    for i_feat in geolayer['features']:
-        feature_a = geolayer['features'][i_feat]
-
-        # if feature is serialized
-        if 'feature_serialize' in geolayer['metadata']:
-            if geolayer['metadata']['feature_serialize']:
-                feature_a = eval(feature_a)
-
-        # get bbox
-        try:
-            feature_a_bbox = feature_a['geometry']['bbox']
-        except KeyError:
-            feature_a_bbox = coordinates_to_bbox(feature_a['geometry']['coordinates'])
-            feature_a['geometry']['bbox'] = feature_a_bbox
-
-        # Récupération des identifiants de mailles présent dans l'index
-        g_id_list = list(bbox_to_g_id(feature_a_bbox, mesh_size))
-
-        # Pour chaque identifiant de maille de l'index on récupère l'identifant des autres polygones voisins de l'entité
-        # en cours (s'ils existent)
-        neighbour_i_feat_list = []
-        for g_id in g_id_list:
-            # récupération de la liste des clefs primaires des entités présentes dans la maille de l'index
-            neighbour_i_feat_list += input_grid_idx['index'][g_id]
-
-        # suppression de la clef primaire du polyone en cours et d'éventuels doublons
-        neighbour_i_feat_list = [value for value in list(set(neighbour_i_feat_list)) if value != i_feat]
-
-        # création  de la géométrie du feature A
-        feature_a_ogr_geom = geometry_to_ogr_geometry(feature_a['geometry'])
-        # Même procédé que précédemment pour l'objet B
-        for neighbour_i_feat in neighbour_i_feat_list:
-            # si le i_feat n'est pas déjà compris dans la matrice de proximité du voisin :
-            #  si c'est le cas alors cela veut dire que l'on a déjà fait un test d'intersection enrte les deux
-            #  géométries auparavant (car pour avoir un voisin il faut etre deux)
-
-            if i_feat not in matrix_dict['matrix'][neighbour_i_feat]:
-                feature_b = geolayer['features'][neighbour_i_feat]
-
-                # if feature is serialized
-                if 'feature_serialize' in geolayer['metadata']:
-                    if geolayer['metadata']['feature_serialize']:
-                        feature_b = eval(feature_b)
-
-                feature_b_ogr_geom = geometry_to_ogr_geometry(feature_b['geometry'])
-
-                if feature_a_ogr_geom.Intersects(feature_b_ogr_geom):
-                    matrix_dict['matrix'][i_feat].append(neighbour_i_feat)
-                    matrix_dict['matrix'][neighbour_i_feat].append(i_feat)
-
-    matrix_dict['metadata'] = {'type': 'adjacency'}
-
-    return matrix_dict

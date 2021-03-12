@@ -115,13 +115,9 @@ Clauses
 - i_feat list transform to set (most compatible with combinations and intersections)
 
 
-BUGS
-=====
-- expertise this function : upgrade_geometry()
-
 Idea(s)
 ========
-
+- re test reproject_geometry with true sample of geometries
 - generalize everywhere value_to_iterable_value but not in basical function only on functionnal function (functions that call basical function)
 
 - Refacto geolayer conversion :

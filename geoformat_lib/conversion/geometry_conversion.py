@@ -2,8 +2,11 @@ import copy
 
 try:
     from osgeo import ogr
+    from osgeo import osr
+    import_ogr_sucess = True
 except:
-    pass
+    import_ogr_sucess = False
+
 
 from geoformat_lib.conversion.bbox_conversion import bbox_extent_to_2d_bbox_extent
 from geoformat_lib.conversion.coordinates_conversion import coordinates_to_2d_coordinates
@@ -1097,3 +1100,51 @@ def geometry_to_bbox(geometry):
         geometry_bbox = ()
 
     return geometry_bbox
+
+
+def reproject_geometry(geometry, in_crs, out_crs, bbox_extent=True):
+    """
+    Reproject a geometry with an input coordinate reference system to an output coordinate system
+
+    * GDAL/OSR dependencie :
+        AssignSpatialReference()
+        ImportFromEPSG()
+        SpatialReference()
+        TransformTo()
+    *
+
+    :param geometry: input geometry
+    :param in_crs: input coordinate reference system
+    :param out_crs: output coordinate system
+    :return: output geometry
+    """
+
+    if import_ogr_sucess:
+        ogr_geometry = geometry_to_ogr_geometry(geometry)
+        # Assign spatial ref
+        ## Input
+        if isinstance(in_crs, int):
+            in_proj = osr.SpatialReference()
+            in_proj.ImportFromEPSG(in_crs)
+        elif isinstance(in_crs, str):
+            in_proj = osr.SpatialReference(in_crs)
+        else:
+            raise Exception('crs value must be a ESPG code or a  OGC WKT projection')
+
+        ## Output
+        if isinstance(out_crs, int):
+            out_proj = osr.SpatialReference()
+            out_proj.ImportFromEPSG(out_crs)
+        elif isinstance(out_crs, str):
+            out_proj = osr.SpatialReference(out_crs)
+        else:
+            raise Exception('crs value must be a ESPG code or a  OGC WKT projection')
+
+        ogr_geometry.AssignSpatialReference(in_proj)
+        ogr_geometry.TransformTo(out_proj)
+
+        geometry = ogr_geometry_to_geometry(ogr_geometry, bbox=bbox_extent)
+
+        return geometry
+    else:
+        raise Exception("cannot run this function ! Python-gdal library not exists")

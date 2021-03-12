@@ -1,7 +1,10 @@
 import os.path
 import sys
 
-from osgeo import ogr, osr
+try:
+    from osgeo import ogr, osr
+except:
+    pass
 
 from geoformat_lib.conf.driver_variable import (
     OGR_DRIVER_NAMES,
