@@ -3,8 +3,11 @@ import sys
 
 try:
     from osgeo import ogr, osr
-except:
-    pass
+    import_ogr_sucess = True
+except ImportError:
+    import_ogr_sucess = False
+
+from geoformat_lib.conf.error_messages import import_ogr_error
 
 from geoformat_lib.conf.driver_variable import (
     OGR_DRIVER_NAMES,
@@ -117,244 +120,248 @@ def ogr_layer_to_geolayer(
     :return: geolayer : layer au format geoformat basé sur le fichier path renseigné en entrée filtrées par field_name_filter
     """
 
-    # create output geolayer
-    geolayer = {}
+    if import_ogr_sucess:
+        # create output geolayer
+        geolayer = {}
 
-    # if driver name create it and create data source
-    if driver_name:
-        driver = ogr.GetDriverByName(driver_name)
-        data_source = driver.Open(path)
-    else:
-        # or create datasource without driver
-        data_source = ogr.Open(path)
-
-    # open layer (table) - condition required for database
-    if not layer_id_or_name:
-        layer = data_source.GetLayer()
-    else:
-        if isinstance(layer_id_or_name, str):
-            # if layer_id_or_name is string
-            layer = data_source.GetLayerByName(layer_id_or_name)
-        elif isinstance(layer_id_or_name, int):
-            # # if layer_id_or_name is int
-            layer = data_source.GetLayer(layer_id_or_name)
+        # if driver name create it and create data source
+        if driver_name:
+            driver = ogr.GetDriverByName(driver_name)
+            data_source = driver.Open(path)
         else:
-            raise Exception('layer_id_or_name must be a str or int value')
+            # or create datasource without driver
+            data_source = ogr.Open(path)
 
-    # get layer definition
-    layer_defn = layer.GetLayerDefn()
-
-    # CREATE GEOLAYER METADATA
-    # nom de la layer
-    metadata = {'name': layer.GetName()}
-
-    # creation du dictionnaire des métadonnées des champs et ajout du nombre de champ dans la layer
-    fields_metadata = {}
-    # boucle sur la structure des champs de la layer en entree
-    if field_name_filter:
-        # gestion de la correspondance de la case champs/field_name_filtres
-        field_name_filter_up = [field_name.upper() for field_name in field_name_filter]
-        # création liste vide pour stocker après le nom de champ initiaux de la table en entrée
-        field_name_ori = []
-        # récupération éléments pour chaque champ compris dans la layer definition
-
-    if field_name_filter:
-        # si field_name_filter on réinitialize l'ordre d'apparition des champs à 0
-        i_field_filter = 0
-
-    for i_field in range(layer_defn.GetFieldCount()):
-        field_defn = layer_defn.GetFieldDefn(i_field)
-        field_name = field_defn.GetName()
-        field_type = field_defn.GetType()
-        field_sub_type = field_defn.GetSubType()
-        if field_sub_type:
-            field_type = (field_type, field_sub_type)
-        field_type = ogr_field_type_to_geoformat_field_type[field_type]
-        field_width = field_defn.GetWidth()
-        field_precision = field_defn.GetPrecision()
-
-        # ecriture de la metadata des champs du filtre dans les metadonnees des champs
-        write_metadata = True
-        # vérification si field_name_filter renseigné
-        if field_name_filter:
-            # si field_name est dans field_name_filter (gestion de la casse)
-            if field_name.upper() not in field_name_filter_up:
-                write_metadata = False
+        # open layer (table) - condition required for database
+        if not layer_id_or_name:
+            layer = data_source.GetLayer()
+        else:
+            if isinstance(layer_id_or_name, str):
+                # if layer_id_or_name is string
+                layer = data_source.GetLayerByName(layer_id_or_name)
+            elif isinstance(layer_id_or_name, int):
+                # # if layer_id_or_name is int
+                layer = data_source.GetLayer(layer_id_or_name)
             else:
-                field_name_ori.append(field_name)
+                raise Exception('layer_id_or_name must be a str or int value')
 
-        if write_metadata:
-            # create field metadata and add field type in it
-            field_metadata = {
-                'type': field_type,
-            }
-            # add width (if required)
-            if field_type in field_metadata_width_required:
-                field_metadata['width'] = field_width
-            # add precision (if required)
-            if field_type in field_metadata_precision_required:
-                field_metadata['precision']= field_precision
-            # add index
+        # get layer definition
+        layer_defn = layer.GetLayerDefn()
+
+        # CREATE GEOLAYER METADATA
+        # nom de la layer
+        metadata = {'name': layer.GetName()}
+
+        # creation du dictionnaire des métadonnées des champs et ajout du nombre de champ dans la layer
+        fields_metadata = {}
+        # boucle sur la structure des champs de la layer en entree
+        if field_name_filter:
+            # gestion de la correspondance de la case champs/field_name_filtres
+            field_name_filter_up = [field_name.upper() for field_name in field_name_filter]
+            # création liste vide pour stocker après le nom de champ initiaux de la table en entrée
+            field_name_ori = []
+            # récupération éléments pour chaque champ compris dans la layer definition
+
+        if field_name_filter:
+            # si field_name_filter on réinitialize l'ordre d'apparition des champs à 0
+            i_field_filter = 0
+
+        for i_field in range(layer_defn.GetFieldCount()):
+            field_defn = layer_defn.GetFieldDefn(i_field)
+            field_name = field_defn.GetName()
+            field_type = field_defn.GetType()
+            field_sub_type = field_defn.GetSubType()
+            if field_sub_type:
+                field_type = (field_type, field_sub_type)
+            field_type = ogr_field_type_to_geoformat_field_type[field_type]
+            field_width = field_defn.GetWidth()
+            field_precision = field_defn.GetPrecision()
+
+            # ecriture de la metadata des champs du filtre dans les metadonnees des champs
+            write_metadata = True
+            # vérification si field_name_filter renseigné
             if field_name_filter:
-                field_index = i_field_filter
-                i_field_filter += 1
-            else:
-                field_index = i_field
-            field_metadata['index'] = field_index
-
-            # add field to fields metadata dict
-            fields_metadata[field_name] = field_metadata
-
-    # write fields metadata
-    field_name_list = None
-    if fields_metadata:
-        metadata['fields'] = fields_metadata
-        if field_name_filter:
-            field_name_list = field_name_ori
-        else:
-            field_name_list = list(metadata['fields'].keys())
-
-    # if geometry
-    if layer.GetGeomType() != 100:
-        # add geometry metadata
-        geometry_type = GEOMETRY_CODE_TO_GEOMETRY_TYPE[layer.GetGeomType()]
-        metadata['geometry_ref'] = {'type': geometry_type}
-        if layer.GetSpatialRef():
-            metadata['geometry_ref']['crs'] = layer.GetSpatialRef().ExportToWkt()
-        else:
-            metadata['geometry_ref']['crs'] = None
-
-        if bbox_extent:
-            metadata['geometry_ref']['extent'] = None
-
-
-    if serialize:
-        metadata['feature_serialize'] = True
-
-    # ajout des metadadonnees dans geolayer
-    geolayer['metadata'] = metadata
-
-    # creation des features indépendamment les unes des autres, création structure attributaire pour chaque feature
-    geolayer['features'] = {}
-
-    #
-    # i_feat : feature_id in input layer
-    # i_feat_writed : feature_id in output layer
-    # write_feature : True|False say if a feature can or cannot be written this depending on
-    # filters option setting :
-    #                           bbox_filter
-    #                           feature_limit
-    #                           feature_offset
-    i_feat_writed = 0
-    # set who list unique geometry type in layer
-    geom_type_set = set([])
-    for i_feat, feature in enumerate(layer):
-        # init
-        write_feature = True
-        # test feature offset and limit
-        if feature_offset:
-            if i_feat < feature_offset:
-                write_feature = False
-
-        if feature_limit:
-            # stop loop if feature_limit is reached
-            if i_feat_writed == feature_limit:
-                break
-
-        # create empty feature
-        new_feature = {}
-        if write_feature:
-
-            ################################################################################################################
-            #
-            #   geometry
-            #
-            ################################################################################################################
-
-            # test if geom in feature
-            geom = feature.GetGeometryRef()
-            if geom:
-                # get geometry type
-                if geom.GetGeometryType() != geoformat_geom_type_to_ogr_geom_type(
-                        metadata['geometry_ref']['type']) or GEOMETRY_CODE_TO_GEOMETRY_TYPE[geom.GetGeometryType()] \
-                        not in geom_type_set:
-                    geom_type_set = set(
-                        [GEOMETRY_CODE_TO_GEOMETRY_TYPE[geom.GetGeometryType()]] + list(geom_type_set))
-
-                # recuperation des geometries / ajout dans le dictionnaire des features
-                temp_bbox_extent = False
-                if bbox_filter is not None:
-                    temp_bbox_extent = True
-
-                # bbox and extent must be computed
-                if bbox_extent or temp_bbox_extent:
-                    geometry = ogr_geometry_to_geometry(geom, True)
-                    if bbox_extent:
-                        # modify extent in metadata
-                        if geolayer['metadata']['geometry_ref']['extent'] is None:
-                            geolayer['metadata']['geometry_ref']['extent'] = geometry['bbox']
-                        else:
-                            extent_bbox = geolayer['metadata']['geometry_ref']['extent']
-                            extent_bbox = bbox_union(extent_bbox, geometry['bbox'])
-                            geolayer['metadata']['geometry_ref']['extent'] = extent_bbox
+                # si field_name est dans field_name_filter (gestion de la casse)
+                if field_name.upper() not in field_name_filter_up:
+                    write_metadata = False
                 else:
-                    geometry = ogr_geometry_to_geometry(geom, False)
+                    field_name_ori.append(field_name)
 
-                # check if geometry bbox intersects bbox filter
-                if bbox_filter:
-                    feat_bbox = geometry['bbox']
-                    if bbox_intersects_bbox(bbox_filter, feat_bbox):
+            if write_metadata:
+                # create field metadata and add field type in it
+                field_metadata = {
+                    'type': field_type,
+                }
+                # add width (if required)
+                if field_type in field_metadata_width_required:
+                    field_metadata['width'] = field_width
+                # add precision (if required)
+                if field_type in field_metadata_precision_required:
+                    field_metadata['precision']= field_precision
+                # add index
+                if field_name_filter:
+                    field_index = i_field_filter
+                    i_field_filter += 1
+                else:
+                    field_index = i_field
+                field_metadata['index'] = field_index
+
+                # add field to fields metadata dict
+                fields_metadata[field_name] = field_metadata
+
+        # write fields metadata
+        field_name_list = None
+        if fields_metadata:
+            metadata['fields'] = fields_metadata
+            if field_name_filter:
+                field_name_list = field_name_ori
+            else:
+                field_name_list = list(metadata['fields'].keys())
+
+        # if geometry
+        if layer.GetGeomType() != 100:
+            # add geometry metadata
+            geometry_type = GEOMETRY_CODE_TO_GEOMETRY_TYPE[layer.GetGeomType()]
+            metadata['geometry_ref'] = {'type': geometry_type}
+            if layer.GetSpatialRef():
+                metadata['geometry_ref']['crs'] = layer.GetSpatialRef().ExportToWkt()
+            else:
+                metadata['geometry_ref']['crs'] = None
+
+            if bbox_extent:
+                metadata['geometry_ref']['extent'] = None
+
+
+        if serialize:
+            metadata['feature_serialize'] = True
+
+        # ajout des metadadonnees dans geolayer
+        geolayer['metadata'] = metadata
+
+        # creation des features indépendamment les unes des autres, création structure attributaire pour chaque feature
+        geolayer['features'] = {}
+
+        #
+        # i_feat : feature_id in input layer
+        # i_feat_writed : feature_id in output layer
+        # write_feature : True|False say if a feature can or cannot be written this depending on
+        # filters option setting :
+        #                           bbox_filter
+        #                           feature_limit
+        #                           feature_offset
+        i_feat_writed = 0
+        # set who list unique geometry type in layer
+        geom_type_set = set([])
+        for i_feat, feature in enumerate(layer):
+            # init
+            write_feature = True
+            # test feature offset and limit
+            if feature_offset:
+                if i_feat < feature_offset:
+                    write_feature = False
+
+            if feature_limit:
+                # stop loop if feature_limit is reached
+                if i_feat_writed == feature_limit:
+                    break
+
+            # create empty feature
+            new_feature = {}
+            if write_feature:
+
+                ################################################################################################################
+                #
+                #   geometry
+                #
+                ################################################################################################################
+
+                # test if geom in feature
+                geom = feature.GetGeometryRef()
+                if geom:
+                    # get geometry type
+                    if geom.GetGeometryType() != geoformat_geom_type_to_ogr_geom_type(
+                            metadata['geometry_ref']['type']) or GEOMETRY_CODE_TO_GEOMETRY_TYPE[geom.GetGeometryType()] \
+                            not in geom_type_set:
+                        geom_type_set = set(
+                            [GEOMETRY_CODE_TO_GEOMETRY_TYPE[geom.GetGeometryType()]] + list(geom_type_set))
+
+                    # recuperation des geometries / ajout dans le dictionnaire des features
+                    temp_bbox_extent = False
+                    if bbox_filter is not None:
+                        temp_bbox_extent = True
+
+                    # bbox and extent must be computed
+                    if bbox_extent or temp_bbox_extent:
+                        geometry = ogr_geometry_to_geometry(geom, True)
                         if bbox_extent:
-                            new_feature['geometry'] = geometry
+                            # modify extent in metadata
+                            if geolayer['metadata']['geometry_ref']['extent'] is None:
+                                geolayer['metadata']['geometry_ref']['extent'] = geometry['bbox']
+                            else:
+                                extent_bbox = geolayer['metadata']['geometry_ref']['extent']
+                                extent_bbox = bbox_union(extent_bbox, geometry['bbox'])
+                                geolayer['metadata']['geometry_ref']['extent'] = extent_bbox
+                    else:
+                        geometry = ogr_geometry_to_geometry(geom, False)
+
+                    # check if geometry bbox intersects bbox filter
+                    if bbox_filter:
+                        feat_bbox = geometry['bbox']
+                        if bbox_intersects_bbox(bbox_filter, feat_bbox):
+                            if bbox_extent:
+                                new_feature['geometry'] = geometry
+                            else:
+                                del geometry['bbox']
+                                new_feature['geometry'] = geometry
                         else:
-                            del geometry['bbox']
-                            new_feature['geometry'] = geometry
+                            write_feature = False
                     else:
-                        write_feature = False
+                        new_feature['geometry'] = geometry
+
+            ################################################################################################################
+            #
+            #   attributes
+            #
+            ################################################################################################################
+            if write_feature:
+                if field_name_list:
+                    # ajout des données attributaires
+                    new_feature['attributes'] = {}
+                    # recuperation des informations attributaires pour les features
+                    # si option filtre sur champ
+                    for field_name in field_name_list:
+                        if geolayer['metadata']['fields'][field_name]['type'] == "Binary":
+                            field_value = feature.GetFieldAsBinary(field_name)
+                        else:
+                            field_value = feature.GetField(field_name)
+                        if geolayer['metadata']['fields'][field_name]['type'] == "Boolean":
+                            field_value = bool(field_value)
+                        new_feature['attributes'][field_name] = field_value
+
+                if serialize:
+                    new_feature = feature_serialize(new_feature)
+
+                geolayer['features'][i_feat_writed] = new_feature
+                i_feat_writed += 1
+
+        ## Check layer metadata
+
+        # GEOMETRY METADATA
+        # if there is a difference between layer metadata geom type and scan
+        if 'geometry_ref' in metadata:
+            if geom_type_set != set(metadata['geometry_ref']['type']):
+                if len(geom_type_set) == 0:
+                    # There is no goemetry then we delete geometry_ref metadata
+                    del metadata['geometry_ref']
+                elif len(geom_type_set) == 1:
+                    metadata['geometry_ref']['type'] = list(geom_type_set)[0]
                 else:
-                    new_feature['geometry'] = geometry
+                    metadata['geometry_ref']['type'] = list(geom_type_set)
 
-        ################################################################################################################
-        #
-        #   attributes
-        #
-        ################################################################################################################
-        if write_feature:
-            if field_name_list:
-                # ajout des données attributaires
-                new_feature['attributes'] = {}
-                # recuperation des informations attributaires pour les features
-                # si option filtre sur champ
-                for field_name in field_name_list:
-                    if geolayer['metadata']['fields'][field_name]['type'] == "Binary":
-                        field_value = feature.GetFieldAsBinary(field_name)
-                    else:
-                        field_value = feature.GetField(field_name)
-                    if geolayer['metadata']['fields'][field_name]['type'] == "Boolean":
-                        field_value = bool(field_value)
-                    new_feature['attributes'][field_name] = field_value
+        return geolayer
 
-            if serialize:
-                new_feature = feature_serialize(new_feature)
-
-            geolayer['features'][i_feat_writed] = new_feature
-            i_feat_writed += 1
-
-    ## Check layer metadata
-
-    # GEOMETRY METADATA
-    # if there is a difference between layer metadata geom type and scan
-    if 'geometry_ref' in metadata:
-        if geom_type_set != set(metadata['geometry_ref']['type']):
-            if len(geom_type_set) == 0:
-                # There is no goemetry then we delete geometry_ref metadata
-                del metadata['geometry_ref']
-            elif len(geom_type_set) == 1:
-                metadata['geometry_ref']['type'] = list(geom_type_set)[0]
-            else:
-                metadata['geometry_ref']['type'] = list(geom_type_set)
-
-    return geolayer
+    else:
+        raise Exception(import_ogr_error)
 
 
 def ogr_layers_to_geocontainer(
@@ -507,223 +514,226 @@ def geolayer_to_ogr_layer(
     :param order_fields: True
     """
 
-    # création de l'ensemble des informations pour créer un fichier au format SIG
-    # création d'un driver
-    driver_name = driver_name.upper()
-    if driver_name not in OGR_DRIVER_NAMES:
-        raise ValueError("The given driver name {} is not correct.".format(driver_name))
-    driver = ogr.GetDriverByName(driver_name)
+    if import_ogr_sucess:
+        # création de l'ensemble des informations pour créer un fichier au format SIG
+        # création d'un driver
+        driver_name = driver_name.upper()
+        if driver_name not in OGR_DRIVER_NAMES:
+            raise ValueError("The given driver name {} is not correct.".format(driver_name))
+        driver = ogr.GetDriverByName(driver_name)
 
-    # récupération du path en 2 parties : la racine et l'extension
-    (root, ext) = os.path.splitext(path)
+        # récupération du path en 2 parties : la racine et l'extension
+        (root, ext) = os.path.splitext(path)
 
-    # test si il y a pas une extension
-    if ext == '':
-        # alors c'est un dossier ou l'adresse d'une base de données
-        # recupération du nom de la layer
-        layer_name = geolayer['metadata']['name']
-        # si le chemin est bien un dossier existant
-        if os.path.isdir(root):
-            # récupération de l'extension suivant le driver_name
-            # TODO add other drivers
-            if driver_name == OGR_FORMAT_ESRI_SHAPEFILE:
-                # if geometry in geolayer
-                if 'geometry_ref' in geolayer["metadata"]:
-                    new_ext = '.shp'
-                # else we write only dbf
-                else:
-                    new_ext = '.dbf'
-            elif driver_name == OGR_FORMAT_KML:
-                new_ext = '.kml'
-            elif driver_name == OGR_FORMAT_XLSX:
-                new_ext = '.xlsx'
-            elif driver_name== OGR_FORMAT_CSV:
-                new_ext = '.csv'
-            elif driver_name == OGR_FORMAT_GEOJSON:
-                new_ext = '.geojson'
-            else:
-                sys.exit('format non pris en compte')
-            new_path = os.path.join(root, layer_name + new_ext)
-        else:
-            # Then we suppose that is a datasource
-            if ogr.Open(root) is not None:
-                if driver_name == OGR_FORMAT_POSTGRESQL:
-                    new_path = path
-                else:
-                    raise ValueError("Given file is a datasource but the driver_name is not {}".format(
-                        OGR_FORMAT_POSTGRESQL))
-            else:
-                raise FileNotFoundError("Your path does not exists or is invalid")
-        data_source = driver.CreateDataSource(new_path)
-    else:
-        if driver_name == OGR_FORMAT_XLSX:
-            # on test s'il existe
-            data_source = driver.Open(path, 1)
-            if not data_source:
-                data_source = driver.CreateDataSource(path)
-        else:
-            # alors c'est un fichier
-            data_source = driver.CreateDataSource(path)
-
-    # récupération dans geolayer des informations nécessaires à la création d'une layer : nom, projection, geometry_type
-    layer_name = geolayer['metadata']['name']
-
-    # init
-    # coordinates reference system (crs) information
-    layer_crs = None
-    # layer geometry type
-    layer_ogr_geom_type = geoformat_geom_type_to_ogr_geom_type(geoformat_geom_type=None)
-
-    if 'geometry_ref' in geolayer['metadata']:
-        layer_crs = None
-        if 'crs' in geolayer['metadata']['geometry_ref']:
-            crs_data = geolayer['metadata']['geometry_ref']['crs']
-            # from EPSG
-            if crs_data is None:
-                layer_crs = None
-            elif isinstance(crs_data, int):
-                layer_crs = osr.SpatialReference()
-                layer_crs.ImportFromEPSG(crs_data)
-            # from OGC WKT
-            elif isinstance(crs_data, str):
-                try:
-                    layer_crs = osr.SpatialReference(crs_data)
-                except:
-                    # si le format n'est pas reconnu tant pis pas de ref spatiale
-                    print('WARNING: projection not recognized')
-            else:
-                print('WARNING: crs value must be an ESPG code or a OGC WKT projection')
-
-        if 'type' in geolayer['metadata']['geometry_ref']:
-            layer_ogr_geom_type = verify_geom_compatibility(driver_name, geolayer['metadata']['geometry_ref']['type'])
-        else:
-            raise ValueError("A type shall be found in geometry_ref.")
-
-    if 'feature_serialize' in geolayer['metadata']:
-        serialize = geolayer['metadata']['feature_serialize']
-    else:
-        serialize = False
-
-    # Create Layer
-    if ogr_options:
-        layer = data_source.CreateLayer(layer_name,
-                                        srs=layer_crs,
-                                        geom_type=layer_ogr_geom_type,
-                                        options=ogr_options)
-    else:
-        layer = data_source.CreateLayer(layer_name,
-                                        srs=layer_crs,
-                                        geom_type=layer_ogr_geom_type)
-
-    # création des fields (structure du fichier)
-    # si l'on souhaite que l'ordre d'apparition des champs soit conservée
-    if 'fields' in geolayer['metadata']:
-        if order_fields:
-            field_name_list = [None] * len(geolayer['metadata']['fields'])
-            for i_field, field_name in enumerate(geolayer['metadata']['fields']):
-                field_name_list[geolayer['metadata']['fields'][field_name].get('index', i_field)] = field_name
-        else:
-            field_name_list = list(geolayer['metadata']['fields'].keys())
-
-        # check if field type is compatible with output format
-        field_type_error = []
-        for field_name in field_name_list:
-            # récupération des informations nécessaire à la création des champs
-            geoformat_field_type = geolayer['metadata']['fields'][field_name]['type']
-            driver_name_field_type_combination = (driver_name, geoformat_field_type)
-            if driver_name_field_type_combination in field_driver_uncompatibility:
-                field_type_error.append(field_driver_uncompatibility[driver_name_field_type_combination].format(
-                    field_name=field_name,
-                    ogr_format=driver_name)
-                )
-
-        if field_type_error:
-            error_message = '\n'
-            for error in field_type_error:
-                error_message += '\t' + error +'\n'
-            raise Exception(error_message)
-
-        ogr_layer_field_type = {}
-        for field_name in field_name_list:
-            # get necessary data to create field
-            geoformat_field_type = geolayer['metadata']['fields'][field_name]['type']
-            field_type = geoformat_field_type_to_ogr_field_type[geoformat_field_type]
-            ogr_layer_field_type[field_name] = field_type
-            if isinstance(field_type, tuple):
-                (field_type, field_sub_type) = field_type
-            else:
-                field_sub_type = 0
-            field_width = geolayer['metadata']['fields'][field_name].get('width', 0)
-            field_precision = geolayer['metadata']['fields'][field_name].get('precision', 0)
-
-            # création de la définition du champ (type, longueur, precision
-            field = ogr.FieldDefn(field_name, field_type)
-            field.SetSubType(field_sub_type)
-            # ogr does not allow precision at 0 for real and realList
-            if field_type in {2, 3} and field_precision == 0:
-                field_width += 1
-                field_precision += 1
-
-            field.SetWidth(field_width)
-            field.SetPrecision(field_precision)
-
-            # création du champ
-            layer.CreateField(field)
-
-        # creation table de correspondance [au cas où la taille des champs est réduite lors de la création de la layer]
-        # example DBF = 10 char maximum
-        # if layerDefn() is define
-        try:
-            ct_field_name = {}
-            for i in range(layer.GetLayerDefn().GetFieldCount()):
-                ct_field_name[field_name_list[i]] = layer.GetLayerDefn().GetFieldDefn(i).GetName()
-        except:
-            ct_field_name = {field_name: field_name for field_name in field_name_list}
-
-    # création des features
-    for i_feat in geolayer['features']:
-        try:
-            feature_ogr = ogr.Feature(layer.GetLayerDefn())
-        except:
-            feature_ogr = ogr.Feature()
-
-        feature_geoformat = geolayer['features'][i_feat]
-
-        if serialize:
-            feature_geoformat = feature_deserialize(feature_geoformat)
-
-        # if geometry in feature
-        if 'geometry' in feature_geoformat:
-            # get geometry
-            geometry = feature_geoformat['geometry']
-            # transform geometry to ogr geometry
-            geom_ogr = geometry_to_ogr_geometry(geometry)
-            # add geometry in ogr feature object
-            feature_ogr.SetGeometry(geom_ogr)
-
-        # test if attributes data in feature
-        if 'attributes' in feature_geoformat:
-            # loop on each layer [metadata] fields
-            for field_name in geolayer['metadata']['fields']:
-                # we recuperate true field name [in case it has been truncated]
-                true_field_name = ct_field_name[field_name]
-                value_field = feature_geoformat['attributes'].get(field_name)
-                # if field value exists and is not NULL
-                if value_field is not None:
-                    # convert binary field to hex and write it with SetFieldBinaryFromHexString
-                    if ogr_layer_field_type[field_name] == 8:
-                        value_field = value_field.hex()
-                        feature_ogr.SetFieldBinaryFromHexString(true_field_name, value_field)
+        # test si il y a pas une extension
+        if ext == '':
+            # alors c'est un dossier ou l'adresse d'une base de données
+            # recupération du nom de la layer
+            layer_name = geolayer['metadata']['name']
+            # si le chemin est bien un dossier existant
+            if os.path.isdir(root):
+                # récupération de l'extension suivant le driver_name
+                # TODO add other drivers
+                if driver_name == OGR_FORMAT_ESRI_SHAPEFILE:
+                    # if geometry in geolayer
+                    if 'geometry_ref' in geolayer["metadata"]:
+                        new_ext = '.shp'
+                    # else we write only dbf
                     else:
-                        # write data if error change field_value to string
-                        try:
-                            feature_ogr.SetField(true_field_name, value_field)
-                        except (NotImplementedError, TypeError):
-                            feature_ogr.SetField(true_field_name, str(value_field))
+                        new_ext = '.dbf'
+                elif driver_name == OGR_FORMAT_KML:
+                    new_ext = '.kml'
+                elif driver_name == OGR_FORMAT_XLSX:
+                    new_ext = '.xlsx'
+                elif driver_name== OGR_FORMAT_CSV:
+                    new_ext = '.csv'
+                elif driver_name == OGR_FORMAT_GEOJSON:
+                    new_ext = '.geojson'
+                else:
+                    sys.exit('format non pris en compte')
+                new_path = os.path.join(root, layer_name + new_ext)
+            else:
+                # Then we suppose that is a datasource
+                if ogr.Open(root) is not None:
+                    if driver_name == OGR_FORMAT_POSTGRESQL:
+                        new_path = path
+                    else:
+                        raise ValueError("Given file is a datasource but the driver_name is not {}".format(
+                            OGR_FORMAT_POSTGRESQL))
+                else:
+                    raise FileNotFoundError("Your path does not exists or is invalid")
+            data_source = driver.CreateDataSource(new_path)
+        else:
+            if driver_name == OGR_FORMAT_XLSX:
+                # on test s'il existe
+                data_source = driver.Open(path, 1)
+                if not data_source:
+                    data_source = driver.CreateDataSource(path)
+            else:
+                # alors c'est un fichier
+                data_source = driver.CreateDataSource(path)
 
-        layer.CreateFeature(feature_ogr)
+        # récupération dans geolayer des informations nécessaires à la création d'une layer : nom, projection, geometry_type
+        layer_name = geolayer['metadata']['name']
 
-    data_source.Destroy()
+        # init
+        # coordinates reference system (crs) information
+        layer_crs = None
+        # layer geometry type
+        layer_ogr_geom_type = geoformat_geom_type_to_ogr_geom_type(geoformat_geom_type=None)
+
+        if 'geometry_ref' in geolayer['metadata']:
+            layer_crs = None
+            if 'crs' in geolayer['metadata']['geometry_ref']:
+                crs_data = geolayer['metadata']['geometry_ref']['crs']
+                # from EPSG
+                if crs_data is None:
+                    layer_crs = None
+                elif isinstance(crs_data, int):
+                    layer_crs = osr.SpatialReference()
+                    layer_crs.ImportFromEPSG(crs_data)
+                # from OGC WKT
+                elif isinstance(crs_data, str):
+                    try:
+                        layer_crs = osr.SpatialReference(crs_data)
+                    except:
+                        # si le format n'est pas reconnu tant pis pas de ref spatiale
+                        print('WARNING: projection not recognized')
+                else:
+                    print('WARNING: crs value must be an ESPG code or a OGC WKT projection')
+
+            if 'type' in geolayer['metadata']['geometry_ref']:
+                layer_ogr_geom_type = verify_geom_compatibility(driver_name, geolayer['metadata']['geometry_ref']['type'])
+            else:
+                raise ValueError("A type shall be found in geometry_ref.")
+
+        if 'feature_serialize' in geolayer['metadata']:
+            serialize = geolayer['metadata']['feature_serialize']
+        else:
+            serialize = False
+
+        # Create Layer
+        if ogr_options:
+            layer = data_source.CreateLayer(layer_name,
+                                            srs=layer_crs,
+                                            geom_type=layer_ogr_geom_type,
+                                            options=ogr_options)
+        else:
+            layer = data_source.CreateLayer(layer_name,
+                                            srs=layer_crs,
+                                            geom_type=layer_ogr_geom_type)
+
+        # création des fields (structure du fichier)
+        # si l'on souhaite que l'ordre d'apparition des champs soit conservée
+        if 'fields' in geolayer['metadata']:
+            if order_fields:
+                field_name_list = [None] * len(geolayer['metadata']['fields'])
+                for i_field, field_name in enumerate(geolayer['metadata']['fields']):
+                    field_name_list[geolayer['metadata']['fields'][field_name].get('index', i_field)] = field_name
+            else:
+                field_name_list = list(geolayer['metadata']['fields'].keys())
+
+            # check if field type is compatible with output format
+            field_type_error = []
+            for field_name in field_name_list:
+                # récupération des informations nécessaire à la création des champs
+                geoformat_field_type = geolayer['metadata']['fields'][field_name]['type']
+                driver_name_field_type_combination = (driver_name, geoformat_field_type)
+                if driver_name_field_type_combination in field_driver_uncompatibility:
+                    field_type_error.append(field_driver_uncompatibility[driver_name_field_type_combination].format(
+                        field_name=field_name,
+                        ogr_format=driver_name)
+                    )
+
+            if field_type_error:
+                error_message = '\n'
+                for error in field_type_error:
+                    error_message += '\t' + error +'\n'
+                raise Exception(error_message)
+
+            ogr_layer_field_type = {}
+            for field_name in field_name_list:
+                # get necessary data to create field
+                geoformat_field_type = geolayer['metadata']['fields'][field_name]['type']
+                field_type = geoformat_field_type_to_ogr_field_type[geoformat_field_type]
+                ogr_layer_field_type[field_name] = field_type
+                if isinstance(field_type, tuple):
+                    (field_type, field_sub_type) = field_type
+                else:
+                    field_sub_type = 0
+                field_width = geolayer['metadata']['fields'][field_name].get('width', 0)
+                field_precision = geolayer['metadata']['fields'][field_name].get('precision', 0)
+
+                # création de la définition du champ (type, longueur, precision
+                field = ogr.FieldDefn(field_name, field_type)
+                field.SetSubType(field_sub_type)
+                # ogr does not allow precision at 0 for real and realList
+                if field_type in {2, 3} and field_precision == 0:
+                    field_width += 1
+                    field_precision += 1
+
+                field.SetWidth(field_width)
+                field.SetPrecision(field_precision)
+
+                # création du champ
+                layer.CreateField(field)
+
+            # creation table de correspondance [au cas où la taille des champs est réduite lors de la création de la layer]
+            # example DBF = 10 char maximum
+            # if layerDefn() is define
+            try:
+                ct_field_name = {}
+                for i in range(layer.GetLayerDefn().GetFieldCount()):
+                    ct_field_name[field_name_list[i]] = layer.GetLayerDefn().GetFieldDefn(i).GetName()
+            except:
+                ct_field_name = {field_name: field_name for field_name in field_name_list}
+
+        # création des features
+        for i_feat in geolayer['features']:
+            try:
+                feature_ogr = ogr.Feature(layer.GetLayerDefn())
+            except:
+                feature_ogr = ogr.Feature()
+
+            feature_geoformat = geolayer['features'][i_feat]
+
+            if serialize:
+                feature_geoformat = feature_deserialize(feature_geoformat)
+
+            # if geometry in feature
+            if 'geometry' in feature_geoformat:
+                # get geometry
+                geometry = feature_geoformat['geometry']
+                # transform geometry to ogr geometry
+                geom_ogr = geometry_to_ogr_geometry(geometry)
+                # add geometry in ogr feature object
+                feature_ogr.SetGeometry(geom_ogr)
+
+            # test if attributes data in feature
+            if 'attributes' in feature_geoformat:
+                # loop on each layer [metadata] fields
+                for field_name in geolayer['metadata']['fields']:
+                    # we recuperate true field name [in case it has been truncated]
+                    true_field_name = ct_field_name[field_name]
+                    value_field = feature_geoformat['attributes'].get(field_name)
+                    # if field value exists and is not NULL
+                    if value_field is not None:
+                        # convert binary field to hex and write it with SetFieldBinaryFromHexString
+                        if ogr_layer_field_type[field_name] == 8:
+                            value_field = value_field.hex()
+                            feature_ogr.SetFieldBinaryFromHexString(true_field_name, value_field)
+                        else:
+                            # write data if error change field_value to string
+                            try:
+                                feature_ogr.SetField(true_field_name, value_field)
+                            except (NotImplementedError, TypeError):
+                                feature_ogr.SetField(true_field_name, str(value_field))
+
+            layer.CreateFeature(feature_ogr)
+
+        data_source.Destroy()
+    else:
+        raise Exception(import_ogr_error)
 
 
 def geocontainer_to_ogr_format(
@@ -747,64 +757,67 @@ def geocontainer_to_ogr_format(
     Variable possible pour cette list : 'tc', 'ref_a', 'ref_b' (seulement)
     """
 
-    if export_layer_list:
-        # test si il y a une liste des layers à exporter
-        if isinstance(export_layer_list, list):
-            for i_layer, export_layer_name in enumerate(export_layer_list):
-                # test si la layer fait partie de la liste des layers à sauvegarder
-                if export_layer_name in geocontainer['layers'].keys():
-                    geolayer = geocontainer['layers'][export_layer_name]
-                    if isinstance(path, list):
-                        # path = fichier en dur
-                        if isinstance(driver_name, list):
-                            geolayer_to_ogr_layer(geolayer, path[i_layer], driver_name[i_layer],
-                                                  ogr_options=ogr_options[i_layer], order_fields=order_fields)
+    if import_ogr_sucess:
+        if export_layer_list:
+            # test si il y a une liste des layers à exporter
+            if isinstance(export_layer_list, list):
+                for i_layer, export_layer_name in enumerate(export_layer_list):
+                    # test si la layer fait partie de la liste des layers à sauvegarder
+                    if export_layer_name in geocontainer['layers'].keys():
+                        geolayer = geocontainer['layers'][export_layer_name]
+                        if isinstance(path, list):
+                            # path = fichier en dur
+                            if isinstance(driver_name, list):
+                                geolayer_to_ogr_layer(geolayer, path[i_layer], driver_name[i_layer],
+                                                      ogr_options=ogr_options[i_layer], order_fields=order_fields)
+                            else:
+                                geolayer_to_ogr_layer(geolayer, path[i_layer], driver_name, ogr_options=ogr_options,
+                                                      order_fields=order_fields)
                         else:
-                            geolayer_to_ogr_layer(geolayer, path[i_layer], driver_name, ogr_options=ogr_options,
-                                                  order_fields=order_fields)
+                            # path = dossier ou database
+                            if isinstance(driver_name, list):
+                                geolayer_to_ogr_layer(geolayer, path, driver_name[i_layer],
+                                                      ogr_options=ogr_options[i_layer], order_fields=order_fields)
+                            else:
+                                geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=ogr_options,
+                                                      order_fields=order_fields)
+
+            # si export_layer_list n'est pas une liste, elle contient qu'une valeur
+            elif isinstance(export_layer_list, str):
+                geolayer = geocontainer['layers'][export_layer_list]
+                geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=ogr_options, order_fields=order_fields)
+
+
+        # si export_layer_list=None alors on exporte l'ensemble des layers de la geocontainer
+        else:
+            for i_layer, layer_name in enumerate(geocontainer['layers']):
+                geolayer = geocontainer['layers'][layer_name]
+                # si le path est une liste :
+                if isinstance(path, list):
+                    # et si le driver_name est une liste
+                    if isinstance(driver_name, list):
+                        geolayer_to_ogr_layer(geolayer, path[i_layer], driver_name[i_layer],
+                                              ogr_options=ogr_options[i_layer], order_fields=order_fields)
+                    # si non utiliser toujours le même driver
                     else:
-                        # path = dossier ou database
-                        if isinstance(driver_name, list):
-                            geolayer_to_ogr_layer(geolayer, path, driver_name[i_layer],
-                                                  ogr_options=ogr_options[i_layer], order_fields=order_fields)
-                        else:
-                            geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=ogr_options,
-                                                  order_fields=order_fields)
-
-        # si export_layer_list n'est pas une liste, elle contient qu'une valeur
-        elif isinstance(export_layer_list, str):
-            geolayer = geocontainer['layers'][export_layer_list]
-            geolayer_to_ogr_layer(geolayer, path, driver_name, ogr_options=ogr_options, order_fields=order_fields)
-
-
-    # si export_layer_list=None alors on exporte l'ensemble des layers de la geocontainer
+                        geolayer_to_ogr_layer(geolayer, path[i_layer], driver_name, ogr_options=ogr_options,
+                                              order_fields=order_fields)
+                # sinon utiliser le même dossier
+                else:
+                    # test sur le driver_name pour voir lequel on donne
+                    if isinstance(driver_name, list):
+                        geolayer_to_ogr_layer(geolayer, path, driver_name[i_layer], ogr_options=ogr_options[i_layer],
+                                              order_fields=order_fields)
+                    else:
+                        geolayer_to_ogr_layer(
+                            geolayer,
+                            path,
+                            driver_name,
+                            ogr_options=ogr_options,
+                            order_fields=order_fields
+                        )
     else:
-        for i_layer, layer_name in enumerate(geocontainer['layers']):
-            geolayer = geocontainer['layers'][layer_name]
-            # si le path est une liste :
-            if isinstance(path, list):
-                # et si le driver_name est une liste
-                if isinstance(driver_name, list):
-                    geolayer_to_ogr_layer(geolayer, path[i_layer], driver_name[i_layer],
-                                          ogr_options=ogr_options[i_layer], order_fields=order_fields)
-                # si non utiliser toujours le même driver
-                else:
-                    geolayer_to_ogr_layer(geolayer, path[i_layer], driver_name, ogr_options=ogr_options,
-                                          order_fields=order_fields)
-            # sinon utiliser le même dossier
-            else:
-                # test sur le driver_name pour voir lequel on donne
-                if isinstance(driver_name, list):
-                    geolayer_to_ogr_layer(geolayer, path, driver_name[i_layer], ogr_options=ogr_options[i_layer],
-                                          order_fields=order_fields)
-                else:
-                    geolayer_to_ogr_layer(
-                        geolayer,
-                        path,
-                        driver_name,
-                        ogr_options=ogr_options,
-                        order_fields=order_fields
-                    )
+        raise Exception(import_ogr_error)
 
 
 def geoformat_geom_type_to_ogr_geom_type(geoformat_geom_type):
