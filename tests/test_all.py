@@ -68,9 +68,11 @@ if __name__ == '__main__':
     import tests.geoformat_lib.geoprocessing.measure.test_distance
     import tests.geoformat_lib.geoprocessing.measure.test_length
     import tests.geoformat_lib.geoprocessing.test_area
+    import tests.geoformat_lib.geoprocessing.test_merge_geometries
     import tests.geoformat_lib.geoprocessing.test_length
     import tests.geoformat_lib.geoprocessing.test_line_merge
     import tests.geoformat_lib.geoprocessing.test_split
+    import tests.geoformat_lib.index.attributes.test_hash
     import tests.geoformat_lib.index.geometry.test_grid
     import tests.geoformat_lib.processing.data.test_field_statistics
 
@@ -95,8 +97,10 @@ if __name__ == '__main__':
     tests.geoformat_lib.geoprocessing.measure.test_distance.test_all()
     tests.geoformat_lib.geoprocessing.measure.test_length.test_all()
     tests.geoformat_lib.geoprocessing.test_area.test_all()
+    tests.geoformat_lib.geoprocessing.test_merge_geometries.test_all()
     tests.geoformat_lib.geoprocessing.test_length.test_all()
     tests.geoformat_lib.geoprocessing.test_line_merge.test_all()
     tests.geoformat_lib.geoprocessing.test_split.test_all()
+    tests.geoformat_lib.index.attributes.test_hash.test_all()
     tests.geoformat_lib.index.geometry.test_grid.test_all()
     tests.geoformat_lib.processing.data.test_field_statistics.test_all()
