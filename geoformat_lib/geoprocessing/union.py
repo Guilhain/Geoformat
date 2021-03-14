@@ -4,7 +4,7 @@ from geoformat_lib.conversion.geometry_conversion import (
 )
 
 
-def union_by_split(geometry_list, split_factor=2):
+def union_by_split(geometry_list, split_factor=2, bbox=True):
     """
     Union geometry list with split list method (split_factor default 2 by 2)
     * OGR dependencie : Union *
@@ -37,7 +37,7 @@ def union_by_split(geometry_list, split_factor=2):
                 temp_geom = geometry_to_ogr_geometry(union_geom)
                 ogr_geom_unioned = ogr_geom_unioned.Union(temp_geom)
 
-        geojson_unioned = ogr_geometry_to_geometry(ogr_geom_unioned)
+        geojson_unioned = ogr_geometry_to_geometry(ogr_geom_unioned, bbox=bbox)
 
         return geojson_unioned
 
@@ -51,7 +51,7 @@ def union_by_split(geometry_list, split_factor=2):
                     temp_geom = geometry_to_ogr_geometry(union_geom)
                     ogr_geom_unioned = ogr_geom_unioned.Union(temp_geom)
 
-            geojson_unioned = ogr_geometry_to_geometry(ogr_geom_unioned)
+            geojson_unioned = ogr_geometry_to_geometry(ogr_geom_unioned, bbox=bbox)
 
             return geojson_unioned
 
