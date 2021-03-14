@@ -1,4 +1,3 @@
-
 from geoformat_lib.geoprocessing.connectors.operations import segment_to_bbox
 from geoformat_lib.geoprocessing.geoparameters.lines import (
     line_parameters,
