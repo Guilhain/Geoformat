@@ -2,8 +2,11 @@ from geoformat_lib.conf.fields_variable import geoformat_field_type_to_postgresq
 from geoformat_lib.conversion.feature_conversion import feature_deserialize
 from geoformat_lib.conversion.geometry_conversion import geometry_to_wkb, geometry_to_wkt
 
-import psycopg2
-import psycopg2.extras
+try:
+    import psycopg2
+    import psycopg2.extras
+except:
+
 
 
 def fields_metadata_to_create_table_fields_structure(geolayer_fields_metadata, consider_width_and_precision):

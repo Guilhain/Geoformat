@@ -2,7 +2,10 @@ import glob
 import json
 import os
 import sys
-import geojson
+
+try:
+    import geojson
+except:
 
 from geoformat_lib.conversion.feature_conversion import feature_list_to_geolayer, features_filter
 from geoformat_lib.conversion.geometry_conversion import geometry_to_bbox, bbox_union
