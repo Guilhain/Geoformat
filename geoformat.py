@@ -185,7 +185,8 @@ from geoformat_lib.conversion.geometry_conversion import (
     wkt_to_geometry,
     geometry_to_wkt,
     force_rhr,
-    geometry_to_bbox
+    geometry_to_bbox,
+    reproject_geometry
 )
 
 # metadata conversion
@@ -272,7 +273,7 @@ from geoformat_lib.processing.data.field_statistics import field_statistics
 from geoformat_lib.driver.geojson_to_geoformat import geojson_to_geolayer
 from geoformat_lib.driver.geoformat_to_postgresql import geolayer_to_postgres
 
-__version__ = 20210308.3
+__version__ = 20210314
 
 
 def version(version_value=__version__, verbose=True):
