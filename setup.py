@@ -19,7 +19,7 @@ setup(
     long_description_content_type='text/markdown',
     py_modules=['geoformat',
                 'requirements',
-                'geoformat_lib.conf.decorator'
+                'geoformat_lib.conf.decorator',
                 'geoformat_lib.conf.driver_variable',
                 'geoformat_lib.conf.error_messages',
                 'geoformat_lib.conf.fields_variable',
@@ -57,7 +57,7 @@ setup(
                 'geoformat_lib.geoprocessing.line_merge',
                 'geoformat_lib.geoprocessing.split',
                 'geoformat_lib.geoprocessing.union',
-                'geoformat_lib.index.attributes.hash'
+                'geoformat_lib.index.attributes.hash',
                 'geoformat_lib.index.geometry.grid',
                 'geoformat_lib.processing.data.clauses',
                 'geoformat_lib.processing.data.field_statistics',
