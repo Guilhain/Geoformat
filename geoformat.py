@@ -99,6 +99,11 @@ from geoformat_lib.geoprocessing.split import (
     linestring_split_by_point
 )
 
+# union
+from geoformat_lib.geoprocessing.union import (
+    union_by_split
+)
+
 # geoparameters -> lines
 from geoformat_lib.geoprocessing.geoparameters.lines import (
     line_parameters,
