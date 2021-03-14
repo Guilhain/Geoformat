@@ -40,7 +40,7 @@ for bus_line_i_feat, bus_line_feature in bus_lines_geolayer['features'].items():
         # get point geometry
         bus_collision_geometry = bus_collision_feature['geometry']
         # merge geometry to multi_point_collision_geometry
-        geoformat.merge_geometries(
+        multi_point_collision_geometry = geoformat.merge_geometries(
             multi_point_collision_geometry,
             bus_collision_geometry,
             bbox=False
