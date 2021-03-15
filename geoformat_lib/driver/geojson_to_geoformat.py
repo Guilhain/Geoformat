@@ -244,6 +244,8 @@ def geojson_to_geolayer(
     serialize=False,
     feature_limit=None,
     feature_offset=None,
+    force_field_conversion=False,
+    crs=None
 ):
     """
         Convert geojson file to geolayer
@@ -256,6 +258,8 @@ def geojson_to_geolayer(
     :param serialize: True if features in geolayer are serialized (can reduce performance) / False if not.
     :param feature_limit: constrains the number of rows returned in output geolayer.
     :param feature_offset: skip feature before beginning to given line number.
+    :param force_field_conversion:  True if you want to force value in field (can change field type) / False if you want
+           to deduce field type without forcing field type.
     :return geolayer: geolayer
     """
 
@@ -286,7 +290,7 @@ def geojson_to_geolayer(
                 feature_list=features_list,
                 geolayer_name=name,
                 field_name_filter=None,
-                force_field_conversion=False,
+                force_field_conversion=force_field_conversion,
                 geometry_type_filter=None,
                 bbox_filter=None,
                 bbox_extent=bbox_extent,
