@@ -11,6 +11,7 @@ except ImportError:
 
 from geoformat_lib.conf.error_messages import import_psycopg2_error
 
+
 def fields_metadata_to_create_table_fields_structure(geolayer_fields_metadata, consider_width_and_precision):
     field_structure_list = [None] * len(geolayer_fields_metadata)
 
