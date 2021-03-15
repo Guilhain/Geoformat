@@ -1,5 +1,13 @@
-from osgeo import ogr
+try:
+    from osgeo import ogr
+    from osgeo import osr
+    import_ogr_sucess = True
+except ImportError:
+    import_ogr_sucess = False
+
 from geoformat_lib.driver.ogr.ogr_driver import ogr_layer_to_geolayer
+
+from geoformat_lib.conf.error_messages import import_ogr_error
 
 
 def sql(path, sql_request):
@@ -12,11 +20,24 @@ def sql(path, sql_request):
     :param sql_request: resquest in string
     :return: ogr return of request
     """
-    data_source = ogr.Open(path)
-    return data_source.ExecuteSQL(sql_request)
+    if import_ogr_sucess is True:
+        data_source = ogr.Open(path)
+        return data_source.ExecuteSQL(sql_request)
+    else:
+        raise Exception(import_ogr_error)
 
 
-def sql_select_to_geolayer(pg_adress, select_request, geolayer_name=None, field_name_filter=None, bbox_extent=True, bbox_filter=None,  feature_serialize=False, feature_limit=None, feature_offset=None):
+def sql_select_to_geolayer(
+    pg_adress,
+    select_request,
+    geolayer_name=None,
+    field_name_filter=None,
+    bbox_extent=True,
+    bbox_filter=None,
+    feature_serialize=False,
+    feature_limit=None,
+    feature_offset=None
+):
     """
     Return a geolayer that is result to SQL request
 

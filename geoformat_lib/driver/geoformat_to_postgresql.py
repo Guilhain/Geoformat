@@ -2,8 +2,14 @@ from geoformat_lib.conf.fields_variable import geoformat_field_type_to_postgresq
 from geoformat_lib.conversion.feature_conversion import feature_deserialize
 from geoformat_lib.conversion.geometry_conversion import geometry_to_wkb, geometry_to_wkt
 
-import psycopg2
-import psycopg2.extras
+try:
+    import psycopg2
+    import psycopg2.extras
+    import_psycopg2_sucess = True
+except ImportError:
+    import_psycopg2_sucess = False
+
+from geoformat_lib.conf.error_messages import import_psycopg2_error
 
 
 def fields_metadata_to_create_table_fields_structure(geolayer_fields_metadata, consider_width_and_precision):
@@ -164,71 +170,74 @@ def geolayer_to_postgres(
     (by default).
     :param consider_width_and_precision: add precision and width when create field (default True).
     """
-    # connect to database
-    conn_string = "host={host} user={user} dbname={dbname} password={password} port={port}".format(
-        host=host,
-        user=user,
-        password=password,
-        dbname=database_name,
-        port=port)
-    database_connection = psycopg2.connect(conn_string)
-    cursor = database_connection.cursor()
+    if import_psycopg2_sucess is True:
+        # connect to database
+        conn_string = "host={host} user={user} dbname={dbname} password={password} port={port}".format(
+            host=host,
+            user=user,
+            password=password,
+            dbname=database_name,
+            port=port)
+        database_connection = psycopg2.connect(conn_string)
+        cursor = database_connection.cursor()
 
-    # get table name
-    table_name = geolayer['metadata']['name']
+        # get table name
+        table_name = geolayer['metadata']['name']
 
-    # create schema if not exists
-    create_schema_request = """
-    CREATE SCHEMA IF NOT EXISTS {schema};
-    """.format(schema=schema)
-    cursor.execute(create_schema_request)
+        # create schema if not exists
+        create_schema_request = """
+        CREATE SCHEMA IF NOT EXISTS {schema};
+        """.format(schema=schema)
+        cursor.execute(create_schema_request)
 
-    # if overwrite
-    if overwrite:
-        overwrite_request = """
-        DROP TABLE IF EXISTS {schema}.{table_name};
-        """.format(schema=schema, table_name=table_name)
-        cursor.execute(overwrite_request)
+        # if overwrite
+        if overwrite:
+            overwrite_request = """
+            DROP TABLE IF EXISTS {schema}.{table_name};
+            """.format(schema=schema, table_name=table_name)
+            cursor.execute(overwrite_request)
+            database_connection.commit()
+
+        # get attributes field table structure
+        geolayer_fields_metadata = geolayer['metadata'].get('fields', None)
+        table_fields_structure = ''
+        if geolayer_fields_metadata:
+            table_fields_structure = fields_metadata_to_create_table_fields_structure(
+                geolayer_fields_metadata=geolayer_fields_metadata,
+                consider_width_and_precision=consider_width_and_precision
+            )
+
+        # add geometry field
+        geolayer_geometry_metadata = geolayer['metadata'].get('geometry_ref', None)
+        srid = None
+        if geolayer_geometry_metadata:
+            if table_fields_structure:
+                table_fields_structure += ', '
+
+            srid = geolayer_geometry_metadata.get('crs', None)
+
+            table_fields_structure += geometry_ref_to_geometry_field_structure(
+                geolayer_geometry_metadata,
+                geometry_column_name,
+                constraint_geometry_type,
+                srid=srid
+            )
+
+        # create table
+        create_table_request = """
+        CREATE TABLE {schema}.{table_name} ({table_fields_structure});
+        """.format(schema=schema, table_name=table_name, table_fields_structure=table_fields_structure)
+        cursor.execute(create_table_request)
         database_connection.commit()
 
-    # get attributes field table structure
-    geolayer_fields_metadata = geolayer['metadata'].get('fields', None)
-    table_fields_structure = ''
-    if geolayer_fields_metadata:
-        table_fields_structure = fields_metadata_to_create_table_fields_structure(
-            geolayer_fields_metadata=geolayer_fields_metadata,
-            consider_width_and_precision=consider_width_and_precision
+        # insert into with batch execute
+        values = format_values(geolayer, srid=srid)
+        method_execute_batch(
+            connection=database_connection,
+            cursor=cursor,
+            schema=schema,
+            table_name=table_name,
+            values=values
         )
-
-    # add geometry field
-    geolayer_geometry_metadata = geolayer['metadata'].get('geometry_ref', None)
-    srid = None
-    if geolayer_geometry_metadata:
-        if table_fields_structure:
-            table_fields_structure += ', '
-
-        srid = geolayer_geometry_metadata.get('crs', None)
-
-        table_fields_structure += geometry_ref_to_geometry_field_structure(
-            geolayer_geometry_metadata,
-            geometry_column_name,
-            constraint_geometry_type,
-            srid=srid
-        )
-
-    # create table
-    create_table_request = """
-    CREATE TABLE {schema}.{table_name} ({table_fields_structure});
-    """.format(schema=schema, table_name=table_name, table_fields_structure=table_fields_structure)
-    cursor.execute(create_table_request)
-    database_connection.commit()
-
-    # insert into with batch execute
-    values = format_values(geolayer, srid=srid)
-    method_execute_batch(
-        connection=database_connection,
-        cursor=cursor,
-        schema=schema,
-        table_name=table_name,
-        values=values
-    )
+    else:
+        raise Exception(import_psycopg2_error)

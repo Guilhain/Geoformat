@@ -4,7 +4,12 @@ from geoformat_lib.conf.format_variable import value_to_iterable_value
 from geoformat_lib.conversion.geometry_conversion import (
     multi_geometry_to_single_geometry,
     geometry_type_to_2d_geometry_type,
-    geometry_to_2d_geometry)
+    geometry_to_2d_geometry,
+    reproject_geometry
+)
+from geoformat_lib.geoprocessing.geoparameters.bbox import (
+    bbox_union
+)
 
 from geoformat_lib.conversion.feature_conversion import feature_serialize
 
@@ -120,3 +125,51 @@ def create_geolayer_from_i_feat_list(geolayer, i_feat_list, serialize=False, res
     return new_layer
 
 
+def reproject_geolayer(geolayer, out_crs, in_crs=None, bbox=True):
+    """
+    Reproject geolayer from crs to an other
+
+    :param geolayer: input geolayer.
+    :param out_crs: new crs.
+    :param in_crs:  input geolayer crs (if not present in geolayer metadata).
+    :param bbox: add bbox to geolayer.
+    :return:
+    """
+
+    geolayer = copy.deepcopy(geolayer)
+    if not in_crs:
+        in_crs = geolayer['metadata']['geometry_ref']['crs']
+
+    # change metadata
+    geolayer['metadata']['geometry_ref']['crs'] = out_crs
+
+    if bbox:
+        geolayer['metadata']['geometry_ref']['extent'] = None
+
+    # reproject geometry
+    for i_feat in geolayer['features']:
+        feature = geolayer['features'][i_feat]
+
+        # if geometry in feature
+        if 'geometry' in feature.keys():
+            feature_geometry = feature['geometry']
+            new_geometry = reproject_geometry(
+                geometry=feature_geometry,
+                in_crs=in_crs,
+                out_crs=out_crs,
+                bbox_extent=bbox
+            )
+
+            if geolayer['metadata']['geometry_ref']['extent'] is None:
+                geolayer['metadata']['geometry_ref']['extent'] = new_geometry['bbox']
+            else:
+                bbox_extent = geolayer['metadata']['geometry_ref']['extent']
+                geolayer['metadata']['geometry_ref']['extent'] = bbox_union(bbox_extent, new_geometry['bbox'])
+
+            # assign new geometry
+            feature['geometry'] = new_geometry
+
+    if bbox:
+        geolayer['metadata']['geometry_ref']['extent'] = bbox_extent
+
+    return geolayer

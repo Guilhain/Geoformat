@@ -637,7 +637,8 @@ def features_fields_type_scan(
                     _field_name_dict['field_recast'] = True
             else:
                 if _field_name_dict['values_in_list'] is True:
-                    raise Exception('field_type must be change to str')
+                    raise Exception("field {field_name} : field_type must be change to str".format(
+                        field_name=_field_name_filter))
 
         return _feature_list_fields_scan
 
@@ -676,7 +677,6 @@ def features_fields_type_scan(
 
     # check if field(s) must be delete
     feature_list_fields_scan = check_field_to_delete(_feature_list_fields_scan=feature_list_fields_scan)
-
     # check if field(s) must be recast or not
     feature_list_fields_scan = check_field_to_recast(_feature_list_fields_scan=feature_list_fields_scan)
 
