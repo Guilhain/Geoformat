@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:EPSG::3857" } },
+"features": [
+{ "type": "Feature", "properties": { "id_point": 0, "id_line_topo_list": [ "['A:Aller:1', 'C:Aller:1']" ], "g_id": "{(-2106, 186535), (-2106, 186536), (-2105, 186534), (-2107, 186535), (-2105, 186535)}", "collision_coordinates": [ { "coordinates": [ -63163.11369898082, 5596064.052859285 ], "type": "Point" }, { "coordinates": [ -63152.494007786714, 5596071.459243857 ], "type": "Point" } ], "x": -63157.8, "y": 5596067.76 }, "geometry": { "type": "Point", "coordinates": [ -63157.8, 5596067.76 ] } },
+{ "type": "Feature", "properties": { "id_point": 1, "id_line_topo_list": [ "['A:Aller:1', 'C:Aller:1']" ], "g_id": "{(-2099, 186529), (-2100, 186529), (-2100, 186528), (-2101, 186530), (-2101, 186528), (-2101, 186529), (-2099, 186528)}", "collision_coordinates": [ { "coordinates": [ -62992.46009732202, 5595875.439828734 ], "type": "Point" }, { "coordinates": [ -63006.10099470522, 5595868.963462267 ], "type": "Point" } ], "x": -62999.28, "y": 5595872.2 }, "geometry": { "type": "Point", "coordinates": [ -62999.28, 5595872.2 ] } }
+]
+}

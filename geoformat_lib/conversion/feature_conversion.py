@@ -747,6 +747,7 @@ def feature_list_to_geolayer(
     geolayer_fields_metadata = fields_scan_to_fields_metadata(
         fields_scan=features_fields_scan
     )
+
     # get geometry metadata
     features_geometries_scan = features_geometry_ref_scan(
         geolayer_or_feature_list=feature_list,
