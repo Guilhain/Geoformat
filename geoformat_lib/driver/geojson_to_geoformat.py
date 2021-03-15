@@ -5,7 +5,11 @@ import sys
 
 try:
     import geojson
-except:
+    import_geojson_sucess = True
+except ImportError:
+    import_geojson_sucess = False
+
+from geoformat_lib.conf.error_messages import import_geojson_error
 
 from geoformat_lib.conversion.feature_conversion import feature_list_to_geolayer, features_filter
 from geoformat_lib.conversion.geometry_conversion import geometry_to_bbox, bbox_union
@@ -254,38 +258,43 @@ def geojson_to_geolayer(
     :param feature_offset: skip feature before beginning to given line number.
     :return geolayer: geolayer
     """
-    # init and prepare variable
-    field_name_filter = value_to_iterable_value(field_name_filter, output_iterable_type=list)
-    geometry_type_filter = value_to_iterable_value(geometry_type_filter, output_iterable_type=set)
-    bbox_filter = value_to_iterable_value(bbox_filter, output_iterable_type=tuple)
 
-    # load data and get name
-    data_geojson_in_dict, name = load_data(path)
+    if import_geojson_sucess:
+        # init and prepare variable
+        field_name_filter = value_to_iterable_value(field_name_filter, output_iterable_type=list)
+        geometry_type_filter = value_to_iterable_value(geometry_type_filter, output_iterable_type=set)
+        bbox_filter = value_to_iterable_value(bbox_filter, output_iterable_type=tuple)
 
-    if data_geojson_in_dict:
-        # filter features
-        features_list = from_geojson_get_features_list(
-            geojson_in_dict=data_geojson_in_dict,
-            field_name_filter=field_name_filter,
-            geometry_type_filter=geometry_type_filter,
-            bbox_filter=bbox_filter,
-            serialize=None,
-            bbox_extent=False,
-            feature_limit=feature_limit,
-            feature_offset=feature_offset
-        )
+        # load data and get name
+        data_geojson_in_dict, name = load_data(path)
 
-        # create geolayer from filter feature list
-        geolayer = feature_list_to_geolayer(
-            feature_list=features_list,
-            geolayer_name=name,
-            field_name_filter=None,
-            force_field_conversion=False,
-            geometry_type_filter=None,
-            bbox_filter=None,
-            bbox_extent=bbox_extent,
-            crs=None,
-            serialize=serialize,
-        )
+        if data_geojson_in_dict:
+            # filter features
+            features_list = from_geojson_get_features_list(
+                geojson_in_dict=data_geojson_in_dict,
+                field_name_filter=field_name_filter,
+                geometry_type_filter=geometry_type_filter,
+                bbox_filter=bbox_filter,
+                serialize=None,
+                bbox_extent=False,
+                feature_limit=feature_limit,
+                feature_offset=feature_offset
+            )
 
-        return geolayer
+            # create geolayer from filter feature list
+            geolayer = feature_list_to_geolayer(
+                feature_list=features_list,
+                geolayer_name=name,
+                field_name_filter=None,
+                force_field_conversion=False,
+                geometry_type_filter=None,
+                bbox_filter=None,
+                bbox_extent=bbox_extent,
+                crs=None,
+                serialize=serialize,
+            )
+
+            return geolayer
+
+    else:
+        raise Exception(import_geojson_error)
