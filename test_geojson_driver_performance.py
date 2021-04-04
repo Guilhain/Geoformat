@@ -1,4 +1,4 @@
-from geoformat_lib.driver.geojson_to_geoformat import geojson_to_geolayer, geojson_to_geocontainer
+from geoformat_lib.driver.geojson import geojson_to_geocontainer, geojson_to_geolayer
 import time
 import geoformat
 from geoformat_lib.driver.ogr.ogr_driver import ogr_layer_to_geolayer
