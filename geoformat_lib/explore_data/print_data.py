@@ -64,7 +64,7 @@ def get_features_data_table_line(geolayer, field_name_list=None, print_i_feat=Tr
     :param table_type: choose type of printing ( 2 format allowed Markdown ('MD') or reStructuredText (RST))
     :param light: choose if you want a separator between line or not (default: NOT)
     :param display_geo_data: print geometry information (Geometry Type and Coordinates extract) ? (default: NOT)
-    :param max_width_coordinates_printing: if display_geo_data is True you can choose the max width of coordinates 
+    :param max_width_coordinates_printing: if display_geometry is True you can choose the max width of coordinates
            column. (if None all coordinates are print).
     :param data_type_header: print table header
 
@@ -247,15 +247,17 @@ def get_features_data_table_line(geolayer, field_name_list=None, print_i_feat=Tr
         yield _get_line_separator(max_width_value_list)
 
 
-def print_features_data_table(geolayer,
-                              field_name_list=None,
-                              print_i_feat=True,
-                              table_type='RST',
-                              light=True,
-                              display_geo_data=True,
-                              max_width_coordinates_printing=30,
-                              data_type_header=True,
-                              limit=None):
+def print_features_data_table(
+    geolayer,
+    field_name_list=None,
+    print_i_feat=True,
+    table_type='RST',
+    light=True,
+    display_geometry=True,
+    max_width_coordinates_printing=30,
+    data_type_header=True,
+    limit=None
+):
     """
     Print geolayer features attributes and/or geometry when exists.
 
@@ -264,7 +266,7 @@ def print_features_data_table(geolayer,
     :param print_i_feat: choose if you want to see appears i_feat or not (default : NOT)
     :param table_type: choose type of printing ( 2 format allowed Markdown ('MD') or reStructuredText (RST))
     :param light: choose if you want a separator between line or not (default: NOT)
-    :param display_geo_data: print geometry information (Geometry Type and Coordinates extract) ? (default: NOT)
+    :param display_geometry: print geometry information (Geometry Type and Coordinates extract) ? (default: NOT)
     :param max_width_coordinates_printing: if display_geo_data is True you can choose the max width of coordinates
     column. (if None all coordinates are print).
     :param data_type_header: print table header
@@ -279,7 +281,7 @@ def print_features_data_table(geolayer,
         print_i_feat=print_i_feat,
         table_type=table_type,
         light=light,
-        display_geo_data=display_geo_data,
+        display_geo_data=display_geometry,
         max_width_coordinates_printing=max_width_coordinates_printing,
         data_type_header=True,
         limit=limit
@@ -312,61 +314,62 @@ def get_metadata_field_table_line(geolayer,
     :return: line that compose table
     """
 
-    dict_data = geolayer['metadata']['fields']
-    if not field_name_list:
-        field_name_list = ['type', 'width', 'precision', 'index']
 
-    max_width_value_list = [len(str(field_name)) for field_name in field_name_list]
+    dict_data = geolayer['metadata'].get('fields')
+    if dict_data:
+        if not field_name_list:
+            field_name_list = ['type', 'width', 'precision', 'index']
 
-    # create a calling list who is
-    call_feature_order = list(dict_data.keys())
+        max_width_value_list = [len(str(field_name)) for field_name in field_name_list]
 
-    # compute max width for data_value
-    key_max_width = 0
-    for i_field, key in enumerate(dict_data):
-        width_value_list = [len(str(dict_data[key][field_name])) if field_name in dict_data[key] else len('None') for field_name in field_name_list]
-        # compute width data_value
-        for i_width_value, width_value in enumerate(width_value_list):
-            if width_value > max_width_value_list[i_width_value]:
-                max_width_value_list[i_width_value] = width_value
-        # compute key width
-        if len(str(key)) > key_max_width:
-            key_max_width = len(str(key))
+        # create a calling list who is
+        call_feature_order = list(dict_data.keys())
 
-        if order_value:
-            idx = dict_data[key]['index']
-            call_feature_order[idx] = key
+        # compute max width for data_value
+        key_max_width = 0
+        for i_field, key in enumerate(dict_data):
+            width_value_list = [len(str(dict_data[key][field_name])) if field_name in dict_data[key] else len('None') for field_name in field_name_list]
+            # compute width data_value
+            for i_width_value, width_value in enumerate(width_value_list):
+                if width_value > max_width_value_list[i_width_value]:
+                    max_width_value_list[i_width_value] = width_value
+            # compute key width
+            if len(str(key)) > key_max_width:
+                key_max_width = len(str(key))
 
-    # add max key width to key width value list
-    if len(key_field_name) > key_max_width:
-        key_max_width  = len(key_field_name)
-    max_width_value_list = [key_max_width] + max_width_value_list
+            if order_value:
+                idx = dict_data[key]['index']
+                call_feature_order[idx] = key
 
-    # add key_field_name to field_name_list
-    complete_field_name_list = [key_field_name] + field_name_list
+        # add max key width to key width value list
+        if len(key_field_name) > key_max_width:
+            key_max_width  = len(key_field_name)
+        max_width_value_list = [key_max_width] + max_width_value_list
 
-    # create line separator
-    # line_separator = '+-'+'-+-'.join(['-' * width_value for width_value in max_width_value_list])+'-+'
-    line_separator = _get_line_separator(max_width_value_list)
+        # add key_field_name to field_name_list
+        complete_field_name_list = [key_field_name] + field_name_list
 
-    # create fields name line
-    line_field_name = _get_line(complete_field_name_list, max_width_value_list)
+        # create line separator
+        line_separator = _get_line_separator(max_width_value_list)
 
-    # generate table to print
-    if table_type == 'RST':
-        yield line_separator
-    yield line_field_name
-    yield _get_header_separator(max_width_value_list, table_type=table_type)
+        # create fields name line
+        line_field_name = _get_line(complete_field_name_list, max_width_value_list)
 
-    # for i_field, key in enumerate(dict_data):
-    for i_feat in call_feature_order:
-        field_value_list = [i_feat] + [dict_data[i_feat][field_name] if field_name in dict_data[i_feat] else None for field_name in field_name_list]
-        yield _get_line(field_value_list, max_width_value_list)
-        if not light:
+        # generate table to print
+        if table_type == 'RST':
             yield line_separator
+        yield line_field_name
+        yield _get_header_separator(max_width_value_list, table_type=table_type)
 
-    if table_type == 'RST':
-        yield _get_line_separator(max_width_value_list)
+        # for i_field, key in enumerate(dict_data):
+        for i_feat in call_feature_order:
+            field_value_list = [i_feat] + [dict_data[i_feat][field_name] if field_name in dict_data[i_feat] else None for field_name in field_name_list]
+            yield _get_line(field_value_list, max_width_value_list)
+            if not light:
+                yield line_separator
+
+        if table_type == 'RST':
+            yield _get_line_separator(max_width_value_list)
 
 
 def print_metadata_field_table(geolayer,
