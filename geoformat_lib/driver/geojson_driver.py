@@ -3,18 +3,64 @@ import json
 import os
 import sys
 
+from geoformat_lib.conf.error_messages import import_geojson_error
+from geoformat_lib.conf.format_variable import value_to_iterable_value
+from geoformat_lib.conf.geometry_variable import GEOFORMAT_GEOMETRY_TYPE
+from geoformat_lib.conversion.feature_conversion import features_filter, feature_list_to_geolayer
+from geoformat_lib.conversion.geometry_conversion import geometry_to_bbox
+from geoformat_lib.geoprocessing.geoparameters.bbox import bbox_union
+
 try:
     import geojson
     import_geojson_sucess = True
 except ImportError:
     import_geojson_sucess = False
 
-from geoformat_lib.conf.error_messages import import_geojson_error
 
-from geoformat_lib.conversion.feature_conversion import feature_list_to_geolayer, features_filter
-from geoformat_lib.conversion.geometry_conversion import geometry_to_bbox, bbox_union
-from geoformat_lib.conf.format_variable import value_to_iterable_value
-from geoformat_lib.conf.geometry_variable import GEOFORMAT_GEOMETRY_TYPE
+from geoformat_lib.driver.path import path_to_file_path
+
+
+def geolayer_to_geojson(geolayer, path, overwrite=False, add_extension=False):
+    """
+
+    :param geolayer:
+    :param path:
+    :param overwrite:
+    :param add_extension:
+    :return:
+    """
+    print(import_geojson_sucess)
+    import geojson
+    help(geojson)
+    print('ok')
+    if import_geojson_sucess is True:
+        if add_extension:
+            add_extension = '.geojson'
+
+        output_path = path_to_file_path(
+            path=path,
+            geolayer_name=geolayer['metadata']['name'],
+            overwrite=overwrite,
+            add_extension=add_extension
+        )
+
+        geojson_features_list = [None] * len(geolayer['features'])
+        for i, (i_feat, feature) in enumerate(geolayer['features'].items()):
+            geojson_feature = geojson.Feature(
+                id=i_feat,
+                geometry=feature.get('geometry', None),
+                properties=feature.get('attributes', None)
+            )
+            geojson_features_list[i] = geojson_feature
+
+        geojson_feature_collection = geojson.FeatureCollection(geojson_features_list)
+
+        with open(output_path, 'w') as geojson_file:
+            geojson.dump(geojson_feature_collection, geojson_file)
+    else:
+        raise Exception(import_geojson_error)
+
+
 
 
 def load_data(path):
