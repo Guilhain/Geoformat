@@ -25,6 +25,7 @@ setup(
                 'geoformat_lib.conf.fields_variable',
                 'geoformat_lib.conf.format_variable',
                 'geoformat_lib.conf.geometry_variable',
+                'geoformat_lib.conf.path',
                 'geoformat_lib.conf.timer',
                 'geoformat_lib.conversion.bbox_conversion',
                 'geoformat_lib.conversion.bytes_conversion',
