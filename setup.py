@@ -39,7 +39,7 @@ setup(
                 'geoformat_lib.db.db_request',
                 'geoformat_lib.driver.ogr.ogr_driver',
                 'geoformat_lib.driver.geoformat_to_postgresql',
-                'geoformat_lib.driver.geojson_to_geoformat',
+                'geoformat_lib.driver.geojson_driver',
                 'geoformat_lib.explore_data.print_data',
                 'geoformat_lib.explore_data.random_geometry',
                 'geoformat_lib.geoprocessing.connectors.operations',

@@ -19,9 +19,9 @@ def add_extension_path(path, add_extension):
 
 def verify_input_path_is_file(path):
     """
-    check
-    :param path:
-    :return:
+    Transform str path to Path object from pathlib if given path exists and is a file
+    :param path: str path or pathlib Path object
+    :return: Path object
     """
     p = Path(path)
     if p.is_file():
