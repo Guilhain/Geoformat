@@ -690,15 +690,15 @@ def features_fields_type_scan(
 
 
 def feature_list_to_geolayer(
-        feature_list,
-        geolayer_name,
-        field_name_filter=None,
-        force_field_conversion=False,
-        geometry_type_filter=None,
-        bbox_filter=None,
-        bbox_extent=True,
-        crs=None,
-        serialize=False
+    feature_list,
+    geolayer_name,
+    field_name_filter=None,
+    force_field_conversion=False,
+    geometry_type_filter=None,
+    bbox_filter=None,
+    bbox_extent=True,
+    crs=None,
+    serialize=False
 ):
     """
     Create a geolayer with an input feature list.
@@ -780,7 +780,6 @@ def feature_list_to_geolayer(
             bbox_filter=bbox_filter,
             bbox=bbox_extent
         )
-
         # if feature
         if feature:
             # if feature must be serialized
