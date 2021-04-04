@@ -6177,7 +6177,7 @@ geolayer_fr_dept_data_and_geometry = {
 
 geolayer_fr_dept_geometry_only = {
     "metadata": {
-        "geometry_ref": {"type": "Polygon", "crs": 2154},
+        "geometry_ref": {"type": {"Polygon", "MultiPolygon"}, "crs": 2154},
         "name": "FRANCE_DPT_GENERALIZE_LAMB93_ROUND_GEOMETRY_ONLY",
     },
     "features": {
@@ -12215,8 +12215,8 @@ geolayer_fr_dept_population = {'metadata': {'name': 'dept_population',
                                             'fields': {'CODE_DEPT': {'type': 'String', 'width': 2, 'index': 0},
                                                        'INSEE_REG': {'type': 'String', 'width': 2, 'index': 1},
                                                        'POPULATION': {'type': 'Integer', 'index': 2},
-                                                       'AREA': {'type': 'Real', 'width': 8, 'precision': 2, 'index': 3},
-                                                       'DENSITY': {'type': 'Real', 'width': 8, 'precision': 2,
+                                                       'AREA': {'type': 'Real', 'width': 7, 'precision': 2, 'index': 3},
+                                                       'DENSITY': {'type': 'Real', 'width': 7, 'precision': 2,
                                                                    'index': 4}}}, 'features': {
     0: {'attributes': {'CODE_DEPT': '32', 'INSEE_REG': '76', 'POPULATION': 191091, 'AREA': 6304.33, 'DENSITY': 30.31}},
     1: {'attributes': {'CODE_DEPT': '47', 'INSEE_REG': '75', 'POPULATION': 332842, 'AREA': 5382.87, 'DENSITY': 61.83}},
