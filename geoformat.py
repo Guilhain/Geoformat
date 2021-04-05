@@ -170,6 +170,7 @@ from geoformat_lib.conversion.geolayer_conversion import (
     multi_geometry_to_single_geometry_geolayer,
     geolayer_to_2d_geolayer,
     create_geolayer_from_i_feat_list,
+    reproject_geolayer
 )
 
 # geometry conversion
