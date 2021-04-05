@@ -4,7 +4,7 @@ import datetime
 from tests.data.fields_metadata import (
     geolayer_attributes_only_fields_metadata,
     geolayer_data_fields_metadata_complete,
-    geolayer_data_fields_metadata_extract
+    geolayer_data_fields_metadata_extract,
 )
 
 from tests.data.features import (
@@ -53,74 +53,123 @@ from tests.data.geometries import (
     POINT_WKB_BIG_ENDIAN,
     GEOMETRYCOLLECTION_WKB_BIG_ENDIAN,
     POINT_WKB_HEX_BIG_ENDIAN,
-    GEOMETRYCOLLECTION_WKB_HEX_BIG_ENDIAN
+    GEOMETRYCOLLECTION_WKB_HEX_BIG_ENDIAN,
 )
 
 
-date_time_value = datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10, microsecond=999)
+date_time_value = datetime.datetime(
+    year=2020, month=3, day=31, hour=11, minute=22, second=10, microsecond=999
+)
 date_value = date_time_value.date()
 time_value = date_time_value.time()
 
 geolayer_attributes_only = {
-    'metadata': {
-        'name': 'attributes_only',
-        'fields': geolayer_attributes_only_fields_metadata
+    "metadata": {
+        "name": "attributes_only",
+        "fields": geolayer_attributes_only_fields_metadata,
     },
-    'features': {
-        0: feature_attributes_only
-    }
+    "features": {0: feature_attributes_only},
 }
 geolayer_attributes_only_boolean_false = {
-    'metadata': {
-        'name': 'attributes_only_boolean_false',
-        'fields': geolayer_attributes_only_fields_metadata
+    "metadata": {
+        "name": "attributes_only_boolean_false",
+        "fields": geolayer_attributes_only_fields_metadata,
     },
-    'features': {
-        0: feature_attributes_only_boolean_false
-    }
+    "features": {0: feature_attributes_only_boolean_false},
 }
 
 geolayer_attributes_to_force_only = {
-    'metadata': {'name': 'geolayer_attributes_to_force_only'},
-    'features': {
+    "metadata": {"name": "geolayer_attributes_to_force_only"},
+    "features": {
         0: feature_structure_alpha_1,
         1: feature_structure_alpha_2,
-        2: feature_structure_alpha_3
-    }
+        2: feature_structure_alpha_3,
+    },
 }
 
 geolayer_attributes_to_force_only_forced = {
-    'metadata': {
-        'name': 'geolayer_attributes_to_force_only',
-        'fields': {
-            'field_integer': {'type': 'Integer', 'index': 0},
-            'field_integer_list': {'type': 'IntegerList', 'index': 1},
-            'field_real': {'type': 'Real', 'width': 6, 'precision': 2, 'index': 2},
-            'field_real_list': {'type': 'RealList', 'width': 19, 'precision': 4, 'index': 3},
-            'field_string': {'type': 'String', 'width': 26, 'index': 4},
-            'field_date': {'type': 'Date', 'index': 5},
-            'field_time': {'type': 'String', 'width': 15, 'index': 6},
-            'field_binary': {'type': 'Binary', 'index': 7}, 'field_boolean': {'type': 'Boolean', 'index': 8},
-            'field_string_list': {'type': 'StringList', 'width': 16, 'index': 9},
-            'field_datetime': {'type': 'DateTime', 'index': 10}
-        }
+    "metadata": {
+        "name": "geolayer_attributes_to_force_only",
+        "fields": {
+            "field_integer": {"type": "Integer", "index": 0},
+            "field_integer_list": {"type": "IntegerList", "index": 1},
+            "field_real": {"type": "Real", "width": 6, "precision": 2, "index": 2},
+            "field_real_list": {
+                "type": "RealList",
+                "width": 19,
+                "precision": 4,
+                "index": 3,
+            },
+            "field_string": {"type": "String", "width": 26, "index": 4},
+            "field_date": {"type": "Date", "index": 5},
+            "field_time": {"type": "String", "width": 15, "index": 6},
+            "field_binary": {"type": "Binary", "index": 7},
+            "field_boolean": {"type": "Boolean", "index": 8},
+            "field_string_list": {"type": "StringList", "width": 16, "index": 9},
+            "field_datetime": {"type": "DateTime", "index": 10},
+        },
     },
-    'features': {
-        0: {'attributes': {'field_integer': 586, 'field_integer_list': [5879, 8557], 'field_real': 8789.98, 'field_real_list': [89798.3654, 8757.0], 'field_string': None, 'field_date': datetime.date(2020, 3, 31), 'field_time': '18:41:04', 'field_binary': b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00', 'field_boolean': True}},
-        1: {'attributes': {'field_integer': 1466, 'field_integer_list': [987, 2345], 'field_real': 8789.0, 'field_real_list': [2.0, 5.0], 'field_string': 'salut', 'field_string_list': ['hi', 'mister'], 'field_time': '11:22:10.000999', 'field_datetime': datetime.datetime(2020, 3, 31, 11, 22, 10, 999), 'field_binary': b'\x00\x00\x00\x00\x01@\xef\xf3k\n=p\xa4@\xbd\xe6\x8b\x02\x0cI\xba', 'field_boolean': False}},
-        2: {'attributes': {'field_integer': 149, 'field_integer_list': [987, 2345], 'field_real': 8789.0, 'field_real_list': [2.0, 5.0], 'field_string': '2020-03-31 11:22:10.000999', 'field_string_list': ['hi', 'mister'], 'field_time': '11:22:10.000999', 'field_datetime': datetime.datetime(2020, 3, 31, 11, 22, 10, 999), 'field_binary': b'\x00\x00\x00\x00\x01@\xef\xf3k\n=p\xa4@\xbd\xe6\x8b\x02\x0cI\xba', 'field_boolean': True}}
-    }
+    "features": {
+        0: {
+            "attributes": {
+                "field_integer": 586,
+                "field_integer_list": [5879, 8557],
+                "field_real": 8789.98,
+                "field_real_list": [89798.3654, 8757.0],
+                "field_string": None,
+                "field_date": datetime.date(2020, 3, 31),
+                "field_time": "18:41:04",
+                "field_binary": b"\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00",
+                "field_boolean": True,
+            }
+        },
+        1: {
+            "attributes": {
+                "field_integer": 1466,
+                "field_integer_list": [987, 2345],
+                "field_real": 8789.0,
+                "field_real_list": [2.0, 5.0],
+                "field_string": "salut",
+                "field_string_list": ["hi", "mister"],
+                "field_time": "11:22:10.000999",
+                "field_datetime": datetime.datetime(2020, 3, 31, 11, 22, 10, 999),
+                "field_binary": b"\x00\x00\x00\x00\x01@\xef\xf3k\n=p\xa4@\xbd\xe6\x8b\x02\x0cI\xba",
+                "field_boolean": False,
+            }
+        },
+        2: {
+            "attributes": {
+                "field_integer": 149,
+                "field_integer_list": [987, 2345],
+                "field_real": 8789.0,
+                "field_real_list": [2.0, 5.0],
+                "field_string": "2020-03-31 11:22:10.000999",
+                "field_string_list": ["hi", "mister"],
+                "field_time": "11:22:10.000999",
+                "field_datetime": datetime.datetime(2020, 3, 31, 11, 22, 10, 999),
+                "field_binary": b"\x00\x00\x00\x00\x01@\xef\xf3k\n=p\xa4@\xbd\xe6\x8b\x02\x0cI\xba",
+                "field_boolean": True,
+            }
+        },
+    },
 }
-
 
 
 geolayer_geometry_only_all_geometries_type = {
     "metadata": {
-        "name": 'all_geometry_type_only',
+        "name": "all_geometry_type_only",
         "geometry_ref": {
-            'type': {'Point', 'LineString', 'Polygon', 'MultiPoint', 'MultiLineString', 'MultiPolygon', 'GeometryCollection'},
-            'crs': 4326
-        }
+            "type": {
+                "Point",
+                "LineString",
+                "Polygon",
+                "MultiPoint",
+                "MultiLineString",
+                "MultiPolygon",
+                "GeometryCollection",
+            },
+            "crs": 4326,
+        },
     },
     "features": {
         0: feature_geometry_only_point,
@@ -138,23 +187,26 @@ geolayer_geometry_only_all_geometries_type = {
         12: feature_geometry_only_collection,
         13: feature_geometry_only_collection_empty,
         14: feature_geometry_only_collection_with_empty_geometries,
-    }
+    },
 }
 
 geolayer_attributes_to_force_only_2 = {
-    'metadata': {'name': 'geolayer_attributes_to_force_only'},
-    'features': {
-        0: {"attributes": {'test': "['stop', 'covid']"}},
-        1: {"attributes": {'test': ['stop', 'aids']}},
-        2: {"attributes": {'test': [42]}}
-    }
+    "metadata": {"name": "geolayer_attributes_to_force_only"},
+    "features": {
+        0: {"attributes": {"test": "['stop', 'covid']"}},
+        1: {"attributes": {"test": ["stop", "aids"]}},
+        2: {"attributes": {"test": [42]}},
+    },
 }
 
 geolayer_fr_dept_data_and_geometry = {
     "metadata": {
-        "fields": geolayer_data_fields_metadata_complete,
-        "geometry_ref": {"type": "Polygon", "crs": 2154},
         "name": "FRANCE_DPT_GENERALIZE_LAMB93_ROUND_DATA_AND_GEOMETRY",
+        "fields": {
+            "CODE_DEPT": {"type": "String", "width": 2, "index": 0},
+            "NOM_DEPT": {"type": "String", "width": 23, "index": 1},
+        },
+        "geometry_ref": {"type": {"MultiPolygon", "Polygon"}, "crs": 2154},
     },
     "features": {
         0: {
@@ -845,7 +897,64 @@ geolayer_fr_dept_data_and_geometry = {
             },
             "attributes": {"CODE_DEPT": "71", "NOM_DEPT": "SAONE-ET-LOIRE"},
         },
-        10: feature_dpt_data_and_geometry_a,
+        10: {
+            "attributes": {"CODE_DEPT": "53", "NOM_DEPT": "MAYENNE"},
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [399495.0, 6830885.0],
+                        [398130.0, 6822559.0],
+                        [400321.0, 6810723.0],
+                        [395852.0, 6803336.0],
+                        [398626.0, 6784333.0],
+                        [400465.0, 6781914.0],
+                        [400197.0, 6773697.0],
+                        [394099.0, 6773357.0],
+                        [390140.0, 6770978.0],
+                        [386941.0, 6760260.0],
+                        [382932.0, 6754022.0],
+                        [389872.0, 6749698.0],
+                        [393110.0, 6750366.0],
+                        [402067.0, 6747685.0],
+                        [404251.0, 6751414.0],
+                        [412442.0, 6746090.0],
+                        [419671.0, 6744167.0],
+                        [429458.0, 6743442.0],
+                        [440863.0, 6746201.0],
+                        [446732.0, 6745443.0],
+                        [446459.0, 6750432.0],
+                        [442128.0, 6753611.0],
+                        [448124.0, 6758669.0],
+                        [447308.0, 6764356.0],
+                        [455060.0, 6767070.0],
+                        [451057.0, 6776681.0],
+                        [459373.0, 6778102.0],
+                        [460615.0, 6783387.0],
+                        [458409.0, 6789055.0],
+                        [466280.0, 6794064.0],
+                        [465298.0, 6799724.0],
+                        [467628.0, 6811401.0],
+                        [473893.0, 6813452.0],
+                        [474394.0, 6821359.0],
+                        [467262.0, 6822174.0],
+                        [466087.0, 6830999.0],
+                        [463434.0, 6833996.0],
+                        [457920.0, 6827997.0],
+                        [451256.0, 6826715.0],
+                        [446687.0, 6829012.0],
+                        [441174.0, 6828584.0],
+                        [437568.0, 6825109.0],
+                        [429868.0, 6822252.0],
+                        [422197.0, 6821752.0],
+                        [414934.0, 6829326.0],
+                        [407934.0, 6831360.0],
+                        [404267.0, 6828490.0],
+                        [399495.0, 6830885.0],
+                    ]
+                ],
+            },
+        },
         11: {
             "geometry": {
                 "type": "Polygon",
@@ -1497,7 +1606,71 @@ geolayer_fr_dept_data_and_geometry = {
             },
             "attributes": {"CODE_DEPT": "07", "NOM_DEPT": "ARDECHE"},
         },
-        21: feature_dpt_data_and_geometry_b,
+        21: {
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [776081.0, 6923412.0],
+                        [775403.0, 6934852.0],
+                        [777906.0, 6941851.0],
+                        [774574.0, 6946610.0],
+                        [779463.0, 6948255.0],
+                        [781387.0, 6953785.0],
+                        [790134.0, 6962730.0],
+                        [787172.0, 6965431.0],
+                        [789845.0, 6973793.0],
+                        [788558.0, 6985051.0],
+                        [781905.0, 6987282.0],
+                        [778060.0, 6986162.0],
+                        [770359.0, 6988977.0],
+                        [766237.0, 6992385.0],
+                        [753505.0, 6995276.0],
+                        [751253.0, 6997000.0],
+                        [744014.0, 6992056.0],
+                        [739058.0, 6995179.0],
+                        [735248.0, 6991264.0],
+                        [725313.0, 6993104.0],
+                        [720100.0, 6990781.0],
+                        [716534.0, 6992565.0],
+                        [712391.0, 6990404.0],
+                        [713833.0, 6986563.0],
+                        [708480.0, 6979518.0],
+                        [705667.0, 6969289.0],
+                        [708546.0, 6956332.0],
+                        [707064.0, 6950845.0],
+                        [709520.0, 6938240.0],
+                        [706939.0, 6934901.0],
+                        [711648.0, 6928031.0],
+                        [706805.0, 6926038.0],
+                        [706929.0, 6919738.0],
+                        [698137.0, 6911415.0],
+                        [701957.0, 6908433.0],
+                        [704672.0, 6899225.0],
+                        [710189.0, 6894765.0],
+                        [705248.0, 6890863.0],
+                        [712067.0, 6888882.0],
+                        [712559.0, 6879371.0],
+                        [722321.0, 6872132.0],
+                        [724211.0, 6867685.0],
+                        [729581.0, 6862815.0],
+                        [735603.0, 6861428.0],
+                        [738742.0, 6868146.0],
+                        [744067.0, 6871735.0],
+                        [747254.0, 6882494.0],
+                        [743801.0, 6891376.0],
+                        [745398.0, 6894771.0],
+                        [751361.0, 6898188.0],
+                        [747051.0, 6913033.0],
+                        [761575.0, 6918670.0],
+                        [767112.0, 6923360.0],
+                        [775242.0, 6918312.0],
+                        [776081.0, 6923412.0],
+                    ]
+                ],
+            },
+            "attributes": {"CODE_DEPT": "02", "NOM_DEPT": "AISNE"},
+        },
         22: {
             "geometry": {
                 "type": "Polygon",
@@ -3423,7 +3596,82 @@ geolayer_fr_dept_data_and_geometry = {
             },
             "attributes": {"CODE_DEPT": "72", "NOM_DEPT": "SARTHE"},
         },
-        51: feature_dpt_data_and_geometry_d,
+        51: {
+            "geometry": {
+                "type": "MultiPolygon",
+                "coordinates": [
+                    [
+                        [
+                            [229520.0, 6710085.0],
+                            [240383.0, 6704696.0],
+                            [240163.0, 6708285.0],
+                            [235835.0, 6713741.0],
+                            [229006.0, 6716339.0],
+                            [229520.0, 6710085.0],
+                        ]
+                    ],
+                    [
+                        [
+                            [212687.0, 6770001.0],
+                            [211559.0, 6762660.0],
+                            [216528.0, 6752538.0],
+                            [224759.0, 6753321.0],
+                            [234540.0, 6747533.0],
+                            [234220.0, 6745025.0],
+                            [240082.0, 6736634.0],
+                            [251238.0, 6736509.0],
+                            [260889.0, 6740570.0],
+                            [266327.0, 6740184.0],
+                            [271833.0, 6736526.0],
+                            [269308.0, 6731426.0],
+                            [263161.0, 6733044.0],
+                            [258643.0, 6731063.0],
+                            [263631.0, 6725691.0],
+                            [274085.0, 6728424.0],
+                            [283689.0, 6728526.0],
+                            [290663.0, 6724762.0],
+                            [288997.0, 6719519.0],
+                            [300067.0, 6720583.0],
+                            [315995.0, 6726944.0],
+                            [317487.0, 6738014.0],
+                            [315562.0, 6748257.0],
+                            [318803.0, 6749864.0],
+                            [322365.0, 6758359.0],
+                            [317839.0, 6765781.0],
+                            [320890.0, 6769878.0],
+                            [317014.0, 6776765.0],
+                            [309516.0, 6779524.0],
+                            [306739.0, 6782705.0],
+                            [310549.0, 6787938.0],
+                            [306966.0, 6794650.0],
+                            [300637.0, 6793781.0],
+                            [298204.0, 6799128.0],
+                            [291749.0, 6798375.0],
+                            [285132.0, 6789099.0],
+                            [280665.0, 6785525.0],
+                            [277875.0, 6787107.0],
+                            [279762.0, 6794931.0],
+                            [270150.0, 6795768.0],
+                            [252150.0, 6805897.0],
+                            [246074.0, 6807146.0],
+                            [242780.0, 6802066.0],
+                            [233945.0, 6800703.0],
+                            [229439.0, 6804532.0],
+                            [212675.0, 6807535.0],
+                            [202658.0, 6804638.0],
+                            [202166.0, 6798131.0],
+                            [205220.0, 6785800.0],
+                            [211608.0, 6786141.0],
+                            [216607.0, 6782805.0],
+                            [223352.0, 6780867.0],
+                            [221788.0, 6771592.0],
+                            [212687.0, 6770001.0],
+                        ]
+                    ],
+                ],
+            },
+            "attributes": {"CODE_DEPT": "56", "NOM_DEPT": "MORBIHAN"},
+        },
         52: {
             "geometry": {
                 "type": "Polygon",
@@ -4630,7 +4878,43 @@ geolayer_fr_dept_data_and_geometry = {
             },
             "attributes": {"CODE_DEPT": "60", "NOM_DEPT": "OISE"},
         },
-        70: feature_dpt_data_and_geometry_c,
+        70: {
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [598361.0, 6887345.0],
+                        [603102.0, 6887292.0],
+                        [606678.0, 6883543.0],
+                        [614076.0, 6886919.0],
+                        [622312.0, 6880731.0],
+                        [628641.0, 6878089.0],
+                        [633062.0, 6879807.0],
+                        [641836.0, 6872490.0],
+                        [641404.0, 6867928.0],
+                        [648071.0, 6872567.0],
+                        [653619.0, 6875101.0],
+                        [660416.0, 6872923.0],
+                        [667303.0, 6878971.0],
+                        [670084.0, 6886723.0],
+                        [659205.0, 6894147.0],
+                        [652314.0, 6895981.0],
+                        [649761.0, 6898738.0],
+                        [645465.0, 6895048.0],
+                        [633020.0, 6901508.0],
+                        [626847.0, 6897876.0],
+                        [618689.0, 6896449.0],
+                        [612180.0, 6899061.0],
+                        [608283.0, 6898554.0],
+                        [605624.0, 6904387.0],
+                        [603501.0, 6902160.0],
+                        [601892.0, 6893098.0],
+                        [598361.0, 6887345.0],
+                    ]
+                ],
+            },
+            "attributes": {"CODE_DEPT": "95", "NOM_DEPT": "VAL-D'OISE"},
+        },
         71: {
             "geometry": {
                 "type": "Polygon",
@@ -6177,19 +6461,17 @@ geolayer_fr_dept_data_and_geometry = {
 
 geolayer_fr_dept_geometry_only = {
     "metadata": {
-        "geometry_ref": {"type": {"Polygon", "MultiPolygon"}, "crs": 2154},
         "name": "FRANCE_DPT_GENERALIZE_LAMB93_ROUND_GEOMETRY_ONLY",
+        "geometry_ref": {
+            "type": {"MultiPolygon", "Polygon"},
+            "extent": (124277.0, 6050136.0, 1242213.0, 7110430.0),
+            "crs": 2154,
+        },
     },
     "features": {
         0: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    438084.30000010587,
-                    6248690.800002651,
-                    554722.8000000587,
-                    6333950.700002438,
-                ),
                 "coordinates": [
                     [
                         [505760.0, 6248691.0],
@@ -6240,17 +6522,12 @@ geolayer_fr_dept_geometry_only = {
                         [505760.0, 6248691.0],
                     ]
                 ],
+                "bbox": (438084.0, 6248691.0, 554723.0, 6333951.0),
             }
         },
         1: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    449163.9000000953,
-                    6324802.500002467,
-                    547193.100000056,
-                    6410676.300002238,
-                ),
                 "coordinates": [
                     [
                         [547193.0, 6388334.0],
@@ -6304,17 +6581,12 @@ geolayer_fr_dept_geometry_only = {
                         [547193.0, 6388334.0],
                     ]
                 ],
+                "bbox": (449164.0, 6324803.0, 547193.0, 6410676.0),
             }
         },
         2: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    837307.6999999549,
-                    6403479.700002258,
-                    965006.099999906,
-                    6534231.700001889,
-                ),
                 "coordinates": [
                     [
                         [841110.0, 6468164.0],
@@ -6378,17 +6650,12 @@ geolayer_fr_dept_geometry_only = {
                         [841110.0, 6468164.0],
                     ]
                 ],
+                "bbox": (837308.0, 6403480.0, 965006.0, 6534232.0),
             }
         },
         3: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    597332.4000000085,
-                    6993758.30000057,
-                    712382.9999999988,
-                    7101576.600000292,
-                ),
                 "coordinates": [
                     [
                         [634422.0, 7101577.0],
@@ -6442,17 +6709,12 @@ geolayer_fr_dept_geometry_only = {
                         [634422.0, 7101577.0],
                     ]
                 ],
+                "bbox": (597332.0, 6993758.0, 712383.0, 7101577.0),
             }
         },
         4: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    774574.399999991,
-                    6905214.700000814,
-                    873032.1999999789,
-                    7008458.800000535,
-                ),
                 "coordinates": [
                     [
                         [776081.0, 6923412.0],
@@ -6506,17 +6768,12 @@ geolayer_fr_dept_geometry_only = {
                         [776081.0, 6923412.0],
                     ]
                 ],
+                "bbox": (774574.0, 6905215.0, 873032.0, 7008459.0),
             }
         },
         5: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    728997.8999999948,
-                    6759096.300001229,
-                    837934.5999999736,
-                    6845890.600000978,
-                ),
                 "coordinates": [
                     [
                         [730707.0, 6810078.0],
@@ -6564,17 +6821,12 @@ geolayer_fr_dept_geometry_only = {
                         [730707.0, 6810078.0],
                     ]
                 ],
+                "bbox": (728998.0, 6759096.0, 837935.0, 6845891.0),
             }
         },
         6: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    992637.5999998839,
-                    6272481.700002606,
-                    1077560.2999998543,
-                    6370071.400002356,
-                ),
                 "coordinates": [
                     [
                         [1009696.0, 6370071.0],
@@ -6621,17 +6873,12 @@ geolayer_fr_dept_geometry_only = {
                         [1009696.0, 6370071.0],
                     ]
                 ],
+                "bbox": (992638.0, 6272482.0, 1077560.0, 6370071.0),
             }
         },
         7: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    753778.7999999836,
-                    6460771.900002093,
-                    837457.1999999543,
-                    6575508.300001766,
-                ),
                 "coordinates": [
                     [
                         [753779.0, 6537018.0],
@@ -6690,17 +6937,12 @@ geolayer_fr_dept_geometry_only = {
                         [753779.0, 6537018.0],
                     ]
                 ],
+                "bbox": (753779.0, 6460772.0, 837457.0, 6575508.0),
             }
         },
         8: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    491362.4000000901,
-                    6181124.600002802,
-                    621363.1000000321,
-                    6314318.000002484,
-                ),
                 "coordinates": [
                     [
                         [505760.0, 6248691.0],
@@ -6775,17 +7017,12 @@ geolayer_fr_dept_geometry_only = {
                         [505760.0, 6248691.0],
                     ]
                 ],
+                "bbox": (491362.0, 6181125.0, 621363.0, 6314318.0),
             }
         },
         9: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    748048.8999999872,
-                    6562706.600001801,
-                    887343.0999999508,
-                    6673494.900001479,
-                ),
                 "coordinates": [
                     [
                         [806993.0, 6569822.0],
@@ -6857,18 +7094,70 @@ geolayer_fr_dept_geometry_only = {
                         [806993.0, 6569822.0],
                     ]
                 ],
+                "bbox": (748049.0, 6562707.0, 887343.0, 6673495.0),
             }
         },
-        10: feature_dpt_geometry_only_a,
+        10: {
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [399495.0, 6830885.0],
+                        [398130.0, 6822559.0],
+                        [400321.0, 6810723.0],
+                        [395852.0, 6803336.0],
+                        [398626.0, 6784333.0],
+                        [400465.0, 6781914.0],
+                        [400197.0, 6773697.0],
+                        [394099.0, 6773357.0],
+                        [390140.0, 6770978.0],
+                        [386941.0, 6760260.0],
+                        [382932.0, 6754022.0],
+                        [389872.0, 6749698.0],
+                        [393110.0, 6750366.0],
+                        [402067.0, 6747685.0],
+                        [404251.0, 6751414.0],
+                        [412442.0, 6746090.0],
+                        [419671.0, 6744167.0],
+                        [429458.0, 6743442.0],
+                        [440863.0, 6746201.0],
+                        [446732.0, 6745443.0],
+                        [446459.0, 6750432.0],
+                        [442128.0, 6753611.0],
+                        [448124.0, 6758669.0],
+                        [447308.0, 6764356.0],
+                        [455060.0, 6767070.0],
+                        [451057.0, 6776681.0],
+                        [459373.0, 6778102.0],
+                        [460615.0, 6783387.0],
+                        [458409.0, 6789055.0],
+                        [466280.0, 6794064.0],
+                        [465298.0, 6799724.0],
+                        [467628.0, 6811401.0],
+                        [473893.0, 6813452.0],
+                        [474394.0, 6821359.0],
+                        [467262.0, 6822174.0],
+                        [466087.0, 6830999.0],
+                        [463434.0, 6833996.0],
+                        [457920.0, 6827997.0],
+                        [451256.0, 6826715.0],
+                        [446687.0, 6829012.0],
+                        [441174.0, 6828584.0],
+                        [437568.0, 6825109.0],
+                        [429868.0, 6822252.0],
+                        [422197.0, 6821752.0],
+                        [414934.0, 6829326.0],
+                        [407934.0, 6831360.0],
+                        [404267.0, 6828490.0],
+                        [399495.0, 6830885.0],
+                    ]
+                ],
+                "bbox": (382932.0, 6743442.0, 474394.0, 6833996.0),
+            }
+        },
         11: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    434480.3000000837,
-                    6459163.500002107,
-                    540666.4000000486,
-                    6562343.900001808,
-                ),
                 "coordinates": [
                     [
                         [459784.0, 6545825.0],
@@ -6922,17 +7211,12 @@ geolayer_fr_dept_geometry_only = {
                         [459784.0, 6545825.0],
                     ]
                 ],
+                "bbox": (434480.0, 6459164.0, 540666.0, 6562344.0),
             }
         },
         12: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    343011.6000000426,
-                    6826524.800001056,
-                    423497.90000004787,
-                    6969661.300000665,
-                ),
                 "coordinates": [
                     [
                         [417723.0, 6857101.0],
@@ -6991,17 +7275,12 @@ geolayer_fr_dept_geometry_only = {
                         [417723.0, 6857101.0],
                     ]
                 ],
+                "bbox": (343012.0, 6826525.0, 423498.0, 6969661.0),
             }
         },
         13: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    587215.6000000172,
-                    6818024.90000106,
-                    643162.6000000093,
-                    6887345.000000862,
-                ),
                 "coordinates": [
                     [
                         [590236.0, 6872273.0],
@@ -7035,17 +7314,12 @@ geolayer_fr_dept_geometry_only = {
                         [590236.0, 6872273.0],
                     ]
                 ],
+                "bbox": (587216.0, 6818025.0, 643163.0, 6887345.0),
             }
         },
         14: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    904021.0999999507,
-                    6611179.900001672,
-                    1006570.4999999271,
-                    6724946.800001346,
-                ),
                 "coordinates": [
                     [
                         [986155.0, 6724947.0],
@@ -7099,17 +7373,12 @@ geolayer_fr_dept_geometry_only = {
                         [986155.0, 6724947.0],
                     ]
                 ],
+                "bbox": (904021.0, 6611180.0, 1006570.0, 6724947.0),
             }
         },
         15: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    838676.7999999775,
-                    6816262.700001069,
-                    906432.9999999686,
-                    6949056.900000696,
-                ),
                 "coordinates": [
                     [
                         [904250.0, 6825381.0],
@@ -7162,17 +7431,12 @@ geolayer_fr_dept_geometry_only = {
                         [904250.0, 6825381.0],
                     ]
                 ],
+                "bbox": (838677.0, 6816263.0, 906433.0, 6949057.0),
             }
         },
         16: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    361697.30000012426,
-                    6349285.200002406,
-                    486169.1000000766,
-                    6505244.800001987,
-                ),
                 "coordinates": [
                     [
                         [486169.0, 6410676.0],
@@ -7242,17 +7506,12 @@ geolayer_fr_dept_geometry_only = {
                         [486169.0, 6410676.0],
                     ]
                 ],
+                "bbox": (361697.0, 6349285.0, 486169.0, 6505245.0),
             }
         },
         17: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    396867.2000000489,
-                    6857101.400000965,
-                    512505.0000000287,
-                    6928957.800000754,
-                ),
                 "coordinates": [
                     [
                         [503908.0, 6928958.0],
@@ -7303,17 +7562,12 @@ geolayer_fr_dept_geometry_only = {
                         [503908.0, 6928958.0],
                     ]
                 ],
+                "bbox": (396867.0, 6857101.0, 512505.0, 6928958.0),
             }
         },
         18: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    878315.099999967,
-                    6752777.700001265,
-                    1011125.3999999412,
-                    6831653.50000104,
-                ),
                 "coordinates": [
                     [
                         [915394.0, 6762341.0],
@@ -7368,17 +7622,12 @@ geolayer_fr_dept_geometry_only = {
                         [915394.0, 6762341.0],
                     ]
                 ],
+                "bbox": (878315.0, 6752778.0, 1011125.0, 6831654.0),
             }
         },
         19: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    607114.3000000231,
-                    6591411.800001717,
-                    706033.1999999984,
-                    6725640.400001325,
-                ),
                 "coordinates": [
                     [
                         [642856.0, 6724786.0],
@@ -7444,17 +7693,12 @@ geolayer_fr_dept_geometry_only = {
                         [642856.0, 6724786.0],
                     ]
                 ],
+                "bbox": (607114.0, 6591412.0, 706033.0, 6725640.0),
             }
         },
         20: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    768276.2999999755,
-                    6352552.800002385,
-                    848816.399999948,
-                    6475559.3000020515,
-                ),
                 "coordinates": [
                     [
                         [779411.0, 6373918.0],
@@ -7499,18 +7743,77 @@ geolayer_fr_dept_geometry_only = {
                         [779411.0, 6373918.0],
                     ]
                 ],
+                "bbox": (768276.0, 6352553.0, 848816.0, 6475559.0),
             }
         },
-        21: feature_dpt_geometry_only_b,
+        21: {
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [776081.0, 6923412.0],
+                        [775403.0, 6934852.0],
+                        [777906.0, 6941851.0],
+                        [774574.0, 6946610.0],
+                        [779463.0, 6948255.0],
+                        [781387.0, 6953785.0],
+                        [790134.0, 6962730.0],
+                        [787172.0, 6965431.0],
+                        [789845.0, 6973793.0],
+                        [788558.0, 6985051.0],
+                        [781905.0, 6987282.0],
+                        [778060.0, 6986162.0],
+                        [770359.0, 6988977.0],
+                        [766237.0, 6992385.0],
+                        [753505.0, 6995276.0],
+                        [751253.0, 6997000.0],
+                        [744014.0, 6992056.0],
+                        [739058.0, 6995179.0],
+                        [735248.0, 6991264.0],
+                        [725313.0, 6993104.0],
+                        [720100.0, 6990781.0],
+                        [716534.0, 6992565.0],
+                        [712391.0, 6990404.0],
+                        [713833.0, 6986563.0],
+                        [708480.0, 6979518.0],
+                        [705667.0, 6969289.0],
+                        [708546.0, 6956332.0],
+                        [707064.0, 6950845.0],
+                        [709520.0, 6938240.0],
+                        [706939.0, 6934901.0],
+                        [711648.0, 6928031.0],
+                        [706805.0, 6926038.0],
+                        [706929.0, 6919738.0],
+                        [698137.0, 6911415.0],
+                        [701957.0, 6908433.0],
+                        [704672.0, 6899225.0],
+                        [710189.0, 6894765.0],
+                        [705248.0, 6890863.0],
+                        [712067.0, 6888882.0],
+                        [712559.0, 6879371.0],
+                        [722321.0, 6872132.0],
+                        [724211.0, 6867685.0],
+                        [729581.0, 6862815.0],
+                        [735603.0, 6861428.0],
+                        [738742.0, 6868146.0],
+                        [744067.0, 6871735.0],
+                        [747254.0, 6882494.0],
+                        [743801.0, 6891376.0],
+                        [745398.0, 6894771.0],
+                        [751361.0, 6898188.0],
+                        [747051.0, 6913033.0],
+                        [761575.0, 6918670.0],
+                        [767112.0, 6923360.0],
+                        [775242.0, 6918312.0],
+                        [776081.0, 6923412.0],
+                    ]
+                ],
+                "bbox": (698137.0, 6861428.0, 790134.0, 6997000.0),
+            }
+        },
         22: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    314107.40000015876,
-                    6194685.200002778,
-                    457776.50000009924,
-                    6283529.400002572,
-                ),
                 "coordinates": [
                     [
                         [334283.0, 6280551.0],
@@ -7573,17 +7876,12 @@ geolayer_fr_dept_geometry_only = {
                         [334283.0, 6280551.0],
                     ]
                 ],
+                "bbox": (314107.0, 6194685.0, 457777.0, 6283529.0),
             }
         },
         23: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    518605.20000003977,
-                    6677557.600001468,
-                    642856.0000000128,
-                    6782681.400001166,
-                ),
                 "coordinates": [
                     [
                         [642856.0, 6724786.0],
@@ -7641,17 +7939,12 @@ geolayer_fr_dept_geometry_only = {
                         [642856.0, 6724786.0],
                     ]
                 ],
+                "bbox": (518605.0, 6677558.0, 642856.0, 6782681.0),
             }
         },
         24: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    909643.199999973,
-                    6833381.500001036,
-                    1038623.699999949,
-                    6939384.60000073,
-                ),
                 "coordinates": [
                     [
                         [1001023.0, 6834020.0],
@@ -7724,17 +8017,12 @@ geolayer_fr_dept_geometry_only = {
                         [1001023.0, 6834020.0],
                     ]
                 ],
+                "bbox": (909643.0, 6833382.0, 1038624.0, 6939385.0),
             }
         },
         25: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    464624.4000000593,
-                    6554736.200001831,
-                    562772.8000000388,
-                    6677880.4000014765,
-                ),
                 "coordinates": [
                     [
                         [483517.0, 6558927.0],
@@ -7796,17 +8084,12 @@ geolayer_fr_dept_geometry_only = {
                         [483517.0, 6558927.0],
                     ]
                 ],
+                "bbox": (464624.0, 6554736.0, 562773.0, 6677880.0),
             }
         },
         26: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    460931.20000008226,
-                    6388334.100002295,
-                    577773.9000000425,
-                    6515544.000001942,
-                ),
                 "coordinates": [
                     [
                         [515635.0, 6515544.0],
@@ -7865,17 +8148,12 @@ geolayer_fr_dept_geometry_only = {
                         [515635.0, 6515544.0],
                     ]
                 ],
+                "bbox": (460931.0, 6388334.0, 577774.0, 6515544.0),
             }
         },
         27: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    871407.6999999562,
-                    6576892.300001767,
-                    944366.999999935,
-                    6692352.700001431,
-                ),
                 "coordinates": [
                     [
                         [877344.0, 6596683.0],
@@ -7930,17 +8208,12 @@ geolayer_fr_dept_geometry_only = {
                         [877344.0, 6596683.0],
                     ]
                 ],
+                "bbox": (871408.0, 6576892.0, 944367.0, 6692353.0),
             }
         },
         28: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    519117.00000006985,
-                    6298479.3000025265,
-                    619220.100000031,
-                    6366276.5000023525,
-                ),
                 "coordinates": [
                     [
                         [610874.0, 6360746.0],
@@ -7989,17 +8262,12 @@ geolayer_fr_dept_geometry_only = {
                         [610874.0, 6360746.0],
                     ]
                 ],
+                "bbox": (519117.0, 6298479.0, 619220.0, 6366277.0),
             }
         },
         29: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    374866.6000000779,
-                    6660135.3000015365,
-                    491930.9000000467,
-                    6754022.100001265,
-                ),
                 "coordinates": [
                     [
                         [404251.0, 6660135.0],
@@ -8065,17 +8333,12 @@ geolayer_fr_dept_geometry_only = {
                         [404251.0, 6660135.0],
                     ]
                 ],
+                "bbox": (374867.0, 6660135.0, 491931.0, 6754022.0),
             }
         },
         30: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    798995.1999999703,
-                    6485556.600002024,
-                    865784.4999999475,
-                    6579430.300001755,
-                ),
                 "coordinates": [
                     [
                         [863140.0, 6525920.0],
@@ -8117,17 +8380,12 @@ geolayer_fr_dept_geometry_only = {
                         [863140.0, 6525920.0],
                     ]
                 ],
+                "bbox": (798995.0, 6485557.0, 865784.0, 6579430.0),
             }
         },
         31: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    503908.00000002584,
-                    6843337.50000099,
-                    610930.7000000123,
-                    6933754.900000739,
-                ),
                 "coordinates": [
                     [
                         [606642.0, 6924066.0],
@@ -8183,17 +8441,12 @@ geolayer_fr_dept_geometry_only = {
                         [606642.0, 6924066.0],
                     ]
                 ],
+                "bbox": (503908.0, 6843338.0, 610931.0, 6933755.0),
             }
         },
         32: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    607709.4000000342,
-                    6288228.600002549,
-                    736139.9999999859,
-                    6426924.700002184,
-                ),
                 "coordinates": [
                     [
                         [619220.0, 6339455.0],
@@ -8257,17 +8510,12 @@ geolayer_fr_dept_geometry_only = {
                         [619220.0, 6339455.0],
                     ]
                 ],
+                "bbox": (607709.0, 6288229.0, 736140.0, 6426925.0),
             }
         },
         33: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    574729.8000000368,
-                    6509220.700001954,
-                    668605.1000000095,
-                    6592907.500001715,
-                ),
                 "coordinates": [
                     [
                         [636090.0, 6591904.0],
@@ -8313,17 +8561,12 @@ geolayer_fr_dept_geometry_only = {
                         [636090.0, 6591904.0],
                     ]
                 ],
+                "bbox": (574730.0, 6509221.0, 668605.0, 6592908.0),
             }
         },
         34: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    589164.5000000226,
-                    6709782.20000137,
-                    709584.899999998,
-                    6802433.8000011025,
-                ),
                 "coordinates": [
                     [
                         [695265.0, 6784783.0],
@@ -8381,17 +8624,12 @@ geolayer_fr_dept_geometry_only = {
                         [695265.0, 6784783.0],
                     ]
                 ],
+                "bbox": (589165.0, 6709782.0, 709585.0, 6802434.0),
             }
         },
         35: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    878352.0999999599,
-                    6687710.700001444,
-                    986155.499999935,
-                    6772821.300001199,
-                ),
                 "coordinates": [
                     [
                         [986052.0, 6752778.0],
@@ -8445,17 +8683,12 @@ geolayer_fr_dept_geometry_only = {
                         [986052.0, 6752778.0],
                     ]
                 ],
+                "bbox": (878352.0, 6687711.0, 986155.0, 6772821.0),
             }
         },
         36: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    652488.5000000148,
-                    6465307.100002078,
-                    776221.1999999749,
-                    6572856.000001771,
-                ),
                 "coordinates": [
                     [
                         [753779.0, 6537018.0],
@@ -8511,17 +8744,12 @@ geolayer_fr_dept_geometry_only = {
                         [753779.0, 6537018.0],
                     ]
                 ],
+                "bbox": (652489.0, 6465307.0, 776221.0, 6572856.0),
             }
         },
         37: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    583816.2000000454,
-                    6255615.400002628,
-                    694795.5000000021,
-                    6344664.200002406,
-                ),
                 "coordinates": [
                     [
                         [583992.0, 6314318.0],
@@ -8576,17 +8804,12 @@ geolayer_fr_dept_geometry_only = {
                         [583992.0, 6314318.0],
                     ]
                 ],
+                "bbox": (583816.0, 6255615.0, 694796.0, 6344664.0),
             }
         },
         38: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    487453.2000000271,
-                    6907663.900000811,
-                    612313.8000000101,
-                    6997484.700000563,
-                ),
                 "coordinates": [
                     [
                         [612314.0, 6962826.0],
@@ -8630,17 +8853,12 @@ geolayer_fr_dept_geometry_only = {
                         [612314.0, 6962826.0],
                     ]
                 ],
+                "bbox": (487453.0, 6907664.0, 612314.0, 6997485.0),
             }
         },
         39: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    822210.4999999779,
-                    6725365.600001331,
-                    915393.7999999551,
-                    6844875.900000985,
-                ),
                 "coordinates": [
                     [
                         [823302.0, 6827043.0],
@@ -8699,17 +8917,12 @@ geolayer_fr_dept_geometry_only = {
                         [823302.0, 6827043.0],
                     ]
                 ],
+                "bbox": (822210.0, 6725366.0, 915394.0, 6844876.0),
             }
         },
         40: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    726344.2999999899,
-                    6263118.800002612,
-                    847769.4999999425,
-                    6373918.100002329,
-                ),
                 "coordinates": [
                     [
                         [831641.0, 6353746.0],
@@ -8771,17 +8984,12 @@ geolayer_fr_dept_geometry_only = {
                         [831641.0, 6353746.0],
                     ]
                 ],
+                "bbox": (726344.0, 6263119.0, 847769.0, 6373918.0),
             }
         },
         41: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    990508.299999954,
-                    6789869.300001165,
-                    1081448.299999941,
-                    6895577.800000864,
-                ),
                 "coordinates": [
                     [
                         [1011125.0, 6809400.0],
@@ -8836,17 +9044,12 @@ geolayer_fr_dept_geometry_only = {
                         [1011125.0, 6809400.0],
                     ]
                 ],
+                "bbox": (990508.0, 6789869.0, 1081448.0, 6895578.0),
             }
         },
         42: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    593467.3000000443,
-                    6174169.900002814,
-                    719561.0999999918,
-                    6262595.80000261,
-                ),
                 "coordinates": [
                     [
                         [719561.0, 6234874.0],
@@ -8901,17 +9104,12 @@ geolayer_fr_dept_geometry_only = {
                         [719561.0, 6234874.0],
                     ]
                 ],
+                "bbox": (593467.0, 6174170.0, 719561.0, 6262596.0),
             }
         },
         43: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    655720.9000000084,
-                    6780535.000001167,
-                    740951.9999999929,
-                    6890862.900000851,
-                ),
                 "coordinates": [
                     [
                         [695265.0, 6784783.0],
@@ -8960,17 +9158,12 @@ geolayer_fr_dept_geometry_only = {
                         [695265.0, 6784783.0],
                     ]
                 ],
+                "bbox": (655721.0, 6780535.0, 740952.0, 6890863.0),
             }
         },
         44: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    583879.5000000115,
-                    6942514.300000707,
-                    713832.6999999986,
-                    7030025.100000476,
-                ),
                 "coordinates": [
                     [
                         [706470.0, 6995042.0],
@@ -9022,17 +9215,12 @@ geolayer_fr_dept_geometry_only = {
                         [706470.0, 6995042.0],
                     ]
                 ],
+                "bbox": (583880.0, 6942514.0, 713833.0, 7030025.0),
             }
         },
         45: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    708104.1999999973,
-                    6405343.300002245,
-                    816369.7999999607,
-                    6481030.400002034,
-                ),
                 "coordinates": [
                     [
                         [708104.0, 6472781.0],
@@ -9081,17 +9269,12 @@ geolayer_fr_dept_geometry_only = {
                         [708104.0, 6472781.0],
                     ]
                 ],
+                "bbox": (708104.0, 6405343.0, 816370.0, 6481030.0),
             }
         },
         46: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    732040.0999999946,
-                    6824301.40000104,
-                    848914.8999999773,
-                    6923412.200000763,
-                ),
                 "coordinates": [
                     [
                         [776081.0, 6923412.0],
@@ -9150,17 +9333,12 @@ geolayer_fr_dept_geometry_only = {
                         [776081.0, 6923412.0],
                     ]
                 ],
+                "bbox": (732040.0, 6824301.0, 848915.0, 6923412.0),
             }
         },
         47: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    428150.0000001159,
-                    6178840.6000028085,
-                    506455.20000008016,
-                    6283050.700002572,
-                ),
                 "coordinates": [
                     [
                         [428954.0, 6200122.0],
@@ -9209,17 +9387,12 @@ geolayer_fr_dept_geometry_only = {
                         [428954.0, 6200122.0],
                     ]
                 ],
+                "bbox": (428150.0, 6178841.0, 506455.0, 6283051.0),
             }
         },
         48: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    541672.6000000585,
-                    6348642.700002397,
-                    637121.800000023,
-                    6439627.500002151,
-                ),
                 "coordinates": [
                     [
                         [547193.0, 6388334.0],
@@ -9261,17 +9434,12 @@ geolayer_fr_dept_geometry_only = {
                         [547193.0, 6388334.0],
                     ]
                 ],
+                "bbox": (541673.0, 6348643.0, 637122.0, 6439628.0),
             }
         },
         49: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    899977.8999999232,
-                    6293054.100002545,
-                    1014122.199999877,
-                    6403290.200002269,
-                ),
                 "coordinates": [
                     [
                         [992638.0, 6305621.0],
@@ -9334,17 +9502,12 @@ geolayer_fr_dept_geometry_only = {
                         [992638.0, 6305621.0],
                     ]
                 ],
+                "bbox": (899978.0, 6293054.0, 1014122.0, 6403290.0),
             }
         },
         50: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    442127.900000055,
-                    6722018.100001343,
-                    542578.400000031,
-                    6823412.100001052,
-                ),
                 "coordinates": [
                     [
                         [521086.0, 6735350.0],
@@ -9396,18 +9559,88 @@ geolayer_fr_dept_geometry_only = {
                         [521086.0, 6735350.0],
                     ]
                 ],
+                "bbox": (442128.0, 6722018.0, 542578.0, 6823412.0),
             }
         },
-        51: feature_dpt_geometry_only_d,
+        51: {
+            "geometry": {
+                "type": "MultiPolygon",
+                "coordinates": [
+                    [
+                        [
+                            [229520.0, 6710085.0],
+                            [240383.0, 6704696.0],
+                            [240163.0, 6708285.0],
+                            [235835.0, 6713741.0],
+                            [229006.0, 6716339.0],
+                            [229520.0, 6710085.0],
+                        ]
+                    ],
+                    [
+                        [
+                            [212687.0, 6770001.0],
+                            [211559.0, 6762660.0],
+                            [216528.0, 6752538.0],
+                            [224759.0, 6753321.0],
+                            [234540.0, 6747533.0],
+                            [234220.0, 6745025.0],
+                            [240082.0, 6736634.0],
+                            [251238.0, 6736509.0],
+                            [260889.0, 6740570.0],
+                            [266327.0, 6740184.0],
+                            [271833.0, 6736526.0],
+                            [269308.0, 6731426.0],
+                            [263161.0, 6733044.0],
+                            [258643.0, 6731063.0],
+                            [263631.0, 6725691.0],
+                            [274085.0, 6728424.0],
+                            [283689.0, 6728526.0],
+                            [290663.0, 6724762.0],
+                            [288997.0, 6719519.0],
+                            [300067.0, 6720583.0],
+                            [315995.0, 6726944.0],
+                            [317487.0, 6738014.0],
+                            [315562.0, 6748257.0],
+                            [318803.0, 6749864.0],
+                            [322365.0, 6758359.0],
+                            [317839.0, 6765781.0],
+                            [320890.0, 6769878.0],
+                            [317014.0, 6776765.0],
+                            [309516.0, 6779524.0],
+                            [306739.0, 6782705.0],
+                            [310549.0, 6787938.0],
+                            [306966.0, 6794650.0],
+                            [300637.0, 6793781.0],
+                            [298204.0, 6799128.0],
+                            [291749.0, 6798375.0],
+                            [285132.0, 6789099.0],
+                            [280665.0, 6785525.0],
+                            [277875.0, 6787107.0],
+                            [279762.0, 6794931.0],
+                            [270150.0, 6795768.0],
+                            [252150.0, 6805897.0],
+                            [246074.0, 6807146.0],
+                            [242780.0, 6802066.0],
+                            [233945.0, 6800703.0],
+                            [229439.0, 6804532.0],
+                            [212675.0, 6807535.0],
+                            [202658.0, 6804638.0],
+                            [202166.0, 6798131.0],
+                            [205220.0, 6785800.0],
+                            [211608.0, 6786141.0],
+                            [216607.0, 6782805.0],
+                            [223352.0, 6780867.0],
+                            [221788.0, 6771592.0],
+                            [212687.0, 6770001.0],
+                        ]
+                    ],
+                ],
+                "bbox": (202166.0, 6704696.0, 322365.0, 6807535.0),
+            }
+        },
         52: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    534094.1000000313,
-                    6762847.800001221,
-                    625387.4000000142,
-                    6872272.800000905,
-                ),
                 "coordinates": [
                     [
                         [539112.0, 6843338.0],
@@ -9456,17 +9689,12 @@ geolayer_fr_dept_geometry_only = {
                         [539112.0, 6843338.0],
                     ]
                 ],
+                "bbox": (534094.0, 6762848.0, 625387.0, 6872273.0),
             }
         },
         53: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    1159341.799999797,
-                    6050135.700003077,
-                    1233465.899999756,
-                    6158598.900002873,
-                ),
                 "coordinates": [
                     [
                         [1232225.0, 6105798.0],
@@ -9517,17 +9745,12 @@ geolayer_fr_dept_geometry_only = {
                         [1232225.0, 6105798.0],
                     ]
                 ],
+                "bbox": (1159342.0, 6050136.0, 1233466.0, 6158599.0),
             }
         },
         54: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    878534.0999999767,
-                    6809622.900001093,
-                    1004384.8999999457,
-                    6942685.000000716,
-                ),
                 "coordinates": [
                     [
                         [879041.0, 6935896.0],
@@ -9591,17 +9814,12 @@ geolayer_fr_dept_geometry_only = {
                         [879041.0, 6935896.0],
                     ]
                 ],
+                "bbox": (878534.0, 6809623.0, 1004385.0, 6942685.0),
             }
         },
         55: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    414934.20000005106,
-                    6790042.700001144,
-                    549859.0000000268,
-                    6877306.500000899,
-                ),
                 "coordinates": [
                     [
                         [510545.0, 6875400.0],
@@ -9663,17 +9881,12 @@ geolayer_fr_dept_geometry_only = {
                         [510545.0, 6875400.0],
                     ]
                 ],
+                "bbox": (414934.0, 6790043.0, 549859.0, 6877307.0),
             }
         },
         56: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    833932.999999959,
-                    6504924.000001975,
-                    943609.5999999304,
-                    6603737.100001686,
-                ),
                 "coordinates": [
                     [
                         [877344.0, 6596683.0],
@@ -9730,17 +9943,12 @@ geolayer_fr_dept_geometry_only = {
                         [877344.0, 6596683.0],
                     ]
                 ],
+                "bbox": (833933.0, 6504924.0, 943610.0, 6603737.0),
             }
         },
         57: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    522873.2000000755,
-                    6164532.000002834,
-                    632373.2000000293,
-                    6247681.500002648,
-                ),
                 "coordinates": [
                     [
                         [524704.0, 6194181.0],
@@ -9793,17 +10001,12 @@ geolayer_fr_dept_geometry_only = {
                         [524704.0, 6194181.0],
                     ]
                 ],
+                "bbox": (522873.0, 6164532.0, 632373.0, 6247682.0),
             }
         },
         58: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    560988.4000000468,
-                    6426078.100002187,
-                    663287.6000000116,
-                    6517796.40000193,
-                ),
                 "coordinates": [
                     [
                         [563452.0, 6484264.0],
@@ -9855,17 +10058,12 @@ geolayer_fr_dept_geometry_only = {
                         [563452.0, 6484264.0],
                     ]
                 ],
+                "bbox": (560988.0, 6426078.0, 663288.0, 6517796.0),
             }
         },
         59: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    987690.6999999384,
-                    6711033.600001389,
-                    1044907.7999999225,
-                    6809400.400001105,
-                ),
                 "coordinates": [
                     [
                         [987691.0, 6753958.0],
@@ -9906,17 +10104,12 @@ geolayer_fr_dept_geometry_only = {
                         [987691.0, 6753958.0],
                     ]
                 ],
+                "bbox": (987691.0, 6711034.0, 1044908.0, 6809400.0),
             }
         },
         60: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    476861.20000005513,
-                    6629764.700001611,
-                    576079.4000000309,
-                    6735350.200001305,
-                ),
                 "coordinates": [
                     [
                         [573297.0, 6677558.0],
@@ -9967,17 +10160,12 @@ geolayer_fr_dept_geometry_only = {
                         [573297.0, 6677558.0],
                     ]
                 ],
+                "bbox": (476861.0, 6629765.0, 576079.0, 6735350.0),
             }
         },
         61: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    634421.5000000035,
-                    6986161.900000591,
-                    788005.7999999913,
-                    7110430.10000027,
-                ),
                 "coordinates": [
                     [
                         [634422.0, 7101577.0],
@@ -10054,17 +10242,12 @@ geolayer_fr_dept_geometry_only = {
                         [634422.0, 7101577.0],
                     ]
                 ],
+                "bbox": (634422.0, 6986162.0, 788006.0, 7110430.0),
             }
         },
         62: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    981470.1999999387,
-                    6711078.800001388,
-                    1010785.5999999286,
-                    6753957.700001263,
-                ),
                 "coordinates": [
                     [
                         [1010786.0, 6719537.0],
@@ -10087,17 +10270,12 @@ geolayer_fr_dept_geometry_only = {
                         [1010786.0, 6719537.0],
                     ]
                 ],
+                "bbox": (981470.0, 6711079.0, 1010786.0, 6753958.0),
             }
         },
         63: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    282805.7000000984,
-                    6649967.800001572,
-                    402393.3000000701,
-                    6756672.500001258,
-                ),
                 "coordinates": [
                     [
                         [382163.0, 6750361.0],
@@ -10160,17 +10338,12 @@ geolayer_fr_dept_geometry_only = {
                         [382163.0, 6750361.0],
                     ]
                 ],
+                "bbox": (282806.0, 6649968.0, 402393.0, 6756673.0),
             }
         },
         64: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    689262.3000000024,
-                    6692939.9000014225,
-                    799826.7999999784,
-                    6810077.50000108,
-                ),
                 "coordinates": [
                     [
                         [698236.0, 6718784.0],
@@ -10235,17 +10408,12 @@ geolayer_fr_dept_geometry_only = {
                         [698236.0, 6718784.0],
                     ]
                 ],
+                "bbox": (689262.0, 6692940.0, 799827.0, 6810078.0),
             }
         },
         65: {
             "geometry": {
                 "type": "MultiPolygon",
-                "bbox": (
-                    306739.2000000799,
-                    6738013.600001321,
-                    400464.5000000602,
-                    6855953.00000098,
-                ),
                 "coordinates": [
                     [
                         [
@@ -10312,17 +10480,12 @@ geolayer_fr_dept_geometry_only = {
                         ]
                     ],
                 ],
+                "bbox": (306739.0, 6738014.0, 400465.0, 6855953.0),
             }
         },
         66: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    334282.70000014844,
-                    6275534.700002595,
-                    470768.600000088,
-                    6389853.100002306,
-                ),
                 "coordinates": [
                     [
                         [334283.0, 6280551.0],
@@ -10382,17 +10545,12 @@ geolayer_fr_dept_geometry_only = {
                         [334283.0, 6280551.0],
                     ]
                 ],
+                "bbox": (334283.0, 6275535.0, 470769.0, 6389853.0),
             }
         },
         67: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    124277.10000010568,
-                    6761104.000001276,
-                    223352.10000009876,
-                    6867490.700000975,
-                ),
                 "coordinates": [
                     [
                         [210124.0, 6860562.0],
@@ -10460,17 +10618,12 @@ geolayer_fr_dept_geometry_only = {
                         [210124.0, 6860562.0],
                     ]
                 ],
+                "bbox": (124277.0, 6761104.0, 223352.0, 6867491.0),
             }
         },
         68: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    916991.9999999349,
-                    6514709.9000019515,
-                    1013274.7999999039,
-                    6596473.600001719,
-                ),
                 "coordinates": [
                     [
                         [995359.0, 6526975.0],
@@ -10520,17 +10673,12 @@ geolayer_fr_dept_geometry_only = {
                         [995359.0, 6526975.0],
                     ]
                 ],
+                "bbox": (916992.0, 6514710.0, 1013275.0, 6596474.0),
             }
         },
         69: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    605400.9000000112,
-                    6884542.30000087,
-                    711647.6999999984,
-                    6962826.200000654,
-                ),
                 "coordinates": [
                     [
                         [605624.0, 6904387.0],
@@ -10585,18 +10733,49 @@ geolayer_fr_dept_geometry_only = {
                         [605624.0, 6904387.0],
                     ]
                 ],
+                "bbox": (605401.0, 6884542.0, 711648.0, 6962826.0),
             }
         },
-        70: feature_dpt_geometry_only_c,
+        70: {
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [598361.0, 6887345.0],
+                        [603102.0, 6887292.0],
+                        [606678.0, 6883543.0],
+                        [614076.0, 6886919.0],
+                        [622312.0, 6880731.0],
+                        [628641.0, 6878089.0],
+                        [633062.0, 6879807.0],
+                        [641836.0, 6872490.0],
+                        [641404.0, 6867928.0],
+                        [648071.0, 6872567.0],
+                        [653619.0, 6875101.0],
+                        [660416.0, 6872923.0],
+                        [667303.0, 6878971.0],
+                        [670084.0, 6886723.0],
+                        [659205.0, 6894147.0],
+                        [652314.0, 6895981.0],
+                        [649761.0, 6898738.0],
+                        [645465.0, 6895048.0],
+                        [633020.0, 6901508.0],
+                        [626847.0, 6897876.0],
+                        [618689.0, 6896449.0],
+                        [612180.0, 6899061.0],
+                        [608283.0, 6898554.0],
+                        [605624.0, 6904387.0],
+                        [603501.0, 6902160.0],
+                        [601892.0, 6893098.0],
+                        [598361.0, 6887345.0],
+                    ]
+                ],
+                "bbox": (598361.0, 6867928.0, 670084.0, 6904387.0),
+            }
+        },
         71: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    690449.1000000023,
-                    6617690.400001641,
-                    793165.4999999772,
-                    6720847.300001339,
-                ),
                 "coordinates": [
                     [
                         [783517.0, 6693799.0],
@@ -10660,17 +10839,12 @@ geolayer_fr_dept_geometry_only = {
                         [783517.0, 6693799.0],
                     ]
                 ],
+                "bbox": (690449.0, 6617690.0, 793165.0, 6720847.0),
             }
         },
         72: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    780392.7999999812,
-                    6648014.700001555,
-                    890264.8999999544,
-                    6771079.900001195,
-                ),
                 "coordinates": [
                     [
                         [871408.0, 6655745.0],
@@ -10730,17 +10904,12 @@ geolayer_fr_dept_geometry_only = {
                         [871408.0, 6655745.0],
                     ]
                 ],
+                "bbox": (780393.0, 6648015.0, 890265.0, 6771080.0),
             }
         },
         73: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    620310.8000000145,
-                    6798947.800001114,
-                    668471.5000000054,
-                    6853168.000000958,
-                ),
                 "coordinates": [
                     [
                         [643163.0, 6853168.0],
@@ -10769,17 +10938,12 @@ geolayer_fr_dept_geometry_only = {
                         [643163.0, 6853168.0],
                     ]
                 ],
+                "bbox": (620311.0, 6798948.0, 668472.0, 6853168.0),
             }
         },
         74: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    404250.7000000758,
-                    6545825.20000186,
-                    485042.7000000638,
-                    6672433.600001494,
-                ),
                 "coordinates": [
                     [
                         [483517.0, 6558927.0],
@@ -10839,17 +11003,12 @@ geolayer_fr_dept_geometry_only = {
                         [483517.0, 6558927.0],
                     ]
                 ],
+                "bbox": (404251.0, 6545825.0, 485043.0, 6672434.0),
             }
         },
         75: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    210123.50000008388,
-                    6785524.900001191,
-                    337450.2000000646,
-                    6881072.500000926,
-                ),
                 "coordinates": [
                     [
                         [306966.0, 6794650.0],
@@ -10906,17 +11065,12 @@ geolayer_fr_dept_geometry_only = {
                         [306966.0, 6794650.0],
                     ]
                 ],
+                "bbox": (210124.0, 6785525.0, 337450.0, 6881073.0),
             }
         },
         76: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    644783.7000000156,
-                    6537017.500001875,
-                    776585.8999999785,
-                    6633748.500001593,
-                ),
                 "coordinates": [
                     [
                         [702446.0, 6632753.0],
@@ -10978,17 +11132,12 @@ geolayer_fr_dept_geometry_only = {
                         [702446.0, 6632753.0],
                     ]
                 ],
+                "bbox": (644784.0, 6537018.0, 776586.0, 6633749.0),
             }
         },
         77: {
             "geometry": {
                 "type": "MultiPolygon",
-                "bbox": (
-                    350493.90000010264,
-                    6448234.400002138,
-                    464807.40000008,
-                    6591808.800001736,
-                ),
                 "coordinates": [
                     [
                         [
@@ -11077,17 +11226,12 @@ geolayer_fr_dept_geometry_only = {
                         ]
                     ],
                 ],
+                "bbox": (350494.0, 6448234.0, 464807.0, 6591809.0),
             }
         },
         78: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    626128.5000000258,
-                    6391030.700002284,
-                    728488.39999999,
-                    6486680.300002018,
-                ),
                 "coordinates": [
                     [
                         [728488.0, 6430309.0],
@@ -11144,17 +11288,12 @@ geolayer_fr_dept_geometry_only = {
                         [728488.0, 6430309.0],
                     ]
                 ],
+                "bbox": (626129.0, 6391031.0, 728488.0, 6486680.0),
             }
         },
         79: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    662679.3000000154,
-                    6234873.500002678,
-                    796379.4999999614,
-                    6319158.60000247,
-                ),
                 "coordinates": [
                     [
                         [664821.0, 6258302.0],
@@ -11207,17 +11346,12 @@ geolayer_fr_dept_geometry_only = {
                         [664821.0, 6258302.0],
                     ]
                 ],
+                "bbox": (662679.0, 6234874.0, 796379.0, 6319159.0),
             }
         },
         80: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    831613.6999999505,
-                    6338354.700002426,
-                    921862.99999992,
-                    6473590.500002059,
-                ),
                 "coordinates": [
                     [
                         [921863.0, 6404787.0],
@@ -11285,17 +11419,12 @@ geolayer_fr_dept_geometry_only = {
                         [850837.0, 6364673.0],
                     ],
                 ],
+                "bbox": (831614.0, 6338355.0, 921863.0, 6473591.0),
             }
         },
         81: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    595443.1000000458,
-                    6137190.400002889,
-                    714274.8999999937,
-                    6202112.800002751,
-                ),
                 "coordinates": [
                     [
                         [600206.0, 6164532.0],
@@ -11340,17 +11469,12 @@ geolayer_fr_dept_geometry_only = {
                         [600206.0, 6164532.0],
                     ]
                 ],
+                "bbox": (595443.0, 6137190.0, 714275.0, 6202113.0),
             }
         },
         82: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    904448.5999999343,
-                    6445704.300002147,
-                    1027166.6999998918,
-                    6541571.800001871,
-                ),
                 "coordinates": [
                     [
                         [956276.0, 6452799.0],
@@ -11409,17 +11533,12 @@ geolayer_fr_dept_geometry_only = {
                         [956276.0, 6452799.0],
                     ]
                 ],
+                "bbox": (904449.0, 6445704.0, 1027167.0, 6541572.0),
             }
         },
         83: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    892505.1999999284,
-                    6347226.500002407,
-                    1022959.6999998831,
-                    6452798.600002125,
-                ),
                 "coordinates": [
                     [
                         [921863.0, 6404787.0],
@@ -11486,17 +11605,12 @@ geolayer_fr_dept_geometry_only = {
                         [921863.0, 6404787.0],
                     ]
                 ],
+                "bbox": (892505.0, 6347227.0, 1022960.0, 6452799.0),
             }
         },
         84: {
             "geometry": {
                 "type": "MultiPolygon",
-                "bbox": (
-                    831613.6999999505,
-                    6287714.5000025565,
-                    922160.3999999114,
-                    6372214.700002337,
-                ),
                 "coordinates": [
                     [
                         [
@@ -11551,17 +11665,12 @@ geolayer_fr_dept_geometry_only = {
                         ]
                     ],
                 ],
+                "bbox": (831614.0, 6287715.0, 922160.0, 6372215.0),
             }
         },
         85: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    537221.0000000435,
-                    6584255.600001739,
-                    638968.6000000171,
-                    6687210.900001439,
-                ),
                 "coordinates": [
                     [
                         [636090.0, 6591904.0],
@@ -11615,17 +11724,12 @@ geolayer_fr_dept_geometry_only = {
                         [636090.0, 6591904.0],
                     ]
                 ],
+                "bbox": (537221.0, 6584256.0, 638969.0, 6687211.0),
             }
         },
         86: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    1159341.799999797,
-                    6102880.200002988,
-                    1242212.6999997562,
-                    6233783.10000272,
-                ),
                 "coordinates": [
                     [
                         [1232225.0, 6105798.0],
@@ -11671,17 +11775,12 @@ geolayer_fr_dept_geometry_only = {
                         [1232225.0, 6105798.0],
                     ]
                 ],
+                "bbox": (1159342.0, 6102880.0, 1242213.0, 6233783.0),
             }
         },
         87: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    515634.90000005835,
-                    6484264.10000203,
-                    614305.1000000271,
-                    6590222.6000017235,
-                ),
                 "coordinates": [
                     [
                         [563452.0, 6484264.0],
@@ -11732,17 +11831,12 @@ geolayer_fr_dept_geometry_only = {
                         [563452.0, 6484264.0],
                     ]
                 ],
+                "bbox": (515635.0, 6484264.0, 614305.0, 6590223.0),
             }
         },
         88: {
             "geometry": {
                 "type": "MultiPolygon",
-                "bbox": (
-                    297360.00000010285,
-                    6582707.500001765,
-                    428213.4000000774,
-                    6673611.100001499,
-                ),
                 "coordinates": [
                     [
                         [
@@ -11809,17 +11903,12 @@ geolayer_fr_dept_geometry_only = {
                         ]
                     ],
                 ],
+                "bbox": (297360.0, 6582708.0, 428213.0, 6673611.0),
             }
         },
         89: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    916540.6999999128,
-                    6220583.000002719,
-                    1018255.5999998702,
-                    6307147.400002514,
-                ),
                 "coordinates": [
                     [
                         [917346.0, 6234793.0],
@@ -11873,17 +11962,12 @@ geolayer_fr_dept_geometry_only = {
                         [917346.0, 6234793.0],
                     ]
                 ],
+                "bbox": (916541.0, 6220583.0, 1018256.0, 6307147.0),
             }
         },
         90: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    650056.2000000083,
-                    6843626.300000984,
-                    671600.3000000048,
-                    6862430.900000933,
-                ),
                 "coordinates": [
                     [
                         [670056.0, 6856451.0],
@@ -11898,17 +11982,12 @@ geolayer_fr_dept_geometry_only = {
                         [670056.0, 6856451.0],
                     ]
                 ],
+                "bbox": (650056.0, 6843626.0, 671600.0, 6862431.0),
             }
         },
         91: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    637702.2000000101,
-                    6850064.200000968,
-                    650942.200000008,
-                    6872566.900000905,
-                ),
                 "coordinates": [
                     [
                         [650942.0, 6857646.0],
@@ -11924,17 +12003,12 @@ geolayer_fr_dept_geometry_only = {
                         [650942.0, 6857646.0],
                     ]
                 ],
+                "bbox": (637702.0, 6850064.0, 650942.0, 6872567.0),
             }
         },
         92: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    698546.9000000006,
-                    6336169.1000024285,
-                    779410.8999999706,
-                    6430308.600002175,
-                ),
                 "coordinates": [
                     [
                         [698547.0, 6393953.0],
@@ -11980,17 +12054,12 @@ geolayer_fr_dept_geometry_only = {
                         [698547.0, 6393953.0],
                     ]
                 ],
+                "bbox": (698547.0, 6336169.0, 779411.0, 6430309.0),
             }
         },
         93: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    799606.7999999593,
-                    6232742.000002689,
-                    926823.2999999092,
-                    6315433.300002484,
-                ),
                 "coordinates": [
                     [
                         [799607.0, 6263119.0],
@@ -12053,17 +12122,12 @@ geolayer_fr_dept_geometry_only = {
                         [869889.0, 6258065.0],
                     ],
                 ],
+                "bbox": (799607.0, 6232742.0, 926823.0, 6315433.0),
             }
         },
         94: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    643644.0000000091,
-                    6857645.800000944,
-                    657169.1000000068,
-                    6867065.000000917,
-                ),
                 "coordinates": [
                     [
                         [650942.0, 6857646.0],
@@ -12075,17 +12139,12 @@ geolayer_fr_dept_geometry_only = {
                         [650942.0, 6857646.0],
                     ]
                 ],
+                "bbox": (643644.0, 6857646.0, 657169.0, 6867065.0),
             }
         },
         95: {
             "geometry": {
                 "type": "Polygon",
-                "bbox": (
-                    648070.7000000081,
-                    6856451.100000947,
-                    670882.1000000045,
-                    6878970.900000885,
-                ),
                 "coordinates": [
                     [
                         [670056.0, 6856451.0],
@@ -12102,6 +12161,7 @@ geolayer_fr_dept_geometry_only = {
                         [670056.0, 6856451.0],
                     ]
                 ],
+                "bbox": (648071.0, 6856451.0, 670882.0, 6878971.0),
             }
         },
     },
@@ -12109,7 +12169,7 @@ geolayer_fr_dept_geometry_only = {
 
 geolayer_fr_dept_data_only = {
     "metadata": {
-        "fields": geolayer_data_fields_metadata_extract,
+        "fields": geolayer_data_fields_metadata_complete,
         "name": "FRANCE_DPT_GENERALIZE_LAMB93_ROUND_DATA_ONLY",
     },
     "features": {
@@ -12211,152 +12271,896 @@ geolayer_fr_dept_data_only = {
         95: {"attributes": {"CODE_DEPT": "93", "NOM_DEPT": "SEINE-SAINT-DENIS"}},
     },
 }
-geolayer_fr_dept_population = {'metadata': {'name': 'dept_population',
-                                            'fields': {'CODE_DEPT': {'type': 'String', 'width': 2, 'index': 0},
-                                                       'INSEE_REG': {'type': 'String', 'width': 2, 'index': 1},
-                                                       'POPULATION': {'type': 'Integer', 'index': 2},
-                                                       'AREA': {'type': 'Real', 'width': 7, 'precision': 2, 'index': 3},
-                                                       'DENSITY': {'type': 'Real', 'width': 7, 'precision': 2,
-                                                                   'index': 4}}}, 'features': {
-    0: {'attributes': {'CODE_DEPT': '32', 'INSEE_REG': '76', 'POPULATION': 191091, 'AREA': 6304.33, 'DENSITY': 30.31}},
-    1: {'attributes': {'CODE_DEPT': '47', 'INSEE_REG': '75', 'POPULATION': 332842, 'AREA': 5382.87, 'DENSITY': 61.83}},
-    2: {'attributes': {'CODE_DEPT': '38', 'INSEE_REG': '84', 'POPULATION': 1258722, 'AREA': 7868.79,
-                       'DENSITY': 159.96}}, 3: {
-        'attributes': {'CODE_DEPT': '62', 'INSEE_REG': '32', 'POPULATION': 1468018, 'AREA': 6714.14,
-                       'DENSITY': 218.65}},
-    4: {'attributes': {'CODE_DEPT': '08', 'INSEE_REG': '44', 'POPULATION': 273579, 'AREA': 5253.13, 'DENSITY': 52.08}},
-    5: {'attributes': {'CODE_DEPT': '10', 'INSEE_REG': '44', 'POPULATION': 310020, 'AREA': 6021.83, 'DENSITY': 51.48}},
-    6: {'attributes': {'CODE_DEPT': '42', 'INSEE_REG': '84', 'POPULATION': 762941, 'AREA': 4795.85, 'DENSITY': 159.08}},
-    7: {'attributes': {'CODE_DEPT': '06', 'INSEE_REG': '93', 'POPULATION': 1083310, 'AREA': 4291.62,
-                       'DENSITY': 252.42}}, 8: {
-        'attributes': {'CODE_DEPT': '31', 'INSEE_REG': '76', 'POPULATION': 1362672, 'AREA': 6364.82,
-                       'DENSITY': 214.09}},
-    9: {'attributes': {'CODE_DEPT': '71', 'INSEE_REG': '27', 'POPULATION': 553595, 'AREA': 8598.33, 'DENSITY': 64.38}},
-    10: {'attributes': {'CODE_DEPT': '53', 'INSEE_REG': '52', 'POPULATION': 307445, 'AREA': 5208.37, 'DENSITY': 59.03}},
-    11: {
-        'attributes': {'CODE_DEPT': '78', 'INSEE_REG': '11', 'POPULATION': 1438266, 'AREA': 2305.64, 'DENSITY': 623.8}},
-    12: {'attributes': {'CODE_DEPT': '50', 'INSEE_REG': '28', 'POPULATION': 496883, 'AREA': 6015.07, 'DENSITY': 82.61}},
-    13: {'attributes': {'CODE_DEPT': '16', 'INSEE_REG': '75', 'POPULATION': 352335, 'AREA': 5963.54, 'DENSITY': 59.08}},
-    14: {
-        'attributes': {'CODE_DEPT': '25', 'INSEE_REG': '27', 'POPULATION': 539067, 'AREA': 5248.31, 'DENSITY': 102.71}},
-    15: {'attributes': {'CODE_DEPT': '55', 'INSEE_REG': '44', 'POPULATION': 187187, 'AREA': 6233.18, 'DENSITY': 30.03}},
-    16: {'attributes': {'CODE_DEPT': '33', 'INSEE_REG': '75', 'POPULATION': 1583384, 'AREA': 10068.74,
-                        'DENSITY': 157.26}}, 17: {
-        'attributes': {'CODE_DEPT': '14', 'INSEE_REG': '28', 'POPULATION': 694002, 'AREA': 5588.48, 'DENSITY': 124.18}},
-    18: {'attributes': {'CODE_DEPT': '88', 'INSEE_REG': '44', 'POPULATION': 367673, 'AREA': 5891.56, 'DENSITY': 62.41}},
-    19: {'attributes': {'CODE_DEPT': '18', 'INSEE_REG': '24', 'POPULATION': 304256, 'AREA': 7292.67, 'DENSITY': 41.72}},
-    20: {'attributes': {'CODE_DEPT': '07', 'INSEE_REG': '84', 'POPULATION': 325712, 'AREA': 5562.05, 'DENSITY': 58.56}},
-    21: {'attributes': {'CODE_DEPT': '02', 'INSEE_REG': '32', 'POPULATION': 534490, 'AREA': 7418.97, 'DENSITY': 72.04}},
-    22: {'attributes': {'CODE_DEPT': '64', 'INSEE_REG': '75', 'POPULATION': 677309, 'AREA': 7691.6, 'DENSITY': 88.06}},
-    23: {'attributes': {'CODE_DEPT': '41', 'INSEE_REG': '24', 'POPULATION': 331915, 'AREA': 6412.3, 'DENSITY': 51.76}},
-    24: {'attributes': {'CODE_DEPT': '57', 'INSEE_REG': '44', 'POPULATION': 1043522, 'AREA': 6252.63,
-                        'DENSITY': 166.89}},
-    25: {'attributes': {'CODE_DEPT': '86', 'INSEE_REG': '75', 'POPULATION': 436876, 'AREA': 7025.24, 'DENSITY': 62.19}},
-    26: {'attributes': {'CODE_DEPT': '24', 'INSEE_REG': '75', 'POPULATION': 413606, 'AREA': 9209.9, 'DENSITY': 44.91}},
-    27: {'attributes': {'CODE_DEPT': '39', 'INSEE_REG': '27', 'POPULATION': 260188, 'AREA': 5040.63, 'DENSITY': 51.62}},
-    28: {'attributes': {'CODE_DEPT': '82', 'INSEE_REG': '76', 'POPULATION': 258349, 'AREA': 3731.0, 'DENSITY': 69.24}},
-    29: {'attributes': {'CODE_DEPT': '49', 'INSEE_REG': '52', 'POPULATION': 813493, 'AREA': 7161.34, 'DENSITY': 113.6}},
-    30: {'attributes': {'CODE_DEPT': '69', 'INSEE_REG': '84', 'POPULATION': 1843319, 'AREA': 3253.11,
-                        'DENSITY': 566.63}},
-    31: {'attributes': {'CODE_DEPT': '12', 'INSEE_REG': '76', 'POPULATION': 279206, 'AREA': 8770.69, 'DENSITY': 31.83}},
-    32: {'attributes': {'CODE_DEPT': '23', 'INSEE_REG': '75', 'POPULATION': 118638, 'AREA': 5589.16, 'DENSITY': 21.23}},
-    33: {'attributes': {'CODE_DEPT': '45', 'INSEE_REG': '24', 'POPULATION': 678008, 'AREA': 6804.01, 'DENSITY': 99.65}},
-    34: {'attributes': {'CODE_DEPT': '70', 'INSEE_REG': '27', 'POPULATION': 236659, 'AREA': 5382.37, 'DENSITY': 43.97}},
-    35: {'attributes': {'CODE_DEPT': '63', 'INSEE_REG': '84', 'POPULATION': 653742, 'AREA': 8003.1, 'DENSITY': 81.69}},
-    36: {'attributes': {'CODE_DEPT': '81', 'INSEE_REG': '76', 'POPULATION': 387890, 'AREA': 5785.79, 'DENSITY': 67.04}},
-    37: {'attributes': {'CODE_DEPT': '27', 'INSEE_REG': '28', 'POPULATION': 601843, 'AREA': 6035.85, 'DENSITY': 99.71}},
-    38: {'attributes': {'CODE_DEPT': '76', 'INSEE_REG': '28', 'POPULATION': 1254378, 'AREA': 6318.26,
-                        'DENSITY': 198.53}},
-    39: {'attributes': {'CODE_DEPT': '52', 'INSEE_REG': '44', 'POPULATION': 175640, 'AREA': 6249.91, 'DENSITY': 28.1}},
-    40: {
-        'attributes': {'CODE_DEPT': '30', 'INSEE_REG': '76', 'POPULATION': 744178, 'AREA': 5874.71, 'DENSITY': 126.67}},
-    41: {'attributes': {'CODE_DEPT': '67', 'INSEE_REG': '44', 'POPULATION': 1125559, 'AREA': 4796.37,
-                        'DENSITY': 234.67}},
-    42: {'attributes': {'CODE_DEPT': '11', 'INSEE_REG': '76', 'POPULATION': 370260, 'AREA': 6351.35, 'DENSITY': 58.3}},
-    43: {'attributes': {'CODE_DEPT': '77', 'INSEE_REG': '11', 'POPULATION': 1403997, 'AREA': 5924.64,
-                        'DENSITY': 236.98}},
-    44: {'attributes': {'CODE_DEPT': '43', 'INSEE_REG': '84', 'POPULATION': 227283, 'AREA': 4996.58, 'DENSITY': 45.49}},
-    45: {'attributes': {'CODE_DEPT': '51', 'INSEE_REG': '44', 'POPULATION': 568895, 'AREA': 8195.78, 'DENSITY': 69.41}},
-    46: {'attributes': {'CODE_DEPT': '80', 'INSEE_REG': '32', 'POPULATION': 572443, 'AREA': 6206.58, 'DENSITY': 92.23}},
-    47: {'attributes': {'CODE_DEPT': '46', 'INSEE_REG': '76', 'POPULATION': 173828, 'AREA': 5221.64, 'DENSITY': 33.29}},
-    48: {'attributes': {'CODE_DEPT': '65', 'INSEE_REG': '76', 'POPULATION': 228530, 'AREA': 4527.89, 'DENSITY': 50.47}},
-    49: {'attributes': {'CODE_DEPT': '04', 'INSEE_REG': '93', 'POPULATION': 163915, 'AREA': 6993.79, 'DENSITY': 23.44}},
-    50: {'attributes': {'CODE_DEPT': '72', 'INSEE_REG': '52', 'POPULATION': 566506, 'AREA': 6236.75, 'DENSITY': 90.83}},
-    51: {
-        'attributes': {'CODE_DEPT': '56', 'INSEE_REG': '53', 'POPULATION': 750863, 'AREA': 6864.07, 'DENSITY': 109.39}},
-    52: {'attributes': {'CODE_DEPT': '2A', 'INSEE_REG': '94', 'POPULATION': 157249, 'AREA': 4028.53, 'DENSITY': 39.03}},
-    53: {'attributes': {'CODE_DEPT': '28', 'INSEE_REG': '24', 'POPULATION': 433233, 'AREA': 5927.23, 'DENSITY': 73.09}},
-    54: {
-        'attributes': {'CODE_DEPT': '54', 'INSEE_REG': '44', 'POPULATION': 733481, 'AREA': 5283.29, 'DENSITY': 138.83}},
-    55: {
-        'attributes': {'CODE_DEPT': '01', 'INSEE_REG': '84', 'POPULATION': 643350, 'AREA': 5773.77, 'DENSITY': 111.43}},
-    56: {'attributes': {'CODE_DEPT': '19', 'INSEE_REG': '75', 'POPULATION': 241464, 'AREA': 5888.93, 'DENSITY': 41.0}},
-    57: {'attributes': {'CODE_DEPT': '09', 'INSEE_REG': '76', 'POPULATION': 153153, 'AREA': 4921.75, 'DENSITY': 31.12}},
-    58: {
-        'attributes': {'CODE_DEPT': '68', 'INSEE_REG': '44', 'POPULATION': 764030, 'AREA': 3526.37, 'DENSITY': 216.66}},
-    59: {'attributes': {'CODE_DEPT': '59', 'INSEE_REG': '32', 'POPULATION': 2604361, 'AREA': 5774.99,
-                        'DENSITY': 450.97}},
-    60: {'attributes': {'CODE_DEPT': '90', 'INSEE_REG': '27', 'POPULATION': 142622, 'AREA': 609.64, 'DENSITY': 233.94}},
-    61: {'attributes': {'CODE_DEPT': '44', 'INSEE_REG': '52', 'POPULATION': 1394909, 'AREA': 6992.78,
-                        'DENSITY': 199.48}},
-    62: {'attributes': {'CODE_DEPT': '89', 'INSEE_REG': '27', 'POPULATION': 338291, 'AREA': 7450.97, 'DENSITY': 45.4}},
-    63: {
-        'attributes': {'CODE_DEPT': '35', 'INSEE_REG': '53', 'POPULATION': 1060199, 'AREA': 6830.2, 'DENSITY': 155.22}},
-    64: {'attributes': {'CODE_DEPT': '40', 'INSEE_REG': '75', 'POPULATION': 407444, 'AREA': 9353.03, 'DENSITY': 43.56}},
-    65: {
-        'attributes': {'CODE_DEPT': '29', 'INSEE_REG': '53', 'POPULATION': 909028, 'AREA': 6756.76, 'DENSITY': 134.54}},
-    66: {
-        'attributes': {'CODE_DEPT': '74', 'INSEE_REG': '84', 'POPULATION': 807360, 'AREA': 4596.53, 'DENSITY': 175.65}},
-    67: {'attributes': {'CODE_DEPT': '60', 'INSEE_REG': '32', 'POPULATION': 824503, 'AREA': 5893.6, 'DENSITY': 139.9}},
-    68: {'attributes': {'CODE_DEPT': '95', 'INSEE_REG': '11', 'POPULATION': 1228618, 'AREA': 1254.18,
-                        'DENSITY': 979.62}},
-    69: {'attributes': {'CODE_DEPT': '58', 'INSEE_REG': '27', 'POPULATION': 207182, 'AREA': 6862.87, 'DENSITY': 30.19}},
-    70: {'attributes': {'CODE_DEPT': '61', 'INSEE_REG': '28', 'POPULATION': 283372, 'AREA': 6142.73, 'DENSITY': 46.13}},
-    71: {'attributes': {'CODE_DEPT': '91', 'INSEE_REG': '11', 'POPULATION': 1296130, 'AREA': 1818.35,
-                        'DENSITY': 712.81}},
-    72: {'attributes': {'CODE_DEPT': '21', 'INSEE_REG': '27', 'POPULATION': 532871, 'AREA': 8787.51, 'DENSITY': 60.64}},
-    73: {'attributes': {'CODE_DEPT': '22', 'INSEE_REG': '53', 'POPULATION': 598814, 'AREA': 6963.26, 'DENSITY': 86.0}},
-    74: {'attributes': {'CODE_DEPT': '03', 'INSEE_REG': '84', 'POPULATION': 337988, 'AREA': 7365.26, 'DENSITY': 45.89}},
-    75: {'attributes': {'CODE_DEPT': '17', 'INSEE_REG': '75', 'POPULATION': 644303, 'AREA': 6913.03, 'DENSITY': 93.2}},
-    76: {'attributes': {'CODE_DEPT': '15', 'INSEE_REG': '84', 'POPULATION': 145143, 'AREA': 5767.47, 'DENSITY': 25.17}},
-    77: {'attributes': {'CODE_DEPT': '34', 'INSEE_REG': '76', 'POPULATION': 1144892, 'AREA': 6231.05,
-                        'DENSITY': 183.74}},
-    78: {'attributes': {'CODE_DEPT': '26', 'INSEE_REG': '84', 'POPULATION': 511553, 'AREA': 6553.53, 'DENSITY': 78.06}},
-    79: {
-        'attributes': {'CODE_DEPT': '66', 'INSEE_REG': '76', 'POPULATION': 474452, 'AREA': 4147.76, 'DENSITY': 114.39}},
-    80: {'attributes': {'CODE_DEPT': '73', 'INSEE_REG': '84', 'POPULATION': 431174, 'AREA': 6260.4, 'DENSITY': 68.87}},
-    81: {'attributes': {'CODE_DEPT': '37', 'INSEE_REG': '24', 'POPULATION': 606511, 'AREA': 6147.6, 'DENSITY': 98.66}},
-    82: {'attributes': {'CODE_DEPT': '05', 'INSEE_REG': '93', 'POPULATION': 141284, 'AREA': 5685.31, 'DENSITY': 24.85}},
-    83: {'attributes': {'CODE_DEPT': '79', 'INSEE_REG': '75', 'POPULATION': 374351, 'AREA': 6029.06, 'DENSITY': 62.09}},
-    84: {'attributes': {'CODE_DEPT': '84', 'INSEE_REG': '93', 'POPULATION': 559479, 'AREA': 3577.19, 'DENSITY': 156.4}},
-    85: {'attributes': {'CODE_DEPT': '36', 'INSEE_REG': '24', 'POPULATION': 222232, 'AREA': 6887.38, 'DENSITY': 32.27}},
-    86: {'attributes': {'CODE_DEPT': '2B', 'INSEE_REG': '94', 'POPULATION': 177689, 'AREA': 4719.71, 'DENSITY': 37.65}},
-    87: {'attributes': {'CODE_DEPT': '87', 'INSEE_REG': '75', 'POPULATION': 374426, 'AREA': 5549.31, 'DENSITY': 67.47}},
-    88: {'attributes': {'CODE_DEPT': '85', 'INSEE_REG': '52', 'POPULATION': 675247, 'AREA': 6758.23, 'DENSITY': 99.91}},
-    89: {'attributes': {'CODE_DEPT': '83', 'INSEE_REG': '93', 'POPULATION': 1058740, 'AREA': 6002.84,
-                        'DENSITY': 176.37}}, 90: {
-        'attributes': {'CODE_DEPT': '94', 'INSEE_REG': '11', 'POPULATION': 1387926, 'AREA': 244.7, 'DENSITY': 5671.95}},
-    91: {'attributes': {'CODE_DEPT': '92', 'INSEE_REG': '11', 'POPULATION': 1609306, 'AREA': 175.63,
-                        'DENSITY': 9163.05}},
-    92: {'attributes': {'CODE_DEPT': '48', 'INSEE_REG': '76', 'POPULATION': 76601, 'AREA': 5172.02, 'DENSITY': 14.81}},
-    93: {'attributes': {'CODE_DEPT': '13', 'INSEE_REG': '93', 'POPULATION': 2024162, 'AREA': 5082.57,
-                        'DENSITY': 398.26}}, 94: {
-        'attributes': {'CODE_DEPT': '93', 'INSEE_REG': '11', 'POPULATION': 1623111, 'AREA': 236.96,
-                       'DENSITY': 6849.73}}, 95: {
-        'attributes': {'CODE_DEPT': '75', 'INSEE_REG': '11', 'POPULATION': 2187526, 'AREA': 105.44,
-                       'DENSITY': 20746.64}}}}
+geolayer_fr_dept_population = {
+    "metadata": {
+        "name": "dept_population",
+        "fields": {
+            "CODE_DEPT": {"type": "String", "width": 2, "index": 0},
+            "INSEE_REG": {"type": "String", "width": 2, "index": 1},
+            "POPULATION": {"type": "Integer", "index": 2},
+            "AREA": {"type": "Real", "width": 7, "precision": 2, "index": 3},
+            "DENSITY": {"type": "Real", "width": 7, "precision": 2, "index": 4},
+        },
+    },
+    "features": {
+        0: {
+            "attributes": {
+                "CODE_DEPT": "32",
+                "INSEE_REG": "76",
+                "POPULATION": 191091,
+                "AREA": 6304.33,
+                "DENSITY": 30.31,
+            }
+        },
+        1: {
+            "attributes": {
+                "CODE_DEPT": "47",
+                "INSEE_REG": "75",
+                "POPULATION": 332842,
+                "AREA": 5382.87,
+                "DENSITY": 61.83,
+            }
+        },
+        2: {
+            "attributes": {
+                "CODE_DEPT": "38",
+                "INSEE_REG": "84",
+                "POPULATION": 1258722,
+                "AREA": 7868.79,
+                "DENSITY": 159.96,
+            }
+        },
+        3: {
+            "attributes": {
+                "CODE_DEPT": "62",
+                "INSEE_REG": "32",
+                "POPULATION": 1468018,
+                "AREA": 6714.14,
+                "DENSITY": 218.65,
+            }
+        },
+        4: {
+            "attributes": {
+                "CODE_DEPT": "08",
+                "INSEE_REG": "44",
+                "POPULATION": 273579,
+                "AREA": 5253.13,
+                "DENSITY": 52.08,
+            }
+        },
+        5: {
+            "attributes": {
+                "CODE_DEPT": "10",
+                "INSEE_REG": "44",
+                "POPULATION": 310020,
+                "AREA": 6021.83,
+                "DENSITY": 51.48,
+            }
+        },
+        6: {
+            "attributes": {
+                "CODE_DEPT": "42",
+                "INSEE_REG": "84",
+                "POPULATION": 762941,
+                "AREA": 4795.85,
+                "DENSITY": 159.08,
+            }
+        },
+        7: {
+            "attributes": {
+                "CODE_DEPT": "06",
+                "INSEE_REG": "93",
+                "POPULATION": 1083310,
+                "AREA": 4291.62,
+                "DENSITY": 252.42,
+            }
+        },
+        8: {
+            "attributes": {
+                "CODE_DEPT": "31",
+                "INSEE_REG": "76",
+                "POPULATION": 1362672,
+                "AREA": 6364.82,
+                "DENSITY": 214.09,
+            }
+        },
+        9: {
+            "attributes": {
+                "CODE_DEPT": "71",
+                "INSEE_REG": "27",
+                "POPULATION": 553595,
+                "AREA": 8598.33,
+                "DENSITY": 64.38,
+            }
+        },
+        10: {
+            "attributes": {
+                "CODE_DEPT": "53",
+                "INSEE_REG": "52",
+                "POPULATION": 307445,
+                "AREA": 5208.37,
+                "DENSITY": 59.03,
+            }
+        },
+        11: {
+            "attributes": {
+                "CODE_DEPT": "78",
+                "INSEE_REG": "11",
+                "POPULATION": 1438266,
+                "AREA": 2305.64,
+                "DENSITY": 623.8,
+            }
+        },
+        12: {
+            "attributes": {
+                "CODE_DEPT": "50",
+                "INSEE_REG": "28",
+                "POPULATION": 496883,
+                "AREA": 6015.07,
+                "DENSITY": 82.61,
+            }
+        },
+        13: {
+            "attributes": {
+                "CODE_DEPT": "16",
+                "INSEE_REG": "75",
+                "POPULATION": 352335,
+                "AREA": 5963.54,
+                "DENSITY": 59.08,
+            }
+        },
+        14: {
+            "attributes": {
+                "CODE_DEPT": "25",
+                "INSEE_REG": "27",
+                "POPULATION": 539067,
+                "AREA": 5248.31,
+                "DENSITY": 102.71,
+            }
+        },
+        15: {
+            "attributes": {
+                "CODE_DEPT": "55",
+                "INSEE_REG": "44",
+                "POPULATION": 187187,
+                "AREA": 6233.18,
+                "DENSITY": 30.03,
+            }
+        },
+        16: {
+            "attributes": {
+                "CODE_DEPT": "33",
+                "INSEE_REG": "75",
+                "POPULATION": 1583384,
+                "AREA": 10068.74,
+                "DENSITY": 157.26,
+            }
+        },
+        17: {
+            "attributes": {
+                "CODE_DEPT": "14",
+                "INSEE_REG": "28",
+                "POPULATION": 694002,
+                "AREA": 5588.48,
+                "DENSITY": 124.18,
+            }
+        },
+        18: {
+            "attributes": {
+                "CODE_DEPT": "88",
+                "INSEE_REG": "44",
+                "POPULATION": 367673,
+                "AREA": 5891.56,
+                "DENSITY": 62.41,
+            }
+        },
+        19: {
+            "attributes": {
+                "CODE_DEPT": "18",
+                "INSEE_REG": "24",
+                "POPULATION": 304256,
+                "AREA": 7292.67,
+                "DENSITY": 41.72,
+            }
+        },
+        20: {
+            "attributes": {
+                "CODE_DEPT": "07",
+                "INSEE_REG": "84",
+                "POPULATION": 325712,
+                "AREA": 5562.05,
+                "DENSITY": 58.56,
+            }
+        },
+        21: {
+            "attributes": {
+                "CODE_DEPT": "02",
+                "INSEE_REG": "32",
+                "POPULATION": 534490,
+                "AREA": 7418.97,
+                "DENSITY": 72.04,
+            }
+        },
+        22: {
+            "attributes": {
+                "CODE_DEPT": "64",
+                "INSEE_REG": "75",
+                "POPULATION": 677309,
+                "AREA": 7691.6,
+                "DENSITY": 88.06,
+            }
+        },
+        23: {
+            "attributes": {
+                "CODE_DEPT": "41",
+                "INSEE_REG": "24",
+                "POPULATION": 331915,
+                "AREA": 6412.3,
+                "DENSITY": 51.76,
+            }
+        },
+        24: {
+            "attributes": {
+                "CODE_DEPT": "57",
+                "INSEE_REG": "44",
+                "POPULATION": 1043522,
+                "AREA": 6252.63,
+                "DENSITY": 166.89,
+            }
+        },
+        25: {
+            "attributes": {
+                "CODE_DEPT": "86",
+                "INSEE_REG": "75",
+                "POPULATION": 436876,
+                "AREA": 7025.24,
+                "DENSITY": 62.19,
+            }
+        },
+        26: {
+            "attributes": {
+                "CODE_DEPT": "24",
+                "INSEE_REG": "75",
+                "POPULATION": 413606,
+                "AREA": 9209.9,
+                "DENSITY": 44.91,
+            }
+        },
+        27: {
+            "attributes": {
+                "CODE_DEPT": "39",
+                "INSEE_REG": "27",
+                "POPULATION": 260188,
+                "AREA": 5040.63,
+                "DENSITY": 51.62,
+            }
+        },
+        28: {
+            "attributes": {
+                "CODE_DEPT": "82",
+                "INSEE_REG": "76",
+                "POPULATION": 258349,
+                "AREA": 3731.0,
+                "DENSITY": 69.24,
+            }
+        },
+        29: {
+            "attributes": {
+                "CODE_DEPT": "49",
+                "INSEE_REG": "52",
+                "POPULATION": 813493,
+                "AREA": 7161.34,
+                "DENSITY": 113.6,
+            }
+        },
+        30: {
+            "attributes": {
+                "CODE_DEPT": "69",
+                "INSEE_REG": "84",
+                "POPULATION": 1843319,
+                "AREA": 3253.11,
+                "DENSITY": 566.63,
+            }
+        },
+        31: {
+            "attributes": {
+                "CODE_DEPT": "12",
+                "INSEE_REG": "76",
+                "POPULATION": 279206,
+                "AREA": 8770.69,
+                "DENSITY": 31.83,
+            }
+        },
+        32: {
+            "attributes": {
+                "CODE_DEPT": "23",
+                "INSEE_REG": "75",
+                "POPULATION": 118638,
+                "AREA": 5589.16,
+                "DENSITY": 21.23,
+            }
+        },
+        33: {
+            "attributes": {
+                "CODE_DEPT": "45",
+                "INSEE_REG": "24",
+                "POPULATION": 678008,
+                "AREA": 6804.01,
+                "DENSITY": 99.65,
+            }
+        },
+        34: {
+            "attributes": {
+                "CODE_DEPT": "70",
+                "INSEE_REG": "27",
+                "POPULATION": 236659,
+                "AREA": 5382.37,
+                "DENSITY": 43.97,
+            }
+        },
+        35: {
+            "attributes": {
+                "CODE_DEPT": "63",
+                "INSEE_REG": "84",
+                "POPULATION": 653742,
+                "AREA": 8003.1,
+                "DENSITY": 81.69,
+            }
+        },
+        36: {
+            "attributes": {
+                "CODE_DEPT": "81",
+                "INSEE_REG": "76",
+                "POPULATION": 387890,
+                "AREA": 5785.79,
+                "DENSITY": 67.04,
+            }
+        },
+        37: {
+            "attributes": {
+                "CODE_DEPT": "27",
+                "INSEE_REG": "28",
+                "POPULATION": 601843,
+                "AREA": 6035.85,
+                "DENSITY": 99.71,
+            }
+        },
+        38: {
+            "attributes": {
+                "CODE_DEPT": "76",
+                "INSEE_REG": "28",
+                "POPULATION": 1254378,
+                "AREA": 6318.26,
+                "DENSITY": 198.53,
+            }
+        },
+        39: {
+            "attributes": {
+                "CODE_DEPT": "52",
+                "INSEE_REG": "44",
+                "POPULATION": 175640,
+                "AREA": 6249.91,
+                "DENSITY": 28.1,
+            }
+        },
+        40: {
+            "attributes": {
+                "CODE_DEPT": "30",
+                "INSEE_REG": "76",
+                "POPULATION": 744178,
+                "AREA": 5874.71,
+                "DENSITY": 126.67,
+            }
+        },
+        41: {
+            "attributes": {
+                "CODE_DEPT": "67",
+                "INSEE_REG": "44",
+                "POPULATION": 1125559,
+                "AREA": 4796.37,
+                "DENSITY": 234.67,
+            }
+        },
+        42: {
+            "attributes": {
+                "CODE_DEPT": "11",
+                "INSEE_REG": "76",
+                "POPULATION": 370260,
+                "AREA": 6351.35,
+                "DENSITY": 58.3,
+            }
+        },
+        43: {
+            "attributes": {
+                "CODE_DEPT": "77",
+                "INSEE_REG": "11",
+                "POPULATION": 1403997,
+                "AREA": 5924.64,
+                "DENSITY": 236.98,
+            }
+        },
+        44: {
+            "attributes": {
+                "CODE_DEPT": "43",
+                "INSEE_REG": "84",
+                "POPULATION": 227283,
+                "AREA": 4996.58,
+                "DENSITY": 45.49,
+            }
+        },
+        45: {
+            "attributes": {
+                "CODE_DEPT": "51",
+                "INSEE_REG": "44",
+                "POPULATION": 568895,
+                "AREA": 8195.78,
+                "DENSITY": 69.41,
+            }
+        },
+        46: {
+            "attributes": {
+                "CODE_DEPT": "80",
+                "INSEE_REG": "32",
+                "POPULATION": 572443,
+                "AREA": 6206.58,
+                "DENSITY": 92.23,
+            }
+        },
+        47: {
+            "attributes": {
+                "CODE_DEPT": "46",
+                "INSEE_REG": "76",
+                "POPULATION": 173828,
+                "AREA": 5221.64,
+                "DENSITY": 33.29,
+            }
+        },
+        48: {
+            "attributes": {
+                "CODE_DEPT": "65",
+                "INSEE_REG": "76",
+                "POPULATION": 228530,
+                "AREA": 4527.89,
+                "DENSITY": 50.47,
+            }
+        },
+        49: {
+            "attributes": {
+                "CODE_DEPT": "04",
+                "INSEE_REG": "93",
+                "POPULATION": 163915,
+                "AREA": 6993.79,
+                "DENSITY": 23.44,
+            }
+        },
+        50: {
+            "attributes": {
+                "CODE_DEPT": "72",
+                "INSEE_REG": "52",
+                "POPULATION": 566506,
+                "AREA": 6236.75,
+                "DENSITY": 90.83,
+            }
+        },
+        51: {
+            "attributes": {
+                "CODE_DEPT": "56",
+                "INSEE_REG": "53",
+                "POPULATION": 750863,
+                "AREA": 6864.07,
+                "DENSITY": 109.39,
+            }
+        },
+        52: {
+            "attributes": {
+                "CODE_DEPT": "2A",
+                "INSEE_REG": "94",
+                "POPULATION": 157249,
+                "AREA": 4028.53,
+                "DENSITY": 39.03,
+            }
+        },
+        53: {
+            "attributes": {
+                "CODE_DEPT": "28",
+                "INSEE_REG": "24",
+                "POPULATION": 433233,
+                "AREA": 5927.23,
+                "DENSITY": 73.09,
+            }
+        },
+        54: {
+            "attributes": {
+                "CODE_DEPT": "54",
+                "INSEE_REG": "44",
+                "POPULATION": 733481,
+                "AREA": 5283.29,
+                "DENSITY": 138.83,
+            }
+        },
+        55: {
+            "attributes": {
+                "CODE_DEPT": "01",
+                "INSEE_REG": "84",
+                "POPULATION": 643350,
+                "AREA": 5773.77,
+                "DENSITY": 111.43,
+            }
+        },
+        56: {
+            "attributes": {
+                "CODE_DEPT": "19",
+                "INSEE_REG": "75",
+                "POPULATION": 241464,
+                "AREA": 5888.93,
+                "DENSITY": 41.0,
+            }
+        },
+        57: {
+            "attributes": {
+                "CODE_DEPT": "09",
+                "INSEE_REG": "76",
+                "POPULATION": 153153,
+                "AREA": 4921.75,
+                "DENSITY": 31.12,
+            }
+        },
+        58: {
+            "attributes": {
+                "CODE_DEPT": "68",
+                "INSEE_REG": "44",
+                "POPULATION": 764030,
+                "AREA": 3526.37,
+                "DENSITY": 216.66,
+            }
+        },
+        59: {
+            "attributes": {
+                "CODE_DEPT": "59",
+                "INSEE_REG": "32",
+                "POPULATION": 2604361,
+                "AREA": 5774.99,
+                "DENSITY": 450.97,
+            }
+        },
+        60: {
+            "attributes": {
+                "CODE_DEPT": "90",
+                "INSEE_REG": "27",
+                "POPULATION": 142622,
+                "AREA": 609.64,
+                "DENSITY": 233.94,
+            }
+        },
+        61: {
+            "attributes": {
+                "CODE_DEPT": "44",
+                "INSEE_REG": "52",
+                "POPULATION": 1394909,
+                "AREA": 6992.78,
+                "DENSITY": 199.48,
+            }
+        },
+        62: {
+            "attributes": {
+                "CODE_DEPT": "89",
+                "INSEE_REG": "27",
+                "POPULATION": 338291,
+                "AREA": 7450.97,
+                "DENSITY": 45.4,
+            }
+        },
+        63: {
+            "attributes": {
+                "CODE_DEPT": "35",
+                "INSEE_REG": "53",
+                "POPULATION": 1060199,
+                "AREA": 6830.2,
+                "DENSITY": 155.22,
+            }
+        },
+        64: {
+            "attributes": {
+                "CODE_DEPT": "40",
+                "INSEE_REG": "75",
+                "POPULATION": 407444,
+                "AREA": 9353.03,
+                "DENSITY": 43.56,
+            }
+        },
+        65: {
+            "attributes": {
+                "CODE_DEPT": "29",
+                "INSEE_REG": "53",
+                "POPULATION": 909028,
+                "AREA": 6756.76,
+                "DENSITY": 134.54,
+            }
+        },
+        66: {
+            "attributes": {
+                "CODE_DEPT": "74",
+                "INSEE_REG": "84",
+                "POPULATION": 807360,
+                "AREA": 4596.53,
+                "DENSITY": 175.65,
+            }
+        },
+        67: {
+            "attributes": {
+                "CODE_DEPT": "60",
+                "INSEE_REG": "32",
+                "POPULATION": 824503,
+                "AREA": 5893.6,
+                "DENSITY": 139.9,
+            }
+        },
+        68: {
+            "attributes": {
+                "CODE_DEPT": "95",
+                "INSEE_REG": "11",
+                "POPULATION": 1228618,
+                "AREA": 1254.18,
+                "DENSITY": 979.62,
+            }
+        },
+        69: {
+            "attributes": {
+                "CODE_DEPT": "58",
+                "INSEE_REG": "27",
+                "POPULATION": 207182,
+                "AREA": 6862.87,
+                "DENSITY": 30.19,
+            }
+        },
+        70: {
+            "attributes": {
+                "CODE_DEPT": "61",
+                "INSEE_REG": "28",
+                "POPULATION": 283372,
+                "AREA": 6142.73,
+                "DENSITY": 46.13,
+            }
+        },
+        71: {
+            "attributes": {
+                "CODE_DEPT": "91",
+                "INSEE_REG": "11",
+                "POPULATION": 1296130,
+                "AREA": 1818.35,
+                "DENSITY": 712.81,
+            }
+        },
+        72: {
+            "attributes": {
+                "CODE_DEPT": "21",
+                "INSEE_REG": "27",
+                "POPULATION": 532871,
+                "AREA": 8787.51,
+                "DENSITY": 60.64,
+            }
+        },
+        73: {
+            "attributes": {
+                "CODE_DEPT": "22",
+                "INSEE_REG": "53",
+                "POPULATION": 598814,
+                "AREA": 6963.26,
+                "DENSITY": 86.0,
+            }
+        },
+        74: {
+            "attributes": {
+                "CODE_DEPT": "03",
+                "INSEE_REG": "84",
+                "POPULATION": 337988,
+                "AREA": 7365.26,
+                "DENSITY": 45.89,
+            }
+        },
+        75: {
+            "attributes": {
+                "CODE_DEPT": "17",
+                "INSEE_REG": "75",
+                "POPULATION": 644303,
+                "AREA": 6913.03,
+                "DENSITY": 93.2,
+            }
+        },
+        76: {
+            "attributes": {
+                "CODE_DEPT": "15",
+                "INSEE_REG": "84",
+                "POPULATION": 145143,
+                "AREA": 5767.47,
+                "DENSITY": 25.17,
+            }
+        },
+        77: {
+            "attributes": {
+                "CODE_DEPT": "34",
+                "INSEE_REG": "76",
+                "POPULATION": 1144892,
+                "AREA": 6231.05,
+                "DENSITY": 183.74,
+            }
+        },
+        78: {
+            "attributes": {
+                "CODE_DEPT": "26",
+                "INSEE_REG": "84",
+                "POPULATION": 511553,
+                "AREA": 6553.53,
+                "DENSITY": 78.06,
+            }
+        },
+        79: {
+            "attributes": {
+                "CODE_DEPT": "66",
+                "INSEE_REG": "76",
+                "POPULATION": 474452,
+                "AREA": 4147.76,
+                "DENSITY": 114.39,
+            }
+        },
+        80: {
+            "attributes": {
+                "CODE_DEPT": "73",
+                "INSEE_REG": "84",
+                "POPULATION": 431174,
+                "AREA": 6260.4,
+                "DENSITY": 68.87,
+            }
+        },
+        81: {
+            "attributes": {
+                "CODE_DEPT": "37",
+                "INSEE_REG": "24",
+                "POPULATION": 606511,
+                "AREA": 6147.6,
+                "DENSITY": 98.66,
+            }
+        },
+        82: {
+            "attributes": {
+                "CODE_DEPT": "05",
+                "INSEE_REG": "93",
+                "POPULATION": 141284,
+                "AREA": 5685.31,
+                "DENSITY": 24.85,
+            }
+        },
+        83: {
+            "attributes": {
+                "CODE_DEPT": "79",
+                "INSEE_REG": "75",
+                "POPULATION": 374351,
+                "AREA": 6029.06,
+                "DENSITY": 62.09,
+            }
+        },
+        84: {
+            "attributes": {
+                "CODE_DEPT": "84",
+                "INSEE_REG": "93",
+                "POPULATION": 559479,
+                "AREA": 3577.19,
+                "DENSITY": 156.4,
+            }
+        },
+        85: {
+            "attributes": {
+                "CODE_DEPT": "36",
+                "INSEE_REG": "24",
+                "POPULATION": 222232,
+                "AREA": 6887.38,
+                "DENSITY": 32.27,
+            }
+        },
+        86: {
+            "attributes": {
+                "CODE_DEPT": "2B",
+                "INSEE_REG": "94",
+                "POPULATION": 177689,
+                "AREA": 4719.71,
+                "DENSITY": 37.65,
+            }
+        },
+        87: {
+            "attributes": {
+                "CODE_DEPT": "87",
+                "INSEE_REG": "75",
+                "POPULATION": 374426,
+                "AREA": 5549.31,
+                "DENSITY": 67.47,
+            }
+        },
+        88: {
+            "attributes": {
+                "CODE_DEPT": "85",
+                "INSEE_REG": "52",
+                "POPULATION": 675247,
+                "AREA": 6758.23,
+                "DENSITY": 99.91,
+            }
+        },
+        89: {
+            "attributes": {
+                "CODE_DEPT": "83",
+                "INSEE_REG": "93",
+                "POPULATION": 1058740,
+                "AREA": 6002.84,
+                "DENSITY": 176.37,
+            }
+        },
+        90: {
+            "attributes": {
+                "CODE_DEPT": "94",
+                "INSEE_REG": "11",
+                "POPULATION": 1387926,
+                "AREA": 244.7,
+                "DENSITY": 5671.95,
+            }
+        },
+        91: {
+            "attributes": {
+                "CODE_DEPT": "92",
+                "INSEE_REG": "11",
+                "POPULATION": 1609306,
+                "AREA": 175.63,
+                "DENSITY": 9163.05,
+            }
+        },
+        92: {
+            "attributes": {
+                "CODE_DEPT": "48",
+                "INSEE_REG": "76",
+                "POPULATION": 76601,
+                "AREA": 5172.02,
+                "DENSITY": 14.81,
+            }
+        },
+        93: {
+            "attributes": {
+                "CODE_DEPT": "13",
+                "INSEE_REG": "93",
+                "POPULATION": 2024162,
+                "AREA": 5082.57,
+                "DENSITY": 398.26,
+            }
+        },
+        94: {
+            "attributes": {
+                "CODE_DEPT": "93",
+                "INSEE_REG": "11",
+                "POPULATION": 1623111,
+                "AREA": 236.96,
+                "DENSITY": 6849.73,
+            }
+        },
+        95: {
+            "attributes": {
+                "CODE_DEPT": "75",
+                "INSEE_REG": "11",
+                "POPULATION": 2187526,
+                "AREA": 105.44,
+                "DENSITY": 20746.64,
+            }
+        },
+    },
+}
 
 
 geolayer_fields_with_bytes_values = {
     "metadata": {
         "name": "bytes_values",
         "fields": {
-            'field_bytes': {'type': 'Binary', 'index': 0},
-             'field_hexa_a': {'type': 'String', 'width': 1116, 'index': 1},
-             'field_hexa_b': {'type': 'String', 'width': 1116, 'index': 2},
-             'field_bytes_hexa_a': {'type': 'String', 'width': 1647, 'index': 3},
-             'field_bytes_hexa_b': {'type': 'String', 'width': 1116, 'index': 4}
-        }
+            "field_bytes": {"type": "Binary", "index": 0},
+            "field_hexa_a": {"type": "String", "width": 1116, "index": 1},
+            "field_hexa_b": {"type": "String", "width": 1116, "index": 2},
+            "field_bytes_hexa_a": {"type": "String", "width": 1647, "index": 3},
+            "field_bytes_hexa_b": {"type": "String", "width": 1116, "index": 4},
+        },
     },
     "features": {
         0: feature_attributes_bytes_only_a,
@@ -12364,9 +13168,9 @@ geolayer_fields_with_bytes_values = {
             "attributes": {
                 "field_bytes": None,
                 "field_hexa_a": POINT_WKB_HEX_BIG_ENDIAN,
-                "field_hexa_b": 'hello world',
+                "field_hexa_b": "hello world",
                 "field_bytes_hexa_a": None,
-                "field_bytes_hexa_b": POINT_WKB_BIG_ENDIAN.hex()
+                "field_bytes_hexa_b": POINT_WKB_BIG_ENDIAN.hex(),
             }
         },
         2: {
@@ -12375,22 +13179,22 @@ geolayer_fields_with_bytes_values = {
                 "field_hexa_a": GEOMETRYCOLLECTION_WKB_HEX_BIG_ENDIAN,
                 "field_hexa_b": GEOMETRYCOLLECTION_WKB_HEX_BIG_ENDIAN,
                 "field_bytes_hexa_a": GEOMETRYCOLLECTION_WKB_BIG_ENDIAN.hex(),
-                "field_bytes_hexa_b": GEOMETRYCOLLECTION_WKB_HEX_BIG_ENDIAN
+                "field_bytes_hexa_b": GEOMETRYCOLLECTION_WKB_HEX_BIG_ENDIAN,
             }
         },
-    }
+    },
 }
 
 geolayer_fields_with_bytes_values_forced = {
     "metadata": {
         "name": "bytes_values",
         "fields": {
-            'field_bytes': {'type': 'Binary', 'index': 0},
-             'field_hexa_a': {'type': 'Binary', 'index': 1},
-             'field_hexa_b': {'type': 'String', 'width': 1116, 'index': 2},
-             'field_bytes_hexa_a': {'type': 'Binary', 'index': 3},
-             'field_bytes_hexa_b':  {'type': 'String', 'width': 1116, 'index': 4}
-        }
+            "field_bytes": {"type": "Binary", "index": 0},
+            "field_hexa_a": {"type": "Binary", "index": 1},
+            "field_hexa_b": {"type": "String", "width": 1116, "index": 2},
+            "field_bytes_hexa_a": {"type": "Binary", "index": 3},
+            "field_bytes_hexa_b": {"type": "String", "width": 1116, "index": 4},
+        },
     },
     "features": {
         0: {
@@ -12399,16 +13203,16 @@ geolayer_fields_with_bytes_values_forced = {
                 "field_hexa_a": None,
                 "field_hexa_b": POINT_WKB_HEX_BIG_ENDIAN,
                 "field_bytes_hexa_a": bytes.fromhex(POINT_WKB_HEX_BIG_ENDIAN),
-                "field_bytes_hexa_b": "hello world"
+                "field_bytes_hexa_b": "hello world",
             }
         },
         1: {
             "attributes": {
                 "field_bytes": None,
                 "field_hexa_a": bytes.fromhex(POINT_WKB_HEX_BIG_ENDIAN),
-                "field_hexa_b": 'hello world',
+                "field_hexa_b": "hello world",
                 "field_bytes_hexa_a": None,
-                "field_bytes_hexa_b": POINT_WKB_BIG_ENDIAN.hex()
+                "field_bytes_hexa_b": POINT_WKB_BIG_ENDIAN.hex(),
             }
         },
         2: {
@@ -12417,80 +13221,57 @@ geolayer_fields_with_bytes_values_forced = {
                 "field_hexa_a": bytes.fromhex(GEOMETRYCOLLECTION_WKB_HEX_BIG_ENDIAN),
                 "field_hexa_b": GEOMETRYCOLLECTION_WKB_HEX_BIG_ENDIAN,
                 "field_bytes_hexa_a": GEOMETRYCOLLECTION_WKB_BIG_ENDIAN,
-                "field_bytes_hexa_b": GEOMETRYCOLLECTION_WKB_HEX_BIG_ENDIAN
+                "field_bytes_hexa_b": GEOMETRYCOLLECTION_WKB_HEX_BIG_ENDIAN,
             }
         },
-    }
+    },
 }
 
 
 feature_list_data_and_geometry_geolayer = {
     "metadata": {
-        "name": 'data_and_geometries',
+        "name": "data_and_geometries",
         "fields": geolayer_data_fields_metadata_extract,
-        "geometry_ref": {
-            "type": {
-                'Polygon',
-                'MultiPolygon'
-            },
-            "crs": 2154
-        }
+        "geometry_ref": {"type": {"Polygon", "MultiPolygon"}, "crs": 2154},
     },
     "features": {
         0: feature_dpt_data_and_geometry_a,
         1: feature_dpt_data_and_geometry_b,
         2: feature_dpt_data_and_geometry_c,
         3: feature_dpt_data_and_geometry_d,
-    }
+    },
 }
 
 feature_list_data_and_geometry_serialized_geolayer = {
     "metadata": {
-        "name": 'data_and_geometries',
+        "name": "data_and_geometries",
         "fields": geolayer_data_fields_metadata_extract,
-        "geometry_ref": {
-            "type": {
-                'Polygon',
-                'MultiPolygon'
-            },
-            "crs": 2154
-        },
-        "feature_serialize": True
+        "geometry_ref": {"type": {"Polygon", "MultiPolygon"}, "crs": 2154},
+        "feature_serialize": True,
     },
     "features": {
         0: feature_dpt_data_and_geometry_a_serialized,
         1: feature_dpt_data_and_geometry_b_serialized,
         2: feature_dpt_data_and_geometry_c_serialized,
         3: feature_dpt_data_and_geometry_d_serialized,
-    }
+    },
 }
 
 geolayer_for_index = {
-    "metadata": {
-        "geometry_ref": {"type": "Polygon"},
-        "name": "geolayer_for_index",
-    },
+    "metadata": {"geometry_ref": {"type": "Polygon"}, "name": "geolayer_for_index"},
     "features": {
         0: {
             "geometry": {
                 "type": "Polygon",
                 "coordinates": [
-                    (
-                        (3.78, 10.0),
-                        (-14.0, 1.52),
-                        (3.78, 6.5),
-                        (8.0, 3.0),
-                        (3.78, 10.0),
-                    )
+                    ((3.78, 10.0), (-14.0, 1.52), (3.78, 6.5), (8.0, 3.0), (3.78, 10.0))
                 ],
             }
         },
         1: {
             "geometry": {
                 "type": "Polygon",
-                "coordinates": [
-                    ((3.0, 3.0), (8.0, -2.0), (-3.0, -3.0), (3.0, 3.0))
-                ],
+                "coordinates": [((3.0, 3.0), (8.0, -2.0), (-3.0, -3.0), (3.0, 3.0))],
             }
         },
         2: {
@@ -12505,7 +13286,10 @@ geolayer_for_index = {
 }
 
 geolayer_for_index_width = {
-    "metadata": {"geometry_ref": {"type": "LineString", }, "name": "geolayer_for_index_width", },
+    "metadata": {
+        "geometry_ref": {"type": "LineString"},
+        "name": "geolayer_for_index_width",
+    },
     "features": {
         0: {
             "geometry": {
@@ -12514,13 +13298,16 @@ geolayer_for_index_width = {
                     [167952.16853944218, 5388680.860679348],
                     [167972.2060477877, 5388818.984447511],
                 ],
-            },
+            }
         }
     },
 }
 
 geolayer_for_index_height = {
-    "metadata": {"geometry_ref": {"type": "LineString", }, "name": "geolayer_for_index_height", },
+    "metadata": {
+        "geometry_ref": {"type": "LineString"},
+        "name": "geolayer_for_index_height",
+    },
     "features": {
         0: {
             "geometry": {
@@ -12529,14 +13316,16 @@ geolayer_for_index_height = {
                     [168420.82359568248, 5386574.910679045],
                     [168474.70014136125, 5386578.5641577],
                 ],
-            },
+            }
         }
     },
 }
 
 geolayer_for_index_width_height = {
-    "metadata": {"geometry_ref": {"type": "LineString", }, "name": "geolayer_for_index_width_height",
-                 },
+    "metadata": {
+        "geometry_ref": {"type": "LineString"},
+        "name": "geolayer_for_index_width_height",
+    },
     "features": {
         0: {
             "geometry": {
@@ -12545,39 +13334,108 @@ geolayer_for_index_width_height = {
                     [168148.09084323974, 5388941.762858973],
                     [169325.85105583287, 5387529.909342526],
                 ],
-            },
+            }
         }
     },
 }
 
 geolayer_for_index_border_width_height = {
-    "metadata": {"geometry_ref": {"type": "LineString", }, "name": "geolayer_for_index_border_width_height", },
+    "metadata": {
+        "geometry_ref": {"type": "LineString"},
+        "name": "geolayer_for_index_border_width_height",
+    },
     "features": {
-        0: {
-            "geometry": {"type": "LineString", "coordinates": [[0, 0], [-30, -30]]},
-        },
+        0: {"geometry": {"type": "LineString", "coordinates": [[0, 0], [-30, -30]]}}
     },
 }
 
 geolayer_grid_3_3 = {
-    'metadata': {
-        'name': 'grid_3_3',
-        'geometry_ref': {
-            'type': 'Polygon'
-        },
-        'fields': {
-            'g_id': {'type': 'String', 'width': 254, 'index': 0}
-        }
+    "metadata": {
+        "name": "grid_3_3",
+        "geometry_ref": {"type": "Polygon"},
+        "fields": {"g_id": {"type": "String", "width": 254, "index": 0}},
     },
-    'features': {
-        0: {'attributes': {'g_id': (0, 0)}, 'geometry': {'type': 'Polygon', 'coordinates': [[[0.0, 0.0], [0.0, 3.0], [3.0, 3.0], [3.0, 0.0], [0.0, 0.0]]]}},
-        1: {'attributes': {'g_id': (0, 1)}, 'geometry': {'type': 'Polygon', 'coordinates': [[[0.0, 3.0], [0.0, 6.0], [3.0, 6.0], [3.0, 3.0], [0.0, 3.0]]]}},
-        2: {'attributes': {'g_id': (0, 2)}, 'geometry': {'type': 'Polygon', 'coordinates': [[[0.0, 6.0], [0.0, 9.0], [3.0, 9.0], [3.0, 6.0], [0.0, 6.0]]]}},
-        3: {'attributes': {'g_id': (1, 0)}, 'geometry': {'type': 'Polygon', 'coordinates': [[[3.0, 0.0], [3.0, 3.0], [6.0, 3.0], [6.0, 0.0], [3.0, 0.0]]]}},
-        4: {'attributes': {'g_id': (1, 1)}, 'geometry': {'type': 'Polygon', 'coordinates': [[[3.0, 3.0], [3.0, 6.0], [6.0, 6.0], [6.0, 3.0], [3.0, 3.0]]]}},
-        5: {'attributes': {'g_id': (1, 2)}, 'geometry': {'type': 'Polygon', 'coordinates': [[[3.0, 6.0], [3.0, 9.0], [6.0, 9.0], [6.0, 6.0], [3.0, 6.0]]]}},
-        6: {'attributes': {'g_id': (2, 0)}, 'geometry': {'type': 'Polygon', 'coordinates': [[[6.0, 0.0], [6.0, 3.0], [9.0, 3.0], [9.0, 0.0], [6.0, 0.0]]]}},
-        7: {'attributes': {'g_id': (2, 1)}, 'geometry': {'type': 'Polygon', 'coordinates': [[[6.0, 3.0], [6.0, 6.0], [9.0, 6.0], [9.0, 3.0], [6.0, 3.0]]]}},
-        8: {'attributes': {'g_id': (2, 2)}, 'geometry': {'type': 'Polygon', 'coordinates': [[[6.0, 6.0], [6.0, 9.0], [9.0, 9.0], [9.0, 6.0], [6.0, 6.0]]]}}
-    }
+    "features": {
+        0: {
+            "attributes": {"g_id": (0, 0)},
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [[0.0, 0.0], [0.0, 3.0], [3.0, 3.0], [3.0, 0.0], [0.0, 0.0]]
+                ],
+            },
+        },
+        1: {
+            "attributes": {"g_id": (0, 1)},
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [[0.0, 3.0], [0.0, 6.0], [3.0, 6.0], [3.0, 3.0], [0.0, 3.0]]
+                ],
+            },
+        },
+        2: {
+            "attributes": {"g_id": (0, 2)},
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [[0.0, 6.0], [0.0, 9.0], [3.0, 9.0], [3.0, 6.0], [0.0, 6.0]]
+                ],
+            },
+        },
+        3: {
+            "attributes": {"g_id": (1, 0)},
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [[3.0, 0.0], [3.0, 3.0], [6.0, 3.0], [6.0, 0.0], [3.0, 0.0]]
+                ],
+            },
+        },
+        4: {
+            "attributes": {"g_id": (1, 1)},
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [[3.0, 3.0], [3.0, 6.0], [6.0, 6.0], [6.0, 3.0], [3.0, 3.0]]
+                ],
+            },
+        },
+        5: {
+            "attributes": {"g_id": (1, 2)},
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [[3.0, 6.0], [3.0, 9.0], [6.0, 9.0], [6.0, 6.0], [3.0, 6.0]]
+                ],
+            },
+        },
+        6: {
+            "attributes": {"g_id": (2, 0)},
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [[6.0, 0.0], [6.0, 3.0], [9.0, 3.0], [9.0, 0.0], [6.0, 0.0]]
+                ],
+            },
+        },
+        7: {
+            "attributes": {"g_id": (2, 1)},
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [[6.0, 3.0], [6.0, 6.0], [9.0, 6.0], [9.0, 3.0], [6.0, 3.0]]
+                ],
+            },
+        },
+        8: {
+            "attributes": {"g_id": (2, 2)},
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [[6.0, 6.0], [6.0, 9.0], [9.0, 9.0], [9.0, 6.0], [6.0, 6.0]]
+                ],
+            },
+        },
+    },
 }
