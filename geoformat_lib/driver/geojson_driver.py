@@ -8,7 +8,7 @@ from geoformat_lib.conf.geometry_variable import GEOFORMAT_GEOMETRY_TYPE
 from geoformat_lib.conversion.feature_conversion import features_filter, feature_list_to_geolayer
 from geoformat_lib.geoprocessing.geoparameters.bbox import bbox_union
 
-from geoformat_lib.driver.path import path_to_file_path, verify_input_path_is_file
+from geoformat_lib.conf.path import path_to_file_path, verify_input_path_is_file
 
 
 def geolayer_to_geojson(geolayer, path, overwrite=False, add_extension=False, indent=4):
