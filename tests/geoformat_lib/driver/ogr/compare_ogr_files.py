@@ -15,18 +15,21 @@ def measure_time(func):
 
     return time_it
 
+
 def compare_geolayer(geolayer_a, geolayer_b):
 
     # compare this two version
     geolayer_a_metadata = print_metadata_field_table(geolayer_a)
     geolayer_b_metadata = print_metadata_field_table(geolayer_b)
 
-    print('FIELDS')
+    print('FIELDS METADATA')
 
     metadata_list = [geolayer_a_metadata, geolayer_b_metadata]
     lines = [metadata_list[i].splitlines() for i in range(len(metadata_list))]
     for l in zip(*lines):
         print(*l, sep='\t')
+
+
 
     print('ATTRIBUTES')
     for i_feat in geolayer_a['features']:
