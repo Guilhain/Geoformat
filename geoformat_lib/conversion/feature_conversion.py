@@ -1,5 +1,6 @@
 import copy
 import datetime
+import sys
 
 from geoformat_lib.conf.format_variable import value_to_iterable_value, is_hexadecimal
 
@@ -147,6 +148,42 @@ def features_geometry_ref_scan(
     geometry_return = {'type': geometry_type_set, 'extent': extent_value}
 
     return geometry_return
+
+
+def check_if_value_is_lib_datetime(datetime_type, value, try_to_force):
+
+    if isinstance(value, datetime_type):
+        return_value = True
+    else:
+        return_value = False
+
+    if try_to_force is True and return_value is False:
+        if sys.version_info >= (3, 7):
+            try:
+                datetime_type.fromisoformat(value)
+                return_value = True
+            except (ValueError, TypeError):
+                return_value = False
+        else:
+            return_value = False
+
+    return return_value
+
+
+def check_if_value_is_date(value, try_to_force):
+
+    return check_if_value_is_lib_datetime(datetime_type=datetime.date, value=value, try_to_force=try_to_force)
+
+
+def check_if_value_is_datetime(value, try_to_force):
+
+    return check_if_value_is_lib_datetime(datetime_type=datetime.datetime, value=value, try_to_force=try_to_force)
+
+
+def check_if_value_is_time(value, try_to_force):
+
+    return check_if_value_is_lib_datetime(datetime_type=datetime.time, value=value, try_to_force=try_to_force)
+
 
 
 def features_fields_type_scan(

@@ -32,7 +32,10 @@ from geoformat_lib.conversion.feature_conversion import (
     feature_filter_geometry,
     feature_filter_attributes,
     feature_filter,
-    features_filter
+    features_filter,
+    check_if_value_is_date,
+    check_if_value_is_time,
+    check_if_value_is_datetime
 )
 
 from tests.data.features import (
@@ -5592,6 +5595,107 @@ features_filter_parameters = {
 }
 
 
+check_if_value_is_date_parameters = {
+    0: {
+        "value": 'coucou',
+        "try_to_force": False,
+        "return_value": False
+    },
+    1: {
+        "value": 'coucou',
+        "try_to_force": True,
+        "return_value": False
+    },
+    2: {
+        "value": date_value,
+        "try_to_force":  False,
+        "return_value": True
+    },
+    3: {
+        "value": date_value,
+        "try_to_force":  True,
+        "return_value": True
+    },
+    4: {
+        "value": date_value.isoformat(),
+        "try_to_force":  False,
+        "return_value": False
+    },
+    5: {
+        "value": date_value.isoformat(),
+        "try_to_force":  True,
+        "return_value": True
+    },
+}
+
+check_if_value_is_time_parameters = {
+    0: {
+        "value": 'coucou',
+        "try_to_force": False,
+        "return_value": False
+    },
+    1: {
+        "value": 'coucou',
+        "try_to_force": True,
+        "return_value": False
+    },
+    2: {
+        "value": time_value,
+        "try_to_force":  False,
+        "return_value": True
+    },
+    3: {
+        "value": time_value,
+        "try_to_force":  True,
+        "return_value": True
+    },
+    4: {
+        "value": time_value.isoformat(),
+        "try_to_force":  False,
+        "return_value": False
+    },
+    5: {
+        "value": time_value.isoformat(),
+        "try_to_force":  True,
+        "return_value": True
+    },
+}
+
+check_if_value_is_datetime_parameters = {
+    0: {
+        "value": 'coucou',
+        "try_to_force": False,
+        "return_value": False
+    },
+    1: {
+        "value": 'coucou',
+        "try_to_force": True,
+        "return_value": False
+    },
+    2: {
+        "value": date_time_value,
+        "try_to_force":  False,
+        "return_value": True
+    },
+    3: {
+        "value": date_time_value,
+        "try_to_force":  True,
+        "return_value": True
+    },
+    4: {
+        "value": date_time_value.isoformat(),
+        "try_to_force":  False,
+        "return_value": False
+    },
+    5: {
+        "value": date_time_value.isoformat(),
+        "try_to_force":  True,
+        "return_value": True
+    },
+}
+
+
+
 def test_all():
     # feature_serialize_parameters
     print(test_function(feature_serialize, feature_serialize_parameters))
@@ -5619,6 +5723,15 @@ def test_all():
 
     # features_filter
     print(test_function(features_filter, features_filter_parameters))
+
+    # check_if_value_is_date
+    print(test_function(check_if_value_is_date, check_if_value_is_date_parameters))
+
+    # check_if_value_is_time
+    print(test_function(check_if_value_is_time, check_if_value_is_time_parameters))
+
+    # check_if_value_is_datetime
+    print(test_function(check_if_value_is_datetime, check_if_value_is_datetime_parameters))
 
 
 if __name__ == '__main__':
