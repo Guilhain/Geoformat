@@ -5,7 +5,7 @@ from tests.data.geolayers import (
     geolayer_fr_dept_data_and_geometry,
 )
 
-from tests.data.fields_metadata import geolayer_data_fields_metadata_extract
+from tests.data.fields_metadata import geolayer_data_fields_metadata_complete
 
 from geoformat_lib.conversion.feature_conversion import feature_serialize
 
@@ -22,7 +22,7 @@ create_geolayer_from_i_feat_list_parameters = {
         "reset_i_feat": True,
         "return_value": {
             "metadata": {
-                "fields": geolayer_data_fields_metadata_extract,
+                "fields": geolayer_data_fields_metadata_complete,
                 "name": "FRANCE_DPT_GENERALIZE_LAMB93_ROUND_DATA_ONLY",
             },
             "features": {0: {"attributes": {"CODE_DEPT": "32", "NOM_DEPT": "GERS"}}},
@@ -35,7 +35,7 @@ create_geolayer_from_i_feat_list_parameters = {
         "reset_i_feat": True,
         "return_value": {
             "metadata": {
-                "fields": geolayer_data_fields_metadata_extract,
+                "fields": geolayer_data_fields_metadata_complete,
                 "name": "FRANCE_DPT_GENERALIZE_LAMB93_ROUND_DATA_ONLY",
             },
             "features": {0: {"attributes": {"CODE_DEPT": "32", "NOM_DEPT": "GERS"}}},
@@ -48,7 +48,7 @@ create_geolayer_from_i_feat_list_parameters = {
         "reset_i_feat": True,
         "return_value": {
             "metadata": {
-                "fields": geolayer_data_fields_metadata_extract,
+                "fields": geolayer_data_fields_metadata_complete,
                 "name": "FRANCE_DPT_GENERALIZE_LAMB93_ROUND_DATA_ONLY",
             },
             "features": {
@@ -64,7 +64,7 @@ create_geolayer_from_i_feat_list_parameters = {
         "reset_i_feat": False,
         "return_value": {
             "metadata": {
-                "fields": geolayer_data_fields_metadata_extract,
+                "fields": geolayer_data_fields_metadata_complete,
                 "name": "FRANCE_DPT_GENERALIZE_LAMB93_ROUND_DATA_ONLY",
             },
             "features": {
@@ -82,7 +82,7 @@ create_geolayer_from_i_feat_list_parameters = {
         "reset_i_feat": False,
         "return_value": {
             "metadata": {
-                "fields": geolayer_data_fields_metadata_extract,
+                "fields": geolayer_data_fields_metadata_complete,
                 "name": "FRANCE_DPT_GENERALIZE_LAMB93_ROUND_DATA_ONLY",
             },
             "features": {
