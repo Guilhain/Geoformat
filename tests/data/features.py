@@ -109,7 +109,7 @@ feature_structure_alpha_3 = {
             "field_string_list": "['hi', 'mister']",
             # missing intentionaly field_date
             "field_time": time_value,
-            "field_datetime": date_time_value,
+            "field_datetime": date_value,
             "field_binary": '000000000140eff36b0a3d70a440bde68b020c49ba',
             "field_boolean": 1,
             "field_none": "NULL",
@@ -655,6 +655,7 @@ feature_attributes_bytes_only_c = {"attributes": {
 
 # FEATURES LIST
 feature_list_attribute_only = [feature_attributes_only]
+
 feature_list_geometry_only = [
     feature_dpt_geometry_only_a,
     feature_dpt_geometry_only_b,
