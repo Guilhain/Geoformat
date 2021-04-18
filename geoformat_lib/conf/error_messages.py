@@ -1,3 +1,5 @@
+# python version
+python_inferior_to_3_7_forbidden = "you must have a version of python higher or equal to 3.7 to execute this function"
 
 # driver
 import_ogr_error = "cannot run this function ! Python-gdal library not exists"
