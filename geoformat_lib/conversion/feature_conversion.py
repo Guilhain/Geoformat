@@ -150,7 +150,14 @@ def features_geometry_ref_scan(
     return geometry_return
 
 
-def check_if_value_is_lib_datetime(datetime_type, value, try_to_force):
+def check_if_value_is_from_datetime_lib(datetime_type, value, try_to_force):
+    """
+
+    :param datetime_type:
+    :param value:
+    :param try_to_force:
+    :return:
+    """
 
     if isinstance(value, datetime_type):
         return_value = True
@@ -160,8 +167,10 @@ def check_if_value_is_lib_datetime(datetime_type, value, try_to_force):
     if try_to_force is True and return_value is False:
         if sys.version_info >= (3, 7):
             try:
-                datetime_type.fromisoformat(value)
-                return_value = True
+                value_from_isoformat = datetime_type.fromisoformat(value)
+                if value_from_isoformat:
+                    return_value = True
+
             except (ValueError, TypeError):
                 return_value = False
         else:
@@ -171,19 +180,62 @@ def check_if_value_is_lib_datetime(datetime_type, value, try_to_force):
 
 
 def check_if_value_is_date(value, try_to_force):
+    """
+    check if value is date type
 
-    return check_if_value_is_lib_datetime(datetime_type=datetime.date, value=value, try_to_force=try_to_force)
+    :param value:
+    :param try_to_force:
+    :return:
+    """
+    return check_if_value_is_from_datetime_lib(datetime_type=datetime.date, value=value, try_to_force=try_to_force)
 
 
 def check_if_value_is_datetime(value, try_to_force):
+    """
+    check if value is datetime type
 
-    return check_if_value_is_lib_datetime(datetime_type=datetime.datetime, value=value, try_to_force=try_to_force)
+    :param value:
+    :param try_to_force:
+    :return:
+    """
+    return check_if_value_is_from_datetime_lib(datetime_type=datetime.datetime, value=value, try_to_force=try_to_force)
 
 
 def check_if_value_is_time(value, try_to_force):
+    """
+    check if value is datetime time
 
-    return check_if_value_is_lib_datetime(datetime_type=datetime.time, value=value, try_to_force=try_to_force)
+    :param value:
+    :param try_to_force:
+    :return:
+    """
+    return check_if_value_is_from_datetime_lib(datetime_type=datetime.time, value=value, try_to_force=try_to_force)
 
+
+def return_if_value_is_time_date_or_datetime(value, try_to_force):
+    """
+    Determine if value is date / time or datetime returns None if none of the this cases.
+
+    :param value:
+    :param try_to_force:
+    :return:
+    """
+
+    is_date = check_if_value_is_date(value=value, try_to_force=try_to_force)
+    is_time = check_if_value_is_time(value=value, try_to_force=try_to_force)
+    is_datetime = check_if_value_is_datetime(value=value, try_to_force=try_to_force)
+
+    if is_time is False and is_datetime is True:
+        # datetime is compatible with date (that why we don't test it).
+        return_value = datetime.datetime
+    elif is_date is True and is_time is False and is_datetime is False:
+        return_value = datetime.date
+    elif is_date is False and is_time is True and is_datetime is False:
+        return_value = datetime.time
+    else:
+        return_value = None
+
+    return return_value
 
 
 def features_fields_type_scan(
@@ -303,17 +355,7 @@ def features_fields_type_scan(
 
                     # if not iterable we can deduce type
                     if not iterable_value:
-                        # datetime / date and time cannot be forced
-                        if isinstance(value, (datetime.datetime, datetime.date, datetime.time)):
-                            if isinstance(value, datetime.datetime) and isinstance(value, datetime.date):
-                                field_dict["tmp_field_type"].update({datetime.datetime})
-                            if isinstance(value, datetime.date) and not isinstance(value, datetime.datetime):
-                                field_dict["tmp_field_type"].update({datetime.date})
-                            if isinstance(value, datetime.time):
-                                field_dict["tmp_field_type"].update({datetime.time})
-                            # initialize float value_to_force
-                            float_value = None
-                        elif isinstance(value, bool):
+                        if isinstance(value, bool):
                             field_dict["tmp_field_type"].update({bool})
                             float_value = None
                         else:
@@ -352,13 +394,7 @@ def features_fields_type_scan(
                             field_dict["tmp_field_type"].update({bool})
                         else:
                             field_dict["tmp_field_type"].update({int})
-                    # date
-                    elif isinstance(value, datetime.time):
-                        field_dict["tmp_field_type"].update({datetime.time})
-                    elif isinstance(value, datetime.datetime) and isinstance(value, datetime.date):
-                        field_dict["tmp_field_type"].update({datetime.datetime})
-                    elif isinstance(value, datetime.date) and not isinstance(value, datetime.datetime):
-                        field_dict["tmp_field_type"].update({datetime.date})
+
                     # bytes
                     elif isinstance(value, bytes):
                         field_dict["tmp_field_type"].update({bytes})
@@ -370,8 +406,13 @@ def features_fields_type_scan(
                                                        field_value=value,
                                                        field_try_to_force_type=field_try_to_force_type)
 
+                # test if value is Date / Time or DateTime
+                date_type = return_if_value_is_time_date_or_datetime(value=value, try_to_force=try_to_force_type)
+                if date_type:
+                    field_dict["tmp_field_type"].update({date_type})
+
                 # define if str is always hexadecimal
-                if isinstance(value, str):
+                if isinstance(value, str) and not date_type:
                     if (field_dict['str_is_always_hexadecimal'] is None or field_dict[
                         'str_is_always_hexadecimal'] is True) and test_hexadecimal is True:
                         field_dict['str_is_always_hexadecimal'] = is_hexadecimal(value)
@@ -518,37 +559,37 @@ def features_fields_type_scan(
         """
         # deduce output field type
         for _field_name_filter in _feature_list_fields_scan:
+            feature_tmp_field_type = _feature_list_fields_scan[_field_name_filter].get('tmp_field_type', None)
             if _try_to_force_type is True:
                 # WARNING
                 # When _try_to_force_type is TRUE
                 # types stored in 'tmp_field_type' can contains types that are NOT compatible with data thus we
                 # can DEDUCE the type.
-                if _feature_list_fields_scan[_field_name_filter]['tmp_field_type']:
-
+                if feature_tmp_field_type:
                     str_force = True
                     field_type_set = {}
                     # numeric fields (float and int)
-                    if float not in _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] and int in \
-                            _feature_list_fields_scan[_field_name_filter]['tmp_field_type']:
+                    if float not in feature_tmp_field_type and int in \
+                            feature_tmp_field_type:
                         field_type_set = {float}
                         str_force = False
 
-                    if int not in _feature_list_fields_scan[_field_name_filter]['tmp_field_type']:
+                    if int not in feature_tmp_field_type:
                         field_type_set = {int}
                         _feature_list_fields_scan[_field_name_filter]['field_precision'] = 0
                         str_force = False
 
                     # bytes
-                    if bytes in _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] and float in \
+                    if bytes in feature_tmp_field_type and float in \
                             _feature_list_fields_scan[_field_name_filter][
                                 'tmp_field_type'] and int in _feature_list_fields_scan[_field_name_filter][
                         'tmp_field_type']:
                         # if there is other type in 'tmp_field_type' it must be str else we force to str
-                        if _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] - {int, float, bytes} == {
-                            str} or _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] - {int, float,
+                        if feature_tmp_field_type - {int, float, bytes} == {
+                            str} or feature_tmp_field_type - {int, float,
                                                                                                        bytes} == set():
                             # if str is always hexadecimal then it's a bytes valid
-                            if str in _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] and \
+                            if str in feature_tmp_field_type and \
                                     _feature_list_fields_scan[_field_name_filter]['str_is_always_hexadecimal'] is False:
                                 str_force = True
                             else:
@@ -557,27 +598,39 @@ def features_fields_type_scan(
                         else:
                             str_force = True
                     # bytes 2 (if data is only hexadecimal but not integer only)
-                    if _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] - {float, str, int} == set() and \
+                    if feature_tmp_field_type - {float, str, int} == set() and \
                             _feature_list_fields_scan[_field_name_filter][
                                 'str_is_always_hexadecimal'] is True and int not in field_type_set:
                         field_type_set = {bytes}
                         str_force = False
 
-                    # datetime / date and time type
-                    if len(_feature_list_fields_scan[_field_name_filter]['tmp_field_type']) == 1:
-                        if _feature_list_fields_scan[_field_name_filter]['tmp_field_type']:
-                            if datetime.date in _feature_list_fields_scan[_field_name_filter]['tmp_field_type']:
-                                field_type_set = {datetime.date}
+                    # datetime / date and time and bool
+                    # create temp_field_type variable
+                    if {bool, datetime.date, datetime.time, datetime.datetime}.intersection(feature_tmp_field_type):
+                        date_time_datetime_and_bool = feature_tmp_field_type - {int, float}
+                        temp_field_type_for_date_time_datetime_and_bool = date_time_datetime_and_bool.difference({bool, datetime.date, datetime.time, datetime.datetime})
+                        if len(temp_field_type_for_date_time_datetime_and_bool) == 0:
+                            # if one type
+                            if len(date_time_datetime_and_bool) == 1:
+                                field_type_set = date_time_datetime_and_bool
                                 str_force = False
-                            elif datetime.datetime in _feature_list_fields_scan[_field_name_filter]['tmp_field_type']:
-                                field_type_set = {datetime.datetime}
-                                str_force = False
-                            elif datetime.time in _feature_list_fields_scan[_field_name_filter]['tmp_field_type']:
-                                field_type_set = {datetime.time}
-                                str_force = False
-                            elif bool in _feature_list_fields_scan[_field_name_filter]['tmp_field_type']:
-                                field_type_set = {bool}
-                                str_force = False
+                            else:
+                                # if bool we must recast field to str
+                                if bool in date_time_datetime_and_bool:
+                                    field_type_set = date_time_datetime_and_bool
+                                    str_force = True
+                                else:
+                                    # if time / date and datetime (no compatibility we force to str)
+                                    if len(date_time_datetime_and_bool) == 3:
+                                        field_type_set = date_time_datetime_and_bool
+                                        str_force = True
+                                    else:
+                                        if date_time_datetime_and_bool == {datetime.datetime, datetime.date}:
+                                            field_type_set = {datetime.datetime}
+                                            str_force = False
+                                        else:
+                                            field_type_set = date_time_datetime_and_bool
+                                            str_force = True
 
                     # define if value in list must be forced to str
                     if _feature_list_fields_scan[_field_name_filter]['values_in_list'] is True and \
@@ -588,34 +641,46 @@ def features_fields_type_scan(
                     if str_force is True:
                         field_type_set = {str}
 
-                    _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] = field_type_set
+                    feature_tmp_field_type = field_type_set
 
                 else:
                     # for  integer value
                     if _feature_list_fields_scan[_field_name_filter]['not_none_value'] is True:
-                        _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] = {int}
+                        feature_tmp_field_type = {int}
                         _feature_list_fields_scan[_field_name_filter]['field_precision'] = 0
-
 
             # if try_to_force is False
             else:
-                if len(_feature_list_fields_scan[_field_name_filter]['tmp_field_type']) > 1:
+                if len(feature_tmp_field_type) > 1:
                     _feature_list_fields_scan[_field_name_filter]['field_recast'] = True
 
-                    if str in _feature_list_fields_scan[_field_name_filter]['tmp_field_type']:
-                        _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] = {str}
+                    if str in feature_tmp_field_type:
+                        feature_tmp_field_type = {str}
                     else:
-                        if bool in _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] and int in \
-                                _feature_list_fields_scan[_field_name_filter][
-                                    'tmp_field_type']:
-                            _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] = {int}
+                        datetime_set = {datetime.date, datetime.time, datetime.datetime}
+                        # boolean or integer
+                        if bool in feature_tmp_field_type and int in feature_tmp_field_type:
+                            feature_tmp_field_type = {str}
+                        # float
+                        elif float in feature_tmp_field_type and int in feature_tmp_field_type and len(feature_tmp_field_type) == 2:
+                            feature_tmp_field_type = {float}
 
-                        if float in _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] and \
-                                int in _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] and \
-                                len(_feature_list_fields_scan[_field_name_filter]['tmp_field_type']) == 2:
-                            _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] = {float}
+                        # date / time / datetime
+                        elif len(feature_tmp_field_type.difference(datetime_set)) == 0:
+                            date_time_datetime_and_bool = feature_tmp_field_type.intersection(datetime_set)
+                            # if time / date and datetime (no compatibility we force to str)
+                            if len(date_time_datetime_and_bool) == 3:
+                                datetime_field_type = {str}
+                            else:
+                                if date_time_datetime_and_bool == {datetime.datetime, datetime.date}:
+                                    datetime_field_type = {datetime.datetime}
+                                else:
+                                    datetime_field_type = {str}
+                            feature_tmp_field_type = datetime_field_type
                         else:
-                            _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] = {str}
+                            feature_tmp_field_type = {str}
+
+            _feature_list_fields_scan[_field_name_filter]['tmp_field_type'] = feature_tmp_field_type
 
         # Rescan all fields data and determine :
         # - deduce final type of data in field and delete field with only None value
