@@ -3449,6 +3449,16 @@ recast_field_parameters = {
                 },
             }
         }
+    },
+    54: {
+        "geolayer_to_recast": {'metadata': {'name': 'feature_list_structure_alpha', 'fields': {'field_datetime': {'type': 'DateTime', 'index': 0}}}, 'features': {0: {'attributes': {'field_datetime': datetime.datetime(2020, 3, 31, 11, 22, 10, 999)}}, 1: {'attributes': {'field_datetime': datetime.date(2020, 3, 31)}}}},
+        "field_name_to_recast": 'field_datetime',
+        "recast_to_geoformat_type": "DateTime",
+        "rename_to": None,
+        "resize_width": None,
+        "resize_precision": None,
+        "reindex": None,
+        "return_value": {'metadata': {'name': 'feature_list_structure_alpha', 'fields': {'field_datetime': {'type': 'DateTime', 'index': 0}}}, 'features': {0: {'attributes': {'field_datetime': datetime.datetime(2020, 3, 31, 11, 22, 10, 999)}}, 1: {'attributes': {'field_datetime': datetime.datetime(2020, 3, 31, 0, 0)}}}}
     }
 }
 
