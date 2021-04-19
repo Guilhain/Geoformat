@@ -1,14 +1,58 @@
+
 import glob
 import json
 import os
 import sys
 
+from geoformat_lib.conf.fields_variable import geoformat_field_type_to_geojson_field_type
 from geoformat_lib.conf.format_variable import value_to_iterable_value
 from geoformat_lib.conf.geometry_variable import GEOFORMAT_GEOMETRY_TYPE
 from geoformat_lib.conversion.feature_conversion import features_filter, feature_list_to_geolayer
+from geoformat_lib.conversion.fields_conversion import recast_field_value
 from geoformat_lib.geoprocessing.geoparameters.bbox import bbox_union
 
 from geoformat_lib.conf.path import path_to_file_path, verify_input_path_is_file
+
+def feature_recast_field_value(properties, recast_field_mapping):
+
+    if recast_field_mapping is not None:
+        properties = dict(properties)
+        for field_name, field_name_mapping in recast_field_mapping.items():
+            field_value_to_recast = properties.get(field_name, None)
+            if field_value_to_recast:
+                field_value_recast = recast_field_value(field_value=field_value_to_recast, **field_name_mapping)
+                print(type(field_value_recast), field_value_recast)
+                properties[field_name] = field_value_recast
+
+
+    return properties
+
+
+def geoformat_feature_to_geojson_feature(feature, i_feat=None, recast_field_mapping=None):
+    """
+    Make transformation between geoformat feature to geojson feature.
+
+    :param feature:
+    :param i_feat:
+    :param recast_field_mapping:
+    :return:
+    """
+    # get geometries
+    geometry = dict(feature.get('geometry', {}))
+    # delete bbox if exists
+    geometry.pop('bbox', None)
+    # get attributes and clean it
+    attributes = dict(feature.get('attributes', {}))
+    attributes = feature_recast_field_value(attributes, recast_field_mapping)
+    geojson_feature = dict(
+        type='Feature',
+        geometry=geometry,
+        properties=attributes
+    )
+    if i_feat is not None:
+        geojson_feature['id'] = i_feat
+
+    return geojson_feature
 
 
 def geolayer_to_geojson(geolayer, path, overwrite=False, add_extension=False, indent=4):
@@ -33,18 +77,25 @@ def geolayer_to_geojson(geolayer, path, overwrite=False, add_extension=False, in
         add_extension=add_extension
     )
 
+    # scan field metadata to check if field must have to be recast
+    fields_metadata = geolayer['metadata'].get('fields', [])
+    recast_field_mapping = {}
+    for field_name, field_metadata in fields_metadata.items():
+        recast_to_python_type = geoformat_field_type_to_geojson_field_type.get(field_metadata['type'], None)
+        if recast_to_python_type is not None:
+            recast_field_mapping[field_name] = {
+                "recast_value_to_python_type": recast_to_python_type,
+                "resize_value_width": None,
+                "resize_value_precision": None
+            }
+    print(recast_field_mapping)
+
     geojson_features_list = [None] * len(geolayer['features'])
     for i, (i_feat, feature) in enumerate(geolayer['features'].items()):
-        geometry = dict(feature.get('geometry', {}))
-        # delete bbox if exists
-        geometry.pop('bbox', None)
-        attributes = dict(feature.get('attributes', {}))
-        geojson_feature = dict(
-            id=i_feat,
-            type='Feature',
-            geometry=geometry,
-            properties=attributes
-        )
+        geojson_feature = geoformat_feature_to_geojson_feature(
+            feature=feature,
+            i_feat=i_feat,
+            recast_field_mapping=recast_field_mapping)
         geojson_features_list[i] = geojson_feature
 
     # create FeatureCollection
