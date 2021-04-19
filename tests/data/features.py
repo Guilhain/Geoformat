@@ -1,3 +1,4 @@
+import copy
 import datetime
 
 from tests.data.geometries import (
@@ -34,7 +35,7 @@ feature_attributes_only = {
         {
             "field_integer": 586,
             "field_integer_list": [5879, 8557],
-            "field_real": 8789.,
+            "field_real": 8789.97568,
             "field_real_list": [89798.3654, 8757.97568],
             "field_string": "salut",
             "field_string_list": ["bonjour", "monsieur"],
@@ -46,6 +47,9 @@ feature_attributes_only = {
             "field_boolean": True
         }
 }
+
+feature_attributes_only_without_none_field = copy.deepcopy(feature_attributes_only)
+del feature_attributes_only_without_none_field['attributes']["field_none"]
 
 feature_attributes_only_boolean_false = {
     "attributes":

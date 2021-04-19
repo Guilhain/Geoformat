@@ -9,6 +9,7 @@ from tests.data.fields_metadata import (
 
 from tests.data.features import (
     feature_attributes_only,
+    feature_attributes_only_without_none_field,
     feature_attributes_only_boolean_false,
     feature_structure_alpha_1,
     feature_structure_alpha_2,
@@ -69,6 +70,13 @@ geolayer_attributes_only = {
         "fields": geolayer_attributes_only_fields_metadata,
     },
     "features": {0: feature_attributes_only},
+}
+geolayer_attributes_only_without_none_value = {
+    "metadata": {
+        "name": "attributes_only",
+        "fields": geolayer_attributes_only_fields_metadata,
+    },
+    "features": {0: feature_attributes_only_without_none_field},
 }
 geolayer_attributes_only_boolean_false = {
     "metadata": {
