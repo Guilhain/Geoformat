@@ -1,6 +1,6 @@
 from setuptools import setup
 
-import geoformat
+from geoformat import version
 
 markdown_path = 'README.md'
 
@@ -9,7 +9,7 @@ with open(markdown_path) as read_me_file:
 
 setup(
     name='geoformat',
-    version=str(geoformat.version(verbose=False)),
+    version=str(version(verbose=False)),
     url='https://framagit.org/Guilhain/Geoformat',
     license='MIT',
     author='Guilhain Averlant',
@@ -21,9 +21,11 @@ setup(
                 'requirements',
                 'geoformat_lib.conf.decorator',
                 'geoformat_lib.conf.driver_variable',
+                'geoformat_lib.conf.error_messages',
                 'geoformat_lib.conf.fields_variable',
                 'geoformat_lib.conf.format_variable',
                 'geoformat_lib.conf.geometry_variable',
+                'geoformat_lib.conf.timer',
                 'geoformat_lib.conversion.bbox_conversion',
                 'geoformat_lib.conversion.bytes_conversion',
                 'geoformat_lib.conversion.coordinates_conversion',
@@ -45,13 +47,17 @@ setup(
                 'geoformat_lib.geoprocessing.geoparameters.bbox',
                 'geoformat_lib.geoprocessing.geoparameters.boundaries',
                 'geoformat_lib.geoprocessing.geoparameters.lines',
+                'geoformat_lib.geoprocessing.matrix.adjacency',
                 'geoformat_lib.geoprocessing.measure.area',
                 'geoformat_lib.geoprocessing.measure.distance',
                 'geoformat_lib.geoprocessing.measure.length',
                 'geoformat_lib.geoprocessing.area',
+                'geoformat_lib.geoprocessing.merge_geometries',
                 'geoformat_lib.geoprocessing.length',
                 'geoformat_lib.geoprocessing.line_merge',
                 'geoformat_lib.geoprocessing.split',
+                'geoformat_lib.geoprocessing.union',
+                'geoformat_lib.index.attributes.hash',
                 'geoformat_lib.index.geometry.grid',
                 'geoformat_lib.processing.data.clauses',
                 'geoformat_lib.processing.data.field_statistics',

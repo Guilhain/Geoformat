@@ -115,10 +115,6 @@ Clauses
 - i_feat list transform to set (most compatible with combinations and intersections)
 
 
-BUGS
-=====
-- expertise this function : upgrade_geometry()
-
 Idea(s)
 ========
 
