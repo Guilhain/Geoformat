@@ -13447,3 +13447,11 @@ geolayer_grid_3_3 = {
         },
     },
 }
+
+if __name__ == '__main__':
+    geolayer_attributes_only_features_list = [feature for i_feat, feature in geolayer_attributes_only["features"].items()]
+    print(geolayer_attributes_only_features_list)
+    from geoformat import feature_list_to_geolayer
+    geolayer_attributes_only_clean = feature_list_to_geolayer(feature_list=geolayer_attributes_only_features_list, geolayer_name=geolayer_attributes_only['metadata']['name'])
+
+    print(geolayer_attributes_only_clean['metadata']['fields'])
