@@ -21,7 +21,6 @@ def feature_recast_field_value(properties, recast_field_mapping):
             field_value_to_recast = properties.get(field_name, None)
             if field_value_to_recast:
                 field_value_recast = recast_field_value(field_value=field_value_to_recast, **field_name_mapping)
-                print(type(field_value_recast), field_value_recast)
                 properties[field_name] = field_value_recast
 
 
@@ -88,7 +87,6 @@ def geolayer_to_geojson(geolayer, path, overwrite=False, add_extension=False, in
                 "resize_value_width": None,
                 "resize_value_precision": None
             }
-    print(recast_field_mapping)
 
     geojson_features_list = [None] * len(geolayer['features'])
     for i, (i_feat, feature) in enumerate(geolayer['features'].items()):
@@ -317,7 +315,7 @@ def geojson_to_geolayer(
             feature_limit=feature_limit,
             feature_offset=feature_offset
         )
-
+        print(features_list)
         # create geolayer from filter feature list
         geolayer = feature_list_to_geolayer(
             feature_list=features_list,
