@@ -120,6 +120,10 @@ feature_structure_alpha_3 = {
     }
 }
 
+# feature date, time datetime
+feature_date_time_datetime_str = {"attributes": {'field_date': '2020-03-31', 'field_time': '11:22:10.000999', 'field_datetime': '2020-03-31 11:22:10.000999'}}
+feature_date_time_datetime_lib = {"attributes": {'field_date': date_value, 'field_time': time_value, 'field_datetime': date_time_value}}
+
 # FEATURE GEOMETRY ONLY
 feature_dpt_data_only_a = {"attributes": {"CODE_DEPT": "53", "NOM_DEPT": "MAYENNE"}}
 feature_dpt_data_only_b = {"attributes": {"CODE_DEPT": "02", "NOM_DEPT": "AISNE"}}
@@ -698,3 +702,6 @@ feature_list_bytes_attributes = [
     feature_attributes_bytes_only_b,
     feature_attributes_bytes_only_c
 ]
+
+feature_list_date_time_datetime_attributes_lib = [feature_date_time_datetime_lib]
+feature_list_date_time_datetime_attributes_str = [feature_date_time_datetime_str]

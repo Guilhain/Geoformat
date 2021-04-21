@@ -18,7 +18,12 @@ from tests.data.geolayers import (
     feature_list_data_and_geometry_geolayer,
     feature_list_data_and_geometry_serialized_geolayer,
     geolayer_fields_with_bytes_values,
-    geolayer_fields_with_bytes_values_forced
+    geolayer_fields_with_bytes_values_forced,
+)
+
+from tests.data.features import (
+    feature_list_date_time_datetime_attributes_lib,
+    feature_list_date_time_datetime_attributes_str
 )
 
 from tests.test_all import test_function
@@ -135,7 +140,6 @@ feature_deserialize_parameters = {
         }
     }
 }
-
 
 features_geometry_ref_scan_parameters = {
     0: {
@@ -3190,6 +3194,334 @@ features_fields_type_scan_parameters = {
                 'field_delete': False,
             }
         }
+    },
+    47: {
+        'geolayer_or_feature_list': feature_list_date_time_datetime_attributes_str,
+        'field_name_filter': 'field_date',
+        'try_to_force_type': False,
+        'fields_index': True,
+        "return_value": {
+            'field_date': {
+                'values_in_list': False,
+                'values_out_list': True,
+                'field_list': False,
+                'field_type':  str,
+                'field_width_str': 10,
+                'field_width_list': None,
+                'field_precision': 0,
+                'none_value': False,
+                'not_none_value': True,
+                'field_index': 0,
+                'field_recast': False,
+                'native_type': {str},
+                'force_type': False,
+                'str_is_always_hexadecimal': False,
+                'field_width_float': 0,
+                'width_before_comma': 0,
+                'width_after_comma': 0,
+                'field_delete': False}
+        }
+    },
+    48: {
+        'geolayer_or_feature_list': feature_list_date_time_datetime_attributes_str,
+        'field_name_filter': 'field_time',
+        'try_to_force_type': False,
+        'fields_index': True,
+        "return_value": {
+            'field_time': {
+                'values_in_list': False,
+                'values_out_list': True,
+                'field_list': False,
+                'field_type':  str,
+                'field_width_str': 15,
+                'field_width_list': None,
+                'field_precision': 0,
+                'none_value': False,
+                'not_none_value': True,
+                'field_index': 0,
+                'field_recast': False,
+                'native_type': {str},
+                'force_type': False,
+                'str_is_always_hexadecimal': False,
+                'field_width_float': 0,
+                'width_before_comma': 0,
+                'width_after_comma': 0,
+                'field_delete': False}
+        }
+    },
+    49: {
+        'geolayer_or_feature_list': feature_list_date_time_datetime_attributes_str,
+        'field_name_filter': 'field_datetime',
+        'try_to_force_type': False,
+        'fields_index': True,
+        "return_value": {
+            'field_datetime': {
+                'values_in_list': False,
+                'values_out_list': True,
+                'field_list': False,
+                'field_type':  str,
+                'field_width_str': 26,
+                'field_width_list': None,
+                'field_precision': 0,
+                'none_value': False,
+                'not_none_value': True,
+                'field_index': 0,
+                'field_recast': False,
+                'native_type': {str},
+                'force_type': False,
+                'str_is_always_hexadecimal': False,
+                'field_width_float': 0,
+                'width_before_comma': 0,
+                'width_after_comma': 0,
+                'field_delete': False}
+        }
+    },
+    50: {
+        'geolayer_or_feature_list': feature_list_date_time_datetime_attributes_str,
+        'field_name_filter': 'field_date',
+        'try_to_force_type': True,
+        'fields_index': True,
+        "return_value": {
+            'field_date': {
+                'values_in_list': False,
+                'values_out_list': True,
+                'field_list': False,
+                'field_type': datetime.date,
+                'field_width_str': 10,
+                'field_width_list': None,
+                'field_precision': 0,
+                'none_value': False,
+                'not_none_value': True,
+                'field_index': 0,
+                'field_recast': True,
+                'native_type': {str},
+                'force_type': True,
+                'str_is_always_hexadecimal': None,
+                'field_width_float': 0,
+                'width_before_comma': 0,
+                'width_after_comma': 0,
+                'field_delete': False}
+        }
+    },
+    51: {
+        'geolayer_or_feature_list': feature_list_date_time_datetime_attributes_str,
+        'field_name_filter': 'field_time',
+        'try_to_force_type': True,
+        'fields_index': True,
+        "return_value": {
+            'field_time': {
+                'values_in_list': False,
+                'values_out_list': True,
+                'field_list': False,
+                'field_type': datetime.time,
+                'field_width_str': 15,
+                'field_width_list': None,
+                'field_precision': 0,
+                'none_value': False,
+                'not_none_value': True,
+                'field_index': 0,
+                'field_recast': True,
+                'native_type': {str},
+                'force_type': True,
+                'str_is_always_hexadecimal': None,
+                'field_width_float': 0,
+                'width_before_comma': 0,
+                'width_after_comma': 0,
+                'field_delete': False}
+        }
+    },
+    52: {
+        'geolayer_or_feature_list': feature_list_date_time_datetime_attributes_str,
+        'field_name_filter': 'field_datetime',
+        'try_to_force_type': True,
+        'fields_index': True,
+        "return_value": {
+            'field_datetime': {
+                'values_in_list': False,
+                'values_out_list': True,
+                'field_list': False,
+                'field_type': datetime.datetime,
+                'field_width_str': 26,
+                'field_width_list': None,
+                'field_precision': 0,
+                'none_value': False,
+                'not_none_value': True,
+                'field_index': 0,
+                'field_recast': True,
+                'native_type': {str},
+                'force_type': True,
+                'str_is_always_hexadecimal': None,
+                'field_width_float': 0,
+                'width_before_comma': 0,
+                'width_after_comma': 0,
+                'field_delete': False}
+        }
+    },
+    53: {
+        'geolayer_or_feature_list': feature_list_date_time_datetime_attributes_lib,
+        'field_name_filter': 'field_date',
+        'try_to_force_type': False,
+        'fields_index': True,
+        "return_value": {
+            'field_date': {
+                'values_in_list': False,
+                'values_out_list': True,
+                'field_list': False,
+                'field_type': datetime.date,
+                'field_width_str': 10,
+                'field_width_list': None,
+                'field_precision': 0,
+                'none_value': False,
+                'not_none_value': True,
+                'field_index': 0,
+                'field_recast': False,
+                'native_type': {datetime.date},
+                'force_type': False,
+                'str_is_always_hexadecimal': None,
+                'field_width_float': 0,
+                'width_before_comma': 0,
+                'width_after_comma': 0,
+                'field_delete': False
+            }
+        }
+    },
+    54: {
+        'geolayer_or_feature_list': feature_list_date_time_datetime_attributes_lib,
+        'field_name_filter': 'field_time',
+        'try_to_force_type': False,
+        'fields_index': True,
+        "return_value": {
+            'field_time': {
+                'values_in_list': False,
+                'values_out_list': True,
+                'field_list': False,
+                'field_type': datetime.time,
+                'field_width_str': 15,
+                'field_width_list': None,
+                'field_precision': 0,
+                'none_value': False,
+                'not_none_value': True,
+                'field_index': 0,
+                'field_recast': False,
+                'native_type': {datetime.time},
+                'force_type': False,
+                'str_is_always_hexadecimal': None,
+                'field_width_float': 0,
+                'width_before_comma': 0,
+                'width_after_comma': 0,
+                'field_delete': False
+            }
+        }
+    },
+    55: {
+        'geolayer_or_feature_list': feature_list_date_time_datetime_attributes_lib,
+        'field_name_filter': 'field_datetime',
+        'try_to_force_type': False,
+        'fields_index': True,
+        "return_value": {
+            'field_datetime': {
+                'values_in_list': False,
+                'values_out_list': True,
+                'field_list': False,
+                'field_type': datetime.datetime,
+                'field_width_str': 26,
+                'field_width_list': None,
+                'field_precision': 0,
+                'none_value': False,
+                'not_none_value': True,
+                'field_index': 0,
+                'field_recast': False,
+                'native_type': {datetime.datetime},
+                'force_type': False,
+                'str_is_always_hexadecimal': None,
+                'field_width_float': 0,
+                'width_before_comma': 0,
+                'width_after_comma': 0,
+                'field_delete': False}
+        }
+    },
+    56: {
+        'geolayer_or_feature_list': feature_list_date_time_datetime_attributes_lib,
+        'field_name_filter': 'field_date',
+        'try_to_force_type': True,
+        'fields_index': True,
+        "return_value": {
+            'field_date': {
+                'values_in_list': False,
+                'values_out_list': True,
+                'field_list': False,
+                'field_type': datetime.date,
+                'field_width_str': 10,
+                'field_width_list': None,
+                'field_precision': 0,
+                'none_value': False,
+                'not_none_value': True,
+                'field_index': 0,
+                'field_recast': False,
+                'native_type': {datetime.date},
+                'force_type': True,
+                'str_is_always_hexadecimal': None,
+                'field_width_float': 0,
+                'width_before_comma': 0,
+                'width_after_comma': 0,
+                'field_delete': False
+            }
+        }
+    },
+    57: {
+        'geolayer_or_feature_list': feature_list_date_time_datetime_attributes_lib,
+        'field_name_filter': 'field_time',
+        'try_to_force_type': True,
+        'fields_index': True,
+        "return_value": {
+            'field_time': {
+                'values_in_list': False,
+                'values_out_list': True,
+                'field_list': False,
+                'field_type': datetime.time,
+                'field_width_str': 15,
+                'field_width_list': None,
+                'field_precision': 0,
+                'none_value': False,
+                'not_none_value': True,
+                'field_index': 0,
+                'field_recast': False,
+                'native_type': {datetime.time},
+                'force_type': True,
+                'str_is_always_hexadecimal': None,
+                'field_width_float': 0,
+                'width_before_comma': 0,
+                'width_after_comma': 0,
+                'field_delete': False
+            }
+        }
+    },
+    58: {
+        'geolayer_or_feature_list': feature_list_date_time_datetime_attributes_lib,
+        'field_name_filter': 'field_datetime',
+        'try_to_force_type': True,
+        'fields_index': True,
+        "return_value": {
+            'field_datetime': {
+                'values_in_list': False,
+                'values_out_list': True,
+                'field_list': False,
+                'field_type': datetime.datetime,
+                'field_width_str': 26,
+                'field_width_list': None,
+                'field_precision': 0,
+                'none_value': False,
+                'not_none_value': True,
+                'field_index': 0,
+                'field_recast': False,
+                'native_type': {datetime.datetime},
+                'force_type': True,
+                'str_is_always_hexadecimal': None,
+                'field_width_float': 0,
+                'width_before_comma': 0,
+                'width_after_comma': 0,
+                'field_delete': False}
+        }
     }
 }
 
@@ -4877,7 +5209,6 @@ feature_list_to_geolayer_parameters = {
     }
 }
 
-
 feature_filter_geometry_parameters = {
     0: {
         "feature": feature_dpt_geometry_only_a,
@@ -5113,6 +5444,7 @@ feature_filter_geometry_parameters = {
     }
 
 }
+
 feature_filter_attributes_parameters = {
     0: {
         "feature": feature_dpt_data_only_a,
@@ -5170,6 +5502,7 @@ feature_filter_attributes_parameters = {
         "return_value": {}
     }
 }
+
 feature_filter_parameters = {
     0: {
         "feature": feature_dpt_data_only_a,
@@ -5666,7 +5999,6 @@ features_filter_parameters = {
     },
 }
 
-
 check_if_value_is_date_parameters = {
     0: {
         "value": 'coucou',
@@ -5795,7 +6127,7 @@ return_if_value_is_time_date_or_datetime_parameters = {
     5: {
         "value": date_value.isoformat(),
         "try_to_force": True,
-        "return_value": datetime.datetime
+        "return_value": datetime.date
     },
     6: {
         "value": time_value,

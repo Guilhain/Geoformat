@@ -211,6 +211,9 @@ def recast_field(
         else:
             if "width" in input_field_metadata:
                 output_field_metadata['width'] = input_field_metadata['width']
+                # if we swap from Real to String  because of the comma width must take +1
+                if 'Real' in input_field_metadata['type'] and 'String' in output_field_metadata['type']:
+                    output_field_metadata['width'] += 1
                 resize_width = output_field_metadata['width']
             else:
                 raise Exception("resize_width must be filled for type : {data_type}".format(

@@ -221,19 +221,24 @@ def return_if_value_is_time_date_or_datetime(value, try_to_force):
     :return:
     """
 
-    is_date = check_if_value_is_date(value=value, try_to_force=try_to_force)
-    is_time = check_if_value_is_time(value=value, try_to_force=try_to_force)
-    is_datetime = check_if_value_is_datetime(value=value, try_to_force=try_to_force)
-
-    if is_time is False and is_datetime is True:
-        # datetime is compatible with date (that why we don't test it).
-        return_value = datetime.datetime
-    elif is_date is True and is_time is False and is_datetime is False:
-        return_value = datetime.date
-    elif is_date is False and is_time is True and is_datetime is False:
-        return_value = datetime.time
+    if isinstance(value, (datetime.date, datetime.time, datetime.datetime)):
+        return_value = type(value)
     else:
-        return_value = None
+        is_date = check_if_value_is_date(value=value, try_to_force=try_to_force)
+        is_time = check_if_value_is_time(value=value, try_to_force=try_to_force)
+        is_datetime = check_if_value_is_datetime(value=value, try_to_force=try_to_force)
+
+        if is_date is False and is_time is False and is_datetime is True:
+            # datetime is compatible with date (that why we don't test it).
+            return_value = datetime.datetime
+        elif is_date is True and is_time is False and is_datetime is True:
+            return_value = datetime.date
+        elif is_date is False and is_time is True and is_datetime is False:
+            return_value = datetime.time
+        elif is_date is True and is_time is False and is_datetime is False:
+            return_value = datetime.date
+        else:
+            return_value = None
 
     return return_value
 
