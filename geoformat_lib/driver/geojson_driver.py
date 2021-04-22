@@ -77,7 +77,7 @@ def geolayer_to_geojson(geolayer, path, overwrite=False, add_extension=False, in
     )
 
     # scan field metadata to check if field must have to be recast
-    fields_metadata = geolayer['metadata'].get('fields', [])
+    fields_metadata = geolayer['metadata'].get('fields', {})
     recast_field_mapping = {}
     for field_name, field_metadata in fields_metadata.items():
         recast_to_python_type = geoformat_field_type_to_geojson_field_type.get(field_metadata['type'], None)
@@ -315,7 +315,7 @@ def geojson_to_geolayer(
             feature_limit=feature_limit,
             feature_offset=feature_offset
         )
-        print(features_list)
+
         # create geolayer from filter feature list
         geolayer = feature_list_to_geolayer(
             feature_list=features_list,
