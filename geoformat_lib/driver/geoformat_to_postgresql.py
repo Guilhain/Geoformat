@@ -5,9 +5,9 @@ from geoformat_lib.conversion.geometry_conversion import geometry_to_wkb, geomet
 try:
     import psycopg2
     import psycopg2.extras
-    import_psycopg2_sucess = True
+    import_psycopg2_success = True
 except ImportError:
-    import_psycopg2_sucess = False
+    import_psycopg2_success = False
 
 from geoformat_lib.conf.error_messages import import_psycopg2_error
 
@@ -170,7 +170,7 @@ def geolayer_to_postgres(
     (by default).
     :param consider_width_and_precision: add precision and width when create field (default True).
     """
-    if import_psycopg2_sucess is True:
+    if import_psycopg2_success is True:
         # connect to database
         conn_string = "host={host} user={user} dbname={dbname} password={password} port={port}".format(
             host=host,

@@ -1,4 +1,7 @@
-from tests.test_all import test_function
+from tests.test_all import (
+    test_function,
+    test_dependencies
+)
 
 from tests.data.geolayers import (
     geolayer_fr_dept_data_only,
@@ -12730,8 +12733,9 @@ def test_all():
         )
     )
 
-    # reproject_geolayer
-    print(test_function(reproject_geolayer, reproject_geolayer_parameters))
+    if test_dependencies()['osr']:
+        # reproject_geolayer
+        print(test_function(reproject_geolayer, reproject_geolayer_parameters))
 
 
 if __name__ == "__main__":

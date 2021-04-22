@@ -2,6 +2,23 @@ import copy
 import types
 import warnings
 
+def test_dependencies():
+
+    try:
+        from osgeo import ogr
+        from osgeo import osr
+        import_ogr_success = True
+    except ImportError:
+        import_ogr_success = False
+
+    try:
+        import psycopg2
+        import psycopg2.extras
+        import_psycopg2_success = True
+    except ImportError:
+        import_psycopg2_success = False
+
+    return {'ogr': import_ogr_success, 'osr': import_psycopg2_success, 'psycopg2': import_psycopg2_success}
 
 def print_errors(in_error):
     if in_error:
