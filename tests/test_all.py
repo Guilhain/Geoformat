@@ -46,7 +46,8 @@ def test_function(function, test_parameters):
     return sentence
 
 
-if __name__ == '__main__':
+def test_all():
+
     import tests.geoformat_lib.conf.test_format_variable
     import tests.geoformat_lib.conversion.test_bbox_conversion
     import tests.geoformat_lib.conversion.test_coordinates_conversion
@@ -106,3 +107,6 @@ if __name__ == '__main__':
     tests.geoformat_lib.index.attributes.test_hash.test_all()
     tests.geoformat_lib.index.geometry.test_grid.test_all()
     tests.geoformat_lib.processing.data.test_field_statistics.test_all()
+
+if __name__ == '__main__':
+    test_all()

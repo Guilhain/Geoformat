@@ -274,6 +274,9 @@ from geoformat_lib.processing.data.field_statistics import field_statistics
 from geoformat_lib.driver.geojson_driver import geojson_to_geolayer, geolayer_to_geojson
 from geoformat_lib.driver.geoformat_to_postgresql import geolayer_to_postgres
 
+# tests
+from tests.test_all import test_all
+
 __version__ = 20210422
 
 
@@ -283,6 +286,11 @@ def version(version_value=__version__, verbose=True):
         return '{version_dev} version {version_number}'.format(version_dev=version_dev, version_number=version_value)
     else:
         return version_value
+
+
+def test_all_functions():
+    test_all()
+
 
 ####
 #
