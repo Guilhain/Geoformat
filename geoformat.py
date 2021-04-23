@@ -277,7 +277,7 @@ from geoformat_lib.driver.geoformat_to_postgresql import geolayer_to_postgres
 # tests
 from tests.test_all import test_all
 
-__version__ = 20210422
+__version__ = 20210423
 
 
 def version(version_value=__version__, verbose=True):
