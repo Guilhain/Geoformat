@@ -541,6 +541,7 @@ def coordinates_to_centroid(coordinates, precision=None):
 
     nb_coordinates = i_point + 1
     centroid = (mean_point[0] / nb_coordinates, mean_point[1] / nb_coordinates)
+
     if precision:
         centroid = (round(centroid[0], precision), round(centroid[1], precision))
 
