@@ -745,7 +745,7 @@ def geocontainer_to_ogr_data_source(
         order_fields=False
     ):
     """
-    'geocontainer_to_ogr_format' est une procedure qui permet d'exporter une sélection ou l'ensemble des layers d'une
+    'geocontainer_to_ogr_data_source' est une procedure qui permet d'exporter une sélection ou l'ensemble des layers d'une
     datasource aux formats voulus. Le path renseignée peut être un dossier, une datasource, ou un fichier. On peut
     renseigner une liste ou un nom de layer pour filtrer l'export.
 

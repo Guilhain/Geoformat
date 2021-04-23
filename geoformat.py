@@ -256,7 +256,7 @@ from geoformat_lib.driver.ogr.ogr_driver import (
     ogr_layer_to_geolayer,
     ogr_layers_to_geocontainer,
     geolayer_to_ogr_layer,
-    geocontainer_to_ogr_format
+    geocontainer_to_ogr_data_source
 )
 
 # clauses

@@ -103,7 +103,10 @@ from tests.data.geometries import (
     GEOMETRYCOLLECTION_paris_tokyo_loire_katsuragawa_river_france_japan
 )
 
-from tests.test_all import test_function
+from tests.test_all import (
+    test_function,
+    test_dependencies
+)
 
 geometry_type_to_2d_geometry_type_parameters = {
     0: {
@@ -1501,8 +1504,9 @@ def test_all():
     # geometry_to_bbox_parameters
     print(test_function(geometry_to_bbox, geometry_to_bbox_parameters))
 
-    # reproject_geometry
-    print(test_function(reproject_geometry, reproject_geometry_parameters))
+    if test_dependencies()['osr']:
+        # reproject_geometry
+        print(test_function(reproject_geometry, reproject_geometry_parameters))
 
 if __name__ == '__main__':
     test_all()

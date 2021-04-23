@@ -247,7 +247,7 @@ layer_list = [commune_path, gare_path]
 
 geocontainer = geoformat.ogr_layers_to_geocontainer(layer_list)
 
-geoformat.geocontainer_to_ogr_format(geocontainer, output_folder, 'kml')
+geoformat.geocontainer_to_ogr_data_source(geocontainer, output_folder, 'kml')
 
 ```
 
