@@ -292,7 +292,7 @@ def geojson_to_geolayer(
     :param feature_offset: skip feature before beginning to given line number.
     :param force_field_conversion:  True if you want to force value in field (can change field type) / False if you want
            to deduce field type without forcing field type.
-    :param crs: espg code for coordinates reference system.
+    :param crs: epsg code for coordinates reference system.
     :return geolayer: geolayer
     """
 

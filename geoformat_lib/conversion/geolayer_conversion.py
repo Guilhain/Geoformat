@@ -159,17 +159,16 @@ def reproject_geolayer(geolayer, out_crs, in_crs=None, bbox=True):
                 out_crs=out_crs,
                 bbox_extent=bbox
             )
-
-            if geolayer['metadata']['geometry_ref']['extent'] is None:
-                geolayer['metadata']['geometry_ref']['extent'] = new_geometry['bbox']
-            else:
-                bbox_extent = geolayer['metadata']['geometry_ref']['extent']
-                geolayer['metadata']['geometry_ref']['extent'] = bbox_union(bbox_extent, new_geometry['bbox'])
+            # Update geolayer extent
+            if bbox is True:
+                if geolayer['metadata']['geometry_ref']['extent'] is None:
+                    geolayer['metadata']['geometry_ref']['extent'] = new_geometry['bbox']
+                else:
+                    bbox_extent = geolayer['metadata']['geometry_ref']['extent']
+                    geolayer['metadata']['geometry_ref']['extent'] = bbox_union(bbox_extent, new_geometry['bbox'])
 
             # assign new geometry
             feature['geometry'] = new_geometry
 
-    if bbox:
-        geolayer['metadata']['geometry_ref']['extent'] = bbox_extent
 
     return geolayer
