@@ -1,44 +1,13 @@
 import geoformat
-import pprint
+from geoformat_lib.geoprocessing.simplify.ramer_douglas_peucker import ramer_douglas_peucker
 
-def ramer_douglas_peucker(coordinate_list, tolerance):
 
-    # get corrdinate_list extremity points
-    point_start = coordinate_list[0]
-    point_end = coordinate_list[-1]
-
-    # create segment with extremity points
-    segment = [point_start, point_end]
-
-    # initialize coordinate variables
-    distance_max_point_segment = 0
-    index_max_point_segment = None
-    coordinate_list_without_start_end_points = coordinate_list[1:-1]
-
-    for i_point, point in enumerate(coordinate_list_without_start_end_points):
-        distance_point_segment = geoformat.euclidean_distance_point_vs_segment(point, segment)
-        if distance_point_segment > tolerance:
-            if distance_point_segment > distance_max_point_segment:
-                distance_max_point_segment = distance_point_segment
-                index_max_point_segment = i_point
-
-    if index_max_point_segment is None:
-        coordinate_list_result = segment
-    else:
-        coordinate_list_start = [point_start] + coordinate_list_without_start_end_points[:index_max_point_segment+1]
-        coordinate_list_end = coordinate_list_without_start_end_points[index_max_point_segment:] + [point_end]
-        segment_start = ramer_douglas_peucker(coordinate_list=coordinate_list_start, tolerance=tolerance)
-        segment_end = ramer_douglas_peucker(coordinate_list=coordinate_list_end, tolerance=tolerance)
-        coordinate_list_result = segment_start[:-1] + segment_end
-
-    return coordinate_list_result
-
-if __name__ == '__main__':
+def func_test_ramer_douglas_peucker():
 
     # path
-    loire_path = "data/geojson/loire.geojson"
-    loire_2154_path = "data/geojson/loire_2154.geojson"
-    loire_simplify_path = "data/geojson/loire_simplify.geojson"
+    loire_path = "../../../data/geojson/loire.geojson"
+    loire_2154_path = "../../../data/geojson/loire_2154.geojson"
+    loire_simplify_path = "../../../data/geojson/loire_simplify.geojson"
 
     # create geolayer with input data
     loire_geolayer = geoformat.geojson_to_geolayer(path=loire_path, crs=4326)
@@ -76,3 +45,5 @@ if __name__ == '__main__':
     # save to new geojson
     geoformat.geolayer_to_geojson(geolayer=geolayer_simplify, path=loire_simplify_path, overwrite=True)
 
+if __name__ == '__main__':
+    func_test_ramer_douglas_peucker()
