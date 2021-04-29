@@ -11,6 +11,7 @@ from geoformat_lib.geoprocessing.connectors.operations import coordinates_to_bbo
 #
 ########################################################################################################################
 
+
 def create_adjacency_matrix(geolayer, mesh_size=None):
     """
     Creating an adjacency matrix

@@ -3,9 +3,9 @@ import copy
 try:
     from osgeo import ogr
     from osgeo import osr
-    import_ogr_sucess = True
+    import_ogr_success = True
 except ImportError:
-    import_ogr_sucess = False
+    import_ogr_success = False
 
 
 from geoformat_lib.conversion.bbox_conversion import bbox_extent_to_2d_bbox_extent
@@ -377,7 +377,7 @@ def ogr_geometry_to_geometry(ogr_geometry, bbox=True):
                 return coordinates_list, tuple(bbox)
 
 
-    if import_ogr_sucess:
+    if import_ogr_success:
         dico = {}
         ogr_geom_type = ogr_geometry.GetGeometryType()
         dico['type'] = GEOMETRY_CODE_TO_GEOMETRY_TYPE[ogr_geom_type]
@@ -459,7 +459,7 @@ def geometry_to_ogr_geometry(geometry):
 
             return ogr_geom
 
-    if import_ogr_sucess:
+    if import_ogr_success:
         geo_type = geometry['type']
         if geo_type.upper() == 'POINT':
             ogr_geom = ogr.Geometry(ogr.wkbPoint)
@@ -1128,7 +1128,7 @@ def reproject_geometry(geometry, in_crs, out_crs, bbox_extent=True):
     :return: output geometry
     """
 
-    if import_ogr_sucess:
+    if import_ogr_success:
         ogr_geometry = geometry_to_ogr_geometry(geometry)
         # Assign spatial ref
         ## Input

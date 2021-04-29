@@ -170,6 +170,7 @@ from geoformat_lib.conversion.geolayer_conversion import (
     multi_geometry_to_single_geometry_geolayer,
     geolayer_to_2d_geolayer,
     create_geolayer_from_i_feat_list,
+    reproject_geolayer
 )
 
 # geometry conversion
@@ -255,7 +256,7 @@ from geoformat_lib.driver.ogr.ogr_driver import (
     ogr_layer_to_geolayer,
     ogr_layers_to_geocontainer,
     geolayer_to_ogr_layer,
-    geocontainer_to_ogr_format
+    geocontainer_to_ogr_data_source
 )
 
 # clauses
@@ -270,10 +271,13 @@ from geoformat_lib.processing.data.clauses import (
 from geoformat_lib.processing.data.field_statistics import field_statistics
 
 # geoformat driver
-from geoformat_lib.driver.geojson_to_geoformat import geojson_to_geolayer
+from geoformat_lib.driver.geojson_driver import geojson_to_geolayer, geolayer_to_geojson
 from geoformat_lib.driver.geoformat_to_postgresql import geolayer_to_postgres
 
-__version__ = 20210315
+# tests
+from tests.test_all import test_all
+
+__version__ = 20210423
 
 
 def version(version_value=__version__, verbose=True):
@@ -282,6 +286,11 @@ def version(version_value=__version__, verbose=True):
         return '{version_dev} version {version_number}'.format(version_dev=version_dev, version_number=version_value)
     else:
         return version_value
+
+
+def test_all_functions():
+    test_all()
+
 
 ####
 #
@@ -532,6 +541,7 @@ def coordinates_to_centroid(coordinates, precision=None):
 
     nb_coordinates = i_point + 1
     centroid = (mean_point[0] / nb_coordinates, mean_point[1] / nb_coordinates)
+
     if precision:
         centroid = (round(centroid[0], precision), round(centroid[1], precision))
 

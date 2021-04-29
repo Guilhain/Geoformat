@@ -28,6 +28,13 @@ geoformat_field_type_to_postgresql_type = {
     'Boolean': 'boolean'
 }
 
+geoformat_field_type_to_geojson_field_type = {
+    'Binary': str,
+    'Date': str,
+    'Time': str,
+    'DateTime': str,
+}
+
 python_type_to_field_type = {
     str: 'String',
     (str, list): 'StringList',
@@ -41,6 +48,7 @@ python_type_to_field_type = {
     bytes: 'Binary',
     bool: 'Boolean',
 }
+
 recast_black_list = {
     'Integer': {'Binary', 'Date', 'Time', 'DateTime'},
     'IntegerList': {'Real', 'Integer', 'Binary', 'Date', 'Time', 'DateTime', 'Boolean'},
@@ -70,3 +78,4 @@ ogr_cod_field_type_to_geoformat_field_type = {
 }
 field_metadata_width_required = {'Real', 'RealList', 'String', 'StringList'}
 field_metadata_precision_required = {'Real', 'RealList'}
+

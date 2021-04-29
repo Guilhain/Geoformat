@@ -15,19 +15,32 @@ def measure_time(func):
 
     return time_it
 
+
 def compare_geolayer(geolayer_a, geolayer_b):
 
     # compare this two version
     geolayer_a_metadata = print_metadata_field_table(geolayer_a)
     geolayer_b_metadata = print_metadata_field_table(geolayer_b)
 
-    print('METADATA')
+    print('FIELDS METADATA')
 
     metadata_list = [geolayer_a_metadata, geolayer_b_metadata]
     lines = [metadata_list[i].splitlines() for i in range(len(metadata_list))]
     for l in zip(*lines):
         print(*l, sep='\t')
 
-    print('\n ATTRIBUTES')
-    print(print_features_data_table(geolayer_a))
-    print(print_features_data_table(geolayer_b))
+
+
+    print('ATTRIBUTES')
+    for i_feat in geolayer_a['features']:
+        geolayer_a_feature = geolayer_a['features'][i_feat]
+        geolayer_b_feature = geolayer_b['features'][i_feat]
+        if geolayer_a_feature != geolayer_b_feature:
+            if geolayer_a_feature.get('attributes') != geolayer_b_feature.get('attributes'):
+                print(i_feat, 'attributes_diff')
+                print('\t', geolayer_a_feature.get('attributes'))
+                print('\t', geolayer_b_feature.get('attributes'))
+            if geolayer_a_feature.get('geometry') != geolayer_b_feature.get('geometry'):
+                print(i_feat, 'geometry_diff')
+                print('\t', geolayer_a_feature.get('geometry'))
+                print('\t', geolayer_b_feature.get('geometry'))

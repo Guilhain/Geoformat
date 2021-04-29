@@ -18,7 +18,7 @@ print_features_data_table_parameters = {
         "print_i_feat": True,
         "table_type": 'RST',
         "light": True,
-        "display_geo_data": True,
+        "display_geometry": True,
         "max_width_coordinates_printing": 30,
         "data_type_header": True,
         "return_value": """+--------+-----------+-------------------------+--------------+--------------------------------+
@@ -129,7 +129,7 @@ print_features_data_table_parameters = {
         "print_i_feat": True,
         "table_type": 'RST',
         "light": True,
-        "display_geo_data": True,
+        "display_geometry": True,
         "max_width_coordinates_printing": 30,
         "data_type_header": True,
         "return_value": """+--------+-----------+-------------------------+
@@ -240,7 +240,7 @@ print_features_data_table_parameters = {
         "print_i_feat": True,
         "table_type": 'RST',
         "light": True,
-        "display_geo_data": True,
+        "display_geometry": True,
         "max_width_coordinates_printing": 30,
         "data_type_header": True,
         "return_value": """+--------+--------------+--------------------------------+
@@ -351,7 +351,7 @@ print_features_data_table_parameters = {
         "print_i_feat": True,
         "table_type": 'RST',
         "light": True,
-        "display_geo_data": True,
+        "display_geometry": True,
         "max_width_coordinates_printing": 30,
         "data_type_header": True,
         "return_value": """+--------+-------------------------+--------------+--------------------------------+
@@ -462,7 +462,7 @@ print_features_data_table_parameters = {
         "print_i_feat": True,
         "table_type": 'RST',
         "light": True,
-        "display_geo_data": True,
+        "display_geometry": True,
         "max_width_coordinates_printing": 30,
         "data_type_header": True,
         "return_value": """+--------+-------------------------+
@@ -573,7 +573,7 @@ print_features_data_table_parameters = {
         "print_i_feat": True,
         "table_type": 'RST',
         "light": True,
-        "display_geo_data": True,
+        "display_geometry": True,
         "max_width_coordinates_printing": 30,
         "data_type_header": True,
         "return_value": """+--------+--------------+--------------------------------+

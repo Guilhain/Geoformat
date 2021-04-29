@@ -1,9 +1,9 @@
 try:
     from osgeo import ogr
     from osgeo import osr
-    import_ogr_sucess = True
+    import_ogr_success = True
 except ImportError:
-    import_ogr_sucess = False
+    import_ogr_success = False
 
 from geoformat_lib.driver.ogr.ogr_driver import ogr_layer_to_geolayer
 
@@ -20,7 +20,7 @@ def sql(path, sql_request):
     :param sql_request: resquest in string
     :return: ogr return of request
     """
-    if import_ogr_sucess is True:
+    if import_ogr_success is True:
         data_source = ogr.Open(path)
         return data_source.ExecuteSQL(sql_request)
     else:
