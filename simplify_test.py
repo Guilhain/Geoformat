@@ -45,5 +45,6 @@ def func_test_ramer_douglas_peucker():
     # save to new geojson
     geoformat.geolayer_to_geojson(geolayer=geolayer_simplify, path=loire_simplify_path, overwrite=True)
 
+
 if __name__ == '__main__':
     func_test_ramer_douglas_peucker()
