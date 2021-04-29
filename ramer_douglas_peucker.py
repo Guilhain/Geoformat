@@ -34,9 +34,13 @@ def ramer_douglas_peucker(coordinate_list, tolerance):
     return coordinate_list_result
 
 if __name__ == '__main__':
+    loire_2154_path = "data/geojson/loire_2154.geojson"
     loire_path = "data/geojson/loire.geojson"
     loire_simplify_path = "data/geojson/loire_simplify.geojson"
-    loire_geolayer = geoformat.geojson_to_geolayer(loire_path)
+    loire_geolayer = geoformat.geojson_to_geolayer(path=loire_path, crs=4326)
+    print(loire_geolayer['metadata']['geometry_ref']['crs'])
+    loire_2154_geolayer = geoformat.reproject_geolayer(geolayer=loire_geolayer, out_crs=2154)
+    geoformat.geolayer_to_geojson(geolayer=loire_2154_geolayer, path=loire_2154_path, overwrite=True)
     feature_simplify_list = []
 
     for i_feat, feature in loire_geolayer['features'].items():
@@ -51,5 +55,5 @@ if __name__ == '__main__':
 
     geolayer_simplify = geoformat.feature_list_to_geolayer(feature_list=feature_simplify_list, geolayer_name='loire_simplify')
     pprint.pprint(geolayer_simplify)
-    geoformat.geolayer_to_geojson(geolayer=geolayer_simplify, path=loire_simplify_path)
+    geoformat.geolayer_to_geojson(geolayer=geolayer_simplify, path=loire_simplify_path, overwrite=True)
 
