@@ -5,9 +5,9 @@ from geoformat_lib.geoprocessing.simplify.ramer_douglas_peucker import ramer_dou
 def func_test_ramer_douglas_peucker():
 
     # path
-    loire_path = "../../../data/geojson/loire.geojson"
-    loire_2154_path = "../../../data/geojson/loire_2154.geojson"
-    loire_simplify_path = "../../../data/geojson/loire_simplify.geojson"
+    loire_path = "data/geojson/loire.geojson"
+    loire_2154_path = "data/geojson/loire_2154.geojson"
+    loire_simplify_path = "data/geojson/loire_simplify.geojson"
 
     # create geolayer with input data
     loire_geolayer = geoformat.geojson_to_geolayer(path=loire_path, crs=4326)
