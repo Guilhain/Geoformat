@@ -1,8 +1,13 @@
-def format_coordinates(coordinates_list_tuple,
-                       format_to_type=list,
-                       precision=None,
-                       delete_duplicate_following_coordinates=False
-                       ):
+from geoformat_lib.geoprocessing.connectors.operations import (
+    coordinates_to_point
+)
+
+def format_coordinates(
+    coordinates_list_tuple,
+    format_to_type=list,
+    precision=None,
+    delete_duplicate_following_coordinates=False
+):
     """
     This function allow to :
         - change type of coordinate's storage
@@ -26,10 +31,12 @@ def format_coordinates(coordinates_list_tuple,
                 coord_tuple = coordinates
             elif isinstance(coordinates, (list, tuple)):
                 # here we first format type of storage of coordinates and precision
-                coord_tuple = format_coordinates(coordinates_list_tuple=coordinates,
-                                                 format_to_type=format_to_type,
-                                                 precision=precision,
-                                                 delete_duplicate_following_coordinates=delete_duplicate_following_coordinates)
+                coord_tuple = format_coordinates(
+                    coordinates_list_tuple=coordinates,
+                    format_to_type=format_to_type,
+                    precision=precision,
+                    delete_duplicate_following_coordinates=delete_duplicate_following_coordinates
+                )
             else:
                 raise TypeError('must be list or tuple containing int or float')
 
@@ -105,3 +112,29 @@ def coordinates_to_2d_coordinates(coordinates_list):
         new_coordinates = []
 
     return new_coordinates
+
+
+def coordinates_to_centroid(coordinates_list_tuple, precision=None):
+    """
+    Return the centroid of given coordinates list or tuple
+
+    :param coordinates_list_tuple: (list or tuple) coordinates list or tuple
+    :param precision: (int) precision of coordinates (number of decimal places)
+    :return: (tuple) centroid
+    """
+
+    for i_point, point in enumerate(coordinates_to_point(coordinates_list_tuple)):
+        if i_point == 0:
+            mean_point = list(point)
+        else:
+            mean_point[0] += point[0]
+            mean_point[1] += point[1]
+
+    nb_coordinates = i_point + 1
+    centroid = [mean_point[0] / nb_coordinates, mean_point[1] / nb_coordinates]
+
+    if precision:
+        centroid = format_coordinates(coordinates_list_tuple=centroid, precision=precision)
+
+    return centroid
+
