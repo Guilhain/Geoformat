@@ -38,11 +38,11 @@ def create_pk(geolayer, pk_field_name):
 
             # check if value is unique or not
             if pk_field_value in pk_dictionary:
-                raise Exception(non_unique_values)
+                raise Exception(non_unique_values.format(field_name=pk_field_name))
             else:
                 # save i_feat in pk dictionary
                 pk_dictionary[pk_field_value] = i_feat
 
         return pk_dictionary
     else:
-        raise KeyError(missing_field.format(field_name=pk_field_name))
+        raise Exception(missing_field.format(field_name=pk_field_name))
