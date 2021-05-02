@@ -41,11 +41,18 @@ def test_function(function, test_parameters):
     for id_parameters, parameters in test_parameters_copy.items():
         return_value = parameters['return_value']
         del parameters['return_value']
-        result_value = function(**parameters)
+
+        try:
+            result_value = function(**parameters)
+        except Exception as e:
+            result_value = e.__str__()
 
         # if return is a generator we transform it to tuple
-        if isinstance(result_value,  types.GeneratorType):
+        if isinstance(result_value, types.GeneratorType):
             result_value = tuple(result_value)
+
+        if isinstance(result_value, zip):
+            result_value = list(result_value)
 
         if result_value != return_value:
             in_error.append(
