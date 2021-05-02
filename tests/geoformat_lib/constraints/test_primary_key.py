@@ -6,10 +6,14 @@ from tests.test_all import test_function
 
 from tests.data.geolayers import (
     geolayer_attributes_only_without_none_value,
-    geolayer_fr_dept_geometry_only
+    geolayer_fr_dept_geometry_only,
+    geolayer_attributes_to_force_only_forced
 )
 
-from geoformat_lib.conf.error_messages import missing_field
+from geoformat_lib.conf.error_messages import (
+    missing_field,
+    non_unique_values
+)
 
 create_pk_parameters = {
     0: {
@@ -71,6 +75,11 @@ create_pk_parameters = {
         "geolayer": geolayer_fr_dept_geometry_only,
         "pk_field_name": 'foo',
         "return_value": missing_field.format(field_name='foo')
+    },
+    12: {
+        "geolayer": geolayer_attributes_to_force_only_forced,
+        "pk_field_name": "field_integer_list",
+        "return_value": non_unique_values.format(field_name="field_integer_list")
     }
 }
 
