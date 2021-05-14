@@ -110,6 +110,12 @@ class GeoformatInspector:
                         relative_tests_py_path_parts = list(relative_tests_py_path.parts)
                         relative_tests_py_path_parts[-1] = 'test_' + relative_tests_py_path_parts[-1]
                         relative_tests_py_path_str_for_import = '.'.join(relative_tests_py_path_parts).replace('.py', '')
+                        if relative_tests_py_path_str_for_import == 'tests.geoformat_lib.geoprocessing.geoparameters.test_lines':
+                            print(relative_tests_py_path_str_for_import)
+                            print(                            self.get_objects_in_geoformat_module(
+                                geoformat_module_import_path=relative_tests_py_path_str_for_import,
+                                object_type=dict
+                            ))
                         geoformat_tested_function_set.update(
                             self.get_objects_in_geoformat_module(
                                 geoformat_module_import_path=relative_tests_py_path_str_for_import,
@@ -119,8 +125,9 @@ class GeoformatInspector:
 
         # filter and only get variable with suffix
         suffix = '_parameters'
-        geoformat_tested_function_set = {value.split(suffix)[0] for value in geoformat_tested_function_set if value.endswith(suffix)}
-
+        # recreate original name with test function name
+        geoformat_tested_function_set = {suffix.join(value.split(suffix)[:-1]) for value in geoformat_tested_function_set if value.endswith(suffix)}
+        # make difference to get only not tested function
         not_tested_function_set = geoformat_function_to_test_set - geoformat_tested_function_set
         if not_tested_function_set:
             for not_tested_function_name in not_tested_function_set:
