@@ -127,6 +127,10 @@ Clauses
 
 Idea(s)
 ========
+- recast_field_value :
+    - we must full tested (with all types of data) this function
+    - float to integer rounding ? do we have to keep python weird python rouding ?)
+    - changing float precision :  do we have to keep python weird python rouding ?)
 
 - generalize everywhere value_to_iterable_value but not in basical function only on functionnal function (functions that call basical function)
 
