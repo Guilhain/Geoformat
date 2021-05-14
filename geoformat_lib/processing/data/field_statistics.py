@@ -1,4 +1,4 @@
-from geoformat_lib.conf.format_variable import value_to_iterable_value
+from geoformat_lib.conf.format_data import value_to_iterable_value
 
 
 def field_statistics(geolayer, statistic_field, bessel_correction=True):

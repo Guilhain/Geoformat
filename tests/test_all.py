@@ -21,6 +21,7 @@ def test_dependencies():
 
     return {'ogr': import_ogr_success, 'osr': import_psycopg2_success, 'psycopg2': import_psycopg2_success}
 
+
 def print_errors(in_error):
     if in_error:
         sentence = ''
@@ -73,7 +74,7 @@ def test_function(function, test_parameters):
 
 def test_all():
 
-    import tests.geoformat_lib.conf.test_format_variable
+    import tests.geoformat_lib.conf.test_format_data
     import tests.geoformat_lib.conversion.test_bbox_conversion
     import tests.geoformat_lib.conversion.test_coordinates_conversion
     import tests.geoformat_lib.conversion.test_feature_conversion
@@ -103,7 +104,7 @@ def test_all():
     import tests.geoformat_lib.index.geometry.test_grid
     import tests.geoformat_lib.processing.data.test_field_statistics
 
-    tests.geoformat_lib.conf.test_format_variable.test_all()
+    tests.geoformat_lib.conf.test_format_data.test_all()
     tests.geoformat_lib.conversion.test_bbox_conversion.test_all()
     tests.geoformat_lib.conversion.test_coordinates_conversion.test_all()
     tests.geoformat_lib.conversion.test_feature_conversion.test_all()

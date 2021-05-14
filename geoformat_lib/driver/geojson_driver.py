@@ -5,7 +5,7 @@ import os
 import sys
 
 from geoformat_lib.conf.fields_variable import geoformat_field_type_to_geojson_field_type
-from geoformat_lib.conf.format_variable import value_to_iterable_value
+from geoformat_lib.conf.format_data import value_to_iterable_value
 from geoformat_lib.conf.geometry_variable import GEOFORMAT_GEOMETRY_TYPE
 from geoformat_lib.conversion.feature_conversion import features_filter, feature_list_to_geolayer
 from geoformat_lib.conversion.fields_conversion import recast_field_value

@@ -8,7 +8,7 @@ from geoformat_lib.conf.fields_variable import (
     geoformat_field_type_to_python_type,
     recast_black_list
 )
-from geoformat_lib.conf.format_variable import (
+from geoformat_lib.conf.format_data import (
     value_to_iterable_value,
     is_hexadecimal
 )

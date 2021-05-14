@@ -2,7 +2,7 @@ import copy
 import datetime
 import sys
 
-from geoformat_lib.conf.format_variable import value_to_iterable_value, is_hexadecimal
+from geoformat_lib.conf.format_data import value_to_iterable_value, is_hexadecimal
 
 from geoformat_lib.conversion.fields_conversion import (
     drop_field,
