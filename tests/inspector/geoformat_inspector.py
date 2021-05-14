@@ -2,6 +2,19 @@ import types
 from pathlib import Path
 import os
 
+module_without_unit_test = {
+    "geoformat_lib/conf/decorator.py",
+    "geoformat_lib/conf/driver_variable.py",
+    "geoformat_lib/conf/error_messages.py",
+    "geoformat_lib/conf/fields_variable.py",
+    "geoformat_lib/conf/geometry_variable.py",
+    "geoformat_lib/conf/timer.py",
+    "geoformat_lib/conversion/bytes_conversion.py",
+    "geoformat_lib/db/db_request.py",
+    "geoformat_lib/driver/ogr/ogr_driver.py",
+    "geoformat_lib/explore_data/random_geometry.py"
+}
+
 
 def iterate_over_directory_in_geoformat_module(p):
     # get dir
@@ -13,11 +26,12 @@ def iterate_over_directory_in_geoformat_module(p):
 
     return dir_list
 
+
 def get_relative_path(path, origin_path):
     return '/'.join(path.parts[len(origin_path.parts):])
 
 
-class GeoformatInspector():
+class GeoformatInspector:
 
     def __init__(self, path='None'):
         self.geoformat_root_path = Path(__file__).parent.parent.parent.joinpath()
@@ -40,12 +54,18 @@ class GeoformatInspector():
         if from_list is None:
             from_list = [None]
         function_set = set()
+
         try:
             module = __import__(
-                name=geoformat_module_import_path, locals=None, globals=None, fromlist=from_list, level=0)
+                name=geoformat_module_import_path,
+                locals=None,
+                globals=None,
+                fromlist=from_list,
+                level=0
+            )
 
             for str_obj in dir(module):
-                if not str_obj.startswith('__'):
+                if not str_obj.startswith('_'):  # exclude function that start to '_'
                     obj = getattr(module, str_obj)
 
                     write_str_obj = True
@@ -62,45 +82,46 @@ class GeoformatInspector():
 
         return function_set
 
-
     def check_tests_function(self):
         dir_list = iterate_over_directory_in_geoformat_module(p=self.geoformat_lib_dir_path)
-        geoformat_function_set = set()
-        geoformat_test_dictionnary_set = set()
+        geoformat_function_to_test_set = set()
+        geoformat_tested_function_set = set()
         for dir_path in dir_list:
             py_path_list = [path for path in dir_path.glob('*.py') if path.name != "__init__.py"]
             if py_path_list:
                 for py_path in py_path_list:
                     relative_path_to_py_path_from_root_path = get_relative_path(path=py_path, origin_path=self.geoformat_root_path)
-                    relative_py_path = Path(relative_path_to_py_path_from_root_path)
+                    # if path is not in module_without_unit_test
+                    if relative_path_to_py_path_from_root_path not in module_without_unit_test:
+                        relative_py_path = Path(relative_path_to_py_path_from_root_path)
 
-                    # get geoformat_lib functions
-                    relative_geoformat_lib_py_path_str_for_import = '.'.join(relative_py_path.parts).replace('.py', '')
-                    geoformat_function_set.update(
-                        self.get_objects_in_geoformat_module(
-                            geoformat_module_import_path=relative_geoformat_lib_py_path_str_for_import,
-                            from_list=['object'],
-                            object_type=types.FunctionType
+                        # get geoformat_lib functions
+                        relative_geoformat_lib_py_path_str_for_import = '.'.join(relative_py_path.parts).replace('.py', '')
+                        geoformat_function_to_test_set.update(
+                            self.get_objects_in_geoformat_module(
+                                geoformat_module_import_path=relative_geoformat_lib_py_path_str_for_import,
+                                from_list=['object'],
+                                object_type=types.FunctionType
+                            )
                         )
-                    )
 
-                    # get tests functions
-                    relative_tests_py_path = Path('tests').joinpath(relative_py_path)
-                    relative_tests_py_path_parts = list(relative_tests_py_path.parts)
-                    relative_tests_py_path_parts[-1] = 'test_' + relative_tests_py_path_parts[-1]
-                    relative_tests_py_path_str_for_import = '.'.join(relative_tests_py_path_parts).replace('.py', '')
-                    geoformat_test_dictionnary_set.update(
-                        self.get_objects_in_geoformat_module(
-                            geoformat_module_import_path=relative_tests_py_path_str_for_import,
-                            object_type=dict
+                        # get tests functions
+                        relative_tests_py_path = Path('tests').joinpath(relative_py_path)
+                        relative_tests_py_path_parts = list(relative_tests_py_path.parts)
+                        relative_tests_py_path_parts[-1] = 'test_' + relative_tests_py_path_parts[-1]
+                        relative_tests_py_path_str_for_import = '.'.join(relative_tests_py_path_parts).replace('.py', '')
+                        geoformat_tested_function_set.update(
+                            self.get_objects_in_geoformat_module(
+                                geoformat_module_import_path=relative_tests_py_path_str_for_import,
+                                object_type=dict
+                            )
                         )
-                    )
 
         # filter and only get variable with suffix
         suffix = '_parameters'
-        geoformat_tested_function_set = {value.split(suffix)[0] for value in geoformat_test_dictionnary_set if value.endswith(suffix)}
+        geoformat_tested_function_set = {value.split(suffix)[0] for value in geoformat_tested_function_set if value.endswith(suffix)}
 
-        not_tested_function_set = geoformat_function_set - geoformat_tested_function_set
+        not_tested_function_set = geoformat_function_to_test_set - geoformat_tested_function_set
         if not_tested_function_set:
             for not_tested_function_name in not_tested_function_set:
                 print('function :', not_tested_function_name, 'must be tested')
