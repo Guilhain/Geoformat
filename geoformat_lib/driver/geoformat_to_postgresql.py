@@ -68,7 +68,7 @@ def geometry_ref_to_geometry_field_structure(geometry_ref, geometry_field_name, 
     return geometry_field
 
 
-def format_values(geolayer, srid=None):
+def format_to_posgresq_values(geolayer, srid=None):
 
     fields_metadata = geolayer['metadata'].get('fields', [])
     nb_features = len(geolayer['features'])
@@ -231,7 +231,7 @@ def geolayer_to_postgres(
         database_connection.commit()
 
         # insert into with batch execute
-        values = format_values(geolayer, srid=srid)
+        values = format_to_posgresq_values(geolayer, srid=srid)
         method_execute_batch(
             connection=database_connection,
             cursor=cursor,
