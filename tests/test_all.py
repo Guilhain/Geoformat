@@ -2,6 +2,21 @@ import copy
 import types
 import warnings
 
+try:
+    from osgeo import ogr
+    from osgeo import osr
+
+    import_ogr_success = True
+except ImportError:
+    import_ogr_success = False
+
+    try:
+        import psycopg2
+        import psycopg2.extras
+        import_psycopg2_success = True
+    except ImportError:
+        import_psycopg2_success = False
+
 
 def test_dependencies():
 
@@ -48,12 +63,19 @@ def test_function(function, test_parameters):
         except Exception as e:
             result_value = e.__str__()
 
+
         # if return is a generator we transform it to tuple
         if isinstance(result_value, types.GeneratorType):
             result_value = tuple(result_value)
 
-        if isinstance(result_value, zip):
+        elif isinstance(result_value, zip):
             result_value = list(result_value)
+
+        if test_dependencies()['ogr']:
+            if isinstance(result_value, ogr.Geometry):
+                if result_value.Equals(return_value):
+                    result_value = True
+                    return_value = True
 
         if result_value != return_value:
             in_error.append(
