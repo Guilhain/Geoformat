@@ -418,46 +418,47 @@ def geometry_to_ogr_geometry(geometry):
         :return:
         """
 
-        # if geometry collection
-        if ogr_geom.GetGeometryType() == 7:
-            for geojson_geom in coordinates:
-                new_ogr_geom = geometry_to_ogr_geometry(geojson_geom)
-                ogr_geom.AddGeometry(new_ogr_geom)
+        if coordinates:
+            # if geometry collection
+            if ogr_geom.GetGeometryType() == 7:
+                for geojson_geom in coordinates:
+                    new_ogr_geom = geometry_to_ogr_geometry(geojson_geom)
+                    ogr_geom.AddGeometry(new_ogr_geom)
 
-            return ogr_geom
+                return ogr_geom
 
-        # if point
-        elif ogr_geom.GetGeometryType() == 1:
-            ogr_geom.AddPoint_2D(coordinates[0], coordinates[1])
-            return ogr_geom
+            # if point
+            elif ogr_geom.GetGeometryType() == 1:
+                ogr_geom.AddPoint_2D(coordinates[0], coordinates[1])
+                return ogr_geom
 
-        # for linestring, polygon, multipoint, multilinestring, multipolygon
-        else:
-            if ogr_geom.GetGeometryType() == 4:
-                under_ogr_geom = ogr.Geometry(ogr.wkbPoint)
-            elif ogr_geom.GetGeometryType() == 6:
-                under_ogr_geom = ogr.Geometry(ogr.wkbPolygon)
-            elif ogr_geom.GetGeometryType() == 3:
-                under_ogr_geom = ogr.Geometry(ogr.wkbLinearRing)
-            elif ogr_geom.GetGeometryType() == 5:
-                under_ogr_geom = ogr.Geometry(ogr.wkbLineString)
+            # for linestring, polygon, multipoint, multilinestring, multipolygon
+            else:
+                if ogr_geom.GetGeometryType() == 4:
+                    under_ogr_geom = ogr.Geometry(ogr.wkbPoint)
+                elif ogr_geom.GetGeometryType() == 6:
+                    under_ogr_geom = ogr.Geometry(ogr.wkbPolygon)
+                elif ogr_geom.GetGeometryType() == 3:
+                    under_ogr_geom = ogr.Geometry(ogr.wkbLinearRing)
+                elif ogr_geom.GetGeometryType() == 5:
+                    under_ogr_geom = ogr.Geometry(ogr.wkbLineString)
 
-            for i, coordinates_list in enumerate(coordinates):
-                if ogr_geom.GetGeometryType() == 2:
-                    if i == 0:
-                        if ogr_geom.GetGeometryName() == 'LINESTRING':
-                            ogr_geom = ogr.Geometry(ogr.wkbLineString)
-                        else:
-                            ogr_geom = ogr.Geometry(ogr.wkbLinearRing)
-                    ogr_geom.AddPoint_2D(coordinates_list[0], coordinates_list[1])
+                for i, coordinates_list in enumerate(coordinates):
+                    if ogr_geom.GetGeometryType() == 2:
+                        if i == 0:
+                            if ogr_geom.GetGeometryName() == 'LINESTRING':
+                                ogr_geom = ogr.Geometry(ogr.wkbLineString)
+                            else:
+                                ogr_geom = ogr.Geometry(ogr.wkbLinearRing)
+                        ogr_geom.AddPoint_2D(coordinates_list[0], coordinates_list[1])
 
-                else:
-                    if i == 0 and ogr_geom.GetGeometryType() == 3:
-                        ogr_geom = ogr.Geometry(ogr.wkbPolygon)
-                    new_geom = coordinates_loop(coordinates_list, under_ogr_geom)
-                    ogr_geom.AddGeometry(new_geom)
+                    else:
+                        if i == 0 and ogr_geom.GetGeometryType() == 3:
+                            ogr_geom = ogr.Geometry(ogr.wkbPolygon)
+                        new_geom = coordinates_loop(coordinates_list, under_ogr_geom)
+                        ogr_geom.AddGeometry(new_geom)
 
-            return ogr_geom
+        return ogr_geom
 
     if import_ogr_success:
         geo_type = geometry['type']
