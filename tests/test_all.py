@@ -63,7 +63,6 @@ def test_function(function, test_parameters):
         except Exception as e:
             result_value = e.__str__()
 
-
         # if return is a generator we transform it to tuple
         if isinstance(result_value, types.GeneratorType):
             result_value = tuple(result_value)
@@ -98,6 +97,7 @@ def test_all():
 
     import tests.geoformat_lib.conf.test_format_data
     import tests.geoformat_lib.conversion.test_bbox_conversion
+    import tests.geoformat_lib.conversion.test_bytes_conversion
     import tests.geoformat_lib.conversion.test_coordinates_conversion
     import tests.geoformat_lib.conversion.test_feature_conversion
     import tests.geoformat_lib.conversion.test_fields_conversion
@@ -128,6 +128,7 @@ def test_all():
 
     tests.geoformat_lib.conf.test_format_data.test_all()
     tests.geoformat_lib.conversion.test_bbox_conversion.test_all()
+    tests.geoformat_lib.conversion.test_bytes_conversion.test_all()
     tests.geoformat_lib.conversion.test_coordinates_conversion.test_all()
     tests.geoformat_lib.conversion.test_feature_conversion.test_all()
     tests.geoformat_lib.conversion.test_fields_conversion.test_all()
