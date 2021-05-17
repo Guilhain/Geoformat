@@ -254,9 +254,9 @@ def geometry_to_multi_geometry(geometry, bbox=True):
     """
     Convert a single geometry to multi geometry.
 
-    :param geometry:
-    :param bbox:
-    :return:
+    :param geometry: input geometry
+    :param bbox: boolean that indicate if we want or not the bbox information in geometry
+    :return: geometry transform to multi geometry
     """
 
     if 'GEOMETRYCOLLECTION' in geometry['type'].upper():
@@ -302,9 +302,9 @@ def ogr_geometry_to_geometry(ogr_geometry, bbox=True):
     """
     Convert GDAL/OGR geometry to geoformat geometry
 
-    :param ogr_geometry:
-    :param bbox:
-    :return:
+    :param ogr_geometry: ogr geometry class
+    :param bbox: boolean that indicate if we want or not the bbox information in geometry
+    :return: geoformat geometry
     """
 
     def coordinates_loop(ogr_geometry, bbox_launch):
@@ -567,7 +567,7 @@ def wkb_to_geometry(wkb_geometry, bbox=True):
     Transform wkb bytes geometry to geoformat (geojson like) geometry
 
     :param wkb_geometry: input wkb bytes
-    :param bbox: if True add bbox to geometry
+    :param bbox: boolean that indicate if we want or not the bbox information in geometry
     :return: geoformat geometry (geojson like)
     """
 
@@ -860,7 +860,7 @@ def wkt_to_geometry(wkt_geometry, bbox=True):
     Make translation between wkt geometry and geoformat geometry.
 
     :param wkt_geometry: WKT geometry that we want to convert to geoformat geometry
-    :param bbox: if we want to add bbox or not to geometry
+    :param bbox: boolean that indicate if we want or not the bbox information in geometry
     :return: geoformat geometry
     """
 
