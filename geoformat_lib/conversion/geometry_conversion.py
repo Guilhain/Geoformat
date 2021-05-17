@@ -307,97 +307,105 @@ def ogr_geometry_to_geometry(ogr_geometry, bbox=True):
     :return:
     """
 
-    def coordinates_loop(geom, bbox_launch):
-
-        bbox = ()
-
-        # if geometry collection
-        if geom.GetGeometryType() == 7:
-            geom_collection_list = []
-            for i, under_geom in enumerate(geom):
-                geom_geojson = ogr_geometry_to_geometry(under_geom, bbox_launch)
-                geom_collection_list.append(geom_geojson)
-
-                if bbox_launch:
-                    if i == 0:
-                        bbox = geom_geojson['bbox']
-                    else:
-                        bbox = bbox_union(bbox, geom_geojson['bbox'])
-
-            return geom_collection_list, tuple(bbox)
-
-        # if point
-        elif geom.GetGeometryType() == 1:
-            return [geom.GetX(), geom.GetY()], (geom.GetX(), geom.GetY(), geom.GetX(), geom.GetY())
-
-        # for linestring, polygon, multipoint, multilinestring, multipolygon
+    def coordinates_loop(ogr_geometry, bbox_launch):
+        # if geometry is empty
+        if ogr_geometry.IsEmpty() is True:
+            return [], None
         else:
-            # iterate over geometries
-            if geom.GetGeometryCount() > 0:
-                coordinates_list = [0] * geom.GetGeometryCount()
-                for j, under_geom in enumerate(geom):
-                    # linearring compose polygon if j > 0 then j is a hole.
-                    # Hole is inside polygon so we do not need to loop on this coordinate
-                    if under_geom.GetGeometryName() == 'LINEARRING' and j > 0:
-                        bbox_launch = False
-                    else:
-                        bbox_launch = True
+            bbox = ()
+            # if geometry collection
+            if ogr_geometry.GetGeometryType() == 7:
+                geom_collection_list = []
+                for i, under_geom in enumerate(ogr_geometry):
+                    geom_geojson = ogr_geometry_to_geometry(
+                        ogr_geometry=under_geom,
+                        bbox=bbox_launch
+                    )
+                    geom_collection_list.append(geom_geojson)
+                    if bbox_launch and 'bbox' in geom_geojson:
+                        if bbox == ():
+                            bbox = geom_geojson.get('bbox')
+                        else:
+                            bbox = bbox_union(bbox, geom_geojson['bbox'])
 
-                    coordinates_list[j], under_bbox = coordinates_loop(under_geom, bbox_launch)
-                    if bbox_launch:
+                return geom_collection_list, tuple(bbox)
+
+            # if point
+            elif ogr_geometry.GetGeometryType() == 1:
+                coordinates = [ogr_geometry.GetX(), ogr_geometry.GetY()]
+                bbox = (ogr_geometry.GetX(), ogr_geometry.GetY(), ogr_geometry.GetX(), ogr_geometry.GetY())
+
+                return coordinates, bbox
+
+            # for linestring, polygon, multipoint, multilinestring, multipolygon
+            else:
+                # iterate over geometries
+                if ogr_geometry.GetGeometryCount() > 0:
+                    coordinates_list = [0] * ogr_geometry.GetGeometryCount()
+                    for j, under_geom in enumerate(ogr_geometry):
+                        # linearring compose polygon if j > 0 then j is a hole.
+                        # Hole is inside polygon so we do not need to loop on this coordinate
+                        if under_geom.GetGeometryName() == 'LINEARRING' and j > 0:
+                            bbox_launch = False
+                        else:
+                            bbox_launch = True
+
+                        coordinates_list[j], under_bbox = coordinates_loop(under_geom, bbox_launch)
+                        if bbox_launch:
+                            # bbox
+                            if bbox == () and under_bbox:
+                                bbox = under_bbox
+                            else:
+                                bbox = bbox_union(bbox, under_bbox)
+
+                    return coordinates_list, tuple(bbox)
+
+                # iterate over points
+                if ogr_geometry.GetPointCount() > 0:
+                    coordinates_list = [0] * ogr_geometry.GetPointCount()
+                    for i in range(ogr_geometry.GetPointCount()):
+                        # coordinates
+                        point = ogr_geometry.GetPoint(i)
+                        coordinates_list[i] = [point[0], point[1]]
                         # bbox
-                        if j == 0:
-                            bbox = under_bbox
-                        else:
-                            bbox = bbox_union(bbox, under_bbox)
+                        if bbox_launch:
+                            if i == 0:
+                                bbox = [point[0], point[1], point[0], point[1]]
+                            else:
+                                if point[0] < bbox[0]:
+                                    bbox[0] = point[0]
+                                if point[0] > bbox[2]:
+                                    bbox[2] = point[0]
+                                if point[1] < bbox[1]:
+                                    bbox[1] = point[1]
+                                if point[1] > bbox[3]:
+                                    bbox[3] = point[1]
 
-                return coordinates_list, tuple(bbox)
-
-            # iterate over points
-            if geom.GetPointCount() > 0:
-                coordinates_list = [0] * geom.GetPointCount()
-                for i in range(geom.GetPointCount()):
-                    # coordinates
-                    point = geom.GetPoint(i)
-                    coordinates_list[i] = [point[0], point[1]]
-                    # bbox
-                    if bbox_launch:
-                        if i == 0:
-                            bbox = [point[0], point[1], point[0], point[1]]
-                        else:
-                            if point[0] < bbox[0]:
-                                bbox[0] = point[0]
-                            if point[0] > bbox[2]:
-                                bbox[2] = point[0]
-                            if point[1] < bbox[1]:
-                                bbox[1] = point[1]
-                            if point[1] > bbox[3]:
-                                bbox[3] = point[1]
-
-                return coordinates_list, tuple(bbox)
-
+                    return coordinates_list, tuple(bbox)
 
     if import_ogr_success:
-        dico = {}
+        geometry = {}
         ogr_geom_type = ogr_geometry.GetGeometryType()
-        dico['type'] = GEOMETRY_CODE_TO_GEOMETRY_TYPE[ogr_geom_type]
+        geometry['type'] = GEOMETRY_CODE_TO_GEOMETRY_TYPE[ogr_geom_type]
+
+        geometry_coordinates, geometry_bbox = coordinates_loop(
+            ogr_geometry=ogr_geometry,
+            bbox_launch=bbox
+        )
 
         # adding bbox
-        if bbox is True:
-            coordinates, bbox = coordinates_loop(ogr_geometry, True)
-            dico['bbox'] = bbox
-        else:
-            coordinates, bbox = coordinates_loop(ogr_geometry, False)
+        if geometry_coordinates and bbox is True:
+            geometry['bbox'] = geometry_bbox
 
         # adding coordinates for geometries
         # if GeometryCollection
         if ogr_geom_type != 7:
-            dico['coordinates'] = coordinates
+            geometry['coordinates'] = geometry_coordinates
         # for others geometries
         else:
-            dico['geometries'] = coordinates
+            geometry['geometries'] = geometry_coordinates
 
-        return dico
+        return geometry
     else:
         raise Exception(import_ogr_error)
 
