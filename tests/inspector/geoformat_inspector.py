@@ -9,7 +9,6 @@ module_without_unit_test = {
     "geoformat_lib/conf/fields_variable.py",
     "geoformat_lib/conf/geometry_variable.py",
     "geoformat_lib/conf/timer.py",
-    "geoformat_lib/conversion/bytes_conversion.py",
     "geoformat_lib/db/db_request.py",
     "geoformat_lib/driver/ogr/ogr_driver.py",
     "geoformat_lib/explore_data/random_geometry.py"
@@ -110,12 +109,6 @@ class GeoformatInspector:
                         relative_tests_py_path_parts = list(relative_tests_py_path.parts)
                         relative_tests_py_path_parts[-1] = 'test_' + relative_tests_py_path_parts[-1]
                         relative_tests_py_path_str_for_import = '.'.join(relative_tests_py_path_parts).replace('.py', '')
-                        if relative_tests_py_path_str_for_import == 'tests.geoformat_lib.geoprocessing.geoparameters.test_lines':
-                            print(relative_tests_py_path_str_for_import)
-                            print(                            self.get_objects_in_geoformat_module(
-                                geoformat_module_import_path=relative_tests_py_path_str_for_import,
-                                object_type=dict
-                            ))
                         geoformat_tested_function_set.update(
                             self.get_objects_in_geoformat_module(
                                 geoformat_module_import_path=relative_tests_py_path_str_for_import,
