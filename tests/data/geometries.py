@@ -11,6 +11,7 @@ from tests.data.coordinates import (
     multipoint_coordinates_3d,
     multilinestring_coordinates_3d,
     multipolygon_coordinates_3d,
+    loire_coordinates
 )
 
 # FORMAT : geojson like
@@ -1048,3 +1049,6 @@ test_polygon_c = {
     "coordinates": [[[2, 2], [2, 4], [4, 4], [4, 2], [2, 2]]],
 }
 
+
+# loire
+loire_geometry = {"type": "LineString", "coordinates": loire_coordinates}

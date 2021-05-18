@@ -295,6 +295,12 @@ geometry_to_geometry_collection_parameters = {
         "geometry_type_filter": None,
         "bbox": True,
         "return_value": {'type': 'GeometryCollection', 'geometries': [{'type': 'Polygon', 'coordinates': []}]}
+    },
+    15: {
+        "geometry": GEOMETRYCOLLECTION,
+        "geometry_type_filter": None,
+        "bbox": False,
+        "return_value": GEOMETRYCOLLECTION
     }
 }
 
@@ -1510,4 +1516,3 @@ def test_all():
 
 if __name__ == '__main__':
     test_all()
-
