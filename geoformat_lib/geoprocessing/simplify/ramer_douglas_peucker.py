@@ -1,11 +1,20 @@
 from geoformat_lib.geoprocessing.measure.distance import (
+    point_vs_segment_distance,
     euclidean_distance_point_vs_segment
 )
 
 def ramer_douglas_peucker(coordinate_list, tolerance):
+    """
+    TODO perf test => euclidean_distance_point_vs_segment point_vs_segment_distance
 
-    if coordinate_list:
-        # get corrdinate_list extremity points
+    :param coordinate_list:
+    :param tolerance:
+    :return:
+    """
+
+    # if coordinates_list is not empty and have more than 2 coordinates
+    if len(coordinate_list) > 2:
+        # get coordinates_list extremity points
         point_start = coordinate_list[0]
         point_end = coordinate_list[-1]
 
@@ -33,7 +42,7 @@ def ramer_douglas_peucker(coordinate_list, tolerance):
             segment_end = ramer_douglas_peucker(coordinate_list=coordinate_list_end, tolerance=tolerance)
             coordinate_list_result = segment_start[:-1] + segment_end
     else:
-        coordinate_list_result = []
+        coordinate_list_result = coordinate_list
 
     return coordinate_list_result
 

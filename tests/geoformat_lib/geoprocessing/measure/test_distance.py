@@ -28,6 +28,11 @@ euclidean_distance_parameters = {
         'point_b': (0, -4),
         'return_value': 2.8284271247461903
     },
+    4:  {
+        'point_a': [23.194, -20.28],
+        'point_b': [2.38, 57.322],
+        'return_value': 80.3448380420298
+    },
 }
 
 manhattan_distance_parameters = {
@@ -73,7 +78,12 @@ euclidean_distance_point_vs_segment_parameters = {
         'point': (6, 3),
         'segment': ((-5, 4), (5, 4)),
         'return_value': 1.4142135623730951
-    }
+    },
+    # 4: {
+    #     'point': [23.194, -20.28],
+    #     'segment': [[2.38, 57.322], [2.38, 57.322]],
+    #     'return_value': 80.3448380420298
+    # }
 }
 
 point_vs_segment_distance_parameters = {
@@ -120,6 +130,12 @@ point_vs_segment_distance_parameters = {
         'segment': ((-5, 4), (5, 4)),
         'distance_function': manhattan_distance,
         'return_value': 2
+    },
+    8: {
+        'point': [23.194, -20.28],
+        'segment': [[2.38, 57.322], [2.38, 57.322]],
+        'distance_function': euclidean_distance,
+        'return_value': 80.3448380420298
     }
 }
 
