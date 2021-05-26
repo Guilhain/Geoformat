@@ -15,14 +15,22 @@ from tests.data.coordinates import loire_coordinates
 # - cherche la plus petite aire, supprime le deuxième point du triangle et le nombre de points restant.
 # - même chose jusqu'à ce que le seuil soit atteint.
 
+point_start = coordinates_list[0]
+triangle_area_list = []
+
+
 def triangle_area(triangle):
 
     pass
 
-def visvalingam(coordiantes_list):
+def visvalingam(coordinates_list,tolerance):
 
-    pass
+    coordinates_list_limit = len(coordinates_list) - (len(coordinates_list) * tolerance / 100)
+    i = 0
+    while i < 3
+        triangle_area_list.append()
 
+    triangle_area(triangle_area_list)
 
 
 if __name__ == '__main__':
