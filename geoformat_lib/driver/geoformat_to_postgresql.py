@@ -37,7 +37,12 @@ def fields_metadata_to_create_table_fields_structure(geolayer_fields_metadata, c
     return table_fields_structure
 
 
-def geometry_ref_to_geometry_field_structure(geometry_ref, geometry_field_name, constraint_geometry_type, srid=None):
+def geometry_ref_to_geometry_field_structure(
+        geometry_ref,
+        geometry_field_name,
+        constraint_geometry_type,
+        srid=None
+):
 
     geometry_type = geometry_ref.get('type', None)
     geometry_field = '{geometry_field_name} geometry'.format(geometry_field_name=geometry_field_name)
