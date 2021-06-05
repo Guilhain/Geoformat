@@ -3,6 +3,7 @@ import types
 import warnings
 import pathlib
 
+
 try:
     from osgeo import ogr
     from osgeo import osr
@@ -11,12 +12,12 @@ try:
 except ImportError:
     import_ogr_success = False
 
-    try:
-        import psycopg2
-        import psycopg2.extras
-        import_psycopg2_success = True
-    except ImportError:
-        import_psycopg2_success = False
+try:
+    import psycopg2
+    import psycopg2.extras
+    import_psycopg2_success = True
+except ImportError:
+    import_psycopg2_success = False
 
 
 def test_dependencies():
@@ -115,6 +116,7 @@ def test_all():
     import tests.geoformat_lib.conversion.test_precision_tolerance_conversion
     import tests.geoformat_lib.conversion.test_segment_conversion
     import tests.geoformat_lib.driver.test_geojson_driver
+    import tests.geoformat_lib.driver.test_geoformat_to_postgresql
     import tests.geoformat_lib.explore_data.test_print_data
     import tests.geoformat_lib.geoprocessing.connectors.test_operations
     import tests.geoformat_lib.geoprocessing.connectors.test_predicates
@@ -146,6 +148,7 @@ def test_all():
     tests.geoformat_lib.conversion.test_precision_tolerance_conversion.test_all()
     tests.geoformat_lib.conversion.test_segment_conversion.test_all()
     tests.geoformat_lib.driver.test_geojson_driver.test_all()
+    tests.geoformat_lib.driver.test_geoformat_to_postgresql.test_all()
     tests.geoformat_lib.explore_data.test_print_data.test_all()
     tests.geoformat_lib.geoprocessing.connectors.test_operations.test_all()
     tests.geoformat_lib.geoprocessing.connectors.test_predicates.test_all()
