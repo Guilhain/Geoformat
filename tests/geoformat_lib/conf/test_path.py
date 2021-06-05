@@ -4,8 +4,11 @@ from tests.test_all import test_function
 
 from geoformat_lib.conf.path import (
     add_extension_path,
-    path_to_file_path
+    path_to_file_path,
+    verify_input_path_is_file
 )
+
+from geoformat_lib.conf.error_messages import path_not_valid
 
 add_extension_path_parameters = {
     0: {
@@ -22,6 +25,21 @@ add_extension_path_parameters = {
             "path": Path('data/geojson/test.geojson'),
             "add_extension": '.kml',
             "return_value": Path('data/geojson/test.geojson.kml')
+    }
+}
+
+verify_input_path_is_file_parameters = {
+    0: {
+        "path": Path(__file__).parent.parent.parent.parent.joinpath('geoformat_lib/conf/path.py'),
+        "return_value": Path(__file__).parent.parent.parent.parent.joinpath('geoformat_lib/conf/path.py')
+    },
+    1: {
+        "path": Path(__file__).parent.parent.parent.parent.joinpath('geoformat_lib/conf'),
+        "return_value": path_not_valid.format(path=Path(__file__).parent.parent.parent.parent.joinpath('geoformat_lib/conf'))
+    },
+    2: {
+        "path": Path(__file__).parent.parent.parent.parent.joinpath('geoformat_lib/foo'),
+        "return_value": path_not_valid.format(path=Path(__file__).parent.parent.parent.parent.joinpath('geoformat_lib/foo'))
     }
 }
 
@@ -75,6 +93,9 @@ def test_all():
 
     # add_extension_path
     print(test_function(add_extension_path, add_extension_path_parameters))
+
+    # verify_input_path_is_file
+    print(test_function(verify_input_path_is_file, verify_input_path_is_file_parameters))
 
     # path_to_file_path
     print(test_function(path_to_file_path, path_to_file_path_parameters))

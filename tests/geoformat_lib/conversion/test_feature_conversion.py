@@ -38,6 +38,7 @@ from geoformat_lib.conversion.feature_conversion import (
     feature_filter_attributes,
     feature_filter,
     features_filter,
+    check_if_value_is_from_datetime_lib,
     check_if_value_is_date,
     check_if_value_is_time,
     check_if_value_is_datetime,
@@ -5999,6 +6000,63 @@ features_filter_parameters = {
     },
 }
 
+check_if_value_is_from_datetime_lib_parameters = {
+    0: {
+        "datetime_type": datetime.date,
+        "value": date_value,
+        "try_to_force": False,
+        "return_value": True
+    },
+    1: {
+        "datetime_type": datetime.time,
+        "value": time_value,
+        "try_to_force": False,
+        "return_value": True
+    },
+    2: {
+        "datetime_type": datetime.datetime,
+        "value": date_time_value,
+        "try_to_force": False,
+        "return_value": True
+    },
+    3: {
+        "datetime_type": datetime.date,
+        "value": date_value.isoformat(),
+        "try_to_force": False,
+        "return_value": False
+    },
+    4: {
+        "datetime_type": datetime.time,
+        "value": time_value.isoformat(),
+        "try_to_force": False,
+        "return_value": False
+    },
+    5: {
+        "datetime_type": datetime.datetime,
+        "value": date_time_value.isoformat(),
+        "try_to_force": False,
+        "return_value": False
+    },
+    6: {
+        "datetime_type": datetime.date,
+        "value": date_value.isoformat(),
+        "try_to_force": True,
+        "return_value": True
+    },
+    7: {
+        "datetime_type": datetime.time,
+        "value": time_value.isoformat(),
+        "try_to_force": True,
+        "return_value": True
+    },
+    8: {
+        "datetime_type": datetime.datetime,
+        "value": date_time_value.isoformat(),
+        "try_to_force": True,
+        "return_value": True
+    }
+}
+
 check_if_value_is_date_parameters = {
     0: {
         "value": 'coucou',
@@ -6199,6 +6257,9 @@ def test_all():
 
     # features_filter
     print(test_function(features_filter, features_filter_parameters))
+
+    # check_if_value_is_from_datetime_lib
+    print(test_function(check_if_value_is_from_datetime_lib, check_if_value_is_from_datetime_lib_parameters))
 
     # check_if_value_is_date
     print(test_function(check_if_value_is_date, check_if_value_is_date_parameters))
