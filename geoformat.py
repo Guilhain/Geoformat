@@ -226,7 +226,7 @@ from geoformat_lib.conversion.geometry_conversion import (
 from geoformat_lib.explore_data.print_data import (
     get_features_data_table_line,
     print_features_data_table,
-    get_metadata_field_table_line,
+    get_fields_metadata_table_line,
     print_metadata_field_table
 )
 # random geometries

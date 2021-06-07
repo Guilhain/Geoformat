@@ -1,4 +1,5 @@
 from geoformat_lib.explore_data.print_data import (
+    get_fields_metadata_table_line,
     print_features_data_table,
     print_metadata_field_table
 )
@@ -20,7 +21,7 @@ print_features_data_table_parameters = {
         "light": True,
         "display_geometry": True,
         "max_width_coordinates_printing": 30,
-        "data_type_header": True,
+        "header": True,
         "return_value": """+--------+-----------+-------------------------+--------------+--------------------------------+
 | i_feat | CODE_DEPT | NOM_DEPT                | type         | coordinates                    |
 +========+===========+=========================+==============+================================+
@@ -131,7 +132,7 @@ print_features_data_table_parameters = {
         "light": True,
         "display_geometry": True,
         "max_width_coordinates_printing": 30,
-        "data_type_header": True,
+        "header": True,
         "return_value": """+--------+-----------+-------------------------+
 | i_feat | CODE_DEPT | NOM_DEPT                |
 +========+===========+=========================+
@@ -242,7 +243,7 @@ print_features_data_table_parameters = {
         "light": True,
         "display_geometry": True,
         "max_width_coordinates_printing": 30,
-        "data_type_header": True,
+        "header": True,
         "return_value": """+--------+--------------+--------------------------------+
 | i_feat | type         | coordinates                    |
 +========+==============+================================+
@@ -353,7 +354,7 @@ print_features_data_table_parameters = {
         "light": True,
         "display_geometry": True,
         "max_width_coordinates_printing": 30,
-        "data_type_header": True,
+        "header": True,
         "return_value": """+--------+-------------------------+--------------+--------------------------------+
 | i_feat | NOM_DEPT                | type         | coordinates                    |
 +========+=========================+==============+================================+
@@ -464,7 +465,7 @@ print_features_data_table_parameters = {
         "light": True,
         "display_geometry": True,
         "max_width_coordinates_printing": 30,
-        "data_type_header": True,
+        "header": True,
         "return_value": """+--------+-------------------------+
 | i_feat | NOM_DEPT                |
 +========+=========================+
@@ -575,7 +576,7 @@ print_features_data_table_parameters = {
         "light": True,
         "display_geometry": True,
         "max_width_coordinates_printing": 30,
-        "data_type_header": True,
+        "header": True,
         "return_value": """+--------+--------------+--------------------------------+
 | i_feat | NOM_DEPT     | type                           |
 +========+==============+================================+
@@ -689,7 +690,7 @@ print_metadata_field_table_parameters = {
         "order_value": False,
         "table_type": 'RST',
         "light": True,
-        "data_type_header": True,
+        "header": True,
         "return_value": """+------------+--------+-------+-----------+-------+
 | field name | type   | width | precision | index |
 +============+========+=======+===========+=======+
