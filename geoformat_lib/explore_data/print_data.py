@@ -299,6 +299,7 @@ def print_features_data_table(
 
     return return_value
 
+
 # TODO add header
 def get_fields_metadata_table_line(
     geolayer,

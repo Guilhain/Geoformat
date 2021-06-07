@@ -27,10 +27,10 @@ def geoformat_feature_to_geojson_feature(feature, i_feat=None, recast_field_mapp
     """
     Make transformation between geoformat feature to geojson feature.
 
-    :param feature:
-    :param i_feat:
+    :param feature: geoformat feature
+    :param i_feat: geoformat feature's id
     :param recast_field_mapping:
-    :return:
+    :return: dict like geojson feature
     """
     # get geometries
     geometry = dict(feature.get('geometry', {}))
