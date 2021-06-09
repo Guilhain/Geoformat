@@ -3,6 +3,24 @@ import types
 import warnings
 
 
+def test_dependencies():
+
+    try:
+        from osgeo import ogr
+        from osgeo import osr
+        import_ogr_success = True
+    except ImportError:
+        import_ogr_success = False
+
+    try:
+        import psycopg2
+        import psycopg2.extras
+        import_psycopg2_success = True
+    except ImportError:
+        import_psycopg2_success = False
+
+    return {'ogr': import_ogr_success, 'osr': import_psycopg2_success, 'psycopg2': import_psycopg2_success}
+
 def print_errors(in_error):
     if in_error:
         sentence = ''
@@ -46,7 +64,8 @@ def test_function(function, test_parameters):
     return sentence
 
 
-if __name__ == '__main__':
+def test_all():
+
     import tests.geoformat_lib.conf.test_format_variable
     import tests.geoformat_lib.conversion.test_bbox_conversion
     import tests.geoformat_lib.conversion.test_coordinates_conversion
@@ -57,6 +76,7 @@ if __name__ == '__main__':
     import tests.geoformat_lib.conversion.test_metadata_conversion
     import tests.geoformat_lib.conversion.test_precision_tolerance_conversion
     import tests.geoformat_lib.conversion.test_segment_conversion
+    import tests.geoformat_lib.driver.test_geojson_driver
     import tests.geoformat_lib.explore_data.test_print_data
     import tests.geoformat_lib.geoprocessing.connectors.test_operations
     import tests.geoformat_lib.geoprocessing.connectors.test_predicates
@@ -86,6 +106,7 @@ if __name__ == '__main__':
     tests.geoformat_lib.conversion.test_metadata_conversion.test_all()
     tests.geoformat_lib.conversion.test_precision_tolerance_conversion.test_all()
     tests.geoformat_lib.conversion.test_segment_conversion.test_all()
+    tests.geoformat_lib.driver.test_geojson_driver.test_all()
     tests.geoformat_lib.explore_data.test_print_data.test_all()
     tests.geoformat_lib.geoprocessing.connectors.test_operations.test_all()
     tests.geoformat_lib.geoprocessing.connectors.test_predicates.test_all()
@@ -104,3 +125,6 @@ if __name__ == '__main__':
     tests.geoformat_lib.index.attributes.test_hash.test_all()
     tests.geoformat_lib.index.geometry.test_grid.test_all()
     tests.geoformat_lib.processing.data.test_field_statistics.test_all()
+
+if __name__ == '__main__':
+    test_all()

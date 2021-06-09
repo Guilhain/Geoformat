@@ -1,3 +1,4 @@
+import copy
 import datetime
 
 from tests.data.geometries import (
@@ -34,7 +35,7 @@ feature_attributes_only = {
         {
             "field_integer": 586,
             "field_integer_list": [5879, 8557],
-            "field_real": 8789.,
+            "field_real": 8789.97568,
             "field_real_list": [89798.3654, 8757.97568],
             "field_string": "salut",
             "field_string_list": ["bonjour", "monsieur"],
@@ -46,6 +47,9 @@ feature_attributes_only = {
             "field_boolean": True
         }
 }
+
+feature_attributes_only_without_none_field = copy.deepcopy(feature_attributes_only)
+del feature_attributes_only_without_none_field['attributes']["field_none"]
 
 feature_attributes_only_boolean_false = {
     "attributes":
@@ -109,12 +113,16 @@ feature_structure_alpha_3 = {
             "field_string_list": "['hi', 'mister']",
             # missing intentionaly field_date
             "field_time": time_value,
-            "field_datetime": date_time_value,
+            "field_datetime": date_value,
             "field_binary": '000000000140eff36b0a3d70a440bde68b020c49ba',
             "field_boolean": 1,
             "field_none": "NULL",
     }
 }
+
+# feature date, time datetime
+feature_date_time_datetime_str = {"attributes": {'field_date': '2020-03-31', 'field_time': '11:22:10.000999', 'field_datetime': '2020-03-31 11:22:10.000999'}}
+feature_date_time_datetime_lib = {"attributes": {'field_date': date_value, 'field_time': time_value, 'field_datetime': date_time_value}}
 
 # FEATURE GEOMETRY ONLY
 feature_dpt_data_only_a = {"attributes": {"CODE_DEPT": "53", "NOM_DEPT": "MAYENNE"}}
@@ -655,6 +663,7 @@ feature_attributes_bytes_only_c = {"attributes": {
 
 # FEATURES LIST
 feature_list_attribute_only = [feature_attributes_only]
+
 feature_list_geometry_only = [
     feature_dpt_geometry_only_a,
     feature_dpt_geometry_only_b,
@@ -693,3 +702,6 @@ feature_list_bytes_attributes = [
     feature_attributes_bytes_only_b,
     feature_attributes_bytes_only_c
 ]
+
+feature_list_date_time_datetime_attributes_lib = [feature_date_time_datetime_lib]
+feature_list_date_time_datetime_attributes_str = [feature_date_time_datetime_str]

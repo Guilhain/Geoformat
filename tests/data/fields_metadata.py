@@ -2,7 +2,7 @@
 geolayer_attributes_only_fields_metadata = {
     'field_integer': {'type': 'Integer', 'index': 0},
     'field_integer_list': {'type': 'IntegerList', 'index': 1},
-    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+    'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
     'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
     'field_string': {'type': 'String', 'width': 5, 'index': 4},
     'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -13,10 +13,11 @@ geolayer_attributes_only_fields_metadata = {
     'field_boolean': {'type': 'Boolean', 'index': 10}
 }
 
+
 geolayer_attributes_only_fields_metadata_without_index = {
     'field_integer': {'type': 'Integer'},
     'field_integer_list': {'type': 'IntegerList'},
-    'field_real': {'type': 'Real', 'width': 6, 'precision': 0},
+    'field_real': {'type': 'Real', 'width': 9, 'precision': 5},
     'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5},
     'field_string': {'type': 'String', 'width': 5},
     'field_string_list': {'type': 'StringList', 'width': 8},

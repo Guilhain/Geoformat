@@ -60,7 +60,7 @@ update_field_index_parameters = {
         "return_value": {
             'field_integer': {'type': 'Integer', 'index': 10},
             'field_integer_list': {'type': 'IntegerList', 'index': 0},
-            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 1},
+            'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 1},
             'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 2},
             'field_string': {'type': 'String', 'width': 5, 'index': 3},
             'field_string_list': {'type': 'StringList', 'width': 8, 'index': 4},
@@ -78,7 +78,7 @@ update_field_index_parameters = {
         "return_value": {
             'field_integer': {'type': 'Integer', 'index': 0},
             'field_integer_list': {'type': 'IntegerList', 'index': 1},
-            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+            'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
             'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
             'field_string': {'type': 'String', 'width': 5, 'index': 4},
             'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -96,7 +96,7 @@ update_field_index_parameters = {
         "return_value": {
             'field_integer': {'type': 'Integer', 'index': 1},
             'field_integer_list': {'type': 'IntegerList', 'index': 2},
-            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 3},
+            'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 3},
             'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 4},
             'field_string': {'type': 'String', 'width': 5, 'index': 0},
             'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -114,7 +114,7 @@ update_field_index_parameters = {
         "return_value": {
             'field_integer': {'type': 'Integer', 'index': 0},
             'field_integer_list': {'type': 'IntegerList', 'index': 2},
-            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 3},
+            'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 3},
             'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 4},
             'field_string': {'type': 'String', 'width': 5, 'index': 1},
             'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -132,7 +132,7 @@ update_field_index_parameters = {
         "return_value": {
             'field_integer': {'type': 'Integer', 'index': 0},
             'field_integer_list': {'type': 'IntegerList', 'index': 1},
-            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 3},
+            'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 3},
             'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 4},
             'field_string': {'type': 'String', 'width': 5, 'index': 2},
             'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -150,7 +150,7 @@ update_field_index_parameters = {
         "return_value": {
             'field_integer': {'type': 'Integer', 'index': 0},
             'field_integer_list': {'type': 'IntegerList', 'index': 1},
-            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+            'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
             'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 4},
             'field_string': {'type': 'String', 'width': 5, 'index': 3},
             'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -168,7 +168,7 @@ update_field_index_parameters = {
         "return_value": {
             'field_integer': {'type': 'Integer', 'index': 0},
             'field_integer_list': {'type': 'IntegerList', 'index': 1},
-            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+            'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
             'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
             'field_string': {'type': 'String', 'width': 5, 'index': 4},
             'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -186,7 +186,7 @@ update_field_index_parameters = {
         "return_value": {
             'field_integer': {'type': 'Integer', 'index': 0},
             'field_integer_list': {'type': 'IntegerList', 'index': 1},
-            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+            'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
             'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
             'field_string': {'type': 'String', 'width': 5, 'index': 5},
             'field_string_list': {'type': 'StringList', 'width': 8, 'index': 4},
@@ -204,7 +204,7 @@ update_field_index_parameters = {
         "return_value": {
             'field_integer': {'type': 'Integer', 'index': 0},
             'field_integer_list': {'type': 'IntegerList', 'index': 1},
-            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+            'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
             'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
             'field_string': {'type': 'String', 'width': 5, 'index': 6},
             'field_string_list': {'type': 'StringList', 'width': 8, 'index': 4},
@@ -222,7 +222,7 @@ update_field_index_parameters = {
         "return_value": {
             'field_integer': {'type': 'Integer', 'index': 0},
             'field_integer_list': {'type': 'IntegerList', 'index': 1},
-            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+            'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
             'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
             'field_string': {'type': 'String', 'width': 5, 'index': 7},
             'field_string_list': {'type': 'StringList', 'width': 8, 'index': 4},
@@ -240,7 +240,7 @@ update_field_index_parameters = {
         "return_value": {
             'field_integer': {'type': 'Integer', 'index': 0},
             'field_integer_list': {'type': 'IntegerList', 'index': 1},
-            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+            'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
             'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
             'field_string': {'type': 'String', 'width': 5, 'index': 8},
             'field_string_list': {'type': 'StringList', 'width': 8, 'index': 4},
@@ -258,7 +258,7 @@ update_field_index_parameters = {
         "return_value": {
             'field_integer': {'type': 'Integer', 'index': 0},
             'field_integer_list': {'type': 'IntegerList', 'index': 1},
-            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+            'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
             'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
             'field_string': {'type': 'String', 'width': 5, 'index': 9},
             'field_string_list': {'type': 'StringList', 'width': 8, 'index': 4},
@@ -276,7 +276,7 @@ update_field_index_parameters = {
         "return_value": {
             'field_integer': {'type': 'Integer', 'index': 0},
             'field_integer_list': {'type': 'IntegerList', 'index': 1},
-            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+            'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
             'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
             'field_string': {'type': 'String', 'width': 5, 'index': 10},
             'field_string_list': {'type': 'StringList', 'width': 8, 'index': 4},
@@ -294,7 +294,7 @@ update_field_index_parameters = {
         "return_value": {
             'field_integer': {'type': 'Integer', 'index': 1},
             'field_integer_list': {'type': 'IntegerList', 'index': 2},
-            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 3},
+            'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 3},
             'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 4},
             'field_string': {'type': 'String', 'width': 5, 'index': 0},
             'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -312,7 +312,7 @@ update_field_index_parameters = {
         "return_value": {
             'field_integer': {'type': 'Integer', 'index': 0},
             'field_integer_list': {'type': 'IntegerList', 'index': 2},
-            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 3},
+            'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 3},
             'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 4},
             'field_string': {'type': 'String', 'width': 5, 'index': 1},
             'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -330,7 +330,7 @@ update_field_index_parameters = {
         "return_value": {
             'field_integer': {'type': 'Integer', 'index': 0},
             'field_integer_list': {'type': 'IntegerList', 'index': 1},
-            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 3},
+            'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 3},
             'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 4},
             'field_string': {'type': 'String', 'width': 5, 'index': 2},
             'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -348,7 +348,7 @@ update_field_index_parameters = {
         "return_value": {
             'field_integer': {'type': 'Integer', 'index': 0},
             'field_integer_list': {'type': 'IntegerList', 'index': 1},
-            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+            'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
             'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 4},
             'field_string': {'type': 'String', 'width': 5, 'index': 3},
             'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -366,7 +366,7 @@ update_field_index_parameters = {
         "return_value": {
             'field_integer': {'type': 'Integer', 'index': 0},
             'field_integer_list': {'type': 'IntegerList', 'index': 1},
-            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+            'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
             'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
             'field_string': {'type': 'String', 'width': 5, 'index': 4},
             'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -384,7 +384,7 @@ update_field_index_parameters = {
         "return_value": {
             'field_integer': {'type': 'Integer', 'index': 0},
             'field_integer_list': {'type': 'IntegerList', 'index': 1},
-            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+            'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
             'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
             'field_string': {'type': 'String', 'width': 5, 'index': 5},
             'field_string_list': {'type': 'StringList', 'width': 8, 'index': 4},
@@ -402,7 +402,7 @@ update_field_index_parameters = {
         "return_value": {
             'field_integer': {'type': 'Integer', 'index': 0},
             'field_integer_list': {'type': 'IntegerList', 'index': 1},
-            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+            'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
             'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
             'field_string': {'type': 'String', 'width': 5, 'index': 6},
             'field_string_list': {'type': 'StringList', 'width': 8, 'index': 4},
@@ -420,7 +420,7 @@ update_field_index_parameters = {
         "return_value": {
             'field_integer': {'type': 'Integer', 'index': 0},
             'field_integer_list': {'type': 'IntegerList', 'index': 1},
-            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+            'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
             'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
             'field_string': {'type': 'String', 'width': 5, 'index': 7},
             'field_string_list': {'type': 'StringList', 'width': 8, 'index': 4},
@@ -438,7 +438,7 @@ update_field_index_parameters = {
         "return_value": {
             'field_integer': {'type': 'Integer', 'index': 0},
             'field_integer_list': {'type': 'IntegerList', 'index': 1},
-            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+            'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
             'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
             'field_string': {'type': 'String', 'width': 5, 'index': 8},
             'field_string_list': {'type': 'StringList', 'width': 8, 'index': 4},
@@ -456,7 +456,7 @@ update_field_index_parameters = {
         "return_value": {
             'field_integer': {'type': 'Integer', 'index': 0},
             'field_integer_list': {'type': 'IntegerList', 'index': 1},
-            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+            'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
             'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
             'field_string': {'type': 'String', 'width': 5, 'index': 9},
             'field_string_list': {'type': 'StringList', 'width': 8, 'index': 4},
@@ -474,7 +474,7 @@ update_field_index_parameters = {
         "return_value": {
             'field_integer': {'type': 'Integer', 'index': 0},
             'field_integer_list': {'type': 'IntegerList', 'index': 1},
-            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+            'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
             'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
             'field_string': {'type': 'String', 'width': 5, 'index': 10},
             'field_string_list': {'type': 'StringList', 'width': 8, 'index': 4},
@@ -493,7 +493,7 @@ drop_field_parameters = {
             "metadata": {
                 "name": "new_geolayer",
                 "fields": {
-                    'field_integer': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 0},
+                    'field_integer': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 0},
                     'field_integer_list': {'type': 'String', 'width': 13, 'index': 1},
                     'field_real': {'type': 'String', 'width': 7, 'index': 2},
                     'field_real_list': {'type': 'String', 'width': 19, 'index': 3},
@@ -514,7 +514,8 @@ drop_field_parameters = {
                         "field_real": "8789.98",
                         "field_real_list": "[89798.3654, 8757.]",
                         "field_string": None,
-                        "field_date": datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10, microsecond=999).date(),  # 5
+                        "field_date": datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10,
+                                                        microsecond=999).date(),  # 5
                         "field_time": '18:41:04',
                         "field_binary": "b'\\x00\\x00\\x00\\x00\\x04\\x00\\x00\\x00\\x02\\x00\\x00\\x00\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x01?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00'",
                         "field_boolean": "True",
@@ -523,13 +524,14 @@ drop_field_parameters = {
                 1: {
                     "attributes": {
                         "field_integer": 1466.,
-                        "field_integer_list": "[987, 2345.0]", #  good value "[987, 2345.0]",
+                        "field_integer_list": "[987, 2345.0]",  # good value "[987, 2345.0]",
                         "field_real": "8789",
                         "field_real_list": "[2, 5]",
                         "field_string": "salut",
                         "field_string_list": "['hi', 'mister']",
                         "field_time": "11:22:10.000999",
-                        "field_datetime": datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10, microsecond=999),
+                        "field_datetime": datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10,
+                                                            microsecond=999),
                         "field_binary": str(b'\x00\x00\x00\x00\x01@\xef\xf3k\n=p\xa4@\xbd\xe6\x8b\x02\x0cI\xba'),
                         "field_boolean": "False",
                     }
@@ -543,7 +545,8 @@ drop_field_parameters = {
                         "field_string": "2020-03-31 11:22:10.000999",
                         "field_string_list": "['hi', 'mister']",
                         "field_time": "11:22:10.000999",
-                        "field_datetime": datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10, microsecond=999),
+                        "field_datetime": datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10,
+                                                            microsecond=999),
                         "field_binary": None,
                         "field_boolean": "1",
                     }
@@ -574,7 +577,8 @@ drop_field_parameters = {
                         "field_real": "8789.98",
                         "field_real_list": "[89798.3654, 8757.]",
                         "field_string": None,
-                        "field_date": datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10, microsecond=999).date(),  # 5
+                        "field_date": datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10,
+                                                        microsecond=999).date(),  # 5
                         "field_time": '18:41:04',
                         "field_binary": "b'\\x00\\x00\\x00\\x00\\x04\\x00\\x00\\x00\\x02\\x00\\x00\\x00\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x01?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00'",
                         "field_boolean": "True",
@@ -582,13 +586,14 @@ drop_field_parameters = {
                 },
                 1: {
                     "attributes": {
-                        "field_integer_list": "[987, 2345.0]", #  good value "[987, 2345.0]",
+                        "field_integer_list": "[987, 2345.0]",  # good value "[987, 2345.0]",
                         "field_real": "8789",
                         "field_real_list": "[2, 5]",
                         "field_string": "salut",
                         "field_string_list": "['hi', 'mister']",
                         "field_time": "11:22:10.000999",
-                        "field_datetime": datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10, microsecond=999),
+                        "field_datetime": datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10,
+                                                            microsecond=999),
                         "field_binary": str(b'\x00\x00\x00\x00\x01@\xef\xf3k\n=p\xa4@\xbd\xe6\x8b\x02\x0cI\xba'),
                         "field_boolean": "False",
                     }
@@ -601,7 +606,8 @@ drop_field_parameters = {
                         "field_string": "2020-03-31 11:22:10.000999",
                         "field_string_list": "['hi', 'mister']",
                         "field_time": "11:22:10.000999",
-                        "field_datetime": datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10, microsecond=999),
+                        "field_datetime": datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10,
+                                                            microsecond=999),
                         "field_binary": None,
                         "field_boolean": "1",
                     }
@@ -614,7 +620,7 @@ drop_field_parameters = {
             "metadata": {
                 "name": "new_geolayer",
                 "fields": {
-                    'field_integer': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 0},
+                    'field_integer': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 0},
                     'field_integer_list': {'type': 'String', 'width': 13, 'index': 1},
                     'field_real': {'type': 'String', 'width': 7, 'index': 2},
                     'field_real_list': {'type': 'String', 'width': 19, 'index': 3},
@@ -679,7 +685,7 @@ drop_field_parameters = {
             "metadata": {
                 "name": "new_geolayer",
                 "fields": {
-                    'field_integer': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 0},
+                    'field_integer': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 0},
                     'field_integer_list': {'type': 'String', 'width': 13, 'index': 1},
                     'field_real': {'type': 'String', 'width': 7, 'index': 2},
                     'field_real_list': {'type': 'String', 'width': 19, 'index': 3},
@@ -699,7 +705,8 @@ drop_field_parameters = {
                         "field_real": "8789.98",
                         "field_real_list": "[89798.3654, 8757.]",
                         "field_string": None,
-                        "field_date": datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10, microsecond=999).date(),  # 5
+                        "field_date": datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10,
+                                                        microsecond=999).date(),  # 5
                         "field_time": '18:41:04',
                         "field_binary": "b'\\x00\\x00\\x00\\x00\\x04\\x00\\x00\\x00\\x02\\x00\\x00\\x00\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x01?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00'",
                         "field_boolean": "True",
@@ -708,7 +715,7 @@ drop_field_parameters = {
                 1: {
                     "attributes": {
                         "field_integer": 1466.,
-                        "field_integer_list": "[987, 2345.0]", #  good value "[987, 2345.0]",
+                        "field_integer_list": "[987, 2345.0]",  # good value "[987, 2345.0]",
                         "field_real": "8789",
                         "field_real_list": "[2, 5]",
                         "field_string": "salut",
@@ -739,7 +746,7 @@ drop_field_parameters = {
             "metadata": {
                 "name": "new_geolayer",
                 "fields": {
-                    'field_integer': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 0},
+                    'field_integer': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 0},
                     'field_integer_list': {'type': 'String', 'width': 13, 'index': 1},
                     'field_real': {'type': 'String', 'width': 7, 'index': 2},
                     'field_real_list': {'type': 'String', 'width': 19, 'index': 3},
@@ -804,7 +811,7 @@ drop_field_parameters = {
             "metadata": {
                 "name": "new_geolayer",
                 "fields": {
-                    'field_integer': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 0},
+                    'field_integer': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 0},
                     'field_integer_list': {'type': 'String', 'width': 13, 'index': 1},
                     'field_real': {'type': 'String', 'width': 7, 'index': 2},
                     'field_real_list': {'type': 'String', 'width': 19, 'index': 3},
@@ -866,7 +873,7 @@ drop_field_parameters = {
             "metadata": {
                 "name": "new_geolayer",
                 "fields": {
-                    'field_integer': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 0},
+                    'field_integer': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 0},
                     'field_integer_list': {'type': 'String', 'width': 13, 'index': 1},
                     'field_real': {'type': 'String', 'width': 7, 'index': 2},
                     'field_real_list': {'type': 'String', 'width': 19, 'index': 3},
@@ -996,7 +1003,7 @@ recast_field_parameters = {
                 'fields': {
                     'field_integer': {'type': 'Real', 'width': 3, "precision": 1, 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
-                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
                     'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
                     'field_string': {'type': 'String', 'width': 5, 'index': 4},
                     'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -1010,18 +1017,18 @@ recast_field_parameters = {
             'features': {
                 0: {
                     "attributes": {
-                            "field_integer": 586.0,
-                            "field_integer_list": [5879, 8557],
-                            "field_real": 8789.,
-                            "field_real_list": [89798.3654, 8757.97568],
-                            "field_string": "salut",
-                            "field_string_list": ["bonjour", "monsieur"],
-                            "field_none": None,
-                            "field_date": date_value,
-                            "field_time": time_value,
-                            "field_datetime": date_time_value,
-                            "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
-                            "field_boolean": True
+                        "field_integer": 586.0,
+                        "field_integer_list": [5879, 8557],
+                        "field_real": 8789.97568,
+                        "field_real_list": [89798.3654, 8757.97568],
+                        "field_string": "salut",
+                        "field_string_list": ["bonjour", "monsieur"],
+                        "field_none": None,
+                        "field_date": date_value,
+                        "field_time": time_value,
+                        "field_datetime": date_time_value,
+                        "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
+                        "field_boolean": True
                     }
                 }
             }
@@ -1041,7 +1048,7 @@ recast_field_parameters = {
                 'fields': {
                     'field_integer': {'type': 'Real', 'width': 3, "precision": 0, 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
-                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
                     'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
                     'field_string': {'type': 'String', 'width': 5, 'index': 4},
                     'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -1055,18 +1062,18 @@ recast_field_parameters = {
             'features': {
                 0: {
                     "attributes": {
-                            "field_integer": 586.0,
-                            "field_integer_list": [5879, 8557],
-                            "field_real": 8789.,
-                            "field_real_list": [89798.3654, 8757.97568],
-                            "field_string": "salut",
-                            "field_string_list": ["bonjour", "monsieur"],
-                            "field_none": None,
-                            "field_date": date_value,
-                            "field_time": time_value,
-                            "field_datetime": date_time_value,
-                            "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
-                            "field_boolean": True
+                        "field_integer": 586.0,
+                        "field_integer_list": [5879, 8557],
+                        "field_real": 8789.97568,
+                        "field_real_list": [89798.3654, 8757.97568],
+                        "field_string": "salut",
+                        "field_string_list": ["bonjour", "monsieur"],
+                        "field_none": None,
+                        "field_date": date_value,
+                        "field_time": time_value,
+                        "field_datetime": date_time_value,
+                        "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
+                        "field_boolean": True
                     }
                 }
             }
@@ -1086,7 +1093,7 @@ recast_field_parameters = {
                 'fields': {
                     'field_integer': {'type': 'String', 'width': 3, 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
-                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
                     'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
                     'field_string': {'type': 'String', 'width': 5, 'index': 4},
                     'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -1100,18 +1107,18 @@ recast_field_parameters = {
             'features': {
                 0: {
                     "attributes": {
-                            "field_integer": '586',
-                            "field_integer_list": [5879, 8557],
-                            "field_real": 8789.,
-                            "field_real_list": [89798.3654, 8757.97568],
-                            "field_string": "salut",
-                            "field_string_list": ["bonjour", "monsieur"],
-                            "field_none": None,
-                            "field_date": date_value,
-                            "field_time": time_value,
-                            "field_datetime": date_time_value,
-                            "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
-                            "field_boolean": True
+                        "field_integer": '586',
+                        "field_integer_list": [5879, 8557],
+                        "field_real": 8789.97568,
+                        "field_real_list": [89798.3654, 8757.97568],
+                        "field_string": "salut",
+                        "field_string_list": ["bonjour", "monsieur"],
+                        "field_none": None,
+                        "field_date": date_value,
+                        "field_time": time_value,
+                        "field_datetime": date_time_value,
+                        "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
+                        "field_boolean": True
                     }
                 }
             }
@@ -1131,7 +1138,7 @@ recast_field_parameters = {
                 'fields': {
                     'field_string_2': {'type': 'String', 'width': 2, 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
-                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
                     'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
                     'field_string': {'type': 'String', 'width': 5, 'index': 4},
                     'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -1145,18 +1152,18 @@ recast_field_parameters = {
             'features': {
                 0: {
                     "attributes": {
-                            "field_string_2": '58',
-                            "field_integer_list": [5879, 8557],
-                            "field_real": 8789.,
-                            "field_real_list": [89798.3654, 8757.97568],
-                            "field_string": "salut",
-                            "field_string_list": ["bonjour", "monsieur"],
-                            "field_none": None,
-                            "field_date": date_value,
-                            "field_time": time_value,
-                            "field_datetime": date_time_value,
-                            "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
-                            "field_boolean": True
+                        "field_string_2": '58',
+                        "field_integer_list": [5879, 8557],
+                        "field_real": 8789.97568,
+                        "field_real_list": [89798.3654, 8757.97568],
+                        "field_string": "salut",
+                        "field_string_list": ["bonjour", "monsieur"],
+                        "field_none": None,
+                        "field_date": date_value,
+                        "field_time": time_value,
+                        "field_datetime": date_time_value,
+                        "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
+                        "field_boolean": True
                     }
                 }
             }
@@ -1176,7 +1183,7 @@ recast_field_parameters = {
                 'fields': {
                     'field_integer': {'type': 'StringList', 'width': 2, 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
-                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
                     'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
                     'field_string': {'type': 'String', 'width': 5, 'index': 4},
                     'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -1190,18 +1197,18 @@ recast_field_parameters = {
             'features': {
                 0: {
                     "attributes": {
-                            "field_integer": ['58'],
-                            "field_integer_list": [5879, 8557],
-                            "field_real": 8789.,
-                            "field_real_list": [89798.3654, 8757.97568],
-                            "field_string": "salut",
-                            "field_string_list": ["bonjour", "monsieur"],
-                            "field_none": None,
-                            "field_date": date_value,
-                            "field_time": time_value,
-                            "field_datetime": date_time_value,
-                            "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
-                            "field_boolean": True
+                        "field_integer": ['58'],
+                        "field_integer_list": [5879, 8557],
+                        "field_real": 8789.97568,
+                        "field_real_list": [89798.3654, 8757.97568],
+                        "field_string": "salut",
+                        "field_string_list": ["bonjour", "monsieur"],
+                        "field_none": None,
+                        "field_date": date_value,
+                        "field_time": time_value,
+                        "field_datetime": date_time_value,
+                        "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
+                        "field_boolean": True
                     }
                 }
             }
@@ -1221,7 +1228,7 @@ recast_field_parameters = {
                 'fields': {
                     'field_integer': {'type': 'RealList', 'width': 3, 'precision': 2, 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
-                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
                     'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
                     'field_string': {'type': 'String', 'width': 5, 'index': 4},
                     'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -1235,18 +1242,18 @@ recast_field_parameters = {
             'features': {
                 0: {
                     "attributes": {
-                            "field_integer": [586.],
-                            "field_integer_list": [5879, 8557],
-                            "field_real": 8789.,
-                            "field_real_list": [89798.3654, 8757.97568],
-                            "field_string": "salut",
-                            "field_string_list": ["bonjour", "monsieur"],
-                            "field_none": None,
-                            "field_date": date_value,
-                            "field_time": time_value,
-                            "field_datetime": date_time_value,
-                            "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
-                            "field_boolean": True
+                        "field_integer": [586.],
+                        "field_integer_list": [5879, 8557],
+                        "field_real": 8789.97568,
+                        "field_real_list": [89798.3654, 8757.97568],
+                        "field_string": "salut",
+                        "field_string_list": ["bonjour", "monsieur"],
+                        "field_none": None,
+                        "field_date": date_value,
+                        "field_time": time_value,
+                        "field_datetime": date_time_value,
+                        "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
+                        "field_boolean": True
                     }
                 }
             }
@@ -1266,7 +1273,7 @@ recast_field_parameters = {
                 'fields': {
                     'field_integer': {'type': 'Boolean', 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
-                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
                     'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
                     'field_string': {'type': 'String', 'width': 5, 'index': 4},
                     'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -1280,18 +1287,18 @@ recast_field_parameters = {
             'features': {
                 0: {
                     "attributes": {
-                            "field_integer": True,
-                            "field_integer_list": [5879, 8557],
-                            "field_real": 8789.,
-                            "field_real_list": [89798.3654, 8757.97568],
-                            "field_string": "salut",
-                            "field_string_list": ["bonjour", "monsieur"],
-                            "field_none": None,
-                            "field_date": date_value,
-                            "field_time": time_value,
-                            "field_datetime": date_time_value,
-                            "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
-                            "field_boolean": True
+                        "field_integer": True,
+                        "field_integer_list": [5879, 8557],
+                        "field_real": 8789.97568,
+                        "field_real_list": [89798.3654, 8757.97568],
+                        "field_string": "salut",
+                        "field_string_list": ["bonjour", "monsieur"],
+                        "field_none": None,
+                        "field_date": date_value,
+                        "field_time": time_value,
+                        "field_datetime": date_time_value,
+                        "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
+                        "field_boolean": True
                     }
                 }
             }
@@ -1311,7 +1318,7 @@ recast_field_parameters = {
                 'fields': {
                     'field_integer': {'type': 'Integer', 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
-                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
                     'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
                     'field_string': {'type': 'String', 'width': 5, 'index': 4},
                     'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -1325,18 +1332,18 @@ recast_field_parameters = {
             'features': {
                 0: {
                     "attributes": {
-                            "field_integer": 586,
-                            "field_integer_list": [5879, 8557],
-                            "field_real": 8789.,
-                            "field_real_list": [89798.3654, 8757.97568],
-                            "field_string": "salut",
-                            "field_string_list": ["bonjour", "monsieur"],
-                            "field_none": None,
-                            "field_date": date_value,
-                            "field_time": time_value,
-                            "field_datetime": date_time_value,
-                            "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
-                            "field_boolean": True
+                        "field_integer": 586,
+                        "field_integer_list": [5879, 8557],
+                        "field_real": 8789.97568,
+                        "field_real_list": [89798.3654, 8757.97568],
+                        "field_string": "salut",
+                        "field_string_list": ["bonjour", "monsieur"],
+                        "field_none": None,
+                        "field_date": date_value,
+                        "field_time": time_value,
+                        "field_datetime": date_time_value,
+                        "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
+                        "field_boolean": True
                     }
                 }
             }
@@ -1356,7 +1363,7 @@ recast_field_parameters = {
                 'fields': {
                     'field_integer': {'type': 'Integer', 'index': 0},
                     'field_integer_list': {'type': 'RealList', 'width': 6, 'precision': 2, 'index': 1},
-                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
                     'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
                     'field_string': {'type': 'String', 'width': 5, 'index': 4},
                     'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -1370,18 +1377,18 @@ recast_field_parameters = {
             'features': {
                 0: {
                     "attributes": {
-                            "field_integer": 586,
-                            "field_integer_list": [5879., 8557.],
-                            "field_real": 8789.,
-                            "field_real_list": [89798.3654, 8757.97568],
-                            "field_string": "salut",
-                            "field_string_list": ["bonjour", "monsieur"],
-                            "field_none": None,
-                            "field_date": date_value,
-                            "field_time": time_value,
-                            "field_datetime": date_time_value,
-                            "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
-                            "field_boolean": True
+                        "field_integer": 586,
+                        "field_integer_list": [5879., 8557.],
+                        "field_real": 8789.97568,
+                        "field_real_list": [89798.3654, 8757.97568],
+                        "field_string": "salut",
+                        "field_string_list": ["bonjour", "monsieur"],
+                        "field_none": None,
+                        "field_date": date_value,
+                        "field_time": time_value,
+                        "field_datetime": date_time_value,
+                        "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
+                        "field_boolean": True
                     }
                 }
             }
@@ -1401,7 +1408,7 @@ recast_field_parameters = {
                 'fields': {
                     'field_integer': {'type': 'Integer', 'index': 0},
                     'field_integer_list': {'type': 'String', 'width': 16, 'index': 1},
-                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
                     'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
                     'field_string': {'type': 'String', 'width': 5, 'index': 4},
                     'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -1415,18 +1422,18 @@ recast_field_parameters = {
             'features': {
                 0: {
                     "attributes": {
-                            "field_integer": 586,
-                            "field_integer_list": '[5879, 8557]',
-                            "field_real": 8789.,
-                            "field_real_list": [89798.3654, 8757.97568],
-                            "field_string": "salut",
-                            "field_string_list": ["bonjour", "monsieur"],
-                            "field_none": None,
-                            "field_date": date_value,
-                            "field_time": time_value,
-                            "field_datetime": date_time_value,
-                            "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
-                            "field_boolean": True
+                        "field_integer": 586,
+                        "field_integer_list": '[5879, 8557]',
+                        "field_real": 8789.97568,
+                        "field_real_list": [89798.3654, 8757.97568],
+                        "field_string": "salut",
+                        "field_string_list": ["bonjour", "monsieur"],
+                        "field_none": None,
+                        "field_date": date_value,
+                        "field_time": time_value,
+                        "field_datetime": date_time_value,
+                        "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
+                        "field_boolean": True
                     }
                 }
             }
@@ -1446,7 +1453,7 @@ recast_field_parameters = {
                 'fields': {
                     'field_integer': {'type': 'Integer', 'index': 0},
                     'field_integer_list': {'type': 'StringList', 'width': 4, 'index': 1},
-                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
                     'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
                     'field_string': {'type': 'String', 'width': 5, 'index': 4},
                     'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -1460,18 +1467,18 @@ recast_field_parameters = {
             'features': {
                 0: {
                     "attributes": {
-                            "field_integer": 586,
-                            "field_integer_list": ['5879', '8557'],
-                            "field_real": 8789.,
-                            "field_real_list": [89798.3654, 8757.97568],
-                            "field_string": "salut",
-                            "field_string_list": ["bonjour", "monsieur"],
-                            "field_none": None,
-                            "field_date": date_value,
-                            "field_time": time_value,
-                            "field_datetime": date_time_value,
-                            "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
-                            "field_boolean": True
+                        "field_integer": 586,
+                        "field_integer_list": ['5879', '8557'],
+                        "field_real": 8789.97568,
+                        "field_real_list": [89798.3654, 8757.97568],
+                        "field_string": "salut",
+                        "field_string_list": ["bonjour", "monsieur"],
+                        "field_none": None,
+                        "field_date": date_value,
+                        "field_time": time_value,
+                        "field_datetime": date_time_value,
+                        "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
+                        "field_boolean": True
                     }
                 }
             }
@@ -1491,7 +1498,7 @@ recast_field_parameters = {
                 'fields': {
                     'field_integer': {'type': 'Integer', 'index': 0},
                     'field_integer_list': {'type': 'StringList', 'width': 4, 'index': 1},
-                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
                     'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
                     'field_string': {'type': 'String', 'width': 5, 'index': 4},
                     'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -1505,18 +1512,18 @@ recast_field_parameters = {
             'features': {
                 0: {
                     "attributes": {
-                            "field_integer": 586,
-                            "field_integer_list": ['5879', '8557'],
-                            "field_real": 8789.,
-                            "field_real_list": [89798.3654, 8757.97568],
-                            "field_string": "salut",
-                            "field_string_list": ["bonjour", "monsieur"],
-                            "field_none": None,
-                            "field_date": date_value,
-                            "field_time": time_value,
-                            "field_datetime": date_time_value,
-                            "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
-                            "field_boolean": True
+                        "field_integer": 586,
+                        "field_integer_list": ['5879', '8557'],
+                        "field_real": 8789.97568,
+                        "field_real_list": [89798.3654, 8757.97568],
+                        "field_string": "salut",
+                        "field_string_list": ["bonjour", "monsieur"],
+                        "field_none": None,
+                        "field_date": date_value,
+                        "field_time": time_value,
+                        "field_datetime": date_time_value,
+                        "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
+                        "field_boolean": True
                     }
                 }
             }
@@ -1550,18 +1557,18 @@ recast_field_parameters = {
             'features': {
                 0: {
                     "attributes": {
-                            "field_integer": 586,
-                            "field_integer_list": [5879, 8557],
-                            "field_real": 8789,
-                            "field_real_list": [89798.3654, 8757.97568],
-                            "field_string": "salut",
-                            "field_string_list": ["bonjour", "monsieur"],
-                            "field_none": None,
-                            "field_date": date_value,
-                            "field_time": time_value,
-                            "field_datetime": date_time_value,
-                            "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
-                            "field_boolean": True
+                        "field_integer": 586,
+                        "field_integer_list": [5879, 8557],
+                        "field_real": 8789,
+                        "field_real_list": [89798.3654, 8757.97568],
+                        "field_string": "salut",
+                        "field_string_list": ["bonjour", "monsieur"],
+                        "field_none": None,
+                        "field_date": date_value,
+                        "field_time": time_value,
+                        "field_datetime": date_time_value,
+                        "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
+                        "field_boolean": True
                     }
                 }
             }
@@ -1595,18 +1602,18 @@ recast_field_parameters = {
             'features': {
                 0: {
                     "attributes": {
-                            "field_integer": 586,
-                            "field_integer_list": [5879, 8557],
-                            "field_real": [8789],
-                            "field_real_list": [89798.3654, 8757.97568],
-                            "field_string": "salut",
-                            "field_string_list": ["bonjour", "monsieur"],
-                            "field_none": None,
-                            "field_date": date_value,
-                            "field_time": time_value,
-                            "field_datetime": date_time_value,
-                            "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
-                            "field_boolean": True
+                        "field_integer": 586,
+                        "field_integer_list": [5879, 8557],
+                        "field_real": [8789],
+                        "field_real_list": [89798.3654, 8757.97568],
+                        "field_string": "salut",
+                        "field_string_list": ["bonjour", "monsieur"],
+                        "field_none": None,
+                        "field_date": date_value,
+                        "field_time": time_value,
+                        "field_datetime": date_time_value,
+                        "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
+                        "field_boolean": True
                     }
                 }
             }
@@ -1626,7 +1633,7 @@ recast_field_parameters = {
                 'fields': {
                     'field_integer': {'type': 'Integer', 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
-                    'field_real': {'type': 'RealList', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real': {'type': 'RealList', 'width': 9, 'precision': 5, 'index': 2},
                     'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
                     'field_string': {'type': 'String', 'width': 5, 'index': 4},
                     'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -1640,18 +1647,18 @@ recast_field_parameters = {
             'features': {
                 0: {
                     "attributes": {
-                            "field_integer": 586,
-                            "field_integer_list": [5879, 8557],
-                            "field_real": [8789.],
-                            "field_real_list": [89798.3654, 8757.97568],
-                            "field_string": "salut",
-                            "field_string_list": ["bonjour", "monsieur"],
-                            "field_none": None,
-                            "field_date": date_value,
-                            "field_time": time_value,
-                            "field_datetime": date_time_value,
-                            "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
-                            "field_boolean": True
+                        "field_integer": 586,
+                        "field_integer_list": [5879, 8557],
+                        "field_real": [8789.97568],
+                        "field_real_list": [89798.3654, 8757.97568],
+                        "field_string": "salut",
+                        "field_string_list": ["bonjour", "monsieur"],
+                        "field_none": None,
+                        "field_date": date_value,
+                        "field_time": time_value,
+                        "field_datetime": date_time_value,
+                        "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
+                        "field_boolean": True
                     }
                 }
             }
@@ -1671,7 +1678,7 @@ recast_field_parameters = {
                 'fields': {
                     'field_integer': {'type': 'Integer', 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
-                    'field_real': {'type': 'String', 'width': 6, 'index': 2},
+                    'field_real': {'type': 'String', 'width': 10, 'index': 2},
                     'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
                     'field_string': {'type': 'String', 'width': 5, 'index': 4},
                     'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -1685,18 +1692,18 @@ recast_field_parameters = {
             'features': {
                 0: {
                     "attributes": {
-                            "field_integer": 586,
-                            "field_integer_list": [5879, 8557],
-                            "field_real": '8789.0',
-                            "field_real_list": [89798.3654, 8757.97568],
-                            "field_string": "salut",
-                            "field_string_list": ["bonjour", "monsieur"],
-                            "field_none": None,
-                            "field_date": date_value,
-                            "field_time": time_value,
-                            "field_datetime": date_time_value,
-                            "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
-                            "field_boolean": True
+                        "field_integer": 586,
+                        "field_integer_list": [5879, 8557],
+                        "field_real": '8789.97568',
+                        "field_real_list": [89798.3654, 8757.97568],
+                        "field_string": "salut",
+                        "field_string_list": ["bonjour", "monsieur"],
+                        "field_none": None,
+                        "field_date": date_value,
+                        "field_time": time_value,
+                        "field_datetime": date_time_value,
+                        "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
+                        "field_boolean": True
                     }
                 }
             }
@@ -1730,18 +1737,18 @@ recast_field_parameters = {
             'features': {
                 0: {
                     "attributes": {
-                            "field_integer": 586,
-                            "field_integer_list": [5879, 8557],
-                            "field_real": '8789',
-                            "field_real_list": [89798.3654, 8757.97568],
-                            "field_string": "salut",
-                            "field_string_list": ["bonjour", "monsieur"],
-                            "field_none": None,
-                            "field_date": date_value,
-                            "field_time": time_value,
-                            "field_datetime": date_time_value,
-                            "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
-                            "field_boolean": True
+                        "field_integer": 586,
+                        "field_integer_list": [5879, 8557],
+                        "field_real": '8789',
+                        "field_real_list": [89798.3654, 8757.97568],
+                        "field_string": "salut",
+                        "field_string_list": ["bonjour", "monsieur"],
+                        "field_none": None,
+                        "field_date": date_value,
+                        "field_time": time_value,
+                        "field_datetime": date_time_value,
+                        "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
+                        "field_boolean": True
                     }
                 }
             }
@@ -1775,63 +1782,18 @@ recast_field_parameters = {
             'features': {
                 0: {
                     "attributes": {
-                            "field_integer": 586,
-                            "field_integer_list": [5879, 8557],
-                            "field_real": ['8789'],
-                            "field_real_list": [89798.3654, 8757.97568],
-                            "field_string": "salut",
-                            "field_string_list": ["bonjour", "monsieur"],
-                            "field_none": None,
-                            "field_date": date_value,
-                            "field_time": time_value,
-                            "field_datetime": date_time_value,
-                            "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
-                            "field_boolean": True
-                    }
-                }
-            }
-        }
-    },
-    18: {
-        "geolayer_to_recast": geolayer_attributes_only,
-        "field_name_to_recast": 'field_real',
-        "recast_to_geoformat_type": 'StringList',
-        "rename_to": None,
-        "resize_width": 4,
-        "resize_precision": None,
-        "reindex": None,
-        "return_value": {
-            'metadata': {
-                'name': 'attributes_only',
-                'fields': {
-                    'field_integer': {'type': 'Integer', 'index': 0},
-                    'field_integer_list': {'type': 'IntegerList', 'index': 1},
-                    'field_real': {'type': 'StringList', 'width': 4, 'index': 2},
-                    'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
-                    'field_string': {'type': 'String', 'width': 5, 'index': 4},
-                    'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
-                    'field_date': {'type': 'Date', 'index': 6},
-                    'field_time': {'type': 'Time', 'index': 7},
-                    'field_datetime': {'type': 'DateTime', 'index': 8},
-                    'field_binary': {'type': 'Binary', 'index': 9},
-                    'field_boolean': {'type': 'Boolean', 'index': 10}
-                }
-            },
-            'features': {
-                0: {
-                    "attributes": {
-                            "field_integer": 586,
-                            "field_integer_list": [5879, 8557],
-                            "field_real": ['8789'],
-                            "field_real_list": [89798.3654, 8757.97568],
-                            "field_string": "salut",
-                            "field_string_list": ["bonjour", "monsieur"],
-                            "field_none": None,
-                            "field_date": date_value,
-                            "field_time": time_value,
-                            "field_datetime": date_time_value,
-                            "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
-                            "field_boolean": True
+                        "field_integer": 586,
+                        "field_integer_list": [5879, 8557],
+                        "field_real": ['8789'],
+                        "field_real_list": [89798.3654, 8757.97568],
+                        "field_string": "salut",
+                        "field_string_list": ["bonjour", "monsieur"],
+                        "field_none": None,
+                        "field_date": date_value,
+                        "field_time": time_value,
+                        "field_datetime": date_time_value,
+                        "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
+                        "field_boolean": True
                     }
                 }
             }
@@ -1865,18 +1827,18 @@ recast_field_parameters = {
             'features': {
                 0: {
                     "attributes": {
-                            "field_integer": 586,
-                            "field_integer_list": [5879, 8557],
-                            "field_real": True,
-                            "field_real_list": [89798.3654, 8757.97568],
-                            "field_string": "salut",
-                            "field_string_list": ["bonjour", "monsieur"],
-                            "field_none": None,
-                            "field_date": date_value,
-                            "field_time": time_value,
-                            "field_datetime": date_time_value,
-                            "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
-                            "field_boolean": True
+                        "field_integer": 586,
+                        "field_integer_list": [5879, 8557],
+                        "field_real": True,
+                        "field_real_list": [89798.3654, 8757.97568],
+                        "field_string": "salut",
+                        "field_string_list": ["bonjour", "monsieur"],
+                        "field_none": None,
+                        "field_date": date_value,
+                        "field_time": time_value,
+                        "field_datetime": date_time_value,
+                        "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
+                        "field_boolean": True
                     }
                 }
             }
@@ -1910,18 +1872,18 @@ recast_field_parameters = {
             'features': {
                 0: {
                     "attributes": {
-                            "field_integer": 586,
-                            "field_integer_list": [5879, 8557],
-                            "field_real": True,
-                            "field_real_list": [89798.3654, 8757.97568],
-                            "field_string": "salut",
-                            "field_string_list": ["bonjour", "monsieur"],
-                            "field_none": None,
-                            "field_date": date_value,
-                            "field_time": time_value,
-                            "field_datetime": date_time_value,
-                            "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
-                            "field_boolean": True
+                        "field_integer": 586,
+                        "field_integer_list": [5879, 8557],
+                        "field_real": True,
+                        "field_real_list": [89798.3654, 8757.97568],
+                        "field_string": "salut",
+                        "field_string_list": ["bonjour", "monsieur"],
+                        "field_none": None,
+                        "field_date": date_value,
+                        "field_time": time_value,
+                        "field_datetime": date_time_value,
+                        "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
+                        "field_boolean": True
                     }
                 }
             }
@@ -1941,7 +1903,7 @@ recast_field_parameters = {
                 'fields': {
                     'field_integer': {'type': 'Integer', 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
-                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
                     'field_real_list': {'type': 'IntegerList', 'index': 3},
                     'field_string': {'type': 'String', 'width': 5, 'index': 4},
                     'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -1955,18 +1917,18 @@ recast_field_parameters = {
             'features': {
                 0: {
                     "attributes": {
-                            "field_integer": 586,
-                            "field_integer_list": [5879, 8557],
-                            "field_real":  8789.,
-                            "field_real_list": [89798, 8757],
-                            "field_string": "salut",
-                            "field_string_list": ["bonjour", "monsieur"],
-                            "field_none": None,
-                            "field_date": date_value,
-                            "field_time": time_value,
-                            "field_datetime": date_time_value,
-                            "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
-                            "field_boolean": True
+                        "field_integer": 586,
+                        "field_integer_list": [5879, 8557],
+                        "field_real": 8789.97568,
+                        "field_real_list": [89798, 8757],
+                        "field_string": "salut",
+                        "field_string_list": ["bonjour", "monsieur"],
+                        "field_none": None,
+                        "field_date": date_value,
+                        "field_time": time_value,
+                        "field_datetime": date_time_value,
+                        "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
+                        "field_boolean": True
                     }
                 }
             }
@@ -1986,7 +1948,7 @@ recast_field_parameters = {
                 'fields': {
                     'field_integer': {'type': 'Integer', 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
-                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
                     'field_real_list': {'type': 'String', 'width': 24, 'index': 3},
                     'field_string': {'type': 'String', 'width': 5, 'index': 4},
                     'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -2000,18 +1962,18 @@ recast_field_parameters = {
             'features': {
                 0: {
                     "attributes": {
-                            "field_integer": 586,
-                            "field_integer_list": [5879, 8557],
-                            "field_real":  8789.,
-                            "field_real_list": '[89798.3654, 8757.97568]',
-                            "field_string": "salut",
-                            "field_string_list": ["bonjour", "monsieur"],
-                            "field_none": None,
-                            "field_date": date_value,
-                            "field_time": time_value,
-                            "field_datetime": date_time_value,
-                            "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
-                            "field_boolean": True
+                        "field_integer": 586,
+                        "field_integer_list": [5879, 8557],
+                        "field_real": 8789.97568,
+                        "field_real_list": '[89798.3654, 8757.97568]',
+                        "field_string": "salut",
+                        "field_string_list": ["bonjour", "monsieur"],
+                        "field_none": None,
+                        "field_date": date_value,
+                        "field_time": time_value,
+                        "field_datetime": date_time_value,
+                        "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
+                        "field_boolean": True
                     }
                 }
             }
@@ -2031,7 +1993,7 @@ recast_field_parameters = {
                 'fields': {
                     'field_integer': {'type': 'Integer', 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
-                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
                     'field_real_list': {'type': 'StringList', 'width': 10, 'index': 3},
                     'field_string': {'type': 'String', 'width': 5, 'index': 4},
                     'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -2045,18 +2007,18 @@ recast_field_parameters = {
             'features': {
                 0: {
                     "attributes": {
-                            "field_integer": 586,
-                            "field_integer_list": [5879, 8557],
-                            "field_real":  8789.,
-                            "field_real_list": ["89798.3654", "8757.97568"],
-                            "field_string": "salut",
-                            "field_string_list": ["bonjour", "monsieur"],
-                            "field_none": None,
-                            "field_date": date_value,
-                            "field_time": time_value,
-                            "field_datetime": date_time_value,
-                            "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
-                            "field_boolean": True
+                        "field_integer": 586,
+                        "field_integer_list": [5879, 8557],
+                        "field_real": 8789.97568,
+                        "field_real_list": ["89798.3654", "8757.97568"],
+                        "field_string": "salut",
+                        "field_string_list": ["bonjour", "monsieur"],
+                        "field_none": None,
+                        "field_date": date_value,
+                        "field_time": time_value,
+                        "field_datetime": date_time_value,
+                        "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
+                        "field_boolean": True
                     }
                 }
             }
@@ -2076,9 +2038,9 @@ recast_field_parameters = {
                 'fields': {
                     'field_integer': {'type': 'Integer', 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
-                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
                     'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
-                    'field_string': {'type': 'StringList', "width": 5,'index': 4},
+                    'field_string': {'type': 'StringList', "width": 5, 'index': 4},
                     'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
                     'field_date': {'type': 'Date', 'index': 6},
                     'field_time': {'type': 'Time', 'index': 7},
@@ -2093,9 +2055,9 @@ recast_field_parameters = {
                         {
                             "field_integer": 586,
                             "field_integer_list": [5879, 8557],
-                            "field_real": 8789.,
+                            "field_real": 8789.97568,
                             "field_real_list": [89798.3654, 8757.97568],
-                            "field_string":    ["salut"],
+                            "field_string": ["salut"],
                             "field_string_list": ["bonjour", "monsieur"],
                             "field_none": None,
                             "field_date": date_value,
@@ -2122,7 +2084,7 @@ recast_field_parameters = {
                 'fields': {
                     'field_integer': {'type': 'Integer', 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
-                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
                     'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
                     'field_string': {'type': 'Boolean', 'index': 4},
                     'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -2139,9 +2101,9 @@ recast_field_parameters = {
                         {
                             "field_integer": 586,
                             "field_integer_list": [5879, 8557],
-                            "field_real": 8789.,
+                            "field_real": 8789.97568,
                             "field_real_list": [89798.3654, 8757.97568],
-                            "field_string":   True,
+                            "field_string": True,
                             "field_string_list": ["bonjour", "monsieur"],
                             "field_none": None,
                             "field_date": date_value,
@@ -2168,9 +2130,9 @@ recast_field_parameters = {
                 'fields': {
                     'field_integer': {'type': 'Integer', 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
-                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
                     'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
-                    'field_string':  {'type': 'String', 'width': 5, 'index': 4},
+                    'field_string': {'type': 'String', 'width': 5, 'index': 4},
                     'field_string_list': {'type': 'String', 'width': 23, 'index': 5},
                     'field_date': {'type': 'Date', 'index': 6},
                     'field_time': {'type': 'Time', 'index': 7},
@@ -2185,7 +2147,7 @@ recast_field_parameters = {
                         {
                             "field_integer": 586,
                             "field_integer_list": [5879, 8557],
-                            "field_real": 8789.,
+                            "field_real": 8789.97568,
                             "field_real_list": [89798.3654, 8757.97568],
                             "field_string": "salut",
                             "field_string_list": "['bonjour', 'monsieur']",
@@ -2214,11 +2176,11 @@ recast_field_parameters = {
                 'fields': {
                     'field_integer': {'type': 'Integer', 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
-                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
                     'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
                     'field_string': {'type': 'String', 'width': 5, 'index': 4},
                     'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
-                    'field_date': {'type': 'String', "width":10, 'index': 6},
+                    'field_date': {'type': 'String', "width": 10, 'index': 6},
                     'field_time': {'type': 'Time', 'index': 7},
                     'field_datetime': {'type': 'DateTime', 'index': 8},
                     'field_binary': {'type': 'Binary', 'index': 9},
@@ -2231,7 +2193,7 @@ recast_field_parameters = {
                         {
                             "field_integer": 586,
                             "field_integer_list": [5879, 8557],
-                            "field_real": 8789.,
+                            "field_real": 8789.97568,
                             "field_real_list": [89798.3654, 8757.97568],
                             "field_string": "salut",
                             "field_string_list": ['bonjour', 'monsieur'],
@@ -2260,7 +2222,7 @@ recast_field_parameters = {
                 'fields': {
                     'field_integer': {'type': 'Integer', 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
-                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
                     'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
                     'field_string': {'type': 'String', 'width': 5, 'index': 4},
                     'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -2277,7 +2239,7 @@ recast_field_parameters = {
                         {
                             "field_integer": 586,
                             "field_integer_list": [5879, 8557],
-                            "field_real": 8789.,
+                            "field_real": 8789.97568,
                             "field_real_list": [89798.3654, 8757.97568],
                             "field_string": "salut",
                             "field_string_list": ['bonjour', 'monsieur'],
@@ -2306,7 +2268,7 @@ recast_field_parameters = {
                 'fields': {
                     'field_integer': {'type': 'Integer', 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
-                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
                     'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
                     'field_string': {'type': 'String', 'width': 5, 'index': 4},
                     'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -2323,7 +2285,7 @@ recast_field_parameters = {
                         {
                             "field_integer": 586,
                             "field_integer_list": [5879, 8557],
-                            "field_real": 8789.,
+                            "field_real": 8789.97568,
                             "field_real_list": [89798.3654, 8757.97568],
                             "field_string": "salut",
                             "field_string_list": ['bonjour', 'monsieur'],
@@ -2352,7 +2314,7 @@ recast_field_parameters = {
                 'fields': {
                     'field_integer': {'type': 'Integer', 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
-                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
                     'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
                     'field_string': {'type': 'String', 'width': 5, 'index': 4},
                     'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -2369,7 +2331,7 @@ recast_field_parameters = {
                         {
                             "field_integer": 586,
                             "field_integer_list": [5879, 8557],
-                            "field_real": 8789.,
+                            "field_real": 8789.97568,
                             "field_real_list": [89798.3654, 8757.97568],
                             "field_string": "salut",
                             "field_string_list": ['bonjour', 'monsieur'],
@@ -2398,7 +2360,7 @@ recast_field_parameters = {
                 'fields': {
                     'field_integer': {'type': 'Integer', 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
-                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
                     'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
                     'field_string': {'type': 'String', 'width': 5, 'index': 4},
                     'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -2415,7 +2377,7 @@ recast_field_parameters = {
                         {
                             "field_integer": 586,
                             "field_integer_list": [5879, 8557],
-                            "field_real": 8789.,
+                            "field_real": 8789.97568,
                             "field_real_list": [89798.3654, 8757.97568],
                             "field_string": "salut",
                             "field_string_list": ['bonjour', 'monsieur'],
@@ -2444,7 +2406,7 @@ recast_field_parameters = {
                 'fields': {
                     'field_integer': {'type': 'Integer', 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
-                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
                     'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
                     'field_string': {'type': 'String', 'width': 5, 'index': 4},
                     'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -2461,7 +2423,7 @@ recast_field_parameters = {
                         {
                             "field_integer": 586,
                             "field_integer_list": [5879, 8557],
-                            "field_real": 8789.,
+                            "field_real": 8789.97568,
                             "field_real_list": [89798.3654, 8757.97568],
                             "field_string": "salut",
                             "field_string_list": ['bonjour', 'monsieur'],
@@ -2490,7 +2452,7 @@ recast_field_parameters = {
                 'fields': {
                     'field_integer': {'type': 'Integer', 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
-                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
                     'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
                     'field_string': {'type': 'String', 'width': 5, 'index': 4},
                     'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -2507,7 +2469,7 @@ recast_field_parameters = {
                         {
                             "field_integer": 586,
                             "field_integer_list": [5879, 8557],
-                            "field_real": 8789.,
+                            "field_real": 8789.97568,
                             "field_real_list": [89798.3654, 8757.97568],
                             "field_string": "salut",
                             "field_string_list": ['bonjour', 'monsieur'],
@@ -2536,7 +2498,7 @@ recast_field_parameters = {
                 'fields': {
                     'field_integer': {'type': 'Integer', 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
-                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
                     'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
                     'field_string': {'type': 'String', 'width': 5, 'index': 4},
                     'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -2553,7 +2515,7 @@ recast_field_parameters = {
                         {
                             "field_integer": 586,
                             "field_integer_list": [5879, 8557],
-                            "field_real": 8789.,
+                            "field_real": 8789.97568,
                             "field_real_list": [89798.3654, 8757.97568],
                             "field_string": "salut",
                             "field_string_list": ['bonjour', 'monsieur'],
@@ -2582,7 +2544,7 @@ recast_field_parameters = {
                 'fields': {
                     'field_integer': {'type': 'Integer', 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
-                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
                     'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
                     'field_string': {'type': 'String', 'width': 5, 'index': 4},
                     'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -2599,7 +2561,7 @@ recast_field_parameters = {
                         {
                             "field_integer": 586,
                             "field_integer_list": [5879, 8557],
-                            "field_real": 8789.,
+                            "field_real": 8789.97568,
                             "field_real_list": [89798.3654, 8757.97568],
                             "field_string": "salut",
                             "field_string_list": ['bonjour', 'monsieur'],
@@ -2628,7 +2590,7 @@ recast_field_parameters = {
                 'fields': {
                     'field_integer': {'type': 'Integer', 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
-                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
                     'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
                     'field_string': {'type': 'String', 'width': 5, 'index': 4},
                     'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -2645,7 +2607,7 @@ recast_field_parameters = {
                         {
                             "field_integer": 586,
                             "field_integer_list": [5879, 8557],
-                            "field_real": 8789.,
+                            "field_real": 8789.97568,
                             "field_real_list": [89798.3654, 8757.97568],
                             "field_string": "salut",
                             "field_string_list": ['bonjour', 'monsieur'],
@@ -2674,7 +2636,7 @@ recast_field_parameters = {
                 'fields': {
                     'field_integer': {'type': 'Integer', 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
-                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
                     'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
                     'field_string': {'type': 'String', 'width': 5, 'index': 4},
                     'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -2691,7 +2653,7 @@ recast_field_parameters = {
                         {
                             "field_integer": 586,
                             "field_integer_list": [5879, 8557],
-                            "field_real": 8789.,
+                            "field_real": 8789.97568,
                             "field_real_list": [89798.3654, 8757.97568],
                             "field_string": "salut",
                             "field_string_list": ['bonjour', 'monsieur'],
@@ -2720,7 +2682,7 @@ recast_field_parameters = {
                 'fields': {
                     'field_integer': {'type': 'Integer', 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
-                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
                     'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
                     'field_string': {'type': 'String', 'width': 5, 'index': 4},
                     'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -2737,7 +2699,7 @@ recast_field_parameters = {
                         {
                             "field_integer": 586,
                             "field_integer_list": [5879, 8557],
-                            "field_real": 8789.,
+                            "field_real": 8789.97568,
                             "field_real_list": [89798.3654, 8757.97568],
                             "field_string": "salut",
                             "field_string_list": ['bonjour', 'monsieur'],
@@ -2766,7 +2728,7 @@ recast_field_parameters = {
                 'fields': {
                     'field_integer': {'type': 'Integer', 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
-                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
                     'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
                     'field_string': {'type': 'String', 'width': 5, 'index': 4},
                     'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -2783,7 +2745,7 @@ recast_field_parameters = {
                         {
                             "field_integer": 586,
                             "field_integer_list": [5879, 8557],
-                            "field_real": 8789.,
+                            "field_real": 8789.97568,
                             "field_real_list": [89798.3654, 8757.97568],
                             "field_string": "salut",
                             "field_string_list": ['bonjour', 'monsieur'],
@@ -2791,7 +2753,8 @@ recast_field_parameters = {
                             "field_date": date_value,
                             "field_time": time_value,
                             "field_datetime": date_time_value,
-                            "field_binary": [b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00'.hex()],
+                            "field_binary": [
+                                b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00'.hex()],
                             "field_boolean": True
                         }
                 }
@@ -2812,7 +2775,7 @@ recast_field_parameters = {
                 'fields': {
                     'field_integer': {'type': 'Integer', 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
-                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
                     'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
                     'field_string': {'type': 'String', 'width': 5, 'index': 4},
                     'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -2829,7 +2792,7 @@ recast_field_parameters = {
                         {
                             "field_integer": 586,
                             "field_integer_list": [5879, 8557],
-                            "field_real": 8789.,
+                            "field_real": 8789.97568,
                             "field_real_list": [89798.3654, 8757.97568],
                             "field_string": "salut",
                             "field_string_list": ['bonjour', 'monsieur'],
@@ -2858,7 +2821,7 @@ recast_field_parameters = {
                 'fields': {
                     'field_integer': {'type': 'Integer', 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
-                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
                     'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
                     'field_string': {'type': 'String', 'width': 5, 'index': 4},
                     'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -2875,7 +2838,7 @@ recast_field_parameters = {
                         {
                             "field_integer": 586,
                             "field_integer_list": [5879, 8557],
-                            "field_real": 8789.,
+                            "field_real": 8789.97568,
                             "field_real_list": [89798.3654, 8757.97568],
                             "field_string": "salut",
                             "field_string_list": ['bonjour', 'monsieur'],
@@ -2904,7 +2867,7 @@ recast_field_parameters = {
                 'fields': {
                     'field_integer': {'type': 'Integer', 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
-                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
                     'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
                     'field_string': {'type': 'String', 'width': 5, 'index': 4},
                     'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -2921,7 +2884,7 @@ recast_field_parameters = {
                         {
                             "field_integer": 586,
                             "field_integer_list": [5879, 8557],
-                            "field_real": 8789.,
+                            "field_real": 8789.97568,
                             "field_real_list": [89798.3654, 8757.97568],
                             "field_string": "salut",
                             "field_string_list": ['bonjour', 'monsieur'],
@@ -2950,7 +2913,7 @@ recast_field_parameters = {
                 'fields': {
                     'field_integer': {'type': 'Integer', 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
-                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
                     'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
                     'field_string': {'type': 'String', 'width': 5, 'index': 4},
                     'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -2967,7 +2930,7 @@ recast_field_parameters = {
                         {
                             "field_integer": 586,
                             "field_integer_list": [5879, 8557],
-                            "field_real": 8789.,
+                            "field_real": 8789.97568,
                             "field_real_list": [89798.3654, 8757.97568],
                             "field_string": "salut",
                             "field_string_list": ['bonjour', 'monsieur'],
@@ -2996,7 +2959,7 @@ recast_field_parameters = {
                 'fields': {
                     'field_integer': {'type': 'Integer', 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
-                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
                     'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
                     'field_string': {'type': 'String', 'width': 5, 'index': 4},
                     'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -3013,7 +2976,7 @@ recast_field_parameters = {
                         {
                             "field_integer": 586,
                             "field_integer_list": [5879, 8557],
-                            "field_real": 8789.,
+                            "field_real": 8789.97568,
                             "field_real_list": [89798.3654, 8757.97568],
                             "field_string": "salut",
                             "field_string_list": ['bonjour', 'monsieur'],
@@ -3042,7 +3005,7 @@ recast_field_parameters = {
                 'fields': {
                     'field_integer': {'type': 'Boolean', 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
-                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
                     'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
                     'field_string': {'type': 'String', 'width': 5, 'index': 4},
                     'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -3134,7 +3097,7 @@ recast_field_parameters = {
                 'fields': {
                     'field_integer': {'type': 'Integer', 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
-                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
                     'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
                     'field_string': {'type': 'Boolean', 'index': 4},
                     'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -3180,7 +3143,7 @@ recast_field_parameters = {
                 'fields': {
                     'field_integer': {'type': 'Integer', 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
-                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
                     'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
                     'field_string': {'type': 'String', 'width': 5, 'index': 4},
                     'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
@@ -3226,7 +3189,7 @@ recast_field_parameters = {
                 'fields': {
                     'field_integer': {'type': 'Integer', 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
-                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 3},
+                    'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 3},
                     'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 4},
                     'field_string': {'type': 'String', 'width': 5, 'index': 5},
                     'field_string_list': {'type': 'StringList', 'width': 8, 'index': 6},
@@ -3272,7 +3235,7 @@ recast_field_parameters = {
                 'fields': {
                     'field_integer': {'type': 'Integer', 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
-                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
                     'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
                     'field_string': {'type': 'String', 'width': 5, 'index': 4},
                     'field_string_list': {'type': 'StringList', 'width': 8, 'index': 6},
@@ -3318,7 +3281,7 @@ recast_field_parameters = {
                 'fields': {
                     'field_integer': {'type': 'Integer', 'index': 0},
                     'field_integer_list': {'type': 'IntegerList', 'index': 1},
-                    'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
+                    'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
                     'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
                     'field_string': {'type': 'String', 'width': 5, 'index': 4},
                     'field_string_list': {'type': 'StringList', 'width': 8, 'index': 6},
@@ -3363,10 +3326,10 @@ recast_field_parameters = {
                 "name": "bytes_values",
                 "fields": {
                     'field_bytes': {'type': 'Binary', 'index': 0},
-                     'field_hexa_a': {'type': 'Binary', 'index': 1},
-                     'field_hexa_b': {'type': 'String', 'width': 1116, 'index': 2},
-                     'field_bytes_hexa_a': {'type': 'String', 'width': 1647, 'index': 3},
-                     'field_bytes_hexa_b': {'type': 'String', 'width': 1116, 'index': 4}
+                    'field_hexa_a': {'type': 'Binary', 'index': 1},
+                    'field_hexa_b': {'type': 'String', 'width': 1116, 'index': 2},
+                    'field_bytes_hexa_a': {'type': 'String', 'width': 1647, 'index': 3},
+                    'field_bytes_hexa_b': {'type': 'String', 'width': 1116, 'index': 4}
                 }
             },
             "features": {
@@ -3413,10 +3376,10 @@ recast_field_parameters = {
                 "name": "bytes_values",
                 "fields": {
                     'field_bytes': {'type': 'Binary', 'index': 0},
-                     'field_hexa_a': {'type': 'Binary', 'index': 1},
-                     'field_hexa_b': {'type': 'String', 'width': 1116, 'index': 2},
-                     'field_bytes_hexa_a': {'type': 'String', 'width': 1647, 'index': 3},
-                     'field_bytes_hexa_b':  {'type': 'String', 'width': 1116, 'index': 4}
+                    'field_hexa_a': {'type': 'Binary', 'index': 1},
+                    'field_hexa_b': {'type': 'String', 'width': 1116, 'index': 2},
+                    'field_bytes_hexa_a': {'type': 'String', 'width': 1647, 'index': 3},
+                    'field_bytes_hexa_b': {'type': 'String', 'width': 1116, 'index': 4}
                 }
             },
             "features": {
@@ -3449,12 +3412,28 @@ recast_field_parameters = {
                 },
             }
         }
+    },
+    54: {
+        "geolayer_to_recast": {'metadata': {'name': 'feature_list_structure_alpha',
+                                            'fields': {'field_datetime': {'type': 'DateTime', 'index': 0}}},
+                               'features': {0: {
+                                   'attributes': {'field_datetime': datetime.datetime(2020, 3, 31, 11, 22, 10, 999)}},
+                                            1: {'attributes': {'field_datetime': datetime.date(2020, 3, 31)}}}},
+        "field_name_to_recast": 'field_datetime',
+        "recast_to_geoformat_type": "DateTime",
+        "rename_to": None,
+        "resize_width": None,
+        "resize_precision": None,
+        "reindex": None,
+        "return_value": {'metadata': {'name': 'feature_list_structure_alpha',
+                                      'fields': {'field_datetime': {'type': 'DateTime', 'index': 0}}}, 'features': {
+            0: {'attributes': {'field_datetime': datetime.datetime(2020, 3, 31, 11, 22, 10, 999)}},
+            1: {'attributes': {'field_datetime': datetime.datetime(2020, 3, 31, 0, 0)}}}}
     }
 }
 
 
 def test_all():
-
     # update_field_index
     print(test_function(update_field_index, update_field_index_parameters))
 

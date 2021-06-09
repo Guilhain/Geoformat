@@ -6,7 +6,10 @@ from tests.data.geometries import (
     test_polygon_c
 )
 
-from tests.test_all import test_function
+from tests.test_all import (
+    test_function,
+    test_dependencies
+)
 
 union_by_split_parameters = {
     0: {
@@ -31,7 +34,10 @@ union_by_split_parameters = {
 
 
 def test_all():
-    print(test_function(union_by_split, union_by_split_parameters))
+
+    if test_dependencies()['ogr']:
+        # union_by_split
+        print(test_function(union_by_split, union_by_split_parameters))
 
 
 if __name__ == '__main__':

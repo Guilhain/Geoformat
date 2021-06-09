@@ -1,2 +1,1 @@
-geojson
 psycopg2-binary

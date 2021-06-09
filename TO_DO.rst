@@ -81,19 +81,29 @@ clean typo in functions :
     ✔ segment_intersects_bbox
 
 
+
+
 add_geojson_lib
 ---------------
 
-- Add new homemade driver to read Geojson file
-- Add new homemade driver to write Geojson file
-- Redefine concept of Geolayer and Geocontainer
+✔ Add new homemade driver to read Geojson file
+✔ Add new homemade driver to write Geojson file
+✔ Redefine concept of Geolayer and Geocontainer
     - how options are articulated
     - write a documentation
-- create generic function to create geometry on feature
-- create generic function to create attribute on feature
-- create generic function to create geolayer
-- create generic function to create geocontainer
-- compare with ogr function
+✔ create generic function to create geometry on feature
+✔ create generic function to create attribute on feature
+✔ create generic function to create geolayer
+✔ create generic function to create geocontainer
+✔ compare with ogr function
+
+
+
+add_posgresql_lib
+-----------------
+
+
+https://hakibenita.com/fast-load-data-python-postgresql
 
 
 Convex Hull
@@ -133,6 +143,7 @@ Idea(s)
 - add function in MAP_1635_2049 inside script.py
 - create new geolayer skeleton inspire from existing geolayer
 - add ogr layer in ogr_layer_to geolayer [KML / GML/ MAPINFO FILE /  SQL LITE] [may be it's better to create our own driver ?]
+    - test ogr driver (works in progress here : tests/geoformat_lib/driver/ogr)
 
 
 - add translation and rotation geometry :

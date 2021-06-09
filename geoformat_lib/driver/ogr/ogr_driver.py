@@ -3,9 +3,9 @@ import sys
 
 try:
     from osgeo import ogr, osr
-    import_ogr_sucess = True
+    import_ogr_success = True
 except ImportError:
-    import_ogr_sucess = False
+    import_ogr_success = False
 
 from geoformat_lib.conf.error_messages import import_ogr_error
 
@@ -120,7 +120,7 @@ def ogr_layer_to_geolayer(
     :return: geolayer : layer au format geoformat basé sur le fichier path renseigné en entrée filtrées par field_name_filter
     """
 
-    if import_ogr_sucess:
+    if import_ogr_success:
         # create output geolayer
         geolayer = {}
 
@@ -514,7 +514,7 @@ def geolayer_to_ogr_layer(
     :param order_fields: True
     """
 
-    if import_ogr_sucess:
+    if import_ogr_success:
         # création de l'ensemble des informations pour créer un fichier au format SIG
         # création d'un driver
         driver_name = driver_name.upper()
@@ -736,7 +736,7 @@ def geolayer_to_ogr_layer(
         raise Exception(import_ogr_error)
 
 
-def geocontainer_to_ogr_format(
+def geocontainer_to_ogr_data_source(
         geocontainer,
         path,
         driver_name,
@@ -745,7 +745,7 @@ def geocontainer_to_ogr_format(
         order_fields=False
     ):
     """
-    'geocontainer_to_ogr_format' est une procedure qui permet d'exporter une sélection ou l'ensemble des layers d'une
+    'geocontainer_to_ogr_data_source' est une procedure qui permet d'exporter une sélection ou l'ensemble des layers d'une
     datasource aux formats voulus. Le path renseignée peut être un dossier, une datasource, ou un fichier. On peut
     renseigner une liste ou un nom de layer pour filtrer l'export.
 
@@ -757,7 +757,7 @@ def geocontainer_to_ogr_format(
     Variable possible pour cette list : 'tc', 'ref_a', 'ref_b' (seulement)
     """
 
-    if import_ogr_sucess:
+    if import_ogr_success:
         if export_layer_list:
             # test si il y a une liste des layers à exporter
             if isinstance(export_layer_list, list):
