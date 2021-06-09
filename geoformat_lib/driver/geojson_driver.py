@@ -11,7 +11,12 @@ from geoformat_lib.conf.path import path_to_file_path, verify_input_path_is_file
 
 
 def feature_recast_field_value(properties, recast_field_mapping):
+    """
 
+    :param properties:
+    :param recast_field_mapping:
+    :return:
+    """
     if recast_field_mapping is not None:
         properties = dict(properties)
         for field_name, field_name_mapping in recast_field_mapping.items():
@@ -115,7 +120,12 @@ def geolayer_to_geojson(geolayer, path, overwrite=False, add_extension=False, in
 
 
 def load_json_data(path):
+    """
+    Return a tuple that contain : json load to str (index 0) and name of geojson (index 1)
 
+    :param path: json path
+    :return: json load to str (index 0) and name of geojson (index 1)
+    """
     # verify that path exist
     p = verify_input_path_is_file(path)
 

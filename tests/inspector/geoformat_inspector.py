@@ -1,6 +1,5 @@
 import types
 from pathlib import Path
-import os
 
 module_without_unit_test = {
     "geoformat_lib/conf/decorator.py",
