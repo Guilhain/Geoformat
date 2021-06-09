@@ -65,7 +65,6 @@ def test_function(function, test_parameters):
         except Exception as e:
             result_value = e.__str__()
 
-
         # if return is a generator we transform it to tuple
         if isinstance(result_value, types.GeneratorType):
             result_value = tuple(result_value)
