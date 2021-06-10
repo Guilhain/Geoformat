@@ -1,10 +1,7 @@
 from geoformat_lib.geoprocessing.measure.area import triangle_area
 
 # - récupère une liste de coordonnées(points) en mètres.
-# - récupère un pourcentage de simplification (100% = aucune simplification / 0% = une ligne).
-
-# - calcul le nombre de point qu'il devra rester sur le total:
-#   seuil = nombre_de_points_de_base - (nombre_de_points_de_base X pourcentage / 100).
+# - récupère une tolérance (superficie minimale à afficher).
 
 # - calcule l'aire du triangle en partant du 1er point (points 1,2,3):
 #   (hauteur X base) / 2.
@@ -13,7 +10,7 @@ from geoformat_lib.geoprocessing.measure.area import triangle_area
 # - s'arrête de calculer les aires dès qu'il n'y a que deux points de disponible.
 
 # - cherche la plus petite aire, supprime le deuxième point du triangle et le nombre de points restant.
-# - même chose jusqu'à ce que le seuil soit atteint.
+# - même chose jusqu'à ce qu'il n'y ait plus rien à simplifier.
 
 
 def visvalingam(coordinate_list, tolerance):
@@ -34,17 +31,21 @@ def visvalingam(coordinate_list, tolerance):
         segment = [point_start, point_end]
 
         # initialize coordinate variables
-        point_a = coordinate_list[0]
-        point_c = coordinate_list[2]
         triangle_area_max_point = 0
         index_max_point = None
         coordinate_list_without_start_end_points = coordinate_list[1:-1]
 
         for i_point, point in enumerate(coordinate_list_without_start_end_points):
+            point_a = coordinate_list_without_start_end_points[i_point-1]
             point_b = point
+            limit = coordinate_list_without_start_end_points[-1]
+
+            if point_b == limit:
+                point_c = coordinate_list[-1]
+            else:
+                point_c = coordinate_list_without_start_end_points[i_point+1]
+
             area = triangle_area(point_a, point_b, point_c)
-            point_a = point_b
-            point_c = coordinate_list_without_start_end_points[i_point+1]
             if area > tolerance:
                 if area > triangle_area_max_point:
                     triangle_area_max_point = area
@@ -53,8 +54,8 @@ def visvalingam(coordinate_list, tolerance):
         if index_max_point is None:
             coordinate_list_result = segment
         else:
-            coordinate_list_start = [point_a] + coordinate_list_without_start_end_points[:index_max_point+1]
-            coordinate_list_end = coordinate_list_without_start_end_points[index_max_point:] + [point_c]
+            coordinate_list_start = [point_start] + coordinate_list_without_start_end_points[:index_max_point+1]
+            coordinate_list_end = coordinate_list_without_start_end_points[index_max_point:] + [point_end]
             segment_start = visvalingam(coordinate_list=coordinate_list_start, tolerance=tolerance)
             segment_end = visvalingam(coordinate_list=coordinate_list_end, tolerance=tolerance)
             coordinate_list_result = segment_start[:-1] + segment_end
