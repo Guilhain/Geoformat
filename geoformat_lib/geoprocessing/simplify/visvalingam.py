@@ -1,4 +1,4 @@
-from tests.data.coordinates import loire_coordinates
+from geoformat_lib.geoprocessing.measure.area import triangle_area
 
 # - récupère une liste de coordonnées(points) en mètres.
 # - récupère un pourcentage de simplification (100% = aucune simplification / 0% = une ligne).
@@ -15,24 +15,53 @@ from tests.data.coordinates import loire_coordinates
 # - cherche la plus petite aire, supprime le deuxième point du triangle et le nombre de points restant.
 # - même chose jusqu'à ce que le seuil soit atteint.
 
-point_start = coordinates_list[0]
-triangle_area_list = []
+
+def visvalingam(coordinate_list, tolerance):
+    """
+    :param coordinate_list:
+    :param tolerance:
+    :return:
+    """
+
+    # if coordinates_list is not empty and have more than 2 coordinates
+    if len(coordinate_list) > 2:
+
+        # get coordinates_list extremity points
+        point_start = coordinate_list[0]
+        point_end = coordinate_list[-1]
+
+        # create segment with extremity points
+        segment = [point_start, point_end]
+
+        # initialize coordinate variables
+        point_a = coordinate_list[0]
+        point_c = coordinate_list[2]
+        triangle_area_max_point = 0
+        index_max_point = None
+        coordinate_list_without_start_end_points = coordinate_list[1:-1]
+
+        for i_point, point in enumerate(coordinate_list_without_start_end_points):
+            point_b = point
+            area = triangle_area(point_a, point_b, point_c)
+            point_a = point_b
+            point_c = coordinate_list_without_start_end_points[i_point+1]
+            if area > tolerance:
+                if area > triangle_area_max_point:
+                    triangle_area_max_point = area
+                    index_max_point = i_point
+
+        if index_max_point is None:
+            coordinate_list_result = segment
+        else:
+            coordinate_list_start = [point_a] + coordinate_list_without_start_end_points[:index_max_point+1]
+            coordinate_list_end = coordinate_list_without_start_end_points[index_max_point:] + [point_c]
+            segment_start = visvalingam(coordinate_list=coordinate_list_start, tolerance=tolerance)
+            segment_end = visvalingam(coordinate_list=coordinate_list_end, tolerance=tolerance)
+            coordinate_list_result = segment_start[:-1] + segment_end
+
+    else:
+        coordinate_list_result = coordinate_list
+
+    return coordinate_list_result
 
 
-def triangle_area(triangle):
-
-    pass
-
-def visvalingam(coordinates_list,tolerance):
-
-    coordinates_list_limit = len(coordinates_list) - (len(coordinates_list) * tolerance / 100)
-    i = 0
-    while i < 3
-        triangle_area_list.append()
-
-    triangle_area(triangle_area_list)
-
-
-if __name__ == '__main__':
-    # triangle = [point_a, point_b, point_c]
-    visvalingam(loire_coordinates)
