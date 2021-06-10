@@ -1,5 +1,4 @@
 
-
 def shoelace_formula(ring_coordinates, absolute_value=True):
     """
     This function give the area of a boundary in the unit of coordinates.
@@ -22,3 +21,28 @@ def shoelace_formula(ring_coordinates, absolute_value=True):
         return sum(l) / 2
 
 
+def triangle_area(point_a, point_b, point_c):
+    """
+    return triangle area with 3 points (a,b,c)
+
+    :param point_a:
+    :param point_b:
+    :param point_c:
+    :return: return triangle area with 3 points (a,b,c)
+    """
+    (x_a, y_a) = point_a
+    (x_b, y_b) = point_b
+    (x_c, y_c) = point_c
+
+    # create segments
+    segment_a_b = ((x_b - x_a) ** 2 + (y_b - y_a) ** 2) ** 0.5
+    segment_b_c = ((x_c - x_b) ** 2 + (y_c - y_b) ** 2) ** 0.5
+    segment_c_a = ((x_a - x_c) ** 2 + (y_a - y_c) ** 2) ** 0.5
+
+    # calculate the semi-perimeter
+    s = (segment_a_b + segment_b_c + segment_c_a) / 2
+
+    # calculate the area
+    area = (s * (s - segment_a_b) * (s - segment_b_c) * (s - segment_c_a) ** 0.5)
+
+    return area
