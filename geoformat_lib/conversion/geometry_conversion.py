@@ -108,20 +108,18 @@ def geometry_to_geometry_collection(geometry, geometry_type_filter=None, bbox=Tr
     """
     if geometry_type_filter:
         if isinstance(geometry_type_filter, str):
-            geometry_type_filter = {geometry_type_filter.upper()}
+            geometry_type_filter = {geometry_type_filter}
         elif isinstance(geometry_type_filter, (list, tuple, set)):
             geometry_type_filter = set(geometry_type_filter)
         else:
             raise Exception('geometry_type_filter must be a geometry type or a list of geometry type')
-    # else:
-    #     geometry_type_filter = geoformat_lib.conf.geometry_variable.GEOFORMAT_GEOMETRY_TYPE
 
     geometry_type = geometry['type']
     # if input geometry is not an geometry collection
-    if geometry_type.upper() != 'GEOMETRYCOLLECTION':
+    if geometry_type != 'GeometryCollection':
         geometry_in_collection = copy.deepcopy(geometry)
         if geometry_type_filter:
-            if geometry_type.upper() in geometry_type_filter:
+            if geometry_type in geometry_type_filter:
                 geometry_collection = {'type': 'GeometryCollection', 'geometries': [geometry_in_collection]}
             else:
                 geometry_collection = {'type': 'GeometryCollection', 'geometries': []}
@@ -149,7 +147,7 @@ def geometry_to_geometry_collection(geometry, geometry_type_filter=None, bbox=Tr
                 geometry_in_collection = copy.deepcopy(geometry)
                 write_geometry = True
                 if geometry_type_filter:
-                    if geometry['type'].upper() not in geometry_type_filter:
+                    if geometry['type'] not in geometry_type_filter:
                         write_geometry = False
                 else:
                     if bbox:
