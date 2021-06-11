@@ -15,7 +15,8 @@ from geoformat_lib.conversion.metadata_conversion import (
 from geoformat_lib.conversion.geometry_conversion import (
     geometry_to_wkb,
     wkb_to_geometry,
-    geometry_to_bbox
+    geometry_to_bbox,
+    geometry_to_geometry_collection
 )
 from geoformat_lib.geoprocessing.connectors.predicates import bbox_intersects_bbox
 from geoformat_lib.geoprocessing.geoparameters.bbox import bbox_union
@@ -953,6 +954,8 @@ def feature_filter_geometry(feature, geometry_type_filter=None, bbox_filter=None
         geometry = {}
         if 'geometry' in feature:
             if geometry_type_filter:
+                geometry_in_collection = geometry_to_geometry_collection(geometry, geometry_type_filter=, bbox=False)
+
                 if feature['geometry']['type'] in geometry_type_filter:
                     geometry = feature['geometry']
                 else:
