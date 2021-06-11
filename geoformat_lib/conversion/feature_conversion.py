@@ -930,9 +930,9 @@ def feature_list_to_geolayer(
 
 def feature_filter_geometry(feature, geometry_type_filter=None, bbox_filter=None, bbox=True):
     """
-    Keeps only :
-        - a certain type of geometries (beware, this function will not filter geometries inside a GeometryCollection)
-        - a geometry that intersect a given bbox.
+    return a geometry :
+        - a certain type of geometries when geometry_type_filter is filled
+        - a geometry that intersect a given bbox if bbox_filter is filled
 
     :param feature: feature that will be filtered
     :param geometry_type_filter: Geometry(ies) type(s) that we want to keep in feature.
@@ -944,7 +944,6 @@ def feature_filter_geometry(feature, geometry_type_filter=None, bbox_filter=None
 
     if feature:
         feature = copy.deepcopy(feature)
-        geometry_type_filter = value_to_iterable_value(geometry_type_filter, set)
         # TODO remove when bbox will be an object
         if isinstance(bbox_filter, (list, tuple)):
             if isinstance(bbox_filter[0], (int, float)):
@@ -954,10 +953,19 @@ def feature_filter_geometry(feature, geometry_type_filter=None, bbox_filter=None
         geometry = {}
         if 'geometry' in feature:
             if geometry_type_filter:
-                geometry_in_collection = geometry_to_geometry_collection(geometry, geometry_type_filter=, bbox=False)
+                # convert geometry to geometry collection (we use geometry_type_filter to filter geometries)
+                geometry_in_collection = geometry_to_geometry_collection(
+                    geometry=feature['geometry'],
+                    geometry_type_filter=geometry_type_filter,
+                    bbox=False
+                )
 
-                if feature['geometry']['type'] in geometry_type_filter:
-                    geometry = feature['geometry']
+                if geometry_in_collection['geometries']:
+                    # if we get only one geometry in geometryCollection we return the only geometry in it
+                    if len(geometry_in_collection['geometries']) == 1:
+                        geometry = geometry_in_collection['geometries'][0]
+                    else:
+                        geometry = geometry_in_collection
                 else:
                     geometry = {}
             else:

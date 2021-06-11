@@ -5442,8 +5442,27 @@ feature_filter_geometry_parameters = {
                 },
                 {'type': 'MultiPolygon', 'coordinates': []}],
         }
+    },
+    30: {
+        "feature": feature_geometry_only_collection,
+        "geometry_type_filter": 'Point',
+        "bbox_filter": None,
+        "bbox": False,
+        "return_value": {'type': 'Point', 'coordinates': [-115.81, 37.24]}
+    },
+    31: {
+        "feature": feature_geometry_only_collection_with_empty_geometries,
+        "geometry_type_filter": {'Point', 'LineString'},
+        "bbox_filter": None,
+        "bbox": False,
+        "return_value": {
+            'type': 'GeometryCollection',
+            'geometries': [
+                {'type': 'Point', 'coordinates': []},
+                {'type': 'LineString', 'coordinates': [[8.919, 44.4074], [8.923, 44.4075]]}
+            ]
+        }
     }
-
 }
 
 feature_filter_attributes_parameters = {
