@@ -928,7 +928,12 @@ def feature_list_to_geolayer(
     return _geolayer
 
 
-def feature_filter_geometry(feature, geometry_type_filter=None, bbox_filter=None, bbox=True):
+def feature_filter_geometry(
+        feature,
+        geometry_type_filter=None,
+        bbox_filter=None,
+        bbox=True
+):
     """
     return a geometry :
         - a certain type of geometries when geometry_type_filter is filled
@@ -987,7 +992,7 @@ def feature_filter_geometry(feature, geometry_type_filter=None, bbox_filter=None
                     geometry = {}
 
             # if bbox option is activate we compute it
-            if bbox and geometry:
+            if bbox is True and geometry:
                 if 'bbox' not in feature['geometry']:
                     if geometry['type'] == 'GeometryCollection':
                         for geometry_in_collection in geometry['geometries']:
