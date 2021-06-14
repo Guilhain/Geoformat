@@ -167,5 +167,6 @@ def test_all():
     tests.geoformat_lib.index.geometry.test_grid.test_all()
     tests.geoformat_lib.processing.data.test_field_statistics.test_all()
 
+
 if __name__ == '__main__':
     test_all()
