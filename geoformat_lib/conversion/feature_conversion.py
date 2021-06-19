@@ -929,10 +929,10 @@ def feature_list_to_geolayer(
 
 
 def feature_filter_geometry(
-        feature,
-        geometry_type_filter=None,
-        bbox_filter=None,
-        bbox=True
+    feature,
+    geometry_type_filter=None,
+    bbox_filter=None,
+    bbox=True
 ):
     """
     return a geometry :
@@ -944,9 +944,9 @@ def feature_filter_geometry(
         If type not existing the feature is None.
     :param bbox_filter: if bbox(s) intersects features return feature. If feature not intersecting bbox function return
         None
+    :param bbox:
     :return: geometry part of feature (beware this is not a feature on output but only geometry part)
     """
-
     if feature:
         feature = copy.deepcopy(feature)
         # TODO remove when bbox will be an object
@@ -978,18 +978,16 @@ def feature_filter_geometry(
 
             if bbox_filter and geometry:
                 geometry_in_bbox = False
-                for bbox_in_filter in bbox_filter:
-                    if 'bbox' in geometry:
-                        geometry_bbox = geometry['bbox']
-                    else:
-                        geometry_bbox = geometry_to_bbox(geometry)
-
-                    if bbox_intersects_bbox(geometry_bbox, bbox_in_filter):
-                        geometry_in_bbox = True
-                        break
+                geometry_bbox = geometry_to_bbox(geometry)
+                if geometry_bbox:
+                    for bbox_in_filter in bbox_filter:
+                        if bbox_intersects_bbox(geometry_bbox, bbox_in_filter):
+                            geometry_in_bbox = True
+                            break
 
                 if geometry_in_bbox is False:
                     geometry = {}
+
 
             # if bbox option is activate we compute it
             if bbox is True and geometry:
@@ -1147,7 +1145,6 @@ def features_filter(
             bbox_filter=bbox_filter,
             bbox=bbox_extent,
         )
-
         if output_feature:
             yield output_feature
             yield_count += 1

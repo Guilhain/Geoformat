@@ -252,6 +252,19 @@ def from_geojson_get_features_list(
         feature_limit,
         feature_offset
 ):
+    """
+    From geojson transform to dict this function return a features list with some filter option(s)
+
+    :param geojson_in_dict:
+    :param field_name_filter:
+    :param geometry_type_filter:
+    :param bbox_filter:
+    :param serialize:
+    :param bbox_extent:
+    :param feature_limit:
+    :param feature_offset:
+    :return: list with feature(s) inside
+    """
     # create feature generator from file
     features_generator = json_object_to_feature_generator(
         json_object=geojson_in_dict
