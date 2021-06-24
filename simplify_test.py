@@ -30,7 +30,7 @@ def func_test_ramer_douglas_peucker():
             delete_duplicate_following_coordinates=True
         )
         # make ramer douglas peucker simplify
-        simplify_coordinate_list = ramer_douglas_peucker(geometry_coordinate_list_round, 10000)
+        simplify_coordinate_list = ramer_douglas_peucker(geometry_coordinate_list_round, 2600) #10000
         # create new geometry with simplify coordinates list
         geometry_simplify = {'type':'LineString', 'coordinates':simplify_coordinate_list}
         # create new feature
