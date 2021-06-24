@@ -7,6 +7,7 @@ https://fr.mathworks.com/matlabcentral/fileexchange/61046-douglas-peucker-algori
 
 comparaison Ramer-Douglas-Peucker vs Visvalingam :
 http://bl.ocks.org/msbarry/9152218
+https://martinfleischmann.net/line-simplification-algorithms/
 
 Visvalingam :
 bost.ocks.org/mike/simplify/
