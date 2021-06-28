@@ -12,6 +12,10 @@ from geoformat_lib.geoprocessing.measure.area import triangle_area
 # - cherche la plus petite aire, supprime le deuxième point du triangle et le nombre de points restant.
 # - même chose jusqu'à ce qu'il n'y ait plus rien à simplifier.
 
+# TODO :
+#  0\ changer le sens du signe
+#  1\ pour des question de perf ajouter une variable a l'entrée de la function visvalingam permettant de transmettre l'air des triangle si on les a déjà calculé (question de perf)
+#  2\ recalculer l'air du/des nouveaux triangles créer par la suppression d'une coordonnée
 
 def visvalingam(coordinate_list, tolerance):
     """
