@@ -6,6 +6,7 @@ from geoformat_lib.driver.geojson_driver import (
     load_json_data,
     feature_recast_field_value,
     from_geojson_get_features_list,
+    json_object_to_feature_generator
 )
 
 from tests.data.geolayers import (
@@ -18740,6 +18741,36 @@ geojson_to_geolayer_parameters = {
 }
 
 
+json_object_to_feature_generator_parameters = {
+    0: {
+        # FeatureCollection
+        "json_object": {"features": [{"geometry": {"coordinates": [1.643, -19.12], "type": "Point"}, "properties": {}, "type": "Feature"}, {"geometry": {"coordinates": [-80.23, -22.53], "type": "Point"}, "properties": {}, "type": "Feature"}], "type": "FeatureCollection"},
+        "return_value": ({'geometry': {'coordinates': [1.643, -19.12], 'type': 'Point'}}, {'geometry': {'coordinates': [-80.23, -22.53], 'type': 'Point'}})
+    },
+    1: {
+        # Feature geometry only
+        "json_object": {"geometry": {"coordinates": [-3.68, 40.4], "type": "Point"}, "properties": {}, "type": "Feature"},
+        "return_value": ({"geometry": {"coordinates": [-3.68, 40.4], "type": "Point"}},)
+    },
+    2: {
+        # Feature attributes only
+        "json_object": {"properties": {"country": "Spain"}, "type": "Feature"},
+        "return_value": ({"attributes": {"country": "Spain"}},)
+    },
+    3: {
+        # Feature geometry and attributes only
+        "json_object": {"geometry": {"coordinates": [-3.68, 40.4], "type": "Point"}, "properties": {"country": "Spain"}, "type": "Feature"},
+        "return_value": ({"geometry": {"coordinates": [-3.68, 40.4], "type": "Point"}, "attributes": {"country": "Spain"}},)
+    },
+    4: {
+        # Feature geometry and attributes + id tag
+        "json_object": {"geometry": {"coordinates": [-3.68, 40.4], "type": "Point"}, "id": 27, "properties": {}, "type": "Feature"},
+        "return_value": ({"geometry": {"coordinates": [-3.68, 40.4], "type": "Point"}, "attributes": {"country": "Spain"}},)
+    }
+
+}
+
+
 def test_all():
     # geolayer_to_geojson
     print(test_function(geolayer_to_geojson, geolayer_to_geojson_parameters))
@@ -18756,6 +18787,9 @@ def test_all():
 
     # geojson_to_geolayer_parameters
     print(test_function(geojson_to_geolayer, geojson_to_geolayer_parameters))
+
+    # json_object_to_feature_generator
+    print(test_function(json_object_to_feature_generator, json_object_to_feature_generator_parameters))
 
 
 if __name__ == "__main__":
