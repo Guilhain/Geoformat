@@ -60,6 +60,7 @@ def clause_where(geolayer, field_name, predicate, values):
 
 def clause_where_combination(geolayer, clause_where_dict):
     """
+    WATCH OUT THIS FUNCTION IS DEPRECATED PLEASE USE clause_where AND MAKE YOUR COMBINATION BY YOURSELF
 
     example for clause_where_dict :
            clause_where_dict= {'field_predicate': {
