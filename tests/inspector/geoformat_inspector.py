@@ -13,6 +13,8 @@ module_without_unit_test = {
     "geoformat_lib/explore_data/random_geometry.py"
 }
 
+deprecated_function = {'clause_where_combination'}
+
 
 def iterate_over_directory_in_geoformat_module(p):
     # get dir
@@ -123,10 +125,13 @@ class GeoformatInspector:
         not_tested_function_set = geoformat_function_to_test_set - geoformat_tested_function_set
         if not_tested_function_set:
             for not_tested_function_name in not_tested_function_set:
-                print('function :', not_tested_function_name, 'must be tested')
+                if not_tested_function_name not in deprecated_function:
+                    print('function :', not_tested_function_name, 'must be tested')
 
 
 if __name__ == '__main__':
     inspector = GeoformatInspector()
+
+    # check tests
     inspector.check_tests_structure()
     inspector.check_tests_function()
