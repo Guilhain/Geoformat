@@ -50,7 +50,7 @@ def visvalingam(coordinate_list, tolerance):
                 point_c = coordinate_list_without_start_end_points[i_point+1]
 
             area = triangle_area(point_a, point_b, point_c)
-            if area > tolerance:
+            if area < tolerance:
                 if area > triangle_area_max_point:
                     triangle_area_max_point = area
                     index_max_point = i_point
