@@ -73,7 +73,7 @@ def func_test_visvalingam():
             delete_duplicate_following_coordinates=True
         )
         # make ramer douglas peucker simplify
-        simplify_coordinate_list = visvalingam(geometry_coordinate_list_round, 100000000000000)
+        simplify_coordinate_list = visvalingam(geometry_coordinate_list_round, 10000000000000000)
         # create new geometry with simplify coordinates list
         geometry_simplify = {'type':'LineString', 'coordinates':simplify_coordinate_list}
         # create new feature
