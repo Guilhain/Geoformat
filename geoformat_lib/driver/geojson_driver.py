@@ -139,6 +139,12 @@ def load_json_data(path):
 def json_object_to_feature_generator(
         json_object,
 ):
+    """
+    Transform geojson FeatureCollection / Feature or Geometry to geoformat Feature
+
+    :param json_object: geojson object transform to python dict
+    :return: geoformat feature
+    """
     # if it's a Feature Collection
     if json_object["type"] == "FeatureCollection":
         for i_feat, json_feature in enumerate(json_object["features"]):
@@ -157,6 +163,7 @@ def json_object_to_feature_generator(
         if "geometry" in json_object:
             if json_object["geometry"]:
                 feature["geometry"] = dict(json_object["geometry"])
+
         if feature:
             yield feature
 

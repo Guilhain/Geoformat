@@ -18764,10 +18764,49 @@ json_object_to_feature_generator_parameters = {
     },
     4: {
         # Feature geometry and attributes + id tag
-        "json_object": {"geometry": {"coordinates": [-3.68, 40.4], "type": "Point"}, "id": 27, "properties": {}, "type": "Feature"},
+        "json_object": {"geometry": {"coordinates": [-3.68, 40.4], "type": "Point"}, "id": 27, "properties": {"country": "Spain"}, "type": "Feature"},
         "return_value": ({"geometry": {"coordinates": [-3.68, 40.4], "type": "Point"}, "attributes": {"country": "Spain"}},)
+    },
+    5: {
+        # geometry Point
+        "json_object": {"coordinates": [-115.8, 37.2], "type": "Point"},
+        "return_value": ({"geometry": {"coordinates": [-115.8, 37.2], "type": "Point"}},)
+    },
+    6: {
+        # geometry LineString
+        "json_object": {"coordinates": [[8.91, 44.407], [8.92, 44.407]], "type": "LineString"},
+        "return_value": ({"geometry": {"coordinates": [[8.91, 44.407], [8.92, 44.407]], "type": "LineString"}},)
+    },
+    7: {
+        # geometry Polygon
+        "json_object": {"coordinates": [[[2.3, 57.32], [23.19, -20.2], [-120.4, 19.1]]], "type": "Polygon"},
+        "return_value": ({"geometry": {"coordinates": [[[2.3, 57.32], [23.19, -20.2], [-120.4, 19.1]]], "type": "Polygon"}},)
+    },
+    8: {
+        # geometry Polygon with holes
+        "json_object": {"coordinates": [[[2.3, 57.32], [23.19, -20.2], [-120.4, 19.1]], [[-5.2, 23.5], [15.2, -10.8], [-20.5, 1.5], [-5.2, 23.5]]], "type": "Polygon"},
+        "return_value": ({"geometry": {"coordinates": [[[2.3, 57.32], [23.19, -20.2], [-120.4, 19.1]], [[-5.2, 23.5], [15.2, -10.8], [-20.5, 1.5], [-5.2, 23.5]]], "type": "Polygon"}},),
+    },
+    9: {
+        # geometry MultiPoint
+        "json_object": {"coordinates": [[-155.5, 19.6], [-156.2, 20.7], [-157.9, 21.4]], "type": "MultiPoint"},
+        "return_value":  ({"geometry": {"coordinates": [[-155.5, 19.6], [-156.2, 20.7], [-157.9, 21.4]], "type": "MultiPoint"}},),
+    },
+    10: {
+        # geometry MultiLineString
+        "json_object": {"coordinates": [[[3.7, 9.2], [-130.9, 1.52]], [[23.1, -34.2], [-1.3, -4.6], [3.4, 77.9]]], "type": "MultiLineString"},
+        "return_value":  ({"geometry": {"coordinates": [[[3.7, 9.2], [-130.9, 1.52]], [[23.1, -34.2], [-1.3, -4.6], [3.4, 77.9]]], "type": "MultiLineString"}},),
+    },
+    11: {
+        # geometry MultiPolygon
+        "json_object": {"coordinates": [[[[3.7, 9.2], [-130.9, 1.5], [35.1, 72.23]]], [[[23.1, -34.2], [-1.3, -4.6], [3.4, 77.9]]]], "type": "MultiPolygon"},
+        "return_value": ({"geometry": {"coordinates": [[[[3.7, 9.2], [-130.9, 1.5], [35.1, 72.23]]], [[[23.1, -34.2], [-1.3, -4.6], [3.4, 77.9]]]], "type": "MultiPolygon"}},),
+    },
+    12: {
+        # geometry GeometryCollection
+        "json_object": {"geometries": [{"coordinates": [23.53, -63.1], "type": "Point"}, {"coordinates": [[-152.6, 51.2], [5.2, 10.6]], "type": "LineString"}], "type": "GeometryCollection"},
+        "return_value": ({"geometry": {"geometries": [{"coordinates": [23.53, -63.1], "type": "Point"}, {"coordinates": [[-152.6, 51.2], [5.2, 10.6]], "type": "LineString"}], "type": "GeometryCollection"}},)
     }
-
 }
 
 
