@@ -12,7 +12,17 @@ except ImportError:
 from geoformat_lib.conf.error_messages import import_psycopg2_error
 
 
-def fields_metadata_to_create_table_fields_structure(geolayer_fields_metadata, consider_width_and_precision):
+def fields_metadata_to_create_table_fields_structure(
+        geolayer_fields_metadata,
+        consider_width_and_precision
+):
+    """
+    This function convert geolayer's fields metadata to
+
+    :param geolayer_fields_metadata: geolayer's fields metadata.
+    :param consider_width_and_precision: True if you want consider field with and precision / False if you won't.
+    :return:
+    """
     field_structure_list = [None] * len(geolayer_fields_metadata)
 
     for i_field, (field_name, field_metadata) in enumerate(geolayer_fields_metadata.items()):
@@ -51,6 +61,7 @@ def geometry_ref_to_geometry_field_structure(
     # get geometry type
     if geometry_type:
         if constraint_geometry_type is True and len(geometry_type) == 1:
+            geometry_type = list(geometry_type)[0]
             add_geometry_metadata.append("'{geometry_type}'".format(geometry_type=geometry_type))
         else:
             add_geometry_metadata.append("'Geometry'")

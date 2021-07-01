@@ -275,7 +275,7 @@ from geoformat_lib.driver.geojson_driver import (
     geojson_to_geolayer,
     geolayer_to_geojson
 )
-from geoformat_lib.driver.geoformat_to_postgresql import geolayer_to_postgres
+from geoformat_lib.driver.postgresql_driver import geolayer_to_postgres
 
 # tests
 from tests.test_all import test_all
