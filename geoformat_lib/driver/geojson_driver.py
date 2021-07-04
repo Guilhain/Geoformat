@@ -1,4 +1,3 @@
-
 import json
 
 from geoformat_lib.conf.fields_variable import geoformat_field_type_to_geojson_field_type
@@ -10,20 +9,29 @@ from geoformat_lib.conversion.fields_conversion import recast_field_value
 from geoformat_lib.conf.path import path_to_file_path, verify_input_path_is_file
 
 
-def feature_recast_field_value(properties, recast_field_mapping):
+def feature_attributes_to_properties(attributes, recast_field_mapping=None):
     """
 
-    :param properties:
+    :param attributes:
     :param recast_field_mapping:
     :return:
     """
-    if recast_field_mapping is not None:
-        properties = dict(properties)
-        for field_name, field_name_mapping in recast_field_mapping.items():
-            field_value_to_recast = properties.get(field_name, None)
-            if field_value_to_recast:
-                field_value_recast = recast_field_value(field_value=field_value_to_recast, **field_name_mapping)
-                properties[field_name] = field_value_recast
+    if attributes:
+        # check is data are serialized or not
+        try:
+            properties = dict(attributes)
+        except ValueError:
+            properties = eval(attributes)
+
+        # if recast_field_mapping
+        if recast_field_mapping is not None:
+            for field_name, field_name_mapping in recast_field_mapping.items():
+                field_value_to_recast = attributes.get(field_name, None)
+                if field_value_to_recast:
+                    field_value_recast = recast_field_value(field_value=field_value_to_recast, **field_name_mapping)
+                    properties[field_name] = field_value_recast
+    else:
+        properties = {}
 
     return properties
 
@@ -43,11 +51,11 @@ def geoformat_feature_to_geojson_feature(feature, i_feat=None, recast_field_mapp
     geometry.pop('bbox', None)
     # get attributes and clean it
     attributes = dict(feature.get('attributes', {}))
-    attributes = feature_recast_field_value(attributes, recast_field_mapping)
+    properties = feature_attributes_to_properties(attributes, recast_field_mapping)
     geojson_feature = dict(
         type='Feature',
         geometry=geometry,
-        properties=attributes
+        properties=properties
     )
     if i_feat is not None:
         geojson_feature['id'] = i_feat
