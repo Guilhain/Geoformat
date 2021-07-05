@@ -18848,11 +18848,6 @@ feature_attributes_to_properties_parameters = {
         "return_value": {'CODE_DEPT': '53', 'NOM_DEPT': 'MAYENNE'}
     },
     5: {
-        "attributes": feature_dpt_data_and_geometry_a_serialized.get('attributes'),
-        "recast_field_mapping": None,
-        "return_value": {'CODE_DEPT': '53', 'NOM_DEPT': 'MAYENNE'}
-    },
-    6: {
         "attributes": feature_attributes_only.get('attributes'),
         "recast_field_mapping": {
             'field_binary': {
@@ -18973,12 +18968,6 @@ geoformat_feature_to_geojson_feature_parameters = {
 
 
     },
-    4: {
-        "feature": feature_dpt_data_and_geometry_a_serialized,
-        "i_feat": None,
-        "recast_field_mapping": None,
-        "return_value": None
-    }
 }
 
 def test_all():

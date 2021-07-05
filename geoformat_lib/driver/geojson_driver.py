@@ -8,20 +8,20 @@ from geoformat_lib.conversion.fields_conversion import recast_field_value
 
 from geoformat_lib.conf.path import path_to_file_path, verify_input_path_is_file
 
+from geoformat_lib.conversion.feature_conversion import feature_deserialize
+
 
 def feature_attributes_to_properties(attributes, recast_field_mapping=None):
     """
+    Transforms feature's attributes to geojson properties
 
-    :param attributes:
-    :param recast_field_mapping:
-    :return:
+    :param attributes: feature attributes
+    :param recast_field_mapping: config dict to recast field to geojson properties format
+    :return: formatted geojson properties
     """
     if attributes:
         # check is data are serialized or not
-        try:
-            properties = dict(attributes)
-        except ValueError:
-            properties = eval(attributes)
+        properties = dict(attributes)
 
         # if recast_field_mapping
         if recast_field_mapping is not None:
@@ -99,6 +99,8 @@ def geolayer_to_geojson(geolayer, path, overwrite=False, add_extension=False, in
 
     geojson_features_list = [None] * len(geolayer['features'])
     for i, (i_feat, feature) in enumerate(geolayer['features'].items()):
+        if geolayer['metadata'].get('serialize', False):
+            feature = feature_deserialize(feature)
         geojson_feature = geoformat_feature_to_geojson_feature(
             feature=feature,
             i_feat=i_feat,
