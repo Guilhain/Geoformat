@@ -51,9 +51,11 @@ def feature_deserialize(serialized_feature, bbox=True):
     """
     feature = {}
     if "attributes" in serialized_feature:
-        feature["attributes"] = eval(serialized_feature["attributes"])
+        attributes = eval(serialized_feature["attributes"])
+        feature["attributes"] = attributes
     if "geometry" in serialized_feature:
-        feature["geometry"] = wkb_to_geometry(serialized_feature["geometry"], bbox=bbox)
+        geometry = wkb_to_geometry(serialized_feature["geometry"], bbox=bbox)
+        feature["attributes"] = geometry
 
     return feature
 
