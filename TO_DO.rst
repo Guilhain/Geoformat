@@ -127,6 +127,30 @@ Clauses
 
 Idea(s)
 ========
+
+Geoformat oriented objects
+--------------------------
+
+geocontainer
+    can be serialized (if True all geolayers contains in it are serialized)
+    can contains none or more object in it
+
+    geolayer
+        can be serialized (if True all features contains in it are serialized)
+        can contains none or more object in it
+
+        feature
+            can be serialized
+            can contains one or more object in it :
+                - geometry
+                - attributes
+
+
+
+Others ideas
+------------
+
+
 - recast_field_value :
     - we must full tested (with all types of data) this function
     - float to integer rounding ? do we have to keep python weird python rounding ?)
