@@ -140,7 +140,7 @@ def format_to_posgresq_values(geolayer):
     return values
 
 
-def method_execute_batch(cursor, schema, table_name, values):
+def _method_execute_batch(cursor, schema, table_name, values):
     """
     Batch method to write data in postgresql table
 
@@ -257,7 +257,7 @@ def geolayer_to_postgres(
         values = format_to_posgresq_values(geolayer)
 
         # insert into db
-        method_execute_batch(
+        _method_execute_batch(
             cursor=cursor,
             schema=schema,
             table_name=table_name,
