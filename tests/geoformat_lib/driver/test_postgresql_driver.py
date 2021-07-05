@@ -172,8 +172,7 @@ geometry_ref_to_geometry_field_structure_parameters = {
         },
         "geometry_field_name": "geom",
         "constraint_geometry_type": False,
-        "srid": None,
-        "return_value": "geom geometry('Geometry')"
+        "return_value": "geom geometry('Geometry', 4326)"
     },
     1: {
         "geometry_ref": {
@@ -181,7 +180,6 @@ geometry_ref_to_geometry_field_structure_parameters = {
         },
         "geometry_field_name": "geom",
         "constraint_geometry_type": False,
-        "srid": None,
         "return_value": "geom geometry('Geometry')"
     },
     2: {
@@ -190,35 +188,15 @@ geometry_ref_to_geometry_field_structure_parameters = {
         },
         "geometry_field_name": "geom",
         "constraint_geometry_type": True,
-        "srid": None,
         "return_value": "geom geometry('Point')"
     },
     3: {
         "geometry_ref": {
-            "type": {"Point"}
-        },
-        "geometry_field_name": "geom",
-        "constraint_geometry_type": True,
-        "srid": 4326,
-        "return_value": "geom geometry('Point', 4326)"
-    },
-    4: {
-        "geometry_ref": {
             "type": {"Point", "LineString"}
         },
         "geometry_field_name": "geom",
         "constraint_geometry_type": True,
-        "srid": None,
         "return_value": "geom geometry('Geometry')"
-    },
-    5: {
-        "geometry_ref": {
-            "type": {"Point", "LineString"}
-        },
-        "geometry_field_name": "geom",
-        "constraint_geometry_type": True,
-        "srid": 4326,
-        "return_value": "geom geometry('Geometry', 4326)"
     }
 }
 
