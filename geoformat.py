@@ -93,6 +93,12 @@ from geoformat_lib.geoprocessing.line_merge import line_merge
 # merge geometries
 from geoformat_lib.geoprocessing.merge_geometries import merge_geometries
 
+# point_on_linestring
+from geoformat_lib.geoprocessing.point_on_linestring import (
+    point_at_a_distance_on_segment,
+    points_on_linestring_distance
+)
+
 # split
 from geoformat_lib.geoprocessing.split import (
     segment_split_by_point,
