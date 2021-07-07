@@ -7,6 +7,9 @@ from geoformat_lib.geoprocessing.measure.distance import (
     euclidean_distance
 )
 
+from geoformat_lib.conversion.geometry_conversion import geometry_to_multi_geometry
+
+
 def point_at_a_distance_on_segment(segment, step_distance, offset_distance=None):
     """
     Iterator send point coordinates on a segment at a given step distance.
@@ -61,7 +64,7 @@ def point_at_a_distance_on_segment(segment, step_distance, offset_distance=None)
     if length_between_start_point_and_point_at_distance < segment_length:
         step_distance = -step_distance
 
-    while segment_length > native_step_distance:
+    while segment_length >= native_step_distance:
         # compute new start point at a distance
         start_point = point_at_distance_with_line_parameters(
             start_point=start_point,
@@ -81,10 +84,10 @@ def points_on_linestring_distance(linestring, step_distance, offset_distance=Non
     Return a point geometry that is a point on a given linestring at a given step_distance
     optional: add an offset distance (perpendicular to line_parameters value)
 
-    :param linestring: LineString or MultiLineString geometrie
+    :param linestring: LineString or MultiLineString geometry
     :param step_distance: distance between each steps
     :param offset_distance: if you want you can add an offset to final on point value
-    :return: Point geometrie
+    :return: Point geometry
     """
 
     def points_on_linestring_part(coordinates, step_distance, offset_distance=None):
@@ -105,14 +108,17 @@ def points_on_linestring_distance(linestring, step_distance, offset_distance=Non
 
                 # yield first point
                 if i_point == 1:
+                    first_point_geometry = {'type': 'Point'}
                     if offset_distance:
                         line_parameter = line_parameters(segment)
                         perp_parameter = perpendicular_line_parameters_at_point(line_parameter, previous_point)
                         first_point = point_at_distance_with_line_parameters(previous_point, perp_parameter,
                                                                              distance=offset_distance)
-                        yield {'type': 'Point', 'coordinates': list(first_point)}
+                        first_point_geometry['coordinates'] = list(first_point)
                     else:
-                        yield {'type': 'Point', 'coordinates': list(previous_point)}
+                        first_point_geometry['coordinates'] = list(previous_point)
+
+                    yield first_point_geometry
 
                 # for just one iteration
                 for new_point in point_at_a_distance_on_segment(segment, remaining_step_distance, offset_distance=None):
@@ -120,8 +126,8 @@ def points_on_linestring_distance(linestring, step_distance, offset_distance=Non
                     # reinit values
                     previous_point = new_point
                     segment = (previous_point, point)
-                    # here we cannot use offset_distance directly in point_at_a_distance_on_segment used above because we have
-                    # to keep initial segment direction. Then we recompute offset new_point.
+                    # here we cannot use offset_distance directly in point_at_a_distance_on_segment used above because
+                    # we have to keep initial segment direction. Then we recompute offset new_point.
                     if offset_distance:
                         line_parameter = line_parameters(segment)
                         perp_parameter = perpendicular_line_parameters_at_point(line_parameter, new_point)
@@ -135,8 +141,9 @@ def points_on_linestring_distance(linestring, step_distance, offset_distance=Non
                 for new_point in point_at_a_distance_on_segment(segment, step_distance, offset_distance=None):
                     remaining_distance = euclidean_distance(new_point, point)
                     pass_on_loop = True
-                    # here we cannot use offset_distance directly in point_at_a_distance_on_segment used above because we have
-                    # to calculate the remain distance on non offseted point before. Then we recompute offset new_point
+                    # here we cannot use offset_distance directly in point_at_a_distance_on_segment used above because
+                    # we have to calculate the remain distance on non offseted point before. Then we recompute offset
+                    # new_point
                     if offset_distance:
                         line_parameter = line_parameters(segment)
                         perp_parameter = perpendicular_line_parameters_at_point(line_parameter, new_point)
@@ -150,12 +157,10 @@ def points_on_linestring_distance(linestring, step_distance, offset_distance=Non
 
                 previous_point = point
 
-    # force coordinates to MULTI
-    coordinates = linestring['coordinates']
-    if 'MULTI' not in linestring['type'].upper():
-        coordinates = [coordinates]
+    # force linestring to multilinestring
+    multilinestring = geometry_to_multi_geometry(geometry=linestring, bbox=False)
 
-    for linestring_part in coordinates:
+    for linestring_part in multilinestring['coordinates']:
         for point in points_on_linestring_part(linestring_part, step_distance, offset_distance=offset_distance):
             yield point
 

@@ -3,6 +3,12 @@ from geoformat_lib.geoprocessing.point_on_linestring import (
     points_on_linestring_distance
 )
 
+from tests.data.geometries import (
+    LINESTRING_TEST_POINT_ON_LINESTRING,
+    LINESTRING_TEST_POINT_ON_LINESTRING_REVERSE
+)
+
+
 from tests.test_all import test_function
 
 point_on_segment_range_parameters = {
@@ -10,37 +16,37 @@ point_on_segment_range_parameters = {
         "segment": ((-10, 0), (10, 0)),
         "step_distance": 5,
         "offset_distance": None,
-        "return_value": ((-5, 0), (0, 0), (5, 0))
+        "return_value": ((-5, 0), (0, 0), (5, 0), (10, 0))
     },
     1: {
         "segment": ((0, -10), (0, 10)),
         "step_distance": 5,
         "offset_distance": None,
-        "return_value": ((0, -5), (0, 0), (0, 5))
+        "return_value": ((0, -5), (0, 0), (0, 5), (0, 10))
     },
     2: {
         "segment": ((10, 0), (-10, 0)),
         "step_distance": 5,
         "offset_distance": None,
-        "return_value": ((5, 0), (0, 0), (-5, 0))
+        "return_value": ((5, 0), (0, 0), (-5, 0), (-10, 0))
     },
     3: {
         "segment": ((0, 10), (0, -10)),
         "step_distance": 5,
         "offset_distance": None,
-        "return_value": ((0, 5), (0, 0), (0, -5))
+        "return_value": ((0, 5), (0, 0), (0, -5), (0, -10))
     },
     4: {
         "segment": ((-10, 0), (10, 0)),
         "step_distance": 5,
         "offset_distance": 1,
-        "return_value": ((-5., 1.), (0., 1.), (5., 1.))
+        "return_value": ((-5., 1.), (0., 1.), (5., 1.), (10.0, 1.0))
     },
     5: {
         "segment": ((0, -10), (0, 10)),
         "step_distance": 5,
         "offset_distance": -1,
-        "return_value": ((-1., -5), (-1., 0), (-1., 5))
+        "return_value": ((-1., -5), (-1., 0), (-1., 5), (-1.0, 10.0))
     },
     6: {
         "segment": ((-10, -10), (10, 10)),
@@ -78,7 +84,16 @@ point_on_segment_range_parameters = {
 
 points_on_linestring_distance_parameters = {
     0: {
-
+        "linestring": LINESTRING_TEST_POINT_ON_LINESTRING,
+        "step_distance": 5,
+        "offset_distance": None,
+        "return_value": ({'type': 'Point', 'coordinates': [-10, -10]}, {'type': 'Point', 'coordinates': [-10, -5]}, {'type': 'Point', 'coordinates': [-10, 0]}, {'type': 'Point', 'coordinates': [-10, 5]}, {'type': 'Point', 'coordinates': [-10.0, 10.0]}, {'type': 'Point', 'coordinates': [-5.0, 10.0]}, {'type': 'Point', 'coordinates': [0.0, 10.0]}, {'type': 'Point', 'coordinates': [5.0, 10.0]}, {'type': 'Point', 'coordinates': [10.0, 10.0]})
+    },
+    1: {
+        "linestring": LINESTRING_TEST_POINT_ON_LINESTRING_REVERSE,
+        "step_distance": 5,
+        "offset_distance": None,
+        "return_value": ({'type': 'Point', 'coordinates': [10.0, 10.0]}, {'type': 'Point', 'coordinates': [5.0, 10.0]}, {'type': 'Point', 'coordinates': [0.0, 10.0]}, {'type': 'Point', 'coordinates': [-5.0, 10.0]}, {'type': 'Point', 'coordinates': [-10.0, 10.0]}, {'type': 'Point', 'coordinates': [-10, 5]}, {'type': 'Point', 'coordinates': [-10, 0]}, {'type': 'Point', 'coordinates': [-10, -5]}, {'type': 'Point', 'coordinates': [-10, -10]})
     }
 }
 
