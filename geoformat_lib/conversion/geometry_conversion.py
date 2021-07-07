@@ -486,6 +486,8 @@ def geometry_to_ogr_geometry(geometry):
             ogr_geom = ogr.Geometry(ogr.wkbNone)
         elif geo_type.upper() == 'GEOMETRY':
             ogr_geom = ogr.Geometry(ogr.wkbUnknown)
+        else:
+            ogr_geom = ogr.Geometry(ogr.wkbUnknown)
 
         if geo_type.upper() != 'NO GEOMETRY':
             if geo_type.upper() != 'GEOMETRYCOLLECTION':

@@ -1726,8 +1726,8 @@ def test_all():
         print(test_function(reproject_geometry, reproject_geometry_parameters))
 
     if test_dependencies()['ogr']:
-        # geometry_to_ogr_geometry
-        print(test_function(geometry_to_ogr_geometry, geometry_to_ogr_geometry_parameters))
+        # # geometry_to_ogr_geometry
+        # print(test_function(geometry_to_ogr_geometry, geometry_to_ogr_geometry_parameters))
 
         # ogr_geometry_to_geometry
         print(test_function(ogr_geometry_to_geometry, ogr_geometry_to_geometry_parameters))
