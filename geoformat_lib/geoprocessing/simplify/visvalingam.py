@@ -37,32 +37,53 @@ def visvalingam(coordinate_list, tolerance):
         # initialize coordinate variables
         triangle_area_max_point = 0
         index_max_point = None
-        coordinate_list_without_start_end_points = coordinate_list[1:-1]
+        # coordinate_list_without_start_end_points = coordinate_list[1:-1]
 
-        for i_point, point in enumerate(coordinate_list_without_start_end_points):
-            point_a = coordinate_list_without_start_end_points[i_point-1]
-            point_b = point
-            limit = coordinate_list_without_start_end_points[-1]
+        # last_point_in_list = coordinate_list_without_start_end_points[-1]
 
-            if point_b == limit:
-                point_c = coordinate_list[-1]
+        coordinates_idx_with_low_area = []
+        nb_coordinates = len(coordinate_list)
+        for i_point, point in enumerate(coordinate_list):
+            # get points to compute triangular area
+            if i_point == 0:
+                continue
+            elif i_point == nb_coordinates-1:
+                break
             else:
-                point_c = coordinate_list_without_start_end_points[i_point+1]
+                point_a = coordinate_list[i_point-1]
+
+            point_b = point
+            point_c = coordinate_list[i_point+1]
 
             area = triangle_area(point_a, point_b, point_c)
+            print(i_point, point, area)
             if area < tolerance:
-                if area > triangle_area_max_point:
-                    triangle_area_max_point = area
-                    index_max_point = i_point
+                coordinates_idx_with_low_area.append(i_point)
 
-        if index_max_point is None:
-            coordinate_list_result = segment
-        else:
-            coordinate_list_start = [point_start] + coordinate_list_without_start_end_points[:index_max_point+1]
-            coordinate_list_end = coordinate_list_without_start_end_points[index_max_point:] + [point_end]
-            segment_start = visvalingam(coordinate_list=coordinate_list_start, tolerance=tolerance)
-            segment_end = visvalingam(coordinate_list=coordinate_list_end, tolerance=tolerance)
-            coordinate_list_result = segment_start[:-1] + segment_end
+        print(coordinates_idx_with_low_area)
+        for idx in reversed(coordinates_idx_with_low_area):
+            print(idx, coordinate_list[idx])
+            del coordinate_list[idx]
+            # retest_coordinates = coordinate_list[idx-2:idx+2]
+            # print()
+            # visvalingam(retest_coordinates, tolerance)
+
+        return coordinate_list
+
+
+
+        #         if area > triangle_area_max_point:
+        #             triangle_area_max_point = area
+        #             index_max_point = i_point
+        #
+        # if index_max_point is None:
+        #     coordinate_list_result = segment
+        # else:
+        #     coordinate_list_start = [point_start] + coordinate_list_without_start_end_points[:index_max_point+1]
+        #     coordinate_list_end = coordinate_list_without_start_end_points[index_max_point:] + [point_end]
+        #     segment_start = visvalingam(coordinate_list=coordinate_list_start, tolerance=tolerance)
+        #     segment_end = visvalingam(coordinate_list=coordinate_list_end, tolerance=tolerance)
+        #     coordinate_list_result = segment_start[:-1] + segment_end
 
     else:
         coordinate_list_result = coordinate_list
