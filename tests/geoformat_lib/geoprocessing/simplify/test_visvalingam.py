@@ -9,26 +9,28 @@ from tests.data.coordinates import (
 
 
 visvalingam_parameters = {
-    # 0: {
-    #     'coordinate_list': [[1, 3], [2, 2.3], [3, 1], [4, 2.1], [5, 2.2], [6, 2.1], [7, 1.5], [8, 3.2]],
-    #     'tolerance': 0.4,
-    #     'return_value': [[1, 3], [2, 2.3], [3, 1], [4, 2.1], [7, 1.5], [8, 3.2]]
-    # },
+    # TODO update good area values
+    0: {
+        'coordinate_list': [[1, 3], [2, 2.3], [3, 1], [4, 2.1], [5, 2.2], [6, 2.1], [7, 1.5], [8, 3.2]],
+        'tolerance': 0.51,
+        'return_value': [[1, 3], [2, 2.3], [3, 1], [4, 2.1], [7, 1.5], [8, 3.2]]
+    },
     1: {
         'coordinate_list': [[1, 3], [2, 2.3], [3, 1], [4, 2.1], [5, 2.2], [6, 2.1], [7, 1.5], [8, 3.2]],
         'tolerance': 1.2,
-        'return_value': None
+        'return_value': [[1, 3], [3, 1], [7, 1.5], [8, 3.2]]
     },
-    # 2: {
-    #     'coordinate_list': [[1, 3], [2, 2.3], [3, 1], [4, 2.1], [5, 2.2], [6, 2.1], [7, 1.5], [8, 3.2]],
-    #     'tolerance': 0.3,
-    #     'return_value': None
-    # },
-    # 3: {
-    #     'coordinate_list': [[1, 3], [2, 2.3], [3, 1], [4, 2.1], [5, 2.2], [6, 2.1], [7, 1.5], [8, 3.2]],
-    #     'tolerance': 1.5,
-    #     'return_value': None
-    # },
+    2: { # test triangle before
+        'coordinate_list': [[1, 3.5], [4, 0.5], [5, 4.5], [1.5, 5]],
+        'tolerance': 7.3,
+        'return_value': [[1, 3.5], [1.5, 5]]
+    },
+    3: { # test triangle after
+        'coordinate_list': [[1.5, 5], [5, 4.5], [4, 0.5], [1, 3.5]],
+        'tolerance': 7.3,
+        'return_value': [[1.5, 5], [1, 3.5]]
+    },
+    # TODO test triangle before AND triangle AFTER at same point
     # 4: {
     #     'coordinate_list': [[1, 3], [2, 2.3], [3, 1], [4, 2.1], [5, 2.2], [6, 2.1], [7, 1.5], [8, 3.2]],
     #     'tolerance': 2.5,
