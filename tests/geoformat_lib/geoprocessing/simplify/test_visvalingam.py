@@ -14,11 +14,11 @@ visvalingam_parameters = {
         'tolerance': 0.4,
         'return_value': None
     },
-    1: {
-        'coordinate_list': [[1, 3], [2, 2.3], [3, 1], [4, 2.1], [5, 2.2], [6, 2.1], [7, 1.5], [8, 3.2]],
-        'tolerance': 0.2,
-        'return_value': None
-    },
+    # 1: {
+    #     'coordinate_list': [[1, 3], [2, 2.3], [3, 1], [4, 2.1], [5, 2.2], [6, 2.1], [7, 1.5], [8, 3.2]],
+    #     'tolerance': 0.2,
+    #     'return_value': None
+    # },
     # 2: {
     #     'coordinate_list': [[1, 3], [2, 2.3], [3, 1], [4, 2.1], [5, 2.2], [6, 2.1], [7, 1.5], [8, 3.2]],
     #     'tolerance': 0.3,
