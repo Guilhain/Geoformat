@@ -115,6 +115,7 @@ try:
 except ImportError:
     pass
 
+
 geometry_type_to_2d_geometry_type_parameters = {
     0: {
         "geometry_type": "POINT",
@@ -466,8 +467,6 @@ single_geometry_to_multi_geometry_parameters = {
         }
     },
 }
-
-
 
 multi_geometry_to_single_geometry_parameters = {
     0: {"geometry": POINT,
@@ -1685,6 +1684,7 @@ if test_dependencies()['ogr']:
 
 
 def test_all():
+
     # geometry_type_to_2d_geometry_type
     print(test_function(geometry_type_to_2d_geometry_type, geometry_type_to_2d_geometry_type_parameters))
 

@@ -24,10 +24,15 @@ def test_dependencies():
 
     try:
         from osgeo import ogr
-        from osgeo import osr
         import_ogr_success = True
     except ImportError:
         import_ogr_success = False
+
+    try:
+        from osgeo import osr
+        import_osr_sucess = True
+    except ImportError:
+        import_osr_sucess = False
 
     try:
         import psycopg2
@@ -36,7 +41,7 @@ def test_dependencies():
     except ImportError:
         import_psycopg2_success = False
 
-    return {'ogr': import_ogr_success, 'osr': import_psycopg2_success, 'psycopg2': import_psycopg2_success}
+    return {'ogr': import_ogr_success, 'osr': import_osr_sucess, 'psycopg2': import_psycopg2_success}
 
 
 def print_errors(in_error):
@@ -76,7 +81,6 @@ def test_function(function, test_parameters):
         elif isinstance(return_value, pathlib.Path):
             if (return_value.is_file()):
                 result_value = return_value
-
 
         if test_dependencies()['ogr']:
             if isinstance(result_value, ogr.Geometry):
