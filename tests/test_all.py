@@ -137,6 +137,7 @@ def test_all():
     import tests.geoformat_lib.index.attributes.test_hash
     import tests.geoformat_lib.index.geometry.test_grid
     import tests.geoformat_lib.obj.test_geometry
+    import tests.geoformat_lib.processing.data.test_clauses
     import tests.geoformat_lib.processing.data.test_field_statistics
 
     tests.geoformat_lib.conf.test_format_data.test_all()
@@ -147,7 +148,7 @@ def test_all():
     tests.geoformat_lib.conversion.test_coordinates_conversion.test_all()
     tests.geoformat_lib.conversion.test_feature_conversion.test_all()
     tests.geoformat_lib.conversion.test_fields_conversion.test_all()
-    # tests.geoformat_lib.conversion.test_geolayer_conversion.test_all()
+    tests.geoformat_lib.conversion.test_geolayer_conversion.test_all()
     tests.geoformat_lib.conversion.test_geometry_conversion.test_all()
     tests.geoformat_lib.conversion.test_metadata_conversion.test_all()
     tests.geoformat_lib.conversion.test_precision_tolerance_conversion.test_all()
@@ -174,6 +175,7 @@ def test_all():
     tests.geoformat_lib.index.attributes.test_hash.test_all()
     tests.geoformat_lib.index.geometry.test_grid.test_all()
     tests.geoformat_lib.obj.test_geometry.test_all()
+    tests.geoformat_lib.processing.data.test_clauses.test_all()
     tests.geoformat_lib.processing.data.test_field_statistics.test_all()
 
 

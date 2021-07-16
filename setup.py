@@ -25,7 +25,7 @@ setup(
         'geoformat_lib.conf.driver_variable',
         'geoformat_lib.conf.error_messages',
         'geoformat_lib.conf.fields_variable',
-        'geoformat_lib.conf.format_variable',
+        'geoformat_lib.conf.format_data',
         'geoformat_lib.conf.geometry_variable',
         'geoformat_lib.conf.path',
         'geoformat_lib.conf.timer',
