@@ -38,6 +38,7 @@ from geoformat_lib.conversion.feature_conversion import (
     feature_filter_attributes,
     feature_filter,
     features_filter,
+    check_if_value_is_from_datetime_lib,
     check_if_value_is_date,
     check_if_value_is_time,
     check_if_value_is_datetime,
@@ -5441,8 +5442,55 @@ feature_filter_geometry_parameters = {
                 },
                 {'type': 'MultiPolygon', 'coordinates': []}],
         }
+    },
+    30: {
+        "feature": feature_geometry_only_collection,
+        "geometry_type_filter": 'Point',
+        "bbox_filter": None,
+        "bbox": False,
+        "return_value": {'type': 'Point', 'coordinates': [-115.81, 37.24]}
+    },
+    31: {
+        "feature": feature_geometry_only_collection_with_empty_geometries,
+        "geometry_type_filter": {'Point', 'LineString'},
+        "bbox_filter": None,
+        "bbox": False,
+        "return_value": {
+            'type': 'GeometryCollection',
+            'geometries': [
+                {'type': 'Point', 'coordinates': []},
+                {'type': 'LineString', 'coordinates': [[8.919, 44.4074], [8.923, 44.4075]]}
+            ]
+        }
+    },
+    32: {
+        "feature": feature_geometry_only_point_empty,
+        "geometry_type_filter": 'Point',
+        "bbox_filter": (-115.81, 37.24, -115.81, 37.24),
+        "bbox": False,
+        "return_value": {}
+    },
+    33: {
+        "feature": feature_geometry_only_point,
+        "geometry_type_filter": 'Point',
+        "bbox_filter": ((-115.81, 37.24, -115.81, 37.24), (23.194, -20.28, 23.194, -20.28)),
+        "bbox": False,
+        "return_value": {'type': 'Point', 'coordinates': [-115.81, 37.24]}
+    },
+    34: {
+        "feature": feature_geometry_only_polygon,
+        "geometry_type_filter": None,
+        "bbox_filter": ((-115.81, 37.24, -115.81, 37.24), (23.194, -20.28, 23.194, -20.28)),
+        "bbox": False,
+        "return_value": {'type': 'Polygon', 'coordinates': [[[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]], [[-5.21, 23.51], [15.21, -10.81], [-20.51, 1.51], [-5.21, 23.51]]]}
+    },
+    35: {
+        "feature": feature_geometry_only_collection,
+        "geometry_type_filter": None,
+        "bbox_filter": ((-115.81, 37.24, -115.81, 37.24), (23.194, -20.28, 23.194, -20.28)),
+        "bbox": False,
+        "return_value": {'type': 'GeometryCollection', 'geometries': [{'type': 'Point', 'coordinates': [-115.81, 37.24]}, {'type': 'LineString', 'coordinates': [[8.919, 44.4074], [8.923, 44.4075]]}, {'type': 'Polygon', 'coordinates': [[[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]], [[-5.21, 23.51], [15.21, -10.81], [-20.51, 1.51], [-5.21, 23.51]]]}, {'type': 'MultiPoint', 'coordinates': [[-155.52, 19.61], [-156.22, 20.74], [-157.97, 21.46]]}, {'type': 'MultiLineString', 'coordinates': [[[3.75, 9.25], [-130.95, 1.52]], [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]]]}, {'type': 'MultiPolygon', 'coordinates': [[[[3.78, 9.28], [-130.91, 1.52], [35.12, 72.234], [3.78, 9.28]]], [[[23.18, -34.29], [-1.31, -4.61], [3.41, 77.91], [23.18, -34.29]]]]}]}
     }
-
 }
 
 feature_filter_attributes_parameters = {
@@ -5999,6 +6047,63 @@ features_filter_parameters = {
     },
 }
 
+check_if_value_is_from_datetime_lib_parameters = {
+    0: {
+        "datetime_type": datetime.date,
+        "value": date_value,
+        "try_to_force": False,
+        "return_value": True
+    },
+    1: {
+        "datetime_type": datetime.time,
+        "value": time_value,
+        "try_to_force": False,
+        "return_value": True
+    },
+    2: {
+        "datetime_type": datetime.datetime,
+        "value": date_time_value,
+        "try_to_force": False,
+        "return_value": True
+    },
+    3: {
+        "datetime_type": datetime.date,
+        "value": date_value.isoformat(),
+        "try_to_force": False,
+        "return_value": False
+    },
+    4: {
+        "datetime_type": datetime.time,
+        "value": time_value.isoformat(),
+        "try_to_force": False,
+        "return_value": False
+    },
+    5: {
+        "datetime_type": datetime.datetime,
+        "value": date_time_value.isoformat(),
+        "try_to_force": False,
+        "return_value": False
+    },
+    6: {
+        "datetime_type": datetime.date,
+        "value": date_value.isoformat(),
+        "try_to_force": True,
+        "return_value": True
+    },
+    7: {
+        "datetime_type": datetime.time,
+        "value": time_value.isoformat(),
+        "try_to_force": True,
+        "return_value": True
+    },
+    8: {
+        "datetime_type": datetime.datetime,
+        "value": date_time_value.isoformat(),
+        "try_to_force": True,
+        "return_value": True
+    }
+}
+
 check_if_value_is_date_parameters = {
     0: {
         "value": 'coucou',
@@ -6199,6 +6304,9 @@ def test_all():
 
     # features_filter
     print(test_function(features_filter, features_filter_parameters))
+
+    # check_if_value_is_from_datetime_lib
+    print(test_function(check_if_value_is_from_datetime_lib, check_if_value_is_from_datetime_lib_parameters))
 
     # check_if_value_is_date
     print(test_function(check_if_value_is_date, check_if_value_is_date_parameters))

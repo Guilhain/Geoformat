@@ -74,11 +74,12 @@ def coordinates_list_to_bytes(coordinates_list, coordinates_big_endian=True):
         :param float_big_endian:
         :return: coordinates in bytes value.
         """
-        (x, y) = coordinates
-        x_bytes = float_to_double_8_bytes_array(float_value=x, float_big_endian=float_big_endian)
-        y_bytes = float_to_double_8_bytes_array(float_value=y, float_big_endian=float_big_endian)
+        coordinates_bytes = bytearray()
+        for coordinate in coordinates:
+            coordinate_bytes = float_to_double_8_bytes_array(float_value=coordinate, float_big_endian=float_big_endian)
+            coordinates_bytes += coordinate_bytes
 
-        return x_bytes + y_bytes
+        return coordinates_bytes
 
     first_coord = coordinates_list[0]
     if isinstance(first_coord, (list, tuple)):

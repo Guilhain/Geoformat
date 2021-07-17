@@ -27,7 +27,7 @@ def verify_input_path_is_file(path):
     if p.is_file():
         return p
     else:
-        raise Exception(path_not_valid.format(path))
+        raise Exception(path_not_valid.format(path=path))
 
 
 def path_to_file_path(path, geolayer_name, overwrite=True, add_extension=None):

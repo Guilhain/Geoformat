@@ -44,3 +44,17 @@ def is_hexadecimal(s):
     hex_digits = set(string.hexdigits)
     # if s is long, then it is faster to check against a set
     return all(c in hex_digits for c in s)
+
+
+def pairwise(iterable):
+    """
+    from https://stackoverflow.com/questions/5764782/iterate-through-pairs-of-items-in-a-python-list?lq=1
+    iterable = [s0, s1, s2, s3, ...]
+    return ((s0,s1), (s1,s2), (s2, s3), ...)
+
+    """
+    import itertools
+
+    a, b = itertools.tee(iterable)
+    next(b, None)
+    return zip(a, b)

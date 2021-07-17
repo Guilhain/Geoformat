@@ -1,8 +1,9 @@
 from tests.test_all import test_function
 
-from geoformat_lib.conf.format_variable import (
+from geoformat_lib.conf.format_data import (
     value_to_iterable_value,
-    is_hexadecimal
+    is_hexadecimal,
+    pairwise
 )
 
 value_to_iterable_value_parameters = {
@@ -128,6 +129,16 @@ is_hexadecimal_parameters = {
     },
 }
 
+pairwise_parameters = {
+    0: {
+        "iterable": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+        "return_value": [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 6), (6, 7), (7, 8), (8, 9)]
+    },
+    1: {
+        "iterable": (0, 1, 2, 3, 4, 5, 6, 7, 8, 9),
+        "return_value": [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 6), (6, 7), (7, 8), (8, 9)]
+    }
+}
 
 def test_all():
     # value_to_iterable_value
@@ -135,6 +146,9 @@ def test_all():
 
     # is hexadecimal
     print(test_function(is_hexadecimal, is_hexadecimal_parameters))
+
+    # pairwise
+    print(test_function(pairwise, pairwise_parameters))
 
 
 if __name__ == '__main__':

@@ -1,16 +1,38 @@
 import copy
 import types
 import warnings
+import pathlib
+
+
+try:
+    from osgeo import ogr
+    from osgeo import osr
+
+    import_ogr_success = True
+except ImportError:
+    import_ogr_success = False
+
+try:
+    import psycopg2
+    import psycopg2.extras
+    import_psycopg2_success = True
+except ImportError:
+    import_psycopg2_success = False
 
 
 def test_dependencies():
 
     try:
         from osgeo import ogr
-        from osgeo import osr
         import_ogr_success = True
     except ImportError:
         import_ogr_success = False
+
+    try:
+        from osgeo import osr
+        import_osr_sucess = True
+    except ImportError:
+        import_osr_sucess = False
 
     try:
         import psycopg2
@@ -19,7 +41,8 @@ def test_dependencies():
     except ImportError:
         import_psycopg2_success = False
 
-    return {'ogr': import_ogr_success, 'osr': import_psycopg2_success, 'psycopg2': import_psycopg2_success}
+    return {'ogr': import_ogr_success, 'osr': import_osr_sucess, 'psycopg2': import_psycopg2_success}
+
 
 def print_errors(in_error):
     if in_error:
@@ -35,17 +58,35 @@ def print_errors(in_error):
 
 
 def test_function(function, test_parameters):
-
     in_error = []
     test_parameters_copy = copy.deepcopy(test_parameters)
     for id_parameters, parameters in test_parameters_copy.items():
+    # for id_parameters, parameters in test_parameters.items():
         return_value = parameters['return_value']
         del parameters['return_value']
-        result_value = function(**parameters)
+
+        try:
+            result_value = function(**parameters)
+        except Exception as e:
+            result_value = e.__str__()
 
         # if return is a generator we transform it to tuple
-        if isinstance(result_value,  types.GeneratorType):
+        if isinstance(result_value, types.GeneratorType):
             result_value = tuple(result_value)
+
+        elif isinstance(result_value, zip):
+            result_value = list(result_value)
+
+        # if return value is a path we just verify if file exists
+        elif isinstance(return_value, pathlib.Path):
+            if (return_value.is_file()):
+                result_value = return_value
+
+        if test_dependencies()['ogr']:
+            if isinstance(result_value, ogr.Geometry):
+                if result_value.Equals(return_value):
+                    result_value = True
+                    return_value = True
 
         if result_value != return_value:
             in_error.append(
@@ -65,9 +106,11 @@ def test_function(function, test_parameters):
 
 
 def test_all():
-
-    import tests.geoformat_lib.conf.test_format_variable
+    import tests.geoformat_lib.conf.test_format_data
+    import tests.geoformat_lib.conf.test_path
+    import tests.geoformat_lib.constraints.test_primary_key
     import tests.geoformat_lib.conversion.test_bbox_conversion
+    import tests.geoformat_lib.conversion.test_bytes_conversion
     import tests.geoformat_lib.conversion.test_coordinates_conversion
     import tests.geoformat_lib.conversion.test_feature_conversion
     import tests.geoformat_lib.conversion.test_fields_conversion
@@ -77,6 +120,7 @@ def test_all():
     import tests.geoformat_lib.conversion.test_precision_tolerance_conversion
     import tests.geoformat_lib.conversion.test_segment_conversion
     import tests.geoformat_lib.driver.test_geojson_driver
+    import tests.geoformat_lib.driver.test_postgresql_driver
     import tests.geoformat_lib.explore_data.test_print_data
     import tests.geoformat_lib.geoprocessing.connectors.test_operations
     import tests.geoformat_lib.geoprocessing.connectors.test_predicates
@@ -88,16 +132,23 @@ def test_all():
     import tests.geoformat_lib.geoprocessing.measure.test_distance
     import tests.geoformat_lib.geoprocessing.measure.test_length
     import tests.geoformat_lib.geoprocessing.test_area
-    import tests.geoformat_lib.geoprocessing.test_merge_geometries
     import tests.geoformat_lib.geoprocessing.test_length
     import tests.geoformat_lib.geoprocessing.test_line_merge
+    import tests.geoformat_lib.geoprocessing.test_merge_geometries
+    import tests.geoformat_lib.geoprocessing.test_point_on_linestring
     import tests.geoformat_lib.geoprocessing.test_split
+    import tests.geoformat_lib.geoprocessing.test_union
     import tests.geoformat_lib.index.attributes.test_hash
     import tests.geoformat_lib.index.geometry.test_grid
+    import tests.geoformat_lib.obj.test_geometry
+    import tests.geoformat_lib.processing.data.test_clauses
     import tests.geoformat_lib.processing.data.test_field_statistics
 
-    tests.geoformat_lib.conf.test_format_variable.test_all()
+    tests.geoformat_lib.conf.test_format_data.test_all()
+    tests.geoformat_lib.conf.test_path.test_all()
+    tests.geoformat_lib.constraints.test_primary_key.test_all()
     tests.geoformat_lib.conversion.test_bbox_conversion.test_all()
+    tests.geoformat_lib.conversion.test_bytes_conversion.test_all()
     tests.geoformat_lib.conversion.test_coordinates_conversion.test_all()
     tests.geoformat_lib.conversion.test_feature_conversion.test_all()
     tests.geoformat_lib.conversion.test_fields_conversion.test_all()
@@ -107,6 +158,7 @@ def test_all():
     tests.geoformat_lib.conversion.test_precision_tolerance_conversion.test_all()
     tests.geoformat_lib.conversion.test_segment_conversion.test_all()
     tests.geoformat_lib.driver.test_geojson_driver.test_all()
+    tests.geoformat_lib.driver.test_postgresql_driver.test_all()
     tests.geoformat_lib.explore_data.test_print_data.test_all()
     tests.geoformat_lib.geoprocessing.connectors.test_operations.test_all()
     tests.geoformat_lib.geoprocessing.connectors.test_predicates.test_all()
@@ -118,13 +170,18 @@ def test_all():
     tests.geoformat_lib.geoprocessing.measure.test_distance.test_all()
     tests.geoformat_lib.geoprocessing.measure.test_length.test_all()
     tests.geoformat_lib.geoprocessing.test_area.test_all()
-    tests.geoformat_lib.geoprocessing.test_merge_geometries.test_all()
     tests.geoformat_lib.geoprocessing.test_length.test_all()
     tests.geoformat_lib.geoprocessing.test_line_merge.test_all()
+    tests.geoformat_lib.geoprocessing.test_merge_geometries.test_all()
+    tests.geoformat_lib.geoprocessing.test_point_on_linestring.test_all()
     tests.geoformat_lib.geoprocessing.test_split.test_all()
+    tests.geoformat_lib.geoprocessing.test_union.test_all()
     tests.geoformat_lib.index.attributes.test_hash.test_all()
     tests.geoformat_lib.index.geometry.test_grid.test_all()
+    tests.geoformat_lib.obj.test_geometry.test_all()
+    tests.geoformat_lib.processing.data.test_clauses.test_all()
     tests.geoformat_lib.processing.data.test_field_statistics.test_all()
+
 
 if __name__ == '__main__':
     test_all()

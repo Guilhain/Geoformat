@@ -1,6 +1,6 @@
 import copy
 
-from geoformat_lib.conf.format_variable import value_to_iterable_value
+from geoformat_lib.conf.format_data import value_to_iterable_value
 from geoformat_lib.conversion.geometry_conversion import (
     multi_geometry_to_single_geometry,
     geometry_type_to_2d_geometry_type,
