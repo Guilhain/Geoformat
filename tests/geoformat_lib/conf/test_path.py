@@ -45,46 +45,46 @@ verify_input_path_is_file_parameters = {
 
 path_to_file_path_parameters = {
     0: {
-        "path": Path(__file__).parent.parent.parent.parent.joinpath('data/geojson').as_posix(),
+        "path": Path(__file__).parent.parent.parent.joinpath('data').as_posix(),
         "geolayer_name": 'test',
         "overwrite": True,
         "add_extension": None,
-        "return_value": Path(__file__).parent.parent.parent.parent.joinpath('data/geojson/test')
+        "return_value": Path(__file__).parent.parent.parent.joinpath('data/test')
     },
     1: {
-        "path": Path(__file__).parent.parent.parent.parent.joinpath('data/geojson/test').as_posix(),
+        "path": Path(__file__).parent.parent.parent.joinpath('data/test').as_posix(),
         "geolayer_name": 'test',
         "overwrite": True,
         "add_extension": None,
-        "return_value": Path(__file__).parent.parent.parent.parent.joinpath('data/geojson/test')
+        "return_value": Path(__file__).parent.parent.parent.joinpath('data/test')
     },
     2: {
-        "path": Path(__file__).parent.parent.parent.parent.joinpath('data/geojson/test').as_posix(),
+        "path": Path(__file__).parent.parent.parent.joinpath('data/test').as_posix(),
         "geolayer_name": 'test',
         "overwrite": True,
         "add_extension": '.geojson',
-        "return_value": Path(__file__).parent.parent.parent.parent.joinpath('data/geojson/test.geojson')
+        "return_value": Path(__file__).parent.parent.parent.joinpath('data/test.geojson')
     },
     3: {
-        "path": Path(__file__).parent.parent.parent.parent.joinpath('data/geojson'),
+        "path": Path(__file__).parent.parent.parent.joinpath('data'),
         "geolayer_name": 'test',
         "overwrite": True,
         "add_extension": None,
-        "return_value": Path(__file__).parent.parent.parent.parent.joinpath('data/geojson/test')
+        "return_value": Path(__file__).parent.parent.parent.joinpath('data/test')
     },
     4: {
-        "path": Path(__file__).parent.parent.parent.parent.joinpath('data/geojson/test'),
+        "path": Path(__file__).parent.parent.parent.joinpath('data/test'),
         "geolayer_name": 'test',
         "overwrite": True,
         "add_extension": None,
-        "return_value": Path(__file__).parent.parent.parent.parent.joinpath('data/geojson/test')
+        "return_value": Path(__file__).parent.parent.parent.joinpath('data/test')
     },
     5: {
-        "path": Path(__file__).parent.parent.parent.parent.joinpath('data/geojson/test'),
+        "path": Path(__file__).parent.parent.parent.joinpath('data/test'),
         "geolayer_name": 'test',
         "overwrite": True,
         "add_extension": '.geojson',
-        "return_value": Path(__file__).parent.parent.parent.parent.joinpath('data/geojson/test.geojson')
+        "return_value": Path(__file__).parent.parent.parent.joinpath('data/test.geojson')
     }
 }
 
