@@ -1,7 +1,8 @@
 from setuptools import setup, find_packages
 
-from geoformat import version
+# from geoformat import version
 
+version = 'test'
 markdown_path = 'README.md'
 
 with open(markdown_path) as read_me_file:
@@ -9,7 +10,7 @@ with open(markdown_path) as read_me_file:
 
 setup(
     name='geoformat',
-    version=str(version(verbose=False)),
+    version=version, # str(version(verbose=False)),
     url='https://framagit.org/Guilhain/Geoformat',
     license='MIT',
     author='Guilhain Averlant',
@@ -17,10 +18,11 @@ setup(
     description='Geoformat is a GDAL/OGR library overlayer',
     long_description=read_me_file_txt,
     long_description_content_type='text/markdown',
-    packages=find_packages(exclude=["data"]),
-    py_modules=[
-        'geoformat',
-        'requirements',
+    packages=find_packages(exclude=["data", "tests"]),
+    package_dir={"geoformat_lib": "geoformat_lib"},
+    # py_modules=[
+        # 'geoformat',
+        # 'requirements',
         # 'geoformat_lib.conf.decorator',
         # 'geoformat_lib.conf.driver_variable',
         # 'geoformat_lib.conf.error_messages',
@@ -68,7 +70,7 @@ setup(
         # 'geoformat_lib.obj.geometry',
         # 'geoformat_lib.processing.data.clauses',
         # 'geoformat_lib.processing.data.field_statistics'
-    ],
+    # ],
     include_package_data=True,
     classifiers=[
         'Development Status :: 3 - Alpha',
