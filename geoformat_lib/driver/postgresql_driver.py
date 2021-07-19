@@ -12,7 +12,17 @@ except ImportError:
 from geoformat_lib.conf.error_messages import import_psycopg2_error
 
 
-def fields_metadata_to_create_table_fields_structure(geolayer_fields_metadata, consider_width_and_precision):
+def fields_metadata_to_create_table_fields_structure(
+        geolayer_fields_metadata,
+        consider_width_and_precision
+):
+    """
+    This function convert geolayer's fields metadata to
+
+    :param geolayer_fields_metadata: geolayer's fields metadata.
+    :param consider_width_and_precision: True if you want consider field with and precision / False if you won't.
+    :return:
+    """
     field_structure_list = [None] * len(geolayer_fields_metadata)
 
     for i_field, (field_name, field_metadata) in enumerate(geolayer_fields_metadata.items()):
@@ -37,8 +47,12 @@ def fields_metadata_to_create_table_fields_structure(geolayer_fields_metadata, c
     return table_fields_structure
 
 
-def geometry_ref_to_geometry_field_structure(geometry_ref, geometry_field_name, constraint_geometry_type, srid=None):
-
+def geometry_ref_to_geometry_field_structure(
+        geometry_ref,
+        geometry_field_name,
+        constraint_geometry_type,
+):
+    srid = geometry_ref.get('crs', None)
     geometry_type = geometry_ref.get('type', None)
     geometry_field = '{geometry_field_name} geometry'.format(geometry_field_name=geometry_field_name)
     add_geometry_metadata = []
@@ -46,6 +60,7 @@ def geometry_ref_to_geometry_field_structure(geometry_ref, geometry_field_name, 
     # get geometry type
     if geometry_type:
         if constraint_geometry_type is True and len(geometry_type) == 1:
+            geometry_type = list(geometry_type)[0]
             add_geometry_metadata.append("'{geometry_type}'".format(geometry_type=geometry_type))
         else:
             add_geometry_metadata.append("'Geometry'")
@@ -68,7 +83,7 @@ def geometry_ref_to_geometry_field_structure(geometry_ref, geometry_field_name, 
     return geometry_field
 
 
-def format_values(geolayer, srid=None):
+def format_to_posgresq_values(geolayer):
 
     fields_metadata = geolayer['metadata'].get('fields', [])
     nb_features = len(geolayer['features'])
@@ -77,6 +92,7 @@ def format_values(geolayer, srid=None):
     # add geometry field if necessary
     if 'geometry_ref' in geolayer['metadata']:
         nb_fields += 1
+        srid = geolayer['metadata']['geometry_ref'].get('crs', None)
 
     field_structure_list = [None] * nb_fields
     # if there is field
@@ -124,7 +140,18 @@ def format_values(geolayer, srid=None):
     return values
 
 
-def method_execute_batch(connection, cursor, schema, table_name, values):
+def _method_execute_batch(cursor, schema, table_name, values):
+    """
+    Batch method to write data in postgresql table
+
+    inspired by : https://www.datacareer.de/blog/improve-your-psycopg2-executions-for-postgresql-in-python/
+
+    :param cursor: cursor
+    :param schema:
+    :param table_name:
+    :param values:
+    :return:
+    """
     nb_fields = len(values[0])
     field_struct = ', '.join(['%s'] * nb_fields)
     insert_into_request = "INSERT INTO {schema}.{table} VALUES ({field_struct})".format(
@@ -137,7 +164,6 @@ def method_execute_batch(connection, cursor, schema, table_name, values):
         insert_into_request,
         values
     )
-    connection.commit()
 
 
 def geolayer_to_postgres(
@@ -209,18 +235,14 @@ def geolayer_to_postgres(
 
         # add geometry field
         geolayer_geometry_metadata = geolayer['metadata'].get('geometry_ref', None)
-        srid = None
         if geolayer_geometry_metadata:
             if table_fields_structure:
                 table_fields_structure += ', '
-
-            srid = geolayer_geometry_metadata.get('crs', None)
 
             table_fields_structure += geometry_ref_to_geometry_field_structure(
                 geolayer_geometry_metadata,
                 geometry_column_name,
                 constraint_geometry_type,
-                srid=srid
             )
 
         # create table
@@ -231,13 +253,18 @@ def geolayer_to_postgres(
         database_connection.commit()
 
         # insert into with batch execute
-        values = format_values(geolayer, srid=srid)
-        method_execute_batch(
-            connection=database_connection,
+        # format data
+        values = format_to_posgresq_values(geolayer)
+
+        # insert into db
+        _method_execute_batch(
             cursor=cursor,
             schema=schema,
             table_name=table_name,
             values=values
         )
+
+        # end of transaction
+        database_connection.commit()
     else:
         raise Exception(import_psycopg2_error)

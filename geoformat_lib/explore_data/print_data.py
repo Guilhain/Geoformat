@@ -52,9 +52,18 @@ def _get_line_separator(width_column_list):
     return '+-' + '-+-'.join(['-' * width_value for width_value in width_column_list]) + '-+'
 
 
-# TODO add data_type_header
-def get_features_data_table_line(geolayer, field_name_list=None, print_i_feat=True, table_type='RST', light=True,
-                                 display_geo_data=True, max_width_coordinates_printing=30, limit=None, data_type_header=True):
+# TODO add header
+def get_features_data_table_line(
+    geolayer,
+    field_name_list=None,
+    print_i_feat=True,
+    table_type='RST',
+    light=True,
+    display_geo_data=True,
+    max_width_coordinates_printing=30,
+    limit=None,
+    header=True
+):
     """
     Returns a generator to display the attribute data of a geolayer
     
@@ -66,7 +75,7 @@ def get_features_data_table_line(geolayer, field_name_list=None, print_i_feat=Tr
     :param display_geo_data: print geometry information (Geometry Type and Coordinates extract) ? (default: NOT)
     :param max_width_coordinates_printing: if display_geometry is True you can choose the max width of coordinates
            column. (if None all coordinates are print).
-    :param data_type_header: print table header
+    :param header: print table header
 
     :return: line that compose table
     """
@@ -255,7 +264,7 @@ def print_features_data_table(
     light=True,
     display_geometry=True,
     max_width_coordinates_printing=30,
-    data_type_header=True,
+    header=True,
     limit=None
 ):
     """
@@ -269,7 +278,7 @@ def print_features_data_table(
     :param display_geometry: print geometry information (Geometry Type and Coordinates extract) ? (default: NOT)
     :param max_width_coordinates_printing: if display_geo_data is True you can choose the max width of coordinates
     column. (if None all coordinates are print).
-    :param data_type_header: print table header
+    :param header: print table header
     :param limit: if you want just print x features.
 
     :return: line that compose table
@@ -283,7 +292,7 @@ def print_features_data_table(
         light=light,
         display_geo_data=display_geometry,
         max_width_coordinates_printing=max_width_coordinates_printing,
-        data_type_header=True,
+        header=True,
         limit=limit
     )):
         return_value += line + '\n'
@@ -291,14 +300,16 @@ def print_features_data_table(
     return return_value
 
 
-# TODO add data_type_header
-def get_metadata_field_table_line(geolayer,
-                                  field_name_list=None,
-                                  key_field_name='field name',
-                                  order_value=False,
-                                  table_type='RST',
-                                  light=True,
-                                  data_type_header=True):
+# TODO add header
+def get_fields_metadata_table_line(
+    geolayer,
+    field_name_list=None,
+    key_field_name='field name',
+    order_value=False,
+    table_type='RST',
+    light=True,
+    header=True
+):
     """
     Returns a generator to display the metadata data of a geolayer
 
@@ -309,11 +320,10 @@ def get_metadata_field_table_line(geolayer,
            (default: NOT)
     :param table_type: choose type of printing ( 2 format allowed Markdown ('MD') or reStructuredText (RST))
     :param light: choose if you want a separator between line or not (default: NOT)
-    :param data_type_header: print table header
+    :param header: print table header
 
     :return: line that compose table
     """
-
 
     dict_data = geolayer['metadata'].get('fields')
     if dict_data:
@@ -372,13 +382,15 @@ def get_metadata_field_table_line(geolayer,
             yield _get_line_separator(max_width_value_list)
 
 
-def print_metadata_field_table(geolayer,
-                               field_name_list=None,
-                               key_field_name='field name',
-                               order_value=False,
-                               table_type='RST',
-                               light=True,
-                               data_type_header=True):
+def print_metadata_field_table(
+    geolayer,
+    field_name_list=None,
+    key_field_name='field name',
+    order_value=False,
+    table_type='RST',
+    light=True,
+    header=True
+):
     """
     Return a string metadata abstract.
 
@@ -389,18 +401,18 @@ def print_metadata_field_table(geolayer,
     (default: NOT)
     :param table_type: choose type of printing ( 2 format allowed Markdown ('MD') or reStructuredText (RST))
     :param light: choose if you want a separator between line or not (default: NOT)
-    :param data_type_header: print table header
+    :param header: print table header
 
     :return: line that compose table
     """
     return_value = ''
-    for line in get_metadata_field_table_line(geolayer,
-                                              field_name_list=field_name_list,
-                                              key_field_name=key_field_name,
-                                              order_value=order_value,
-                                              table_type=table_type,
-                                              light=light,
-                                              data_type_header=data_type_header):
+    for line in get_fields_metadata_table_line(geolayer,
+                                               field_name_list=field_name_list,
+                                               key_field_name=key_field_name,
+                                               order_value=order_value,
+                                               table_type=table_type,
+                                               light=light,
+                                               header=header):
         return_value += line + '\n'
 
     return return_value

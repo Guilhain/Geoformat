@@ -1,6 +1,7 @@
 from geoformat_lib.conversion.coordinates_conversion import (
     format_coordinates,
-    coordinates_to_2d_coordinates
+    coordinates_to_2d_coordinates,
+    coordinates_to_centroid
 )
 
 from tests.data.coordinates import (
@@ -255,7 +256,39 @@ coordinates_to_2d_coordinates_parameters = {
         "coordinates_list": multipolygon_coordinates_3d,
         "return_value": multipolygon_coordinates
     }
+}
 
+coordinates_to_centroid_parameters = {
+    0: {
+        "coordinates_list_tuple": point_coordinates,
+        "precision": None,
+        "return_value": point_coordinates
+    },
+    1: {
+        "coordinates_list_tuple": linestring_coordinates,
+        "precision": None,
+        "return_value": [8.921, 44.40745]
+    },
+    2: {
+        "coordinates_list_tuple": polygon_coordinates,
+        "precision": None,
+        "return_value": [-13.5245,	18.90425]
+    },
+    3: {
+        "coordinates_list_tuple": multipoint_coordinates,
+        "precision": 2,
+        "return_value": [-156.57, 20.60]
+    },
+    4: {
+        "coordinates_list_tuple": multilinestring_coordinates,
+        "precision": 3,
+        "return_value": [-20.39, 9.964]
+    },
+    5: {
+        "coordinates_list_tuple": multipolygon_coordinates,
+        "precision": 5,
+        "return_value": [-4.97125, 12.12925]
+    },
 }
 
 
@@ -265,6 +298,9 @@ def test_all():
 
     # coordinates_to_2d_coordinates
     print(test_function(coordinates_to_2d_coordinates, coordinates_to_2d_coordinates_parameters))
+
+    # coordinates_to_centroid
+    print(test_function(coordinates_to_centroid, coordinates_to_centroid_parameters))
 
 
 if __name__ == '__main__':

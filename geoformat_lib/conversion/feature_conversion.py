@@ -2,7 +2,7 @@ import copy
 import datetime
 import sys
 
-from geoformat_lib.conf.format_variable import value_to_iterable_value, is_hexadecimal
+from geoformat_lib.conf.format_data import value_to_iterable_value, is_hexadecimal
 
 from geoformat_lib.conversion.fields_conversion import (
     drop_field,
@@ -15,7 +15,8 @@ from geoformat_lib.conversion.metadata_conversion import (
 from geoformat_lib.conversion.geometry_conversion import (
     geometry_to_wkb,
     wkb_to_geometry,
-    geometry_to_bbox
+    geometry_to_bbox,
+    geometry_to_geometry_collection
 )
 from geoformat_lib.geoprocessing.connectors.predicates import bbox_intersects_bbox
 from geoformat_lib.geoprocessing.geoparameters.bbox import bbox_union
@@ -50,9 +51,11 @@ def feature_deserialize(serialized_feature, bbox=True):
     """
     feature = {}
     if "attributes" in serialized_feature:
-        feature["attributes"] = eval(serialized_feature["attributes"])
+        attributes = eval(serialized_feature["attributes"])
+        feature["attributes"] = attributes
     if "geometry" in serialized_feature:
-        feature["geometry"] = wkb_to_geometry(serialized_feature["geometry"], bbox=bbox)
+        geometry = wkb_to_geometry(serialized_feature["geometry"], bbox=bbox)
+        feature["geometry"] = geometry
 
     return feature
 
@@ -927,23 +930,27 @@ def feature_list_to_geolayer(
     return _geolayer
 
 
-def feature_filter_geometry(feature, geometry_type_filter=None, bbox_filter=None, bbox=True):
+def feature_filter_geometry(
+    feature,
+    geometry_type_filter=None,
+    bbox_filter=None,
+    bbox=True
+):
     """
-    Keeps only :
-        - a certain type of geometries (beware, this function will not filter geometries inside a GeometryCollection)
-        - a geometry that intersect a given bbox.
+    return a geometry :
+        - a certain type of geometries when geometry_type_filter is filled
+        - a geometry that intersect a given bbox if bbox_filter is filled
 
     :param feature: feature that will be filtered
     :param geometry_type_filter: Geometry(ies) type(s) that we want to keep in feature.
         If type not existing the feature is None.
     :param bbox_filter: if bbox(s) intersects features return feature. If feature not intersecting bbox function return
         None
+    :param bbox:
     :return: geometry part of feature (beware this is not a feature on output but only geometry part)
     """
-
     if feature:
         feature = copy.deepcopy(feature)
-        geometry_type_filter = value_to_iterable_value(geometry_type_filter, set)
         # TODO remove when bbox will be an object
         if isinstance(bbox_filter, (list, tuple)):
             if isinstance(bbox_filter[0], (int, float)):
@@ -953,8 +960,19 @@ def feature_filter_geometry(feature, geometry_type_filter=None, bbox_filter=None
         geometry = {}
         if 'geometry' in feature:
             if geometry_type_filter:
-                if feature['geometry']['type'] in geometry_type_filter:
-                    geometry = feature['geometry']
+                # convert geometry to geometry collection (we use geometry_type_filter to filter geometries)
+                geometry_in_collection = geometry_to_geometry_collection(
+                    geometry=feature['geometry'],
+                    geometry_type_filter=geometry_type_filter,
+                    bbox=False
+                )
+
+                if geometry_in_collection['geometries']:
+                    # if we get only one geometry in geometryCollection we return the only geometry in it
+                    if len(geometry_in_collection['geometries']) == 1:
+                        geometry = geometry_in_collection['geometries'][0]
+                    else:
+                        geometry = geometry_in_collection
                 else:
                     geometry = {}
             else:
@@ -962,21 +980,19 @@ def feature_filter_geometry(feature, geometry_type_filter=None, bbox_filter=None
 
             if bbox_filter and geometry:
                 geometry_in_bbox = False
-                for bbox_in_filter in bbox_filter:
-                    if 'bbox' in geometry:
-                        geometry_bbox = geometry['bbox']
-                    else:
-                        geometry_bbox = geometry_to_bbox(geometry)
-
-                    if bbox_intersects_bbox(geometry_bbox, bbox_in_filter):
-                        geometry_in_bbox = True
-                        break
+                geometry_bbox = geometry_to_bbox(geometry)
+                if geometry_bbox:
+                    for bbox_in_filter in bbox_filter:
+                        if bbox_intersects_bbox(geometry_bbox, bbox_in_filter):
+                            geometry_in_bbox = True
+                            break
 
                 if geometry_in_bbox is False:
                     geometry = {}
 
+
             # if bbox option is activate we compute it
-            if bbox and geometry:
+            if bbox is True and geometry:
                 if 'bbox' not in feature['geometry']:
                     if geometry['type'] == 'GeometryCollection':
                         for geometry_in_collection in geometry['geometries']:
@@ -1131,7 +1147,6 @@ def features_filter(
             bbox_filter=bbox_filter,
             bbox=bbox_extent,
         )
-
         if output_feature:
             yield output_feature
             yield_count += 1

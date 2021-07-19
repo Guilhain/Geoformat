@@ -237,6 +237,34 @@ point_at_distance_with_line_parameters_parameters = {
         'offset_distance': -2,
         'return_value': (-5, -2),
     },
+    12: {
+        'start_point': (0, 0),
+        'line_parameters': {'slope': 0.0, 'intercept': 0.0},
+        'distance': 0,
+        'offset_distance': 1,
+        'return_value': (0, 1),
+    },
+    13: {
+        'start_point': (0, 0),
+        'line_parameters': {'slope': 0.0, 'intercept': 0.0},
+        'distance': 0,
+        'offset_distance': -1,
+        'return_value': (0, -1),
+    },
+    14: {
+        'start_point': (0, 0),
+        'line_parameters': {'slope': 'VERTICAL', 'intercept': 0.0},
+        'distance': 0,
+        'offset_distance': 1,
+        'return_value': (1, 0),
+    },
+    15: {
+        'start_point': (0, 0),
+        'line_parameters': {'slope': 'VERTICAL', 'intercept': 0.0},
+        'distance': 0,
+        'offset_distance': -1,
+        'return_value': (-1, 0),
+    }
 }
 
 crossing_point_from_lines_parameters_parameters = {

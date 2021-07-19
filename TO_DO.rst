@@ -128,6 +128,34 @@ Clauses
 Idea(s)
 ========
 
+Geoformat oriented objects
+--------------------------
+
+geocontainer
+    can be serialized (if True all geolayers contains in it are serialized)
+    can contains none or more object in it
+
+    geolayer
+        can be serialized (if True all features contains in it are serialized)
+        can contains none or more object in it
+
+        feature
+            can be serialized
+            can contains one or more object in it :
+                - geometry
+                - attributes
+
+
+
+Others ideas
+------------
+
+
+- recast_field_value :
+    - we must full tested (with all types of data) this function
+    - float to integer rounding ? do we have to keep python weird python rounding ?)
+    - changing float precision :  do we have to keep python weird python rounding ?)
+
 - generalize everywhere value_to_iterable_value but not in basical function only on functionnal function (functions that call basical function)
 
 - Refacto geolayer conversion :

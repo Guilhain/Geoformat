@@ -8,3 +8,11 @@ import_psycopg2_error = "cannot run this function ! psycopg2 library not install
 # path
 path_not_valid = "path : {path} is not valid"
 path_not_valid_file_exists_overwrite_is_false = "path : {path} exists."
+
+# fields
+missing_field = "field : {field_name} does not exists in geolayer"
+
+# values
+
+# non unique value
+non_unique_values = "field : {field_name} contains non-unique values"

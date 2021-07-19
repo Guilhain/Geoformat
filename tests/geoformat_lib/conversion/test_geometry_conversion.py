@@ -11,7 +11,9 @@ from geoformat_lib.conversion.geometry_conversion import (
     geometry_to_wkt,
     force_rhr,
     geometry_to_bbox,
-    reproject_geometry
+    reproject_geometry,
+    geometry_to_ogr_geometry,
+    ogr_geometry_to_geometry
 )
 
 from tests.data.geometries import (
@@ -107,6 +109,12 @@ from tests.test_all import (
     test_function,
     test_dependencies
 )
+
+try:
+    from osgeo import ogr
+except ImportError:
+    pass
+
 
 geometry_type_to_2d_geometry_type_parameters = {
     0: {
@@ -459,8 +467,6 @@ single_geometry_to_multi_geometry_parameters = {
         }
     },
 }
-
-
 
 multi_geometry_to_single_geometry_parameters = {
     0: {"geometry": POINT,
@@ -1465,6 +1471,217 @@ reproject_geometry_parameters = {
     }
 }
 
+if test_dependencies()['ogr']:
+    geometry_to_ogr_geometry_parameters = {
+        0: {
+            "geometry": POINT,
+            "return_value": ogr.CreateGeometryFromJson(str(POINT))
+        },
+        1: {
+            "geometry": POINT_WITH_BBOX,
+            "return_value": ogr.CreateGeometryFromJson(str(POINT))
+        },
+        2: {
+            "geometry": POINT_EMPTY,
+            "return_value": ogr.CreateGeometryFromWkt(POINT_EMPTY_WKT)
+        },
+        3: {
+            "geometry": LINESTRING,
+            "return_value": ogr.CreateGeometryFromJson(str(LINESTRING))
+        },
+        4: {
+            "geometry": LINESTRING_WITH_BBOX,
+            "return_value": ogr.CreateGeometryFromJson(str(LINESTRING))
+        },
+        5: {
+            "geometry": LINESTRING_EMPTY,
+            "return_value": ogr.CreateGeometryFromWkt(LINESTRING_EMPTY_WKT)
+        },
+        6: {
+            "geometry": POLYGON,
+            "return_value": ogr.CreateGeometryFromJson(str(POLYGON))
+        },
+        7: {
+            "geometry": POLYGON_WITH_BBOX,
+            "return_value": ogr.CreateGeometryFromJson(str(POLYGON))
+        },
+        8: {
+            "geometry": POLYGON_EMPTY,
+            "return_value": ogr.CreateGeometryFromWkt(POLYGON_EMPTY_WKT)
+        },
+        9: {
+            "geometry": MULTIPOINT,
+            "return_value": ogr.CreateGeometryFromJson(str(MULTIPOINT))
+        },
+        10: {
+            "geometry": MULTIPOINT_WITH_BBOX,
+            "return_value": ogr.CreateGeometryFromJson(str(MULTIPOINT))
+        },
+        11: {
+            "geometry": MULTIPOINT_EMPTY,
+            "return_value": ogr.CreateGeometryFromWkt(MULTIPOINT_EMPTY_WKT)
+        },
+        12: {
+            "geometry": MULTILINESTRING,
+            "return_value": ogr.CreateGeometryFromJson(str(MULTILINESTRING))
+        },
+        13: {
+            "geometry": MULTILINESTRING_WITH_BBOX,
+            "return_value": ogr.CreateGeometryFromJson(str(MULTILINESTRING))
+        },
+        14: {
+            "geometry": MULTILINESTRING_EMPTY,
+            "return_value": ogr.CreateGeometryFromWkt(MULTILINESTRING_EMPTY_WKT)
+        },
+        15: {
+            "geometry": MULTIPOLYGON,
+            "return_value": ogr.CreateGeometryFromJson(str(MULTIPOLYGON))
+        },
+        16: {
+            "geometry": MULTIPOLYGON_WITH_BBOX,
+            "return_value": ogr.CreateGeometryFromJson(str(MULTIPOLYGON))
+        },
+        17: {
+            "geometry": MULTIPOLYGON_EMPTY,
+            "return_value": ogr.CreateGeometryFromWkt(MULTIPOLYGON_EMPTY_WKT)
+        },
+        18: {
+            "geometry": GEOMETRYCOLLECTION,
+            "return_value": ogr.CreateGeometryFromJson(str(GEOMETRYCOLLECTION))
+        },
+        19: {
+            "geometry": GEOMETRYCOLLECTION_WITH_BBOX,
+            "return_value": ogr.CreateGeometryFromJson(str(GEOMETRYCOLLECTION))
+        },
+        20: {
+            "geometry": GEOMETRYCOLLECTION_EMPTY,
+            "return_value": ogr.CreateGeometryFromWkt(GEOMETRYCOLLECTION_EMPTY_WKT)
+        },
+        21: {
+            "geometry": GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES,
+            "return_value": ogr.CreateGeometryFromWkt(GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES_WKT)
+        },
+    }
+
+
+    ogr_geometry_to_geometry_parameters = {
+        0: {
+            "ogr_geometry": ogr.CreateGeometryFromJson(str(POINT)),
+            "bbox": False,
+            "return_value": POINT,
+        },
+        1: {
+            "ogr_geometry": ogr.CreateGeometryFromJson(str(POINT)),
+            "bbox": True,
+            "return_value": POINT_WITH_BBOX,
+        },
+        2: {
+            "ogr_geometry": ogr.CreateGeometryFromWkt(POINT_EMPTY_WKT),
+            "bbox": True,
+            "return_value": POINT_EMPTY,
+        },
+        3: {
+            "ogr_geometry": ogr.CreateGeometryFromJson(str(LINESTRING)),
+            "bbox": False,
+            "return_value": LINESTRING,
+        },
+        4: {
+            "ogr_geometry": ogr.CreateGeometryFromJson(str(LINESTRING)),
+            "bbox": True,
+            "return_value": LINESTRING_WITH_BBOX,
+        },
+        5: {
+            "ogr_geometry": ogr.CreateGeometryFromWkt(LINESTRING_EMPTY_WKT),
+            "bbox": False,
+            "return_value": LINESTRING_EMPTY,
+        },
+        6: {
+            "ogr_geometry": ogr.CreateGeometryFromJson(str(POLYGON)),
+            "bbox": False,
+            "return_value": POLYGON,
+        },
+        7: {
+            "ogr_geometry": ogr.CreateGeometryFromJson(str(POLYGON)),
+            "bbox": True,
+            "return_value": POLYGON_WITH_BBOX,
+        },
+        8: {
+            "ogr_geometry": ogr.CreateGeometryFromWkt(POLYGON_EMPTY_WKT),
+            "bbox": True,
+            "return_value": POLYGON_EMPTY,
+        },
+        9: {
+            "ogr_geometry": ogr.CreateGeometryFromJson(str(MULTIPOINT)),
+            "bbox": False,
+            "return_value": MULTIPOINT,
+        },
+        10: {
+            "ogr_geometry": ogr.CreateGeometryFromJson(str(MULTIPOINT)),
+            "bbox": True,
+            "return_value": MULTIPOINT_WITH_BBOX,
+        },
+        11: {
+            "ogr_geometry": ogr.CreateGeometryFromWkt(MULTIPOINT_EMPTY_WKT),
+            "bbox": False,
+            "return_value": MULTIPOINT_EMPTY,
+        },
+        12: {
+            "ogr_geometry": ogr.CreateGeometryFromJson(str(MULTILINESTRING)),
+            "bbox": False,
+            "return_value": MULTILINESTRING,
+        },
+        13: {
+            "ogr_geometry": ogr.CreateGeometryFromJson(str(MULTILINESTRING)),
+            "bbox": True,
+            "return_value": MULTILINESTRING_WITH_BBOX,
+        },
+        14: {
+            "ogr_geometry": ogr.CreateGeometryFromWkt(MULTILINESTRING_EMPTY_WKT),
+            "bbox": True,
+            "return_value": MULTILINESTRING_EMPTY,
+        },
+        15: {
+            "ogr_geometry": ogr.CreateGeometryFromJson(str(MULTIPOLYGON)),
+            "bbox": False,
+            "return_value": MULTIPOLYGON,
+        },
+        16: {
+            "ogr_geometry": ogr.CreateGeometryFromJson(str(MULTIPOLYGON)),
+            "bbox": True,
+            "return_value": MULTIPOLYGON_WITH_BBOX,
+        },
+        17: {
+            "ogr_geometry": ogr.CreateGeometryFromWkt(MULTIPOLYGON_EMPTY_WKT),
+            "bbox": True,
+            "return_value": MULTIPOLYGON_EMPTY,
+        },
+        18: {
+            "ogr_geometry": ogr.CreateGeometryFromJson(str(GEOMETRYCOLLECTION)),
+            "bbox": False,
+            "return_value": GEOMETRYCOLLECTION,
+        },
+        19: {
+            "ogr_geometry": ogr.CreateGeometryFromJson(str(GEOMETRYCOLLECTION)),
+            "bbox": True,
+            "return_value": GEOMETRYCOLLECTION_WITH_BBOX,
+        },
+        20: {
+            "ogr_geometry": ogr.CreateGeometryFromWkt(GEOMETRYCOLLECTION_EMPTY_WKT),
+            "bbox": True,
+            "return_value": GEOMETRYCOLLECTION_EMPTY,
+        },
+        21: {
+            "ogr_geometry": ogr.CreateGeometryFromWkt(GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES_WKT),
+            "bbox": False,
+            "return_value": GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES,
+        },
+        22: {
+            "ogr_geometry": ogr.CreateGeometryFromWkt(GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES_WKT),
+            "bbox": True,
+            "return_value": GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES_WITH_BBOX,
+        },
+    }
+
 
 def test_all():
 
@@ -1508,6 +1725,13 @@ def test_all():
         # reproject_geometry
         print(test_function(reproject_geometry, reproject_geometry_parameters))
 
+    if test_dependencies()['ogr']:
+        # geometry_to_ogr_geometry
+        print(test_function(geometry_to_ogr_geometry, geometry_to_ogr_geometry_parameters))
+
+        # ogr_geometry_to_geometry
+        print(test_function(ogr_geometry_to_geometry, ogr_geometry_to_geometry_parameters))
+
+
 if __name__ == '__main__':
     test_all()
-
