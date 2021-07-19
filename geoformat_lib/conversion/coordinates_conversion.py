@@ -2,6 +2,7 @@ from geoformat_lib.geoprocessing.connectors.operations import (
     coordinates_to_point
 )
 
+
 def format_coordinates(
     coordinates_list_tuple,
     format_to_type=list,

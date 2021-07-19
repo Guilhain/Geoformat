@@ -155,11 +155,12 @@ def features_geometry_ref_scan(
 
 def check_if_value_is_from_datetime_lib(datetime_type, value, try_to_force):
     """
+    Return True if value is instance of indicated datetime_type
 
-    :param datetime_type:
-    :param value:
-    :param try_to_force:
-    :return:
+    :param datetime_type: datetime type that we want test
+    :param value: value to test
+    :param try_to_force: True if you want force input value
+    :return: True / False
     """
 
     if isinstance(value, datetime_type):
@@ -186,8 +187,8 @@ def check_if_value_is_date(value, try_to_force):
     """
     check if value is date type
 
-    :param value:
-    :param try_to_force:
+    :param value: value to test
+    :param try_to_force: True if you want to force value to datetime type date
     :return:
     """
     return check_if_value_is_from_datetime_lib(datetime_type=datetime.date, value=value, try_to_force=try_to_force)
@@ -197,8 +198,8 @@ def check_if_value_is_datetime(value, try_to_force):
     """
     check if value is datetime type
 
-    :param value:
-    :param try_to_force:
+    :param value: value to test
+    :param try_to_force: True if you want to force value to datetime type datetime
     :return:
     """
     return check_if_value_is_from_datetime_lib(datetime_type=datetime.datetime, value=value, try_to_force=try_to_force)
@@ -208,8 +209,8 @@ def check_if_value_is_time(value, try_to_force):
     """
     check if value is datetime time
 
-    :param value:
-    :param try_to_force:
+    :param value: value to test
+    :param try_to_force: True if you want to force value to datetime type time
     :return:
     """
     return check_if_value_is_from_datetime_lib(datetime_type=datetime.time, value=value, try_to_force=try_to_force)
@@ -219,9 +220,9 @@ def return_if_value_is_time_date_or_datetime(value, try_to_force):
     """
     Determine if value is date / time or datetime returns None if none of the this cases.
 
-    :param value:
-    :param try_to_force:
-    :return:
+    :param value: value to test
+    :param try_to_force: True if you want to force value to datetime type
+    :return: datetime type (date / time or datetime).
     """
 
     if isinstance(value, (datetime.date, datetime.time, datetime.datetime)):
