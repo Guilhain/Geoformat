@@ -78,6 +78,13 @@ from geoformat_lib.conversion.precision_tolerance_conversion import (
 
 from geoformat_lib.conversion.segment_conversion import segment_list_to_linestring
 
+from geoformat_lib.db.db_request import (
+    sql,
+    sql_select_to_geolayer
+)
+
+
+
 __version__ = 20210719
 
 __all__ = (
@@ -111,5 +118,7 @@ __all__ = (
     # conversion.precision_tolerance
     [deduce_rounding_value_from_float, deduce_precision_from_round] +
     # conversion.segment_conversion
-    [segment_list_to_linestring]
+    [segment_list_to_linestring] +
+    # db
+    [sql, sql_select_to_geolayer] +
 )
