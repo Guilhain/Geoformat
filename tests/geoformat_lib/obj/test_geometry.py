@@ -1,4 +1,4 @@
-from geoformat_lib.obj.geometry import (
+from geoformat.obj.geometry import (
     len_coordinates,
     len_coordinates_in_geometry
 )

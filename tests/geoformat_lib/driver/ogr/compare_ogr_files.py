@@ -1,4 +1,4 @@
-from geoformat_lib.explore_data.print_data import print_features_data_table, print_metadata_field_table
+from geoformat.explore_data.print_data import print_features_data_table, print_metadata_field_table
 import time
 
 

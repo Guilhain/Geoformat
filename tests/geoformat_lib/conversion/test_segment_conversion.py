@@ -1,4 +1,4 @@
-from geoformat_lib.conversion.segment_conversion import segment_list_to_linestring
+from geoformat.conversion.segment_conversion import segment_list_to_linestring
 
 from tests.data.segments import (
     segment_a,

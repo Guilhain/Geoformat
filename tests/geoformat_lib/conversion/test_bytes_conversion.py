@@ -1,4 +1,4 @@
-from geoformat_lib.conversion.bytes_conversion import (
+from geoformat.conversion.bytes_conversion import (
     int_to_4_bytes_integer,
     integer_4_bytes_to_int,
     float_to_double_8_bytes_array,

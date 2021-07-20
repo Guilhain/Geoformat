@@ -2,7 +2,7 @@ import datetime
 
 from test_all import test_function
 
-from geoformat_lib.conversion.metadata_conversion import (
+from geoformat.conversion.metadata_conversion import (
     geometries_scan_to_geometries_metadata,
     fields_scan_to_fields_metadata,
     reorder_metadata_field_index_after_field_drop

@@ -12,7 +12,7 @@ from tests.data.geometries import (
     GEOMETRYCOLLECTION,
     GEOMETRYCOLLECTION_EMPTY
 )
-from geoformat_lib.geoprocessing.merge_geometries import merge_geometries
+from geoformat.geoprocessing.merge_geometries import merge_geometries
 
 merge_geometries_parameters = {
     0: {

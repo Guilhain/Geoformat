@@ -1,4 +1,4 @@
-from geoformat_lib.geoprocessing.connectors.operations import (
+from geoformat.geoprocessing.connectors.operations import (
     coordinates_to_point,
     coordinates_to_segment,
     coordinates_to_bbox,

@@ -1,6 +1,6 @@
 from test_all import test_function
 
-from geoformat_lib.geoprocessing.line_merge import line_merge
+from geoformat.geoprocessing.line_merge import line_merge
 
 line_merge_parameters = {
     0: {

@@ -1,6 +1,6 @@
 from test_all import test_function
 
-from geoformat_lib.conf.format_data import (
+from geoformat.conf.format_data import (
     value_to_iterable_value,
     is_hexadecimal,
     pairwise

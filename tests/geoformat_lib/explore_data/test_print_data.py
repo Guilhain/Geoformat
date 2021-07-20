@@ -1,4 +1,4 @@
-from geoformat_lib.explore_data.print_data import (
+from geoformat.explore_data.print_data import (
     _get_features_data_table_line,
     _get_fields_metadata_table_line,
     print_features_data_table,

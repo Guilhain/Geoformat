@@ -2,13 +2,13 @@ from pathlib import Path
 
 from test_all import test_function
 
-from geoformat_lib.conf.path import (
+from geoformat.conf.path import (
     add_extension_path,
     path_to_file_path,
     verify_input_path_is_file
 )
 
-from geoformat_lib.conf.error_messages import path_not_valid
+from geoformat.conf.error_messages import path_not_valid
 
 add_extension_path_parameters = {
     0: {
@@ -30,16 +30,16 @@ add_extension_path_parameters = {
 
 verify_input_path_is_file_parameters = {
     0: {
-        "path": Path(__file__).parent.parent.parent.parent.joinpath('geoformat_lib/conf/path.py'),
-        "return_value": Path(__file__).parent.parent.parent.parent.joinpath('geoformat_lib/conf/path.py')
+        "path": Path(__file__).parent.parent.parent.parent.joinpath('geoformat/conf/path.py'),
+        "return_value": Path(__file__).parent.parent.parent.parent.joinpath('geoformat/conf/path.py')
     },
     1: {
-        "path": Path(__file__).parent.parent.parent.parent.joinpath('geoformat_lib/conf'),
-        "return_value": path_not_valid.format(path=Path(__file__).parent.parent.parent.parent.joinpath('geoformat_lib/conf'))
+        "path": Path(__file__).parent.parent.parent.parent.joinpath('geoformat/conf'),
+        "return_value": path_not_valid.format(path=Path(__file__).parent.parent.parent.parent.joinpath('geoformat/conf'))
     },
     2: {
-        "path": Path(__file__).parent.parent.parent.parent.joinpath('geoformat_lib/foo'),
-        "return_value": path_not_valid.format(path=Path(__file__).parent.parent.parent.parent.joinpath('geoformat_lib/foo'))
+        "path": Path(__file__).parent.parent.parent.parent.joinpath('geoformat/foo'),
+        "return_value": path_not_valid.format(path=Path(__file__).parent.parent.parent.parent.joinpath('geoformat/foo'))
     }
 }
 

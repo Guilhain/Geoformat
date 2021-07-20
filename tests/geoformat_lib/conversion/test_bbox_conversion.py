@@ -1,4 +1,4 @@
-from geoformat_lib.conversion.bbox_conversion import (
+from geoformat.conversion.bbox_conversion import (
     envelope_to_bbox,
     bbox_to_envelope,
     bbox_extent_to_2d_bbox_extent,

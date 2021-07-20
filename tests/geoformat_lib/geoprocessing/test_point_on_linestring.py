@@ -1,4 +1,4 @@
-from geoformat_lib.geoprocessing.point_on_linestring import (
+from geoformat.geoprocessing.point_on_linestring import (
     point_at_a_distance_on_segment,
     points_on_linestring_distance
 )

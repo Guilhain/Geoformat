@@ -1,4 +1,4 @@
-from geoformat_lib.processing.data.clauses import (
+from geoformat.processing.data.clauses import (
     clause_where,
     clause_group_by,
     clause_order_by

@@ -16,7 +16,7 @@ from tests.data.fields_metadata import (
 )
 
 
-from geoformat_lib.driver.postgresql_driver import (
+from geoformat.driver.postgresql_driver import (
     fields_metadata_to_create_table_fields_structure,
     geolayer_to_postgres,
     geometry_ref_to_geometry_field_structure,

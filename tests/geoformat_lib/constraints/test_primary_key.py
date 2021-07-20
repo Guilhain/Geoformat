@@ -1,6 +1,6 @@
 import datetime
 
-from geoformat_lib.constraints.primary_key import create_pk
+from geoformat.constraints.primary_key import create_pk
 
 from test_all import test_function
 
@@ -10,7 +10,7 @@ from tests.data.geolayers import (
     geolayer_attributes_to_force_only_forced
 )
 
-from geoformat_lib.conf.error_messages import (
+from geoformat.conf.error_messages import (
     missing_field,
     non_unique_values
 )

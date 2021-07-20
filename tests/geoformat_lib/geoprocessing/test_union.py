@@ -1,4 +1,4 @@
-from geoformat_lib.geoprocessing.union import union_by_split
+from geoformat.geoprocessing.union import union_by_split
 
 from tests.data.geometries import (
     test_polygon_a,

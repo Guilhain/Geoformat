@@ -1,4 +1,4 @@
-from geoformat_lib.conversion.geometry_conversion import (
+from geoformat.conversion.geometry_conversion import (
     geometry_type_to_2d_geometry_type,
     geometry_to_2d_geometry,
     geometry_to_geometry_collection,

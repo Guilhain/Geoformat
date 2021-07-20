@@ -1,4 +1,4 @@
-from geoformat_lib.geoprocessing.measure.distance import (
+from geoformat.geoprocessing.measure.distance import (
     euclidean_distance,
     manhattan_distance,
     euclidean_distance_point_vs_segment,

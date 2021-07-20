@@ -1,4 +1,4 @@
-from geoformat_lib.geoprocessing.matrix.adjacency import (
+from geoformat.geoprocessing.matrix.adjacency import (
     create_adjacency_matrix,
     get_neighbor_i_feat,
     get_area_intersecting_neighbors_i_feat

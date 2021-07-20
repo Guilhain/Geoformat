@@ -1,4 +1,4 @@
-from geoformat_lib.geoprocessing.area import (
+from geoformat.geoprocessing.area import (
     geometry_area
 )
 from tests.data.geometries import (

@@ -1,4 +1,4 @@
-from geoformat_lib.index.attributes.hash import create_attribute_index
+from geoformat.index.attributes.hash import create_attribute_index
 
 from tests.data.geolayers import geolayer_fr_dept_population
 

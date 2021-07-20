@@ -1,4 +1,4 @@
-from geoformat_lib.conversion.precision_tolerance_conversion import (
+from geoformat.conversion.precision_tolerance_conversion import (
     deduce_rounding_value_from_float,
     deduce_precision_from_round
 )

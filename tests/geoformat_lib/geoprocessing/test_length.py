@@ -1,4 +1,4 @@
-from geoformat_lib.geoprocessing.length import (
+from geoformat.geoprocessing.length import (
     geometry_length
 )
 from tests.data.geometries import (

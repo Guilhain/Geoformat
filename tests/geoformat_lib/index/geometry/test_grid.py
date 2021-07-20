@@ -1,16 +1,16 @@
 import random
 
-from geoformat_lib.explore_data.random_geometry import (
+from geoformat.explore_data.random_geometry import (
     random_point,
     random_segment,
     random_bbox
 )
-from geoformat_lib.geoprocessing.connectors.operations import segment_to_bbox
-from geoformat_lib.geoprocessing.connectors.predicates import (
+from geoformat.geoprocessing.connectors.operations import segment_to_bbox
+from geoformat.geoprocessing.connectors.predicates import (
     point_intersects_bbox,
     bbox_intersects_bbox
 )
-from geoformat_lib.index.geometry.grid import (
+from geoformat.index.geometry.grid import (
     bbox_to_g_id,
     point_to_g_id,
     g_id_to_bbox,

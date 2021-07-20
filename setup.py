@@ -1,6 +1,6 @@
 from setuptools import setup, find_packages
 
-from geoformat_lib._version import version
+from geoformat._version import version
 
 markdown_path = 'README.md'
 
@@ -18,7 +18,7 @@ setup(
     long_description=read_me_file_txt,
     long_description_content_type='text/markdown',
     packages=find_packages(exclude=["data", "tests"]),
-    package_dir={"geoformat_lib": "geoformat_lib"},
+    package_dir={"geoformat": "geoformat"},
     include_package_data=True,
     classifiers=[
         'Development Status :: 3 - Alpha',

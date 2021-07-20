@@ -21,7 +21,7 @@ from tests.data.features import (
     time_value
 )
 
-from geoformat_lib.conversion.fields_conversion import (
+from geoformat.conversion.fields_conversion import (
     update_field_index,
     recast_field_value,
     drop_field,

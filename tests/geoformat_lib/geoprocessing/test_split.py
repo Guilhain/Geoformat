@@ -2,7 +2,7 @@
 from test_all import test_function
 
 
-from geoformat_lib.geoprocessing.split import (
+from geoformat.geoprocessing.split import (
     segment_split_by_point,
     linestring_split_by_point
 )

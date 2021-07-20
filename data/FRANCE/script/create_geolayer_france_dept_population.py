@@ -1,7 +1,7 @@
-from geoformat_lib.driver.ogr.ogr_driver import ogr_layer_to_geolayer
-from geoformat_lib.processing.data.clauses import clause_group_by
-from geoformat_lib.conversion.feature_conversion import feature_list_to_geolayer
-from geoformat_lib.geoprocessing.area import geometry_area
+from geoformat.driver.ogr.ogr_driver import ogr_layer_to_geolayer
+from geoformat.processing.data.clauses import clause_group_by
+from geoformat.conversion.feature_conversion import feature_list_to_geolayer
+from geoformat.geoprocessing.area import geometry_area
 
 
 def create_geolayer_fr_dept_population():
@@ -47,6 +47,6 @@ def create_geolayer_fr_dept_population():
 
 if __name__ == '__main__':
     geolayer_fr_dept_population = create_geolayer_fr_dept_population()
-    from geoformat_lib.explore_data.print_data import print_features_data_table
+    from geoformat.explore_data.print_data import print_features_data_table
     print(print_features_data_table(geolayer_fr_dept_population))
     print(geolayer_fr_dept_population)

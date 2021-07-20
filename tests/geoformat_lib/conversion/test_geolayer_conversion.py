@@ -10,9 +10,9 @@ from tests.data.geolayers import (
 
 from tests.data.fields_metadata import geolayer_data_fields_metadata_complete
 
-from geoformat_lib.conversion.feature_conversion import feature_serialize
+from geoformat.conversion.feature_conversion import feature_serialize
 
-from geoformat_lib.conversion.geolayer_conversion import (
+from geoformat.conversion.geolayer_conversion import (
     create_geolayer_from_i_feat_list,
     reproject_geolayer,
 )

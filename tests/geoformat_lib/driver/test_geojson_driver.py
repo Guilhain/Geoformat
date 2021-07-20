@@ -2,7 +2,7 @@ import datetime
 
 from pathlib import Path
 
-from geoformat_lib.driver.geojson_driver import (
+from geoformat.driver.geojson_driver import (
     geojson_to_geolayer,
     geolayer_to_geojson,
     load_json_data,
@@ -33,24 +33,24 @@ from test_all import test_function
 # declare path
 file_path_base = Path(__file__).parent.parent.parent.parent.joinpath
 all_geometries_path = file_path_base(
-    "tests/geoformat_lib/driver/test/all_geometry_type_only.geojson"
+    "tests/geoformat/driver/test/all_geometry_type_only.geojson"
 )
 geometry_only_path = file_path_base(
-    "tests/geoformat_lib/driver/test/FRANCE_DPT_GENERALIZE_LAMB93_ROUND_GEOMETRY_ONLY.geojson"
+    "tests/geoformat/driver/test/FRANCE_DPT_GENERALIZE_LAMB93_ROUND_GEOMETRY_ONLY.geojson"
 )
 geolayer_attributes_only_path = file_path_base(
-    "tests/geoformat_lib/driver/test/attributes_only.geojson"
+    "tests/geoformat/driver/test/attributes_only.geojson"
 )
 
 geolayer_fr_dept_data_only_geojson_path = file_path_base(
-    "tests/geoformat_lib/driver/test/FRANCE_DPT_GENERALIZE_LAMB93_ROUND_DATA_ONLY.geojson"
+    "tests/geoformat/driver/test/FRANCE_DPT_GENERALIZE_LAMB93_ROUND_DATA_ONLY.geojson"
 )
 
 geolayer_fr_dept_data_and_geometry_path = file_path_base(
-    "tests/geoformat_lib/driver/test/FRANCE_DPT_GENERALIZE_LAMB93_ROUND.geojson"
+    "tests/geoformat/driver/test/FRANCE_DPT_GENERALIZE_LAMB93_ROUND.geojson"
 )
 data_only_path = file_path_base(
-    "tests/geoformat_lib/driver/test/dept_population.geojson"
+    "tests/geoformat/driver/test/dept_population.geojson"
 )
 
 geolayer_to_geojson_parameters = {

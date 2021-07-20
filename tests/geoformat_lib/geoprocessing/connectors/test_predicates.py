@@ -1,4 +1,4 @@
-from geoformat_lib.geoprocessing.connectors.predicates import (
+from geoformat.geoprocessing.connectors.predicates import (
     point_intersects_point,
     point_intersects_segment,
     point_intersects_bbox,

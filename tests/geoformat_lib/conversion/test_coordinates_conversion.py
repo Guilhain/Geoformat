@@ -1,4 +1,4 @@
-from geoformat_lib.conversion.coordinates_conversion import (
+from geoformat.conversion.coordinates_conversion import (
     format_coordinates,
     coordinates_to_2d_coordinates,
     coordinates_to_centroid

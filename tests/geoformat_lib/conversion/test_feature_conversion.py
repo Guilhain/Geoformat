@@ -28,7 +28,7 @@ from tests.data.features import (
 
 from test_all import test_function
 
-from geoformat_lib.conversion.feature_conversion import (
+from geoformat.conversion.feature_conversion import (
     feature_serialize,
     feature_deserialize,
     features_geometry_ref_scan,
@@ -75,7 +75,7 @@ from tests.data.features import (
     feature_geometry_only_collection_with_empty_geometries
 )
 
-from geoformat_lib.conversion.geometry_conversion import geometry_to_wkb
+from geoformat.conversion.geometry_conversion import geometry_to_wkb
 
 
 feature_serialize_parameters = {
