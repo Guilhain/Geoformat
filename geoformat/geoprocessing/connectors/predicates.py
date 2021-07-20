@@ -298,7 +298,7 @@ def point_position_segment(point, segment):
 
 if __name__ == '__main__':
 
-    from tests.geoformat_lib.geoprocessing.connectors.test_predicates import point_intersects_segment_parameters
+    from tests.geoformat.geoprocessing.connectors.test_predicates import point_intersects_segment_parameters
     import time
 
     iteration = 100000

@@ -106,81 +106,81 @@ def test_function(function, test_parameters):
 
 
 def test_all():
-    import tests.geoformat_lib.conf.test_format_data
-    import tests.geoformat_lib.conf.test_path
-    import tests.geoformat_lib.constraints.test_primary_key
-    import tests.geoformat_lib.conversion.test_bbox_conversion
-    import tests.geoformat_lib.conversion.test_bytes_conversion
-    import tests.geoformat_lib.conversion.test_coordinates_conversion
-    import tests.geoformat_lib.conversion.test_feature_conversion
-    import tests.geoformat_lib.conversion.test_fields_conversion
-    import tests.geoformat_lib.conversion.test_geolayer_conversion
-    import tests.geoformat_lib.conversion.test_geometry_conversion
-    import tests.geoformat_lib.conversion.test_metadata_conversion
-    import tests.geoformat_lib.conversion.test_precision_tolerance_conversion
-    import tests.geoformat_lib.conversion.test_segment_conversion
-    import tests.geoformat_lib.driver.test_geojson_driver
-    import tests.geoformat_lib.driver.test_postgresql_driver
-    import tests.geoformat_lib.explore_data.test_print_data
-    import tests.geoformat_lib.geoprocessing.connectors.test_operations
-    import tests.geoformat_lib.geoprocessing.connectors.test_predicates
-    import tests.geoformat_lib.geoprocessing.geoparameters.test_bbox
-    import tests.geoformat_lib.geoprocessing.geoparameters.test_boundaries
-    import tests.geoformat_lib.geoprocessing.geoparameters.test_lines
-    import tests.geoformat_lib.geoprocessing.matrix.test_adjacency
-    import tests.geoformat_lib.geoprocessing.measure.test_area
-    import tests.geoformat_lib.geoprocessing.measure.test_distance
-    import tests.geoformat_lib.geoprocessing.measure.test_length
-    import tests.geoformat_lib.geoprocessing.test_area
-    import tests.geoformat_lib.geoprocessing.test_length
-    import tests.geoformat_lib.geoprocessing.test_line_merge
-    import tests.geoformat_lib.geoprocessing.test_merge_geometries
-    import tests.geoformat_lib.geoprocessing.test_point_on_linestring
-    import tests.geoformat_lib.geoprocessing.test_split
-    import tests.geoformat_lib.geoprocessing.test_union
-    import tests.geoformat_lib.index.attributes.test_hash
-    import tests.geoformat_lib.index.geometry.test_grid
-    import tests.geoformat_lib.obj.test_geometry
-    import tests.geoformat_lib.processing.data.test_clauses
-    import tests.geoformat_lib.processing.data.test_field_statistics
+    import tests.geoformat.conf.test_format_data
+    import tests.geoformat.conf.test_path
+    import tests.geoformat.constraints.test_primary_key
+    import tests.geoformat.conversion.test_bbox_conversion
+    import tests.geoformat.conversion.test_bytes_conversion
+    import tests.geoformat.conversion.test_coordinates_conversion
+    import tests.geoformat.conversion.test_feature_conversion
+    import tests.geoformat.conversion.test_fields_conversion
+    import tests.geoformat.conversion.test_geolayer_conversion
+    import tests.geoformat.conversion.test_geometry_conversion
+    import tests.geoformat.conversion.test_metadata_conversion
+    import tests.geoformat.conversion.test_precision_tolerance_conversion
+    import tests.geoformat.conversion.test_segment_conversion
+    import tests.geoformat.driver.test_geojson_driver
+    import tests.geoformat.driver.test_postgresql_driver
+    import tests.geoformat.explore_data.test_print_data
+    import tests.geoformat.geoprocessing.connectors.test_operations
+    import tests.geoformat.geoprocessing.connectors.test_predicates
+    import tests.geoformat.geoprocessing.geoparameters.test_bbox
+    import tests.geoformat.geoprocessing.geoparameters.test_boundaries
+    import tests.geoformat.geoprocessing.geoparameters.test_lines
+    import tests.geoformat.geoprocessing.matrix.test_adjacency
+    import tests.geoformat.geoprocessing.measure.test_area
+    import tests.geoformat.geoprocessing.measure.test_distance
+    import tests.geoformat.geoprocessing.measure.test_length
+    import tests.geoformat.geoprocessing.test_area
+    import tests.geoformat.geoprocessing.test_length
+    import tests.geoformat.geoprocessing.test_line_merge
+    import tests.geoformat.geoprocessing.test_merge_geometries
+    import tests.geoformat.geoprocessing.test_point_on_linestring
+    import tests.geoformat.geoprocessing.test_split
+    import tests.geoformat.geoprocessing.test_union
+    import tests.geoformat.index.attributes.test_hash
+    import tests.geoformat.index.geometry.test_grid
+    import tests.geoformat.obj.test_geometry
+    import tests.geoformat.processing.data.test_clauses
+    import tests.geoformat.processing.data.test_field_statistics
 
-    tests.geoformat_lib.conf.test_format_data.test_all()
-    tests.geoformat_lib.conf.test_path.test_all()
-    tests.geoformat_lib.constraints.test_primary_key.test_all()
-    tests.geoformat_lib.conversion.test_bbox_conversion.test_all()
-    tests.geoformat_lib.conversion.test_bytes_conversion.test_all()
-    tests.geoformat_lib.conversion.test_coordinates_conversion.test_all()
-    tests.geoformat_lib.conversion.test_feature_conversion.test_all()
-    tests.geoformat_lib.conversion.test_fields_conversion.test_all()
-    tests.geoformat_lib.conversion.test_geolayer_conversion.test_all()
-    tests.geoformat_lib.conversion.test_geometry_conversion.test_all()
-    tests.geoformat_lib.conversion.test_metadata_conversion.test_all()
-    tests.geoformat_lib.conversion.test_precision_tolerance_conversion.test_all()
-    tests.geoformat_lib.conversion.test_segment_conversion.test_all()
-    tests.geoformat_lib.driver.test_geojson_driver.test_all()
-    tests.geoformat_lib.driver.test_postgresql_driver.test_all()
-    tests.geoformat_lib.explore_data.test_print_data.test_all()
-    tests.geoformat_lib.geoprocessing.connectors.test_operations.test_all()
-    tests.geoformat_lib.geoprocessing.connectors.test_predicates.test_all()
-    tests.geoformat_lib.geoprocessing.geoparameters.test_bbox.test_all()
-    tests.geoformat_lib.geoprocessing.geoparameters.test_boundaries.test_all()
-    tests.geoformat_lib.geoprocessing.geoparameters.test_lines.test_all()
-    tests.geoformat_lib.geoprocessing.matrix.test_adjacency.test_all()
-    tests.geoformat_lib.geoprocessing.measure.test_area.test_all()
-    tests.geoformat_lib.geoprocessing.measure.test_distance.test_all()
-    tests.geoformat_lib.geoprocessing.measure.test_length.test_all()
-    tests.geoformat_lib.geoprocessing.test_area.test_all()
-    tests.geoformat_lib.geoprocessing.test_length.test_all()
-    tests.geoformat_lib.geoprocessing.test_line_merge.test_all()
-    tests.geoformat_lib.geoprocessing.test_merge_geometries.test_all()
-    tests.geoformat_lib.geoprocessing.test_point_on_linestring.test_all()
-    tests.geoformat_lib.geoprocessing.test_split.test_all()
-    tests.geoformat_lib.geoprocessing.test_union.test_all()
-    tests.geoformat_lib.index.attributes.test_hash.test_all()
-    tests.geoformat_lib.index.geometry.test_grid.test_all()
-    tests.geoformat_lib.obj.test_geometry.test_all()
-    tests.geoformat_lib.processing.data.test_clauses.test_all()
-    tests.geoformat_lib.processing.data.test_field_statistics.test_all()
+    tests.geoformat.conf.test_format_data.test_all()
+    tests.geoformat.conf.test_path.test_all()
+    tests.geoformat.constraints.test_primary_key.test_all()
+    tests.geoformat.conversion.test_bbox_conversion.test_all()
+    tests.geoformat.conversion.test_bytes_conversion.test_all()
+    tests.geoformat.conversion.test_coordinates_conversion.test_all()
+    tests.geoformat.conversion.test_feature_conversion.test_all()
+    tests.geoformat.conversion.test_fields_conversion.test_all()
+    tests.geoformat.conversion.test_geolayer_conversion.test_all()
+    tests.geoformat.conversion.test_geometry_conversion.test_all()
+    tests.geoformat.conversion.test_metadata_conversion.test_all()
+    tests.geoformat.conversion.test_precision_tolerance_conversion.test_all()
+    tests.geoformat.conversion.test_segment_conversion.test_all()
+    tests.geoformat.driver.test_geojson_driver.test_all()
+    tests.geoformat.driver.test_postgresql_driver.test_all()
+    tests.geoformat.explore_data.test_print_data.test_all()
+    tests.geoformat.geoprocessing.connectors.test_operations.test_all()
+    tests.geoformat.geoprocessing.connectors.test_predicates.test_all()
+    tests.geoformat.geoprocessing.geoparameters.test_bbox.test_all()
+    tests.geoformat.geoprocessing.geoparameters.test_boundaries.test_all()
+    tests.geoformat.geoprocessing.geoparameters.test_lines.test_all()
+    tests.geoformat.geoprocessing.matrix.test_adjacency.test_all()
+    tests.geoformat.geoprocessing.measure.test_area.test_all()
+    tests.geoformat.geoprocessing.measure.test_distance.test_all()
+    tests.geoformat.geoprocessing.measure.test_length.test_all()
+    tests.geoformat.geoprocessing.test_area.test_all()
+    tests.geoformat.geoprocessing.test_length.test_all()
+    tests.geoformat.geoprocessing.test_line_merge.test_all()
+    tests.geoformat.geoprocessing.test_merge_geometries.test_all()
+    tests.geoformat.geoprocessing.test_point_on_linestring.test_all()
+    tests.geoformat.geoprocessing.test_split.test_all()
+    tests.geoformat.geoprocessing.test_union.test_all()
+    tests.geoformat.index.attributes.test_hash.test_all()
+    tests.geoformat.index.geometry.test_grid.test_all()
+    tests.geoformat.obj.test_geometry.test_all()
+    tests.geoformat.processing.data.test_clauses.test_all()
+    tests.geoformat.processing.data.test_field_statistics.test_all()
 
 
 if __name__ == '__main__':
