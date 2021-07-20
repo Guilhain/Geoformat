@@ -1,6 +1,4 @@
 from geoformat.conversion.geometry_conversion import geometry_to_bbox
-from geoformat.geoprocessing.connectors.operations import coordinates_to_bbox
-from geoformat.geoprocessing.geoparameters.bbox import bbox_union
 
 
 def merge_geometries(geom_a, geom_b, bbox=True):

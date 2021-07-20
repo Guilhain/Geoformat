@@ -18,8 +18,9 @@ def extent_bbox(bbox, extent):
 
     return x_min, y_min, x_max, y_max
 
-
-def bbox_union(bbox_a, bbox_b):
+from geoformat.conf.decorator import timeit
+@timeit
+def bbox_union(bbox_a, bbox_b, log_time=None):
     """
     realize union between two given bbox
 

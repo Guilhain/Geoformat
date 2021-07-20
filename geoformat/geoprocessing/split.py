@@ -17,8 +17,9 @@ from geoformat.conversion.segment_conversion import (
 
 from geoformat.geoprocessing.geoparameters.bbox import bbox_union
 
-
-def segment_split_by_point(segment, point, tolerance=None):
+from geoformat.conf.decorator import timeit
+@timeit
+def segment_split_by_point(segment, point, tolerance=None, log_time=None):
     """
     This function return a generator with split segments if point intersects it. If not the full segment is yield
 
@@ -28,20 +29,20 @@ def segment_split_by_point(segment, point, tolerance=None):
     :return: generator with split segment.
     """
     # if point intersects segment
-    if point_intersects_segment(point, segment, tolerance):
+    if point_intersects_segment(point, segment, tolerance, log_time=log_time):
         point_begin_segment = segment[0]
         point_end_segment = segment[1]
-        # print(point_intersects_point(point, point_begin_segment, tolerance) )
         # test if point is not at segment extremity
-        if not point_intersects_point(point, point_begin_segment, tolerance) \
-                and not point_intersects_point(point, point_end_segment, tolerance):
+        if not point_intersects_point(point, point_begin_segment, tolerance, log_time=log_time) \
+                and not point_intersects_point(point, point_end_segment, tolerance, log_time=log_time):
             segment_a = point_begin_segment, point
             segment_b = point, point_end_segment
             yield segment_a
             yield segment_b
 
-
-def linestring_split_by_point(linestring, point, tolerance=None, bbox=True):
+from geoformat.conf.decorator import timeit
+@timeit
+def linestring_split_by_point(linestring, point, tolerance=None, bbox=True, log_time=None):
     # TODO 1/ add tolerance consideration [DONE]
     # TODO 2/ delete duplicate points (if exists)
     # TODO 3/ optimize filter point intersection bbox_linestring
@@ -50,22 +51,25 @@ def linestring_split_by_point(linestring, point, tolerance=None, bbox=True):
     # ToDO 6/ if output same that output => return geometry collection ?
 
     # transform point and linestring to multipoint and multilinestring
-    multilinestring = single_geometry_to_multi_geometry(linestring)
-    multi_point = single_geometry_to_multi_geometry(point)
-    for _point in coordinates_to_point(multi_point['coordinates']):
+    multilinestring = single_geometry_to_multi_geometry(linestring, log_time=log_time)
+    multi_point = single_geometry_to_multi_geometry(point, log_time=log_time)
+    for _point in coordinates_to_point(multi_point['coordinates'], log_time=log_time):
         segment_split_list = []
-        for _linestring in multi_geometry_to_single_geometry(multilinestring):
+        for _linestring in multi_geometry_to_single_geometry(multilinestring, log_time=log_time):
             # create a separation for new linestring
             segment_split_list.append([])
             # loop on each linestring segments
-            for segment in coordinates_to_segment(_linestring['coordinates']):
-                if point_intersects_segment(point=_point, segment=segment, tolerance=tolerance):
+            for segment in coordinates_to_segment(_linestring['coordinates'], log_time=log_time):
+                if point_intersects_segment(point=_point, segment=segment, tolerance=tolerance, log_time=log_time):
                     # point to cut can be :
                     #   1. on segment (we split the segment and create a cutting separation in segment_split_list )
                     #   2. at extremity point of segment (segment is preserve but a cutting separation must be done with
                     #   next segment)
                     point_at_extremity = True
-                    for i_split, segment_split in enumerate(segment_split_by_point(segment=segment, point=_point, tolerance=tolerance)):
+                    for i_split, segment_split in enumerate(segment_split_by_point(
+                            segment=segment,
+                            point=_point,
+                            tolerance=tolerance, log_time=log_time)):
                         # if return split segment we validate condition 1.
                         point_at_extremity = False
                         segment_split_list[-1].append(segment_split)
@@ -77,7 +81,7 @@ def linestring_split_by_point(linestring, point, tolerance=None, bbox=True):
                         if segment_split_list[-1]:
                             # if first point to segment is equal to last point to last segment in segment_split_list
                             # we create a new split
-                            if point_intersects_point(_point, segment[0], tolerance) and segment[0] == segment_split_list[-1][-1][1]:
+                            if point_intersects_point(_point, segment[0], tolerance, log_time=log_time) and segment[0] == segment_split_list[-1][-1][1]:
                                 segment_split_list.append([])
                         segment_split_list[-1].append(segment)
                 else:
@@ -86,7 +90,7 @@ def linestring_split_by_point(linestring, point, tolerance=None, bbox=True):
         # rebuild new multilinestring with cut linestring
         multilinestring = {'type': 'MultiLinestring', 'coordinates': []}
         for segment_list in segment_split_list:
-            __linestring = segment_list_to_linestring(segment_list, bbox=False, segment_as_part=False)
+            __linestring = segment_list_to_linestring(segment_list, bbox=False, segment_as_part=False, log_time=log_time)
             multilinestring['coordinates'].append(__linestring['coordinates'])
 
     # prepare return
@@ -94,10 +98,10 @@ def linestring_split_by_point(linestring, point, tolerance=None, bbox=True):
     # if bbox is True
     if bbox is True:
         collection_bbox = ()
-    for ___linestring in multi_geometry_to_single_geometry(multilinestring, bbox=bbox):
+    for ___linestring in multi_geometry_to_single_geometry(multilinestring, bbox=bbox, log_time=log_time):
         if bbox is True and 'bbox' in ___linestring:
             if collection_bbox:
-                collection_bbox = bbox_union(collection_bbox, ___linestring['bbox'])
+                collection_bbox = bbox_union(collection_bbox, ___linestring['bbox'], log_time=log_time)
             else:
                 collection_bbox = ___linestring['bbox']
         geometries_to_return.append(___linestring)

@@ -1,7 +1,8 @@
 from geoformat.geoprocessing.connectors.operations import coordinates_to_bbox
 
-
-def segment_list_to_linestring(segment_list, bbox=True, segment_as_part=False):
+from geoformat.conf.decorator import timeit
+@timeit
+def segment_list_to_linestring(segment_list, bbox=True, segment_as_part=False, log_time=None):
     """
     Create a linestring from a list of segment.
 
@@ -38,6 +39,6 @@ def segment_list_to_linestring(segment_list, bbox=True, segment_as_part=False):
         linestring['coordinates'] = linestring_coordinates
 
     if bbox is True:
-        linestring['bbox'] = coordinates_to_bbox(linestring['coordinates'])
+        linestring['bbox'] = coordinates_to_bbox(linestring['coordinates'], log_time=log_time)
 
     return linestring

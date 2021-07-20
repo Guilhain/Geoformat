@@ -1,4 +1,6 @@
-def coordinates_to_point(coordinates):
+from geoformat.conf.decorator import timeit
+@timeit
+def coordinates_to_point(coordinates, log_time=None):
     """
     With geometry coordinates this function return each point individually in iterator
     :param coordinates
@@ -9,18 +11,19 @@ def coordinates_to_point(coordinates):
         yield list(coordinates)
     else:
         for inner_coordinates in coordinates:
-            for point in coordinates_to_point(inner_coordinates):
+            for point in coordinates_to_point(inner_coordinates, log_time=log_time):
                 yield point
 
-
-def coordinates_to_segment(coordinates):
+from geoformat.conf.decorator import timeit
+@timeit
+def coordinates_to_segment(coordinates, log_time=None):
     """
     This function yield
     :param coordinates:
     :return:
     """
     if isinstance(coordinates[0][0], (float, int)):
-        for i, point in enumerate(coordinates_to_point(coordinates)):
+        for i, point in enumerate(coordinates_to_point(coordinates, log_time=log_time)):
             if i == 0:
                 pass
             else:
@@ -28,11 +31,12 @@ def coordinates_to_segment(coordinates):
             save_point = point
     else:
         for part_coordinates in coordinates:
-            for segment in coordinates_to_segment(part_coordinates):
+            for segment in coordinates_to_segment(part_coordinates, log_time=log_time):
                 yield segment
 
-
-def coordinates_to_bbox(coordinates):
+from geoformat.conf.decorator import timeit
+@timeit
+def coordinates_to_bbox(coordinates, log_time=None):
     """
     This function return boundaries box (bbox) from geometry coordinates.
     It's works with 2 to n-dimensional data.
@@ -43,7 +47,7 @@ def coordinates_to_bbox(coordinates):
     if coordinates:
         # loop on each coordinates
         bbox = None
-        for i_pt, point in enumerate(coordinates_to_point(coordinates)):
+        for i_pt, point in enumerate(coordinates_to_point(coordinates, log_time=log_time)):
             nb_coord = len(point)
             # create bbox structure
             if bbox is None:

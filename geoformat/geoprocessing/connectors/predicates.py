@@ -25,8 +25,9 @@ from geoformat.geoprocessing.connectors.operations import segment_to_bbox
 # point_position_segment
 # ccw_or_cw_segments
 
-
-def point_intersects_point(point_a, point_b, tolerance=None):
+from geoformat.conf.decorator import timeit
+@timeit
+def point_intersects_point(point_a, point_b, tolerance=None, log_time=None):
     """
     Return True if point_a and point_b have sames coordinates
 
@@ -55,8 +56,9 @@ def point_intersects_point(point_a, point_b, tolerance=None):
 #     else:
 #         return False
 
-
-def point_intersects_segment(point, segment, tolerance=None):
+from geoformat.conf.decorator import timeit
+@timeit
+def point_intersects_segment(point, segment, tolerance=None, log_time=None):
     """
     Test if point intersects a segment
     Optionaly we add the consideration of tolerance to our calculations.
@@ -76,20 +78,21 @@ def point_intersects_segment(point, segment, tolerance=None):
     if tolerance:
         intersects_value = False
         # because floating value we must define distance output rounding that match with tolerance rounding
-        distance_point_to_segment = point_vs_segment_distance(point=point, segment=segment)
+        distance_point_to_segment = point_vs_segment_distance(point=point, segment=segment, log_time=log_time)
         if abs(distance_point_to_segment - tolerance) <= tolerance:
             intersects_value = True
     else:
         # test if point intersects segment basically
-        if point_position_segment(point, segment) == 'ON':
+        if point_position_segment(point, segment, log_time=log_time) == 'ON':
             return True
         else:
             return False
 
     return intersects_value
 
-
-def point_intersects_bbox(point, bbox):
+from geoformat.conf.decorator import timeit
+@timeit
+def point_intersects_bbox(point, bbox, log_time=None):
     """
     This function send a boolean (true or false) that indicate if a given point intersect a given bbox
 
@@ -238,8 +241,9 @@ def bbox_intersects_bbox(bbox_a, bbox_b):
 
     return x_min_a <= x_max_b and x_max_a >= x_min_b and y_min_a <= y_max_b and y_max_a >= y_min_b
 
-
-def ccw_or_cw_segments(segment_a, segment_b):
+from geoformat.conf.decorator import timeit
+@timeit
+def ccw_or_cw_segments(segment_a, segment_b, log_time=None):
     """
     Return orientation for two consecutive segments. The second coordinate in segment A must be the same
     that the first segment B coordinate.
@@ -269,8 +273,9 @@ def ccw_or_cw_segments(segment_a, segment_b):
         else:
             return 'CW'  # ↻
 
-
-def point_position_segment(point, segment):
+from geoformat.conf.decorator import timeit
+@timeit
+def point_position_segment(point, segment, log_time=None):
     """
     Return position of point regarding a segment
     :param:
@@ -282,7 +287,7 @@ def point_position_segment(point, segment):
              - 'NEITHER'
     """
     segment_b = (segment[1], point)
-    orientation = ccw_or_cw_segments(segment, segment_b)
+    orientation = ccw_or_cw_segments(segment, segment_b, log_time=log_time)
     if orientation in {"CW", 'CCW'}:
         if orientation == 'CCW':
             return 'LEFT'
@@ -290,7 +295,7 @@ def point_position_segment(point, segment):
             return 'RIGHT'
     else:
         seg_bbox = segment_to_bbox(segment)
-        if point_intersects_bbox(point, seg_bbox):
+        if point_intersects_bbox(point, seg_bbox, log_time=log_time):
             return 'ON'
         else:
             return 'NEITHER'

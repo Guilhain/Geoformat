@@ -183,8 +183,9 @@ def geometry_to_geometry_collection(geometry, geometry_type_filter=None, bbox=Tr
 
     return geometry_collection
 
-
-def single_geometry_to_multi_geometry(geometry, bbox=True):
+from geoformat.conf.decorator import timeit
+@timeit
+def single_geometry_to_multi_geometry(geometry, bbox=True, log_time=None):
     """
     Transform a single geometry (Point, Linestring or Polygon) to multi geometry (MultiPoint, MultiLineString,
     MultiPolygon).
@@ -211,8 +212,9 @@ def single_geometry_to_multi_geometry(geometry, bbox=True):
 
     return output_geometry
 
-
-def multi_geometry_to_single_geometry(geometry, bbox=True):
+from geoformat.conf.decorator import timeit
+@timeit
+def multi_geometry_to_single_geometry(geometry, bbox=True, log_time=None):
     """
     Iterator in given geometry and send single geometry (Point, LineString, Polygon) if geometry is a multigeometry.
     Works with GeometryCollection
@@ -220,9 +222,9 @@ def multi_geometry_to_single_geometry(geometry, bbox=True):
 
     if geometry['type'].upper() == 'GEOMETRYCOLLECTION':
         for inside_geometry in geometry['geometries']:
-            for single_geom in multi_geometry_to_single_geometry(inside_geometry, bbox=bbox):
+            for single_geom in multi_geometry_to_single_geometry(inside_geometry, bbox=bbox, log_time=log_time):
                 if bbox is True:
-                    single_geom['bbox'] = coordinates_to_bbox(single_geom['coordinates'])
+                    single_geom['bbox'] = coordinates_to_bbox(single_geom['coordinates'], log_time=log_time)
                 yield single_geom
 
     elif geometry['type'].upper() in {'MULTIPOINT', 'MULTILINESTRING', 'MULTIPOLYGON'}:
@@ -237,7 +239,7 @@ def multi_geometry_to_single_geometry(geometry, bbox=True):
         for coordinates in multi_coordinates:
             output_geometry = {'type': single_geometry_type, 'coordinates': coordinates}
             if bbox is True:
-                output_geometry['bbox'] = coordinates_to_bbox(coordinates)
+                output_geometry['bbox'] = coordinates_to_bbox(coordinates, log_time=log_time)
             yield output_geometry
 
     else:

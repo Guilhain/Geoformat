@@ -72,8 +72,9 @@ def euclidean_distance_point_vs_segment(point, segment):
 
     return dist
 
-
-def point_vs_segment_distance(point, segment, distance_function=euclidean_distance):
+from geoformat.conf.decorator import timeit
+@timeit
+def point_vs_segment_distance(point, segment, distance_function=euclidean_distance, log_time=None):
     """
     Calculate distance between a point and a segment, distance can be define with distance function parameter (default :
     euclidean)
