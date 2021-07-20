@@ -7,7 +7,7 @@ from tests.data.geolayers import (
     geolayer_fr_dept_data_only,
     geolayer_fr_dept_population
 )
-from tests.test_all import test_function
+from test_all import test_function
 
 
 clause_where_parameters = {

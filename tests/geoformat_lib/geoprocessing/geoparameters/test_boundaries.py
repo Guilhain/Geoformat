@@ -1,6 +1,6 @@
 from geoformat_lib.geoprocessing.geoparameters.boundaries import ccw_or_cw_boundary
 
-from tests.test_all import test_function
+from test_all import test_function
 
 ccw_or_cw_boundary_parameters = {
     0: {

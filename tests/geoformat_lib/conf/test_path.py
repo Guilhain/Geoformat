@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from tests.test_all import test_function
+from test_all import test_function
 
 from geoformat_lib.conf.path import (
     add_extension_path,

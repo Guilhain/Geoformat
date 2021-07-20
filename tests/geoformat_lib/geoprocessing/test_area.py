@@ -17,7 +17,7 @@ from tests.data.geometries import (
     GEOMETRYCOLLECTION,
     GEOMETRYCOLLECTION_EMPTY
 )
-from tests.test_all import test_function
+from test_all import test_function
 
 geometry_area_parameters = {
     0: {

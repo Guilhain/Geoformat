@@ -1,4 +1,4 @@
-from tests.test_all import test_function
+from test_all import test_function
 from tests.data.geometries import (
     POINT,
     POINT_EMPTY,
@@ -7,11 +7,8 @@ from tests.data.geometries import (
     POLYGON,
     POLYGON_EMPTY,
     MULTIPOINT,
-    MULTIPOINT_EMPTY,
     MULTILINESTRING,
-    MULTILINESTRING_EMPTY,
     MULTIPOLYGON,
-    MULTIPOLYGON_EMPTY,
     GEOMETRYCOLLECTION,
     GEOMETRYCOLLECTION_EMPTY
 )

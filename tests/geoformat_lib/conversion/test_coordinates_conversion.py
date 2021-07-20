@@ -21,7 +21,7 @@ from tests.data.coordinates import (
     multilinestring_coordinates_3d,
     multipolygon_coordinates_3d,
 )
-from tests.test_all import test_function
+from test_all import test_function
 
 format_coordinates_parameters = {
     0: {

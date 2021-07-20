@@ -24,7 +24,6 @@ from tests.data.coordinates import (
 
 from tests.data.segments import (
     segment_a,
-    segment_b,
     segment_c,
     segment_d,
     segment_b,
@@ -37,7 +36,7 @@ from tests.data.segments import (
 
 )
 
-from tests.test_all import test_function
+from test_all import test_function
 
 coordinates_to_point_parameters = {
     0: {

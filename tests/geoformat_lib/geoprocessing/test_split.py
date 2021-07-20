@@ -1,5 +1,5 @@
 
-from tests.test_all import test_function
+from test_all import test_function
 
 
 from geoformat_lib.geoprocessing.split import (

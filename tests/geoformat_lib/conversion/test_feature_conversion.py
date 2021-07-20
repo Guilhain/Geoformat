@@ -26,7 +26,7 @@ from tests.data.features import (
     feature_list_date_time_datetime_attributes_str
 )
 
-from tests.test_all import test_function
+from test_all import test_function
 
 from geoformat_lib.conversion.feature_conversion import (
     feature_serialize,

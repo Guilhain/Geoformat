@@ -20,11 +20,10 @@ from geoformat_lib.driver.postgresql_driver import (
     fields_metadata_to_create_table_fields_structure,
     geolayer_to_postgres,
     geometry_ref_to_geometry_field_structure,
-    format_to_posgresq_values,
-    _method_execute_batch
+    format_to_posgresq_values
 )
 
-from tests.test_all import test_function
+from test_all import test_function
 
 try:
     import psycopg2

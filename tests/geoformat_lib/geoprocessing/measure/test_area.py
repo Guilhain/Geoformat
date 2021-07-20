@@ -2,7 +2,7 @@ from geoformat_lib.geoprocessing.measure.area import (
     shoelace_formula
 )
 
-from tests.test_all import test_function
+from test_all import test_function
 
 shoelace_formula_parameters = {
     0: {

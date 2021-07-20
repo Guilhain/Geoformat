@@ -9,7 +9,7 @@ from tests.data.geometries import (
 )
 
 
-from tests.test_all import test_function
+from test_all import test_function
 
 point_on_segment_range_parameters = {
     0: {

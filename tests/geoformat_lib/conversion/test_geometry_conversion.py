@@ -105,7 +105,7 @@ from tests.data.geometries import (
     GEOMETRYCOLLECTION_paris_tokyo_loire_katsuragawa_river_france_japan
 )
 
-from tests.test_all import (
+from test_all import (
     test_function,
     test_dependencies
 )

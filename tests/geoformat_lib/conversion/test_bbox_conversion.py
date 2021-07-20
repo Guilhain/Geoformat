@@ -5,7 +5,7 @@ from geoformat_lib.conversion.bbox_conversion import (
     bbox_to_polygon_coordinates
 )
 
-from tests.test_all import test_function
+from test_all import test_function
 
 envelope_to_bbox_parameters = {
     0: {

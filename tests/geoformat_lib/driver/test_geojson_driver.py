@@ -25,11 +25,10 @@ from tests.data.features import (
     feature_attributes_only,
     feature_dpt_data_only_a,
     feature_dpt_geometry_only_a,
-    feature_dpt_data_and_geometry_a,
-    feature_dpt_data_and_geometry_a_serialized
+    feature_dpt_data_and_geometry_a
 
 )
-from tests.test_all import test_function
+from test_all import test_function
 
 # declare path
 file_path_base = Path(__file__).parent.parent.parent.parent.joinpath

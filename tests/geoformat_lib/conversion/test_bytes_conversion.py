@@ -24,7 +24,7 @@ from tests.data.coordinates import (
     multipolygon_coordinates_3d
 )
 
-from tests.test_all import test_function
+from test_all import test_function
 
 int_to_4_bytes_integer_parameters = {
     0: {

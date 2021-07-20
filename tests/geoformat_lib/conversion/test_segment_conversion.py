@@ -4,15 +4,10 @@ from tests.data.segments import (
     segment_a,
     segment_b,
     segment_c,
-    segment_d,
     segment_e,
-    segment_f,
-    segment_g,
-    segment_h,
-    segment_i,
-    segment_list)
+    segment_h)
 
-from tests.test_all import test_function
+from test_all import test_function
 
 
 segment_list_to_linestring_parameters = {

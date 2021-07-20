@@ -37,7 +37,7 @@ from tests.data.geometry_index import (
     geolayer_for_index_width_height_grid_index
 )
 
-from tests.test_all import test_function
+from test_all import test_function
 
 bbox_to_g_id_parameters = {
     0: {

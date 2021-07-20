@@ -1,5 +1,5 @@
 from geoformat_lib.processing.data.field_statistics import field_statistics
-from tests.test_all import test_function
+from test_all import test_function
 from tests.data.geolayers import geolayer_fr_dept_population
 
 field_statistics_parameters = {

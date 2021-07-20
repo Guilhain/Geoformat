@@ -1,4 +1,4 @@
-from tests.test_all import test_function
+from test_all import test_function
 from geoformat_lib.geoprocessing.geoparameters.lines import (
     get_slope_between_two_points,
     get_intercept_from_point_and_slope,

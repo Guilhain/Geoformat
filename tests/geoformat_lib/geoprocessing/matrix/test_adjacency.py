@@ -4,7 +4,7 @@ from geoformat_lib.geoprocessing.matrix.adjacency import (
     get_area_intersecting_neighbors_i_feat
 )
 
-from tests.test_all import (
+from test_all import (
     test_function,
     test_dependencies
 )

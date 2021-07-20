@@ -6,7 +6,7 @@ from tests.data.geometries import (
     test_polygon_c
 )
 
-from tests.test_all import (
+from test_all import (
     test_function,
     test_dependencies
 )

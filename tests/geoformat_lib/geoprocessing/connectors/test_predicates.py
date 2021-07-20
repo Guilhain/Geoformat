@@ -9,7 +9,7 @@ from geoformat_lib.geoprocessing.connectors.predicates import (
     point_position_segment
 )
 
-from tests.test_all import test_function
+from test_all import test_function
 
 point_intersects_point_parameters = {
     0: {

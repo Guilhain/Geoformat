@@ -1,6 +1,6 @@
 from geoformat_lib.explore_data.print_data import (
-    get_features_data_table_line,
-    get_fields_metadata_table_line,
+    _get_features_data_table_line,
+    _get_fields_metadata_table_line,
     print_features_data_table,
     print_metadata_field_table
 )
@@ -11,7 +11,7 @@ from tests.data.geolayers import (
     geolayer_fr_dept_geometry_only
 )
 
-from tests.test_all import test_function
+from test_all import test_function
 
 get_features_data_table_line_parameters = {
     0: {
@@ -777,11 +777,11 @@ print_metadata_field_table_parameters = {
 
 def test_all():
 
-    # get_features_data_table_line
-    print(test_function(get_features_data_table_line, get_features_data_table_line_parameters))
+    # _get_features_data_table_line
+    print(test_function(_get_features_data_table_line, get_features_data_table_line_parameters))
 
-    # get_fields_metadata_table_line
-    print(test_function(get_fields_metadata_table_line, get_fields_metadata_table_line_parameters))
+    # _get_fields_metadata_table_line
+    print(test_function(_get_fields_metadata_table_line, get_fields_metadata_table_line_parameters))
 
     # print_features_data_table
     print(test_function(print_features_data_table, print_features_data_table_parameters))

@@ -53,7 +53,7 @@ def _get_line_separator(width_column_list):
 
 
 # TODO add header
-def get_features_data_table_line(
+def _get_features_data_table_line(
     geolayer,
     field_name_list=None,
     print_i_feat=True,
@@ -284,7 +284,7 @@ def print_features_data_table(
     :return: line that compose table
     """
     return_value = ''
-    for i_line, line in enumerate(get_features_data_table_line(
+    for i_line, line in enumerate(_get_features_data_table_line(
         geolayer=geolayer,
         field_name_list=field_name_list,
         print_i_feat=print_i_feat,
@@ -301,7 +301,7 @@ def print_features_data_table(
 
 
 # TODO add header
-def get_fields_metadata_table_line(
+def _get_fields_metadata_table_line(
     geolayer,
     field_name_list=None,
     key_field_name='field name',
@@ -406,13 +406,13 @@ def print_metadata_field_table(
     :return: line that compose table
     """
     return_value = ''
-    for line in get_fields_metadata_table_line(geolayer,
-                                               field_name_list=field_name_list,
-                                               key_field_name=key_field_name,
-                                               order_value=order_value,
-                                               table_type=table_type,
-                                               light=light,
-                                               header=header):
+    for line in _get_fields_metadata_table_line(geolayer,
+                                                field_name_list=field_name_list,
+                                                key_field_name=key_field_name,
+                                                order_value=order_value,
+                                                table_type=table_type,
+                                                light=light,
+                                                header=header):
         return_value += line + '\n'
 
     return return_value

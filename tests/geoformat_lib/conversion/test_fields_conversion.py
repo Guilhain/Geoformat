@@ -1,6 +1,6 @@
 import datetime
 
-from tests.test_all import test_function
+from test_all import test_function
 
 from tests.data.geolayers import (
     geolayer_attributes_only,
