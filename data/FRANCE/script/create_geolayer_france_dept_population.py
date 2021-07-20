@@ -37,8 +37,8 @@ def create_geolayer_fr_dept_population():
         dept_density = round(dept_population / dpt_area_km2, 2)
         # create feature
         dept_feature = {
-            "attributes": {"CODE_DEPT": code_dept, 'INSEE_REG': dept_reg_code, "POPULATION": dept_population, "AREA": dpt_area_km2,
-                           "DENSITY": dept_density}
+            "attributes": {"CODE_DEPT": code_dept, 'INSEE_REG': dept_reg_code, "POPULATION": dept_population,
+                           "AREA": dpt_area_km2, "DENSITY": dept_density}
         }
         # store feature in list
         feature_list[i_dept] = dept_feature
