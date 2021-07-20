@@ -1,14 +1,16 @@
 import copy
 import geoformat
+import yaml
+
 
 # open bus line
 bus_lines_path = 'data/FRANCE/BDX_BUS.geojson'
-bus_lines_geolayer = geoformat.ogr_layer_to_geolayer(bus_lines_path)
+bus_lines_geolayer = geoformat.geojson_to_geolayer(bus_lines_path)
 bus_lines_id_field_name = 'id_line_topo'
 
 # open point collision and index (bus line's id)
 bus_collision_path = 'data/FRANCE/BDX_BUS_COLLISION.geojson'
-bus_collision_geolayer = geoformat.ogr_layer_to_geolayer(bus_collision_path)
+bus_collision_geolayer = geoformat.geojson_to_geolayer(bus_collision_path)
 bus_collision_id_line_index = geoformat.create_attribute_index(bus_collision_geolayer, bus_lines_id_field_name)
 
 # create ouput format
@@ -67,10 +69,13 @@ for bus_line_i_feat, bus_line_feature in bus_lines_geolayer['features'].items():
 
 
 # write new geolayer : bus_lines_split_at_collision_geolayer
-geoformat.geolayer_to_ogr_layer(bus_lines_split_at_collision_geolayer, bus_lines_split_at_collision_path, 'geojson')
+geoformat.geolayer_to_geojson(
+    geolayer=bus_lines_split_at_collision_geolayer,
+    path=bus_lines_split_at_collision_path,
+    overwrite=True
+)
 
 
-import yaml
 with open('data/FRANCE/BDX_BUS_COLLISION_split.yaml', 'w') as yaml_file:
     yaml_file.write(yaml.dump(bus_lines_split_at_collision_geolayer))
 
