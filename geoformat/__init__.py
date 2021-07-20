@@ -233,6 +233,8 @@ from geoformat.processing.data.clauses import (
 
 from geoformat.processing.data.field_statistics import field_statistics
 
+from geoformat._version import __version__
+
 __all__ = (
     # constraints
     [create_pk] +
