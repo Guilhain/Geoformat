@@ -1,3 +1,12 @@
+"""
+Contributors :
+  Guilhain Averlant (Maintainer)
+  Eliette Catelin
+  Quentin Lecuire
+  Charlotte Montesinos Chevalley
+  Coralie Rabiniaux
+"""
+
 from geoformat_lib.constraints.primary_key import create_pk
 
 from geoformat_lib.conversion.bbox_conversion import (
