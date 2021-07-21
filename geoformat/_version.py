@@ -1,6 +1,7 @@
 
 
-__version__ = str(20210720)+'_test'
+__version__ = 20210721
+
 
 def version(version_value=__version__, verbose=True):
     version_dev = 'Alpha'
