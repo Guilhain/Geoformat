@@ -17,7 +17,7 @@ setup(
     description='Geoformat is a GDAL/OGR library overlayer',
     long_description=read_me_file_txt,
     long_description_content_type='text/markdown',
-    packages=find_packages(exclude=["data", "tests"]),
+    packages=['geoformat'], # find_packages(exclude=["data", "tests"]),
     package_dir={"geoformat": "geoformat"},
     include_package_data=True,
     classifiers=[
