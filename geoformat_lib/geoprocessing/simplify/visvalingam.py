@@ -31,7 +31,8 @@ def recompute_idx_point_with_low_area(_coordinate_list, _idx, _coordinates_idx_w
     :return: updated coordinates_idx_with_low_area
     """
 
-    # TODO rendre possible l'ordre de suppression des points par poid (taille de l'aire) ?
+    # TODO rendre possible l'ordre de suppression des points par poids (taille de l'aire) ?
+    # TODO usage des sets VS listes (perf-test)
 
     print('ici', _idx, _coordinates_idx_with_low_area)
     # if there are anough coordinates to compute triangle after
