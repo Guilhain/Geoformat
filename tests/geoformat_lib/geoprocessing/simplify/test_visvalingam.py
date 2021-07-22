@@ -12,12 +12,12 @@ visvalingam_parameters = {
     # TODO update good area values
     0: {
         'coordinate_list': [[1, 3], [2, 2.3], [3, 1], [4, 2.1], [5, 2.2], [6, 2.1], [7, 1.5], [8, 3.2]],
-        'tolerance': 0.51,
+        'tolerance': 0.59,
         'return_value': [[1, 3], [2, 2.3], [3, 1], [4, 2.1], [7, 1.5], [8, 3.2]]
     },
     1: {
         'coordinate_list': [[1, 3], [2, 2.3], [3, 1], [4, 2.1], [5, 2.2], [6, 2.1], [7, 1.5], [8, 3.2]],
-        'tolerance': 1.2,
+        'tolerance': 1.01,
         'return_value': [[1, 3], [3, 1], [7, 1.5], [8, 3.2]]
     },
     2: { # test triangle before
