@@ -29,26 +29,27 @@ def recompute_idx_point_with_low_area(_coordinate_list, _idx, _coordinates_idx_w
     :param _tolerance:
     :return: updated coordinates_idx_with_low_area
     """
-
+    print('ici', _idx, _coordinates_idx_with_low_area)
     # if there are anough coordinates to compute triangle after
     # AND we have not yet decide to delete point before
     if _idx > 1 and _idx - 1 not in _coordinates_idx_with_low_area:
         triangle_before_area = triangle_area(point_a=_coordinate_list[_idx - 2], point_b=_coordinate_list[_idx - 1],
                                              point_c=_coordinate_list[_idx])
-        print('triangle_before_area', triangle_before_area)
+        suffix = ''
         if triangle_before_area < _tolerance:
-            # del coordinate_list[idx - 1]
             _coordinates_idx_with_low_area = _coordinates_idx_with_low_area + [_idx - 1]
+            suffix = 'pt ', _idx - 1, 'will be delete'
+        print('triangle_before_area', triangle_before_area, 'at point', _coordinate_list[_idx - 1], suffix)
 
     # if there are enough coordinates to compute triangle after
     if len(_coordinate_list) - 1 >= _idx + 1:
         triangle_after_area = triangle_area(point_a=_coordinate_list[_idx - 1], point_b=_coordinate_list[_idx],
                                             point_c=_coordinate_list[_idx + 1])
-        print('triangle_after_area', triangle_after_area)
+        suffix = ''
         if triangle_after_area < _tolerance:
-            # del coordinate_list[idx]
-            # coordinate_list = recurvise_deleting_points(coordinate_list, idx, coordinates_idx_with_low_area)
             _coordinates_idx_with_low_area = _coordinates_idx_with_low_area + [_idx]
+            suffix = 'pt ', _idx, 'will be delete'
+        print('triangle_after_area', triangle_after_area, 'at point', _coordinate_list[_idx], suffix)
 
     return _coordinates_idx_with_low_area
 
@@ -78,11 +79,11 @@ def visvalingam(coordinate_list, tolerance):
             point_c = coordinate_list[i_point + 1]
             # area calculation
             area = triangle_area(point_a, point_b, point_c)
-            print('area', i_point, point, area, (point_a, point_b, point_c))
+            print('area pt:', i_point, point, area, (point_a, point_b, point_c))
             if area < tolerance:
                 coordinates_idx_with_low_area.append(i_point)
 
-        print('point to delete', coordinates_idx_with_low_area)
+        print('point list to delete', coordinates_idx_with_low_area)
 
         # if there is coordinates to delete
         if coordinates_idx_with_low_area:
@@ -102,33 +103,5 @@ def visvalingam(coordinate_list, tolerance):
                     _coordinates_idx_with_low_area=coordinates_idx_with_low_area,
                     _tolerance=tolerance
                 )
-
-                # recompute_start_idx = idx-2
-                # recompute_end_idx = idx+2
-                # print('\t', recompute_start_idx, recompute_end_idx)
-                # # TODO
-                # #  - do not add point that will be deleted in recompute_area_after_delete_coordinates
-                # #  - do not recalculate area for triangle after if point delete is second to last
-                # #  - do not recalculate area for triangle before if point to deleted is at second position to coordinate_list
-                # recompute_area_after_delete_coordinates = coordinate_list[recompute_start_idx:recompute_end_idx]
-                # print('\trecompute coord', recompute_area_after_delete_coordinates) # between 1 and 4 points
-                # if len(recompute_area_after_delete_coordinates) >= 3:
-                #     recomputed_area = visvalingam(recompute_area_after_delete_coordinates, tolerance)
-                #     if len(recomputed_area) != recompute_area_after_delete_coordinates:
-                #         coordinate_list = coordinate_list[:recompute_start_idx] + recomputed_area + coordinate_list[recompute_end_idx:]
-                #         print('new coordinate_list:', coordinate_list)
-
-        #         if area > triangle_area_max_point:
-        #             triangle_area_max_point = area
-        #             index_max_point = i_point
-        #
-        # if index_max_point is None:
-        #     coordinate_list_result = segment
-        # else:
-        #     coordinate_list_start = [point_start] + coordinate_list_without_start_end_points[:index_max_point+1]
-        #     coordinate_list_end = coordinate_list_without_start_end_points[index_max_point:] + [point_end]
-        #     segment_start = visvalingam(coordinate_list=coordinate_list_start, tolerance=tolerance)
-        #     segment_end = visvalingam(coordinate_list=coordinate_list_end, tolerance=tolerance)
-        #     coordinate_list_result = segment_start[:-1] + segment_end
 
     return coordinate_list
