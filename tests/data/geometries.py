@@ -22,6 +22,10 @@ MULTIPOINT = {"type": "MultiPoint", "coordinates": multipoint_coordinates}
 MULTIPOINT_EMPTY = {"type": "MultiPoint", "coordinates": []}
 LINESTRING = {"type": "LineString", "coordinates": linestring_coordinates}
 LINESTRING_EMPTY = {"type": "LineString", "coordinates": []}
+
+LINESTRING_TEST_POINT_ON_LINESTRING = {"type": "LineString", "coordinates": [[-10, -10], [-10, 10], [10, 10]]}
+LINESTRING_TEST_POINT_ON_LINESTRING_REVERSE = {"type": "LineString", "coordinates": [[10, 10], [-10, 10], [-10, -10]]}
+
 MULTILINESTRING = {
     "type": "MultiLineString",
     "coordinates": multilinestring_coordinates,

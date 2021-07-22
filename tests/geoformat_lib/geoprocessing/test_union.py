@@ -16,19 +16,19 @@ union_by_split_parameters = {
         "geometry_list": [test_polygon_a, test_polygon_b],
         "split_factor": 2,
         "bbox": False,
-        "return_value": {'type': 'Polygon', 'coordinates': [[[-2.0, -2.0], [-2.0, 2.0], [2.0, 2.0], [2.0, 1.0], [3.0, 1.0], [3.0, -3.0], [-1.0, -3.0], [-1.0, -2.0], [-2.0, -2.0]]]}
+        "return_value": {'type': 'Polygon', 'coordinates': [[[-2.0, 2.0], [2.0, 2.0], [2.0, 1.0], [3.0, 1.0], [3.0, -3.0], [-1.0, -3.0], [-1.0, -2.0], [-2.0, -2.0], [-2.0, 2.0]]]}
     },
     1: {
         "geometry_list": [test_polygon_a, test_polygon_b],
         "split_factor": 4,
         "bbox": False,
-        "return_value": {'type': 'Polygon', 'coordinates': [[[-2.0, -2.0], [-2.0, 2.0], [2.0, 2.0], [2.0, 1.0], [3.0, 1.0], [3.0, -3.0], [-1.0, -3.0], [-1.0, -2.0], [-2.0, -2.0]]]}
+        "return_value": {'type': 'Polygon', 'coordinates': [[[-2.0, 2.0], [2.0, 2.0], [2.0, 1.0], [3.0, 1.0], [3.0, -3.0], [-1.0, -3.0], [-1.0, -2.0], [-2.0, -2.0], [-2.0, 2.0]]]}
     },
     2: {
         "geometry_list": [test_polygon_a, test_polygon_c],
         "split_factor": 4,
         "bbox": False,
-        "return_value": {'type': 'MultiPolygon', 'coordinates': [[[[-2.0, -2.0], [-2.0, 2.0], [2.0, 2.0], [2.0, -2.0], [-2.0, -2.0]]], [[[2.0, 2.0], [2.0, 4.0], [4.0, 4.0], [4.0, 2.0], [2.0, 2.0]]]]}
+        "return_value":  {'type': 'MultiPolygon', 'coordinates': [[[[-2.0, 2.0], [2.0, 2.0], [2.0, -2.0], [-2.0, -2.0], [-2.0, 2.0]]], [[[2.0, 4.0], [4.0, 4.0], [4.0, 2.0], [2.0, 2.0], [2.0, 4.0]]]]}
     }
 }
 

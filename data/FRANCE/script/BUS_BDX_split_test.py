@@ -76,4 +76,7 @@ with open('data/FRANCE/BDX_BUS_COLLISION_split.yaml', 'w') as yaml_file:
 
 
 with open('data/FRANCE/BDX_BUS_COLLISION_split.yaml', 'r') as yaml_file:
-    print(yaml.load(yaml_file, Loader=yaml.FullLoader))
+    bus_lines_split_at_collision_geolayer_2 = yaml.load(yaml_file, Loader=yaml.FullLoader)
+
+
+print(bus_lines_split_at_collision_geolayer == bus_lines_split_at_collision_geolayer_2)

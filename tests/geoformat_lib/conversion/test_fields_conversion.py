@@ -23,6 +23,7 @@ from tests.data.features import (
 
 from geoformat_lib.conversion.fields_conversion import (
     update_field_index,
+    recast_field_value,
     drop_field,
     recast_field
 )
@@ -985,6 +986,37 @@ drop_field_parameters = {
                 }
             }
         },
+    }
+}
+
+recast_field_value_parameters = {
+    0: {
+        "field_value": 456.894,
+        "recast_value_to_python_type": int,
+        "resize_value_width": None,
+        "resize_value_precision": None,
+        "return_value": 456
+    },
+    1: {
+        "field_value": 456.894,
+        "recast_value_to_python_type": float,
+        "resize_value_width": 5,
+        "resize_value_precision": 2,
+        "return_value": 456.89
+    },
+    2: {
+        "field_value": 456.894,
+        "recast_value_to_python_type": float,
+        "resize_value_width": 5,
+        "resize_value_precision": 3,
+        "return_value": 456.89
+    },
+    3: {
+        "field_value": 456.894,
+        "recast_value_to_python_type": float,
+        "resize_value_width": 4,
+        "resize_value_precision": 3,
+        "return_value": 456.8
     }
 }
 
@@ -3436,6 +3468,9 @@ recast_field_parameters = {
 def test_all():
     # update_field_index
     print(test_function(update_field_index, update_field_index_parameters))
+
+    # recast_field_value
+    print(test_function(recast_field_value, recast_field_value_parameters))
 
     # drop_field
     print(test_function(drop_field, drop_field_parameters))
