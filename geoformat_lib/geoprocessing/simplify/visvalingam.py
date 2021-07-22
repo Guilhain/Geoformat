@@ -23,23 +23,36 @@ def recompute_idx_point_with_low_area(_coordinate_list, _idx, _coordinates_idx_w
     deleted point if it's possible.
     If area if lower than tolerance we add idx point in coordinates_idx_with_low_area to make deletion.
 
+
     :param _coordinate_list:
     :param _idx:
     :param _coordinates_idx_with_low_area:
     :param _tolerance:
     :return: updated coordinates_idx_with_low_area
     """
+
+    # TODO rendre possible l'ordre de suppression des points par poid (taille de l'aire) ?
+
     print('ici', _idx, _coordinates_idx_with_low_area)
     # if there are anough coordinates to compute triangle after
     # AND we have not yet decide to delete point before
-    if _idx > 1 and _idx - 1 not in _coordinates_idx_with_low_area:
+    if _idx >= 2:
         triangle_before_area = triangle_area(point_a=_coordinate_list[_idx - 2], point_b=_coordinate_list[_idx - 1],
                                              point_c=_coordinate_list[_idx])
-        suffix = ''
-        if triangle_before_area < _tolerance:
-            _coordinates_idx_with_low_area = _coordinates_idx_with_low_area + [_idx - 1]
-            suffix = 'pt ', _idx - 1, 'will be delete'
-        print('triangle_before_area', triangle_before_area, 'at point', _coordinate_list[_idx - 1], suffix)
+        if _idx - 1 not in _coordinates_idx_with_low_area:
+            suffix = ''
+            if triangle_before_area < _tolerance:
+                _coordinates_idx_with_low_area = _coordinates_idx_with_low_area + [_idx - 1]
+                suffix = 'pt will be delete'
+            print('triangle_before_area', triangle_before_area,  'at point', _coordinate_list[_idx - 1], "idx",  _idx - 1, suffix, _coordinate_list[_idx - 2], _coordinate_list[_idx - 1], _coordinate_list[_idx])
+        # if point immediately before is in _coordinates_idx_with_low_area we have to recompute new area a this point
+        # (because area have change) if new area > _tolerance this before point must be keep in coordinate list
+        else:
+            if triangle_before_area > _tolerance:
+                del _coordinates_idx_with_low_area[_coordinates_idx_with_low_area.index(_idx - 1)]
+                print('youhou', _idx - 1, 'area', triangle_before_area, 'superrior than tolerance',
+                      (_idx - 2, _idx - 1, _idx), _coordinates_idx_with_low_area)
+
 
     # if there are enough coordinates to compute triangle after
     if len(_coordinate_list) - 1 >= _idx + 1:
@@ -48,8 +61,9 @@ def recompute_idx_point_with_low_area(_coordinate_list, _idx, _coordinates_idx_w
         suffix = ''
         if triangle_after_area < _tolerance:
             _coordinates_idx_with_low_area = _coordinates_idx_with_low_area + [_idx]
-            suffix = 'pt ', _idx, 'will be delete'
-        print('triangle_after_area', triangle_after_area, 'at point', _coordinate_list[_idx], suffix)
+            suffix = 'pt will be delete'
+        print('triangle_after_area', triangle_after_area, 'at point', _coordinate_list[_idx], 'idx', _idx, suffix, _coordinate_list[_idx - 1], _coordinate_list[_idx], _coordinate_list[_idx + 1])
+
 
     return _coordinates_idx_with_low_area
 
