@@ -17,9 +17,7 @@ setup(
     description='Geoformat is a GDAL/OGR library overlayer',
     long_description=read_me_file_txt,
     long_description_content_type='text/markdown',
-    packages=['geoformat'], # find_packages(exclude=["data", "tests"]),
-    package_dir={"geoformat": "geoformat"},
-    include_package_data=True,
+    packages=find_packages(exclude=["data", "tests"]),
     classifiers=[
         'Development Status :: 3 - Alpha',
         "Intended Audience :: Developers",
@@ -29,6 +27,9 @@ setup(
         "Programming Language :: Python",
         "Programming Language :: Python :: 3",
         "Programming Language :: Python :: 3.6",
+        "Programming Language :: Python :: 3.7",
+        "Programming Language :: Python :: 3.8",
+        "Programming Language :: Python :: 3.9",
         "Topic :: Scientific/Engineering :: GIS",
     ]
 )
