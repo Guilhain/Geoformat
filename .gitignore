@@ -3,6 +3,6 @@
 data/*
 docker/*
 dist/
-tests/geoformat_lib/driver/ogr/data/
+tests/geoformat/driver/ogr/data/
 geoformat.egg-info/
-tests/geoformat_lib/driver/test/*
+tests/geoformat/driver/test/*
