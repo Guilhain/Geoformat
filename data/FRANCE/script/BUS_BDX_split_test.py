@@ -3,6 +3,9 @@ import geoformat
 import yaml
 
 
+print(geoformat.__version__)
+
+
 # open bus line
 bus_lines_path = 'data/FRANCE/BDX_BUS.geojson'
 bus_lines_geolayer = geoformat.geojson_to_geolayer(bus_lines_path)

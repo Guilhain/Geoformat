@@ -1,6 +1,9 @@
 import copy
 import geoformat
 
+
+print(geoformat.__version__)
+
 # get departement attributes data
 dpt_bd_topo_path = 'data/FRANCE_IGN/DEPARTEMENT_2016_L93.shp'
 geolayer_dpt_bd_topo = geoformat.ogr_layer_to_geolayer(dpt_bd_topo_path)

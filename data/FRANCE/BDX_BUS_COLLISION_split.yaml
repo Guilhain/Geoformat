@@ -366073,80 +366073,78 @@ metadata:
   fields:
     centroid_x:
       index: 13
-      precision: 0
+      precision: 10
       type: Real
-      width: 0
+      width: 16
     centroid_y:
       index: 14
-      precision: 0
+      precision: 10
       type: Real
-      width: 0
+      width: 17
     color:
       index: 5
       type: String
-      width: 0
+      width: 7
     id:
       index: 1
       type: String
-      width: 0
+      width: 14
     id_line:
       index: 9
       type: String
-      width: 0
+      width: 14
     id_line_topo:
       index: 10
       type: String
-      width: 0
+      width: 16
     id_line_topo_split:
       index: 15
       type: String
-      width: 0
+      width: 16
     length:
       index: 11
-      precision: 0
+      precision: 10
       type: Real
-      width: 0
+      width: 15
     long_name:
       index: 4
       type: String
-      width: 0
+      width: 13
     name:
       index: 3
       type: String
-      width: 0
+      width: 7
     nb_coordinates:
       index: 12
       precision: 0
       type: Real
-      width: 0
+      width: 4
     ogc_fid:
       index: 0
       type: Integer
     provider:
       index: 7
       type: String
-      width: 0
+      width: 3
     text_color:
       index: 6
       type: String
-      width: 0
+      width: 7
     type:
       index: 2
       type: String
-      width: 0
+      width: 1
     urban_area:
       index: 8
       type: String
-      width: 0
+      width: 8
   geometry_ref:
-    crs: PROJCS["WGS 84 / Pseudo-Mercator",GEOGCS["WGS 84",DATUM["WGS_1984",SPHEROID["WGS
-      84",6378137,298.257223563,AUTHORITY["EPSG","7030"]],AUTHORITY["EPSG","6326"]],PRIMEM["Greenwich",0,AUTHORITY["EPSG","8901"]],UNIT["degree",0.0174532925199433,AUTHORITY["EPSG","9122"]],AUTHORITY["EPSG","4326"]],PROJECTION["Mercator_1SP"],PARAMETER["central_meridian",0],PARAMETER["scale_factor",1],PARAMETER["false_easting",0],PARAMETER["false_northing",0],UNIT["metre",1,AUTHORITY["EPSG","9001"]],AXIS["Easting",EAST],AXIS["Northing",NORTH],EXTENSION["PROJ4","+proj=merc
-      +a=6378137 +b=6378137 +lat_ts=0 +lon_0=0 +x_0=0 +y_0=0 +k=1 +units=m +nadgrids=@null
-      +wktext +no_defs"],AUTHORITY["EPSG","3857"]]
+    crs: 3857
     extent: !!python/tuple
     - -89133.42045478929
     - 5582793.819988323
     - -52020.67891630942
     - 5625560.595582634
-    type: LineString
+    type: !!set
+      LineString: null
   name: BDX_BUS_SPLIT_COLLISION
