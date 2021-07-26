@@ -28,11 +28,42 @@ geoformat_field_type_to_postgresql_type = {
     'Boolean': 'boolean'
 }
 
-geoformat_field_type_to_geojson_field_type = {
+recast_geoformat_field_type_to_geojson_field_type = {
     'Binary': str,
     'Date': str,
     'Time': str,
     'DateTime': str,
+}
+
+"""
+
+    "C": Characters, text.
+    "N": Numbers, with or without decimals.
+    "F": Floats (same as "N").
+    "L": Logical, for boolean True/False values.
+    "D": Dates.
+    "M": Memo, has no meaning within a GIS and is part of the xbase spec instead.
+
+"""
+geoformat_field_type_to_shapefile_field_type = {
+    'Integer': 'N',
+    'IntegerList': None,
+    'Real': 'N',
+    'RealList': None,
+    'String': 'C',
+    'StringList': None,
+    'Binary': None,
+    'Date': 'D',
+    'Time': 'D',
+    'DateTime': 'D',
+    'Boolean': 'L'
+}
+
+recast_geoformat_field_type_to_shapefile_field_type = {
+    'IntegerList': str,
+    'RealList': str,
+    'StringList': str,
+    'Binary': str
 }
 
 python_type_to_field_type = {

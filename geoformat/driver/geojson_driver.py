@@ -1,6 +1,6 @@
 import json
 
-from geoformat.conf.fields_variable import geoformat_field_type_to_geojson_field_type
+from geoformat.conf.fields_variable import recast_geoformat_field_type_to_geojson_field_type
 from geoformat.conf.format_data import value_to_iterable_value
 from geoformat.conf.geometry_variable import GEOFORMAT_GEOMETRY_TYPE
 from geoformat.conversion.feature_conversion import features_filter, feature_list_to_geolayer
@@ -89,7 +89,7 @@ def geolayer_to_geojson(geolayer, path, overwrite=False, add_extension=False, in
     fields_metadata = geolayer['metadata'].get('fields', {})
     recast_field_mapping = {}
     for field_name, field_metadata in fields_metadata.items():
-        recast_to_python_type = geoformat_field_type_to_geojson_field_type.get(field_metadata['type'], None)
+        recast_to_python_type = recast_geoformat_field_type_to_geojson_field_type.get(field_metadata['type'], None)
         if recast_to_python_type is not None:
             recast_field_mapping[field_name] = {
                 "recast_value_to_python_type": recast_to_python_type,
