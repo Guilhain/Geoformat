@@ -15,23 +15,41 @@ from tests.data.geolayers import (
 
 )
 
-def check_fields_metadata(geolayer):
+def check_fields_metadata(geolayer, feature_recast=True, field_recast=True):
     # TODO code duplication with geojson driver
     # scan field metadata to check if field must have to be recast
     fields_metadata = geolayer['metadata'].get('fields', {})
     recast_field_mapping = {}
+    recast_field_scan_list = []
     for field_name, field_metadata in fields_metadata.items():
+        # check if field geoformat must be recast in output format
         recast_to_python_type = recast_geoformat_field_type_to_shapefile_field_type.get(field_metadata['type'], None)
+        recast_field_mapping[field_name] = {
+            "recast_value_to_python_type": recast_to_python_type,
+            "recast_value_to_output_type": 'C',
+            "resize_value_width": None,
+            "resize_value_precision": None,
+        }
+        # if recasting is necessary
         if recast_to_python_type is not None:
-            recast_field_mapping[field_name] = {
-                "recast_value_to_python_type": recast_to_python_type,
-                "recast_value_to_output_type": 'C',
-                "resize_value_width": 250,
-                "resize_value_precision": None,
+            if field_recast is True:
+                recast_field_scan_list.append(field_name)
+
+    if recast_field_scan_list:
+        field_scan = features_fields_type_scan(
+            geolayer_or_feature_list=geolayer,
+            field_name_filter=recast_field_scan_list,
+            try_to_force_type=False)
+
+    for field_name in recast_field_scan_list:
+        recast_field_mapping[field_name][]
+        if recast_to_python_type is str:
+            recast_field_mapping[field_name]["resize_value_width"] = field_scan
             }
     print(recast_field_mapping.keys())
 
     return recast_field_mapping
+
 
 def geoformat_feature_to_shapefile_feature(feature, recast_field_mapping):
 

@@ -66,6 +66,14 @@ recast_geoformat_field_type_to_shapefile_field_type = {
     'Binary': str
 }
 
+shapefile_field_type_metadata_need = {
+    'C': ["width"],
+    'N': ["width", "precision"],
+    'F': ["width", "precision"],
+    'L': None,
+    'D': None
+}
+
 python_type_to_field_type = {
     str: 'String',
     (str, list): 'StringList',
