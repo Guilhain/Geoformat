@@ -3,6 +3,8 @@ from geoformat.conf.fields_variable import (
     recast_geoformat_field_type_to_shapefile_field_type
 )
 
+from geoformat.conversion.feature_conversion import features_fields_type_scan
+
 from geoformat.conf.path import path_to_file_path, verify_input_path_is_file
 
 import shapefile
@@ -12,6 +14,43 @@ from tests.data.geolayers import (
     geolayer_geometry_only_all_geometries_type,
 
 )
+
+def check_fields_metadata(geolayer):
+    # TODO code duplication with geojson driver
+    # scan field metadata to check if field must have to be recast
+    fields_metadata = geolayer['metadata'].get('fields', {})
+    recast_field_mapping = {}
+    for field_name, field_metadata in fields_metadata.items():
+        recast_to_python_type = recast_geoformat_field_type_to_shapefile_field_type.get(field_metadata['type'], None)
+        if recast_to_python_type is not None:
+            recast_field_mapping[field_name] = {
+                "recast_value_to_python_type": recast_to_python_type,
+                "recast_value_to_output_type": 'C',
+                "resize_value_width": 250,
+                "resize_value_precision": None,
+            }
+    print(recast_field_mapping.keys())
+
+    return recast_field_mapping
+
+def geoformat_feature_to_shapefile_feature(feature, recast_field_mapping):
+
+    # attributes
+    feature_attributes = feature.get('attributes', {})
+    # recast field if necessary
+    for field_name in recast_field_mapping:
+        print(field_name)
+
+    # geometry
+    feature_geometry = feature.get('geometry', {})
+    if feature_geometry:
+        pass
+    else:
+        shp.null()
+
+
+
+
 
 def geolayer_to_shapefile(geolayer, path, overwrite=False, add_extension=False):
 
@@ -29,20 +68,9 @@ def geolayer_to_shapefile(geolayer, path, overwrite=False, add_extension=False):
     # encode output_path
     output_path = bytes(output_path).decode('utf8')
 
-    # TODO code duplication with geojson driver
-    # scan field metadata to check if field must have to be recast
-    fields_metadata = geolayer['metadata'].get('fields', {})
-    recast_field_mapping = {}
-    for field_name, field_metadata in fields_metadata.items():
-        recast_to_python_type = recast_geoformat_field_type_to_shapefile_field_type.get(field_metadata['type'], None)
-        if recast_to_python_type is not None:
-            recast_field_mapping[field_name] = {
-                "recast_value_to_python_type": recast_to_python_type,
-                "recast_value_to_output_type": 'C',
-                "resize_value_width": None,
-                "resize_value_precision": None,
-            }
-    print(recast_field_mapping.keys())
+    # check fields metadata
+    recast_field_mapping = check_fields_metadata(geolayer=geolayer)
+
 
     # create shapefile
     with shapefile.Writer(output_path) as shp:
@@ -81,17 +109,11 @@ def geolayer_to_shapefile(geolayer, path, overwrite=False, add_extension=False):
         # add feature
         print(len(geolayer['features']))
         for i_feat, feature in geolayer['features'].items():
-            # geometry
-            feature_geometry = feature.get('geometry', {})
-            if feature_geometry:
-                pass
-            else:
-                shp.null()
 
-            # attributes
-            feature_attributes = feature.get('attributes', {})
+            shapefile_feature = geoformat_feature_to_shapefile_feature()
+
+
             feature_shapefile_values = [feature_attributes.get(field_name, None) for field_name in fields_metadata]
-            print(i_feat, feature_shapefile_values)
             shp.record(*feature_shapefile_values)
 
 
