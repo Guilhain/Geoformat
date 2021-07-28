@@ -16,3 +16,6 @@ missing_field = "field : {field_name} does not exists in geolayer"
 
 # non unique value
 non_unique_values = "field : {field_name} contains non-unique values"
+
+# date to str format
+date_format_error = "value must one/or a list of this key 'year' 'month' 'day'  'hour' 'second' 'microsecond'"

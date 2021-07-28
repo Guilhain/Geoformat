@@ -1,4 +1,5 @@
 import datetime
+from geoformat.conversion.datetime_conversion import format_date_to_str_value
 
 geoformat_field_type_to_python_type = {
     'Integer': int,
@@ -54,8 +55,8 @@ geoformat_field_type_to_shapefile_field_type = {
     'StringList': None,
     'Binary': None,
     'Date': 'D',
-    'Time': 'D',
-    'DateTime': 'D',
+    'Time': 'C',
+    'DateTime': 'C',
     'Boolean': 'L'
 }
 
@@ -63,7 +64,11 @@ recast_geoformat_field_type_to_shapefile_field_type = {
     'IntegerList': str,
     'RealList': str,
     'StringList': str,
-    'Binary': str
+    'Binary': str,
+}
+
+shapefile_format_value = {
+    'D': format_date_to_str_value
 }
 
 shapefile_field_type_metadata_need = {
