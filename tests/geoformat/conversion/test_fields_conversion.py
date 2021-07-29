@@ -993,6 +993,7 @@ recast_field_value_parameters = {
     0: {
         "field_value": 456.894,
         "recast_value_to_python_type": int,
+        "recast_value_in_list": False,
         "resize_value_width": None,
         "resize_value_precision": None,
         "return_value": 456
@@ -1000,6 +1001,7 @@ recast_field_value_parameters = {
     1: {
         "field_value": 456.894,
         "recast_value_to_python_type": float,
+        "recast_value_in_list": False,
         "resize_value_width": 5,
         "resize_value_precision": 2,
         "return_value": 456.89
@@ -1007,6 +1009,7 @@ recast_field_value_parameters = {
     2: {
         "field_value": 456.894,
         "recast_value_to_python_type": float,
+        "recast_value_in_list": False,
         "resize_value_width": 5,
         "resize_value_precision": 3,
         "return_value": 456.89
@@ -1014,9 +1017,58 @@ recast_field_value_parameters = {
     3: {
         "field_value": 456.894,
         "recast_value_to_python_type": float,
+        "recast_value_in_list": False,
         "resize_value_width": 4,
         "resize_value_precision": 3,
         "return_value": 456.8
+    },
+    4: {
+        "field_value": [5879, 8557],
+        "recast_value_to_python_type": str,
+        "recast_value_in_list": False,
+        "resize_value_width": None,
+        "resize_value_precision": None,
+        "return_value": '[5879, 8557]'
+    },
+    5: {
+        "field_value": 456.894,
+        "recast_value_to_python_type": int,
+        "recast_value_in_list": True,
+        "resize_value_width": None,
+        "resize_value_precision": None,
+        "return_value": [456]
+    },
+    6: {
+        "field_value": 456.894,
+        "recast_value_to_python_type": float,
+        "recast_value_in_list": True,
+        "resize_value_width": 5,
+        "resize_value_precision": 2,
+        "return_value": [456.89]
+    },
+    7: {
+        "field_value": 456.894,
+        "recast_value_to_python_type": float,
+        "recast_value_in_list": True,
+        "resize_value_width": 5,
+        "resize_value_precision": 3,
+        "return_value": [456.89]
+    },
+    8: {
+        "field_value": 456.894,
+        "recast_value_to_python_type": float,
+        "recast_value_in_list": True,
+        "resize_value_width": 4,
+        "resize_value_precision": 3,
+        "return_value": [456.8]
+    },
+    9: {
+        "field_value": [5879, 8557],
+        "recast_value_to_python_type": str,
+        "recast_value_in_list": True,
+        "resize_value_width": None,
+        "resize_value_precision": None,
+        "return_value": ['5879', '8557']
     }
 }
 
