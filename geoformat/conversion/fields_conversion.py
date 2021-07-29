@@ -75,6 +75,7 @@ def update_field_index(fields_metadata, field_name, new_index):
 def recast_field_value(
     field_value,
     recast_value_to_python_type,
+    recast_value_in_list,
     resize_value_width,
     resize_value_precision
 ):
@@ -83,10 +84,32 @@ def recast_field_value(
 
     :param field_value: field value in feature
     :param recast_value_to_python_type: recast field_value to python type
+    :param recast_value_in_list:
+        - True value that we want to recast is in list [1, 546] to ["1", "546"]
+        - False if value is in list we recast allvalue (list inclue) it is usefull if you want convert a list of data
+        to string like this [1, 546] to "[1, 546]"
     :param resize_value_width: new width for value
     :param resize_value_precision: new precision for value
     :return: recast value
     """
+    feature_field_name_type = type(field_value)
+    if feature_field_name_type == list:
+        # if value in list and output is not in list we have to recast value in str
+        if recast_value_in_list is False:
+            field_value = str(field_value)
+    else:
+        # if result must be in list
+        if recast_value_in_list is True:
+            try:
+                eval_feature_field_name_value = eval(field_value)
+            except (TypeError, NameError, ValueError):
+                eval_feature_field_name_value = [field_value]
+
+            if isinstance(eval_feature_field_name_value, list):
+                field_value = eval_feature_field_name_value
+            else:
+                field_value = [field_value]
+
     # put value in list
     if isinstance(field_value, list):
         field_value_list = field_value
@@ -101,7 +124,10 @@ def recast_field_value(
         if field_value_type == list:
             field_value_list[i_value] = recast_field_value(
                 field_value=field_value,
-                recast_value_to_python_type=recast_value_to_python_type
+                recast_value_to_python_type=recast_value_to_python_type,
+                recast_value_in_list=recast_value_in_list,
+                resize_value_width=resize_value_width,
+                resize_value_precision=resize_value_width
             )
         else:
             # we cannot retype a None value
@@ -273,29 +299,30 @@ def recast_field(
         if 'attributes' in feature:
             if field_name_to_recast in feature['attributes']:
                 feature_field_name_value = feature['attributes'][field_name_to_recast]
-                feature_field_name_type = type(feature_field_name_value)
-
-                if feature_field_name_type == list:
-                    # if value in list and output is not in list we have to recast value in str
-                    if in_list is False:
-                        feature_field_name_value = str(feature_field_name_value)
-                else:
-                    # if result must be in list
-                    if in_list is True:
-                        try:
-                            eval_feature_field_name_value = eval(feature_field_name_value)
-                        except (TypeError, NameError, ValueError):
-                            eval_feature_field_name_value = [feature_field_name_value]
-
-                        if isinstance(eval_feature_field_name_value, list):
-                            feature_field_name_value = eval_feature_field_name_value
-                        else:
-                            feature_field_name_value = [feature_field_name_value]
+                # # TODO put this shit in recast_field_value
+                # feature_field_name_type = type(feature_field_name_value)
+                # if feature_field_name_type == list:
+                #     # if value in list and output is not in list we have to recast value in str
+                #     if in_list is False:
+                #         feature_field_name_value = str(feature_field_name_value)
+                # else:
+                #     # if result must be in list
+                #     if in_list is True:
+                #         try:
+                #             eval_feature_field_name_value = eval(feature_field_name_value)
+                #         except (TypeError, NameError, ValueError):
+                #             eval_feature_field_name_value = [feature_field_name_value]
+                #
+                #         if isinstance(eval_feature_field_name_value, list):
+                #             feature_field_name_value = eval_feature_field_name_value
+                #         else:
+                #             feature_field_name_value = [feature_field_name_value]
 
                 # recast value(s)
                 feature_field_name_value = recast_field_value(
                     field_value=feature_field_name_value,
                     recast_value_to_python_type=recast_to_python_type,
+                    recast_value_in_list=in_list,
                     resize_value_width=resize_width,
                     resize_value_precision=resize_precision
                 )
