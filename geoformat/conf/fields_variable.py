@@ -64,6 +64,8 @@ recast_geoformat_field_type_to_shapefile_field_type = {
     'IntegerList': str,
     'RealList': str,
     'StringList': str,
+    'Time': str,
+    'DateTime': str,
     'Binary': str,
 }
 
