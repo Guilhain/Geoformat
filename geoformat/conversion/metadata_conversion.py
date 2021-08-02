@@ -1,5 +1,5 @@
 from geoformat.conf.format_data import value_to_iterable_value
-from geoformat.conf.fields_variable import python_type_to_field_type
+from geoformat.conf.fields_variable import python_type_to_geoformat_field_type
 
 
 def geometries_scan_to_geometries_metadata(
@@ -26,6 +26,42 @@ def geometries_scan_to_geometries_metadata(
         geometry_metadata = None
 
     return geometry_metadata
+
+
+def determine_width(
+    field_type,
+    field_in_list,
+    field_width_str=None,
+    field_width_float=None,
+    field_width_list=None,
+    max_width=None
+):
+    """
+
+    :param field_type:
+    :param field_in_list:
+    :param field_width_str:
+    :param field_width_float:
+    :param field_width_list:
+    :param max_width:
+    :return:
+    """
+    if field_type == str:
+        field_width = field_width_str
+        # if we transform an list original to str (does not work with StringList type)
+        if field_type is str and field_in_list is False:  # TODO bullshit
+            if field_width_list > field_width_str:
+                field_width = field_width_list
+    # get with and precision for float
+    elif field_type == float:
+        field_width = field_width_float
+    else:
+        field_width = None
+
+    if max_width and field_width > max_width:
+        field_width = max_width
+
+    return field_width
 
 
 def fields_scan_to_fields_metadata(fields_scan):
@@ -84,17 +120,20 @@ def fields_scan_to_fields_metadata(fields_scan):
                 field_type_key = (field_type_key, list)
             # add data in field_metadata_dict
             # get type
-            field_metadata_dict['type'] = python_type_to_field_type[field_type_key]
+            field_metadata_dict['type'] = python_type_to_geoformat_field_type[field_type_key]
             # get width for str
-            if field_type == str:
-                field_metadata_dict['width'] = field_dict['field_width_str']
-                # if we transform an list original to str (does not work with StringList type)
-                if field_type is str and field_dict['field_list'] is False:
-                    if field_dict['field_width_list'] and field_dict['field_width_list'] > field_dict['field_width_str']:
-                        field_metadata_dict['width'] = field_dict['field_width_list']
-            # get with and precision for float
+            field_width = determine_width(
+                field_type=field_type,
+                field_in_list=field_dict['field_list'],
+                field_width_str=field_dict['field_width_str'],
+                field_width_float=field_dict['field_width_float'],
+                field_width_list=field_dict['field_width_list'],
+                max_width=None
+            )
+            if field_width:
+                field_metadata_dict['width'] = field_width
+            # get precision for float
             if field_type == float:
-                field_metadata_dict['width'] = field_dict['field_width_float']
                 field_metadata_dict['precision'] = field_dict['field_precision']
             # get field_index (if require)
             if 'field_index' in field_dict:
