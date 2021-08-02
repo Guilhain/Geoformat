@@ -1,4 +1,4 @@
-def format_date_to_str_value(datetime_value, format=['year', 'month', 'day']):
+def format_datetime_object_to_str_value(datetime_value, format=['year', 'month', 'day']):
     """
     reformat to string value a datetime object you can choose an output pattern with format option parameter.
 
