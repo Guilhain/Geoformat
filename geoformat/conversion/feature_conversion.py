@@ -302,7 +302,7 @@ def features_fields_type_scan(
         if isinstance(field_value, (list, tuple, set)):
             values_in_list = True
             values_list = field_value
-            if field_dict['field_width_list']:
+            if field_dict['field_width_list'] > 0:
                 if len(str(field_value)) > field_dict['field_width_list']:
                     field_dict['field_width_list'] = len(str(field_value))
             else:
@@ -518,7 +518,7 @@ def features_fields_type_scan(
                             "tmp_field_type": set(),
                             "field_type": None,
                             "field_width_str": 0,
-                            "field_width_list": None,
+                            "field_width_list": 0,
                             "field_precision": 0,
                             "none_value": False,
                             "not_none_value": False,
