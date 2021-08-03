@@ -283,10 +283,7 @@ from geoformat_lib.driver.geojson_driver import (
 )
 from geoformat_lib.driver.postgresql_driver import geolayer_to_postgres
 
-# tests
-from tests.test_all import test_all
-
-__version__ = 20210719
+__version__ = 20210720
 
 
 def version(version_value=__version__, verbose=True):
@@ -296,6 +293,3 @@ def version(version_value=__version__, verbose=True):
     else:
         return version_value
 
-
-def test_all_functions():
-    test_all()
