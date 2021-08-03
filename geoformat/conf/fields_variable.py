@@ -70,11 +70,21 @@ recast_geoformat_field_type_to_shapefile_python_field_type = {
     "Binary": str,
 }
 
-shapefile_format_value = {
-    "D": {
-        "function_name": "format_datetime_object_to_str_value",
-        "need_parameters_name": "datetime_value",
-        "default_parameters": {"format": ["year", "month", "day"]},
+shapefile_driver_function_dict = {
+    "create_layer": {
+        "module": "shapefile",
+        "function_name": "Writer",
+        "need_parameters_name": "target",
+        "default_parameters": {"shapeType": None, "autoBalance": False},
+    },
+    "create_feature": {},
+    "format_feature_data":
+        {
+        "D": {
+            "function_name": "format_datetime_object_to_str_value",
+            "need_parameters_name": "datetime_value",
+            "default_parameters": {"format": ["year", "month", "day"]},
+        }
     }
 }
 

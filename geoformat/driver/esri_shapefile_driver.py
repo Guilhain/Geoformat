@@ -5,7 +5,7 @@ import shapefile
 from geoformat.conf.fields_variable import (
     geoformat_field_type_to_shapefile_field_type,
     recast_geoformat_field_type_to_shapefile_python_field_type,
-    shapefile_format_value,
+    shapefile_driver_function_dict,
     python_type_to_geoformat_field_type,
     shapefile_field_type_metadata_need,
     shapefile_max_width
@@ -17,6 +17,52 @@ from geoformat.conversion.metadata_conversion import determine_width
 from tests.data.geolayers import (
     geolayer_attributes_only,
 )
+
+def _get_module(metadata_dict):
+    module = __import__(
+        name=metadata_dict.get('module', "geoformat"),
+        locals=None,
+        globals=None,
+        fromlist=metadata_dict.get('function_name', ()),
+        level=0
+    )
+
+    return module
+
+def _get_function(metadata_dict):
+
+    module = _get_module(metadata_dict)
+    function_name = metadata_dict['function_name']
+    # get function
+    function = getattr(module, function_name)
+
+    return function
+
+
+def import_modules_and_functions(driver_function_dict):
+
+    function_dict = {}
+    #### IMPORT MODULE AND FUNCTION
+    # TO CREATE LAYER
+    create_layer_dict = driver_function_dict.get("create_layer")
+    if create_layer_dict:
+        create_layer_function = _get_function(create_layer_dict)
+        function_dict['create_layer'] = create_layer_dict
+        function_dict['create_layer']['create_layer_function'] = create_layer_function
+    # TO WRITE FEATURE
+    # TO REFORMAT DATA IN FEATURE
+    # load module that contains function
+    reformat_feature_data_dict = driver_function_dict.get("format_feature_data")
+    if reformat_feature_data_dict:
+        function_dict['format_feature_data'] = {}
+        for field_type, reformat_metadata in reformat_feature_data_dict.items():
+            reformat_function = _get_function(reformat_metadata)
+            # add infos in function_dict
+            function_dict[field_type] = reformat_metadata
+            function_dict[field_type]['function'] = reformat_function
+
+    return function_dict
+
 
 def check_fields_metadata(geolayer, feature_recast=True, field_recast=True):
     # scan field metadata to check if field must have to be recast
@@ -71,7 +117,12 @@ def check_fields_metadata(geolayer, feature_recast=True, field_recast=True):
     return recast_field_mapping
 
 
-def geoformat_feature_to_shapefile_feature(feature, shapefile_fields_metadata, recast_field_mapping, shapefile_format_value):
+def geoformat_feature_to_shapefile_feature(
+    feature,
+    shapefile_fields_metadata,
+    recast_field_mapping,
+    shapefile_format_value
+):
 
     output_feature = copy.deepcopy(feature)
     # attributes
@@ -90,22 +141,11 @@ def geoformat_feature_to_shapefile_feature(feature, shapefile_fields_metadata, r
         # TODO put this part outside this function to avoid to reload module for each features
         # reformat data
         if shapefile_format_value:
-            print(shapefile_format_value)
             for field_name, shp_field_metadata in shapefile_fields_metadata.items():
                 reformat_dict_for_field_type = shapefile_format_value.get(shp_field_metadata.get('fieldType'))
                 if reformat_dict_for_field_type:
-                    print(reformat_dict_for_field_type)
-                    # load module that contains function
-                    module = __import__(
-                        name=reformat_dict_for_field_type.get('module', "geoformat"),
-                        locals=None,
-                        globals=None,
-                        fromlist=reformat_dict_for_field_type.get('function_name', ()),
-                        level=0
-                    )
-                    function_name = reformat_dict_for_field_type['function_name']
-                    # get function
-                    reformat_function = getattr(module, function_name)
+                    # get reformat_function
+                    reformat_function = shapefile_format_value["function"]
                     # init parameters
                     parameters = reformat_dict_for_field_type["default_parameters"]
                     # add value to reformat in parameters
@@ -113,7 +153,6 @@ def geoformat_feature_to_shapefile_feature(feature, shapefile_fields_metadata, r
                     # rewrite in feature data with reformat function
                     feature_attributes[field_name] = reformat_function(**parameters)
 
-    print(output_feature)
     # for field_name in feature_attributes:
     #     geoformat_field_type
 
@@ -123,7 +162,16 @@ def geoformat_feature_to_shapefile_feature(feature, shapefile_fields_metadata, r
     return output_feature
 
 
-def geolayer_to_shapefile(geolayer, path, overwrite=False, add_extension=False):
+def geolayer_to_shapefile(
+    geolayer,
+    path,
+    overwrite=False,
+    add_extension=False,
+    driver_parameters=shapefile_driver_function_dict
+):
+
+    # import functions
+    driver_function_dict = import_modules_and_functions(driver_function_dict=driver_parameters)
 
     if add_extension:
         add_extension = '.shp'
@@ -143,7 +191,12 @@ def geolayer_to_shapefile(geolayer, path, overwrite=False, add_extension=False):
     recast_field_mapping = check_fields_metadata(geolayer=geolayer)
 
     # create shapefile
-    with shapefile.Writer(output_path) as shp:
+    create_layer_metadata_dict = driver_function_dict['create_layer']
+    create_layer_function = create_layer_metadata_dict['create_layer_function']
+    create_layer_parameters = create_layer_metadata_dict['default_parameters']
+    create_layer_parameters[create_layer_metadata_dict['need_parameters_name']] = output_path
+    print('create_layer_parameters', create_layer_parameters)
+    with create_layer_function(output_path) as shp:
         default_field = {"id": {"type": 'Integer'}}
         geoformat_fields_metadata = geolayer['metadata'].get('fields', default_field)
         shapefile_fields_metadata = {}
@@ -179,6 +232,8 @@ def geolayer_to_shapefile(geolayer, path, overwrite=False, add_extension=False):
         for field_name, shp_field_metadata in shapefile_fields_metadata.items():
             shp.field(**shp_field_metadata)
 
+
+
         # add feature
         # get geolayer fields metadata
         fields_metadata = geolayer['metadata'].get('fields', None)
@@ -188,7 +243,7 @@ def geolayer_to_shapefile(geolayer, path, overwrite=False, add_extension=False):
                 feature=feature,
                 shapefile_fields_metadata=shapefile_fields_metadata,
                 recast_field_mapping=recast_field_mapping,
-                shapefile_format_value=shapefile_format_value
+                shapefile_format_value=driver_function_dict['format_feature_data']
             )
             if shapefile_feature.get('attributes'):
                 feature_shapefile_values = [shapefile_feature['attributes'].get(field_name, None) for field_name in fields_metadata]
