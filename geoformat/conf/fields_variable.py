@@ -77,7 +77,10 @@ shapefile_driver_function_dict = {
         "need_parameters_name": "target",
         "default_parameters": {"shapeType": None, "autoBalance": False},
     },
-    "create_feature": {},
+    # "write_record": {
+    #     "module": "shapefile",
+    #     "function_name": "Writer.record"
+    # },
     "format_feature_data":
         {
         "D": {
