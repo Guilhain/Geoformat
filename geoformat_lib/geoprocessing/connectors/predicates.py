@@ -4,6 +4,8 @@ from geoformat_lib.geoprocessing.measure.distance import (
 )
 from geoformat_lib.geoprocessing.connectors.operations import segment_to_bbox
 
+from geoformat_lib.conf.decorator import timeit
+
 # predicate return :
 # - a boolean for geometries confrontation
 # - or an information about position between a geometry in relation to another
@@ -88,8 +90,8 @@ def point_intersects_segment(point, segment, tolerance=None):
 
     return intersects_value
 
-
-def point_intersects_bbox(point, bbox):
+@timeit
+def point_intersects_bbox(point, bbox, log_time=None):
     """
     This function send a boolean (true or false) that indicate if a given point intersect a given bbox
 
@@ -106,8 +108,8 @@ def point_intersects_bbox(point, bbox):
 
     return bbox_x_min <= point_x <= bbox_x_max and bbox_y_min <= point_y <= bbox_y_max
 
-
-def segment_intersects_segment(segment_a, segment_b):
+@timeit
+def segment_intersects_segment(segment_a, segment_b, log_time=None):
     """"
     function that return True if two given segment intersects or False if not
 
@@ -173,17 +175,17 @@ def segment_intersects_segment(segment_a, segment_b):
 
     # If segments are parallels
     if ccw_segment_a_1 is False and ccw_segment_a_2 is False and ccw_segment_b_1 is False and ccw_segment_b_2 is False:
-        segment_a_bbox = segment_to_bbox(segment_a)
-        segment_b_bbox = segment_to_bbox(segment_b)
-        return bbox_intersects_bbox(segment_a_bbox, segment_b_bbox)
+        segment_a_bbox = segment_to_bbox(segment_a, log_time=log_time)
+        segment_b_bbox = segment_to_bbox(segment_b, log_time=log_time)
+        return bbox_intersects_bbox(segment_a_bbox, segment_b_bbox, log_time=log_time)
     else:
         if ccw_segment_a_1 != ccw_segment_a_2:
             if ccw_segment_b_1 != ccw_segment_b_2:
                 return True
         return False
 
-
-def segment_intersects_bbox(segment, bbox):
+@timeit
+def segment_intersects_bbox(segment, bbox, log_time=None):
     """
         Output :
             result (boolean) : True or False
@@ -192,11 +194,11 @@ def segment_intersects_bbox(segment, bbox):
     point_end = segment[1]
     (x_min, y_min, x_max, y_max) = bbox
 
-    segment_bbox = segment_to_bbox(segment)
+    segment_bbox = segment_to_bbox(segment, log_time=log_time)
     # the bbox of segment and bbox must intersects
-    if bbox_intersects_bbox(segment_bbox, bbox):
+    if bbox_intersects_bbox(segment_bbox, bbox, log_time=log_time):
         # if begin or end point of segment is on bbox
-        if point_intersects_bbox(point_start, bbox) or point_intersects_bbox(point_end, bbox):
+        if point_intersects_bbox(point_start, bbox, log_time=log_time) or point_intersects_bbox(point_end, bbox, log_time=log_time):
             return True
         # if segment bbox intersect other bbox so segment intersect bbox :)
         else:
@@ -207,14 +209,14 @@ def segment_intersects_bbox(segment, bbox):
             # Each segment is test while result is true
             segments_list = (segment_est, segment_north, segment_west, segment_south)
             for segment_in_list in segments_list:
-                if segment_intersects_segment(segment_in_list, segment):
+                if segment_intersects_segment(segment_in_list, segment, log_time=log_time):
                     return True
             return False
     else:
         return False
 
-
-def bbox_intersects_bbox(bbox_a, bbox_b):
+@timeit
+def bbox_intersects_bbox(bbox_a, bbox_b, log_time=None):
     """
     This function return a Truth Value Testing (True False) that qualifies the rectangle intersection
 

@@ -1,5 +1,5 @@
 from tests.test_all import test_function
-from geoformat_lib.geoprocessing.simplify.visvalingam import visvalingam
+from geoformat_lib.geoprocessing.generalization.visvalingam_whyatt import visvalingam_whyatt
 
 from tests.data.coordinates import (
     point_coordinates,
@@ -8,7 +8,7 @@ from tests.data.coordinates import (
 )
 
 
-visvalingam_parameters = {
+visvalingam_whyatt_parameters = {
     0: {
         'coordinate_list': [[1, 3], [2, 2.3], [3, 1], [4, 2.1], [5, 2.2], [6, 2.1], [7, 1.5], [8, 3.2]],
         'tolerance': 0.59,
@@ -55,7 +55,7 @@ visvalingam_parameters = {
 def test_all():
 
     # visvalingam
-    print(test_function(visvalingam, visvalingam_parameters))
+    print(test_function(visvalingam_whyatt, visvalingam_whyatt_parameters))
 
 if __name__ == '__main__':
     test_all()

@@ -1,6 +1,6 @@
 import geoformat
-from geoformat_lib.geoprocessing.simplify.ramer_douglas_peucker import ramer_douglas_peucker
-from geoformat_lib.geoprocessing.simplify.visvalingam import visvalingam
+from geoformat_lib.geoprocessing.generalization.ramer_douglas_peucker import ramer_douglas_peucker
+from geoformat_lib.geoprocessing.generalization.visvalingam_whyatt import visvalingam_whyatt
 
 
 def func_test_ramer_douglas_peucker():
@@ -73,7 +73,7 @@ def func_test_visvalingam():
             delete_duplicate_following_coordinates=True
         )
         # make ramer douglas peucker simplify
-        simplify_coordinate_list = visvalingam(geometry_coordinate_list_round, 10000000000000000)
+        simplify_coordinate_list = visvalingam_whyatt(geometry_coordinate_list_round, 10000000000000000)
         # create new geometry with simplify coordinates list
         geometry_simplify = {'type':'LineString', 'coordinates':simplify_coordinate_list}
         # create new feature

@@ -1,7 +1,7 @@
 import copy
 
 import geoformat
-from geoformat_lib.geoprocessing.simplify.visvalingam import visvalingam
+from geoformat_lib.geoprocessing.generalization.visvalingam_whyatt import visvalingam_whyatt
 path_ocean_8 = 'data/ocean_zoom_312_8'
 path_ocean_7 = 'data/ocean_zoom_625_7'
 path_ocean_3 = 'data/ocean_zoom_1000_3'
@@ -20,7 +20,7 @@ for path in path_list:
             output_geometry = {'type': 'Polygon', 'coordinates': []}
             if simple_geometry:
                 for line in geometry['coordinates']:
-                    output_geometry['coordinates'].append(visvalingam(coordinate_list=line, tolerance=tolerance_value))
+                    output_geometry['coordinates'].append(visvalingam_whyatt(coordinate_list=line, tolerance=tolerance_value))
                     print(output_geometry)
             new_feature = copy.deepcopy(feature)
             new_feature['geometry'] = output_geometry

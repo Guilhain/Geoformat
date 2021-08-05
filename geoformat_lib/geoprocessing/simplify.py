@@ -1,19 +1,41 @@
-from geoformat_lib.geoprocessing.simplify.ramer_douglas_peucker import ramer_douglas_peucker
+from geoformat_lib.geoprocessing.generalization.ramer_douglas_peucker import ramer_douglas_peucker
+from geoformat_lib.geoprocessing.generalization.visvalingam_whyatt import visvalingam_whyatt
 from geoformat_lib.conversion.geometry_conversion import geometry_to_geometry_collection, multi_geometry_to_single_geometry
-from tests.data.geometries import POINT, MULTIPOINT, MULTIPOLYGON, GEOMETRYCOLLECTION, POLYGON, LINESTRING, MULTILINESTRING, MULTIPOLYGON, loire_geometry
+# from tests.data.geometries import POINT, MULTIPOINT, MULTIPOLYGON, GEOMETRYCOLLECTION, POLYGON, LINESTRING, MULTILINESTRING, MULTIPOLYGON, loire_geometry
 
+from geoformat_lib.conf.decorator import timeit
 
-def simplify(geometry, tolerance):
+@timeit
+def simplify(geometry, tolerance, algo='RDP', log_time=None):
+    """
+
+    algorithm list :
+        RDP : Ramer Douglas Peucker
+        VW : Visvalingam Whyatt
+
+    :param geometry:
+    :param tolerance:
+    :param algo:
+    :return:
+    """
+
+    # init algo
+    if algo == 'RDP':
+        simplify_algorithm = ramer_douglas_peucker
+    elif algo == 'VW':
+        simplify_algorithm = visvalingam_whyatt
+    else:
+        raise Exception('')
 
     input_geometry_type = geometry["type"]
     # transform geometry in geometry_collection collection
-    geometry_collection = geometry_to_geometry_collection(geometry=geometry, bbox=False)
+    geometry_collection = geometry_to_geometry_collection(geometry=geometry, bbox=False, log_time=log_time)
     result_geometry_collection = {"type": 'GeometryCollection', "geometries": []}
     # loop on each geometries
     for geometry_in_collection in geometry_collection['geometries']:
         in_collection_geometry_coordinates = []
         # if geometry_collection is a multi geometry_collection loop on each single geometry_collection
-        for single_geometry in multi_geometry_to_single_geometry(geometry_in_collection, bbox=False):
+        for single_geometry in multi_geometry_to_single_geometry(geometry_in_collection, bbox=False, log_time=log_time):
             # if single geometry_collection is LineString or Polygon we can simplify it
             if single_geometry['type'] in {"LineString", "Polygon"}:
                 # create a basic coordinates list to launch ramer douglas peucker in it
@@ -23,7 +45,7 @@ def simplify(geometry, tolerance):
                 # loop on each coordinates
                 result_coordinates_list = []
                 for coordinates_list in coordinates_list:
-                    result_coordinates = (ramer_douglas_peucker(coordinate_list=coordinates_list, tolerance=tolerance))
+                    result_coordinates = (simplify_algorithm(coordinate_list=coordinates_list, tolerance=tolerance, log_time=log_time))
                     result_coordinates_list.append(result_coordinates)
 
                 if single_geometry['type'] == 'LineString':
@@ -50,9 +72,10 @@ def simplify(geometry, tolerance):
     return output_geometry
 
 
-
-if __name__ == '__main__':
-
-    input_geometry = MULTIPOLYGON
-    print('input ', input_geometry)
-    print('output', simplify(geometry=input_geometry, tolerance=0))
+#
+# if __name__ == '__main__':
+#
+#     input_geometry = MULTIPOLYGON
+#     print('input ', input_geometry)
+#     print('output RDP', simplify(geometry=input_geometry, tolerance=10, algo='RDP'))
+#     print('output VW', simplify(geometry=input_geometry, tolerance=10, algo='VW'))

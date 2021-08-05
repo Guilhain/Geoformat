@@ -2,6 +2,8 @@ from geoformat_lib.geoprocessing.measure.distance import (
     euclidean_distance_point_vs_segment
 )
 
+from geoformat_lib.conf.decorator import timeit
+
 def shoelace_formula(ring_coordinates, absolute_value=True):
     """
     This function give the area of a boundary in the unit of coordinates.
@@ -23,12 +25,12 @@ def shoelace_formula(ring_coordinates, absolute_value=True):
     else:
         return sum(l) / 2
 
-
-def triangle_area(point_a, point_b, point_c):
+@timeit
+def triangle_area(point_a, point_b, point_c, log_time=None):
 
     # segment_a_b
     base = ((point_b[0] - point_a[0]) ** 2 + (point_b[1] - point_a[1]) ** 2) ** 0.5
-    hauteur = euclidean_distance_point_vs_segment(segment=(point_a, point_b), point=point_c)
+    hauteur = euclidean_distance_point_vs_segment(segment=(point_a, point_b), point=point_c, log_time=log_time)
     aire = (hauteur * base) / 2.
 
     return aire

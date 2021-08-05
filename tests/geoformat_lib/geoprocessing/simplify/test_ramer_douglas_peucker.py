@@ -1,5 +1,5 @@
 from tests.test_all import test_function
-from geoformat_lib.geoprocessing.simplify.ramer_douglas_peucker import ramer_douglas_peucker
+from geoformat_lib.geoprocessing.generalization.ramer_douglas_peucker import ramer_douglas_peucker
 
 from tests.data.coordinates import (
     point_coordinates,
