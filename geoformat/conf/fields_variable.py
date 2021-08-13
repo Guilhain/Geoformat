@@ -71,23 +71,34 @@ recast_geoformat_field_type_to_shapefile_python_field_type = {
 }
 
 shapefile_driver_function_dict = {
-    "create_layer": {
-        "module": "shapefile",
-        "function_name": "Writer",
-        "need_parameters_name": "target",
-        "default_parameters": {"shapeType": None, "autoBalance": False},
-    },
-    # "write_record": {
-    #     "module": "shapefile",
-    #     "function_name": "Writer.record"
-    # },
-    "format_feature_data":
-        {
-        "D": {
-            "function_name": "format_datetime_object_to_str_value",
-            "need_parameters_name": "datetime_value",
-            "default_parameters": {"format": ["year", "month", "day"]},
+    "driver_formating": {
+        "geometry_mix_compatibility": {
+
+        },
+        "format_feature_data": {
+            "D": {
+                "function_name": "format_datetime_object_to_str_value",
+                "need_parameters_name": "datetime_value",
+                "default_parameters": {"format": ["year", "month", "day"]},
+            }
         }
+    },
+    "layer_creator": {
+        "create_layer": {
+            "module": "shapefile",
+            "function_name": "Writer",
+            "need_parameters_name": "target",
+            "default_parameters": {"shapeType": None, "autoBalance": False},
+        },
+        "create_field": {
+            "function_name": "field",
+            "method_child_from": "create_layer"
+        },
+        "create_feature_attributes": {
+            "function_name": "record",
+            "need_parameters_name": "recordList",   # we can use recordDict too
+            "method_child_from": "create_layer"
+        },
     }
 }
 

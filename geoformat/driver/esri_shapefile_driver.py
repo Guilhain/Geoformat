@@ -180,7 +180,7 @@ def geolayer_to_shapefile(
 ):
 
     # import functions
-    driver_function_dict = import_modules_and_functions(driver_function_dict=driver_parameters)
+    driver_function_dict = import_modules_and_functions(driver_function_dict=driver_parameters)  # TODO delete this shit
 
     if add_extension:
         add_extension = '.shp'
@@ -199,51 +199,57 @@ def geolayer_to_shapefile(
     # check fields metadata
     recast_field_mapping = check_fields_metadata(geolayer=geolayer)
 
-    # create shapefile
+    # FORMAT FIELD
+    shapefile_fields_metadata = {}
+    default_field = {"id": {"type": 'Integer'}} # TODO PUT IT ON shapefile_driver_function_dict
+    geoformat_fields_metadata = geolayer['metadata'].get('fields', default_field)
+    for field_name in geoformat_fields_metadata:
+        geoformat_field_type = geoformat_fields_metadata[field_name]['type']
+        shapefile_field_type = geoformat_field_type_to_shapefile_field_type.get(geoformat_field_type)
+        shapefile_field_size = geoformat_fields_metadata[field_name].get('width', None)
+        shapefile_field_decimal = geoformat_fields_metadata[field_name].get('precision', None)
+        if field_name in recast_field_mapping:
+            if recast_field_mapping[field_name]['recast_value_to_output_type']:
+                shapefile_field_type = recast_field_mapping[field_name]['recast_value_to_output_type']
+            if recast_field_mapping[field_name]['resize_value_width']:
+                shapefile_field_size = recast_field_mapping[field_name]['resize_value_width']
+            if recast_field_mapping[field_name]['resize_value_precision']:
+                shapefile_field_decimal = recast_field_mapping[field_name]['resize_value_precision']
+
+        # TODO is it overkill ?
+        shapefile_matching_field_variable_dict = {
+            0: 'name',
+            1: 'fieldType',
+            2: 'size',
+            3: 'decimal'
+        }
+        field_metadata_list = [field_name, shapefile_field_type, shapefile_field_size, shapefile_field_decimal]
+        shapefile_field_variable = {}
+        for i_metadata, field_metadata in enumerate(field_metadata_list):
+            if field_metadata:
+                shapefile_field_variable[shapefile_matching_field_variable_dict[i_metadata]] = field_metadata
+
+        # save shapefile field metadata
+        shapefile_fields_metadata[field_name] = shapefile_field_variable
+
+    # CREATE LAYER
     create_layer_metadata_dict = driver_function_dict['create_layer']
     create_layer_function = create_layer_metadata_dict['create_layer_function']
     create_layer_parameters = create_layer_metadata_dict['default_parameters']
     create_layer_parameters[create_layer_metadata_dict['need_parameters_name']] = output_path
     print('create_layer_parameters', create_layer_parameters)
     with create_layer_function(output_path) as layer:
-        default_field = {"id": {"type": 'Integer'}}
-        geoformat_fields_metadata = geolayer['metadata'].get('fields', default_field)
-        shapefile_fields_metadata = {}
-        for field_name in geoformat_fields_metadata:
-            geoformat_field_type = geoformat_fields_metadata[field_name]['type']
-            shapefile_field_type = geoformat_field_type_to_shapefile_field_type.get(geoformat_field_type)
-            shapefile_field_size = geoformat_fields_metadata[field_name].get('width', None)
-            shapefile_field_decimal = geoformat_fields_metadata[field_name].get('precision', None)
-            if field_name in recast_field_mapping:
-                if recast_field_mapping[field_name]['recast_value_to_output_type']:
-                    shapefile_field_type = recast_field_mapping[field_name]['recast_value_to_output_type']
-                if recast_field_mapping[field_name]['resize_value_width']:
-                    shapefile_field_size = recast_field_mapping[field_name]['resize_value_width']
-                if recast_field_mapping[field_name]['resize_value_precision']:
-                    shapefile_field_decimal = recast_field_mapping[field_name]['resize_value_precision']
-            # TODO is it overkill ?
-            shapefile_matching_field_variable_dict = {
-                0: 'name',
-                1: 'fieldType',
-                2: 'size',
-                3: 'decimal'
-            }
-            field_metadata_list = [field_name, shapefile_field_type, shapefile_field_size, shapefile_field_decimal]
-            shapefile_field_variable = {}
-            for i_metadata, field_metadata in enumerate(field_metadata_list):
-                if field_metadata:
-                    shapefile_field_variable[shapefile_matching_field_variable_dict[i_metadata]] = field_metadata
 
-            # save shapefile field metadata
-            shapefile_fields_metadata[field_name] = shapefile_field_variable
+        # CREATE FIELD
+        # test if there is mother class to create field
+        mother_class_for_create_field = driver_parameters["layer_creator"]["create_field"].get("method_child_from")
+        if mother_class_for_create_field:
+            for field_name, shp_field_metadata in shapefile_fields_metadata.items():
+                filed_creator_method_name = driver_parameters["layer_creator"]["create_field"]["function_name"]
+                field_creator_method = getattr(layer, filed_creator_method_name)
+                field_creator_method(**shp_field_metadata)
 
-        # create fields
-        for field_name, shp_field_metadata in shapefile_fields_metadata.items():
-            layer.field(**shp_field_metadata)
-
-
-
-        # add feature
+        # CREATE FEATURE
         # get geolayer fields metadata
         fields_metadata = geolayer['metadata'].get('fields', None)
         for i_feat, feature in geolayer['features'].items():
@@ -256,13 +262,15 @@ def geolayer_to_shapefile(
             )
             if shapefile_feature.get('attributes'):
                 feature_shapefile_values = [shapefile_feature['attributes'].get(field_name, None) for field_name in fields_metadata]
+                print(feature_shapefile_values)
                 # get function to write record
                 # write_feature_function = driver_function_dict["create_feature"]["function"]
                 # shp.record(*feature_shapefile_values)
-                record_methode = getattr(layer, 'record')
+                create_feature_attributes_method_name = driver_parameters['layer_creator']['create_feature_attributes']['function_name']
+                create_feature_attributes_method = getattr(layer, create_feature_attributes_method_name)
                 print('local', locals())
                 print('global', globals())
-                record_methode(*feature_shapefile_values)
+                create_feature_attributes_method(*feature_shapefile_values)
 
             if shapefile_feature.get('geometry'):
                 pass
