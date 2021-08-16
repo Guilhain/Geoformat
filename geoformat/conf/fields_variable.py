@@ -61,19 +61,26 @@ geoformat_field_type_to_shapefile_field_type = {
     "Boolean": "L",
 }
 
-recast_geoformat_field_type_to_shapefile_python_field_type = {
-    "IntegerList": str,
-    "RealList": str,
-    "StringList": str,
-    "Time": str,
-    "DateTime": str,
-    "Binary": str,
-}
-
 shapefile_driver_function_dict = {
     "driver_formating": {
         "geometry_mix_compatibility": {
 
+        },
+        "field_recast": True,
+        "format_field_type": {
+            "IntegerList": str,
+            "RealList": str,
+            "StringList": str,
+            "Time": str,
+            "DateTime": str,
+            "Binary": str,
+        },
+        "field_type_necessary_metadata": {
+            "C": {"width"},
+            "N": {"width", "precision"},
+            "F": {"width", "precision"},
+            "L": None,
+            "D": None,
         },
         "format_feature_data": {
             "D": {
@@ -92,7 +99,13 @@ shapefile_driver_function_dict = {
         },
         "create_field": {
             "function_name": "field",
-            "method_child_from": "create_layer"
+            "method_child_from": "create_layer",
+            "need_parameters_name":  {
+                'name': 'field_name',
+                'fieldType': 'type',
+                'size': "width",
+                'decimal': 'precision'},
+            "default_field": {"id": {"type": 'Integer'}}
         },
         "create_feature_attributes": {
             "function_name": "record",
