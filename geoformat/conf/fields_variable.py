@@ -64,7 +64,13 @@ geoformat_field_type_to_shapefile_field_type = {
 shapefile_driver_function_dict = {
     "driver_formating": {
         "geometry_mix_compatibility": {
-
+            'Point': 'Point',
+            "LineString": 'Linestring',
+            "Polygon": "Polygon",
+            "MultiPoint": "MultiPoint",
+            "MultiLineString": "LineString",
+            "MultiPolygon": "Polygon",
+            "GeometryCollection": "SPLIT_BY_GEOMETRY_TYPE"
         },
         "field_recast": True,
         "format_field_type": {
