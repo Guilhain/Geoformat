@@ -1,13 +1,13 @@
 import geoformat
-from geoformat_lib.geoprocessing.generalization.visvalingam_whyatt import visvalingam_whyatt
-from geoformat_lib.geoprocessing.generalization.ramer_douglas_peucker import ramer_douglas_peucker
-from geoformat_lib.geoprocessing.simplify import simplify
+from geoformat.geoprocessing.generalization.visvalingam_whyatt import visvalingam_whyatt
+from geoformat.geoprocessing.generalization.ramer_douglas_peucker import ramer_douglas_peucker
+from geoformat.geoprocessing.simplify import simplify
 
 from tests.data.geometries import loire_geometry
-from tests.geoformat_lib.geoprocessing.simplify.test_visvalingam_whyatt import visvalingam_whyatt_parameters
-from tests.geoformat_lib.geoprocessing.simplify.test_ramer_douglas_peucker import ramer_douglas_peucker_parameters
+from tests.geoformat.geoprocessing.generalization.test_visvalingam_whyatt import visvalingam_whyatt_parameters
+from tests.geoformat.geoprocessing.generalization.test_ramer_douglas_peucker import ramer_douglas_peucker_parameters
 
-from geoformat_lib.conf.timer import Timer
+from geoformat.conf.timer import Timer
 import time
 
 # # GEOMETRIES DE TEST
@@ -17,7 +17,7 @@ import time
 #     for idx, test_parameters in ramer_douglas_peucker_parameters.items():
 #         coordinate_list = test_parameters['coordinate_list']
 #         tolerance = test_parameters['tolerance']
-#         ramer_douglas_peucker(coordinate_list=coordinate_list, tolerance=tolerance, log_time=rdp_timer)
+#         ramer_douglas_peucker(coordinate_list=coordinate_list, tolerance=tolerance)
 #
 # rdp_timer.print()
 #
@@ -28,7 +28,7 @@ import time
 #     for idx, test_parameters in visvalingam_whyatt_parameters.items():
 #         coordinate_list = test_parameters['coordinate_list']
 #         tolerance = test_parameters['tolerance']
-#         visvalingam_whyatt(coordinate_list=coordinate_list, tolerance=tolerance, log_time=vw_timer)
+#         visvalingam_whyatt(coordinate_list=coordinate_list, tolerance=tolerance)
 #
 # vw_timer.print()
 
@@ -39,7 +39,7 @@ import time
 vw_timer = Timer('perf_test_vw')
 for i in range(100000):
     feature_geometry = loire_geometry
-    simplify(geometry=feature_geometry, tolerance=770000000, algo='VW', log_time=vw_timer)
+    simplify(geometry=feature_geometry, tolerance=770000000, algo='VW')
 
 vw_timer.print()
 
@@ -47,7 +47,7 @@ vw_timer.print()
 rdp_timer = Timer('perf_test_rdp')
 for i in range(100000):
     feature_geometry = loire_geometry
-    simplify(geometry=feature_geometry, tolerance=10000, algo='RDP', log_time=rdp_timer)
+    simplify(geometry=feature_geometry, tolerance=10000, algo='RDP')
 
 rdp_timer.print()
 
@@ -92,7 +92,7 @@ rdp_timer.print()
 # ocean_vw_timer = Timer('perf_ocean_vw')
 # for i_feat, feature in ocean_geolayer['features'].items():
 #     feature_geometry = feature['geometry']
-#     simplify(geometry=feature_geometry, tolerance=10, algo='VW', log_time=ocean_vw_timer)
+#     simplify(geometry=feature_geometry, tolerance=10, algo='VW')
 # ocean_vw_timer.print()
 #
 # print(time.time() - now)
@@ -101,7 +101,7 @@ rdp_timer.print()
 # ocean_rdp_timer = Timer('perf_ocean_rdp')
 # for i_feat, feature in ocean_geolayer['features'].items():
 #     feature_geometry = feature['geometry']
-#     simplify(geometry=feature_geometry, tolerance=10, algo='RDP', log_time=ocean_rdp_timer)
+#     simplify(geometry=feature_geometry, tolerance=10, algo='RDP')
 # ocean_rdp_timer.print()
 #
 # print(time.time()-now)

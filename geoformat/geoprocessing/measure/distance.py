@@ -5,10 +5,8 @@ from geoformat.geoprocessing.geoparameters.lines import (
     crossing_point_from_lines_parameters
 )
 
-from geoformat_lib.conf.decorator import timeit
 
-@timeit
-def euclidean_distance(point_a, point_b, log_time=None):
+def euclidean_distance(point_a, point_b):
     """
     retunn Euclidean distance between two points
 
@@ -34,8 +32,7 @@ def manhattan_distance(point_a, point_b):
     return float(abs(x1 - x2) + abs(y1 - y2))
 
 
-@timeit
-def euclidean_distance_point_vs_segment(point, segment, log_time=None):
+def euclidean_distance_point_vs_segment(point, segment):
     """
     Calculate distance between a point and a segment
 
@@ -54,7 +51,7 @@ def euclidean_distance_point_vs_segment(point, segment, log_time=None):
 
     # if segment is actually a point
     if something == 0:
-        dist = euclidean_distance(point_a=point, point_b=segment[0], log_time=log_time)
+        dist = euclidean_distance(point_a=point, point_b=segment[0])
     else:
         u = ((x3 - x1) * px + (y3 - y1) * py) / float(something)
 

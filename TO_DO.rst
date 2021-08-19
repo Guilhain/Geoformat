@@ -171,7 +171,7 @@ Others ideas
 - add function in MAP_1635_2049 inside script.py
 - create new geolayer skeleton inspire from existing geolayer
 - add ogr layer in ogr_layer_to geolayer [KML / GML/ MAPINFO FILE /  SQL LITE] [may be it's better to create our own driver ?]
-    - test ogr driver (works in progress here : tests/geoformat_lib/driver/ogr)
+    - test ogr driver (works in progress here : tests/geoformat/driver/ogr)
 
 
 - add translation and rotation geometry :

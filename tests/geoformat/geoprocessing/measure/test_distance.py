@@ -79,11 +79,11 @@ euclidean_distance_point_vs_segment_parameters = {
         'segment': ((-5, 4), (5, 4)),
         'return_value': 1.4142135623730951
     },
-    # 4: {
-    #     'point': [23.194, -20.28],
-    #     'segment': [[2.38, 57.322], [2.38, 57.322]],
-    #     'return_value': 80.3448380420298
-    # }
+    4: {
+        'point': [23.194, -20.28],
+        'segment': [[2.38, 57.322], [2.38, 57.322]],
+        'return_value': 80.3448380420298
+    }
 }
 
 point_vs_segment_distance_parameters = {

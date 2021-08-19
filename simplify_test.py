@@ -1,6 +1,6 @@
 import geoformat
-from geoformat_lib.geoprocessing.generalization.ramer_douglas_peucker import ramer_douglas_peucker
-from geoformat_lib.geoprocessing.generalization.visvalingam_whyatt import visvalingam_whyatt
+from geoformat.geoprocessing.generalization.ramer_douglas_peucker import ramer_douglas_peucker
+from geoformat.geoprocessing.generalization.visvalingam_whyatt import visvalingam_whyatt
 
 
 def func_test_ramer_douglas_peucker():

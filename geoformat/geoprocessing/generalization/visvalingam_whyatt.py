@@ -1,6 +1,5 @@
 from geoformat.geoprocessing.measure.area import triangle_area
 
-from geoformat.conf.decorator import timeit
 # - récupère une liste de coordonnées(points) en mètres.
 # - récupère une tolérance (superficie minimale à afficher).
 
@@ -13,8 +12,8 @@ from geoformat.conf.decorator import timeit
 # - cherche la plus petite aire, supprime le deuxième point du triangle et le nombre de points restant.
 # - même chose jusqu'à ce qu'il n'y ait plus rien à simplifier.
 
-@timeit
-def recompute_idx_point_with_low_area(_coordinate_list, _idx, _coordinates_idx_with_low_area, _tolerance, log_time=None):
+
+def recompute_idx_point_with_low_area(_coordinate_list, _idx, _coordinates_idx_with_low_area, _tolerance):
     """
     The aim of this function is to recompute, after a point deletion, triangular area for points after and before
     deleted point if it's possible.
@@ -35,7 +34,7 @@ def recompute_idx_point_with_low_area(_coordinate_list, _idx, _coordinates_idx_w
     # AND we have not yet decide to delete point before
     if _idx >= 2:
         triangle_before_area = triangle_area(point_a=_coordinate_list[_idx - 2], point_b=_coordinate_list[_idx - 1],
-                                             point_c=_coordinate_list[_idx], log_time=log_time)
+                                             point_c=_coordinate_list[_idx])
         if _idx - 1 not in _coordinates_idx_with_low_area:
             if triangle_before_area < _tolerance:
                 _coordinates_idx_with_low_area = _coordinates_idx_with_low_area + [_idx - 1]
@@ -48,14 +47,14 @@ def recompute_idx_point_with_low_area(_coordinate_list, _idx, _coordinates_idx_w
     # if there are enough coordinates to compute triangle after
     if len(_coordinate_list) - 1 >= _idx + 1:
         triangle_after_area = triangle_area(point_a=_coordinate_list[_idx - 1], point_b=_coordinate_list[_idx],
-                                            point_c=_coordinate_list[_idx + 1], log_time=log_time)
+                                            point_c=_coordinate_list[_idx + 1])
         if triangle_after_area < _tolerance:
             _coordinates_idx_with_low_area = _coordinates_idx_with_low_area + [_idx]
 
     return _coordinates_idx_with_low_area
 
-@timeit
-def visvalingam_whyatt(coordinate_list, tolerance, log_time=None):
+
+def visvalingam_whyatt(coordinate_list, tolerance):
     """
     :param coordinate_list:
     :param tolerance:
@@ -79,7 +78,7 @@ def visvalingam_whyatt(coordinate_list, tolerance, log_time=None):
             point_b = point
             point_c = coordinate_list[i_point + 1]
             # area calculation
-            area = triangle_area(point_a, point_b, point_c, log_time=log_time)
+            area = triangle_area(point_a, point_b, point_c)
             if area < tolerance:
                 coordinates_idx_with_low_area.append(i_point)
 
@@ -98,8 +97,7 @@ def visvalingam_whyatt(coordinate_list, tolerance, log_time=None):
                     _coordinate_list=coordinate_list,
                     _idx=idx,
                     _coordinates_idx_with_low_area=coordinates_idx_with_low_area,
-                    _tolerance=tolerance,
-                    log_time=log_time
+                    _tolerance=tolerance
                 )
 
     return coordinate_list

@@ -1,4 +1,6 @@
-from geoformat_lib.conf.decorator import timeit
+from geoformat.conf.decorator import timeit
+
+
 def extent_bbox(bbox, extent):
     """
     Realize ratio enlargement or reduction of a given bbox
@@ -19,8 +21,7 @@ def extent_bbox(bbox, extent):
 
     return x_min, y_min, x_max, y_max
 
-@timeit
-def bbox_union(bbox_a, bbox_b, log_time=None):
+def bbox_union(bbox_a, bbox_b):
     """
     realize union between two given bbox
 
