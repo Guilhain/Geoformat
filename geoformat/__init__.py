@@ -149,6 +149,9 @@ from geoformat.geoprocessing.connectors.predicates import (
     point_position_segment
 )
 
+from geoformat.geoprocessing.generalization.ramer_douglas_peucker import ramer_douglas_peucker
+from geoformat.geoprocessing.generalization.visvalingam_whyatt import visvalingam_whyatt
+
 from geoformat.geoprocessing.geoparameters.bbox import (
     extent_bbox,
     bbox_union,
@@ -198,6 +201,8 @@ from geoformat.geoprocessing.point_on_linestring import (
     point_at_a_distance_on_segment,
     points_on_linestring_distance
 )
+
+from geoformat.geoprocessing.simplify import (simplify)
 
 from geoformat.geoprocessing.split import (
     segment_split_by_point,
@@ -288,6 +293,8 @@ __all__ = (
     [point_intersects_point, point_intersects_segment, point_intersects_bbox, segment_intersects_segment,
      segment_intersects_segment, segment_intersects_bbox, bbox_intersects_bbox, ccw_or_cw_segments,
      point_position_segment] +
+    # geoprocessing.generalization
+    [ramer_douglas_peucker, visvalingam_whyatt] +
     # geoprocessing.geoparameters.bbox
     [extent_bbox, bbox_union, point_bbox_position] +
     # geoprocessing.geoparameters.boundaries
@@ -314,6 +321,8 @@ __all__ = (
     [merge_geometries] +
     # geoprocessing.point_on_linestring
     [point_at_a_distance_on_segment, points_on_linestring_distance] +
+    # geoprocessing.simplify
+    [simplify] +
     # geoprocessing.split
     [segment_split_by_point, linestring_split_by_point] +
     # geoprocessing.union
