@@ -13,7 +13,7 @@ from geoformat.geoprocessing.measure.area import triangle_area
 # - même chose jusqu'à ce qu'il n'y ait plus rien à simplifier.
 
 
-def recompute_idx_point_with_low_area(_coordinate_list, _idx, _coordinates_idx_with_low_area, _tolerance):
+def _recompute_idx_point_with_low_area(_coordinate_list, _idx, _coordinates_idx_with_low_area, _tolerance):
     """
     The aim of this function is to recompute, after a point deletion, triangular area for points after and before
     deleted point if it's possible.
@@ -93,7 +93,7 @@ def visvalingam_whyatt(coordinate_list, tolerance):
                 del coordinate_list[idx]
 
                 # now we have to recalculated area for triangle before and after deleting point (if it's possible)
-                coordinates_idx_with_low_area = recompute_idx_point_with_low_area(
+                coordinates_idx_with_low_area = _recompute_idx_point_with_low_area(
                     _coordinate_list=coordinate_list,
                     _idx=idx,
                     _coordinates_idx_with_low_area=coordinates_idx_with_low_area,
