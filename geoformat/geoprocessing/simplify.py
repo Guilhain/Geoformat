@@ -1,7 +1,6 @@
 from geoformat.geoprocessing.generalization.ramer_douglas_peucker import ramer_douglas_peucker
 from geoformat.geoprocessing.generalization.visvalingam_whyatt import visvalingam_whyatt
 from geoformat.conversion.geometry_conversion import geometry_to_geometry_collection, multi_geometry_to_single_geometry
-# from tests.data.geometries import POINT, MULTIPOINT, MULTIPOLYGON, GEOMETRYCOLLECTION, POLYGON, LINESTRING, MULTILINESTRING, MULTIPOLYGON, loire_geometry
 
 
 def simplify(geometry, tolerance, algo='RDP'):
