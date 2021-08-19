@@ -2,15 +2,15 @@ import types
 from pathlib import Path
 
 module_without_unit_test = {
-    "geoformat_lib/conf/decorator.py",
-    "geoformat_lib/conf/driver_variable.py",
-    "geoformat_lib/conf/error_messages.py",
-    "geoformat_lib/conf/fields_variable.py",
-    "geoformat_lib/conf/geometry_variable.py",
-    "geoformat_lib/conf/timer.py",
-    "geoformat_lib/db/db_request.py",
-    "geoformat_lib/driver/ogr/ogr_driver.py",
-    "geoformat_lib/explore_data/random_geometry.py"
+    "geoformat/conf/decorator.py",
+    "geoformat/conf/driver_variable.py",
+    "geoformat/conf/error_messages.py",
+    "geoformat/conf/fields_variable.py",
+    "geoformat/conf/geometry_variable.py",
+    "geoformat/conf/timer.py",
+    "geoformat/db/db_request.py",
+    "geoformat/driver/ogr/ogr_driver.py",
+    "geoformat/explore_data/random_geometry.py"
 }
 
 deprecated_function = {'clause_where_combination'}
@@ -35,9 +35,9 @@ class GeoformatInspector:
 
     def __init__(self, path='None'):
         self.geoformat_root_path = Path(__file__).parent.parent.parent.joinpath()
-        self.geoformat_lib_dir_path = self.geoformat_root_path.joinpath('geoformat_lib')
+        self.geoformat_lib_dir_path = self.geoformat_root_path.joinpath('geoformat')
         self.tests_dir_path = self.geoformat_root_path.joinpath('tests')
-        self.tests_geoformat_lib_dir = self.geoformat_root_path.joinpath('tests/geoformat_lib')
+        self.tests_geoformat_lib_dir = self.geoformat_root_path.joinpath('tests/geoformat')
 
     def check_tests_structure(self):
         dir_list = iterate_over_directory_in_geoformat_module(p=self.geoformat_lib_dir_path)
@@ -95,7 +95,7 @@ class GeoformatInspector:
                     if relative_path_to_py_path_from_root_path not in module_without_unit_test:
                         relative_py_path = Path(relative_path_to_py_path_from_root_path)
 
-                        # get geoformat_lib functions
+                        # get geoformat functions
                         relative_geoformat_lib_py_path_str_for_import = '.'.join(relative_py_path.parts).replace('.py', '')
                         geoformat_function_to_test_set.update(
                             self.get_objects_in_geoformat_module(

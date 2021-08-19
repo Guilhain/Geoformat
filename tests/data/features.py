@@ -23,7 +23,7 @@ from tests.data.geometries import (
     GEOMETRYCOLLECTION_WKB_HEX_BIG_ENDIAN
 )
 
-from geoformat_lib.conversion.geometry_conversion import geometry_to_wkb
+from geoformat.conversion.geometry_conversion import geometry_to_wkb
 
 date_time_value = datetime.datetime(year=2020, month=3, day=31, hour=11, minute=22, second=10, microsecond=999)
 date_value = date_time_value.date()
