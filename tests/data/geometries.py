@@ -66,7 +66,9 @@ GEOMETRYCOLLECTION = {
         },
     ],
 }
+
 GEOMETRYCOLLECTION_EMPTY = {"type": "GeometryCollection", "geometries": []}
+
 GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES = {
     "type": "GeometryCollection",
     "geometries": [
