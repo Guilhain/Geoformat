@@ -63,14 +63,21 @@ geoformat_field_type_to_shapefile_field_type = {
 
 shapefile_driver_function_dict = {
     "driver_formating": {
-        "geometry_mix_compatibility": {
-            'Point': 'Point',
-            "LineString": 'Linestring',
+        "geometry_mapping": {
+            "Point": 'Point',
+            "LineString": 'LineString',
             "Polygon": "Polygon",
             "MultiPoint": "MultiPoint",
             "MultiLineString": "LineString",
             "MultiPolygon": "Polygon",
             "GeometryCollection": "SPLIT_BY_GEOMETRY_TYPE"
+        },
+        "geometry_type": {
+            None: 0,
+            "Point": 1,
+            "LineString": 3,
+            "Polygon": 5,
+            "MultiPoint": 8,
         },
         "field_recast": True,
         "format_field_type": {
@@ -100,8 +107,8 @@ shapefile_driver_function_dict = {
         "create_layer": {
             "module": "shapefile",
             "function_name": "Writer",
-            "need_parameters_name": "target",
-            "default_parameters": {"shapeType": None, "autoBalance": False},
+            "need_parameters": {"target": "PATH", "shapeType": "OUTPUT_GEOMETRY_TYPE"},
+            "default_parameters": {"autoBalance": False},
         },
         "create_field": {
             "function_name": "field",
