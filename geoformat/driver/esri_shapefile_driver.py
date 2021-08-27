@@ -2,6 +2,7 @@ import copy
 
 import shapefile
 
+import geoformat
 from geoformat.conf.fields_variable import (
     geoformat_field_type_to_shapefile_field_type,
     shapefile_driver_function_dict,
@@ -12,8 +13,10 @@ from geoformat.conf.path import path_to_file_path
 from geoformat.conversion.feature_conversion import features_fields_type_scan
 from geoformat.conversion.fields_conversion import recast_field_value
 from geoformat.conversion.metadata_conversion import determine_width
+from geoformat.conversion.geolayer_conversion import create_geolayer_from_i_feat_list
 from tests.data.geolayers import (
     geolayer_attributes_only,
+    geolayer_geometry_only_all_geometries_type
 )
 
 
@@ -233,9 +236,12 @@ def write_layer(_geolayer, _output_path, _driver_parameters, _output_field_metad
     # create_layer_metadata_dict = driver_function_dict['create_layer']  # TODO DELELE
     create_layer_metadata_dict = _driver_parameters['layer_creator']['create_layer']
     create_layer_function = _get_function(create_layer_metadata_dict)
-    create_layer_parameters = create_layer_metadata_dict['default_parameters']
+    create_layer_parameters = create_layer_metadata_dict['']
+    create_layer_parameters = {**create_layer_parameters,  create_layer_metadata_dict['default_parameters']}
     create_layer_parameters[create_layer_metadata_dict['need_parameters_name']] = _output_path
+    # TODO add geometry type
     print('create_layer_parameters', create_layer_parameters)
+
     with create_layer_function(_output_path) as layer:
 
         # CREATE FIELD
@@ -270,40 +276,90 @@ def write_layer(_geolayer, _output_path, _driver_parameters, _output_field_metad
                 # print('global', globals())
                 create_feature_attributes_method(*feature_shapefile_values)
 
+            # TODO add geometry type
             if shapefile_feature.get('geometry'):
                 pass
             else:
                 layer.null()
 
+def _get_driver_geometry_type_matching_i_feat_and_geometry_type_filter(geolayer, geometry_type_mapping):
 
-def split_geolayer_by_geometry_type(geolayer, geometry_type_mapping):
-
-    geometry_group_dict = {}
-    # for geometry_key, geometry_value in geometry_type_mapping:
-    #     if geometry_value == 'SPLIT_BY_GEOMETRY_TYPE':
-    #         continue
-    #     else:
-    #         if geometry_group_dict.get(geometry_value):
-    #             geometry_group_dict[geometry_value] = []
-
+    driver_geometry_type_matching_i_feat = {}
+    driver_i_feat_geometry_to_filter = {}
+    # loop on each features
     for i_feat, feature in geolayer['features'].items():
         if feature.get('geometry'):
             geometry = feature['geometry']
             geometry_type = geometry['type']
             group_geometry_key = geometry_type_mapping[geometry_type]
+            # put geometry(ies) in a list
             if group_geometry_key == 'SPLIT_BY_GEOMETRY_TYPE':
                 geometry_list = geometry['geometries']
+
             else:
                 geometry_list = [geometry]
-            for geometry_in_list in geometry_list:
-                geometry_in_list_type = geometry_in_list["type"]
-                group_geometry_key = geometry_type_mapping[geometry_in_list_type]
-                if geometry_group_dict.get(group_geometry_key):
-                    geometry_group_dict[group_geometry_key].append(i_feat)
-                else:
-                    geometry_group_dict[group_geometry_key] = [i_feat]
+            # TODO driver_geometry_type_matching_i_feat must be like this :
+            #   { 'Point':  [i_feat: [i_geom, ... , i_geom_i]]  :
+            #   * if there is many i_geom then we have to duplicate feature
+            #   * if i_geom is at None we have to create an empty geometry (in case of empty GeometryCollection)
+            # loop on geometries
+            if geometry_list:
+                for i_geom, geometry_in_list in enumerate(geometry_list):
+                    geometry_in_list_type = geometry_in_list["type"]
+                    group_geometry_key_in_list = geometry_type_mapping[geometry_in_list_type]
+                    if driver_geometry_type_matching_i_feat.get(group_geometry_key_in_list):
+                        driver_geometry_type_matching_i_feat[group_geometry_key_in_list].append(i_feat)
+                    else:
+                        driver_geometry_type_matching_i_feat[group_geometry_key_in_list] = [i_feat]
 
-    # TODO add to create_geolayer_from_i_feat_list feature_filter parameters
+                    i_feat_matching_geom = {'i_feat':i_feat, 'i_geom': i_geom, 'feature_geometry': geometry_in_list}
+                    if driver_i_feat_geometry_to_filter.get(group_geometry_key_in_list):
+                        driver_i_feat_geometry_to_filter[group_geometry_key_in_list].append(i_feat_matching_geom)
+                        # if i_feat in driver_i_feat_geometry_to_filter[group_geometry_key_in_list]:
+                        #     driver_i_feat_geometry_to_filter[group_geometry_key_in_list][i_feat].append(i_geom)
+                        # else:
+                        #     driver_i_feat_geometry_to_filter[group_geometry_key_in_list][i_feat] = [i_geom]
+                    else:
+                        driver_i_feat_geometry_to_filter[group_geometry_key_in_list] = [i_feat_matching_geom]
+            # if no geometries
+            else:
+                pass
+
+    return driver_geometry_type_matching_i_feat , driver_i_feat_geometry_to_filter
+
+
+def split_geolayer_by_geometry_type(geolayer, geometry_type_mapping):
+
+    # TODO clean
+    # TODO what we do for EMPTY GeometryCollection
+    driver_geometry_type_matching_i_feat, driver_i_feat_geometry_to_filter = _get_driver_geometry_type_matching_i_feat_and_geometry_type_filter(geolayer=geolayer, geometry_type_mapping=geometry_type_mapping)
+    # driver_geometry_type_geometry_type_filter
+    print('1', driver_geometry_type_matching_i_feat)
+    # print('2', driver_geometry_type_geometry_type_filter)
+    print('3', driver_i_feat_geometry_to_filter)
+    for driver_geometry_type, geolayer_i_feat_and_i_geom in driver_i_feat_geometry_to_filter.items():
+        # geometry_type_filter = driver_geometry_type_geometry_type_filter[driver_geometry_type]
+        # create geolayer
+        output_geolayer_metadata = copy.deepcopy(geolayer['metadata'])
+        output_geolayer_metadata['geometry_ref']['type'] = driver_geometry_type
+        output_geolayer_metadata['name'] = output_geolayer_metadata['name'] + '_' + driver_geometry_type
+        output_geolayer = {"metadata": output_geolayer_metadata, "features": {}}
+        for i, i_feat_and_i_geom in enumerate(geolayer_i_feat_and_i_geom):
+            # initialize feature
+            feature = {}
+            i_feat = i_feat_and_i_geom['i_feat']
+            feature_geometry = i_feat_and_i_geom['feature_geometry']
+            if feature_geometry:
+                feature['geometry'] = feature_geometry
+            # get attributes
+            feature_attributes = geolayer['features'][i_feat].get('attributes')
+            if feature_attributes:
+                feature['attributes'] = feature_attributes
+
+            # put feature in geolayer
+            output_geolayer['features'][i] = feature
+
+        yield output_geolayer
 
 
 def geolayer_to_shapefile(
@@ -313,9 +369,6 @@ def geolayer_to_shapefile(
     add_extension=False,
     driver_parameters=shapefile_driver_function_dict
 ):
-
-    # verify output path
-    output_path = get_file_path(_geolayer=geolayer, _path=path, _overwrite=overwrite, _add_extension=add_extension)
 
     # check fields metadata and identifies the fields that are to be recast
     output_field_recast_mapping = check_fields_metadata(_geolayer=geolayer, _driver_parameters=driver_parameters)
@@ -329,18 +382,33 @@ def geolayer_to_shapefile(
     print('shapefile_fields_metadata', output_fields_metadata)
 
     # chek geometry compatibility
+    geometry_metadata = geolayer['metadata'].get('geometry_ref')
+    geometry_mapping = driver_parameters['driver_formating'].get('geometry_mapping')
+    if geometry_metadata and geometry_mapping:
+        geolayer_list = split_geolayer_by_geometry_type(
+            geolayer=geolayer,
+            geometry_type_mapping=geometry_mapping
+        )
+    else:
+        geolayer_list = [geolayer]
 
+    for _geolayer in geolayer_list:
+        print(geoformat.print_features_data_table(_geolayer))
 
-    # write layer
-    write_layer(
-        _geolayer=geolayer,
-        _output_path=output_path,
-        _driver_parameters=driver_parameters,
-        _output_field_metadata=output_fields_metadata,
-        _output_field_recast_mapping=output_field_recast_mapping
-    )
+        # verify output path
+        output_path = get_file_path(_geolayer=_geolayer, _path=path, _overwrite=overwrite, _add_extension=add_extension)
+
+        # write layer
+        write_layer(
+            _geolayer=_geolayer,
+            _output_path=output_path,
+            _driver_parameters=driver_parameters,
+            _output_field_metadata=output_fields_metadata,
+            _output_field_recast_mapping=output_field_recast_mapping
+        )
 
 if __name__ == '__main__':
 
     dir_path = 'tests/geoformat/driver/test'
     geolayer_to_shapefile(geolayer=geolayer_attributes_only, path=dir_path)
+    geolayer_to_shapefile(geolayer=geolayer_geometry_only_all_geometries_type, path=dir_path)
