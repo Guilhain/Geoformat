@@ -303,6 +303,36 @@ geometry_to_geometry_collection_parameters = {
         "geometry_type_filter": None,
         "bbox": True,
         "return_value": {'type': 'GeometryCollection', 'geometries': [{'type': 'Polygon', 'coordinates': []}]}
+    },
+    15: {
+        "geometry": POINT,
+        "geometry_type_filter": {'Point'},
+        "bbox": False,
+        "return_value": {'type': 'GeometryCollection', 'geometries': [POINT]}
+    },
+    16: {
+        "geometry": POINT,
+        "geometry_type_filter": {'Point', 'LineString'},
+        "bbox": False,
+        "return_value": {'type': 'GeometryCollection', 'geometries': [POINT]}
+    },
+    17: {
+        "geometry": LINESTRING,
+        "geometry_type_filter": {'Point', 'LineString'},
+        "bbox": False,
+        "return_value": {'type': 'GeometryCollection', 'geometries': [LINESTRING]}
+    },
+    18: {
+        "geometry": LINESTRING_EMPTY,
+        "geometry_type_filter": {'Point', 'LineString'},
+        "bbox": False,
+        "return_value": {'type': 'GeometryCollection', 'geometries': [LINESTRING_EMPTY]}
+    },
+    19: {
+        "geometry": LINESTRING_EMPTY,
+        "geometry_type_filter": {'Point', 'Polygon'},
+        "bbox": False,
+        "return_value": {'type': 'GeometryCollection', 'geometries': []}
     }
 }
 
