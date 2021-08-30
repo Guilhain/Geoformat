@@ -4,6 +4,7 @@ python_inferior_to_3_7_forbidden = "you must have a version of python higher or 
 # driver
 import_ogr_error = "cannot run this function ! Python-gdal library not exists"
 import_psycopg2_error = "cannot run this function ! psycopg2 library not installed"
+geometry_type_does_not_match = "geometry type in geolayer is not "
 
 # path
 path_not_valid = "path : {path} is not valid"

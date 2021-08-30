@@ -10,10 +10,10 @@ from geoformat.conf.fields_variable import (
     shapefile_max_width
 )
 from geoformat.conf.path import path_to_file_path
+from geoformat.conf.error_messages import geometry_type_does_not_match
 from geoformat.conversion.feature_conversion import features_fields_type_scan
 from geoformat.conversion.fields_conversion import recast_field_value
 from geoformat.conversion.metadata_conversion import determine_width
-from geoformat.conversion.geolayer_conversion import create_geolayer_from_i_feat_list
 from tests.data.geolayers import (
     geolayer_attributes_only,
     geolayer_geometry_only_all_geometries_type
@@ -236,9 +236,35 @@ def write_layer(_geolayer, _output_path, _driver_parameters, _output_field_metad
     # create_layer_metadata_dict = driver_function_dict['create_layer']  # TODO DELELE
     create_layer_metadata_dict = _driver_parameters['layer_creator']['create_layer']
     create_layer_function = _get_function(create_layer_metadata_dict)
-    create_layer_parameters = create_layer_metadata_dict['']
-    create_layer_parameters = {**create_layer_parameters,  create_layer_metadata_dict['default_parameters']}
-    create_layer_parameters[create_layer_metadata_dict['need_parameters_name']] = _output_path
+
+    # fill need parameters
+    create_layer_parameters = {}
+    layer_creator_need_parameter = create_layer_metadata_dict.get('need_parameters')
+    if layer_creator_need_parameter:
+        for need_parameter_name, key in create_layer_metadata_dict['need_parameters'].items():
+            print(need_parameter_name, key)
+            if key == 'PATH':
+                key_value = _output_path
+            elif key == 'OUTPUT_GEOMETRY_TYPE':
+                geolayer_geometry_ref = _geolayer['metadata'].get('geometry_ref')
+                if geolayer_geometry_ref:
+                    geolayer_geometry_type = geolayer_geometry_ref['type']
+                    geometry_type_set = set()
+                    for geometry_type in geolayer_geometry_type:
+                        output_geometry_type = _driver_parameters['driver_formating']['geometry_type'][geometry_type]
+                        print(output_geometry_type)
+                        geometry_type_set.update([output_geometry_type])
+                    if len(geometry_type_set) == 1:
+                        key_value = list(geometry_type_set)[0]
+                    else:
+                        raise Exception(geometry_type_does_not_match)
+                else:
+                    key_value = _driver_parameters['driver_formating']['geometry_type'][geolayer_geometry_ref]
+            else:
+                raise
+
+            create_layer_parameters[need_parameter_name] = key_value
+    create_layer_parameters = {**create_layer_metadata_dict['default_parameters'], **create_layer_parameters}
     # TODO add geometry type
     print('create_layer_parameters', create_layer_parameters)
 
@@ -341,7 +367,7 @@ def split_geolayer_by_geometry_type(geolayer, geometry_type_mapping):
         # geometry_type_filter = driver_geometry_type_geometry_type_filter[driver_geometry_type]
         # create geolayer
         output_geolayer_metadata = copy.deepcopy(geolayer['metadata'])
-        output_geolayer_metadata['geometry_ref']['type'] = driver_geometry_type
+        output_geolayer_metadata['geometry_ref']['type'] = {driver_geometry_type}
         output_geolayer_metadata['name'] = output_geolayer_metadata['name'] + '_' + driver_geometry_type
         output_geolayer = {"metadata": output_geolayer_metadata, "features": {}}
         for i, i_feat_and_i_geom in enumerate(geolayer_i_feat_and_i_geom):
