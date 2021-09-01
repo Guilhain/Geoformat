@@ -20,21 +20,34 @@ from tests.data.geolayers import (
 )
 
 
+def _get_module(metadata_dict, locals_var=None):
 
-def _get_module(metadata_dict):
-    module = __import__(
-        name=metadata_dict.get('module', "geoformat"),
-        locals=None,
-        globals=None,
-        fromlist=metadata_dict.get('function_name', ()),
-        level=0
-    )
+    if locals_var is None:
+        locals_var ={}
+    else:
+        print('locals_var', locals_var.keys())
+    module_name = metadata_dict.get('module')
+    # print('module_name', module_name)
+    # print('globals', globals().keys())
+    # print('locals', locals().keys())
+    if module_name in locals_var:
+        module = locals_var[module_name]
+    # if module is string we have to import it
+    else:
+        module = __import__(
+            name=module_name,
+            locals=None,
+            globals=None,
+            fromlist=metadata_dict.get('function_name', ()),
+            level=0
+        )
 
     return module
 
-def _get_function(metadata_dict):
 
-    module = _get_module(metadata_dict)
+def _get_function(metadata_dict, locals_var=None):
+    print('_get_function', metadata_dict)
+    module = _get_module(metadata_dict, locals_var=locals_var)
     function_name = metadata_dict['function_name']
     # get function
     function = getattr(module, function_name)
@@ -67,11 +80,13 @@ def check_fields_metadata(_geolayer, _driver_parameters):
     recast_field_scan_list = []
     for field_name, field_metadata in fields_metadata.items():
         # check if field geoformat must be recast in output format
-        recast_to_python_type = _driver_parameters["driver_formating"]["format_field_type"].get(field_metadata['type'], None)
+        recast_to_python_type = _driver_parameters["driver_formating"]["format_field_type"].get(field_metadata['type'],
+                                                                                                None)
         if recast_to_python_type:
             recast_field_mapping[field_name] = {
                 "recast_value_to_python_type": recast_to_python_type,
-                "recast_value_to_output_type": geoformat_field_type_to_shapefile_field_type[python_type_to_geoformat_field_type[recast_to_python_type]],
+                "recast_value_to_output_type": geoformat_field_type_to_shapefile_field_type[
+                    python_type_to_geoformat_field_type[recast_to_python_type]],
                 "recast_value_in_list": False,
                 "resize_value_width": None,
                 "resize_value_precision": None,
@@ -96,7 +111,8 @@ def check_fields_metadata(_geolayer, _driver_parameters):
             recast_to_python_type = recast_field_name_dict['recast_value_to_python_type']
             recast_to_shapefile_type = recast_field_name_dict['recast_value_to_output_type']
             # get needed metadata
-            output_field_type_metadata_need = _driver_parameters["field_type_necessary_metadata"][recast_to_shapefile_type]
+            output_field_type_metadata_need = _driver_parameters["field_type_necessary_metadata"][
+                recast_to_shapefile_type]
             if 'width' in output_field_type_metadata_need:
                 field_in_list = False
                 if isinstance(recast_to_python_type, tuple):
@@ -117,13 +133,13 @@ def check_fields_metadata(_geolayer, _driver_parameters):
 
 
 def geoformat_feature_to_shapefile_feature(
-    feature,
-    shapefile_fields_metadata,
-    recast_field_mapping,
-    shapefile_format_value,
-    format_output='DICT_FIELD_NAME_VALUE'
+        feature,
+        shapefile_fields_metadata,
+        recast_field_mapping,
+        shapefile_format_value,
+        format_output='DICT_FIELD_NAME_VALUE',
+        locals_var=None
 ):
-
     output_feature = copy.deepcopy(feature)
     # attributes
     feature_attributes = output_feature.get('attributes', {})
@@ -143,7 +159,8 @@ def geoformat_feature_to_shapefile_feature(
                 reformat_dict_for_field_type = shapefile_format_value.get(shp_field_metadata.get('fieldType'))
                 if reformat_dict_for_field_type:
                     # get reformat_function
-                    reformat_function = _get_function(reformat_dict_for_field_type)
+                    print(reformat_dict_for_field_type)
+                    reformat_function = _get_function(reformat_dict_for_field_type, locals_var=locals_var)
                     # init parameters
                     parameters = reformat_dict_for_field_type["default_parameters"]
                     # add value to reformat in parameters
@@ -160,9 +177,7 @@ def geoformat_feature_to_shapefile_feature(
     return output_feature
 
 
-
 def get_file_path(_geolayer, _path, _overwrite, _add_extension):
-
     if _add_extension:
         _add_extension = '.shp'
 
@@ -178,6 +193,7 @@ def get_file_path(_geolayer, _path, _overwrite, _add_extension):
     output_path = bytes(output_path).decode('utf8')
 
     return output_path
+
 
 def format_field_metadata(_geolayer, _driver_parameters, _recast_field_mapping):
     """
@@ -197,7 +213,7 @@ def format_field_metadata(_geolayer, _driver_parameters, _recast_field_mapping):
 
     # make dictionary with output format field type correspondance metadata in it
     shapefile_fields_metadata = {}
-    default_field = {"id": {"type": 'Integer'}} # TODO GET shapefile_driver_function_dict
+    default_field = {"id": {"type": 'Integer'}}  # TODO GET shapefile_driver_function_dict
     geoformat_fields_metadata = _geolayer['metadata'].get('fields', default_field)
     for field_name in geoformat_fields_metadata:
         geoformat_field_type = geoformat_fields_metadata[field_name]['type']
@@ -265,18 +281,42 @@ def write_layer(_geolayer, _output_path, _driver_parameters, _output_field_metad
 
             create_layer_parameters[need_parameter_name] = key_value
     create_layer_parameters = {**create_layer_metadata_dict['default_parameters'], **create_layer_parameters}
-    # TODO add geometry type
     print('create_layer_parameters', create_layer_parameters)
 
-    with create_layer_function(_output_path) as layer:
+    with create_layer_function(**create_layer_parameters) as create_layer:
+        print('globals after with', globals().keys())
+        print('locals after with', locals().keys())
+        # initialize method # TODO optimize this shit (module imported / module as variable / locals() / globals())
+        # field creation
+        field_creator_dict = _driver_parameters["layer_creator"]["create_field"]
+        # method_child_from = field_creator_dict.get('method_child_from', None)
+        # # if field creation module depend to layer
+        # if method_child_from:
+        #     if method_child_from == 'create_layer':
+        #         field_creator_dict['module'] = create_layer
+        #     else:
+        #         raise
+        field_creator_method = _get_function(field_creator_dict, locals_var=locals())
+        # write feature
+
+        # write attributes
+        create_feature_attributes_dict = _driver_parameters['layer_creator']['create_feature_attributes']
+        # method_child_from = field_creator_dict.get('method_child_from', None)
+        # if method_child_from:
+        #     if method_child_from == 'create_layer':
+        #         create_feature_attributes_dict['module'] = create_layer
+        #     else:
+        #         raise
+        create_feature_attributes_method = _get_function(create_feature_attributes_dict, locals_var=locals())
+        # write geometry
 
         # CREATE FIELD
         # test if there is mother class to create field
         mother_class_for_create_field = _driver_parameters["layer_creator"]["create_field"].get("method_child_from")
         if mother_class_for_create_field:
             for field_name, shp_field_metadata in _output_field_metadata.items():
-                filed_creator_method_name = _driver_parameters["layer_creator"]["create_field"]["function_name"]
-                field_creator_method = getattr(layer, filed_creator_method_name)
+                # filed_creator_method_name = _driver_parameters["layer_creator"]["create_field"]["function_name"]
+                # field_creator_method = getattr(layer, filed_creator_method_name)
                 field_creator_method(**shp_field_metadata)
 
         # CREATE FEATURE
@@ -288,28 +328,30 @@ def write_layer(_geolayer, _output_path, _driver_parameters, _output_field_metad
                 feature=feature,
                 shapefile_fields_metadata=_output_field_metadata,
                 recast_field_mapping=_output_field_recast_mapping,
-                shapefile_format_value=_driver_parameters['driver_formating']['format_feature_data']
+                shapefile_format_value=_driver_parameters['driver_formating']['format_feature_data'],
+                locals_var=locals()
             )
             if shapefile_feature.get('attributes'):
-                feature_shapefile_values = [shapefile_feature['attributes'].get(field_name, None) for field_name in fields_metadata]
-                print(feature_shapefile_values)
+                feature_shapefile_values = [shapefile_feature['attributes'].get(field_name, None) for field_name in
+                                            fields_metadata]
+                print('feature_shapefile_values', feature_shapefile_values)
                 # get function to write record
                 # write_feature_function = driver_function_dict["create_feature"]["function"]
                 # shp.record(*feature_shapefile_values)
-                create_feature_attributes_method_name = _driver_parameters['layer_creator']['create_feature_attributes']['function_name']
-                create_feature_attributes_method = getattr(layer, create_feature_attributes_method_name)
-                # print('local', locals())
-                # print('global', globals())
+                # create_feature_attributes_method_name = _driver_parameters['layer_creator']['create_feature_attributes']['function_name']
+                # create_feature_attributes_method_name = _driver_parameters['layer_creator']['create_feature_attributes']['function_name']
+
+                # create_feature_attributes_method = getattr(layer, create_feature_attributes_method_name)
                 create_feature_attributes_method(*feature_shapefile_values)
 
             # TODO add geometry type
             if shapefile_feature.get('geometry'):
                 pass
             else:
-                layer.null()
+                create_layer.null()
+
 
 def _get_driver_geometry_type_matching_i_feat_and_geometry_type_filter(geolayer, geometry_type_mapping):
-
     driver_geometry_type_matching_i_feat = {}
     driver_i_feat_geometry_to_filter = {}
     # loop on each features
@@ -338,7 +380,7 @@ def _get_driver_geometry_type_matching_i_feat_and_geometry_type_filter(geolayer,
                     else:
                         driver_geometry_type_matching_i_feat[group_geometry_key_in_list] = [i_feat]
 
-                    i_feat_matching_geom = {'i_feat':i_feat, 'i_geom': i_geom, 'feature_geometry': geometry_in_list}
+                    i_feat_matching_geom = {'i_feat': i_feat, 'i_geom': i_geom, 'feature_geometry': geometry_in_list}
                     if driver_i_feat_geometry_to_filter.get(group_geometry_key_in_list):
                         driver_i_feat_geometry_to_filter[group_geometry_key_in_list].append(i_feat_matching_geom)
                         # if i_feat in driver_i_feat_geometry_to_filter[group_geometry_key_in_list]:
@@ -351,14 +393,14 @@ def _get_driver_geometry_type_matching_i_feat_and_geometry_type_filter(geolayer,
             else:
                 pass
 
-    return driver_geometry_type_matching_i_feat , driver_i_feat_geometry_to_filter
+    return driver_geometry_type_matching_i_feat, driver_i_feat_geometry_to_filter
 
 
 def split_geolayer_by_geometry_type(geolayer, geometry_type_mapping):
-
     # TODO clean
     # TODO what we do for EMPTY GeometryCollection
-    driver_geometry_type_matching_i_feat, driver_i_feat_geometry_to_filter = _get_driver_geometry_type_matching_i_feat_and_geometry_type_filter(geolayer=geolayer, geometry_type_mapping=geometry_type_mapping)
+    driver_geometry_type_matching_i_feat, driver_i_feat_geometry_to_filter = _get_driver_geometry_type_matching_i_feat_and_geometry_type_filter(
+        geolayer=geolayer, geometry_type_mapping=geometry_type_mapping)
     # driver_geometry_type_geometry_type_filter
     print('1', driver_geometry_type_matching_i_feat)
     # print('2', driver_geometry_type_geometry_type_filter)
@@ -389,13 +431,12 @@ def split_geolayer_by_geometry_type(geolayer, geometry_type_mapping):
 
 
 def geolayer_to_shapefile(
-    geolayer,
-    path,
-    overwrite=False,
-    add_extension=False,
-    driver_parameters=shapefile_driver_function_dict
+        geolayer,
+        path,
+        overwrite=False,
+        add_extension=False,
+        driver_parameters=shapefile_driver_function_dict
 ):
-
     # check fields metadata and identifies the fields that are to be recast
     output_field_recast_mapping = check_fields_metadata(_geolayer=geolayer, _driver_parameters=driver_parameters)
     print('recast_field_mapping', output_field_recast_mapping)
@@ -433,8 +474,8 @@ def geolayer_to_shapefile(
             _output_field_recast_mapping=output_field_recast_mapping
         )
 
-if __name__ == '__main__':
 
+if __name__ == '__main__':
     dir_path = 'tests/geoformat/driver/test'
     geolayer_to_shapefile(geolayer=geolayer_attributes_only, path=dir_path)
     geolayer_to_shapefile(geolayer=geolayer_geometry_only_all_geometries_type, path=dir_path)
