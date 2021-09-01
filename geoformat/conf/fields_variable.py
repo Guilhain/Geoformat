@@ -99,6 +99,7 @@ shapefile_driver_function_dict = {
         },
         "format_feature_data": {
             "D": {
+                "module": "geoformat",
                 "function_name": "format_datetime_object_to_str_value",
                 "need_parameters_name": "datetime_value",
                 "default_parameters": {"format": ["year", "month", "day"]},
@@ -114,6 +115,7 @@ shapefile_driver_function_dict = {
         },
         "create_field": {
             "function_name": "field",
+            "module":  "create_layer",
             "method_child_from": "create_layer",
             "need_parameters_name":  {
                 'name': 'field_name',
@@ -124,6 +126,12 @@ shapefile_driver_function_dict = {
         },
         "create_feature_attributes": {
             "function_name": "record",
+            "module": "create_layer",
+            "need_parameters_name": "recordList",   # we can use recordDict too
+            "method_child_from": "create_layer"
+        },
+        "create_feature_geometry": {
+            "function_name": "shape",
             "need_parameters_name": "recordList",   # we can use recordDict too
             "method_child_from": "create_layer"
         },
