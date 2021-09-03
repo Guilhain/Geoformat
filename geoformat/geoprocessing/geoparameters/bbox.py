@@ -1,5 +1,3 @@
-from geoformat.conf.decorator import timeit
-
 
 def extent_bbox(bbox, extent):
     """

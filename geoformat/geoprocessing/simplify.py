@@ -5,6 +5,7 @@ from geoformat.conversion.geometry_conversion import geometry_to_geometry_collec
 
 def simplify(geometry, tolerance, algo='RDP'):
     """
+    Generalize input geometry to a given tolerance with a specified generalization algorithm.
 
     algorithm list :
         RDP : Ramer Douglas Peucker
@@ -69,10 +70,3 @@ def simplify(geometry, tolerance, algo='RDP'):
     return output_geometry
 
 
-#
-# if __name__ == '__main__':
-#
-#     input_geometry = MULTIPOLYGON
-#     print('input ', input_geometry)
-#     print('output RDP', simplify(geometry=input_geometry, tolerance=10, algo='RDP'))
-#     print('output VW', simplify(geometry=input_geometry, tolerance=10, algo='VW'))
