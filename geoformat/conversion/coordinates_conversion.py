@@ -1,3 +1,5 @@
+import copy
+
 from geoformat.geoprocessing.connectors.operations import (
     coordinates_to_point
 )
@@ -15,10 +17,10 @@ def format_coordinates(
 ):
     """
     This function allow to :
-        - change type of coordinate's storage
+        - reproject coordinates to in_crs to another out_crs
         - round coordinates
         - delete duplicate following coordinates in
-        - reproject coordinates to in_crs to another out_crs
+        - change type of coordinate's storage
 
     :param coordinates_list_tuple: tuple or list containing coordinates
     :param format_to_type: coordinate storage data type (list (by default) or tuple)
@@ -30,29 +32,33 @@ def format_coordinates(
     """
     # TODO add delete duplicated part
     if coordinates_list_tuple:
-        output_coordinates_list_tuple = [None] * len(coordinates_list_tuple)
 
-        # # reproject coordinates (we have to do it before rounding precision)
-        # if in_crs is not None and out_crs is not None and isinstance(coordinates_list_tuple[0], (int, float)):
-            # transformer = Transformer.from_crs(in_crs, out_crs, always_xy=True)
-            # coordinates_list_tuple = list(transformer.transform(*coordinates_list_tuple))
-            # transform_coords = transform(in_crs, out_crs, *coordinates_list_tuple, always_xy=True)
+        output_coordinates_list_tuple = copy.deepcopy(coordinates_list_tuple)
+        point_list = False
+        if isinstance(output_coordinates_list_tuple[0], (float, int)):
+            point_list = True
+            output_coordinates_list_tuple = [output_coordinates_list_tuple]
 
-        # loop on coordinates
-        for i_coord, coordinates in enumerate(coordinates_list_tuple):
-            if isinstance(coordinates, (int, float)):
-                if precision is not None:
-                    coordinates = round(coordinates, precision)
-                coord_tuple = coordinates
-            elif isinstance(coordinates, (list, tuple)):
-                if in_crs is not None and out_crs is not None:
-                    if isinstance(coordinates[0], (list, tuple)):
-                        if isinstance(coordinates[0][0], (int, float)):
-                            # transformer = Transformer.from_crs(in_crs, out_crs, always_xy=True)
-                            x_coords, y_coords = zip(*coordinates)
-                            transform_coords = transform(in_crs, out_crs, x_coords, y_coords, always_xy=True)
-                            coordinates = list(zip(*transform_coords))
-                # here we first format type of storage of coordinates and precision
+        if isinstance(output_coordinates_list_tuple[0][0], (int, float)):
+            # reproject if necessary
+            if in_crs is not None and out_crs is not None:
+                x_coords, y_coords = zip(*output_coordinates_list_tuple)
+                transform_coords = transform(in_crs, out_crs, x_coords, y_coords, always_xy=True)
+                output_coordinates_list_tuple = zip(*transform_coords)
+
+            if precision is not None:
+                # change precision
+                output_coordinates_list_tuple = [[round(xyz, precision) for xyz in coordinates] for coordinates in output_coordinates_list_tuple]
+
+            # FORMAT coordinates storage type
+            # reformat coordinates storage type (list or tuple)
+            if format_to_type:
+                output_coordinates_list_tuple = format_to_type([format_to_type(coordinates) for coordinates in output_coordinates_list_tuple])
+        else:
+
+            output_coordinates_list_tuple = [None] * len(coordinates_list_tuple)
+            # here we first format type of storage of coordinates and precision
+            for i_coord, coordinates in enumerate(coordinates_list_tuple):
                 coord_tuple = format_coordinates(
                     coordinates_list_tuple=coordinates,
                     format_to_type=format_to_type,
@@ -61,11 +67,14 @@ def format_coordinates(
                     in_crs=in_crs,
                     out_crs=out_crs
                 )
-            else:
-                raise TypeError('must be list or tuple containing int or float')
+                output_coordinates_list_tuple[i_coord] = coord_tuple
 
-            # save result
-            output_coordinates_list_tuple[i_coord] = coord_tuple
+            if format_to_type:
+                output_coordinates_list_tuple = format_to_type(output_coordinates_list_tuple)
+
+        # reformat coordinates list to point
+        if point_list is True:
+            output_coordinates_list_tuple = output_coordinates_list_tuple[0]
 
         # DELETE DUPLICATE FOLLOWING COORDINATES
         # in step before if we reformat precision we can create duplicate coordinates then if
@@ -101,16 +110,12 @@ def format_coordinates(
             # retype to tuple if output_coordinates_list_tuple is originaly a tuple
             if retype_to_tuple is True:
                 output_coordinates_list_tuple = tuple(output_coordinates_list_tuple)
-
-        # FORMAT coordinates storage type
-        # reformat coordinates storage type (list or tuple)
-        if format_to_type:
-            output_coordinates_list_tuple = format_to_type(output_coordinates_list_tuple)
     else:
         if format_to_type == list:
             output_coordinates_list_tuple = []
         else:
             output_coordinates_list_tuple = ()
+
 
     return output_coordinates_list_tuple
 
