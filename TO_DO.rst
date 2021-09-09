@@ -68,6 +68,22 @@ DATA OR ATTRIBUTES
         | 'DateTime'    | None     | None      | Optional |
         | 'Boolean'     | None     | None      | Optional |
 
+
+Driver geometry compatibility
+=============
+
+    [[0],[1], [2, 5], [3, 6], [4], [100]],  # 'Esri Shapefile'
+    [[1, 4], [2, 5], [3, 6], [100]],  # TAB 'Mapinfo File'
+    [[1, 4], [2, 5], [3, 6], [100]],  # MIF/MID 'Mapinfo File'
+    [[1, 2, 3, 4, 5, 6, 7, 100]],  # KML
+    [[1, 2, 3, 4, 5, 6, 7, 100]],  # GML
+    [[0, 1, 2, 3, 4, 5, 6, 7, 100]],  # GeoJSON
+    [[1], [2], [3, 6], [4], [5], [100]],  # Geoconcept
+    [[1], [2, 5], [3, 6], [4], [100]],  # FileGDB
+    [[1, 2, 3, 4, 5, 6, 7, 100]],  # SQLite
+    [[1, 2, 3, 4, 5, 6, 7, 100]],  # POSTGRESQL
+    [[1, 2, 3, 4, 5, 6, 7, 100]]   # CSV
+
 Active Branch
 =============
 
