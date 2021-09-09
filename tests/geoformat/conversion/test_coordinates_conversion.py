@@ -261,7 +261,27 @@ format_coordinates_parameters = {
         "out_crs": 3857,
         "return_value": [-12891910.22877, 4472612.69847]
 
-    }
+    },
+    21: {
+        "coordinates_list_tuple": linestring_coordinates,
+        "format_to_type": list,
+        "precision": 2,
+        "delete_duplicate_following_coordinates": False,
+        "in_crs": 4326,
+        "out_crs": 3857,
+        "return_value": [[992858.54, 5528706.26], [993303.82, 5528721.84]]
+
+    },
+    22: {
+        "coordinates_list_tuple": multipolygon_coordinates,
+        "format_to_type": list,
+        "precision": 4,
+        "delete_duplicate_following_coordinates": False,
+        "in_crs": 4326,
+        "out_crs": 3857,
+        "return_value": [[[[420787.6752, 1037591.3966], [-14572834.5397, 169225.477], [3909540.5167, 11838014.6714], [420787.6752, 1037591.3966]]], [[[2580385.7966, -4067808.7298], [-145828.5329, -513737.4541], [379599.4636, 14320673.8981], [2580385.7966, -4067808.7298]]]]
+
+    },
 }
 
 coordinates_to_2d_coordinates_parameters = {

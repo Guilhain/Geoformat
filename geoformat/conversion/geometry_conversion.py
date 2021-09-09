@@ -1122,13 +1122,14 @@ def geometry_to_bbox(geometry):
     return geometry_bbox
 
 
-def reproject_geometry(geometry, in_crs, out_crs):
+def reproject_geometry(geometry, in_crs, out_crs, precision=None):
     """
     Reproject a geometry with an input coordinate reference system to an output coordinate system
 
     :param geometry: input geometry
     :param in_crs: input coordinate reference system
     :param out_crs: output coordinate system
+    :param precision:
     :return: output geometry
     """
 
@@ -1139,6 +1140,7 @@ def reproject_geometry(geometry, in_crs, out_crs):
     for geometry_in_collection in geometry_collection['geometries']:
         reproj_coordinates = format_coordinates(
             coordinates_list_tuple=geometry_in_collection['coordinates'],
+            precision=precision,
             in_crs=in_crs,
             out_crs=out_crs
         )
