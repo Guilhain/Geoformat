@@ -1,14 +1,6 @@
-import geoformat
 from test_all import test_function
 
 from tests.data.geometries import (
-    POINT_paris,
-    MULTIPOINT_paris_tokyo,
-    LINESTRING_loire,
-    MULTILINESTRING_loire_katsuragawa_river,
-    POLYGON_france,
-    MULTIPOLYGON_france_japan,
-    GEOMETRYCOLLECTION_paris_tokyo_loire_katsuragawa_river_france_japan,
     POINT_paris_3857,
     MULTIPOINT_paris_tokyo_3857,
     LINESTRING_loire_3857,
@@ -110,4 +102,4 @@ simplify_parameters = {
 def test_all():
 
     # simplify
-    test_function(simplify, simplify_parameters)
+    print(test_function(simplify, simplify_parameters))
