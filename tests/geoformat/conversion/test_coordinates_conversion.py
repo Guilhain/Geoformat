@@ -23,6 +23,14 @@ from tests.data.coordinates import (
 )
 from test_all import test_function
 
+try:
+    import pyproj
+
+    import_pyproj_success = True
+except ImportError:
+    import_pyproj_success = False
+
+
 format_coordinates_parameters = {
     0: {
         "coordinates_list_tuple": coordinates_with_list,
@@ -350,8 +358,9 @@ coordinates_to_centroid_parameters = {
 
 
 def test_all():
-    # format_coordinates
-    print(test_function(format_coordinates, format_coordinates_parameters))
+    if import_pyproj_success is True:
+        # format_coordinates
+        print(test_function(format_coordinates, format_coordinates_parameters))
 
     # coordinates_to_2d_coordinates
     print(test_function(coordinates_to_2d_coordinates, coordinates_to_2d_coordinates_parameters))
