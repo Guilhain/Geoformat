@@ -29,7 +29,6 @@ def triangle_area(vertex_a, vertex_b, vertex_c):
     """
     This function return triangle's air composed of these three inputs vertex
 
-
     :param vertex_a: first vertex
     :param vertex_b: second vertex
     :param vertex_c: third vertex

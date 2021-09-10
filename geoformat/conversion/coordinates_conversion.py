@@ -4,8 +4,7 @@ from geoformat.geoprocessing.connectors.operations import (
     coordinates_to_point
 )
 
-from pyproj import Transformer, transform
-
+import pyproj
 
 def format_coordinates(
     coordinates_list_tuple,
@@ -43,9 +42,7 @@ def format_coordinates(
             # reproject if necessary
             if in_crs is not None and out_crs is not None:
                 x_coords, y_coords = zip(*output_coordinates_list_tuple)
-                # print(coordinates_list_tuple)
-                # print(x_coords, y_coords)
-                transform_coords = transform(in_crs, out_crs, x_coords, y_coords, always_xy=True)
+                transform_coords = pyproj.transform(in_crs, out_crs, x_coords, y_coords, always_xy=True)
                 output_coordinates_list_tuple = zip(*transform_coords)
 
             if precision is not None:

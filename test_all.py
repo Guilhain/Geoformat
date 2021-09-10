@@ -61,7 +61,6 @@ def test_function(function, test_parameters):
     in_error = []
     test_parameters_copy = copy.deepcopy(test_parameters)
     for id_parameters, parameters in test_parameters_copy.items():
-    # for id_parameters, parameters in test_parameters.items():
         return_value = parameters['return_value']
         del parameters['return_value']
 

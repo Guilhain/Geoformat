@@ -51,21 +51,21 @@ shoelace_formula_parameters = {
 
 triangle_area_parameters = {
     0: {
-        "point_a": (0, 1),
-        "point_b": (1, 0),
-        "point_c": (0, 0),
+        "vertex_a": (0, 1),
+        "vertex_b": (1, 0),
+        "vertex_c": (0, 0),
         "return_value": 0.5000000000000001
     },
     1: {
-        "point_a": [1, 3.5],
-        "point_b": [4, 0.5],
-        "point_c": [5, 4.5],
+        "vertex_a": [1, 3.5],
+        "vertex_b": [4, 0.5],
+        "vertex_c": [5, 4.5],
         "return_value": 7.5
     },
     2: {
-        "point_a": [4, 0.5],
-        "point_b": [5, 4.5],
-        "point_c": [1.5, 5],
+        "vertex_a": [4, 0.5],
+        "vertex_b": [5, 4.5],
+        "vertex_c": [1.5, 5],
         "return_value": 7.250000000000002
     },
 }
