@@ -136,3 +136,6 @@ if __name__ == '__main__':
     # check tests
     inspector.check_tests_structure()
     inspector.check_tests_function()
+
+    # TODO check if function are in geoformat.__init__
+    # TODO check if tested function are in test_all
