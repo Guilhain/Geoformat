@@ -57,14 +57,17 @@ def _recompute_idx_point_with_low_area(_coordinate_list, _idx, _coordinates_idx_
 def visvalingam_whyatt(coordinate_list, tolerance):
     """
     This function is a generalizatio algorithm.
-    It's take a coordinate's list and a tolerance value and return a simplified coordinate's list
+    It's take a coordinate's list and a tolerance value and return a simplified coordinate's list.
+
+    documentation :
         https://en.wikipedia.org/wiki/Visvalingam%E2%80%93Whyatt_algorithm
+        https://bost.ocks.org/mike/simplify/
+
 
     :param coordinate_list: coordinate's list
     :param tolerance: minimum area in coordinates units
     :return: simplified coordinates
     """
-
     # if coordinates_list is not empty and have more than 2 coordinates
     if len(coordinate_list) > 2:
 

@@ -11,10 +11,14 @@ def simplify(geometry, tolerance, algo='RDP'):
         RDP : Ramer Douglas Peucker
         VW : Visvalingam Whyatt
 
-    :param geometry:
-    :param tolerance:
-    :param algo:
-    :return:
+    Compare Rameer Douglas Peucker and Visvalingam Whyatt :
+        http://bl.ocks.org/msbarry/9152218
+        https://martinfleischmann.net/line-simplification-algorithms/
+
+    :param geometry: geometry to generalize.
+    :param tolerance: tolerance threshold for generalization.
+    :param algo: type of algorithm used to make the generalisation (two values allowed RDP or VW).
+    :return: generalized geometry
     """
 
     # init algo
@@ -23,7 +27,8 @@ def simplify(geometry, tolerance, algo='RDP'):
     elif algo == 'VW':
         simplify_algorithm = visvalingam_whyatt
     else:
-        raise Exception('')
+        raise Exception(
+            "You have to choose between two values : 'RDP' (Ramer Douglas Peucker) or 'VW' (Visvalingam Whyatt")
 
     input_geometry_type = geometry["type"]
     # transform geometry in geometry_collection collection
