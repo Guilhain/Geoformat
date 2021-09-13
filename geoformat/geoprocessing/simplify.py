@@ -15,6 +15,8 @@ def simplify(geometry, tolerance, algo='RDP'):
         http://bl.ocks.org/msbarry/9152218
         https://martinfleischmann.net/line-simplification-algorithms/
 
+    To visually test the algorithms one can use: https://mapshaper.org/
+
     :param geometry: geometry to generalize.
     :param tolerance: tolerance threshold for generalization.
     :param algo: type of algorithm used to make the generalisation (two values allowed RDP or VW).
