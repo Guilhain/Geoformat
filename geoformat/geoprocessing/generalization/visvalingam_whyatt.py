@@ -30,7 +30,7 @@ def _recompute_idx_point_with_low_area(_coordinate_list, _idx, _coordinates_idx_
     # TODO rendre possible l'ordre de suppression des points par poids (taille de l'aire) ?
     # TODO usage des sets VS listes (perf-test)
 
-    # if there are anough coordinates to compute triangle after
+    # if there are enough coordinates to compute triangle after
     # AND we have not yet decide to delete point before
     if _idx >= 2:
         triangle_before_area = triangle_area(vertex_a=_coordinate_list[_idx - 2], vertex_b=_coordinate_list[_idx - 1],

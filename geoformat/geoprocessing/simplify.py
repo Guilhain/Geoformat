@@ -65,7 +65,10 @@ def simplify(geometry, tolerance, algo='RDP'):
         if 'Multi' not in geometry_in_collection['type']:
             in_collection_geometry_coordinates = in_collection_geometry_coordinates[0]
 
-        result_geometry_in_collection = {"type": str(geometry_in_collection['type']), "coordinates": in_collection_geometry_coordinates}
+        result_geometry_in_collection = {
+            "type": str(geometry_in_collection['type']),
+            "coordinates": in_collection_geometry_coordinates
+        }
         result_geometry_collection['geometries'].append(result_geometry_in_collection)
 
     # if input geometry is not GeometryCollection we return geometry's original type
