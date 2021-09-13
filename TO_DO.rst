@@ -141,6 +141,16 @@ Clauses
 - i_feat list transform to set (most compatible with combinations and intersections)
 
 
+Simplify
+---------
+- optimize Visvalingam Whyatt :
+    - do not calculate in a first loop all the areas of the triangles with coordinates.
+    - Keep starting loop on reverse coordinate and adapt _recompute_idx_point_with_low_area in consequence (no need to
+    recompute area for point before).
+    - in _recompute_idx_point_with_low_area delete usage of .index search.
+    - For perf-testing use script in /tests/perf/compare_func and try to make a generic function
+
+
 Idea(s)
 ========
 
