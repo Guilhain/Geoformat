@@ -68,6 +68,22 @@ DATA OR ATTRIBUTES
         | 'DateTime'    | None     | None      | Optional |
         | 'Boolean'     | None     | None      | Optional |
 
+
+Driver geometry compatibility
+=============
+
+    [[0],[1], [2, 5], [3, 6], [4], [100]],  # 'Esri Shapefile'
+    [[1, 4], [2, 5], [3, 6], [100]],  # TAB 'Mapinfo File'
+    [[1, 4], [2, 5], [3, 6], [100]],  # MIF/MID 'Mapinfo File'
+    [[1, 2, 3, 4, 5, 6, 7, 100]],  # KML
+    [[1, 2, 3, 4, 5, 6, 7, 100]],  # GML
+    [[0, 1, 2, 3, 4, 5, 6, 7, 100]],  # GeoJSON
+    [[1], [2], [3, 6], [4], [5], [100]],  # Geoconcept
+    [[1], [2, 5], [3, 6], [4], [100]],  # FileGDB
+    [[1, 2, 3, 4, 5, 6, 7, 100]],  # SQLite
+    [[1, 2, 3, 4, 5, 6, 7, 100]],  # POSTGRESQL
+    [[1, 2, 3, 4, 5, 6, 7, 100]]   # CSV
+
 Active Branch
 =============
 
@@ -123,6 +139,16 @@ Clauses
 - Generalise use to value_to_iterable_value and update it for this usage
 - Update clause where and add new tests
 - i_feat list transform to set (most compatible with combinations and intersections)
+
+
+Simplify
+---------
+- optimize Visvalingam Whyatt :
+    - do not calculate in a first loop all the areas of the triangles with coordinates.
+    - Keep starting loop on reverse coordinate and adapt _recompute_idx_point_with_low_area in consequence (no need to
+    recompute area for point before).
+    - in _recompute_idx_point_with_low_area delete usage of .index search.
+    - For perf-testing use script in /tests/perf/compare_func and try to make a generic function
 
 
 Idea(s)

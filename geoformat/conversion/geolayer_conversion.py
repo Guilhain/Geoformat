@@ -125,14 +125,13 @@ def create_geolayer_from_i_feat_list(geolayer, i_feat_list, serialize=False, res
     return new_layer
 
 
-def reproject_geolayer(geolayer, out_crs, in_crs=None, bbox=True):
+def reproject_geolayer(geolayer, out_crs, in_crs=None):
     """
     Reproject geolayer from crs to an other
 
     :param geolayer: input geolayer.
     :param out_crs: new crs.
     :param in_crs:  input geolayer crs (if not present in geolayer metadata).
-    :param bbox: add bbox to geolayer.
     :return:
     """
 
@@ -143,8 +142,6 @@ def reproject_geolayer(geolayer, out_crs, in_crs=None, bbox=True):
     # change metadata
     geolayer['metadata']['geometry_ref']['crs'] = out_crs
 
-    if bbox:
-        geolayer['metadata']['geometry_ref']['extent'] = None
 
     # reproject geometry
     for i_feat in geolayer['features']:
@@ -157,15 +154,7 @@ def reproject_geolayer(geolayer, out_crs, in_crs=None, bbox=True):
                 geometry=feature_geometry,
                 in_crs=in_crs,
                 out_crs=out_crs,
-                bbox_extent=bbox
             )
-            # Update geolayer extent
-            if bbox is True:
-                if geolayer['metadata']['geometry_ref']['extent'] is None:
-                    geolayer['metadata']['geometry_ref']['extent'] = new_geometry['bbox']
-                else:
-                    bbox_extent = geolayer['metadata']['geometry_ref']['extent']
-                    geolayer['metadata']['geometry_ref']['extent'] = bbox_union(bbox_extent, new_geometry['bbox'])
 
             # assign new geometry
             feature['geometry'] = new_geometry

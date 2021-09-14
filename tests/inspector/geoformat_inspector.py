@@ -93,6 +93,7 @@ class GeoformatInspector:
                     relative_path_to_py_path_from_root_path = get_relative_path(path=py_path, origin_path=self.geoformat_root_path)
                     # if path is not in module_without_unit_test
                     if relative_path_to_py_path_from_root_path not in module_without_unit_test:
+
                         relative_py_path = Path(relative_path_to_py_path_from_root_path)
 
                         # get geoformat functions
@@ -135,3 +136,6 @@ if __name__ == '__main__':
     # check tests
     inspector.check_tests_structure()
     inspector.check_tests_function()
+
+    # TODO check if function are in geoformat.__init__
+    # TODO check if tested function are in test_all

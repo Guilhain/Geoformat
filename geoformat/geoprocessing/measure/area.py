@@ -25,11 +25,18 @@ def shoelace_formula(ring_coordinates, absolute_value=True):
         return sum(l) / 2
 
 
-def triangle_area(point_a, point_b, point_c):
+def triangle_area(vertex_a, vertex_b, vertex_c):
+    """
+    This function return triangle's air composed of these three inputs vertex
 
-    # segment_a_b
-    base = ((point_b[0] - point_a[0]) ** 2 + (point_b[1] - point_a[1]) ** 2) ** 0.5
-    hauteur = euclidean_distance_point_vs_segment(segment=(point_a, point_b), point=point_c)
-    aire = (hauteur * base) / 2.
+    :param vertex_a: first vertex
+    :param vertex_b: second vertex
+    :param vertex_c: third vertex
+    :return: triangle area
+    """
 
-    return aire
+    base = ((vertex_b[0] - vertex_a[0]) ** 2 + (vertex_b[1] - vertex_a[1]) ** 2) ** 0.5
+    height = euclidean_distance_point_vs_segment(segment=(vertex_a, vertex_b), point=vertex_c)
+    air = (height * base) / 2.
+
+    return air

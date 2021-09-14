@@ -61,7 +61,6 @@ def test_function(function, test_parameters):
     in_error = []
     test_parameters_copy = copy.deepcopy(test_parameters)
     for id_parameters, parameters in test_parameters_copy.items():
-    # for id_parameters, parameters in test_parameters.items():
         return_value = parameters['return_value']
         del parameters['return_value']
 
@@ -124,6 +123,8 @@ def test_all():
     import tests.geoformat.explore_data.test_print_data
     import tests.geoformat.geoprocessing.connectors.test_operations
     import tests.geoformat.geoprocessing.connectors.test_predicates
+    import tests.geoformat.geoprocessing.generalization.test_ramer_douglas_peucker
+    import tests.geoformat.geoprocessing.generalization.test_visvalingam_whyatt
     import tests.geoformat.geoprocessing.geoparameters.test_bbox
     import tests.geoformat.geoprocessing.geoparameters.test_boundaries
     import tests.geoformat.geoprocessing.geoparameters.test_lines
@@ -136,6 +137,7 @@ def test_all():
     import tests.geoformat.geoprocessing.test_line_merge
     import tests.geoformat.geoprocessing.test_merge_geometries
     import tests.geoformat.geoprocessing.test_point_on_linestring
+    import tests.geoformat.geoprocessing.test_simplify
     import tests.geoformat.geoprocessing.test_split
     import tests.geoformat.geoprocessing.test_union
     import tests.geoformat.index.attributes.test_hash
@@ -162,6 +164,8 @@ def test_all():
     tests.geoformat.explore_data.test_print_data.test_all()
     tests.geoformat.geoprocessing.connectors.test_operations.test_all()
     tests.geoformat.geoprocessing.connectors.test_predicates.test_all()
+    tests.geoformat.geoprocessing.generalization.test_ramer_douglas_peucker.test_all()
+    tests.geoformat.geoprocessing.generalization.test_visvalingam_whyatt.test_all()
     tests.geoformat.geoprocessing.geoparameters.test_bbox.test_all()
     tests.geoformat.geoprocessing.geoparameters.test_boundaries.test_all()
     tests.geoformat.geoprocessing.geoparameters.test_lines.test_all()
@@ -174,6 +178,7 @@ def test_all():
     tests.geoformat.geoprocessing.test_line_merge.test_all()
     tests.geoformat.geoprocessing.test_merge_geometries.test_all()
     tests.geoformat.geoprocessing.test_point_on_linestring.test_all()
+    tests.geoformat.geoprocessing.test_simplify.test_all()
     tests.geoformat.geoprocessing.test_split.test_all()
     tests.geoformat.geoprocessing.test_union.test_all()
     tests.geoformat.index.attributes.test_hash.test_all()

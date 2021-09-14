@@ -623,6 +623,7 @@ def geolayer_to_ogr_layer(
                                             srs=layer_crs,
                                             geom_type=layer_ogr_geom_type)
 
+
         # création des fields (structure du fichier)
         # si l'on souhaite que l'ordre d'apparition des champs soit conservée
         if 'fields' in geolayer['metadata']:

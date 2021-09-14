@@ -7,9 +7,11 @@ try:
 except ImportError:
     import_ogr_success = False
 
+import time
+import geoformat
 
 from geoformat.conversion.bbox_conversion import bbox_extent_to_2d_bbox_extent
-from geoformat.conversion.coordinates_conversion import coordinates_to_2d_coordinates
+from geoformat.conversion.coordinates_conversion import coordinates_to_2d_coordinates, format_coordinates
 
 from geoformat.conf.geometry_variable import GEOMETRY_CODE_TO_GEOMETRY_TYPE
 from geoformat.conversion.bytes_conversion import big_endian_wkb_geometry_type_to_geometry_type, \
@@ -1120,49 +1122,36 @@ def geometry_to_bbox(geometry):
     return geometry_bbox
 
 
-def reproject_geometry(geometry, in_crs, out_crs, bbox_extent=True):
+def reproject_geometry(geometry, in_crs, out_crs, precision=None):
     """
     Reproject a geometry with an input coordinate reference system to an output coordinate system
-
-    * GDAL/OSR dependencie :
-        AssignSpatialReference()
-        ImportFromEPSG()
-        SpatialReference()
-        TransformTo()
-    *
 
     :param geometry: input geometry
     :param in_crs: input coordinate reference system
     :param out_crs: output coordinate system
+    :param precision:
     :return: output geometry
     """
 
-    if import_ogr_success:
-        ogr_geometry = geometry_to_ogr_geometry(geometry)
-        # Assign spatial ref
-        ## Input
-        if isinstance(in_crs, int):
-            in_proj = osr.SpatialReference()
-            in_proj.ImportFromEPSG(in_crs)
-        elif isinstance(in_crs, str):
-            in_proj = osr.SpatialReference(in_crs)
-        else:
-            raise Exception('crs value must be a ESPG code or a  OGC WKT projection')
-
-        ## Output
-        if isinstance(out_crs, int):
-            out_proj = osr.SpatialReference()
-            out_proj.ImportFromEPSG(out_crs)
-        elif isinstance(out_crs, str):
-            out_proj = osr.SpatialReference(out_crs)
-        else:
-            raise Exception('crs value must be a ESPG code or a  OGC WKT projection')
-
-        ogr_geometry.AssignSpatialReference(in_proj)
-        ogr_geometry.TransformTo(out_proj)
-
-        geometry = ogr_geometry_to_geometry(ogr_geometry, bbox=bbox_extent)
-
-        return geometry
+    input_geometry_type = geometry["type"]
+    # transform geometry in geometry_collection collection
+    geometry_collection = geometry_to_geometry_collection(geometry=geometry, bbox=False)
+    # loop on each geometries
+    for geometry_in_collection in geometry_collection['geometries']:
+        reproj_coordinates = format_coordinates(
+            coordinates_list_tuple=geometry_in_collection['coordinates'],
+            precision=precision,
+            in_crs=in_crs,
+            out_crs=out_crs
+        )
+        geometry_in_collection['coordinates'] = reproj_coordinates
+    # if input geometry is not GeometryCollection we return geometry's original type
+    if input_geometry_type != 'GeometryCollection':
+        output_geometry = geometry_collection['geometries'][0]
     else:
-        raise Exception(import_ogr_error)
+        output_geometry = geometry_collection
+
+    return output_geometry
+
+
+

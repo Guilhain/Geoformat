@@ -39,6 +39,10 @@ def euclidean_distance_point_vs_segment(point, segment):
     adapted from : https://stackoverflow.com/questions/849211/shortest-distance-between-a-point-and-a-line-segment
 
     Much more faster than point_vs_segment_distance
+
+    :param point: vertex coordinate
+    :param segment: segment coordinates
+    :return: distance between point and segment
     """
 
     ((x1, y1), (x2, y2)) = segment

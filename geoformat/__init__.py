@@ -178,7 +178,7 @@ from geoformat.geoprocessing.matrix.adjacency import (
     get_neighbor_i_feat
 )
 
-from geoformat.geoprocessing.measure.area import shoelace_formula
+from geoformat.geoprocessing.measure.area import shoelace_formula, triangle_area
 
 from geoformat.geoprocessing.measure.distance import (
     euclidean_distance,
@@ -306,7 +306,7 @@ __all__ = (
     # geoprocession.matrix.adjacency
     [create_adjacency_matrix, get_area_intersecting_neighbors_i_feat, get_neighbor_i_feat] +
     # geoprocessing.measure.area
-    [shoelace_formula] +
+    [shoelace_formula, triangle_area] +
     # geoprocessing.measure.distance
     [euclidean_distance, manhattan_distance, euclidean_distance_point_vs_segment, point_vs_segment_distance] +
     # geoprocessing.measure.length

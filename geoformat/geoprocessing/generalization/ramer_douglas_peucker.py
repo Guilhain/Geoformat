@@ -5,11 +5,14 @@ from geoformat.geoprocessing.measure.distance import (
 
 def ramer_douglas_peucker(coordinate_list, tolerance):
     """
-    TODO perf test => euclidean_distance_point_vs_segment point_vs_segment_distance
+    This function is a generalizatio algorithm.
+    It's take a coordinate's list and a tolerance value and return a simplified coordinate's list
 
-    :param coordinate_list:
-    :param tolerance:
-    :return:
+        https://en.wikipedia.org/wiki/Ramer%E2%80%93Douglas%E2%80%93Peucker_algorithm
+
+    :param coordinate_list: coordinate's list
+    :param tolerance: maximum distance in coordinates units
+    :return: simplified coordinates
     """
 
     # if coordinates_list is not empty and have more than 2 coordinates

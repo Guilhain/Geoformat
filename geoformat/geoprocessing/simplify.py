@@ -5,15 +5,22 @@ from geoformat.conversion.geometry_conversion import geometry_to_geometry_collec
 
 def simplify(geometry, tolerance, algo='RDP'):
     """
+    Generalize input geometry to a given tolerance with a specified generalization algorithm.
 
     algorithm list :
         RDP : Ramer Douglas Peucker
         VW : Visvalingam Whyatt
 
-    :param geometry:
-    :param tolerance:
-    :param algo:
-    :return:
+    Compare Rameer Douglas Peucker and Visvalingam Whyatt :
+        http://bl.ocks.org/msbarry/9152218
+        https://martinfleischmann.net/line-simplification-algorithms/
+
+    To visually test the algorithms one can use: https://mapshaper.org/
+
+    :param geometry: geometry to generalize.
+    :param tolerance: tolerance threshold for generalization.
+    :param algo: type of algorithm used to make the generalisation (two values allowed RDP or VW).
+    :return: generalized geometry
     """
 
     # init algo
@@ -22,7 +29,8 @@ def simplify(geometry, tolerance, algo='RDP'):
     elif algo == 'VW':
         simplify_algorithm = visvalingam_whyatt
     else:
-        raise Exception('')
+        raise Exception(
+            "You have to choose between two values : 'RDP' (Ramer Douglas Peucker) or 'VW' (Visvalingam Whyatt")
 
     input_geometry_type = geometry["type"]
     # transform geometry in geometry_collection collection
@@ -57,7 +65,10 @@ def simplify(geometry, tolerance, algo='RDP'):
         if 'Multi' not in geometry_in_collection['type']:
             in_collection_geometry_coordinates = in_collection_geometry_coordinates[0]
 
-        result_geometry_in_collection = {"type": str(geometry_in_collection['type']), "coordinates": in_collection_geometry_coordinates}
+        result_geometry_in_collection = {
+            "type": str(geometry_in_collection['type']),
+            "coordinates": in_collection_geometry_coordinates
+        }
         result_geometry_collection['geometries'].append(result_geometry_in_collection)
 
     # if input geometry is not GeometryCollection we return geometry's original type
@@ -69,10 +80,3 @@ def simplify(geometry, tolerance, algo='RDP'):
     return output_geometry
 
 
-#
-# if __name__ == '__main__':
-#
-#     input_geometry = MULTIPOLYGON
-#     print('input ', input_geometry)
-#     print('output RDP', simplify(geometry=input_geometry, tolerance=10, algo='RDP'))
-#     print('output VW', simplify(geometry=input_geometry, tolerance=10, algo='VW'))

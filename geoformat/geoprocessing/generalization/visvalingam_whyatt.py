@@ -30,11 +30,11 @@ def _recompute_idx_point_with_low_area(_coordinate_list, _idx, _coordinates_idx_
     # TODO rendre possible l'ordre de suppression des points par poids (taille de l'aire) ?
     # TODO usage des sets VS listes (perf-test)
 
-    # if there are anough coordinates to compute triangle after
+    # if there are enough coordinates to compute triangle after
     # AND we have not yet decide to delete point before
     if _idx >= 2:
-        triangle_before_area = triangle_area(point_a=_coordinate_list[_idx - 2], point_b=_coordinate_list[_idx - 1],
-                                             point_c=_coordinate_list[_idx])
+        triangle_before_area = triangle_area(vertex_a=_coordinate_list[_idx - 2], vertex_b=_coordinate_list[_idx - 1],
+                                             vertex_c=_coordinate_list[_idx])
         if _idx - 1 not in _coordinates_idx_with_low_area:
             if triangle_before_area < _tolerance:
                 _coordinates_idx_with_low_area = _coordinates_idx_with_low_area + [_idx - 1]
@@ -46,8 +46,8 @@ def _recompute_idx_point_with_low_area(_coordinate_list, _idx, _coordinates_idx_
 
     # if there are enough coordinates to compute triangle after
     if len(_coordinate_list) - 1 >= _idx + 1:
-        triangle_after_area = triangle_area(point_a=_coordinate_list[_idx - 1], point_b=_coordinate_list[_idx],
-                                            point_c=_coordinate_list[_idx + 1])
+        triangle_after_area = triangle_area(vertex_a=_coordinate_list[_idx - 1], vertex_b=_coordinate_list[_idx],
+                                            vertex_c=_coordinate_list[_idx + 1])
         if triangle_after_area < _tolerance:
             _coordinates_idx_with_low_area = _coordinates_idx_with_low_area + [_idx]
 
@@ -56,11 +56,18 @@ def _recompute_idx_point_with_low_area(_coordinate_list, _idx, _coordinates_idx_
 
 def visvalingam_whyatt(coordinate_list, tolerance):
     """
-    :param coordinate_list:
-    :param tolerance:
-    :return:
-    """
+    This function is a generalizatio algorithm.
+    It's take a coordinate's list and a tolerance value and return a simplified coordinate's list.
 
+    documentation :
+        https://en.wikipedia.org/wiki/Visvalingam%E2%80%93Whyatt_algorithm
+        https://bost.ocks.org/mike/simplify/
+
+
+    :param coordinate_list: coordinate's list
+    :param tolerance: minimum area in coordinates units
+    :return: simplified coordinates
+    """
     # if coordinates_list is not empty and have more than 2 coordinates
     if len(coordinate_list) > 2:
 
