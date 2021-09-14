@@ -5,26 +5,26 @@ import psycopg2
 
 table_dict = {
     "ocean_0_r17_v18": None,
-    # "ocean_1_r16_v17": None,
-    # "ocean_2_r15_v16": None,
-    # "ocean_3_r14_v15": None,
-    # "ocean_5_r13_v14": None,
-    # "ocean_10_r12_v13": None,
-    # "ocean_20_r11_v12": None,
-    # "ocean_40_r10_v11": None,  ## start here
-    # "ocean_78_r9_v10": None,
-    # "ocean_156_r8_v9": None,
-    # "ocean_312_r7_v8": None,
-    # "ocean_625_r6_v7": None,
-    # "ocean_1250_r5_v6": None,
-    # "ocean_2500_r4_v5": None,
-    # "ocean_5000_r3_v4": None,
-    # "ocean_10000_r2_v3": None,
+    "ocean_1_r16_v17": None,
+    "ocean_2_r15_v16": None,
+    "ocean_3_r14_v15": None,
+    "ocean_5_r13_v14": None,
+    "ocean_10_r12_v13": None,
+    "ocean_20_r11_v12": None,
+    "ocean_40_r10_v11": None,  ## start here
+    "ocean_78_r9_v10": None,
+    "ocean_156_r8_v9": None,
+    "ocean_312_r7_v8": None,
+    "ocean_625_r6_v7": None,
+    "ocean_1250_r5_v6": None,
+    "ocean_2500_r4_v5": None,
+    "ocean_5000_r3_v4": None,
+    "ocean_10000_r2_v3": None,
 }
 
 
 
-extent = (-5009387.0, 10.0, 4031455.0, 10018744.0)
+
 
 def get_geolayer_stats(geolayer):
 
@@ -77,6 +77,7 @@ def get_geolayer_stats(geolayer):
     sum_area = sum(area_list)
     mean_area = sum_area / nb_features
     return {
+        'geolayer_name': geolayer['metadata']['name'],
         'geolayer_bbox': geolayer_bbox,
         'nb_features': float(nb_features),
         'nb_coordinates': float(sum_nb_coordinates),
@@ -146,6 +147,7 @@ def launch_postgresql_simplify(geolayer, cursor, tolerance, algo='st_simplify'):
     time_max_i_feat = None
     simplify_time_min = None
     time_min_i_feat = None
+
     for i, (i_feat, feature) in enumerate(geolayer['features'].items()):
         feature_geometry = feature.get('geometry')
         if feature_geometry:
@@ -217,6 +219,9 @@ if __name__ == '__main__':
     database_connection = psycopg2.connect(conn_string)
     cursor = database_connection.cursor()
 
+    extent = (-10018754.0+10, -5009377.0+10, 5009377.0-10, 15028131.0-10)
+
+
     begin_loop_time = time.time()
     output_features_list = []
     for table_name, value in table_dict.items():
@@ -226,6 +231,7 @@ if __name__ == '__main__':
             layer_id_or_name=table_name,
             bbox_extent=True,
             bbox_filter=extent,
+            feature_limit=None
         )
         print(table_name)
         tolerance_rdp = int(table_name.split('_')[1])
@@ -251,5 +257,6 @@ if __name__ == '__main__':
         output_features_list.append(output_feature)
     print('loop time', time.time() - begin_loop_time)
 output_geolayer = geoformat.feature_list_to_geolayer(feature_list=output_features_list, geolayer_name='simplify_stat')
+print(geoformat.print_features_data_table(geolayer=output_geolayer))
 
-geoformat.geolayer_to_ogr_layer(geolayer=output_geolayer, path='simplify_stat.csv', driver_name='CSV')
+geoformat.geolayer_to_ogr_layer(geolayer=output_geolayer, path='simplify_stat_RDP_VW_simplify_simplifyVW.csv', driver_name='CSV')
