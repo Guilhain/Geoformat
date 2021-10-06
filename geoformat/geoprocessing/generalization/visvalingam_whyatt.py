@@ -108,3 +108,54 @@ def visvalingam_whyatt(coordinate_list, tolerance):
                 )
 
     return coordinate_list
+
+
+def visvalingam_whyatt_2(coordinate_list, tolerance):
+    """
+    This function is a generalization algorithm.
+    It's take a coordinate's list and a tolerance value and return a simplified coordinate's list.
+
+    documentation :
+        https://en.wikipedia.org/wiki/Visvalingam%E2%80%93Whyatt_algorithm
+        https://bost.ocks.org/mike/simplify/
+
+
+    :param coordinate_list: coordinate's list
+    :param tolerance: minimum area in coordinates units
+    :return: simplified coordinates
+    """
+    # if coordinates_list is not empty and have more than 2 coordinates
+    if len(coordinate_list) > 2:
+
+        nb_coordinates = len(coordinate_list)
+        i_point = nb_coordinates - 2  # -2 because we start with the second last point
+        print('nb_points', nb_coordinates)
+        while i_point > 0:
+            print(i_point)
+
+            # get points to compute triangular area
+            point_a = coordinate_list[i_point - 1]
+            point_b = coordinate_list[i_point]
+            point_c = coordinate_list[i_point + 1]
+
+            # area calculation
+            area = triangle_area(point_a, point_b, point_c)
+            if area < tolerance:
+                print('youhou')
+                # delete point
+                del coordinate_list[i_point] # must be speedtested
+                if i_point < len(coordinate_list) - 2:
+                    # recompute new area to after triangle
+                    print('yaha')
+                    # recompute after triangle# same pattern above add a while loop ?
+                    point_after_a = coordinate_list[i_point - 1]
+                    point_after_b = coordinate_list[i_point]
+                    point_after_c = coordinate_list[i_point + 1]
+                    area_after = triangle_area(point_after_a, point_after_b, point_after_c)
+                    if area_after < tolerance:
+                        print('yoho')
+
+            i_point -= 1
+
+    return coordinate_list
+
