@@ -104,3 +104,23 @@ def test_all():
 
 if __name__ == '__main__':
     test_all()
+    iteration = 10000
+    import time
+    now = time.time()
+    for key, parameters in visvalingam_whyatt_parameters.items():
+        del parameters['return_value']
+
+    for key, parameters in visvalingam_whyatt_parameters_2.items():
+        del parameters['return_value']
+
+    for i in range(iteration):
+        # visvalingam
+        for key, parameters in visvalingam_whyatt_parameters.items():
+            visvalingam_whyatt(**parameters)
+    print(time.time()-now)
+    now = time.time()
+    for i in range(iteration):
+        # visvalingam 2
+        for key, parameters in visvalingam_whyatt_parameters_2.items():
+            visvalingam_whyatt_2(**parameters)
+    print(time.time()-now)
