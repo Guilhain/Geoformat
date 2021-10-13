@@ -1,3 +1,5 @@
+import copy
+
 from geoformat.geoprocessing.measure.area import triangle_area
 
 # - récupère une liste de coordonnées(points) en mètres.
@@ -68,6 +70,7 @@ def visvalingam_whyatt(coordinate_list, tolerance):
     :param tolerance: minimum area in coordinates units
     :return: simplified coordinates
     """
+    coordinate_list = list(coordinate_list)
     # if coordinates_list is not empty and have more than 2 coordinates
     if len(coordinate_list) > 2:
 
@@ -124,15 +127,14 @@ def visvalingam_whyatt_2(coordinate_list, tolerance):
     :param tolerance: minimum area in coordinates units
     :return: simplified coordinates
     """
+    coordinate_list = list(coordinate_list)
     # if coordinates_list is not empty and have more than 2 coordinates
     if len(coordinate_list) > 2:
-
         nb_coordinates = len(coordinate_list)
         i_point = nb_coordinates - 2  # -2 because we start with the second last point
-
         while i_point > 0:
+            i_youhou = 0
             if i_point < len(coordinate_list) - 1:
-                i_youhou = 0
                 while triangle_area(
                     vertex_a=coordinate_list[i_point - 1],
                     vertex_b=coordinate_list[i_point],
@@ -145,3 +147,82 @@ def visvalingam_whyatt_2(coordinate_list, tolerance):
             i_point -= 1
 
     return coordinate_list
+
+
+
+def visvalingam_whyatt_3(coordinate_list, tolerance):
+    """
+    This function is a generalization algorithm.
+    It's take a coordinate's list and a tolerance value and return a simplified coordinate's list.
+
+    documentation :
+        https://en.wikipedia.org/wiki/Visvalingam%E2%80%93Whyatt_algorithm
+        https://bost.ocks.org/mike/simplify/
+
+
+    :param coordinate_list: coordinate's list
+    :param tolerance: minimum area in coordinates units
+    :return: simplified coordinates
+    """
+
+    def next_vertex_idx(coordinate_list, i_point, nb_coordinates):
+        if i_point < nb_coordinates - 1:
+            plus_idx = i_point + 1
+
+            while coordinate_list[plus_idx] is None:
+                plus_idx += 1
+
+                if plus_idx >= nb_coordinates:
+                    plus_idx = None
+                    break
+        else:
+            plus_idx = None
+
+        return plus_idx
+
+    coordinate_list = coordinate_list[:]
+    nb_coordinates = len(coordinate_list)
+    # if coordinates_list is not empty and have more than 2 coordinates
+    if nb_coordinates > 2:
+        i_point = nb_coordinates - 2  # -2 because we start with the second last point
+        # next_idx = nb_coordinates - 1  # last point of coordinate list
+        while i_point > 0:
+
+            vertex_a = coordinate_list[i_point - 1]
+            vertex_b = coordinate_list[i_point]
+            next_idx = next_vertex_idx(coordinate_list, i_point, nb_coordinates)
+            vertex_c = coordinate_list[next_idx]
+            it_after_delete_i_point = 0
+            while triangle_area(
+                    vertex_a=vertex_a,
+                    vertex_b=vertex_b,
+                    vertex_c=vertex_c
+            ) < tolerance:
+                # del coordinate_list[i_point]  # must be speedtested
+                # i_point vertex become None
+                if it_after_delete_i_point == 0:
+                    coordinate_list[i_point] = None
+                else:
+                    coordinate_list[after_i_point] = None
+                it_after_delete_i_point += 1
+
+                # check triangle after
+                after_i_point = i_point + it_after_delete_i_point
+                # recompute triangle after deleted i_point vertex
+                vertex_a = coordinate_list[i_point-1]
+                vertex_b = coordinate_list[after_i_point]
+                if vertex_b is None:
+                    break
+                # find next vertex index
+                next_idx = next_vertex_idx(coordinate_list, after_i_point, nb_coordinates)
+                if next_idx is None:
+                    break
+                vertex_c = coordinate_list[next_idx]
+
+            i_point -= 1
+
+    coordinate_list = [coordinate for coordinate in coordinate_list if coordinate]
+    return coordinate_list
+
+
+
