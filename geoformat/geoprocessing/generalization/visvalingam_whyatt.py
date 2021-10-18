@@ -70,7 +70,7 @@ def visvalingam_whyatt(coordinate_list, tolerance):
     :param tolerance: minimum area in coordinates units
     :return: simplified coordinates
     """
-    coordinate_list = list(coordinate_list)
+
     # if coordinates_list is not empty and have more than 2 coordinates
     if len(coordinate_list) > 2:
 
@@ -127,7 +127,6 @@ def visvalingam_whyatt_2(coordinate_list, tolerance):
     :param tolerance: minimum area in coordinates units
     :return: simplified coordinates
     """
-    coordinate_list = list(coordinate_list)
     # if coordinates_list is not empty and have more than 2 coordinates
     if len(coordinate_list) > 2:
         nb_coordinates = len(coordinate_list)
@@ -147,7 +146,6 @@ def visvalingam_whyatt_2(coordinate_list, tolerance):
             i_point -= 1
 
     return coordinate_list
-
 
 
 def visvalingam_whyatt_3(coordinate_list, tolerance):
@@ -180,7 +178,6 @@ def visvalingam_whyatt_3(coordinate_list, tolerance):
 
         return plus_idx
 
-    coordinate_list = coordinate_list[:]
     nb_coordinates = len(coordinate_list)
     # if coordinates_list is not empty and have more than 2 coordinates
     if nb_coordinates > 2:

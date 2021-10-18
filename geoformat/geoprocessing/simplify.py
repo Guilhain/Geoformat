@@ -1,5 +1,5 @@
 from geoformat.geoprocessing.generalization.ramer_douglas_peucker import ramer_douglas_peucker
-from geoformat.geoprocessing.generalization.visvalingam_whyatt import visvalingam_whyatt
+from geoformat.geoprocessing.generalization.visvalingam_whyatt import visvalingam_whyatt, visvalingam_whyatt_2, visvalingam_whyatt_3
 from geoformat.conversion.geometry_conversion import geometry_to_geometry_collection, multi_geometry_to_single_geometry
 
 
@@ -9,7 +9,9 @@ def simplify(geometry, tolerance, algo='RDP'):
 
     algorithm list :
         RDP : Ramer Douglas Peucker
-        VW : Visvalingam Whyatt
+        VW1 : Visvalingam Whyatt
+        VW2 : Visvalingam Whyatt
+        VW3 : Visvalingam Whyatt
 
     Compare Rameer Douglas Peucker and Visvalingam Whyatt :
         http://bl.ocks.org/msbarry/9152218
@@ -26,8 +28,12 @@ def simplify(geometry, tolerance, algo='RDP'):
     # init algo
     if algo == 'RDP':
         simplify_algorithm = ramer_douglas_peucker
-    elif algo == 'VW':
+    elif algo == 'VW1':
         simplify_algorithm = visvalingam_whyatt
+    elif algo == 'VW2':
+        simplify_algorithm = visvalingam_whyatt_2
+    elif algo == 'VW3':
+        simplify_algorithm = visvalingam_whyatt_3
     else:
         raise Exception(
             "You have to choose between two values : 'RDP' (Ramer Douglas Peucker) or 'VW' (Visvalingam Whyatt")
