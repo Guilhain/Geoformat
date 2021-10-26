@@ -176,7 +176,8 @@ def geolayer_to_postgres(
     geometry_column_name='geom',
     overwrite=True,
     constraint_geometry_type=False,
-    consider_width_and_precision=True
+    consider_width_and_precision=True,
+    add_geometry_index=True
 ):
     """
     Convert geolayer to table in postgresql database.
@@ -262,6 +263,19 @@ def geolayer_to_postgres(
             table_name=table_name,
             values=values
         )
+
+        # add geometry index if there is a geometry
+        if add_geometry_index is True and geolayer_geometry_metadata:
+            index_request = '''
+            CREATE INDEX {schema}_{table_name}_{geometry_column_name}_gist_idx
+                ON {schema}.{table_name} USING gist
+                ({geometry_column_name});
+            '''.format(
+                schema=schema,
+                table_name=table_name,
+                geometry_column_name=geometry_column_name,
+            )
+            cursor.execute(index_request)
 
         # end of transaction
         database_connection.commit()
