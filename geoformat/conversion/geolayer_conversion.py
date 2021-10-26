@@ -1,5 +1,6 @@
 import copy
 
+import geoformat
 from geoformat.conf.format_data import value_to_iterable_value
 from geoformat.conversion.geometry_conversion import (
     multi_geometry_to_single_geometry,
@@ -125,7 +126,7 @@ def create_geolayer_from_i_feat_list(geolayer, i_feat_list, serialize=False, res
     return new_layer
 
 
-def reproject_geolayer(geolayer, out_crs, in_crs=None):
+def reproject_geolayer(geolayer, out_crs, in_crs=None, coordinates_precision=None):
     """
     Reproject geolayer from crs to an other
 
@@ -154,10 +155,27 @@ def reproject_geolayer(geolayer, out_crs, in_crs=None):
                 geometry=feature_geometry,
                 in_crs=in_crs,
                 out_crs=out_crs,
+                precision=coordinates_precision
             )
 
             # assign new geometry
             feature['geometry'] = new_geometry
+
+    extent = geolayer['metadata']['geometry_ref'].get('extent')
+    if extent:
+        x_min, y_min = geoformat.format_coordinates(
+            coordinates_list_tuple=[extent[0], extent[1]],
+            precision=coordinates_precision,
+            in_crs=in_crs,
+            out_crs=out_crs
+        )
+        x_max, y_max = geoformat.format_coordinates(
+            coordinates_list_tuple=[extent[2], extent[3]],
+            precision=coordinates_precision,
+            in_crs=in_crs,
+            out_crs=out_crs
+        )
+        geolayer['metadata']['geometry_ref']['extent'] = x_min, y_min, x_max, y_max
 
 
     return geolayer
