@@ -62,7 +62,7 @@ def update_field_index(fields_metadata, field_name, new_index):
                                 output_fields_metadata[field_name_in_metadata]['index'] += 1
                 else:
                     raise Exception('new index filed name cannot be superior to {nb_fields}'.format(
-                        nb_fields=len(output_fields_metadata)-1))
+                        nb_fields=len(output_fields_metadata) - 1))
             else:
                 raise Exception('new index for field name {field_name} must be superior or equal than 0'.format(
                     field_name=field_name))
@@ -73,10 +73,10 @@ def update_field_index(fields_metadata, field_name, new_index):
 
 
 def recast_field_value(
-    field_value,
-    recast_value_to_python_type,
-    resize_value_width,
-    resize_value_precision
+        field_value,
+        recast_value_to_python_type,
+        resize_value_width,
+        resize_value_precision
 ):
     """
     Recast a typed value (field_value) to another typed (recast_to_type) value.
@@ -119,7 +119,18 @@ def recast_field_value(
                         # recast bytes to hexadecimal string
                         field_value = field_value.hex()
                     # recast date, time datetime value
-                    elif recast_value_to_python_type in {datetime.date, datetime.time, datetime.datetime} and field_value_type is str:
+                    elif recast_value_to_python_type in {datetime.date, datetime.time,
+                                                         datetime.datetime} and field_value_type in {datetime.date,
+                                                                                                     datetime.time,
+                                                                                                     datetime.datetime}:
+                        if recast_value_to_python_type is datetime.date:
+                            field_value = field_value.date()
+                        elif recast_value_to_python_type is datetime.time:
+                            field_value = field_value.time()
+                        else:
+                            field_value = field_value.datetime()
+                    elif recast_value_to_python_type in {datetime.date, datetime.time,
+                                                         datetime.datetime} and field_value_type is str:
                         if sys.version_info >= (3, 7):
                             field_value = recast_value_to_python_type.fromisoformat(field_value)
                         else:
@@ -134,11 +145,10 @@ def recast_field_value(
                     elif recast_value_to_python_type is bool and field_value_type is str and field_value.upper() == 'FALSE':
                         field_value = False
                     # recast str None value
-                    if field_value_type is str and field_value == '':
+                    elif field_value_type is str and field_value == '':
                         field_value = None
                     else:
                         try:
-                            print(field_value, field_value_type, recast_value_to_python_type)
                             field_value = recast_value_to_python_type(field_value)
                         except ValueError:
                             raise ValueError('value : {field_value} is not compatible with '
@@ -298,6 +308,7 @@ def recast_field(
                             feature_field_name_value = [feature_field_name_value]
 
                 # recast value(s)
+                print(feature_field_name_value, recast_to_python_type, resize_width, resize_precision)
                 feature_field_name_value = recast_field_value(
                     field_value=feature_field_name_value,
                     recast_value_to_python_type=recast_to_python_type,
@@ -352,6 +363,7 @@ def drop_field(geolayer, field_name_to_drop):
 
     return geolayer
 
+
 if __name__ == '__main__':
     from tests.data.geolayers import (
         geolayer_attributes_only
@@ -361,6 +373,7 @@ if __name__ == '__main__':
         date_value,
         time_value
     )
+
     # param = {
     # "geolayer_to_recast": geolayer_attributes_only,
     # "field_name_to_recast": 'field_datetime',
@@ -373,8 +386,8 @@ if __name__ == '__main__':
     # recast_field(**param)
 
     param = {
-        "field_value": date_time_value,
-        "recast_value_to_python_type": datetime.date,
+        "field_value": datetime.date(2020, 3, 31),
+        "recast_value_to_python_type": datetime.datetime,
         "resize_value_width": None,
         "resize_value_precision": None,
     }
