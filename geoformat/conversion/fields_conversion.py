@@ -120,16 +120,6 @@ def recast_field_value(
                         field_value = field_value.hex()
                     # recast date, time datetime value
                     elif recast_value_to_python_type in {datetime.date, datetime.time,
-                                                         datetime.datetime} and field_value_type in {datetime.date,
-                                                                                                     datetime.time,
-                                                                                                     datetime.datetime}:
-                        if recast_value_to_python_type is datetime.date:
-                            field_value = field_value.date()
-                        elif recast_value_to_python_type is datetime.time:
-                            field_value = field_value.time()
-                        else:
-                            field_value = field_value.datetime()
-                    elif recast_value_to_python_type in {datetime.date, datetime.time,
                                                          datetime.datetime} and field_value_type is str:
                         if sys.version_info >= (3, 7):
                             field_value = recast_value_to_python_type.fromisoformat(field_value)
@@ -308,7 +298,6 @@ def recast_field(
                             feature_field_name_value = [feature_field_name_value]
 
                 # recast value(s)
-                print(feature_field_name_value, recast_to_python_type, resize_width, resize_precision)
                 feature_field_name_value = recast_field_value(
                     field_value=feature_field_name_value,
                     recast_value_to_python_type=recast_to_python_type,

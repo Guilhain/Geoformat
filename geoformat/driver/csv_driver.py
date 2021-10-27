@@ -5,6 +5,20 @@ from geoformat.conf.path import verify_input_path_is_file
 from geoformat.conversion.feature_conversion import feature_list_to_geolayer
 
 
+def from_csv_get_features_list(csv_reader, header):
+    for i_row, row in enumerate(csv_reader):
+        if i_row == 0:
+            if header is True:
+                field_name_list = list(row)
+                continue
+            else:
+                field_name_list = ['field_{}'.format(i_field) for i_field in range(len(row))]
+
+        feature = {}
+        feature['attributes'] = {field_name: row[i_field] for i_field, field_name in enumerate(field_name_list)}
+        yield feature
+
+
 def csv_to_geolayer(
         path,
         delimiter=',',
@@ -19,15 +33,9 @@ def csv_to_geolayer(
     p = verify_input_path_is_file(path)
 
     with open(p, 'r') as csv_file:
-        raw_feature_list = list(csv.reader(csv_file, delimiter=delimiter))
-        if header is True:
-            field_name_list = raw_feature_list[0]
-            raw_feature_list = raw_feature_list[1:]
+        raw_feature_list = csv.reader(csv_file, delimiter=delimiter)
 
-        for i_row, row in enumerate(raw_feature_list):
-            feature = {}
-            feature['attributes'] = {field_name: row[i_field] for i_field, field_name in enumerate(field_name_list)}
-            raw_feature_list[i_row] = feature
+        raw_feature_list = list(from_csv_get_features_list(csv_reader=raw_feature_list, header=header))
 
         geolayer = feature_list_to_geolayer(
             feature_list=raw_feature_list,
@@ -42,11 +50,15 @@ def csv_to_geolayer(
 
 
 
-
-
 if __name__ == '__main__':
     p = 'BTC_DAILY_PRICE.csv'
     geolayer = csv_to_geolayer(path=p, force_field_conversion=True)
 
     print(geoformat.print_metadata_field_table(geolayer))
     print(geoformat.print_features_data_table(geolayer))
+
+    # p = 'BTC_DAILY_PRICE_no_header.csv'
+    # geolayer = csv_to_geolayer(path=p, force_field_conversion=True, header=False)
+    #
+    # print(geoformat.print_metadata_field_table(geolayer))
+    # # print(geoformat.print_features_data_table(geolayer))
