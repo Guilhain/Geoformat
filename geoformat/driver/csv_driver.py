@@ -6,6 +6,14 @@ from geoformat.conversion.feature_conversion import feature_list_to_geolayer
 
 
 def from_csv_get_features_list(csv_reader, header):
+    """
+    Take csv reader object and yield csv row into geoformat feature
+
+    :param csv_reader: csv reader object.
+    :param header: Specifies that the file contains a header line with the names of each column in the file. (bool)
+
+    :return: geoformat Feature
+    """
     for i_row, row in enumerate(csv_reader):
         if i_row == 0:
             if header is True:
@@ -28,7 +36,20 @@ def csv_to_geolayer(
         serialize=False,
 
 ):
+    """
+    From csv file get a geolayer.
 
+    :param path: path to csv file
+    :param delimiter: Specifies the character that separates columns within each row (line) of the file.
+     The default is comma character.
+    :param header: Specifies that the file contains a header line with the names of each column in the file. (bool)
+    :param field_name_filter: filter only on specified field_name (can be a list)
+    :param force_field_conversion: True if you want to force value in field (can change field type) / False if you want
+           to deduce field type without forcing field type.
+    :param serialize: True if features in geolayer are serialized (can reduce performance) / False if not.
+
+    :return: geolayer
+    """
     # verify that path exist
     p = verify_input_path_is_file(path)
 
@@ -47,7 +68,6 @@ def csv_to_geolayer(
         )
 
         return geolayer
-
 
 
 if __name__ == '__main__':
