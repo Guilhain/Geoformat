@@ -55,15 +55,16 @@ def sql_select_to_geolayer(
     # execute request
     sql(pg_adress, sql_create_view)
 
-    geolayer = ogr_layer_to_geolayer(pg_adress,
-                                     layer_id_or_name='geoformat_temporary_view',
-                                     field_name_filter=field_name_filter,
-                                     bbox_extent=bbox_extent,
-                                     bbox_filter=bbox_filter,
-                                     serialize=feature_serialize,
-                                     feature_limit=feature_limit,
-                                     feature_offset=feature_offset
-                                     )
+    geolayer = ogr_layer_to_geolayer(
+        pg_adress,
+        layer_id_or_name='geoformat_temporary_view',
+        field_name_filter=field_name_filter,
+        bbox_extent=bbox_extent,
+        bbox_filter=bbox_filter,
+        serialize=feature_serialize,
+        feature_limit=feature_limit,
+        feature_offset=feature_offset
+    )
 
     if geolayer_name:
         geolayer['metadata']['name'] = geolayer_name
