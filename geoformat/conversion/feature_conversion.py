@@ -257,7 +257,7 @@ def features_fields_type_scan(
     Loop on each features on a geolayer or a list and deduce fields metadata from it.
 
     :param geolayer_or_feature_list: geolayer_or_feature_list: geolayer or features list to scan
-    :param field_name_filter: filter only on sprecified field_name (can be a list)
+    :param field_name_filter: filter only on srecified field_name (can be a list)
     :param try_to_force_type: option that can force the Type of value on geolayer or features list
     :param fields_index: if True add field index position on field_name contians in geolayer or features list
     :return: fields scan result
@@ -848,7 +848,7 @@ def feature_list_to_geolayer(
     }
 
     # metadata
-    # get fields metadata
+    # get fields metadata*
     features_fields_scan = features_fields_type_scan(
         geolayer_or_feature_list=feature_list,
         field_name_filter=field_name_filter,
