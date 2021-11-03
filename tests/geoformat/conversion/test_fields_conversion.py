@@ -1024,6 +1024,13 @@ recast_field_value_parameters = {
         "resize_value_width": None,
         "resize_value_precision": None,
         "return_value": date_time_value.date()
+    },
+    5: {
+        "field_value": date_time_value,
+        "recast_value_to_python_type": datetime.date,
+        "resize_value_width": None,
+        "resize_value_precision": None,
+        "return_value": date_time_value.date()
     }
 }
 

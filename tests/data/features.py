@@ -661,6 +661,8 @@ feature_attributes_bytes_only_c = {"attributes": {
     "field_bytes_hexa_a":GEOMETRYCOLLECTION_WKB_BIG_ENDIAN ,
     "field_bytes_hexa_b": GEOMETRYCOLLECTION_WKB_HEX_BIG_ENDIAN}}
 
+velib_attributes_feature = {'attributes': {'Identifiant station': '11104', 'Nom de la station': 'Charonne - Robert et Sonia Delauney', 'Capacité de la station': '20', 'Coordonnées géographiques': '48.855907556,2.39257067442'}}
+
 # FEATURES LIST
 feature_list_attribute_only = [feature_attributes_only]
 
