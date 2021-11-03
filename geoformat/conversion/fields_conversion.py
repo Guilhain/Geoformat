@@ -289,13 +289,15 @@ def recast_field(
                     if in_list is True:
                         try:
                             eval_feature_field_name_value = eval(feature_field_name_value)
+                            # force eval_feature_field_name_value to be in list type
+                            eval_feature_field_name_value = value_to_iterable_value(eval_feature_field_name_value, list)
                         except (TypeError, NameError, ValueError):
                             eval_feature_field_name_value = [feature_field_name_value]
-
+                        # put value in list in any case
                         if isinstance(eval_feature_field_name_value, list):
                             feature_field_name_value = eval_feature_field_name_value
                         else:
-                            feature_field_name_value = [feature_field_name_value]
+                            feature_field_name_value = [eval_feature_field_name_value]
 
                 # recast value(s)
                 feature_field_name_value = recast_field_value(
