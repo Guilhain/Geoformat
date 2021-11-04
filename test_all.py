@@ -118,6 +118,7 @@ def test_all():
     import tests.geoformat.conversion.test_metadata_conversion
     import tests.geoformat.conversion.test_precision_tolerance_conversion
     import tests.geoformat.conversion.test_segment_conversion
+    import tests.geoformat.driver.test_csv_driver
     import tests.geoformat.driver.test_geojson_driver
     import tests.geoformat.driver.test_postgresql_driver
     import tests.geoformat.explore_data.test_print_data
@@ -159,6 +160,7 @@ def test_all():
     tests.geoformat.conversion.test_metadata_conversion.test_all()
     tests.geoformat.conversion.test_precision_tolerance_conversion.test_all()
     tests.geoformat.conversion.test_segment_conversion.test_all()
+    tests.geoformat.driver.test_csv_driver.test_all()
     tests.geoformat.driver.test_geojson_driver.test_all()
     tests.geoformat.driver.test_postgresql_driver.test_all()
     tests.geoformat.explore_data.test_print_data.test_all()
