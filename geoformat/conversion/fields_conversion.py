@@ -19,7 +19,7 @@ from geoformat.conversion.metadata_conversion import reorder_metadata_field_inde
 def update_field_index(fields_metadata, field_name, new_index):
     """
     This function allow to change field's index position.
-    
+
     :param fields_metadata: geolayer fields metadata
     :param field_name: field_name that we want to re index
     :param new_index: new index
@@ -354,32 +354,3 @@ def drop_field(geolayer, field_name_to_drop):
 
     return geolayer
 
-
-if __name__ == '__main__':
-    from tests.data.geolayers import (
-        geolayer_attributes_only
-    )
-    from tests.data.features import (
-        date_time_value,
-        date_value,
-        time_value
-    )
-
-    # param = {
-    # "geolayer_to_recast": geolayer_attributes_only,
-    # "field_name_to_recast": 'field_datetime',
-    # "recast_to_geoformat_type": 'Date',
-    # "rename_to": None,
-    # "resize_width": None,
-    # "resize_precision": None,
-    # "reindex": None,
-    # }
-    # recast_field(**param)
-
-    param = {
-        "field_value": datetime.date(2020, 3, 31),
-        "recast_value_to_python_type": datetime.datetime,
-        "resize_value_width": None,
-        "resize_value_precision": None,
-    }
-    recast_field_value(**param)
