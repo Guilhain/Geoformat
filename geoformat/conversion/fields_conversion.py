@@ -73,10 +73,10 @@ def update_field_index(fields_metadata, field_name, new_index):
 
 
 def recast_field_value(
-        field_value,
-        recast_value_to_python_type,
-        resize_value_width,
-        resize_value_precision
+    field_value,
+    recast_value_to_python_type,
+    resize_value_width,
+    resize_value_precision
 ):
     """
     Recast a typed value (field_value) to another typed (recast_to_type) value.

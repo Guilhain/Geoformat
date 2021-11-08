@@ -3,12 +3,136 @@ from geoformat.conf.fields_variable import (
     field_metadata_width_required,
     field_metadata_precision_required
 )
+from geoformat.conf.fields_variable import (
+    recast_black_list,
+    geoformat_field_type_to_python_type
+)
+
+from geoformat.conf.format_data import value_to_iterable_value
 
 from geoformat.conf.geometry_variable import GEOFORMAT_GEOMETRY_TYPE, GEOFORMAT_GEOMETRY_TYPE_TYPO_FORMATTED
 
 from geoformat.conversion.feature_conversion import features_fields_type_scan, fields_scan_to_fields_metadata
+from geoformat.conversion.fields_conversion import recast_field_value
 
 from tests.data import geolayers
+
+
+def _check_field_parameters(field_name, field_type, width, precision, index):
+    # check field_name (python type and name don't begin by number)
+    if isinstance(field_name, str):
+        if field_name[0].isnumeric() is True:
+            raise Exception
+    else:
+        raise Exception
+
+    # check width and precision
+    if field_type in field_metadata_valid_type:
+        if field_type in field_metadata_width_required and width is None:
+            raise Exception
+        else:
+            if width:
+                if isinstance(width, int) is False:
+                    raise Exception
+        if field_type in field_metadata_precision_required and precision is None:
+            raise Exception
+        else:
+            if precision:
+                if isinstance(precision, int) is False:
+                    raise Exception
+    else:
+        raise Exception
+
+    # check index
+    if index:
+        if isinstance(index, int) is False:
+            raise Exception
+
+    return True
+
+
+def _check_feature(feature, geolayer_field_metadata, try_to_force_type):
+    _check_features_attributes(feature=feature, geolayer_field_metadata=geolayer_field_metadata,
+                               try_to_force_type=try_to_force_type)
+    _check_feature_geometry(feature)
+
+    return True
+
+
+def _check_features_attributes(feature, geolayer_field_metadata, try_to_force_type):
+    feature_attributes = feature.get('attributes')
+    if feature_attributes:
+        for field_name, field_value in feature_attributes.items():
+            # check if field_name exists
+            if geolayer_field_metadata.get(field_name.lower(), False) is False:
+                raise Exception
+
+        # check field type
+        feature_fields_scan = features_fields_type_scan(
+            geolayer_or_feature_list=[feature],
+            field_name_filter=list(geolayer_field_metadata.keys()),  # TODO watch out use .field_name_list
+            try_to_force_type=try_to_force_type,
+            fields_index=False
+        )
+        feature_field_metadata = fields_scan_to_fields_metadata(feature_fields_scan)
+
+        # for each feature's field check
+        for field_name, feature_field_dict in feature_field_metadata.items():
+
+            geolayer_field_dict = geolayer_field_metadata[field_name]
+
+            if feature_field_dict['type'] != geolayer_field_dict['type']:
+                raise Exception
+            if feature_field_dict.get('width') > geolayer_field_dict.get('width'):
+                raise Exception
+            if feature_field_dict.ger('precision') > geolayer_field_dict.get('precision'):
+                raise Exception
+
+
+def _check_feature_geometry(feature):
+    feature_geometry = feature.get('geometry')
+    if feature_geometry:
+        feature_geometry_type = feature_geometry.get("type")
+        if feature_geometry_type.upper() not in GEOFORMAT_GEOMETRY_TYPE:
+            raise Exception
+        if feature_geometry_type.upper() == 'GEOMETRYCOLLECTION':
+            coordinates_or_geometries = 'geometries'
+        else:
+            coordinates_or_geometries = 'coordinates'
+
+        feature_geometry_coordinates_or_geometries = feature_geometry.get(coordinates_or_geometries)
+        if feature_geometry_coordinates_or_geometries:
+            # TODO inspect coordinates
+            pass
+        else:
+            raise Exception
+
+
+class MetadataFields:
+    """geolayer fields metadata"""
+
+    def __init__(self):
+        self.fields = {}
+
+    def nb_fields(self):
+        """
+        the number of fields in geolayer
+        """
+        return len(self.fields)
+
+    def field_name_list(self):
+        """
+        the list of fields in geolayer
+        """
+        return list(self.fields.keys())
+
+    def field_add(field_metadata):
+
+        self.fields[field_metadata]
+
+    def field_drop(self):
+        pass
+
 
 class Geolayer:
     """
@@ -31,7 +155,7 @@ class Geolayer:
         self.features = {}
         self.crs = crs
         if self.crs:
-            self.metadata_geometry['crs'] ={'crs': self.crs, 'type': set()}
+            self.metadata_geometry['crs'] = {'crs': self.crs, 'type': set()}
             self.metadata['geometry_ref'] = self.metadata_geometry
 
         self._i_feat = 0
@@ -45,43 +169,10 @@ class Geolayer:
 
         return return_value
 
-    def _check_field_parameters(self, field_name, field_type, width, precision, index):
-
-        # check field_name (python type and name don't begin by number)
-        if isinstance(field_name, str):
-            if field_name[0].isnumeric() is True:
-                raise Exception
-        else:
-            raise Exception
-
-        # check width and precision
-        if field_type in field_metadata_valid_type:
-            if field_type in field_metadata_width_required and width is None:
-                raise Exception
-            else:
-                if width:
-                    if isinstance(width, int) is False:
-                        raise Exception
-            if field_type in field_metadata_precision_required and precision is None:
-                raise Exception
-            else:
-                if precision:
-                    if isinstance(precision, int) is False:
-                        raise Exception
-        else:
-            raise Exception
-
-        # check index
-        if index:
-            if isinstance(index, int) is False:
-                raise Exception
-
-        return True
-
     def create_field(self, field_name, field_type, width=None, precision=None, index=None):
 
         # check if
-        self._check_field_parameters(field_name, field_type, width, precision, index)
+        _check_field_parameters(field_name, field_type, width, precision, index)
 
         # lower field_name
         field_name = field_name.lower()
@@ -91,14 +182,14 @@ class Geolayer:
             field_dict['width'] = width
         if precision:
             field_dict['precision'] = precision
-           
+
         # add index
         before_add_nb_field = self.nb_field()
         field_dict['index'] = before_add_nb_field
-        
+
         # add field to geolayer
         self.metadata_fields[field_name] = field_dict
-        
+
         # update field index if necessary
         if index is not None and index != before_add_nb_field:
             self.update_field_index(field_name=field_name, new_index=index)
@@ -114,96 +205,41 @@ class Geolayer:
 
         return list(self.metadata_fields.keys())
 
-    def _check_feature(self, feature, try_to_force_type):
-
-        self._check_features_attributes(feature=feature, try_to_force_type=try_to_force_type)
-        self._check_feature_geometry(feature)
-
-        return True
-
-    def _check_features_attributes(self, feature, try_to_force_type):
-
-        feature_attributes = feature.get('attributes')
-        if feature_attributes:
-            for field_name, field_value in feature_attributes.items():
-                # check if field_name exists
-                if self.metadata_fields.get(field_name.lower(), False) is False:
-                    print(field_name, self.metadata_fields.keys())
-                    raise Exception
-
-            # check field type
-            feature_fields_scan = features_fields_type_scan(
-                geolayer_or_feature_list=[feature],
-                field_name_filter=self.get_field_name_list(),
-                try_to_force_type=try_to_force_type,
-                fields_index=False
-            )
-            feature_field_metadata = fields_scan_to_fields_metadata(feature_fields_scan)
-
-            # for each feature's field check
-            for field_name, feature_field_dict in feature_field_metadata.items():
-
-                geolayer_field_dict = self.metadata_fields[field_name]
-
-                if feature_field_dict['type'] != geolayer_field_dict['type']:
-                    raise Exception
-                if feature_field_dict.get('width') > geolayer_field_dict.get('width'):
-                    raise Exception
-                if feature_field_dict.ger('precision') > geolayer_field_dict.get('precision'):
-                    raise Exception
-
-    def _check_feature_geometry(self, feature):
-
-        feature_geometry = feature.get('geometry')
-        if feature_geometry:
-            feature_geometry_type = feature_geometry.get("type")
-            if feature_geometry_type.upper() not in GEOFORMAT_GEOMETRY_TYPE:
-                raise Exception
-            if feature_geometry_type.upper() == 'GEOMETRYCOLLECTION':
-               coordinates_or_geometries = 'geometries'
-            else:
-                coordinates_or_geometries = 'coordinates'
-
-            feature_geometry_coordinates_or_geometries = feature_geometry.get(coordinates_or_geometries)
-            if feature_geometry_coordinates_or_geometries:
-                # TODO inspect coordinates
-                pass
-            else:
-                raise Exception
-
     def add_feature(self, feature, try_to_force_type=False):
 
         # check feature
-        self._check_feature(feature, try_to_force_type=try_to_force_type)
+        _check_feature(feature, geolayer_field_metadata=self.metadata_fields, try_to_force_type=try_to_force_type)
 
         geolayer_feature = {}
         # add attributes
         feature_attributes = feature.get("attributes")
         if feature_attributes:
-            geolayer_feature['attributes'] = {field_name.lower(): field_value for field_name, field_value in feature_attributes.items()}
+            geolayer_feature['attributes'] = {field_name.lower(): field_value for field_name, field_value in
+                                              feature_attributes.items()}
         # add geometry
         feature_geometry = feature.get("geometry")
         if feature_geometry:
             feature_geometry_type = GEOFORMAT_GEOMETRY_TYPE_TYPO_FORMATTED[feature_geometry['type'].upper()]
             if feature_geometry_type.upper() == 'GEOMETRYCOLLECTION':
-               coordinates_or_geometries = 'geometries'
+                coordinates_or_geometries = 'geometries'
             else:
                 coordinates_or_geometries = 'coordinates'
             feature_geometry_coordinates_or_geometry = feature_geometry[coordinates_or_geometries]
-            geolayer_feature['geometry'] = {'type': feature_geometry_type, coordinates_or_geometries: feature_geometry_coordinates_or_geometry}
+            geolayer_feature['geometry'] = {'type': feature_geometry_type,
+                                            coordinates_or_geometries: feature_geometry_coordinates_or_geometry}
             # add geometry type to geolayer metadata
             if self.metadata_geometry:
                 self.metadata_geometry['type'].update(feature_geometry_type)
             else:
                 self.metadata_geometry['type'] = set(feature_geometry_type)
 
-
         # add feature to geolayer
         self.features[self._i_feat] = geolayer_feature
         self._i_feat += 1
 
-
     def delete_feature(self, i_feat):
+
+        # extent value must be reinitialised
         pass
 
     def extent(self):
@@ -211,18 +247,165 @@ class Geolayer:
         pass
 
     def nb_features(self):
+        """
+        the number of features in geoalyer
+        """
 
         return len(self.features)
-    
+
     def nb_field(self):
-        
+        """
+        the number of fields in geolayer
+        """
         return len(self.metadata_fields)
+
+    def recast_field(
+            self,
+            field_name_to_recast,
+            recast_to_geoformat_type=None,
+            rename_to=None,
+            resize_width=None,
+            resize_precision=None,
+            reindex=None
+    ):
+        """
+        This function allow to recast a field.
+
+        :param field_name_to_recast: field name that we want to recast
+        :param recast_to_geoformat_type: if you want to change field type enter a new field type
+        :param rename_to: if you want rename field enter new field name
+        :param resize_width: if you want to resize width enter new width
+        :param resize_precision: if you want to change field precision enter new precision
+        :param reindex: if you want to change field index position enter new index.
+        :return: field recasted on geolayer
+        """
+
+        # update metadata
+        input_field_metadata = self.metadata_fields[field_name_to_recast]
+        input_field_type = input_field_metadata['type']
+        # check if recasting is compatible with actual type
+        if recast_to_geoformat_type in recast_black_list[input_field_type]:
+            raise Exception("Input type {input_type} cannot recast to {recast_type} type".format(
+                input_type=input_field_type,
+                recast_type=recast_to_geoformat_type
+            ))
+
+        if recast_to_geoformat_type is not None:
+            output_field_metadata = {'type': recast_to_geoformat_type}
+        else:
+            output_field_metadata = {'type': input_field_metadata['type']}
+
+        # width
+        if output_field_metadata['type'] in {'Real', 'RealList', 'String', 'StringList'}:
+            if resize_width is not None:
+                output_field_metadata['width'] = resize_width
+            else:
+                if "width" in input_field_metadata:
+                    output_field_metadata['width'] = input_field_metadata['width']
+                    # if we swap from Real to String  because of the comma width must take +1
+                    if 'Real' in input_field_metadata['type'] and 'String' in output_field_metadata['type']:
+                        output_field_metadata['width'] += 1
+                    resize_width = output_field_metadata['width']
+                else:
+                    raise Exception("resize_width must be filled for type : {data_type}".format(
+                        data_type=output_field_metadata['type']))
+
+        # precision
+        if output_field_metadata['type'] in {'Real', 'RealList'}:
+            if resize_precision is not None:
+                output_field_metadata['precision'] = resize_precision
+            else:
+                if "precision" in input_field_metadata:
+                    output_field_metadata['precision'] = input_field_metadata['precision']
+                    resize_precision = output_field_metadata['precision']
+                else:
+                    raise Exception(
+                        "resize_precision must be filled for {data_type} type".format(
+                            data_type=output_field_metadata['type']))
+
+        # add index if exists
+        if 'index' in input_field_metadata:
+            output_field_metadata['index'] = input_field_metadata['index']
+
+        # write output metadata in
+        if input_field_metadata != output_field_metadata:
+            self.metadata_fields[field_name_to_recast] = output_field_metadata
+
+        # re index
+        if reindex is not None:
+            output_fields_metadata = self.update_field_index(
+                field_name=field_name_to_recast,
+                new_index=reindex
+            )
+            self.metadata_fields = output_fields_metadata
+
+        # rename field in metadata
+        if rename_to is not None:
+            if rename_to in self.metadata_fields:
+                raise Exception('field {rename_to} still exists on geolayer'.format(rename_to=rename_to))
+            if rename_to != field_name_to_recast:
+                self.metadata_fields[rename_to] = self.metadata_fields[field_name_to_recast]
+                del self.metadata_fields[field_name_to_recast]
+
+        # define python type to recast
+        recast_to_python_type = geoformat_field_type_to_python_type[output_field_metadata['type']]
+
+        # value in list or not
+        if output_field_metadata['type'] in {'IntegerList', 'RealList', 'StringList'}:
+            in_list = True
+        else:
+            in_list = False
+
+        # loop over features
+        for i_feat, feature in self.features.items():
+            # if attributes in feature
+            if 'attributes' in feature:
+                if field_name_to_recast in feature['attributes']:
+                    feature_field_name_value = feature['attributes'][field_name_to_recast]
+                    feature_field_name_type = type(feature_field_name_value)
+
+                    if feature_field_name_type == list:
+                        # if value in list and output is not in list we have to recast value in str
+                        if in_list is False:
+                            feature_field_name_value = str(feature_field_name_value)
+                    else:
+                        # if result must be in list
+                        if in_list is True:
+                            try:
+                                eval_feature_field_name_value = eval(feature_field_name_value)
+                                # force eval_feature_field_name_value to be in list type
+                                eval_feature_field_name_value = value_to_iterable_value(
+                                    value=eval_feature_field_name_value,
+                                    output_iterable_type=list
+                                )
+                            except (TypeError, NameError, ValueError):
+                                eval_feature_field_name_value = [feature_field_name_value]
+                            # put value in list in any case
+                            if isinstance(eval_feature_field_name_value, list):
+                                feature_field_name_value = eval_feature_field_name_value
+                            else:
+                                feature_field_name_value = [eval_feature_field_name_value]
+
+                    # recast value(s)
+                    feature_field_name_value = recast_field_value(
+                        field_value=feature_field_name_value,
+                        recast_value_to_python_type=recast_to_python_type,
+                        resize_value_width=resize_width,
+                        resize_value_precision=resize_precision
+                    )
+
+                    # saving recasting data
+                    feature['attributes'][field_name_to_recast] = feature_field_name_value
+
+                    # update field_name change
+                    if rename_to is not None:
+                        feature['attributes'][rename_to] = feature['attributes'][field_name_to_recast]
+                        del feature['attributes'][field_name_to_recast]
 
     def update_field_index(self, field_name, new_index):
         """
         This function allow to change field's index position.
 
-        :param fields_metadata: geolayer fields metadata
         :param field_name: field_name that we want to re index
         :param new_index: new index
         :return: fields_metadata updated
@@ -265,8 +448,11 @@ class Geolayer:
 
         return self.metadata_fields
 
-def geolayer_dict_to_geolayer_object(geolayer_dict):
 
+def geolayer_dict_to_geolayer_object(geolayer_dict):
+    """
+    From geolayer saving in dct return a geofomat geolayer object
+    """
     name = geolayer_dict['metadata']['name']
     geometry_ref = geolayer_dict['metadata'].get('geometry_ref')
     if geometry_ref:
@@ -292,6 +478,7 @@ def geolayer_dict_to_geolayer_object(geolayer_dict):
 
     return geolayer_obj
 
+
 if __name__ == '__main__':
     geolayer = geolayer_dict_to_geolayer_object(geolayers.geolayer_fr_dept_data_only)
     print(geolayer)
@@ -299,5 +486,3 @@ if __name__ == '__main__':
     print(geolayer.metadata_fields)
     print(geolayer.metadata_geometry)
     print(geolayer.features)
-
-
