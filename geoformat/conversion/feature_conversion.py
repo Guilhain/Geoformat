@@ -848,7 +848,7 @@ def feature_list_to_geolayer(
     }
 
     # metadata
-    # get fields metadata*
+    # get fields metadata
     features_fields_scan = features_fields_type_scan(
         geolayer_or_feature_list=feature_list,
         field_name_filter=field_name_filter,
