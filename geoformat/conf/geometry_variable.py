@@ -157,8 +157,18 @@ GEOFORMAT_GEOMETRY_TYPE = {
     'MULTIPOINT',
     'GEOMETRYCOLLECTION',
     'POINT',
-    'GEOMETRY',
     'POLYGON',
     'MULTIPOLYGON',
-    'MULTILINESTRING'}
+    'MULTILINESTRING'
+}
+
+GEOFORMAT_GEOMETRY_TYPE_TYPO_FORMATTED = {
+    'POINT':  'Point',
+    'LINESTRING': 'LineString',
+    'POLYGON': 'Polygon',
+    'MULTIPOINT': 'MultiPoint',
+    'MULTILINESTRING': 'MultiLineString',
+    'MULTIPOLYGON': 'MultiPolygon',
+    'GEOMETRYCOLLECTION': 'GeometryCollection',
+}
 
