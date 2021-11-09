@@ -252,6 +252,15 @@ def coordinates_to_bbox(coordinates):
                     bbox[3] = vertex.y
         return Bbox(bbox)
 
+class MultiGeometry():
+    pass
+
+
+class AreaGeometry():
+    pass
+
+class LengthGeometry():
+    pass
 
 class Geometry:
     """
@@ -266,7 +275,7 @@ class Geometry:
             self.geometries = geometries or []
 
         self.reset_variable_list = []
-        self.geometry_bbox = None
+        self._geometry_bbox = None
         self.reset_variable_list.append('geometry_bbox')
         self.geometry_length = None
         self.reset_variable_list.append('geometry_length')
@@ -274,8 +283,8 @@ class Geometry:
         self.reset_variable_list.append('geometry_area')
 
     def bbox(self):
-        if self.geometry_bbox:
-            bbox = self.geometry_bbox
+        if self._geometry_bbox:
+            bbox = self._geometry_bbox
         else:
             if self.type == "GeometryCollection":
                 bbox = None
@@ -287,7 +296,7 @@ class Geometry:
                         bbox = geometry_bbox
             else:
                 bbox = coordinates_to_bbox(self.coordinates)
-            self.geometry_bbox = bbox
+            self._geometry_bbox = bbox
 
         return bbox
 
