@@ -1,9 +1,39 @@
 Coding doctrine
 ================
 
+Geocontainer / Geolayer options
+--------------------------------
+
+Options doctrine
+
+Default values :
+
+    field_name_filter=None,
+    bbox_extent=True,
+    bbox_filter=None,
+    serialize=False,
+    feature_limit=None,
+    feature_offset=None,
+    clean_data=False ?
+
+options list with concerned objects and keys
+
+| option name          | obj concern        | attribute | geometry  |
+| -------------------- | ------------------ | --------- | --------- |
+| layer_id_or_name     | geolayer           | no matter | no matter |
+| field_name_filter    | geolayer / feature | True      | False     |
+| geometry_type_filter | geolayer / feature | no matter | True      |
+| bbox_extent          | geolayer / feature | False     | True      |
+| bbox_filter          | feature            | False     | True      |
+| serialize            | feature            | both      | both      |
+| feature_limit        | geolayer           | no matter | no matter |
+| feature_offset       | geolayer           | no matter | no matter |
+| clean_data           | geolayer / feature | True      | False     |
+
+
 GEOMETRIES
 ----------
-When it is possible force geometries coordinates data like input is a GEOMETRY COLLECTION
+When it is possible force geometries coordinates data like input is a Geometry Collection
 
 variables
 ---------
@@ -21,6 +51,38 @@ a geometry name must be agnostic. it is always tested in uppercase and is restit
 - 'MultiPolygon',
 - 'GeometryCollection'
 
+DATA OR ATTRIBUTES
+------------------
+
+        | type          | width    | precision | index    |
+        +===============+==========+===========+==========+
+        | 'Integer'     | None     | None      | Optional |
+        | 'IntegerList' | None     | None      | Optional |
+        | 'Real'        | Required | Required  | Optional |
+        | 'RealList'    | Required | Required  | Optional |
+        | 'String'      | Required | None      | Optional |
+        | 'StringList'  | Required | None      | Optional |
+        | 'Binary'      | None     | None      | Optional |
+        | 'Date'        | None     | None      | Optional |
+        | 'Time'        | None     | None      | Optional |
+        | 'DateTime'    | None     | None      | Optional |
+        | 'Boolean'     | None     | None      | Optional |
+
+
+Driver geometry compatibility
+=============
+
+    [[0],[1], [2, 5], [3, 6], [4], [100]],  # 'Esri Shapefile'
+    [[1, 4], [2, 5], [3, 6], [100]],  # TAB 'Mapinfo File'
+    [[1, 4], [2, 5], [3, 6], [100]],  # MIF/MID 'Mapinfo File'
+    [[1, 2, 3, 4, 5, 6, 7, 100]],  # KML
+    [[1, 2, 3, 4, 5, 6, 7, 100]],  # GML
+    [[0, 1, 2, 3, 4, 5, 6, 7, 100]],  # GeoJSON
+    [[1], [2], [3, 6], [4], [5], [100]],  # Geoconcept
+    [[1], [2, 5], [3, 6], [4], [100]],  # FileGDB
+    [[1, 2, 3, 4, 5, 6, 7, 100]],  # SQLite
+    [[1, 2, 3, 4, 5, 6, 7, 100]],  # POSTGRESQL
+    [[1, 2, 3, 4, 5, 6, 7, 100]]   # CSV
 
 Active Branch
 =============
@@ -34,17 +96,31 @@ clean typo in functions :
     - segment_intersects_segment
     ✔ segment_intersects_bbox
 
-grid_index_origin
-----------------
 
-Concern this functions :
 
-To do :
-- transform parameter x_grid_origin and y_grid_origin to a simple point named grid_origin_point
-- allow to have an mesh size different for height and width (allow rectangular grid) and update process to
-compute automatically mesh size
-- update test
-- put all concerned functions in a separate module
+
+add_geojson_lib
+---------------
+
+✔ Add new homemade driver to read Geojson file
+✔ Add new homemade driver to write Geojson file
+✔ Redefine concept of Geolayer and Geocontainer
+    - how options are articulated
+    - write a documentation
+✔ create generic function to create geometry on feature
+✔ create generic function to create attribute on feature
+✔ create generic function to create geolayer
+✔ create generic function to create geocontainer
+✔ compare with ogr function
+
+
+
+add_posgresql_lib
+-----------------
+
+
+https://hakibenita.com/fast-load-data-python-postgresql
+
 
 Convex Hull
 --------------
@@ -54,25 +130,76 @@ sources : https://en.wikibooks.org/wiki/Algorithm_Implementation/Geometry/Convex
 
 Distance
 ----------
-- create function to calculate distance between (point / segment / bbox)
+- create function to calculate distance between (✔point / ✔segment / bbox)
 - allow to uses different distances types like (Euclidean, Manhattan, Minkowski, Tchebychev ...)
 - create generic function st_distance() between two geometries
 
+Clauses
+-------
+- Generalise use to value_to_iterable_value and update it for this usage
+- Update clause where and add new tests
+- i_feat list transform to set (most compatible with combinations and intersections)
 
-BUGS
-=====
-- expertise this function : upgrade_geometry()
+
+Simplify
+---------
+- optimize Visvalingam Whyatt :
+    - do not calculate in a first loop all the areas of the triangles with coordinates.
+    - Keep starting loop on reverse coordinate and adapt _recompute_idx_point_with_low_area in consequence (no need to
+    recompute area for point before).
+    - in _recompute_idx_point_with_low_area delete usage of .index search.
+    - For perf-testing use script in /tests/perf/compare_func and try to make a generic function
+
 
 Idea(s)
 ========
+
+Geoformat oriented objects
+--------------------------
+
+geocontainer
+    can be serialized (if True all geolayers contains in it are serialized)
+    can contains none or more object in it
+
+    geolayer
+        can be serialized (if True all features contains in it are serialized)
+        can contains none or more object in it
+
+        feature
+            can be serialized
+            can contains one or more object in it :
+                - geometry
+                - attributes
+
+
+
+Others ideas
+------------
+
+
+- recast_field_value :
+    - we must full tested (with all types of data) this function
+    - float to integer rounding ? do we have to keep python weird python rounding ?)
+    - changing float precision :  do we have to keep python weird python rounding ?)
+
+- generalize everywhere value_to_iterable_value but not in basical function only on functionnal function (functions that call basical function)
+
+- Refacto geolayer conversion :
+    - recompute metadata when create_geolayer_from_i_feat_list is used ?
+    - make generics function for options :  feature serialize / geometry bbox filter / geometry X formating
 - in line_merge() function add as option : Precision for floatting number (must be added)
     - add precision to all function with coordinates
     - thinking globaly precision in coordinates
-- clause WHERE -> i_feat list transform to set (most compatible with combinations and intersections)
 - create a geolayer with a list of features [WIP in add_geojson_lib branch]
+- with Python 3.6 all dictonnary are ordered then "index" key in fields metadata is no need to be supported ?
+- create a geolayer with a list of features
+- review this feature clause_where_combination
+- add function in MAP_1635_2049 inside script.py
 - create new geolayer skeleton inspire from existing geolayer
-- add ogr layer in ogr_layer_to geolayer [KML / GML/ MAPINFO FILE /  SQL LITE]
-- add ogr data source object in ogr_layers_to_geolayer
+- add ogr layer in ogr_layer_to geolayer [KML / GML/ MAPINFO FILE /  SQL LITE] [may be it's better to create our own driver ?]
+    - test ogr driver (works in progress here : tests/geoformat/driver/ogr)
+
+
 - add translation and rotation geometry :
     def matrixRotation(x, y , angle):
         import numpy as np
@@ -110,3 +237,16 @@ line_merge
     if linestring overlap ? [POSTGIS : do not do that, we do not too]
     WARNING line merge can reverse under geom order {not same order as postgis}
     what we do when geometry are duplicated in geometry ? [same as postgis]
+
+
+grid_index_origin
+----------------
+
+Concern this functions :
+
+To do :
+- ✔ transform parameter x_grid_origin and y_grid_origin to a simple point named grid_origin_point
+- ✔ allow to have an mesh size different for height and width (allow rectangular grid) and update process to
+compute automatically mesh size
+- ✔ update test
+- ✔ put all concerned functions in a separate module

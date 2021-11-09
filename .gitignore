@@ -1,4 +1,8 @@
 *.pyc
+.idea/
 data/*
+docker/*
 dist/
+tests/geoformat/driver/ogr/data/
 geoformat.egg-info/
+tests/geoformat/driver/test/*
