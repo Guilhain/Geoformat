@@ -107,6 +107,47 @@ def _check_feature_geometry(feature):
         else:
             raise Exception
 
+class Field():
+
+    def __init__(self, field_name, field_type, field_width, field_precision):
+
+        self.name = field_name
+
+
+class Integer(Field):
+    pass
+
+class IntegerList(Field):
+    pass
+
+class Real(Field):
+    pass
+
+class RealList(Field):
+    pass
+
+class String(Field):
+    pass
+
+class StringList(Field):
+    pass
+
+class Binary(Field):
+    pass
+
+class Date(Field):
+    pass
+
+class Time(Field):
+    pass
+
+class DateTime(Field):
+    pass
+
+class Boolean(Field):
+    pass
+
+
 
 class MetadataFields:
     """geolayer fields metadata"""
