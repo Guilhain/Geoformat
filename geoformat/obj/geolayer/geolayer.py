@@ -12,7 +12,6 @@ from geoformat.conf.format_data import value_to_iterable_value
 
 from geoformat.conf.geometry_variable import GEOFORMAT_GEOMETRY_TYPE, GEOFORMAT_GEOMETRY_TYPE_TYPO_FORMATTED
 
-from geoformat.conversion.feature_conversion import features_fields_type_scan, fields_scan_to_fields_metadata
 from geoformat.conversion.fields_conversion import recast_field_value
 
 from tests.data import geolayers
@@ -51,42 +50,29 @@ def _check_field_parameters(field_name, field_type, width, precision, index):
     return True
 
 
-def _check_feature(feature, geolayer_field_metadata, try_to_force_type):
-    _check_features_attributes(feature=feature, geolayer_field_metadata=geolayer_field_metadata,
-                               try_to_force_type=try_to_force_type)
+def _check_feature(feature, geolayer_field_metadata):
+    _check_features_attributes(feature=feature, geolayer_field_metadata=geolayer_field_metadata)
     _check_feature_geometry(feature)
 
     return True
 
 
-def _check_features_attributes(feature, geolayer_field_metadata, try_to_force_type):
+def _check_features_attributes(feature, geolayer_field_metadata):
     feature_attributes = feature.get('attributes')
     if feature_attributes:
         for field_name, field_value in feature_attributes.items():
-            # check if field_name exists
-            if geolayer_field_metadata.get(field_name.lower(), False) is False:
+            field_name_lower = field_name.lower()
+            # check if field_name exists in geolayer metadata
+            if geolayer_field_metadata.get(field_name_lower, False) is False:
+                raise Exception
+            # check if field name exists twice or not (cause case insensitive in geolayer and case sensitive in Python
+            # dict
+            count_field_name_case_insensitive= len([field_name for field_name in feature['attributes'] if field_name.lower() in feature["attributes"]])
+            if count_field_name_case_insensitive > 1: # TODO move this test when we create Geoformat Feature Object
                 raise Exception
 
-        # check field type
-        feature_fields_scan = features_fields_type_scan(
-            geolayer_or_feature_list=[feature],
-            field_name_filter=list(geolayer_field_metadata.keys()),  # TODO watch out use .field_name_list
-            try_to_force_type=try_to_force_type,
-            fields_index=False
-        )
-        feature_field_metadata = fields_scan_to_fields_metadata(feature_fields_scan)
 
-        # for each feature's field check
-        for field_name, feature_field_dict in feature_field_metadata.items():
 
-            geolayer_field_dict = geolayer_field_metadata[field_name]
-
-            if feature_field_dict['type'] != geolayer_field_dict['type']:
-                raise Exception
-            if feature_field_dict.get('width') > geolayer_field_dict.get('width'):
-                raise Exception
-            if feature_field_dict.ger('precision') > geolayer_field_dict.get('precision'):
-                raise Exception
 
 
 def _check_feature_geometry(feature):
@@ -169,7 +155,7 @@ class MetadataFields:
 
     def field_add(field_metadata):
 
-        self.fields[field_metadata]
+        pass
 
     def field_drop(self):
         pass
@@ -179,7 +165,7 @@ class Geolayer:
     """
     Create a geoformat geolayer.
 
-    A Geolayer is (geo) data structure that store structured (geo) data values.
+    A geolayer is (geo) data structure that store structured (geo) data values.
     """
 
     def __init__(self, name, crs=None):
@@ -196,7 +182,7 @@ class Geolayer:
         self.features = {}
         self.crs = crs
         if self.crs:
-            self.metadata_geometry['crs'] = {'crs': self.crs, 'type': set()}
+            self.metadata_geometry = {'crs': self.crs, 'type': set()}
             self.metadata['geometry_ref'] = self.metadata_geometry
 
         self._i_feat = 0
@@ -242,23 +228,43 @@ class Geolayer:
     def drop_field(self, name):
         pass
 
-    def get_field_name_list(self):
+    def field_name_list(self):
 
         return list(self.metadata_fields.keys())
 
-    def add_feature(self, feature, try_to_force_type=False):
+    def _add_feature_attributes(self, feature, try_to_force_type, force_feature_attibutes_insertion):
 
-        # check feature
-        _check_feature(feature, geolayer_field_metadata=self.metadata_fields, try_to_force_type=try_to_force_type)
-
-        geolayer_feature = {}
+        geolayer_feature_attributes = {}
         # add attributes
         feature_attributes = feature.get("attributes")
         if feature_attributes:
-            geolayer_feature['attributes'] = {field_name.lower(): field_value for field_name, field_value in
-                                              feature_attributes.items()}
-        # add geometry
+            if force_feature_attibutes_insertion is True:
+                geolayer_feature_attributes = {field_name.lower(): field_value for field_name, field_value in
+                                               feature_attributes.items()}
+            else:
+                geolayer_feature_attributes = {}
+
+                for field_name, field_value in feature_attributes.items():
+                    field_name = field_name.lower()
+                    field_name_metadata = self.metadata_fields[field_name]
+                    recast_python_type = geoformat_field_type_to_python_type[field_name_metadata.get('type')]
+                    field_value_recast = recast_field_value(
+                        field_value=field_value,
+                        recast_value_to_python_type=recast_python_type,
+                        resize_value_width=field_name_metadata.get('width'),
+                        resize_value_precision=field_name_metadata.get('precision'),
+                    )
+                    if try_to_force_type is False and field_value != field_value_recast:
+                        raise Exception  # value must be recast to be insert into geolayer
+
+                    geolayer_feature_attributes[field_name] = field_value_recast
+
+        return geolayer_feature_attributes
+
+    def _add_feature_geomety(self, feature):
+
         feature_geometry = feature.get("geometry")
+        geolayer_feature_geometry = {}
         if feature_geometry:
             feature_geometry_type = GEOFORMAT_GEOMETRY_TYPE_TYPO_FORMATTED[feature_geometry['type'].upper()]
             if feature_geometry_type.upper() == 'GEOMETRYCOLLECTION':
@@ -266,17 +272,46 @@ class Geolayer:
             else:
                 coordinates_or_geometries = 'coordinates'
             feature_geometry_coordinates_or_geometry = feature_geometry[coordinates_or_geometries]
-            geolayer_feature['geometry'] = {'type': feature_geometry_type,
-                                            coordinates_or_geometries: feature_geometry_coordinates_or_geometry}
+            geolayer_feature_geometry = {'type': feature_geometry_type,
+                                         coordinates_or_geometries: feature_geometry_coordinates_or_geometry}
+
+        return geolayer_feature_geometry
+
+    def add_feature(self, feature, try_to_force_type=False, force_feature_attibutes_insertion=False):
+
+        # check feature
+        _check_feature(feature, geolayer_field_metadata=self.metadata_fields)
+
+        # TODO put this in Geoformat Feature Object when created
+        geolayer_feature = {}
+        # add attributes
+        geolayer_feature_attributes = self._add_feature_attributes(
+            feature=feature,
+            try_to_force_type=try_to_force_type,
+            force_feature_attibutes_insertion=force_feature_attibutes_insertion
+        )
+        if geolayer_feature_attributes:
+            # add attributes in feature
+            geolayer_feature['attributes'] = geolayer_feature_attributes
+
+        # add geometry
+        geolayer_feature_geometry = self._add_feature_geomety(feature=feature)
+        if geolayer_feature_geometry:
+            # add geometry in feature
+            geolayer_feature['geometry'] = geolayer_feature_geometry
+
             # add geometry type to geolayer metadata
-            if self.metadata_geometry:
-                self.metadata_geometry['type'].update(feature_geometry_type)
+            geolayer_feature_geometry_type = geolayer_feature_geometry['type']
+            geolayer_metadata_geometry_type = self.metadata_geometry.get('type')
+            if geolayer_metadata_geometry_type:
+                self.metadata_geometry['type'].update([geolayer_feature_geometry_type])
             else:
-                self.metadata_geometry['type'] = set(feature_geometry_type)
+                self.metadata_geometry['type'] = {geolayer_feature_geometry_type}
 
         # add feature to geolayer
-        self.features[self._i_feat] = geolayer_feature
-        self._i_feat += 1
+        if geolayer_feature:
+            self.features[self._i_feat] = geolayer_feature
+            self._i_feat += 1
 
     def delete_feature(self, i_feat):
 
@@ -284,7 +319,7 @@ class Geolayer:
         pass
 
     def extent(self):
-        """Get geographical Geolayer's bbox extent"""
+        """Get geographical geolayer's bbox extent"""
         pass
 
     def nb_features(self):
@@ -521,9 +556,32 @@ def geolayer_dict_to_geolayer_object(geolayer_dict):
 
 
 if __name__ == '__main__':
-    geolayer = geolayer_dict_to_geolayer_object(geolayers.geolayer_fr_dept_data_only)
+    geolayer = geolayer_dict_to_geolayer_object(geolayers.geolayer_fr_dept_geometry_only)
     print(geolayer)
     print(geolayer.metadata.keys())
     print(geolayer.metadata_fields)
     print(geolayer.metadata_geometry)
-    print(geolayer.features)
+    # print(geolayer.features)
+
+    iteration = 10000
+
+    import time
+    now = time.time()
+    mega_feature_list = []
+    for i in range(iteration):
+        geolayer = geolayer_dict_to_geolayer_object(geolayers.geolayer_fr_dept_geometry_only)
+        feature_list = [feature for i_feat, feature in geolayer.features.items()]
+        mega_feature_list.extend(feature_list)
+    print(time.time()-now)
+    print(len(mega_feature_list))
+
+    from geoformat.conversion.feature_conversion import feature_list_to_geolayer
+    now = time.time()
+    mega_geolayer_dict = feature_list_to_geolayer(feature_list=mega_feature_list, geolayer_name='mega_geolayer')
+    print(time.time()-now)
+
+
+    now = time.time()
+    geolayer = geolayer_dict_to_geolayer_object(mega_geolayer_dict)
+    print(time.time()-now)
+
