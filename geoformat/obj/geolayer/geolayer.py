@@ -13,6 +13,7 @@ from geoformat.conf.format_data import value_to_iterable_value
 from geoformat.conf.geometry_variable import GEOFORMAT_GEOMETRY_TYPE, GEOFORMAT_GEOMETRY_TYPE_TYPO_FORMATTED
 
 from geoformat.conversion.fields_conversion import recast_field_value
+from geoformat.conversion.metadata_conversion import reorder_metadata_field_index_after_field_drop
 
 from tests.data import geolayers
 
@@ -51,6 +52,9 @@ def _check_field_parameters(field_name, field_type, width, precision, index):
 
 
 def _check_feature(feature, geolayer_field_metadata):
+    """
+
+    """
     _check_features_attributes(feature=feature, geolayer_field_metadata=geolayer_field_metadata)
     _check_feature_geometry(feature)
 
@@ -92,73 +96,6 @@ def _check_feature_geometry(feature):
             pass
         else:
             raise Exception
-
-class Field():
-
-    def __init__(self, field_name, field_type, field_width, field_precision):
-
-        self.name = field_name
-
-
-class Integer(Field):
-    pass
-
-class IntegerList(Field):
-    pass
-
-class Real(Field):
-    pass
-
-class RealList(Field):
-    pass
-
-class String(Field):
-    pass
-
-class StringList(Field):
-    pass
-
-class Binary(Field):
-    pass
-
-class Date(Field):
-    pass
-
-class Time(Field):
-    pass
-
-class DateTime(Field):
-    pass
-
-class Boolean(Field):
-    pass
-
-
-
-class MetadataFields:
-    """geolayer fields metadata"""
-
-    def __init__(self):
-        self.fields = {}
-
-    def nb_fields(self):
-        """
-        the number of fields in geolayer
-        """
-        return len(self.fields)
-
-    def field_name_list(self):
-        """
-        the list of fields in geolayer
-        """
-        return list(self.fields.keys())
-
-    def field_add(field_metadata):
-
-        pass
-
-    def field_drop(self):
-        pass
 
 
 class Geolayer:
@@ -225,8 +162,45 @@ class Geolayer:
         if self.metadata.get('fields') is None:
             self.metadata['fields'] = self.metadata_fields
 
-    def drop_field(self, name):
-        pass
+    def drop_field(self, field_name):
+        """
+        This function allow to drop a field in geolayer.
+
+        :param field_name: field name in geolayer to drop.
+
+        """
+
+        field_metadata = self.metadata_fields
+        if field_metadata:
+            # initialize input
+            field_name_to_drop = value_to_iterable_value(value=field_name, output_iterable_type=list)
+
+            # delete field in metadata
+            reorder_field_index = []
+            for field_name in field_name_to_drop:
+                if field_name in field_metadata:
+                    reorder_field_index.append(field_metadata[field_name]['index'])
+                    # delete field
+                    del field_metadata[field_name]
+                else:
+                    raise Exception  # field does not exists in geolayer
+
+            # reorder field index
+            if reorder_field_index:
+                self.metadata_fields = reorder_metadata_field_index_after_field_drop(
+                    fields_metadata=field_metadata,
+                    reorder_field_index=reorder_field_index
+                )
+
+            # delete field in features
+            for i_feat, feature in geolayer.features.items():
+                if 'attributes' in feature:
+                    for field_name in field_name_to_drop:
+                        if field_name in feature['attributes']:
+                            del feature['attributes'][field_name]
+
+        else:
+            raise Exception # there is no field in geolayer
 
     def field_name_list(self):
 
@@ -278,6 +252,9 @@ class Geolayer:
         return geolayer_feature_geometry
 
     def add_feature(self, feature, try_to_force_type=False, force_feature_attibutes_insertion=False):
+        """
+        Add feature to geolayer
+        """
 
         # check feature
         _check_feature(feature, geolayer_field_metadata=self.metadata_fields)
@@ -555,33 +532,62 @@ def geolayer_dict_to_geolayer_object(geolayer_dict):
     return geolayer_obj
 
 
-if __name__ == '__main__':
-    geolayer = geolayer_dict_to_geolayer_object(geolayers.geolayer_fr_dept_geometry_only)
-    print(geolayer)
-    print(geolayer.metadata.keys())
-    print(geolayer.metadata_fields)
-    print(geolayer.metadata_geometry)
-    # print(geolayer.features)
+def compare_geolayer_creation(geolayer_to_compare, iteration=100):
+    """
+    from a dict geolayer create a mega geolayer and compare time to create it
 
-    iteration = 10000
+    compare geolayer creation between :
+        - creating geolayer object / adding field structure / adding feature one after one
+        - use feature_list_to_geolayer function
+
+    : param geolayer_to_compare: geolayer in dict format
+    : param iteration: number of iteration for creating mega geolayer
+    """
 
     import time
     now = time.time()
     mega_feature_list = []
     for i in range(iteration):
-        geolayer = geolayer_dict_to_geolayer_object(geolayers.geolayer_fr_dept_geometry_only)
-        feature_list = [feature for i_feat, feature in geolayer.features.items()]
-        mega_feature_list.extend(feature_list)
-    print(time.time()-now)
-    print(len(mega_feature_list))
+        mega_feature_list.extend([feature for i_feat, feature in geolayer_to_compare['features'].items()])
+    time_to_create_features_list = time.time()-now
+    print('time_to_create_features_list', time_to_create_features_list)
+    print('nb_features', len(mega_feature_list))
+
 
     from geoformat.conversion.feature_conversion import feature_list_to_geolayer
     now = time.time()
     mega_geolayer_dict = feature_list_to_geolayer(feature_list=mega_feature_list, geolayer_name='mega_geolayer')
-    print(time.time()-now)
+    time_to_create_mega_geolayer_with_feature_list_to_geolayer = time.time()-now
+    print('time_to_create_mega_geolayer_with_feature_list_to_geolayer', time_to_create_mega_geolayer_with_feature_list_to_geolayer)
 
 
     now = time.time()
     geolayer = geolayer_dict_to_geolayer_object(mega_geolayer_dict)
-    print(time.time()-now)
+    time_to_create_mega_geolayer_with_geolayer_dict_to_geolayer_object = time.time()-now
+    print('time_to_create_mega_geolayer_with_geolayer_dict_to_geolayer_object', time_to_create_mega_geolayer_with_geolayer_dict_to_geolayer_object)
+
+    print('ratio :', time_to_create_mega_geolayer_with_feature_list_to_geolayer / time_to_create_mega_geolayer_with_geolayer_dict_to_geolayer_object)
+
+
+if __name__ == '__main__':
+    geolayer_dict = geolayers.geolayer_fr_dept_data_and_geometry
+    geolayer = geolayer_dict_to_geolayer_object(geolayer_dict)
+    print(geolayer)
+    print(geolayer.metadata.keys())
+    print(geolayer.metadata_fields)
+    print(geolayer.metadata_geometry)
+    # print(geolayer.features)
+    field_name_to_drop = 'code_dept'
+    print(geolayer.drop_field(field_name_to_drop))
+    print(geolayer.field_exists(field_name_to_drop))
+    print(geolayer.field_name_list)
+    print(geolayer.metadata_fields)
+    # compare
+    compare_geolayer_creation(geolayer_to_compare=geolayer_dict, iteration=1000)
+    # creating geolayer with field structure then add features is 100 x much faster than use feature_list_to_geolayer
+    # when only geometry 100x much faster  <-- we have to optimize this
+    # when only data 2x much faster
+    # when data and geometry 40x much faster
+
+
 
