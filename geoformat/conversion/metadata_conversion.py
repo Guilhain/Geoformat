@@ -8,7 +8,7 @@ def geometries_scan_to_geometries_metadata(
     extent=True
 ):
     """
-    Crete geometry metadata dict from geometry scan get from features_geometry_ref_scan.
+    Create geometry metadata dict from geometry scan get from features_geometry_ref_scan.
 
     :param geometry_scan: result from features_geometry_ref_scan function
     :param crs: coordinates reference system of features contains in geolayer

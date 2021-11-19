@@ -235,7 +235,7 @@ class Geolayer:
 
         return geolayer_feature_attributes
 
-    def _add_feature_geomety(self, feature):
+    def _add_feature_geometry(self, feature):
 
         feature_geometry = feature.get("geometry")
         geolayer_feature_geometry = {}
@@ -272,18 +272,18 @@ class Geolayer:
             geolayer_feature['attributes'] = geolayer_feature_attributes
 
         # add geometry
-        geolayer_feature_geometry = self._add_feature_geomety(feature=feature)
+        geolayer_feature_geometry = self._add_feature_geometry(feature=feature)
         if geolayer_feature_geometry:
             # add geometry in feature
             geolayer_feature['geometry'] = geolayer_feature_geometry
 
-            # add geometry type to geolayer metadata
-            geolayer_feature_geometry_type = geolayer_feature_geometry['type']
-            geolayer_metadata_geometry_type = self.metadata_geometry.get('type')
-            if geolayer_metadata_geometry_type:
-                self.metadata_geometry['type'].update([geolayer_feature_geometry_type])
-            else:
-                self.metadata_geometry['type'] = {geolayer_feature_geometry_type}
+            # # add geometry type to geolayer metadata
+            # geolayer_feature_geometry_type = geolayer_feature_geometry['type']
+            # geolayer_metadata_geometry_type = self.metadata_geometry.get('type')
+            # if geolayer_metadata_geometry_type:
+            #     self.metadata_geometry['type'].update([geolayer_feature_geometry_type])
+            # else:
+            #     self.metadata_geometry['type'] = {geolayer_feature_geometry_type}
 
         # add feature to geolayer
         if geolayer_feature:
@@ -570,22 +570,30 @@ def compare_geolayer_creation(geolayer_to_compare, iteration=100):
 
 
 if __name__ == '__main__':
-    geolayer_dict = geolayers.geolayer_fr_dept_data_and_geometry
+    geolayer_dict = geolayers.geolayer_fr_dept_geometry_only
     geolayer = geolayer_dict_to_geolayer_object(geolayer_dict)
     print(geolayer)
+
     print(geolayer.metadata.keys())
     print(geolayer.metadata_fields)
     print(geolayer.metadata_geometry)
-    # print(geolayer.features)
-    field_name_to_drop = 'code_dept'
-    print(geolayer.drop_field(field_name_to_drop))
-    print(geolayer.field_exists(field_name_to_drop))
-    print(geolayer.field_name_list)
-    print(geolayer.metadata_fields)
-    # compare
+
+    # field_name_to_drop = 'actualisation de la donnée'
+    # print(geolayer.drop_field(field_name_to_drop))
+    # print(geolayer.field_exists(field_name_to_drop))
+    # print(geolayer.field_name_list)
+    # print(geolayer.metadata_fields)
+    #
+    # field_name_to_drop = 'identifiant station'
+    # print(geolayer.drop_field(field_name_to_drop))
+    # print(geolayer.field_exists(field_name_to_drop))
+    # print(geolayer.field_name_list)
+    # print(geolayer.metadata_fields)
+    #
+    # # compare
     compare_geolayer_creation(geolayer_to_compare=geolayer_dict, iteration=1000)
     # creating geolayer with field structure then add features is 100 x much faster than use feature_list_to_geolayer
-    # when only geometry 100x much faster  <-- we have to optimize this
+    # when only geometry 100x much faster  <-- we have to optimize this in feature_list_to_geolayer
     # when only data 2x much faster
     # when data and geometry 40x much faster
 
