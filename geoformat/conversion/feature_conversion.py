@@ -807,7 +807,7 @@ def feature_list_to_geolayer(
     force_field_conversion=False,
     geometry_type_filter=None,
     bbox_filter=None,
-    bbox_extent=False, # this option is very slowly TODO investigation
+    bbox_extent=False,  # this option is very slowly TODO investigation
     crs=None,
     serialize=False
 ):

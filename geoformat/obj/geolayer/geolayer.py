@@ -14,6 +14,7 @@ from geoformat.conf.geometry_variable import GEOFORMAT_GEOMETRY_TYPE, GEOFORMAT_
 
 from geoformat.conversion.fields_conversion import recast_field_value
 from geoformat.conversion.metadata_conversion import reorder_metadata_field_index_after_field_drop
+from geoformat.conversion.geometry_conversion import geometry_to_bbox
 
 from tests.data import geolayers
 
@@ -112,15 +113,24 @@ class Geolayer:
 
         # metadata
         self.metadata = {}
+
+        # metadata feature
         self.metadata_fields = {}
+
+        # metadata geometry
         self.metadata_geometry = {}
+        self.crs = crs
+        self.geometry_type = set()
+        if self.crs:
+            self.metadata_geometry = {'crs': self.crs, 'type': self.geometry_type}
+            self.metadata['geometry_ref'] = self.metadata_geometry
+
+        self._extent = None
 
         # features
         self.features = {}
-        self.crs = crs
-        if self.crs:
-            self.metadata_geometry = {'crs': self.crs, 'type': set()}
-            self.metadata['geometry_ref'] = self.metadata_geometry
+
+
 
         self._i_feat = 0
 
@@ -249,6 +259,7 @@ class Geolayer:
             geolayer_feature_geometry = {'type': feature_geometry_type,
                                          coordinates_or_geometries: feature_geometry_coordinates_or_geometry}
 
+
         return geolayer_feature_geometry
 
     def add_feature(self, feature, try_to_force_type=False, force_feature_attibutes_insertion=False):
@@ -295,9 +306,17 @@ class Geolayer:
         # extent value must be reinitialised
         pass
 
+
     def extent(self):
         """Get geographical geolayer's bbox extent"""
-        pass
+        if self._extent is None:
+            for i_feat, feature in self.features.items():
+                feature_geometry = feature.get('geometry')
+                geometry_to_bbox(feature_geometry)
+
+        return self._extent
+
+
 
     def nb_features(self):
         """
