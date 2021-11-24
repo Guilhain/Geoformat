@@ -556,7 +556,7 @@ def compare_geolayer_creation(geolayer_to_compare, iteration=100):
 
     from geoformat.conversion.feature_conversion import feature_list_to_geolayer
     now = time.time()
-    mega_geolayer_dict = feature_list_to_geolayer(feature_list=mega_feature_list, geolayer_name='mega_geolayer')
+    mega_geolayer_dict = feature_list_to_geolayer(feature_list=mega_feature_list, geolayer_name='mega_geolayer', bbox_extent=False)
     time_to_create_mega_geolayer_with_feature_list_to_geolayer = time.time()-now
     print('time_to_create_mega_geolayer_with_feature_list_to_geolayer', time_to_create_mega_geolayer_with_feature_list_to_geolayer)
 
@@ -589,9 +589,8 @@ if __name__ == '__main__':
     # print(geolayer.field_exists(field_name_to_drop))
     # print(geolayer.field_name_list)
     # print(geolayer.metadata_fields)
-    #
     # # compare
-    compare_geolayer_creation(geolayer_to_compare=geolayer_dict, iteration=1000)
+    compare_geolayer_creation(geolayer_to_compare=geolayer_dict, iteration=10000)
     # creating geolayer with field structure then add features is 100 x much faster than use feature_list_to_geolayer
     # when only geometry 100x much faster  <-- we have to optimize this in feature_list_to_geolayer
     # when only data 2x much faster
