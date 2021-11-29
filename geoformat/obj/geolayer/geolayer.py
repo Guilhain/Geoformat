@@ -16,6 +16,8 @@ from geoformat.conversion.fields_conversion import recast_field_value
 from geoformat.conversion.metadata_conversion import reorder_metadata_field_index_after_field_drop
 from geoformat.conversion.geometry_conversion import geometry_to_bbox
 
+from geoformat.geoprocessing.geoparameters.bbox import bbox_union
+
 from tests.data import geolayers
 
 
@@ -72,12 +74,10 @@ def _check_features_attributes(feature, geolayer_field_metadata):
                 raise Exception
             # check if field name exists twice or not (cause case insensitive in geolayer and case sensitive in Python
             # dict
-            count_field_name_case_insensitive= len([field_name for field_name in feature['attributes'] if field_name.lower() in feature["attributes"]])
-            if count_field_name_case_insensitive > 1: # TODO move this test when we create Geoformat Feature Object
+            count_field_name_case_insensitive = len(
+                [field_name for field_name in feature['attributes'] if field_name.lower() in feature["attributes"]])
+            if count_field_name_case_insensitive > 1:  # TODO move this test when we create Geoformat Feature Object
                 raise Exception
-
-
-
 
 
 def _check_feature_geometry(feature):
@@ -130,9 +130,30 @@ class Geolayer:
         # features
         self.features = {}
 
-
-
         self._i_feat = 0
+
+    def update_geometry_metadata(self, feature_geometry, update_extent=False):
+        """
+        Update geolayer geometry metadata when insert a new feature with geometry in it.
+
+        GAV (the objective, in the future, is to use an observer's design pattern ?)
+        """
+
+        # add geometry type to geolayer metadata
+        geolayer_feature_geometry_type = feature_geometry['type']
+        geolayer_metadata_geometry_type = self.metadata_geometry.get('type')
+        if geolayer_metadata_geometry_type:
+            self.metadata_geometry['type'].update([geolayer_feature_geometry_type])
+        else:
+            self.metadata_geometry['type'] = {geolayer_feature_geometry_type}
+
+        # update extent (if filled)
+        if self._extent:
+            if update_extent is True:
+                if feature_geometry["coordinates"] or feature_geometry["geometry"]:
+                    self._extent = bbox_union(self._extent, geometry_to_bbox(feature_geometry))
+            else:
+                self._extent = None
 
     def field_exists(self, field_name):
 
@@ -210,7 +231,7 @@ class Geolayer:
                             del feature['attributes'][field_name]
 
         else:
-            raise Exception # there is no field in geolayer
+            raise Exception  # there is no field in geolayer
 
     def field_name_list(self):
 
@@ -259,7 +280,6 @@ class Geolayer:
             geolayer_feature_geometry = {'type': feature_geometry_type,
                                          coordinates_or_geometries: feature_geometry_coordinates_or_geometry}
 
-
         return geolayer_feature_geometry
 
     def add_feature(self, feature, try_to_force_type=False, force_feature_attibutes_insertion=False):
@@ -288,17 +308,12 @@ class Geolayer:
             # add geometry in feature
             geolayer_feature['geometry'] = geolayer_feature_geometry
 
-            # # add geometry type to geolayer metadata
-            # geolayer_feature_geometry_type = geolayer_feature_geometry['type']
-            # geolayer_metadata_geometry_type = self.metadata_geometry.get('type')
-            # if geolayer_metadata_geometry_type:
-            #     self.metadata_geometry['type'].update([geolayer_feature_geometry_type])
-            # else:
-            #     self.metadata_geometry['type'] = {geolayer_feature_geometry_type}
-
         # add feature to geolayer
         if geolayer_feature:
             self.features[self._i_feat] = geolayer_feature
+            if geolayer_feature_geometry:
+                self.update_geometry_metadata(geolayer_feature_geometry)
+
             self._i_feat += 1
 
     def delete_feature(self, i_feat):
@@ -306,17 +321,17 @@ class Geolayer:
         # extent value must be reinitialised
         pass
 
-
     def extent(self):
         """Get geographical geolayer's bbox extent"""
         if self._extent is None:
+            geolayer_bbox = ()
             for i_feat, feature in self.features.items():
                 feature_geometry = feature.get('geometry')
-                geometry_to_bbox(feature_geometry)
+                feature_bbox = geometry_to_bbox(feature_geometry)
+                geolayer_bbox = bbox_union(geolayer_bbox, feature_bbox)
+            self._extent = geolayer_bbox
 
         return self._extent
-
-
 
     def nb_features(self):
         """
@@ -568,27 +583,30 @@ def compare_geolayer_creation(geolayer_to_compare, iteration=100):
     mega_feature_list = []
     for i in range(iteration):
         mega_feature_list.extend([feature for i_feat, feature in geolayer_to_compare['features'].items()])
-    time_to_create_features_list = time.time()-now
+    time_to_create_features_list = time.time() - now
     print('time_to_create_features_list', time_to_create_features_list)
     print('nb_features', len(mega_feature_list))
 
-
     from geoformat.conversion.feature_conversion import feature_list_to_geolayer
     now = time.time()
-    mega_geolayer_dict = feature_list_to_geolayer(feature_list=mega_feature_list, geolayer_name='mega_geolayer', bbox_extent=False)
-    time_to_create_mega_geolayer_with_feature_list_to_geolayer = time.time()-now
-    print('time_to_create_mega_geolayer_with_feature_list_to_geolayer', time_to_create_mega_geolayer_with_feature_list_to_geolayer)
-
+    mega_geolayer_dict = feature_list_to_geolayer(feature_list=mega_feature_list, geolayer_name='mega_geolayer',
+                                                  bbox_extent=False)
+    time_to_create_mega_geolayer_with_feature_list_to_geolayer = time.time() - now
+    print('time_to_create_mega_geolayer_with_feature_list_to_geolayer',
+          time_to_create_mega_geolayer_with_feature_list_to_geolayer)
 
     now = time.time()
     geolayer = geolayer_dict_to_geolayer_object(mega_geolayer_dict)
-    time_to_create_mega_geolayer_with_geolayer_dict_to_geolayer_object = time.time()-now
-    print('time_to_create_mega_geolayer_with_geolayer_dict_to_geolayer_object', time_to_create_mega_geolayer_with_geolayer_dict_to_geolayer_object)
+    time_to_create_mega_geolayer_with_geolayer_dict_to_geolayer_object = time.time() - now
+    print('time_to_create_mega_geolayer_with_geolayer_dict_to_geolayer_object',
+          time_to_create_mega_geolayer_with_geolayer_dict_to_geolayer_object)
 
-    print('ratio :', time_to_create_mega_geolayer_with_feature_list_to_geolayer / time_to_create_mega_geolayer_with_geolayer_dict_to_geolayer_object)
+    print('ratio :',
+          time_to_create_mega_geolayer_with_feature_list_to_geolayer / time_to_create_mega_geolayer_with_geolayer_dict_to_geolayer_object)
 
 
 if __name__ == '__main__':
+    import time
     geolayer_dict = geolayers.geolayer_fr_dept_geometry_only
     geolayer = geolayer_dict_to_geolayer_object(geolayer_dict)
     print(geolayer)
@@ -596,6 +614,25 @@ if __name__ == '__main__':
     print(geolayer.metadata.keys())
     print(geolayer.metadata_fields)
     print(geolayer.metadata_geometry)
+
+
+    ### Test extent
+    now = time.time()
+    geolayer.extent()
+    print('first extent call', time.time()-now)
+    now = time.time()
+    print(geolayer.extent())
+    print('second extent call', time.time() - now, 10)
+    geolayer.add_feature(feature={'geometry': {'type': "Point", "coordinates": [-10, -10]}})
+    now = time.time()
+    print(geolayer.extent())
+    print('third extent call after inserting new feature', time.time()-now)
+    now = time.time()
+    print(geolayer.extent())
+    print('fivest extent call', time.time() - now)
+    print()
+
+
 
     # field_name_to_drop = 'actualisation de la donnée'
     # print(geolayer.drop_field(field_name_to_drop))
@@ -614,6 +651,3 @@ if __name__ == '__main__':
     # when only geometry 100x much faster  <-- we have to optimize this in feature_list_to_geolayer
     # when only data 2x much faster
     # when data and geometry 40x much faster
-
-
-
