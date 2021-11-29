@@ -649,5 +649,6 @@ if __name__ == '__main__':
     compare_geolayer_creation(geolayer_to_compare=geolayer_dict, iteration=10000)
     # creating geolayer with field structure then add features is 100 x much faster than use feature_list_to_geolayer
     # when only geometry 100x much faster  <-- we have to optimize this in feature_list_to_geolayer
+    # WARNING : bbox_extent option is very slow
     # when only data 2x much faster
     # when data and geometry 40x much faster
