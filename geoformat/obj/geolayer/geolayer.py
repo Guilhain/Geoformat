@@ -121,8 +121,11 @@ class Geolayer:
         self.metadata_geometry = {}
         self.crs = crs
         self.geometry_type = set()
+        self.geometry_type_ventilation = {}
         if self.crs:
-            self.metadata_geometry = {'crs': self.crs, 'type': self.geometry_type}
+            self.metadata_geometry['crs'] = self.crs
+
+        if self.metadata_geometry:
             self.metadata['geometry_ref'] = self.metadata_geometry
 
         self._extent = None
@@ -141,11 +144,13 @@ class Geolayer:
 
         # add geometry type to geolayer metadata
         geolayer_feature_geometry_type = feature_geometry['type']
-        geolayer_metadata_geometry_type = self.metadata_geometry.get('type')
-        if geolayer_metadata_geometry_type:
-            self.metadata_geometry['type'].update([geolayer_feature_geometry_type])
-        else:
-            self.metadata_geometry['type'] = {geolayer_feature_geometry_type}
+        if not self.geometry_type:
+            self.metadata_geometry['type'] = self.geometry_type
+        self.geometry_type.update([geolayer_feature_geometry_type])
+
+        if not self.metadata_geometry:
+
+
 
         # update extent (if filled)
         if self._extent:
@@ -319,7 +324,12 @@ class Geolayer:
     def delete_feature(self, i_feat):
 
         # extent value must be reinitialised
-        pass
+        feature = self.features[i_feat]
+        feature_geometry = feature.get('geometry')
+        feature_attributes = feature.get('attributes')
+
+        # TODO update geometry metadata
+        # TODO update attributes and spatial index if exists
 
     def extent(self):
         """Get geographical geolayer's bbox extent"""
