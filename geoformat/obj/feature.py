@@ -1,6 +1,10 @@
 from abc import ABC, abstractmethod
 
-from geoformat.conversion.geometry_conversion import wkb_to_geometry, geometry_to_wkb
+from geoformat.conversion.geometry_conversion import (
+    wkb_to_geometry,
+    geometry_to_wkb,
+    geometry_to_bbox
+)
 
 
 class AbstractFeature(ABC):
@@ -8,6 +12,7 @@ class AbstractFeature(ABC):
     def __init__(self, attributes=None, geometry=None):
         self._attributes = attributes
         self._geometry = geometry
+        self._bbox = None
 
     @abstractmethod
     def attributes(self):
@@ -17,11 +22,18 @@ class AbstractFeature(ABC):
     def geometry(self):
         pass
 
+    def bbox(self):
+        if self._bbox is None:
+            self._bbox = geometry_to_bbox(geometry=self.geometry())
+
+        return self._bbox
+
     def __repr__(self):
         return {'attributes': self.attributes(), 'geometry': self.geometry()}
 
     def __str__(self):
         return str(self.__repr__())
+
 
 
 class Feature(AbstractFeature):
@@ -36,6 +48,7 @@ class Feature(AbstractFeature):
 class FeatureSerialized(AbstractFeature):
 
     def __init__(self, attributes=None, geometry=None):
+        super().__init__(attributes, geometry)
         self._attributes = str(attributes)
         self._geometry = geometry_to_wkb(geometry)
 
@@ -106,6 +119,6 @@ if __name__ == '__main__':
         print(feature_serialized)
         print(feature_non_serialized._geometry)
         print(feature_serialized._geometry)
-
-        print(getsize(feature_serialized))
-        print(getsize(feature_non_serialized))
+        print(getsize(feature_serialized), getsize(feature_non_serialized), getsize(feature_non_serialized)/getsize(feature_serialized))
+        print(feature_non_serialized.bbox())
+        print(feature_serialized.bbox())
