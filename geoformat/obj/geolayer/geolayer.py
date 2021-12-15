@@ -627,7 +627,7 @@ if __name__ == '__main__':
     print(geolayer.metadata_geometry)
     print(geolayer.nb_features())
     print('Geometry type', geolayer.geometry_type)
-    print(
+    print()
 
     # ### Test extent
     # now = time.time()
