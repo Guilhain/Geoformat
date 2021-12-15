@@ -1,3 +1,13 @@
+from geoformat.obj.geolayer.geolayer_decorators import (
+    _geolayer_i_feat_upper,
+    _geolayer_add_feature_metadata_updater,
+    _geolayer_delete_feature_metadata_updater,
+    _geolayer_reinitialize_geolayer_variables
+)
+
+from geoformat.obj.geolayer.geolayer_metadata import MetadataGeolayerGeometryType
+
+
 from geoformat.conf.fields_variable import (
     field_metadata_valid_type,
     field_metadata_width_required,
@@ -15,7 +25,6 @@ from geoformat.conf.geometry_variable import GEOFORMAT_GEOMETRY_TYPE, GEOFORMAT_
 from geoformat.conversion.fields_conversion import recast_field_value
 from geoformat.conversion.metadata_conversion import reorder_metadata_field_index_after_field_drop
 from geoformat.conversion.geometry_conversion import geometry_to_bbox
-
 from geoformat.geoprocessing.geoparameters.bbox import bbox_union
 
 from tests.data import geolayers
@@ -120,8 +129,7 @@ class Geolayer:
         # metadata geometry
         self.metadata_geometry = {}
         self.crs = crs
-        self.geometry_type = set()
-        self.geometry_type_ventilation = {}
+        self.geometry_type = MetadataGeolayerGeometryType()
         if self.crs:
             self.metadata_geometry['crs'] = self.crs
 
@@ -135,30 +143,28 @@ class Geolayer:
 
         self._i_feat = 0
 
-    def update_geometry_metadata(self, feature_geometry, update_extent=False):
-        """
-        Update geolayer geometry metadata when insert a new feature with geometry in it.
 
-        GAV (the objective, in the future, is to use an observer's design pattern ?)
-        """
+    def __iter__(self):
+        self._current_i_feat = 0
+        return self
 
-        # add geometry type to geolayer metadata
-        geolayer_feature_geometry_type = feature_geometry['type']
-        if not self.geometry_type:
-            self.metadata_geometry['type'] = self.geometry_type
-        self.geometry_type.update([geolayer_feature_geometry_type])
+    def __next__(self):
+        try:
+            i_feat_list = self.i_feat_list()
+            iterator_i_feat = i_feat_list[self._current_i_feat]
+            feature = geolayer.features[iterator_i_feat]
+        except IndexError:
+            raise StopIteration
 
-        if not self.metadata_geometry:
+        self._current_i_feat += 1
+        return feature
 
+    def i_feat_list(self):
 
+        if self._i_feat_list is None:
+            self._i_feat_list = list(geolayer.features.keys())
 
-        # update extent (if filled)
-        if self._extent:
-            if update_extent is True:
-                if feature_geometry["coordinates"] or feature_geometry["geometry"]:
-                    self._extent = bbox_union(self._extent, geometry_to_bbox(feature_geometry))
-            else:
-                self._extent = None
+        return self._i_feat_list
 
     def field_exists(self, field_name):
 
@@ -184,7 +190,7 @@ class Geolayer:
             field_dict['precision'] = precision
 
         # add index
-        before_add_nb_field = self.nb_field()
+        before_add_nb_field = self.nb_fields()
         field_dict['index'] = before_add_nb_field
 
         # add field to geolayer
@@ -287,7 +293,10 @@ class Geolayer:
 
         return geolayer_feature_geometry
 
-    def add_feature(self, feature, try_to_force_type=False, force_feature_attibutes_insertion=False):
+    @_geolayer_i_feat_upper
+    @_geolayer_reinitialize_geolayer_variables
+    @_geolayer_add_feature_metadata_updater
+    def add_feature(self, feature, try_to_force_type=False, force_feature_attributes_insertion=False):
         """
         Add feature to geolayer
         """
@@ -301,7 +310,7 @@ class Geolayer:
         geolayer_feature_attributes = self._add_feature_attributes(
             feature=feature,
             try_to_force_type=try_to_force_type,
-            force_feature_attibutes_insertion=force_feature_attibutes_insertion
+            force_feature_attibutes_insertion=force_feature_attributes_insertion
         )
         if geolayer_feature_attributes:
             # add attributes in feature
@@ -314,22 +323,15 @@ class Geolayer:
             geolayer_feature['geometry'] = geolayer_feature_geometry
 
         # add feature to geolayer
-        if geolayer_feature:
-            self.features[self._i_feat] = geolayer_feature
-            if geolayer_feature_geometry:
-                self.update_geometry_metadata(geolayer_feature_geometry)
+        self.features[self._i_feat] = geolayer_feature
+        # self._i_feat += 1
 
-            self._i_feat += 1
-
+    @_geolayer_reinitialize_geolayer_variables
+    @_geolayer_delete_feature_metadata_updater
     def delete_feature(self, i_feat):
-
         # extent value must be reinitialised
-        feature = self.features[i_feat]
-        feature_geometry = feature.get('geometry')
-        feature_attributes = feature.get('attributes')
+        del self.features[i_feat]
 
-        # TODO update geometry metadata
-        # TODO update attributes and spatial index if exists
 
     def extent(self):
         """Get geographical geolayer's bbox extent"""
@@ -350,7 +352,7 @@ class Geolayer:
 
         return len(self.features)
 
-    def nb_field(self):
+    def nb_fields(self):
         """
         the number of fields in geolayer
         """
@@ -536,7 +538,7 @@ class Geolayer:
                                     self.metadata_fields[field_name_in_metadata]['index'] += 1
                     else:
                         raise Exception('new index filed name cannot be superior to {nb_fields}'.format(
-                            nb_fields=self.nb_field() - 1))
+                            nb_fields=self.nb_fields() - 1))
                 else:
                     raise Exception('new index for field name {field_name} must be superior or equal than 0'.format(
                         field_name=field_name))
@@ -620,45 +622,46 @@ if __name__ == '__main__':
     geolayer_dict = geolayers.geolayer_fr_dept_geometry_only
     geolayer = geolayer_dict_to_geolayer_object(geolayer_dict)
     print(geolayer)
-
     print(geolayer.metadata.keys())
     print(geolayer.metadata_fields)
     print(geolayer.metadata_geometry)
+    print(geolayer.nb_features())
+    print('Geometry type', geolayer.geometry_type)
+    print(
 
-
-    ### Test extent
-    now = time.time()
-    geolayer.extent()
-    print('first extent call', time.time()-now)
-    now = time.time()
-    print(geolayer.extent())
-    print('second extent call', time.time() - now, 10)
-    geolayer.add_feature(feature={'geometry': {'type': "Point", "coordinates": [-10, -10]}})
-    now = time.time()
-    print(geolayer.extent())
-    print('third extent call after inserting new feature', time.time()-now)
-    now = time.time()
-    print(geolayer.extent())
-    print('fivest extent call', time.time() - now)
-    print()
-
-
-
-    # field_name_to_drop = 'actualisation de la donnée'
-    # print(geolayer.drop_field(field_name_to_drop))
-    # print(geolayer.field_exists(field_name_to_drop))
-    # print(geolayer.field_name_list)
-    # print(geolayer.metadata_fields)
+    # ### Test extent
+    # now = time.time()
+    # geolayer.extent()
+    # print('first extent call', time.time()-now)
+    # now = time.time()
+    # print(geolayer.extent())
+    # print('second extent call', time.time() - now, 10)
+    # geolayer.add_feature(feature={'geometry': {'type': "Point", "coordinates": [-10, -10]}})
+    # now = time.time()
+    # print(geolayer.extent())
+    # print('third extent call after inserting new feature', time.time()-now)
+    # now = time.time()
+    # print(geolayer.extent())
+    # print('fivest extent call', time.time() - now)
+    # print()
     #
-    # field_name_to_drop = 'identifiant station'
-    # print(geolayer.drop_field(field_name_to_drop))
-    # print(geolayer.field_exists(field_name_to_drop))
-    # print(geolayer.field_name_list)
-    # print(geolayer.metadata_fields)
-    # # compare
-    compare_geolayer_creation(geolayer_to_compare=geolayer_dict, iteration=10000)
-    # creating geolayer with field structure then add features is 100 x much faster than use feature_list_to_geolayer
-    # when only geometry 100x much faster  <-- we have to optimize this in feature_list_to_geolayer
-    # WARNING : bbox_extent option is very slow
-    # when only data 2x much faster
-    # when data and geometry 40x much faster
+    #
+    #
+    # # field_name_to_drop = 'actualisation de la donnée'
+    # # print(geolayer.drop_field(field_name_to_drop))
+    # # print(geolayer.field_exists(field_name_to_drop))
+    # # print(geolayer.field_name_list)
+    # # print(geolayer.metadata_fields)
+    # #
+    # # field_name_to_drop = 'identifiant station'
+    # # print(geolayer.drop_field(field_name_to_drop))
+    # # print(geolayer.field_exists(field_name_to_drop))
+    # # print(geolayer.field_name_list)
+    # # print(geolayer.metadata_fields)
+    # # # compare
+    # compare_geolayer_creation(geolayer_to_compare=geolayer_dict, iteration=10000)
+    # # creating geolayer with field structure then add features is 100 x much faster than use feature_list_to_geolayer
+    # # when only geometry 100x much faster  <-- we have to optimize this in feature_list_to_geolayer
+    # # WARNING : bbox_extent option is very slow
+    # # when only data 2x much faster
+    # # when data and geometry 40x much faster
