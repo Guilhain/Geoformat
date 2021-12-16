@@ -5,7 +5,7 @@ def _geolayer_add_feature_metadata_updater(foo):
         # add feature to geolayer
         foo(self, feature)
         # update geolayer's feature metadata
-        feature_geometry = feature.get("geometry")
+        feature_geometry = feature.geometry()
         if feature_geometry:
             geometry_type = feature_geometry["type"]
             self.geometry_type.add(i_feat=self._i_feat, value=geometry_type)
