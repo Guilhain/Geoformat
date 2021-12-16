@@ -1106,7 +1106,6 @@ def geometry_to_bbox(geometry):
     """
     Return bbox of input geometry
     """
-
     geometry_collection = geometry_to_geometry_collection(geometry, bbox=False)
     geometry_bbox = None
     if geometry_collection['geometries']:
