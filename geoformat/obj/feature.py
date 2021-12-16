@@ -7,6 +7,16 @@ from geoformat.conversion.geometry_conversion import (
 )
 
 
+def format_field_name(foo):
+
+    def wrapper(self, field_name, *args, **kwargs):
+        field_name = field_name.lower()
+        if self._attributes is None:
+            self._attributes = {}
+        foo(self, field_name, *args, **kwargs)
+
+    return wrapper
+
 class AbstractFeature(ABC):
 
     def __init__(self, attributes=None, geometry=None):
@@ -28,6 +38,24 @@ class AbstractFeature(ABC):
 
         return self._bbox
 
+    @format_field_name
+    def add_attributes_value(self, field_name, value):
+        # create attributes if not exists
+        if self.attributes() is None:
+            self._attributes = {}
+        # format field name
+        # field_name = field_name.lower()
+        if field_name not in self.attributes():
+            self._attributes[field_name] = value
+        else:
+            raise Exception()
+
+    @format_field_name
+    def drop_field(self, field_name):
+        field_name = field_name.lower()
+        if field_name.lower() in self.attributes():
+            del self._attributes[field_name.lower()]
+
     def __repr__(self):
         return {'attributes': self.attributes(), 'geometry': self.geometry()}
 
@@ -45,16 +73,19 @@ class Feature(AbstractFeature):
         return self._geometry
 
 
-class FeatureSerialized(AbstractFeature):
+class FeatureSerialized(Feature):
 
     def __init__(self, attributes=None, geometry=None):
         super().__init__(attributes, geometry)
         self._attributes = str(attributes)
         self._geometry = geometry_to_wkb(geometry)
 
+    # @serialize_attributes
     def attributes(self):
         return eval(self._attributes)
 
+
+    # @serialize_geometry
     def geometry(self):
         return wkb_to_geometry(self._geometry, bbox=False)
 
@@ -76,6 +107,7 @@ if __name__ == '__main__':
     from collections.abc import Set, Mapping
 
     ZERO_DEPTH_BASES = (str, bytes, Number, range, bytearray)
+
     def getsize(obj_0):
         """Recursively iterate to sum size of object & members."""
         _seen_ids = set()
