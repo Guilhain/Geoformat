@@ -6,21 +6,12 @@ from geoformat.conversion.geometry_conversion import (
     geometry_to_bbox
 )
 
-
-def format_field_name(foo):
-
-    def wrapper(self, field_name, *args, **kwargs):
-        field_name = field_name.lower()
-        if self._attributes is None:
-            self._attributes = {}
-        foo(self, field_name, *args, **kwargs)
-
-    return wrapper
+from geoformat.obj.attributes.attributes import Attributes
 
 class AbstractFeature(ABC):
 
     def __init__(self, attributes=None, geometry=None):
-        self._attributes = attributes
+        self._attributes = Attributes(attributes)
         self._geometry = geometry
         self._bbox = None
 
@@ -33,52 +24,36 @@ class AbstractFeature(ABC):
         pass
 
     def bbox(self):
+        # TODO move to geometry class when created
         if self._bbox is None:
             self._bbox = geometry_to_bbox(geometry=self.geometry())
 
         return self._bbox
 
-    @format_field_name
-    def add_attributes_value(self, field_name, value):
-        # create attributes if not exists
-        if self.attributes() is None:
-            self._attributes = {}
-        # format field name
-        # field_name = field_name.lower()
-        if field_name not in self.attributes():
-            self._attributes[field_name] = value
-        else:
-            raise Exception()
-
-    @format_field_name
-    def drop_field(self, field_name):
-        field_name = field_name.lower()
-        if field_name.lower() in self.attributes():
-            del self._attributes[field_name.lower()]
-
-    def __repr__(self):
-        return {'attributes': self.attributes(), 'geometry': self.geometry()}
-
-    def __str__(self):
-        return str(self.__repr__())
+    # def __repr__(self):
+    #     return {'attributes': self.attributes(), 'geometry': self.geometry()}
+    #
+    # def __str__(self):
+    #     return str(self.__repr__())
 
 
 
 class Feature(AbstractFeature):
 
     def attributes(self):
-        return self._attributes
+        return dict(self._attributes)
 
     def geometry(self):
-        return self._geometry
+        if self._geometry:
+            return dict(self._geometry)
 
 
 class FeatureSerialized(Feature):
 
     def __init__(self, attributes=None, geometry=None):
         super().__init__(attributes, geometry)
-        self._attributes = str(attributes)
-        self._geometry = geometry_to_wkb(geometry)
+        self._attributes = str(self._attributes)
+        self._geometry = geometry_to_wkb(self._geometry)
 
     # @serialize_attributes
     def attributes(self):
@@ -139,18 +114,27 @@ if __name__ == '__main__':
     features_serialized_list = [feature_dpt_data_and_geometry_a_serialized, feature_dpt_data_and_geometry_b_serialized,
                                 feature_dpt_data_and_geometry_c_serialized, feature_dpt_data_and_geometry_d_serialized]
 
-    for feature_dict in features_serialized_list: print(getsize(feature_dict))
-    for feature_dict in features_list:
+    # for feature_dict in features_serialized_list: print(getsize(feature_dict))
+    # for feature_dict in features_list:
+    #
+    #     feature_non_serialized = Feature(attributes=feature_dict.get('attributes'),
+    #                                      geometry=feature_dict.get('geometry'))
+    #     feature_serialized = FeatureSerialized(attributes=feature_dict.get('attributes'),
+    #                                            geometry=feature_dict.get('geometry'))
+    #
+    #     print(feature_non_serialized)
+    #     # print(feature_serialized)
+    #     print(feature_non_serialized._geometry)
+    #     # print(feature_serialized._geometry)
+    #     print(getsize(feature_serialized), getsize(feature_non_serialized), getsize(feature_non_serialized)/getsize(feature_serialized))
+    #     # print(feature_non_serialized.bbox())
+    #     print(feature_serialized.bbox())
+    #     print(feature_non_serialized.attributes())
+    #     feature_non_serialized.attributes()['CODE_DEPT'] = 66
+    #     print(feature_non_serialized.attributes())
+    #     print()
 
-        feature_non_serialized = Feature(attributes=feature_dict.get('attributes'),
-                                         geometry=feature_dict.get('geometry'))
-        feature_serialized = FeatureSerialized(attributes=feature_dict.get('attributes'),
-                                               geometry=feature_dict.get('geometry'))
-
-        print(feature_non_serialized)
-        print(feature_serialized)
-        print(feature_non_serialized._geometry)
-        print(feature_serialized._geometry)
-        print(getsize(feature_serialized), getsize(feature_non_serialized), getsize(feature_non_serialized)/getsize(feature_serialized))
-        print(feature_non_serialized.bbox())
-        print(feature_serialized.bbox())
+    feature = Feature(attributes={'TOTO': 'prout'})
+    print(feature)
+    feature = Feature(attributes={954: 'prout'})
+    print(feature)
