@@ -7,7 +7,7 @@ from geoformat.obj.geolayer.geolayer_decorators import (
 
 from geoformat.obj.geolayer.geolayer_metadata import MetadataGeolayerGeometryType
 
-from geoformat.obj.feature import (
+from geoformat.obj.feature.feature import (
     Feature,
     FeatureSerialized
 )
@@ -86,13 +86,6 @@ def _check_features_attributes(feature, geolayer_field_metadata):
             # check if field_name exists in geolayer metadata
             if geolayer_field_metadata.get(field_name_lower, False) is False:
                 raise Exception
-            # check if field name exists twice or not (cause case insensitive in geolayer and case sensitive in Python
-            # dict
-            count_field_name_case_insensitive = len(
-                [field_name for field_name in feature.attributes() if field_name.lower() in feature.attributes()])
-            if count_field_name_case_insensitive > 1:  # TODO move this test when we create Geoformat Feature Object
-                raise Exception
-
 
 def _check_feature_geometry(feature):
     # feature_geometry = feature.get('geometry')
@@ -151,10 +144,12 @@ class Geolayer:
 
 
     def __iter__(self):
+        # TODO use iter()
         self._current_i_feat = 0
         return self
 
     def __next__(self):
+        # TODO use next() with iter()
         try:
             i_feat_list = self.i_feat_list()
             iterator_i_feat = i_feat_list[self._current_i_feat]
@@ -244,9 +239,8 @@ class Geolayer:
             for i_feat, feature in geolayer.features.items():
                 if feature.attributes():
                     for field_name in field_name_to_drop:
-                        if field_name in feature.attributes():
-                            del feature['attributes'][field_name]
-
+                        if field_name in feature.attributes().field_name():
+                            feature.attributes().drop_field(field_name=field_name)
         else:
             raise Exception  # there is no field in geolayer
 
