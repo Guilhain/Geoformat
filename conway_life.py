@@ -1,9 +1,8 @@
 import geoformat
+from geoformat.conversion.bbox_conversion import bbox_to_polygon_coordinates
 from geoformat.geoprocessing.geoparameters.bbox import point_bbox_position
 from geoformat.obj.geolayer.geolayer import Geolayer
-
-class ConwayLifeIterator:
-    pass
+from geoformat.obj.feature.feature import Feature
 
 
 class IndexSpatialGrid:
@@ -234,18 +233,27 @@ class IndexSpatialGrid:
         :return:  geolayer associate to grid index
         """
 
-        geolayer = Geolayer(name=name, crs=crs)
+        g_id_geolayer = Geolayer(name=name, crs=crs)
 
         # create field
         # geolayer['metadata']['fields'] = {'g_id': {'type': 'String', 'width': 254, 'index': 0},
         #                                   'i_feat_list': {'type': 'IntegerList', 'index': 1}}
-        geolayer.create_field(field_name='g_id', field_type='String', width=254)
-        geolayer.create_field(field_name='i_feat_list', field_type='IntegerList')
+        g_id_geolayer.create_field(field_name='g_id', field_type='String', width=254)
+        g_id_geolayer.create_field(field_name='i_feat_list', field_type='IntegerList')
 
         # add feature
-        for g_id in self:
-            print(g_id)
+        for g_id in self._index:
+            # create g_id Feature
+            g_id_attributes = {'g_id': g_id, 'i_feat_list': self._index[g_id]}
+            g_id_geometry = {
+                    'type': 'Polygon',
+                    'coordinates': bbox_to_polygon_coordinates(self.g_id_to_bbox(g_id))
+                }
+            g_id_feature = Feature(attributes=g_id_attributes, geometry=g_id_geometry)
+            g_id_geolayer.add_feature(g_id_feature)
 
+
+        return geoformat
 
         # for i_feat, g_id in enumerate(self._index):
         #     feature = {
@@ -269,15 +277,32 @@ class IndexSpatialGrid:
         #     geolayer['features'][i_feat] = feature
         #
         # return geolayer
+:
+
 
 if __name__ == '__main__':
 
 
-    from tests.data.geolayers import geolayer_paris_velib
+    from tests.data.geolayers import geolayer_fr_dept_data_and_geometry
     from geoformat.obj.geolayer.geolayer import geolayer_dict_to_geolayer_object
-    paris_velib = geolayer_dict_to_geolayer_object(geolayer_dict=geolayer_paris_velib)
+    geolayer = geolayer_dict_to_geolayer_object(geolayer_dict=geolayer_fr_dept_data_and_geometry)
 
-    for feature in paris_velib:
-        feature
+    sum_width = 0
+    sum_height = 0
+    for feature in geolayer:
+        bbox = feature.bbox()
+        bbox_width = bbox[2] - bbox[0]
+        bbox_height = bbox[3] - bbox[1]
+        sum_width += bbox_width
+        sum_height += bbox_height
+
+    mean_width = sum_width / geolayer.nb_features()
+    mean_height = sum_height / geolayer.nb_features()
+
+    mesh_size = max(mean_width, mean_height)
+
+    grid_index = IndexSpatialGrid(mesh_size=mesh_size)
+    for i_feat, feature in enumerate(geolayer):
+        grid_index.insert_feature(feature)
 
 
