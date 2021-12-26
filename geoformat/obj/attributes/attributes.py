@@ -1,4 +1,4 @@
-from geoformat.obj.attributes.attributes_decorator import duplicate_field_name, _format_field_name
+from geoformat.obj.attributes.attributes_decorator import duplicate_field_name, formatted_field_name, format_field_name
 
 
 class Attributes:
@@ -8,12 +8,24 @@ class Attributes:
 
     @duplicate_field_name
     def _add_attributes(self, attributes):
-        return {_format_field_name(field_name): field_value for field_name, field_value in attributes.items()}
+        return {formatted_field_name(field_name): field_value for field_name, field_value in attributes.items()}
 
     def attributes(self):
 
-        if self._attributes:
-            return dict(self._attributes)
+        return self._attributes
+
+    def items(self):
+
+        return self._attributes.items()
+
+    def field_name(self):
+
+        return set(self._attributes.keys())
+
+    # @format_field_name TODO add this decorator (format it with args kwargs)
+    def drop_field(self, field_name):
+        if field_name in self._attributes:
+            del self._attributes[field_name]
 
     def __repr__(self):
         return self.attributes()
