@@ -153,7 +153,7 @@ class Geolayer:
         try:
             i_feat_list = self.i_feat_list()
             iterator_i_feat = i_feat_list[self._current_i_feat]
-            feature = geolayer.features[iterator_i_feat]
+            feature = self.features[iterator_i_feat]
         except IndexError:
             raise StopIteration
 
@@ -163,7 +163,7 @@ class Geolayer:
     def i_feat_list(self):
 
         if self._i_feat_list is None:
-            self._i_feat_list = list(geolayer.features.keys())
+            self._i_feat_list = list(self.features.keys())
 
         return self._i_feat_list
 
