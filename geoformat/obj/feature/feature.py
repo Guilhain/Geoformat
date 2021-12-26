@@ -36,7 +36,7 @@ class AbstractFeature(ABC):
         return self._bbox
 
     def __repr__(self):
-        return {'attributes': self.attributes(), 'geometry': self.geometry()}
+        return {'attributes': self.attributes().__repr__(), 'geometry': self.geometry().__repr__()}
 
     def __str__(self):
         return str(self.__repr__())
@@ -139,8 +139,10 @@ if __name__ == '__main__':
     #     print(feature_non_serialized.attributes())
     #     print()
 
+
     feature = Feature(attributes={'TOTO': 'prout'})
     print(feature.attributes())
+    print(feature)
 
     feature = Feature(attributes={'TOTO': 'prout'})
     feature.attributes().drop_field(field_name='toto')

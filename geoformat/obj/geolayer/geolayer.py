@@ -639,6 +639,9 @@ if __name__ == '__main__':
     print('Geometry type', geolayer.geometry_type)
     print()
 
+    for feature in geolayer:
+        print(feature)
+
     ### Test extent
     now = time.time()
     geolayer.extent()
