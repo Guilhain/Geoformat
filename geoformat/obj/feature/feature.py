@@ -11,9 +11,14 @@ from geoformat.obj.attributes.attributes import Attributes
 class AbstractFeature(ABC):
 
     def __init__(self, attributes=None, geometry=None):
-        self._attributes = Attributes(attributes)
-        self._geometry = geometry
-        self._bbox = None
+        self._attributes = None
+        if attributes:
+            self._attributes = Attributes(attributes)
+
+        self._geometry = None
+        if geometry:
+            self._geometry = geometry
+            self._bbox = None
 
     @abstractmethod
     def attributes(self):
@@ -30,22 +35,22 @@ class AbstractFeature(ABC):
 
         return self._bbox
 
-    # def __repr__(self):
-    #     return {'attributes': self.attributes(), 'geometry': self.geometry()}
-    #
-    # def __str__(self):
-    #     return str(self.__repr__())
+    def __repr__(self):
+        return {'attributes': self.attributes(), 'geometry': self.geometry()}
+
+    def __str__(self):
+        return str(self.__repr__())
 
 
 
 class Feature(AbstractFeature):
 
     def attributes(self):
-        return dict(self._attributes)
+        return self._attributes
 
     def geometry(self):
-        if self._geometry:
-            return dict(self._geometry)
+
+        return self._geometry
 
 
 class FeatureSerialized(Feature):
@@ -135,6 +140,11 @@ if __name__ == '__main__':
     #     print()
 
     feature = Feature(attributes={'TOTO': 'prout'})
-    print(feature)
+    print(feature.attributes())
+
+    feature = Feature(attributes={'TOTO': 'prout'})
+    feature.attributes().drop_field(field_name='toto')
+    print(feature.attributes())
+
     feature = Feature(attributes={954: 'prout'})
     print(feature)
