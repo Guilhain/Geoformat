@@ -145,20 +145,14 @@ class Geolayer:
 
     def __iter__(self):
         # TODO use iter()
-        self._current_i_feat = 0
+        # self._current_i_feat = 0
+        self.geolayer_iter = iter(geolayer.features.items())
         return self
 
     def __next__(self):
         # TODO use next() with iter()
-        try:
-            i_feat_list = self.i_feat_list()
-            iterator_i_feat = i_feat_list[self._current_i_feat]
-            feature = self.features[iterator_i_feat]
-        except IndexError:
-            raise StopIteration
 
-        self._current_i_feat += 1
-        return feature
+        return next(self.geolayer_iter)
 
     def i_feat_list(self):
 
@@ -639,8 +633,10 @@ if __name__ == '__main__':
     print('Geometry type', geolayer.geometry_type)
     print()
 
-    for feature in geolayer:
-        print(feature)
+    for pouet in geolayer:
+        i_feat, feature = pouet
+        print(pouet)
+        print(i_feat, feature)
 
     ### Test extent
     now = time.time()
