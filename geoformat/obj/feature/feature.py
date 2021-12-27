@@ -36,11 +36,10 @@ class AbstractFeature(ABC):
         return self._bbox
 
     def __repr__(self):
-        return {'attributes': self.attributes().__repr__(), 'geometry': self.geometry().__repr__()}
+        return str({'attributes': self.attributes().__repr__(), 'geometry': self.geometry().__repr__()})
 
     def __str__(self):
-        return str(self.__repr__())
-
+        return self.__repr__()
 
 
 class Feature(AbstractFeature):
