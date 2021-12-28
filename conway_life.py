@@ -1,9 +1,12 @@
+import time
+
 import geoformat
 from geoformat.conversion.bbox_conversion import bbox_to_polygon_coordinates
 from geoformat.geoprocessing.geoparameters.bbox import point_bbox_position
 from geoformat.obj.geolayer.geolayer import Geolayer
 from geoformat.obj.feature.feature import Feature
 
+import matplotlib.animation as animation
 
 class IndexSpatialGrid:
 
@@ -43,6 +46,7 @@ class IndexSpatialGrid:
         This function return grid id (g_id) for a given point.
 
         :param point: coordinates of point.
+
         :param mesh_size: size of mesh.
         :param x_grid_origin: coordinate in x of grid origin point.
         :param y_grid_origin: coordinate in y of grid origin point.
@@ -277,7 +281,209 @@ class IndexSpatialGrid:
         #     geolayer['features'][i_feat] = feature
         #
         # return geolayer
-:
+
+def time_decorator(foo):
+
+    def wrapper(*args, **kwargs):
+        now = time.time()
+        foo(*args, **kwargs)
+        print(time.time()-now)
+    return wrapper
+
+
+class G_id:
+
+    def __init__(self, vertex, status):
+
+        self.vertex = vertex
+        self.status = status
+
+    def g_id_neighbor(self, nb_mesh=1):
+
+        (x_g_id, y_g_id) = self.vertex
+
+        x_min = x_g_id - nb_mesh
+        x_max = x_g_id + nb_mesh + 1
+        y_min = y_g_id - nb_mesh
+        y_max = y_g_id + nb_mesh + 1
+        for x_g_id in range(x_min, x_max):
+            for y_g_id in range(y_min, y_max):
+                neighbor_g_id = x_g_id, y_g_id
+                if neighbor_g_id != self.vertex:
+                    yield neighbor_g_id
+
+
+class ConwayGrid:
+
+    def __init__(self, x_grid_origin=-0.5, y_grid_origin=-0.5, grid_resolution=1):
+
+        self._index = set()
+        self.x_grid_origin = x_grid_origin
+        self.y_grid_origin = y_grid_origin
+
+
+    def __iter__(self):
+
+        # init deat point to scan
+        self.death_point_to_scan = set()
+
+        return self
+
+    @time_decorator
+    def __next__(self):
+
+        self.alive_vertex = set()
+        for g_id in self._index:
+            neighbor_status = self.g_id_neighbor_status(g_id=g_id)
+            new_g_id_status = self.g_id_determine_satus_and_update_death_point_to_scan(True, neighbor_status, update_death_point_to_scan=True)
+            if new_g_id_status is True:
+                self.alive_vertex.update([g_id])
+
+        # scan neighbor death vertex to know if they become alive
+        for death_g_id_neighbor in self.death_point_to_scan:
+            death_g_id_neighbor_neighbor_status = self.g_id_neighbor_status(g_id=death_g_id_neighbor)
+            new_death_g_id_neighbor_status = self.g_id_determine_satus_and_update_death_point_to_scan(False, death_g_id_neighbor_neighbor_status, update_death_point_to_scan=False)
+            if new_death_g_id_neighbor_status is True:
+                self.alive_vertex.update([death_g_id_neighbor])
+
+        # rewrite _index
+        self._index = set()
+        for g_id in self.alive_vertex:
+            self.add_vertex(vertex=g_id)
+
+        print(self._index)
+
+        return self
+
+    def add_vertex(self, vertex):
+
+        self._index.update([vertex])
+
+
+    def g_id_neighbor_status(self, g_id, nb_mesh=1):
+        """
+        Return g_id neighbour if exists in given grid index at a distance of n mesh.
+
+        :param g_id: mesh grid id.
+        :param grid_index: grid index.
+        :param nb_mesh: distance to find neighbour in mesh unit.
+        :param g_id_include: if True output will return g_id value (input parameter).
+        :return: generator of g_id neighbour.
+        """
+        g_id_neighbor_status = {}
+        for neighbor_g_id in self.g_id_neighbor(g_id, nb_mesh=nb_mesh):
+            if neighbor_g_id in self._index:
+                status = True  # 'alive'
+            else:
+                status = False  # 'death'
+            g_id_neighbor_status[neighbor_g_id] = status
+
+        return g_id_neighbor_status
+
+    def g_id_determine_satus_and_update_death_point_to_scan(self, g_id_status, g_id_neighbor_status, update_death_point_to_scan=False):
+
+        count_death = 0
+        count_alive = 0
+
+        for g_id_neighbor, status in g_id_neighbor_status.items():
+            if status is True:
+                count_alive += 1
+            else:
+                count_death += 1
+                if update_death_point_to_scan is True:
+                    self.death_point_to_scan.update([g_id_neighbor])
+
+        if g_id_status is True:
+            if count_alive == 2 or count_alive == 3:
+                new_status = True
+            else:
+                new_status = False
+
+        else:
+            if count_alive == 3:
+                new_status = True
+            else:
+                new_status = False
+
+        return new_status
+
+
+def makeMovie(history, filename, trim=False):
+    ''' Create the movie from a history of a game of life'''
+    # History is the boolean history (non inverted i.e. True = alive)
+    # Inversion is done in the colormap
+    # Filename should be *.mp4
+
+    FIGSIZE = (16, 9)
+    DPI = 240
+    LW = 0.5
+
+    if (history.shape[1] > 200):
+        USE_IMSHOW = True
+    else:
+        USE_IMSHOW = False
+
+    # Trim boundaries
+    if trim:
+        history = history[:, 3:-3, 3:-3]
+
+    # Create the plot and its starting point
+    print("Create initial plot")
+    my_cmap = plt.get_cmap('gray_r')
+    fig = plt.figure(figsize=FIGSIZE, dpi=DPI)
+    ax = fig.add_subplot(111)
+
+    if USE_IMSHOW == False:
+        # First option : use pcolor
+        pc = ax.pcolor(history[0, :, :].T, cmap=my_cmap,
+                       edgecolors='cadetblue', linewidths=LW)
+    else:
+        # Second option : use imshow
+        im = ax.imshow(history[0, :, ::-1].T, cmap=my_cmap)
+
+    cnt = ax.text(0.01, 0.99, str(0), color='red', fontsize=30,
+                  verticalalignment='top', horizontalalignment='left',
+                  transform=ax.transAxes)
+    ax.get_xaxis().set_visible(False)
+    ax.get_yaxis().set_visible(False)
+    fig.tight_layout()
+
+    # The function as it is called at the n-th iteration
+    # It directly modifies the data within the image
+    def update_img(n):
+        # Revert and scale from 0-1 to 0-255
+        print('Frame ' + str(n))
+        if USE_IMSHOW == False:
+            new_color = my_cmap(255 * history[n, :, :].T.ravel())
+            pc.update({'facecolors': new_color})
+        else:
+            im.set_data(history[n, :, ::-1].T)
+        #
+        cnt.set_text(str(n))
+        #    # if needed, can modify the field of view
+        #    fov =
+        #    ax.set_xlim()
+        #    ax.set_ylim()
+
+        return True
+
+    # Create the animation and save it
+    print("Make animation")
+    ani = animation.FuncAnimation(fig, update_img, history.shape[0],
+                                  interval=30)  # 30ms per frame
+    writer = animation.FFMpegWriter(fps=30, bitrate=5000)
+    print("Save movie")
+    print(filename)
+    ani.save(filename, writer=writer, dpi=DPI)
+    print("Saved")
+
+
+
+
+
+
+
+
 
 
 if __name__ == '__main__':
@@ -303,6 +509,30 @@ if __name__ == '__main__':
 
     grid_index = IndexSpatialGrid(mesh_size=mesh_size)
     for i_feat, feature in enumerate(geolayer):
-        grid_index.insert_feature(feature)
+        grid_index.insert_feature(feature, feature.bbox())
 
 
+    conway_grid = ConwayGrid()
+
+    # clignotant
+    conway_grid.add_vertex((5, 5))
+    conway_grid.add_vertex((4, 5))
+    conway_grid.add_vertex((3, 5))
+
+    # la ruche
+    conway_grid.add_vertex((10, 10))
+    conway_grid.add_vertex((11, 10))
+    conway_grid.add_vertex((12, 10))
+    conway_grid.add_vertex((13, 10))
+    print(conway_grid._index)
+
+    # add random points
+    import geoformat
+    conway_grid_100 = ConwayGrid()
+    for i in range(100):
+        conway_grid_100.add_vertex(tuple([int(v) for v in geoformat.random_point(bbox=(0, 0, 100, 100), nb_round=0)]))
+
+
+    for i_ite, ite in enumerate(conway_grid_100):
+        if i_ite == 100:
+            break
