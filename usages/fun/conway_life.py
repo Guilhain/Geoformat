@@ -2,6 +2,7 @@ import logging
 import multiprocessing
 import multiprocessing.pool
 import time
+from tqdm import tqdm
 
 import numpy as np
 from PIL import Image
@@ -273,7 +274,7 @@ class ConwayGrid:
 
     def __iter__(self):
 
-        # init deat point to scan
+        # init dead point to scan
         self.first_iteration = True
 
         return self
@@ -366,7 +367,7 @@ def create_gif(gif_name, conway_grid, nb_frame, width, height):
     """
     def loop_on_conway_grid(conway_grid, nb_frame, width, height):
         frame_array = [None] * nb_frame
-        for i_ite, ite in enumerate(conway_grid):
+        for i_ite, ite in tqdm(enumerate(conway_grid)):
             img = conway_grid.make_image(width, height)
             frame_array[i_ite] = img
             if i_ite == nb_frame - 1:
@@ -375,7 +376,7 @@ def create_gif(gif_name, conway_grid, nb_frame, width, height):
         return frame_array
 
     frame_array = loop_on_conway_grid(conway_grid, nb_frame, width, height)
-    frame_array[0].save(gif_name, format='GIF', save_all=True, append_images=frame_array[1:], duration=10, loop=0)
+    frame_array[0].save(gif_name, format='GIF', save_all=True, append_images=frame_array[1:], loop=0)
 
 
 if __name__ == '__main__':
@@ -426,15 +427,15 @@ if __name__ == '__main__':
     conway_grid.add_vertex((54, 50))
 
     nb_frame = 100
-    # create_gif(gif_name='first_try.gif', conway_grid=conway_grid, nb_frame=nb_frame, width=70, height=70)
+    create_gif(gif_name='first_try.gif', conway_grid=conway_grid, nb_frame=nb_frame, width=70, height=70)
 
-    # add random points
-    import geoformat
-
-    conway_grid_random = ConwayGrid()
-    for i in range(10000):
-        conway_grid_random.add_vertex(
-            tuple([int(v) for v in geoformat.random_point(bbox=(250, 250, 750, 750), nb_round=0)]))
-
-    nb_frame = 100
-    create_gif(gif_name='array.gif', conway_grid=conway_grid_random, nb_frame=nb_frame, width=1000, height=1000)
+    # # add random points
+    # import geoformat
+    #
+    # conway_grid_random = ConwayGrid()
+    # for i in range(1000):
+    #     conway_grid_random.add_vertex(
+    #         tuple([int(v) for v in geoformat.random_point(bbox=(25, 25, 75, 75), nb_round=0)]))
+    #
+    # nb_frame = 10
+    # create_gif(gif_name='array.gif', conway_grid=conway_grid_random, nb_frame=nb_frame, width=100, height=100)
