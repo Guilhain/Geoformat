@@ -212,17 +212,15 @@ def bbox_union(bbox_a, bbox_b):
     :param bbox_b: second bbox
     :return: union bbox
     """
-    if bbox_a and bbox_b:
+    if bbox_a.coordinates and bbox_b.coordinates:
         bbox = min(bbox_a.x_min, bbox_b.x_min), min(bbox_a.y_min, bbox_b.y_min), max(bbox_a.x_max, bbox_b.x_max), max(
             bbox_a.y_max, bbox_b.y_max)
-    elif bbox_a and not bbox_b:
-        bbox = bbox_a
-    elif bbox_b and not bbox_a:
-        bbox = bbox_b
-    elif not bbox_a and not bbox_b:
-        bbox = ()
+    elif bbox_a.coordinates and not bbox_b.coordinates:
+        bbox = bbox_a.coordinates
+    elif bbox_b.coordinates and not bbox_a.coordinates:
+        bbox = bbox_b.coordinates
     else:
-        bbox = None
+        bbox = ()
 
     return Bbox(bbox)
 
@@ -491,22 +489,13 @@ class Bbox:
     """
     def __init__(self, bbox):
         self.coordinates = bbox
-        (self.x_min, self.x_max, self.y_min, self.y_max) = bbox
+        self.x_min, self.y_min, self.x_max, self.y_max = None, None, None, None
+        if bbox:
+            (self.x_min, self.y_min, self.x_max, self.y_max ) = bbox
+
 
     def __repr__(self):
         return '({}, {}, {}, {})'.format(self.x_min, self.y_min, self.x_max, self.y_max)
-
-
-
-class Coordinates:
-
-    def add_vertex(self):
-
-    def add_ring(self):
-
-    def add_hole(self):
-
-    def add_part(self):
 
 
 if __name__ == '__main__':

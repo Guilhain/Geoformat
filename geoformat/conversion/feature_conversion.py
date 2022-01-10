@@ -822,7 +822,7 @@ def feature_list_to_geolayer(
     :param geometry_type_filter: keep only features with geometry type in this variable (can be a list).
     :param bbox_filter: keep only feature that intersects bbox (can be a list of bbox).
     :param bbox_extent: add "bbox" key in each features and "extent" key in geometry metadata.
-    :param crs: coordinates spatial reference for geolayer.
+    :param crs: coordinates geometry reference for geolayer.
     :param serialize: True if features in geolayer are serialized (can reduce performance) / False if not.
     :return: Return geolayer that contains features in feature_list depending on the options specified at the start
     of this function.
