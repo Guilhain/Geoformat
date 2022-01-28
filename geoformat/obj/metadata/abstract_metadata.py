@@ -1,7 +1,23 @@
 from abc import ABC, abstractmethod
 
 
-class FeatureMetadata(ABC):
+class MetadataGeolayer(ABC):
+
+    def __init__(self):
+        self._metadata = {}
+
+    @abstractmethod
+    def add(self, field_dict):
+        pass
+
+    @abstractmethod
+    def drop(self, field_name):
+        pass
+
+
+
+
+class MetadataFeature(ABC):
     def __init__(self):
         self._ventilate = {}
 
