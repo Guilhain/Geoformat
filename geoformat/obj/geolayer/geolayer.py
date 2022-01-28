@@ -5,7 +5,12 @@ from geoformat.obj.geolayer.geolayer_decorators import (
     _geolayer_reinitialize_geolayer_variables
 )
 
-from geoformat.obj.geolayer.geolayer_metadata import MetadataGeolayerGeometryType
+from geoformat.obj.geolayer.geolayer_metadata import (
+    MetadataGeolayerField,
+    MetadataGeolayerGeometryType
+)
+
+from geoformat.obj.field.field import Field
 
 from geoformat.obj.feature.feature import (
     Feature,
@@ -34,79 +39,6 @@ from geoformat.geoprocessing.geoparameters.bbox import bbox_union
 from tests.data import geolayers
 
 
-def _check_field_parameters(field_name, field_type, width, precision, index):
-    # check field_name (python type and name don't begin by number)
-    if isinstance(field_name, str):
-        if field_name[0].isnumeric() is True:
-            raise Exception
-    else:
-        raise Exception
-
-    # check width and precision
-    if field_type in field_metadata_valid_type:
-        if field_type in field_metadata_width_required and width is None:
-            raise Exception
-        else:
-            if width:
-                if isinstance(width, int) is False:
-                    raise Exception
-        if field_type in field_metadata_precision_required and precision is None:
-            raise Exception
-        else:
-            if precision:
-                if isinstance(precision, int) is False:
-                    raise Exception
-    else:
-        raise Exception
-
-    # check index
-    if index:
-        if isinstance(index, int) is False:
-            raise Exception
-
-    return True
-
-
-def _check_feature(feature, geolayer_field_metadata):
-    """
-
-    """
-    _check_features_attributes(feature=feature, geolayer_field_metadata=geolayer_field_metadata)
-    _check_feature_geometry(feature)
-
-    return True
-
-
-def _check_features_attributes(feature, geolayer_field_metadata):
-    # feature_attributes = feature.get('attributes')
-    feature_attributes = feature.attributes()
-    if feature_attributes:
-        for field_name, field_value in feature_attributes.items():
-            field_name_lower = field_name.lower()
-            # check if field_name exists in geolayer metadata
-            if geolayer_field_metadata.get(field_name_lower, False) is False:
-                raise Exception
-
-def _check_feature_geometry(feature):
-    # feature_geometry = feature.get('geometry')
-    feature_geometry = feature.geometry()
-    if feature_geometry:
-        feature_geometry_type = feature_geometry.get("type")
-        if feature_geometry_type.upper() not in GEOFORMAT_GEOMETRY_TYPE:
-            raise Exception
-        if feature_geometry_type.upper() == 'GEOMETRYCOLLECTION':
-            coordinates_or_geometries = 'geometries'
-        else:
-            coordinates_or_geometries = 'coordinates'
-
-        feature_geometry_coordinates_or_geometries = feature_geometry.get(coordinates_or_geometries)
-        if feature_geometry_coordinates_or_geometries:
-            # TODO inspect coordinates
-            pass
-        else:
-            raise Exception
-
-
 class Geolayer:
     """
     Create a geoformat geolayer.
@@ -123,7 +55,7 @@ class Geolayer:
         self.metadata = {}
 
         # metadata feature
-        self.metadata_fields = {}
+        self.metadata_fields = MetadataGeolayerField()
 
         # metadata geometry
         self.metadata_geometry = {}
@@ -139,19 +71,15 @@ class Geolayer:
 
         # features
         self.features = {}
-
         self._i_feat = 0
+        self._i_feat_list = None
 
 
     def __iter__(self):
-        # TODO use iter()
-        # self._current_i_feat = 0
-        self.geolayer_iter = iter(geolayer.features.items())
+        self.geolayer_iter = iter(self.features.items())
         return self
 
     def __next__(self):
-        # TODO use next() with iter()
-
         return next(self.geolayer_iter)
 
     def i_feat_list(self):
@@ -170,34 +98,33 @@ class Geolayer:
 
         return return_value
 
-    def create_field(self, field_name, field_type, width=None, precision=None, index=None):
+    def add_field(self, field, i_field=None):
 
-        # check if
-        _check_field_parameters(field_name, field_type, width, precision, index)
+        self.metadata_fields.add(field, i_field)
 
-        # lower field_name
-        field_name = field_name.lower()
 
-        field_dict = {'type': field_type}
-        if width:
-            field_dict['width'] = width
-        if precision:
-            field_dict['precision'] = precision
+    def create_field(self, field_name, field_type, width=None, precision=None, i_field=None):
+        """
+        Create field field and add it in geolayer
+        """
 
-        # add index
-        before_add_nb_field = self.nb_fields()
-        field_dict['index'] = before_add_nb_field
+        # create field
+        field = Field(
+            field_name=field_name,
+            field_type=field_type,
+            field_width=width,
+            field_precision=precision,
+        )
 
-        # add field to geolayer
-        self.metadata_fields[field_name] = field_dict
+        self.add_field(field=field, i_field=i_field)
 
-        # update field index if necessary
-        if index is not None and index != before_add_nb_field:
-            self.update_field_index(field_name=field_name, new_index=index)
+    def _drop_field_in_features(self, field_name):
 
-        # add fields to geolayer metadata
-        if self.metadata.get('fields') is None:
-            self.metadata['fields'] = self.metadata_fields
+        # delete field in features
+        for i_feat, feature in self.features.items():
+            if feature.attributes():
+                if field_name in feature.attributes().field_name_list():
+                    feature.attributes().drop_field(field_name=field_name)
 
     def drop_field(self, field_name):
         """
@@ -206,44 +133,17 @@ class Geolayer:
         :param field_name: field name in geolayer to drop.
 
         """
-
-        field_metadata = self.metadata_fields
-        if field_metadata:
-            # initialize input
-            field_name_to_drop = value_to_iterable_value(value=field_name, output_iterable_type=list)
-
-            # delete field in metadata
-            reorder_field_index = []
-            for field_name in field_name_to_drop:
-                if field_name in field_metadata:
-                    reorder_field_index.append(field_metadata[field_name]['index'])
-                    # delete field
-                    del field_metadata[field_name]
-                else:
-                    raise Exception  # field does not exists in geolayer
-
-            # reorder field index
-            if reorder_field_index:
-                self.metadata_fields = reorder_metadata_field_index_after_field_drop(
-                    fields_metadata=field_metadata,
-                    reorder_field_index=reorder_field_index
-                )
-
-            # delete field in features
-            for i_feat, feature in geolayer.features.items():
-                if feature.attributes():
-                    for field_name in field_name_to_drop:
-                        if field_name in feature.attributes().field_name():
-                            feature.attributes().drop_field(field_name=field_name)
+        if self.metadata_fields:
+            self.metadata_fields.drop(field_name=field_name)
         else:
             raise Exception  # there is no field in geolayer
 
     def field_name_list(self):
 
-        return list(self.metadata_fields.keys())
+        return self.metadata_fields.field_name_list()
 
     def _add_feature_attributes(self, feature, try_to_force_type, force_feature_attributes_insertion):
-
+        # TODO put in Feature Object
         geolayer_feature_attributes = {}
         # add attributes
         # feature_attributes = feature.get("attributes")
@@ -274,7 +174,7 @@ class Geolayer:
         return geolayer_feature_attributes
 
     def _add_feature_geometry(self, feature):
-
+        # TODO put in Feature Object
         feature_geometry = feature.get("geometry")
         geolayer_feature_geometry = {}
         if feature_geometry:
@@ -300,7 +200,7 @@ class Geolayer:
         # check feature
         _check_feature(feature, geolayer_field_metadata=self.metadata_fields)
 
-        # TODO put this in Geoformat Feature Object when created
+        # TODO if feature input is dict use commented code bellow
         # geolayer_feature = {}
         # add attributes
         # geolayer_feature_attributes = self._add_feature_attributes(
@@ -497,51 +397,63 @@ class Geolayer:
                         feature['attributes'][rename_to] = feature['attributes'][field_name_to_recast]
                         del feature['attributes'][field_name_to_recast]
 
-    def update_field_index(self, field_name, new_index):
-        """
-        This function allow to change field's index position.
+    # def update_field_index(self, field_name, new_index):
+    #     """
+    #     This function allow to change field's index position.
+    #
+    #     :param field_name: field_name that we want to re index
+    #     :param new_index: new index
+    #     :return: fields_metadata updated
+    #     """
+    #     # check if field exists in self.fields_metadata
+    #     if field_name in self.metadata_fields:
+    #         field_name_original_index = self.metadata_fields[field_name]['index']
+    #
+    #         if new_index != field_name_original_index:
+    #             # check if new index is superior or equal than 0
+    #             if new_index >= 0:
+    #                 # check if new index is not superior than existing
+    #                 if new_index < len(self.metadata_fields):
+    #                     for i_field, (field_name_in_metadata, field_metadata) in enumerate(
+    #                             self.metadata_fields.items()):
+    #                         # get index value for field_name_in_metadata / create it if not exists
+    #                         field_name_in_metadata_idx = field_metadata['index']
+    #
+    #                         # update index for field name
+    #                         if field_name_in_metadata == field_name:
+    #                             self.metadata_fields[field_name_in_metadata]['index'] = new_index
+    #                         else:
+    #                             # re index other fields
+    #                             # minus index when field index is between field_name_original_index and new_index
+    #                             if field_name_original_index < field_name_in_metadata_idx <= new_index:
+    #                                 self.metadata_fields[field_name_in_metadata]['index'] -= 1
+    #                                 field_name_in_metadata_idx -= 1
+    #
+    #                             # plus indexes when field index is between new_index and field_name_original_index
+    #                             if new_index <= field_name_in_metadata_idx < field_name_original_index:
+    #                                 self.metadata_fields[field_name_in_metadata]['index'] += 1
+    #                 else:
+    #                     raise Exception('new index filed name cannot be superior to {nb_fields}'.format(
+    #                         nb_fields=self.nb_fields() - 1))
+    #             else:
+    #                 raise Exception('new index for field name {field_name} must be superior or equal than 0'.format(
+    #                     field_name=field_name))
+    #     else:
+    #         raise Exception('field name {field_name} not exists'.format(field_name=field_name))
+    #
+    #     return self.metadata_fields
 
-        :param field_name: field_name that we want to re index
-        :param new_index: new index
-        :return: fields_metadata updated
-        """
-        # check if field exists in self.fields_metadata
-        if field_name in self.metadata_fields:
-            field_name_original_index = self.metadata_fields[field_name]['index']
 
-            if new_index != field_name_original_index:
-                # check if new index is superior or equal than 0
-                if new_index >= 0:
-                    # check if new index is not superior than existing
-                    if new_index < len(self.metadata_fields):
-                        for i_field, (field_name_in_metadata, field_metadata) in enumerate(
-                                self.metadata_fields.items()):
-                            # get index value for field_name_in_metadata / create it if not exists
-                            field_name_in_metadata_idx = field_metadata['index']
+def feature_dict_to_feature_object(feature_dict, serialize=False):
 
-                            # update index for field name
-                            if field_name_in_metadata == field_name:
-                                self.metadata_fields[field_name_in_metadata]['index'] = new_index
-                            else:
-                                # re index other fields
-                                # minus index when field index is between field_name_original_index and new_index
-                                if field_name_original_index < field_name_in_metadata_idx <= new_index:
-                                    self.metadata_fields[field_name_in_metadata]['index'] -= 1
-                                    field_name_in_metadata_idx -= 1
+    # add features
+    if serialize is True:
+        Feature_obj = FeatureSerialized
+    else:
+        Feature_obj = Feature
 
-                                # plus indexes when field index is between new_index and field_name_original_index
-                                if new_index <= field_name_in_metadata_idx < field_name_original_index:
-                                    self.metadata_fields[field_name_in_metadata]['index'] += 1
-                    else:
-                        raise Exception('new index filed name cannot be superior to {nb_fields}'.format(
-                            nb_fields=self.nb_fields() - 1))
-                else:
-                    raise Exception('new index for field name {field_name} must be superior or equal than 0'.format(
-                        field_name=field_name))
-        else:
-            raise Exception('field name {field_name} not exists'.format(field_name=field_name))
+    return Feature_obj(attributes=feature_dict.get('attributes'), geometry=feature_dict.get('geometry'))
 
-        return self.metadata_fields
 
 
 def geolayer_dict_to_geolayer_object(geolayer_dict, serialize=False):
@@ -567,17 +479,9 @@ def geolayer_dict_to_geolayer_object(geolayer_dict, serialize=False):
             precision = field_dict.get('precision')
             geolayer_obj.create_field(field_name=field_name, field_type=field_type, width=width, precision=precision)
 
-    # add features
-    if serialize is True:
-        FeatureObj = FeatureSerialized
-    else:
-        FeatureObj = Feature
-
     for i_field, feature in geolayer_dict['features'].items():
-        feature_obj = FeatureObj(attributes=feature.get('attributes'), geometry=feature.get('geometry'))
+        feature_obj = feature_dict_to_feature_object(feature_dict=feature, serialize=serialize)
         geolayer_obj.add_feature(feature_obj)
-
-
 
     return geolayer_obj
 
