@@ -183,6 +183,69 @@ def check_if_value_is_from_datetime_lib(datetime_type, value, try_to_force):
     return return_value
 
 
+def check_if_value_is_in_list(value, try_to_force):
+    """
+
+    """
+    pass
+
+
+def check_if_value_is_integer(value, try_to_force):
+    """
+
+    """
+    pass
+
+
+def check_if_value_is_integer_list(value, try_to_force):
+    """
+
+    """
+    pass
+
+
+def check_if_value_is_real(value, try_to_force):
+    """
+
+    """
+    pass
+
+
+def check_if_value_is_real_list(value, try_to_force):
+    """
+
+    """
+    pass
+
+
+def check_if_value_is_string(value, try_to_force):
+    """
+
+    """
+    pass
+
+
+def check_if_value_is_string_list(value, try_to_force):
+    """
+
+    """
+    pass
+
+
+def check_if_value_is_binary(value, try_to_force):
+    """
+
+    """
+    pass
+
+
+def check_if_value_is_boolean(value, try_to_force):
+    """
+
+    """
+    pass
+
+
 def check_if_value_is_date(value, try_to_force):
     """
     check if value is date type
@@ -858,6 +921,7 @@ def feature_list_to_geolayer(
     geolayer_fields_metadata = fields_scan_to_fields_metadata(
         fields_scan=features_fields_scan
     )
+
 
     # get geometry metadata
     features_geometries_scan = features_geometry_ref_scan(
