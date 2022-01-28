@@ -1,4 +1,5 @@
 import copy
+from abc import ABC, abstractmethod
 
 
 def geometry_area(geometry):
@@ -251,16 +252,83 @@ def coordinates_to_bbox(coordinates):
         return Bbox(bbox)
 
 class MultiGeometry():
-    pass
 
+    def nb_part(self):
+        pass
 
 class AreaGeometry():
-    pass
+
+    def area(self):
+
+        # initialize return
+        area = 0
+
+        # transform function to geometry collection
+        geometry = geometry_to_geometry_collection(self)
+        # if geometry is not empty
+        if geometry:
+            for geometry_in_collection in geometry.geometries:
+                # if geometry_in_collection is not a point or multilinestring (they are no dimension then no length)
+                if "Polygon" in geometry_in_collection.type:
+                    # loop over part
+                    for geometry_part in multi_geometry_to_single_geometry(geometry_in_collection):
+                        coordinates_list = geometry_part.coordinates
+                        # if there is coordinates
+                        if coordinates_list:
+                            for i_ring, coordinates_ring in enumerate(coordinates_list):
+                                ring_area = shoelace_formula(coordinates_ring)
+                                if i_ring == 0:
+                                    area += ring_area
+                                else:
+                                    area -= ring_area
+
+            self.geometry_area = area
+
+            return area
 
 class LengthGeometry():
-    pass
 
-class Geometry:
+
+    def length(self, distance_type='EUCLIDEAN'):
+        """
+
+        """
+        if self.geometry_length:
+            length = self.geometry_length
+        else:
+            if 'LineString' in self.type or 'Polygon' in self.type:
+                # initialize return
+                length = 0
+                # transform function to geometry collection
+                geometry = geometry_to_geometry_collection(self)
+                # if geometry is not empty
+                if geometry.geometries:
+                    for geometry_in_collection in geometry.geometries:
+                        # if geometry is not a point or MultiPoint (they are no dimension then no length)
+                        if 'Point' not in geometry.type:
+                            # loop over part
+                            for geometry_part in multi_geometry_to_single_geometry(geometry_in_collection):
+                                coordinates_list = geometry_part.coordinates
+                                # if there is coordinates
+                                if coordinates_list:
+                                    # transform coordinates_list to segment and calculate segment lenght
+                                    for segment in coordinates_to_segment(coordinates_list):
+                                        # add distance to
+                                        length += segment_length(segment, distance_type=distance_type)
+            else:
+                length = None
+
+        self.geometry_length = length
+
+        return length
+
+class AbstractGeometry(ABC):
+
+    @abstractmethod
+    def type(self):
+        pass
+
+class Geometry(AbstractGeometry):
     """
     Super class of geometry
     """
@@ -298,66 +366,8 @@ class Geometry:
 
         return bbox
 
-    def length(self, distance_type='EUCLIDEAN'):
-        """
 
-        """
-        if self.geometry_length:
-            length = self.geometry_length
-        else:
-            if 'LineString' in self.type or 'Polygon' in self.type:
-                # initialize return
-                length = 0
-                # transform function to geometry collection
-                geometry = geometry_to_geometry_collection(self)
-                # if geometry is not empty
-                if geometry.geometries:
-                    for geometry_in_collection in geometry.geometries:
-                        # if geometry is not a point or MultiPoint (they are no dimension then no length)
-                        if 'Point' not in geometry.type:
-                            # loop over part
-                            for geometry_part in multi_geometry_to_single_geometry(geometry_in_collection):
-                                coordinates_list = geometry_part.coordinates
-                                # if there is coordinates
-                                if coordinates_list:
-                                    # transform coordinates_list to segment and calculate segment lenght
-                                    for segment in coordinates_to_segment(coordinates_list):
-                                        # add distance to
-                                        length += segment_length(segment, distance_type=distance_type)
-            else:
-                length = None
 
-        self.geometry_length = length
-
-        return length
-
-    def area(self):
-
-        # initialize return
-        area = 0
-
-        # transform function to geometry collection
-        geometry = geometry_to_geometry_collection(self)
-        # if geometry is not empty
-        if geometry:
-            for geometry_in_collection in geometry.geometries:
-                # if geometry_in_collection is not a point or multilinestring (they are no dimension then no length)
-                if "Polygon" in geometry_in_collection.type:
-                    # loop over part
-                    for geometry_part in multi_geometry_to_single_geometry(geometry_in_collection):
-                        coordinates_list = geometry_part.coordinates
-                        # if there is coordinates
-                        if coordinates_list:
-                            for i_ring, coordinates_ring in enumerate(coordinates_list):
-                                ring_area = shoelace_formula(coordinates_ring)
-                                if i_ring == 0:
-                                    area += ring_area
-                                else:
-                                    area -= ring_area
-
-            self.geometry_area = area
-
-            return area
 
     def update_coordinates(self, coordinates):
         # add coordinates
