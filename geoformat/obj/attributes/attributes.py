@@ -3,8 +3,10 @@ from geoformat.obj.attributes.attributes_decorator import duplicate_field_name, 
 
 class Attributes:
 
-    def __init__(self, attributes):
+    def __init__(self, attributes, geolayer_field_metadata=None):
         self._attributes = self._add_attributes(attributes=attributes)
+        if geolayer_field_metadata:
+            self._field_metadata = geolayer_field_metadata
 
     @duplicate_field_name
     def _add_attributes(self, attributes):
@@ -14,11 +16,19 @@ class Attributes:
 
         return self._attributes
 
+    def get_field_value(self, field_name):
+
+        if field_name in self.field_name_list():
+            return self._attributes[field_name]
+        else:
+            raise Exception()
+
+
     def items(self):
 
         return self._attributes.items()
 
-    def field_name(self):
+    def field_name_list(self):
 
         return set(self._attributes.keys())
 
