@@ -17,10 +17,14 @@ def field_statistics(geolayer, statistic_field, bessel_correction=True):
             FIRST : original field type doesn't matter            | output original field type
             LAST : original field type doesn't matter             | output original field type
             VARIANCE : if original field type is real or integer  | output real
+            ALL: if you use this key all statistics key just above will be use
+
 
         Two fields are required :
             WEIGHTED_MEAN : fields type is real or integer        | output real
             COVARIANCE : fields type is real or integer           | output real
+            ALL: if you use this key all statistics key just above will be use
+
 
 
     statistic_fields :
@@ -49,6 +53,23 @@ def field_statistics(geolayer, statistic_field, bessel_correction=True):
     valid_field_type = {'Integer', 'IntegerList', 'Real', 'RealList', 'Date', 'Time', 'DateTime'}
     statistic_keys = {'SUM', 'MEAN', 'MIN', 'MAX', 'RANGE', 'STD', 'COUNT', 'FIRST', 'LAST', 'VARIANCE',
                       'WEIGHTED_MEAN', 'COVARIANCE'}
+    all_univariate_statistics_order = ['COUNT', 'SUM', 'RANGE', 'MIN', 'MEAN', 'MAX', 'STD', 'FIRST', 'LAST', 'VARIANCE']
+    all_bivariate_statistics_order = ['WEIGHTED_MEAN', 'COVARIANCE']
+    
+    # Check if ALL key is used and update statistic_field
+    all_statistic_field = []
+    for i_stat, stat in enumerate(statistic_field):
+        (field_name, field_stat) = stat
+        if field_stat == 'ALL':
+            if isinstance(field_name, (list, tuple)):
+                new_all = [[field_name, value] for value in all_bivariate_statistics_order]
+            else:
+                new_all = [[field_name, value] for value in all_univariate_statistics_order]
+            all_statistic_field.extend(new_all)
+        else:
+            all_statistic_field.append(stat)
+    statistic_field = all_statistic_field
+
 
     # test if field in statistic_field are valid
     for i_stat, (field_value, statistic_type) in enumerate(statistic_field):
