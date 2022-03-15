@@ -13,16 +13,16 @@ class Attributes:
         return {formatted_field_name(field_name): field_value for field_name, field_value in attributes.items()}
 
     def attributes(self):
-
+        """return attributes stored in object"""
         return self._attributes
 
     def get_field_value(self, field_name):
-
-        if field_name in self.field_name_list():
-            return self._attributes[field_name]
+        """return for givent field name associate value"""
+        format_field_name = formatted_field_name(field_name)
+        if format_field_name in self.field_name_list():
+            return self._attributes[format_field_name]
         else:
             raise Exception()
-
 
     def items(self):
 
@@ -32,10 +32,10 @@ class Attributes:
 
         return set(self._attributes.keys())
 
-    # @format_field_name TODO add this decorator (format it with args kwargs)
     def drop_field(self, field_name):
-        if field_name in self._attributes:
-            del self._attributes[field_name]
+        format_field_name = formatted_field_name(field_name)
+        if format_field_name in self._attributes:
+            del self._attributes[format_field_name]
 
     def __repr__(self):
         return self.attributes()
@@ -89,3 +89,7 @@ if __name__ == '__main__':
         print(attributes_c)
     except:
         print('error duplicate field detected')
+
+    print(attributes_b.get_field_value('VILLE'))
+
+    attributes_b.drop_field('VilLe')
