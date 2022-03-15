@@ -142,7 +142,6 @@ class MetadataGeolayerField(MetadataGeolayer):
                 if field_metadata.i_field > i_field:
                     field_metadata.i_field = field_metadata.i_field - 1
 
-    # @_reorder_i_field
     def drop(self, field_name):
 
         # delete field in metadata
