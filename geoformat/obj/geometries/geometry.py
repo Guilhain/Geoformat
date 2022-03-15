@@ -437,7 +437,7 @@ class MultiPoint(Geometry):
         Geometry.__init__(self, type=self.__class__.__name__, coordinates=coordinates)
 
 
-class LineString(Geometry):
+class LineString(Geometry, LengthGeometry):
     """
     LineString Geometry
     """
