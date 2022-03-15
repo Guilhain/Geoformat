@@ -1,19 +1,17 @@
 from abc import ABC, abstractmethod
 
+from geoformat.conf.fields_variable import (
+    field_metadata_width_required,
+    field_metadata_precision_required
+)
+from geoformat.conf.geometry_variable import GEOFORMAT_GEOMETRY_TYPE
+from geoformat.conversion.feature_conversion import features_fields_type_scan, fields_scan_to_fields_metadata
 from geoformat.conversion.geometry_conversion import (
     wkb_to_geometry,
     geometry_to_wkb,
     geometry_to_bbox
 )
-
-from geoformat.conversion.feature_conversion import features_fields_type_scan, fields_scan_to_fields_metadata
-
 from geoformat.obj.attributes.attributes import Attributes
-
-from geoformat.conf.fields_variable import (
-    field_metadata_width_required,
-    field_metadata_precision_required
-)
 
 
 class AbstractFeature(ABC):
@@ -32,41 +30,30 @@ class AbstractFeature(ABC):
 
 
 
-
-
-
-def _check_feature_geometry(feature):
-    # TODO put in Feature Object
-
-    feature_geometry = feature.geometry()
-    if feature_geometry:
-        feature_geometry_type = feature_geometry.get("type")
-        if feature_geometry_type.upper() not in GEOFORMAT_GEOMETRY_TYPE:
-            raise Exception
-        if feature_geometry_type.upper() == 'GEOMETRYCOLLECTION':
-            coordinates_or_geometries = 'geometries'
-        else:
-            coordinates_or_geometries = 'coordinates'
-
-        feature_geometry_coordinates_or_geometries = feature_geometry.get(coordinates_or_geometries)
-        if feature_geometry_coordinates_or_geometries:
-            # TODO inspect coordinates
-            pass
-        else:
-            raise Exception
-
-
 class Feature(AbstractFeature):
+    """
 
-    def __init__(self, attributes=None, geometry=None):
+    How to verify a feature format ?
+        1. check input attribut dict format (if provided)
+            1.1 if geolayer fields metadata -> verify compatibility
+        2. check input geometry dict format (if provided)
+            2.1 if geolayer geometry metadata -> verify compatibility (not yet implemented in geolayer)
+
+
+    """
+
+    def __init__(self, attributes=None, geometry=None, geolayer_fields_metadata=None):
         self._attributes = None
         if attributes:
             self._attributes = Attributes(attributes)
 
         self._geometry = None
         if geometry:
-            self._geometry = geometry
+            self._geometry = geometry   # TODO create a Geometry object
             self._bbox = None
+
+        # check geolayer fields constraints TODO put it in Attributes ?
+        self.add_geolayer_fields_metadata(geolayer_fields_metadata)
 
     # def _check_feature(feature, geolayer_field_metadata):
     #     """
@@ -78,30 +65,51 @@ class Feature(AbstractFeature):
     #
     #     return True
 
-    def _check_features_attributes(self, geolayer_field_metadata):
-        # TODO put in Feature Object
+    def _check_attributes_compatibility_with_geolayer_fields_metadata(self, geolayer_field_metadata):
+        """
+        When a geolayer field metadata is filled we check that Attrbiutes is compatible with geolayer fiels metadata
+        """
+        if geolayer_field_metadata:
+            self.get_attributes_field_metadata()
+            for field_name, field_metadata in self._metadata_field:
+                if geolayer_field_metadata.field_exists(field_name) is True:
+                    geolayer_feature_field_name_metadata = geolayer_field_metadata.get_field_metadata(
+                        field_name=field_name)
 
-        self.get_attributes_field_metadata()
-        for field_name, field_metadata in self._metadata_field:
-            if geolayer_field_metadata.field_exists(field_name) is True:
-                geolayer_feature_field_name_metadata = geolayer_field_metadata.get_field_metadata(
-                    field_name=field_name)
-                print(field_metadata, geolayer_feature_field_name_metadata)
-                if field_metadata.type != geolayer_feature_field_name_metadata.type:
-                    raise
+                    if field_metadata.type != geolayer_feature_field_name_metadata.type:
+                        raise
+                    else:
+                        if field_metadata.type in field_metadata_width_required:
+                            if field_metadata.width > geolayer_feature_field_name_metadata.width:
+                                raise
+                        if field_metadata.type in field_metadata_precision_required:
+                            if field_metadata.precision > geolayer_feature_field_name_metadata.precision:
+                                raise
                 else:
-                    if field_metadata.type in field_metadata_width_required:
-                        if field_metadata.width > geolayer_feature_field_name_metadata.width:
-                            raise
-                    if field_metadata.type in field_metadata_precision_required:
-                        if field_metadata.precision > geolayer_feature_field_name_metadata.precision:
-                            raise
+                    raise Exception  # field {field_name} does not exists in geolayer
+
+    def _check_feature_geometry(self, feature_geometry):
+        # TODO put in Geometry Object
+        if feature_geometry:
+            feature_geometry_type = feature_geometry.get("type")
+            if feature_geometry_type.upper() not in GEOFORMAT_GEOMETRY_TYPE:
+                raise Exception
+
+            if feature_geometry_type.upper() == 'GEOMETRYCOLLECTION':
+                for geometry in feature_geometry['geometries']:
+                    self._check_feature_geometry(feature_geometry=geometry)
             else:
-                raise Exception # field {field_name} does not exists in geolayer
+                feature_geometry_coordinates = feature_geometry.get('coordinates')
+                if feature_geometry_coordinates:  # if coordinates not empty
+                    # TODO inspect coordinates
+                    pass
+                else:
+                    raise Exception
 
     def add_geolayer_fields_metadata(self, geolayer_fields_metadata):
 
-        self._check_features_attributes(geolayer_field_metadata=geolayer_fields_metadata)
+
+        self._check_attributes_compatibility_with_geolayer_fields_metadata(geolayer_field_metadata=geolayer_fields_metadata)
 
 
     def get_attributes_field_metadata(self, try_to_force=False):
@@ -253,10 +261,10 @@ if __name__ == '__main__':
         feature_dpt_data_only_b,
         feature_dpt_data_only_c,
         feature_dpt_data_only_d,
-
+        feature_dpt_geometry_only_a,
     )
     from tests.data.fields_metadata import (
-        geolayer_data_fields_metadata_complete, geolayer_attributes_only_fields_metadata
+        geolayer_data_fields_metadata_complete
     )
     feature_a = Feature(attributes=feature_dpt_data_only_a['attributes'])
     feature_b = Feature(attributes=feature_dpt_data_only_b['attributes'])
@@ -276,8 +284,6 @@ if __name__ == '__main__':
             field_precision=field_data.get('precision')
         )
         field_metadata.add(field)
-
-    print(field_metadata)
 
     feature_a.add_geolayer_fields_metadata(field_metadata)
     feature_b.add_geolayer_fields_metadata(field_metadata)
@@ -299,8 +305,11 @@ if __name__ == '__main__':
             )
         )
 
-    feature_a.add_geolayer_fields_metadata(field_metadata_2)
+    # feature_a.add_geolayer_fields_metadata(field_metadata_2)  # WILL FAIL
+    # feature_a = Feature(attributes=feature_dpt_data_only_a['attributes'], geolayer_fields_metadata=field_metadata_2)  # WILL FAIL TOO
 
 
+    feature_a = Feature(geometry=feature_dpt_geometry_only_a['geometry'])
+    print(feature_a)
 
 
