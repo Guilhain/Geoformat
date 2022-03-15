@@ -1,5 +1,5 @@
 def field_name_str(foo):
-
+    """type field_name variable to str"""
     def wrapper(field_name, *args, **kwargs):
         field_name = str(field_name)
         return foo(field_name, *args, **kwargs)
@@ -8,7 +8,7 @@ def field_name_str(foo):
 
 
 def field_name_lower(foo):
-
+    """make str field_name to lower case"""
     def wrapper(field_name, *args, **kwargs):
         field_name = field_name.lower()
         return foo(field_name, *args, **kwargs)
@@ -17,9 +17,9 @@ def field_name_lower(foo):
 
 
 def field_name_none_numeric(foo):
+    """check field_name (python type and name don't begin by number)"""
 
     def wrapper(field_name, *args, **kwargs):
-        # check field_name (python type and name don't begin by number)
         if isinstance(field_name, str):
             if field_name[0].isnumeric() is True:
                 raise Exception
@@ -47,7 +47,12 @@ def formatted_field_name(field_name):
 
 
 def duplicate_field_name(foo):
-    
+    """
+    Check if formatted field_name is duplicated in attributes.
+        Python allows in dict entries like 'FIELD_NAME', 'field_name', 'Field_name' and so on but in a geolayer fields
+        are string, lower_case formatted here we apply this formatting and check by consequence that there is no
+        duplicated field_name.
+    """
     def wrapper(self, attributes):
         field_name_set = set()
         for field_name in attributes:
