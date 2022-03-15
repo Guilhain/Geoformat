@@ -15,8 +15,6 @@ class MetadataGeolayer(ABC):
         pass
 
 
-
-
 class MetadataFeature(ABC):
     def __init__(self):
         self._ventilate = {}
