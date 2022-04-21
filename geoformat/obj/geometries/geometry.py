@@ -1,6 +1,6 @@
 import copy
 from abc import ABC, abstractmethod
-
+from typing import List, Tuple, Dict, Union
 
 def geometry_area(geometry):
     # initialize return
@@ -55,20 +55,20 @@ def multi_geometry_to_single_geometry(geometry):
     Works with GeometryCollection
     """
 
-    if geometry.type == 'GeometryCollection':
-        for inside_geometry in geometry.geometries:
+    if geometry._type == 'GeometryCollection':
+        for inside_geometry in geometry._geometries:
             for single_geom in multi_geometry_to_single_geometry(inside_geometry):
                 yield single_geom
 
-    elif geometry.type in {'MultiPoint', 'MultiLineString', 'MultiPolygon'}:
-        if geometry.type == 'MultiPoint':
+    elif geometry._type in {'MultiPoint', 'MultiLineString', 'MultiPolygon'}:
+        if geometry._type == 'MultiPoint':
             single_geometry = Point()
-        elif geometry.type == 'MultiLineString':
+        elif geometry._type == 'MultiLineString':
             single_geometry = LineString()
         else:
             single_geometry = Polygon()
 
-        multi_coordinates = geometry.coordinates
+        multi_coordinates = geometry._coordinates
         for coordinates_ in multi_coordinates:
             single_geometry.update_coordinates(coordinates_)
             output_geometry = copy.deepcopy(single_geometry)
@@ -93,9 +93,9 @@ def geometry_to_geometry_collection(geometry, geometry_type_filter=None):
             raise Exception('geometry_type_filter must be a geometry type or a list of geometry type')
 
     # if input geometry is not an geometry collection
-    if geometry.type != 'GeometryCollection':
+    if geometry._type != 'GeometryCollection':
         geometry_in_collection = copy.deepcopy(geometry)
-        if geometry_type_filter and geometry.type not in geometry_type_filter:
+        if geometry_type_filter and geometry._type not in geometry_type_filter:
             geometry_collection = GeometryCollection
         else:
             geometry_collection = GeometryCollection([geometry_in_collection])
@@ -103,14 +103,14 @@ def geometry_to_geometry_collection(geometry, geometry_type_filter=None):
     # if input geometry is a geometry collection
     else:
         # if geometry is not empty
-        if geometry.geometries:
+        if geometry._geometries:
             geometry_list = [None] * geometry.geometries_count()
             del_idx = []
-            for i_geom, geometry_in_collection in enumerate(geometry.geometries):
+            for i_geom, geometry_in_collection in enumerate(geometry._geometries):
                 geometry_in_collection = copy.deepcopy(geometry_in_collection)
                 write_geometry = True
                 if geometry_type_filter:
-                    if geometry.type not in geometry_type_filter:
+                    if geometry._type not in geometry_type_filter:
                         write_geometry = False
 
                 # write geometry in list
@@ -213,13 +213,13 @@ def bbox_union(bbox_a, bbox_b):
     :param bbox_b: second bbox
     :return: union bbox
     """
-    if bbox_a.coordinates and bbox_b.coordinates:
+    if bbox_a._coordinates and bbox_b._coordinates:
         bbox = min(bbox_a.x_min, bbox_b.x_min), min(bbox_a.y_min, bbox_b.y_min), max(bbox_a.x_max, bbox_b.x_max), max(
             bbox_a.y_max, bbox_b.y_max)
-    elif bbox_a.coordinates and not bbox_b.coordinates:
-        bbox = bbox_a.coordinates
-    elif bbox_b.coordinates and not bbox_a.coordinates:
-        bbox = bbox_b.coordinates
+    elif bbox_a._coordinates and not bbox_b._coordinates:
+        bbox = bbox_a._coordinates
+    elif bbox_b._coordinates and not bbox_a._coordinates:
+        bbox = bbox_b._coordinates
     else:
         bbox = ()
 
@@ -267,12 +267,12 @@ class AreaGeometry():
         geometry = geometry_to_geometry_collection(self)
         # if geometry is not empty
         if geometry:
-            for geometry_in_collection in geometry.geometries:
+            for geometry_in_collection in geometry._geometries:
                 # if geometry_in_collection is not a point or multilinestring (they are no dimension then no length)
-                if "Polygon" in geometry_in_collection.type:
+                if "Polygon" in geometry_in_collection._type:
                     # loop over part
                     for geometry_part in multi_geometry_to_single_geometry(geometry_in_collection):
-                        coordinates_list = geometry_part.coordinates
+                        coordinates_list = geometry_part._coordinates
                         # if there is coordinates
                         if coordinates_list:
                             for i_ring, coordinates_ring in enumerate(coordinates_list):
@@ -302,13 +302,13 @@ class LengthGeometry():
                 # transform function to geometry collection
                 geometry = geometry_to_geometry_collection(self)
                 # if geometry is not empty
-                if geometry.geometries:
-                    for geometry_in_collection in geometry.geometries:
+                if geometry._geometries:
+                    for geometry_in_collection in geometry._geometries:
                         # if geometry is not a point or MultiPoint (they are no dimension then no length)
-                        if 'Point' not in geometry.type:
+                        if 'Point' not in geometry._type:
                             # loop over part
                             for geometry_part in multi_geometry_to_single_geometry(geometry_in_collection):
-                                coordinates_list = geometry_part.coordinates
+                                coordinates_list = geometry_part._coordinates
                                 # if there is coordinates
                                 if coordinates_list:
                                     # transform coordinates_list to segment and calculate segment lenght
@@ -328,17 +328,19 @@ class AbstractGeometry(ABC):
     def type(self):
         pass
 
+
+
 class Geometry(AbstractGeometry):
     """
     Super class of geometry
     """
     def __init__(self, type, coordinates=None, geometries=None):
-        self.type = type
+        self._type = type
 
-        if self.type != 'GeometryCollection':
-            self.coordinates = coordinates or []
+        if self._type != 'GeometryCollection':
+            self._coordinates = coordinates or []
         else:
-            self.geometries = geometries or []
+            self._geometries = geometries or []
 
         self.reset_variable_list = []
         self._geometry_bbox = None
@@ -352,26 +354,28 @@ class Geometry(AbstractGeometry):
         if self._geometry_bbox:
             bbox = self._geometry_bbox
         else:
-            if self.type == "GeometryCollection":
+            if self._type == "GeometryCollection":
                 bbox = None
-                for geometry in self.geometries:
+                for geometry in self._geometries:
                     geometry_bbox = geometry.bbox()
                     if bbox:
                         bbox = bbox_union(geometry_bbox, bbox)
                     else:
                         bbox = geometry_bbox
             else:
-                bbox = coordinates_to_bbox(self.coordinates)
+                bbox = coordinates_to_bbox(self._coordinates)
             self._geometry_bbox = bbox
 
         return bbox
 
-
+    @property
+    def type(self):
+        return self._type
 
 
     def update_coordinates(self, coordinates):
         # add coordinates
-        self.coordinates = coordinates
+        self._coordinates = coordinates
         # reset variable
         self.reset_variable(self.reset_variable_list)
 
@@ -388,8 +392,17 @@ class Geometry(AbstractGeometry):
     def __repr__(self):
         return str(self.__dict__)
 
+class GeometrySet(Geometry):
 
-class GeometryCollection(Geometry):
+    def __init__(self, geometries):
+        self._geometries = geometries
+
+    @property
+    def geometries(self):
+        return self._geometries
+
+
+class GeometryCollection(GeometrySet):
     """
     Geometries collection.
     """
@@ -404,7 +417,7 @@ class GeometryCollection(Geometry):
             Geometry variables (bbox, length, area ...) are reset.
         """
         # add geometry
-        self.geometries.append(geometry)
+        self._geometries.append(geometry)
         # reset variable
         self.reset_variable()
 
@@ -415,7 +428,7 @@ class GeometryCollection(Geometry):
         if self.geometries_count_in_collection:
             geometries_count_in_collection = self.geometries_count_in_collection
         else:
-            geometries_count_in_collection = len(self.geometries)
+            geometries_count_in_collection = len(self._geometries)
             self.geometries_count_in_collection = geometries_count_in_collection
 
         return geometries_count_in_collection
@@ -469,17 +482,19 @@ class MultiPolygon(Geometry):
         Geometry.__init__(self, type=self.__class__.__name__, coordinates=coordinates)
 
 
-class Vertex():
+class Vertex:
     """
     Simple coordinates
     """
-    def __init__(self, x, y):
+    def __init__(self, x: Union[int, float], y: Union[int, float]) -> None:
         self.x = x
         self.y = y
 
-    def __repr__(self):
-        return '({}, {})'.format(self.x, self.y)
+    def __repr__(self) -> Tuple[Union[int, float], Union[int, float]]:
+        return str((self.x, self.y))
 
+    def __str__(self):
+        return str(self.__repr__())
 
 class Segment:
     """
@@ -547,20 +562,30 @@ if __name__ == '__main__':
                              multipolygon_empty]
     geometry_collection_empty = GeometryCollection(geometries=geometries_list_empty)
 
-    # check geometry length (or perimeter)
-    multilinestring_length = multilinestring.length()
 
-    # check geometry area
-    polygon_area = polygon.area()
-
-    # get geometry bbox
-    geometry_collection_bbox = geometry_collection.bbox()
-
-    # creating vertex
-    pt_vertex = Vertex(x=point_coordinates[0], y=point_coordinates[1])
-
-    # get segment from coordinates
-    segment_list = list(coordinates_to_segment(linestring_coordinates))
-
-    # get vertex from coordinates
-    vertex_list = list(coordinates_to_vertex(multipoint_coordinates))
+    point_geometry_obj = Geometry(type='Point', coordinates=point_coordinates)
+    print(point.type)
+    print(point_geometry_obj.type)
+    print(point_geometry_obj)
+    print(point)
+    print(isinstance(point_geometry_obj, Geometry))
+    print(isinstance(point, Geometry))
+    print(isinstance(point_geometry_obj, Point))
+    print(isinstance(point, Point))
+    # # check geometry length (or perimeter)
+    # multilinestring_length = multilinestring.length()
+    #
+    # # check geometry area
+    # polygon_area = polygon.area()
+    #
+    # # get geometry bbox
+    # geometry_collection_bbox = geometry_collection.bbox()
+    #
+    # # creating vertex
+    # pt_vertex = Vertex(x=point_coordinates[0], y=point_coordinates[1])
+    #
+    # # get segment from coordinates
+    # segment_list = list(coordinates_to_segment(linestring_coordinates))
+    #
+    # # get vertex from coordinates
+    # vertex_list = list(coordinates_to_vertex(multipoint_coordinates))
