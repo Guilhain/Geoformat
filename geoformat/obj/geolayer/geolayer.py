@@ -197,8 +197,8 @@ class Geolayer:
         Add feature to geolayer
         """
 
-        # check feature
-        _check_feature(feature, geolayer_field_metadata=self.metadata_fields)
+        # # check feature
+        # _check_feature(feature, geolayer_field_metadata=self.metadata_fields)
 
         # TODO if feature input is dict use commented code bellow
         # geolayer_feature = {}
@@ -527,49 +527,53 @@ def compare_geolayer_creation(geolayer_to_compare, iteration=100):
 
 if __name__ == '__main__':
     import time
-    geolayer_dict = geolayers.geolayer_paris_velib
+    geolayer_dict = geolayers.geolayer_fr_dept_data_and_geometry
     geolayer = geolayer_dict_to_geolayer_object(geolayer_dict)
     print(geolayer)
-    print(geolayer.metadata.keys())
-    print(geolayer.metadata_fields)
-    print(geolayer.metadata_geometry)
-    print(geolayer.nb_features())
+    print('metadata keys', geolayer.metadata.keys())
+    print('metadata fields', geolayer.metadata_fields)
+    print('metadata geometry', geolayer.metadata_geometry)
+    print('metadata geometry type', geolayer.geometry_type)
+    print('nb features', geolayer.nb_features())
     print('Geometry type', geolayer.geometry_type)
     print()
 
-    for pouet in geolayer:
-        i_feat, feature = pouet
-        print(pouet)
-        print(i_feat, feature)
+    # for pouet in geolayer:
+    #     i_feat, feature = pouet
+    #     print(pouet)
+    #     print(i_feat, feature)
+    #
+    # ### Test extent
+    # now = time.time()
+    # geolayer.extent()
+    # print('first extent call', time.time()-now)
+    # now = time.time()
+    # print(geolayer.extent())
+    # print('second extent call', time.time() - now, 10)
+    # geolayer.add_feature(feature=Feature(geometry={'type': "Point", "coordinates": [-10, -10]}))
+    # now = time.time()
+    # print(geolayer.extent())
+    # print('third extent call after inserting new feature', time.time()-now)
+    # now = time.time()
+    # print(geolayer.extent())
+    # print('fivest extent call', time.time() - now)
+    # print()
+    #
+    #
+    # field_name_to_drop = 'actualisation de la donnée'
+    # print(geolayer.drop_field(field_name_to_drop))
+    # print(geolayer.field_exists(field_name_to_drop))
+    # print(geolayer.field_name_list)
+    # print(geolayer.metadata_fields)
+    #
+    # field_name_to_drop = 'identifiant station'
+    # print(geolayer.drop_field(field_name_to_drop))
+    # print(geolayer.field_exists(field_name_to_drop))
+    # print(geolayer.field_name_list)
+    # print(geolayer.metadata_fields)
+    #
 
-    ### Test extent
-    now = time.time()
-    geolayer.extent()
-    print('first extent call', time.time()-now)
-    now = time.time()
-    print(geolayer.extent())
-    print('second extent call', time.time() - now, 10)
-    geolayer.add_feature(feature=Feature(geometry={'type': "Point", "coordinates": [-10, -10]}))
-    now = time.time()
-    print(geolayer.extent())
-    print('third extent call after inserting new feature', time.time()-now)
-    now = time.time()
-    print(geolayer.extent())
-    print('fivest extent call', time.time() - now)
-    print()
 
-
-    field_name_to_drop = 'actualisation de la donnée'
-    print(geolayer.drop_field(field_name_to_drop))
-    print(geolayer.field_exists(field_name_to_drop))
-    print(geolayer.field_name_list)
-    print(geolayer.metadata_fields)
-
-    field_name_to_drop = 'identifiant station'
-    print(geolayer.drop_field(field_name_to_drop))
-    print(geolayer.field_exists(field_name_to_drop))
-    print(geolayer.field_name_list)
-    print(geolayer.metadata_fields)
     # # # compare
     # compare_geolayer_creation(geolayer_to_compare=geolayer_dict, iteration=10000)
     # # creating geolayer with field structure then add features is 100 x much faster than use feature_list_to_geolayer
