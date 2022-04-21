@@ -9,7 +9,6 @@ from geoformat.conversion.feature_conversion import features_fields_type_scan, f
 from geoformat.conversion.geometry_conversion import (
     wkb_to_geometry,
     geometry_to_wkb,
-    geometry_to_bbox
 )
 from geoformat.obj.attributes.attributes import Attributes
 
@@ -49,8 +48,15 @@ class Feature(AbstractFeature):
 
         self._geometry = None
         if geometry:
-            self._geometry = geometry   # TODO create a Geometry object
-            self._bbox = None
+            if isinstance(geometry, dict):
+                geometry_method =
+            elif isinstance(geometry, )
+                geometry_method =
+            else:
+                raise Exception() # wrong geometry formatting
+
+            self._geometry = geometry_method(geometry)   # TODO create a Geometry object / make distinction between Geojson and
+                                                         # TODO Geometry Object ?-
 
         # check geolayer fields constraints TODO put it in Attributes ?
         self.add_geolayer_fields_metadata(geolayer_fields_metadata)
