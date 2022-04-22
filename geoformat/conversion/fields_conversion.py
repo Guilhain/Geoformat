@@ -101,7 +101,9 @@ def recast_field_value(
         if field_value_type == list:
             field_value_list[i_value] = recast_field_value(
                 field_value=field_value,
-                recast_value_to_python_type=recast_value_to_python_type
+                recast_value_to_python_type=recast_value_to_python_type,
+                resize_value_width=resize_value_width,
+                resize_value_precision=resize_value_precision
             )
         else:
             # we cannot retype a None value

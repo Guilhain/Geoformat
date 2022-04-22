@@ -35,6 +35,19 @@ geoformat_field_type_to_geojson_field_type = {
     'DateTime': str,
 }
 
+geoformat_field_type_to_csv_field_type = {
+    'Integer': str,
+    'IntegerList': str,
+    'Real': str,
+    'RealList': str,
+    'StringList': str,
+    'Binary': str,
+    'Date': str,
+    'Time': str,
+    'DateTime': str,
+    'Boolean': str
+}
+
 python_type_to_field_type = {
     str: 'String',
     (str, list): 'StringList',

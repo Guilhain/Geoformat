@@ -10,6 +10,8 @@ from geoformat.conf.path import path_to_file_path, verify_input_path_is_file
 
 from geoformat.conversion.feature_conversion import feature_deserialize
 
+from geoformat.driver.common_driver import get_recast_field_type_mapping
+
 
 def feature_attributes_to_properties(attributes, recast_field_mapping=None):
     """
@@ -63,6 +65,8 @@ def geoformat_feature_to_geojson_feature(feature, i_feat=None, recast_field_mapp
     return geojson_feature
 
 
+
+
 def geolayer_to_geojson(geolayer, path, overwrite=False, add_extension=False, indent=4):
     """
     Save geolayer to geojson format
@@ -87,15 +91,10 @@ def geolayer_to_geojson(geolayer, path, overwrite=False, add_extension=False, in
 
     # scan field metadata to check if field must have to be recast
     fields_metadata = geolayer['metadata'].get('fields', {})
-    recast_field_mapping = {}
-    for field_name, field_metadata in fields_metadata.items():
-        recast_to_python_type = geoformat_field_type_to_geojson_field_type.get(field_metadata['type'], None)
-        if recast_to_python_type is not None:
-            recast_field_mapping[field_name] = {
-                "recast_value_to_python_type": recast_to_python_type,
-                "resize_value_width": None,
-                "resize_value_precision": None
-            }
+    recast_field_mapping = get_recast_field_type_mapping(
+        fields_metadata=fields_metadata,
+        geformat_type_to_output_driver_type=geoformat_field_type_to_geojson_field_type
+    )
 
     geojson_features_list = [None] * len(geolayer['features'])
     for i, (i_feat, feature) in enumerate(geolayer['features'].items()):
@@ -185,78 +184,6 @@ def json_object_to_feature_generator(
             yield feature
     else:
         raise Exception("no geojson compatible data")
-
-
-# def geojson_to_geocontainer(
-#     path,
-#     field_name_filter=None,
-#     bbox_extent=True,
-#     bbox_filter=None,
-#     feature_serialize=False,
-#     feature_limit=None,
-#     feature_offset=None,
-# ):
-#     """
-#
-#     """
-#
-#     ## verify if path is a file or directory path
-#     if isinstance(path, (list, tuple, set)):
-#         geojson_path_list = path
-#     elif os.path.isdir(path):
-#         # test relative path
-#         dirname = os.path.dirname(__file__)
-#         path = os.path.join(dirname, path)
-#         # recuperate all geojson file in directory
-#         geojson_path_list = glob.glob(path + "*.geojson")
-#     elif os.path.isfile(path):
-#         geojson_path_list = [path]
-#     else:
-#         sys.exit("error: your path must be a dir/file path or a list of path")
-#
-#     # init geocontainer
-#     geocontainer = {"layers": {}, "metadata": {}}
-#     # is usefull to determine if there is a geometric geolayer in geocontainer (to compute bbox_extent)
-#
-#     # init GEOMETRIC option
-#     geometry_first = True
-#     geocontainer_extent = False
-#     geometry_in_geocontainer = False
-#     geometry_in_geolayer = False
-#     for path in geojson_path_list:
-#         # recuperate geolayer
-#         geolayer = geojson_to_geolayer(
-#             path,
-#             field_name_filter=field_name_filter,
-#             bbox_extent=bbox_extent,
-#             bbox_filter=bbox_filter,
-#             feature_serialize=feature_serialize,
-#         )
-#         geolayer_name = geolayer["metadata"]["name"]
-#         # GEOMETRY TEST
-#         # test if geometry is present in geolayer
-#         if "geometry_ref" in geolayer["metadata"]:
-#             geometry_in_geolayer = True
-#             geometry_in_geocontainer = True
-#
-#             # if bbox_extent and geometry is present in geolayer
-#             if bbox_extent and geometry_first and geometry_in_geolayer:
-#                 geocontainer_extent = geolayer["metadata"]["geometry_ref"]["extent"]
-#                 geometry_first = False
-#             # if bbox_extent and not first
-#             if bbox_extent and not geometry_first and geometry_in_geolayer:
-#                 geocontainer_extent = bbox_union(
-#                     geocontainer_extent, geolayer["metadata"]["geometry_ref"]["extent"]
-#                 )
-#
-#         geocontainer["layers"][geolayer_name] = geolayer
-#
-#     if bbox_extent and geometry_in_geocontainer:
-#         geocontainer["metadata"]["extent"] = geocontainer_extent
-#
-#     # if geolayer in geocontaire
-#     if len(geocontainer["layers"]) > 0:
-#         return geocontainer
 
 
 def from_geojson_get_features_list(
