@@ -1034,17 +1034,24 @@ recast_field_value_parameters = {
     },
     6: {
         "field_value": [89798.3654, 8757.97568],
-        "recast_value_to_python_type": float,
+        "recast_value_to_python_type": (float, list),
         "resize_value_width": 7,
         "resize_value_precision": 2,
         "return_value": [89798.37, 8757.98]
     },
     7: {
         "field_value": [[89798.3654, 8757.97568]],
-        "recast_value_to_python_type": float,
+        "recast_value_to_python_type": (float, list),
         "resize_value_width": 7,
         "resize_value_precision": 2,
         "return_value": [[89798.37, 8757.98]]
+    },
+    8: {
+        "field_value": [89798.3654, 8757.97568],
+        "recast_value_to_python_type": str,
+        "resize_value_width": None,
+        "resize_value_precision": None,
+        "return_value": '[89798.3654, 8757.97568]'
     },
 }
 
