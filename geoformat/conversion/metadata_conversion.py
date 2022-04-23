@@ -139,3 +139,22 @@ def reorder_metadata_field_index_after_field_drop(fields_metadata, reorder_field
                 field_metadata['index'] = field_metadata['index'] - 1
 
     return fields_metadata
+
+
+def get_field_name_list_ordered_by_i_field(fields_metadata):
+    """
+    Return field_name list ordered by i_field
+    """
+
+    if fields_metadata:
+        field_name_list = [None] * len(fields_metadata)
+        for i_field, field_name in enumerate(fields_metadata):
+            if 'index' in fields_metadata[field_name]:
+                idx_field = fields_metadata[field_name]['index']
+            else:
+                idx_field = i_field
+            field_name_list[idx_field] = field_name
+    else:
+        field_name_list = []
+
+    return field_name_list
