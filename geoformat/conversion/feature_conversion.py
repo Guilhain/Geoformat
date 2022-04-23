@@ -420,11 +420,11 @@ def features_fields_type_scan(
                 if date_type:
                     field_dict["tmp_field_type"].update({date_type})
 
-                # define if str is always hexadecimal
+                # define if str is always hexadecimal and can be converted to bytes
                 if isinstance(value, str) and not date_type:
                     if (field_dict['str_is_always_hexadecimal'] is None or field_dict[
                         'str_is_always_hexadecimal'] is True) and test_hexadecimal is True:
-                        field_dict['str_is_always_hexadecimal'] = is_hexadecimal(value)
+                        field_dict['str_is_always_hexadecimal'] = is_hexadecimal(value) and (len(value) % 2) == 0  # len of value must be even to be a bytes
                     field_dict["tmp_field_type"].update({str})
 
                 # Define width
@@ -476,7 +476,7 @@ def features_fields_type_scan(
     def loop_on_each_features(
         _geolayer_or_feature_list,
         _is_geolayer,
-        _scan_field_name_for_each_feature,
+        _scan_all_field_name_for_each_feature,
         _field_name_list,
         _try_to_force_type
     ):
@@ -485,7 +485,7 @@ def features_fields_type_scan(
 
         :param _geolayer_or_feature_list: list of all features or geolayer
         :param _is_geolayer: True if _feature_list is geolayer / False if feature_list.
-        :param _scan_field_name_for_each_feature: is True all field name in features will be scan.
+        :param _scan_all_field_name_for_each_feature: is True all field name in features will be scan.
         :param _field_name_list: field name list that we want to scan on geolayer or feature list.
         :param _try_to_force_type: option that can force the Type of value on geolayer or features list.
         :return: result from fields scan of each features
@@ -502,7 +502,7 @@ def features_fields_type_scan(
                 feature = geolayer_or_feature_list["features"][feature]
             if "attributes" in feature:
                 # if we loop on each field in feature, we get all fields in feature
-                if _scan_field_name_for_each_feature:
+                if _scan_all_field_name_for_each_feature:
                     _field_name_list = feature["attributes"].keys()
 
                 # we loop on feature's fields
@@ -550,7 +550,7 @@ def features_fields_type_scan(
                         fields_scan[field_name_filter]['none_value'] = True
 
                 # test if missing field name
-                if _scan_field_name_for_each_feature:
+                if _scan_all_field_name_for_each_feature:
                     missing_field_name_set = (fields_name_set.difference(_field_name_list))
                     if missing_field_name_set:
                         for missing_field_name in missing_field_name_set:
@@ -764,9 +764,9 @@ def features_fields_type_scan(
     else:
         raise Exception('geolayer_or_feature_list must be a list of features or a Geolayer')
 
-    scan_field_name_for_each_feature = True
+    scan_all_field_name_for_each_feature = True
     if field_name_filter:
-        scan_field_name_for_each_feature = False
+        scan_all_field_name_for_each_feature = False
         field_name_list = value_to_iterable_value(field_name_filter, list)
     else:
         field_name_list = None
@@ -775,7 +775,7 @@ def features_fields_type_scan(
     feature_list_fields_scan = loop_on_each_features(
         _geolayer_or_feature_list=feature_list,
         _is_geolayer=is_geolayer,
-        _scan_field_name_for_each_feature=scan_field_name_for_each_feature,
+        _scan_all_field_name_for_each_feature=scan_all_field_name_for_each_feature,
         _field_name_list=field_name_list,
         _try_to_force_type=try_to_force_type
     )
