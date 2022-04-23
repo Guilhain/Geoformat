@@ -2,11 +2,11 @@ import datetime
 
 geoformat_field_type_to_python_type = {
     'Integer': int,
-    'IntegerList': int,
+    'IntegerList': (int, list),
     'Real': float,
-    'RealList': float,
+    'RealList': (float, list),
     'String': str,
-    'StringList': str,
+    'StringList': (str, list),
     'Binary': bytes,
     'Date': datetime.date,
     'Time': datetime.time,
@@ -35,6 +35,7 @@ geoformat_field_type_to_geojson_field_type = {
     'DateTime': str,
 }
 
+# all in str except String itself
 geoformat_field_type_to_csv_field_type = {
     'Integer': str,
     'IntegerList': str,
