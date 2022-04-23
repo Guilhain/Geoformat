@@ -18,3 +18,6 @@ missing_field = "field : {field_name} does not exists in geolayer"
 
 # non unique value
 non_unique_values = "field : {field_name} contains non-unique values"
+
+# geometry format
+geometry_format_not_exists = "geometry format does not exists you must choose between GEOJSON, WKB or WKT format"
