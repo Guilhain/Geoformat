@@ -87,13 +87,25 @@ def recast_field_value(
     :param resize_value_precision: new precision for value
     :return: recast value
     """
+
+    python_type = recast_value_to_python_type
+    collection_type = None
+
+    if isinstance(recast_value_to_python_type, tuple):
+        python_type, collection_type = recast_value_to_python_type
+
+    # check if result must be return in list or not
+    return_to_list = False
+    if collection_type is not None:
+        return_to_list = True
+
     # put value in list
     if isinstance(field_value, list):
         field_value_list = field_value
-        return_to_list = True
+        if collection_type is None:
+            field_value_list = [python_type(field_value)]
     else:
         field_value_list = [field_value]
-        return_to_list = False
 
     for i_value, field_value in enumerate(field_value_list):
         field_value_type = type(field_value)
@@ -109,59 +121,58 @@ def recast_field_value(
             # we cannot retype a None value
             if field_value is not None:
                 # recast value
-                if field_value_type != recast_value_to_python_type:
+                if field_value_type != python_type:
                     # recast bytes
-                    if recast_value_to_python_type is bytes and field_value_type is str:
+                    if python_type is bytes and field_value_type is str:
                         # if field_value is hexadecimal we convert it to bytes
                         if is_hexadecimal(field_value):
                             field_value = bytes.fromhex(field_value)
                         else:
                             field_value = eval(field_value)
-                    elif recast_value_to_python_type is str and field_value_type is bytes:
+                    elif python_type is str and field_value_type is bytes:
                         # recast bytes to hexadecimal string
                         field_value = field_value.hex()
                     # recast date, time datetime value
-                    elif recast_value_to_python_type in {datetime.date, datetime.time,
+                    elif python_type in {datetime.date, datetime.time,
                                                          datetime.datetime} and field_value_type is str:
                         if sys.version_info >= (3, 7):
-                            field_value = recast_value_to_python_type.fromisoformat(field_value)
+                            field_value = python_type.fromisoformat(field_value)
                         else:
                             raise Exception(python_inferior_to_3_7_forbidden)
-                    elif recast_value_to_python_type is datetime.date and field_value_type is datetime.datetime:
+                    elif python_type is datetime.date and field_value_type is datetime.datetime:
                         field_value = field_value.date()
-                    elif recast_value_to_python_type is datetime.time and field_value_type is datetime.datetime:
+                    elif python_type is datetime.time and field_value_type is datetime.datetime:
                         field_value = field_value.time()
-                    elif recast_value_to_python_type is datetime.datetime and field_value_type is datetime.date:
+                    elif python_type is datetime.datetime and field_value_type is datetime.date:
                         field_value = datetime.datetime.combine(field_value, datetime.time.min)
                     # recast boolean
-                    elif recast_value_to_python_type is bool and field_value_type is str and field_value.upper() == 'FALSE':
+                    elif python_type is bool and field_value_type is str and field_value.upper() == 'FALSE':
                         field_value = False
                     # recast str None value
                     elif field_value_type is str and field_value == '':
                         field_value = None
                     else:
                         try:
-                            field_value = recast_value_to_python_type(field_value)
+                            field_value = python_type(field_value)
                         except ValueError:
                             raise ValueError('value : {field_value} is not compatible with '
-                                             '{recast_value_to_python_type} type'.format(
+                                             '{python_type} type'.format(
                                 field_value=field_value,
-                                recast_value_to_python_type=recast_value_to_python_type)
+                                python_type=python_type)
                             )
 
                 # change precision
-                if recast_value_to_python_type == float and resize_value_precision and field_value:
+                if python_type == float and resize_value_precision and field_value:
                     field_value = round(field_value, resize_value_precision)
                 # change width
-                if recast_value_to_python_type in {str, float} and resize_value_width:
+                if python_type in {str, float} and resize_value_width:
                     if field_value is not None:
-                        if recast_value_to_python_type is float:
+                        if python_type is float:
                             field_value = str(field_value)
                             resize_value_width += 1  # add comma width
                         field_value = field_value[:resize_value_width]
-                        if recast_value_to_python_type is float:
+                        if python_type is float:
                             field_value = float(field_value)
-
             # save value
             field_value_list[i_value] = field_value
 
@@ -355,33 +366,3 @@ def drop_field(geolayer, field_name_to_drop):
                     del feature['attributes'][field_name]
 
     return geolayer
-
-
-if __name__ == '__main__':
-    from tests.data.geolayers import (
-        geolayer_attributes_only
-    )
-    from tests.data.features import (
-        date_time_value,
-        date_value,
-        time_value
-    )
-
-    # param = {
-    # "geolayer_to_recast": geolayer_attributes_only,
-    # "field_name_to_recast": 'field_datetime',
-    # "recast_to_geoformat_type": 'Date',
-    # "rename_to": None,
-    # "resize_width": None,
-    # "resize_precision": None,
-    # "reindex": None,
-    # }
-    # recast_field(**param)
-
-    param = {
-        "field_value": datetime.date(2020, 3, 31),
-        "recast_value_to_python_type": datetime.datetime,
-        "resize_value_width": None,
-        "resize_value_precision": None,
-    }
-    recast_field_value(**param)
