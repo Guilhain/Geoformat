@@ -90,6 +90,9 @@ ogr_cod_field_type_to_geoformat_field_type = {
     10: 'Time',
     11: 'DateTime'
 }
+
 field_metadata_width_required = {'Real', 'RealList', 'String', 'StringList'}
 field_metadata_precision_required = {'Real', 'RealList'}
+
+none_value_pattern = {None, 'null', 'NULL', ''}
 
