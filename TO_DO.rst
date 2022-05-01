@@ -14,7 +14,6 @@ Default values :
     serialize=False,
     feature_limit=None,
     feature_offset=None,
-    clean_data=False ?
 
 options list with concerned objects and keys
 
@@ -153,6 +152,12 @@ Simplify
 
 Idea(s)
 ========
+
+
+Driver
+------
+
+- driver_to_geolayer -> make it possible to name a geolayer different from the name of the file from which it comes
 
 Geoformat oriented objects
 --------------------------
