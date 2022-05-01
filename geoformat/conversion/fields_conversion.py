@@ -6,7 +6,8 @@ from geoformat.conf.error_messages import python_inferior_to_3_7_forbidden
 
 from geoformat.conf.fields_variable import (
     geoformat_field_type_to_python_type,
-    recast_black_list
+    recast_black_list,
+    none_value_pattern
 )
 from geoformat.conf.format_data import (
     value_to_iterable_value,
@@ -73,10 +74,11 @@ def update_field_index(fields_metadata, field_name, new_index):
 
 
 def recast_field_value(
-        field_value,
-        recast_value_to_python_type,
-        resize_value_width,
-        resize_value_precision
+    field_value,
+    recast_value_to_python_type,
+    resize_value_width,
+    resize_value_precision,
+    none_value_pattern=none_value_pattern
 ):
     """
     Recast a typed value (field_value) to another typed (recast_to_type) value.
@@ -85,6 +87,8 @@ def recast_field_value(
     :param recast_value_to_python_type: recast field_value to python type
     :param resize_value_width: new width for value
     :param resize_value_precision: new precision for value
+    :param none_value_pattern: set of values that can be considered as None (usefull when you convert format from a
+    driver to another).
     :return: recast value
     """
 
@@ -119,7 +123,7 @@ def recast_field_value(
             )
         else:
             # we cannot retype a None value
-            if field_value is not None:
+            if field_value not in none_value_pattern:
                 # recast value
                 if field_value_type != python_type:
                     # recast bytes
@@ -173,6 +177,9 @@ def recast_field_value(
                         field_value = field_value[:resize_value_width]
                         if python_type is float:
                             field_value = float(field_value)
+            else:
+                field_value = None
+
             # save value
             field_value_list[i_value] = field_value
 
@@ -191,7 +198,8 @@ def recast_field(
     rename_to=None,
     resize_width=None,
     resize_precision=None,
-    reindex=None
+    reindex=None,
+    none_value_pattern=none_value_pattern
 ):
     """
     This function allow to recast a field.
@@ -203,6 +211,8 @@ def recast_field(
     :param resize_width: if you want to resize width enter new width
     :param resize_precision: if you want to change field precision enter new precision
     :param reindex: if you want to change field index position enter new index.
+    :param none_value_pattern: set of values that can be considered as None (usefull when you convert format from a
+    driver to another).
     :return: field recasted on geolayer
     """
 
@@ -317,7 +327,8 @@ def recast_field(
                     field_value=feature_field_name_value,
                     recast_value_to_python_type=recast_to_python_type,
                     resize_value_width=resize_width,
-                    resize_value_precision=resize_precision
+                    resize_value_precision=resize_precision,
+                    none_value_pattern=none_value_pattern
                 )
 
                 # saving recasting data
