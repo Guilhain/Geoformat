@@ -48,6 +48,22 @@ feature_attributes_only = {
         }
 }
 
+feature_attributes_only_str = {
+    "attributes": {
+        "field_integer": "586",
+        "field_integer_list": "[5879, 8557]",
+        "field_real": "8789.97568",
+        "field_real_list": "[89798.3654, 8757.97568]",
+        "field_string": "salut",
+        "field_string_list": "['bonjour', 'monsieur']",
+        "field_date": "2020-03-31",
+        "field_time": "11:22:10.000999",
+        "field_datetime": "2020-03-31 11:22:10.000999",
+        "field_binary": "00000000040000000200000000010000000000000000000000000000000000000000013ff00000000000003ff0000000000000",
+        "field_boolean": "True",
+    }
+}
+
 feature_attributes_only_without_none_field = copy.deepcopy(feature_attributes_only)
 del feature_attributes_only_without_none_field['attributes']["field_none"]
 
