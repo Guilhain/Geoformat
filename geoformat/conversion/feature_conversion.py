@@ -288,7 +288,27 @@ def features_fields_type_scan(
             """
 
             try:
-                forced_value = force_type(value_to_force)
+                if force_type == bool:
+                    if isinstance(value_to_force, str):
+                        if value_to_force.lower() == 'true':
+                            forced_value = True
+                        elif value_to_force.lower() == 'false':
+                            forced_value = False
+                        else:
+                            forced_value = None
+                    elif isinstance(value_to_force, int):
+                        if value_to_force == 1:
+                            forced_value = True
+                        elif value_to_force == 0:
+                            forced_value = False
+                        else:
+                            forced_value = None
+                    elif isinstance(value_to_force, bool):
+                        return value_to_force
+                    else:
+                        forced_value = None
+                else:
+                    forced_value = force_type(value_to_force)
                 return forced_value
             except ValueError:
                 return None
@@ -300,6 +320,7 @@ def features_fields_type_scan(
         values_out_list = False
 
         if isinstance(field_value, (list, tuple, set)):
+            value_origin_in_list = True
             values_in_list = True
             values_list = field_value
             if field_dict['field_width_list']:
@@ -308,11 +329,15 @@ def features_fields_type_scan(
             else:
                 field_dict['field_width_list'] = len(str(field_value))
         else:
+            value_origin_in_list = False
             values_out_list = True
             values_list = [field_value]
 
         # loop on each value_to_force in list
         for value in values_list:
+            # init var
+            bool_type = None
+            float_value = None
             # test if is None if try to force is True
             if field_try_to_force_type is True:
                 if isinstance(value, str):
@@ -339,9 +364,11 @@ def features_fields_type_scan(
                                 values_in_list = True
                                 values_out_list = False
                                 saving_native_type = set(field_dict['native_type'])
-                                field_dict = define_field_type(field_dict=field_dict,
-                                                               field_value=eval_value,
-                                                               field_try_to_force_type=field_try_to_force_type)
+                                field_dict = define_field_type(
+                                    field_dict=field_dict,
+                                    field_value=eval_value,
+                                    field_try_to_force_type=field_try_to_force_type
+                                )
                                 # restore native type
                                 field_dict['native_type'] = saving_native_type
                                 iterable_value = True
@@ -353,7 +380,6 @@ def features_fields_type_scan(
 
                             # for this two new value_to_force recast is necessary
                             field_dict['field_recast'] = True
-                            float_value = None
 
                         except SyntaxError:
                             pass
@@ -364,10 +390,11 @@ def features_fields_type_scan(
 
                     # if not iterable we can deduce type
                     if not iterable_value:
-                        if isinstance(value, bool):
+                        bool_type = force_value(value, bool)
+                        if isinstance(value, bool) or bool_type is not None:
                             field_dict["tmp_field_type"].update({bool})
-                            float_value = None
-                        else:
+
+                        if not isinstance(value, bool):
                             # if not float try to force in float
                             if value_type != float:
                                 float_value = force_value(value, float)
@@ -424,13 +451,19 @@ def features_fields_type_scan(
                 if isinstance(value, str) and not date_type:
                     if (field_dict['str_is_always_hexadecimal'] is None or field_dict[
                         'str_is_always_hexadecimal'] is True) and test_hexadecimal is True:
-                        field_dict['str_is_always_hexadecimal'] = is_hexadecimal(value) and (len(value) % 2) == 0  # len of value must be even to be a bytes
-                    field_dict["tmp_field_type"].update({str})
+                        field_dict['str_is_always_hexadecimal'] = is_hexadecimal(value) and (
+                                len(value) % 2) == 0  # len of value must be even to be a bytes
+                    if bool_type is None:
+                        field_dict["tmp_field_type"].update({str})
 
                 # Define width
                 width_value = len(str(value))
-                if width_value > field_dict["field_width_str"]:
-                    field_dict["field_width_str"] = width_value
+                if value_origin_in_list is False and values_in_list is True:
+                    pass  # here we have originaly a list in str that we have with force_value_type in True convert in
+                    # list : we don't calculate field_width_str at this step.
+                else:
+                    if width_value > field_dict["field_width_str"]:
+                        field_dict["field_width_str"] = width_value
 
                 # Define precision and modify with if necessary
                 if field_try_to_force_type is False:
@@ -461,8 +494,10 @@ def features_fields_type_scan(
                         field_dict["width_before_comma"] = width_before_comma
 
                     # update width
-                    if field_dict["width_before_comma"] + field_dict["width_after_comma"] > field_dict["field_width_float"]:
-                        field_dict["field_width_float"] = field_dict["width_before_comma"] + field_dict["width_after_comma"]
+                    if field_dict["width_before_comma"] + field_dict["width_after_comma"] > field_dict[
+                        "field_width_float"]:
+                        field_dict["field_width_float"] = field_dict["width_before_comma"] + field_dict[
+                            "width_after_comma"]
 
             # if list or not
             if values_in_list is True and field_dict["values_in_list"] is False:
@@ -474,11 +509,11 @@ def features_fields_type_scan(
         return field_dict
 
     def loop_on_each_features(
-        _geolayer_or_feature_list,
-        _is_geolayer,
-        _scan_all_field_name_for_each_feature,
-        _field_name_list,
-        _try_to_force_type
+            _geolayer_or_feature_list,
+            _is_geolayer,
+            _scan_all_field_name_for_each_feature,
+            _field_name_list,
+            _try_to_force_type
     ):
         """
         Loop on each feature (in feature_list or geolayer).
@@ -596,7 +631,7 @@ def features_fields_type_scan(
                         # if there is other type in 'tmp_field_type' it must be str else we force to str
                         if feature_tmp_field_type - {int, float, bytes} == {
                             str} or feature_tmp_field_type - {int, float,
-                                                                                                       bytes} == set():
+                                                              bytes} == set():
                             # if str is always hexadecimal then it's a bytes valid
                             if str in feature_tmp_field_type and \
                                     _feature_list_fields_scan[_field_name_filter]['str_is_always_hexadecimal'] is False:
@@ -617,7 +652,8 @@ def features_fields_type_scan(
                     # create temp_field_type variable
                     if {bool, datetime.date, datetime.time, datetime.datetime}.intersection(feature_tmp_field_type):
                         date_time_datetime_and_bool = feature_tmp_field_type - {int, float}
-                        temp_field_type_for_date_time_datetime_and_bool = date_time_datetime_and_bool.difference({bool, datetime.date, datetime.time, datetime.datetime})
+                        temp_field_type_for_date_time_datetime_and_bool = date_time_datetime_and_bool.difference(
+                            {bool, datetime.date, datetime.time, datetime.datetime})
                         if len(temp_field_type_for_date_time_datetime_and_bool) == 0:
                             # if one type
                             if len(date_time_datetime_and_bool) == 1:
@@ -671,7 +707,8 @@ def features_fields_type_scan(
                         if bool in feature_tmp_field_type and int in feature_tmp_field_type:
                             feature_tmp_field_type = {str}
                         # float
-                        elif float in feature_tmp_field_type and int in feature_tmp_field_type and len(feature_tmp_field_type) == 2:
+                        elif float in feature_tmp_field_type and int in feature_tmp_field_type and len(
+                                feature_tmp_field_type) == 2:
                             feature_tmp_field_type = {float}
 
                         # date / time / datetime
@@ -708,6 +745,7 @@ def features_fields_type_scan(
         # list
         for _field_name_filter, field_name_dict in _feature_list_fields_scan.items():
             type_list = False
+
             if field_name_dict['field_type'] in {str, int, float}:
                 if field_name_dict['values_in_list'] is True and field_name_dict['values_out_list'] is False:
                     type_list = True
@@ -779,7 +817,6 @@ def features_fields_type_scan(
         _field_name_list=field_name_list,
         _try_to_force_type=try_to_force_type
     )
-
     # from raw metadata deduce field type
     feature_list_fields_scan = deduce_fields_type_from_raw_metadata(
         _feature_list_fields_scan=feature_list_fields_scan,
@@ -801,15 +838,15 @@ def features_fields_type_scan(
 
 
 def feature_list_to_geolayer(
-    feature_list,
-    geolayer_name,
-    field_name_filter=None,
-    force_field_conversion=False,
-    geometry_type_filter=None,
-    bbox_filter=None,
-    bbox_extent=True,
-    crs=None,
-    serialize=False
+        feature_list,
+        geolayer_name,
+        field_name_filter=None,
+        force_field_conversion=False,
+        geometry_type_filter=None,
+        bbox_filter=None,
+        bbox_extent=True,
+        crs=None,
+        serialize=False
 ):
     """
     Create a geolayer with an input feature list.
@@ -848,7 +885,7 @@ def feature_list_to_geolayer(
     }
 
     # metadata
-    # get fields metadata*
+    # get fields metadata
     features_fields_scan = features_fields_type_scan(
         geolayer_or_feature_list=feature_list,
         field_name_filter=field_name_filter,
@@ -932,10 +969,10 @@ def feature_list_to_geolayer(
 
 
 def feature_filter_geometry(
-    feature,
-    geometry_type_filter=None,
-    bbox_filter=None,
-    bbox=True
+        feature,
+        geometry_type_filter=None,
+        bbox_filter=None,
+        bbox=True
 ):
     """
     return a geometry :
@@ -991,7 +1028,6 @@ def feature_filter_geometry(
                 if geometry_in_bbox is False:
                     geometry = {}
 
-
             # if bbox option is activate we compute it
             if bbox is True and geometry:
                 if 'bbox' not in feature['geometry']:
@@ -1044,12 +1080,12 @@ def feature_filter_attributes(feature, field_name_filter=None):
 
 
 def feature_filter(
-    feature,
-    serialize=None,
-    field_name_filter=None,
-    geometry_type_filter=None,
-    bbox_filter=None,
-    bbox=True
+        feature,
+        serialize=None,
+        field_name_filter=None,
+        geometry_type_filter=None,
+        bbox_filter=None,
+        bbox=True
 ):
     """
     This function apply filter on "attributes" and/or "geometry"
@@ -1121,14 +1157,14 @@ def feature_filter(
 
 
 def features_filter(
-    geolayer_feature_list_or_generator,
-    field_name_filter=None,
-    geometry_type_filter=None,
-    bbox_filter=None,
-    serialize=None,
-    bbox_extent=True,
-    feature_limit=None,
-    feature_offset=None
+        geolayer_feature_list_or_generator,
+        field_name_filter=None,
+        geometry_type_filter=None,
+        bbox_filter=None,
+        serialize=None,
+        bbox_extent=True,
+        feature_limit=None,
+        feature_offset=None
 ):
     # if input is a geolayer
     if isinstance(geolayer_feature_list_or_generator, dict):
