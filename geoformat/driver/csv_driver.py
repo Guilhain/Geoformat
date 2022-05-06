@@ -15,10 +15,26 @@ from geoformat.conversion.geometry_conversion import (
 from geoformat.conversion.metadata_conversion import (
     get_field_name_list_ordered_by_i_field,
 )
+
+from geoformat.conversion.feature_conversion import feature_filter
+
 from geoformat.driver.common_driver import get_recast_field_type_mapping
 
+from geoformat.conf.fields_variable import none_value_pattern
 
-def _from_csv_get_features_list(csv_reader, header):
+
+def _from_csv_get_features_list(
+    csv_reader,
+    header,
+    serialize,
+    field_name_filter,
+    geometry_field,
+    geometry_field_name,
+    geometry_format,
+    geometry_type_filter,
+    bbox_filter,
+    bbox
+):
     """
     Take csv reader object and yield csv row into geoformat feature
 
@@ -42,7 +58,36 @@ def _from_csv_get_features_list(csv_reader, header):
             field_name: row[i_field]
             for i_field, field_name in enumerate(field_name_list)
         }
-        yield feature
+
+        if geometry_field is True:
+            geometry_as_attributes = feature["attributes"].get(
+                geometry_field_name
+            )
+            if geometry_format in {"WKT", "WKB", "GEOJSON"}:
+                if geometry_format == "WKT":
+                    geoformat_geometry = wkt_to_geometry(geometry_as_attributes, bbox=bbox)
+                elif geometry_format == "WKB":
+                    geoformat_geometry = wkb_to_geometry(geometry_as_attributes, bbox=bbox)
+                else:  # GEOJSON
+                    geoformat_geometry = json.loads(geometry_as_attributes)
+            else:
+                raise Exception(geometry_format_not_exists)
+
+            if geoformat_geometry:
+                feature["geometry"] = geoformat_geometry
+                # delete feature attributes for geometry_field_name
+                del feature["attributes"][geometry_field_name]
+
+        feature = feature_filter(
+            feature=feature,
+            serialize=serialize,
+            field_name_filter=field_name_filter,
+            geometry_type_filter=geometry_type_filter,
+            bbox_filter=bbox_filter,
+            bbox=bbox
+        )
+        if feature:
+            yield feature
 
 
 def csv_to_geolayer(
@@ -50,15 +95,19 @@ def csv_to_geolayer(
     geolayer_name=None,
     delimiter=";",
     header=True,
-    # null_string='', TODO
+    null_string='',
     # quote_character='', TODO
     field_name_filter=None,
     force_field_conversion=False,
     serialize=False,
+    encoding=None,
     geometry_field=False,
     geometry_field_name=None,
+    geometry_type_filter=None,
     geometry_format="WKT",
-    encoding=None,
+    crs="",
+    bbox_extent= False,
+    bbox_filter= None,
 ):
     """
     From csv file get a geolayer.
@@ -82,48 +131,36 @@ def csv_to_geolayer(
     p = verify_input_path_is_file(path)
     geolayer_name = geolayer_name or p.stem
 
+    # update none_value_pattern variable
+    if null_string is not None:
+        none_value_pattern.update([null_string])
+
     with open(p, "r", encoding=encoding) as csv_file:
         raw_feature_list = csv.reader(csv_file, delimiter=delimiter)
-
         raw_feature_list = list(
-            _from_csv_get_features_list(csv_reader=raw_feature_list, header=header)
+            _from_csv_get_features_list(
+                csv_reader=raw_feature_list,
+                header=header,
+                serialize=serialize,
+                field_name_filter=field_name_filter,
+                geometry_field=geometry_field,
+                geometry_field_name=geometry_field_name,
+                geometry_format=geometry_format,
+                geometry_type_filter=geometry_type_filter,
+                bbox_filter=bbox_filter,
+                bbox=bbox_extent
+            )
         )
 
         geolayer = feature_list_to_geolayer(
             feature_list=raw_feature_list,
             geolayer_name=geolayer_name,
-            field_name_filter=field_name_filter,
             force_field_conversion=force_field_conversion,
-            crs=None,
+            bbox_extent=bbox_extent,
+            crs=crs,
             serialize=serialize,
+            none_value_pattern=none_value_pattern,
         )
-
-        if geometry_field is True:
-            if geometry_field_name in geolayer["metadata"]["fields"]:
-                geolayer["metadata"]["geometry_ref"] = {"type": set()}
-                for i_feat, feature in geolayer["features"].items():
-                    geometry_as_attributes = feature["attributes"].get(
-                        geometry_field_name
-                    )
-                    if geometry_format in {"WKT", "WKB", "GEOJSON"}:
-                        if geometry_format == "WKT":
-                            geoformat_geometry = wkt_to_geometry(geometry_as_attributes)
-                        elif geometry_format == "WKB":
-                            geoformat_geometry = wkb_to_geometry(geometry_as_attributes)
-                        else:  # GEOJSON
-                            geoformat_geometry = json.loads(geometry_as_attributes)
-                    else:
-                        raise Exception(geometry_format_not_exists)
-
-                    if geoformat_geometry:
-                        feature["geometry"] = geoformat_geometry
-                        geolayer["metadata"]["geometry_ref"]["type"].update(
-                            [geoformat_geometry["type"]]
-                        )
-                        # delete feature attributes for geometry_field_name
-                        del feature["attributes"][geometry_field_name]
-
-                drop_field(geolayer=geolayer, field_name_to_drop=geometry_field_name)
 
         return geolayer
 
@@ -319,66 +356,3 @@ def geolayer_to_csv(
         csv_lines = header_line + features_lines
         csv_txt = "\n".join(csv_lines)
         csv_file.write(csv_txt)
-
-
-if __name__ == "__main__":
-    from tests.data.geolayers import geolayer_fr_dept_data_and_geometry
-    import geoformat
-    geolayer = geolayer_fr_dept_data_and_geometry
-    print(
-        """
-    ####################################################################################################################
-    #
-    # BEFORE
-    #
-    ####################################################################################################################
-    """
-    )
-    print(geoformat.print_metadata_field_table(geolayer))
-    print(geoformat.print_features_data_table(geolayer))
-    output_file_path = "test_csv_export.csv"
-    geometry_format = "GEOJSON"
-    quote_delimiter = '"'
-    geometry_field_name = "geom"
-    geolayer_to_csv(
-        geolayer=geolayer,
-        path=output_file_path,
-        overwrite=True,
-        geometry_format=geometry_format,
-        quote_character=quote_delimiter,
-        geometry_field_name=geometry_field_name,
-    )
-
-    print(
-        """
-    ####################################################################################################################
-    #
-    # AFTER
-    #
-    ####################################################################################################################
-    """
-    )
-    geolayer = csv_to_geolayer(
-        path=output_file_path,
-        force_field_conversion=True,
-        geometry_field=True,
-        geometry_field_name=geometry_field_name,
-        geometry_format=geometry_format,
-    )
-    print(geoformat.print_metadata_field_table(geolayer))
-    print(geoformat.print_features_data_table(geolayer))
-
-#     now = time.time()
-#     path = "point_adr_1000000.csv"
-#     geolayer = csv_to_geolayer(
-#         path=path,
-#         encoding="iso-8859-15",
-#         delimiter="|",
-#         geometry_field=True,
-#         geometry_format="WKT",
-#         geometry_field_name="geom_point",
-#         force_field_conversion=True,
-#         serialize=False,
-#     )
-#     print(time.time() - now)
-#     print(geoformat.print_metadata_field_table(geolayer))
