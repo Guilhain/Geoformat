@@ -4,6 +4,8 @@ import sys
 
 from geoformat.conf.format_data import value_to_iterable_value, is_hexadecimal
 
+from geoformat.conf.fields_variable import none_value_pattern
+
 from geoformat.conversion.fields_conversion import (
     drop_field,
     recast_field
@@ -251,7 +253,8 @@ def features_fields_type_scan(
         geolayer_or_feature_list,
         field_name_filter=None,
         try_to_force_type=False,
-        fields_index=True
+        fields_index=True,
+        none_value_pattern=none_value_pattern
 ):
     """
     Loop on each features on a geolayer or a list and deduce fields metadata from it.
@@ -338,14 +341,12 @@ def features_fields_type_scan(
             # init var
             bool_type = None
             float_value = None
-            # test if is None if try to force is True
-            if field_try_to_force_type is True:
-                if isinstance(value, str):
-                    if value == '' or value.upper() == 'NULL' or value.upper() == 'NONE':
-                        value = None
             # check if value is None
-            if value is None:
+            if value in none_value_pattern:
                 field_dict["none_value"] = True
+                if value is not None:
+                    field_dict["field_recast"] = True
+                values_out_list = False
             # if value is not None
             else:
                 field_dict["not_none_value"] = True
@@ -846,7 +847,8 @@ def feature_list_to_geolayer(
         bbox_filter=None,
         bbox_extent=True,
         crs=None,
-        serialize=False
+        serialize=False,
+        none_value_pattern=none_value_pattern
 ):
     """
     Create a geolayer with an input feature list.
@@ -890,7 +892,8 @@ def feature_list_to_geolayer(
         geolayer_or_feature_list=feature_list,
         field_name_filter=field_name_filter,
         try_to_force_type=force_field_conversion,
-        fields_index=True
+        fields_index=True,
+        none_value_pattern=none_value_pattern
     )
     geolayer_fields_metadata = fields_scan_to_fields_metadata(
         fields_scan=features_fields_scan
@@ -945,7 +948,7 @@ def feature_list_to_geolayer(
     # recast field if necessary
     if geolayer_fields_metadata:
         for field_name, field_dict in features_fields_scan.items():
-            if field_dict['field_recast'] is True:
+            if field_dict['field_recast'] is True and field_dict['field_delete'] is False:
                 # define type to recast
                 recast_to_type = _geolayer['metadata']['fields'][field_name]['type']
                 # resize width to recast
@@ -962,7 +965,8 @@ def feature_list_to_geolayer(
                     field_name_to_recast=field_name,
                     recast_to_geoformat_type=recast_to_type,
                     resize_width=resize_width,
-                    resize_precision=resize_precision
+                    resize_precision=resize_precision,
+                    none_value_pattern=none_value_pattern
                 )
 
     return _geolayer
