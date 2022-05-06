@@ -101,7 +101,12 @@ def recast_field_value(
     # check if result must be return in list or not
     return_to_list = False
     if collection_type is not None:
-        return_to_list = True
+        # if value is not None
+        if not isinstance(field_value, list):
+            if field_value not in none_value_pattern:
+                return_to_list = True
+        else:
+            return_to_list = True
 
     # put value in list
     if isinstance(field_value, list):
@@ -119,7 +124,8 @@ def recast_field_value(
                 field_value=field_value,
                 recast_value_to_python_type=recast_value_to_python_type,
                 resize_value_width=resize_value_width,
-                resize_value_precision=resize_value_precision
+                resize_value_precision=resize_value_precision,
+                none_value_pattern=none_value_pattern
             )
         else:
             # we cannot retype a None value
@@ -308,19 +314,22 @@ def recast_field(
                     if in_list is False:
                         feature_field_name_value = str(feature_field_name_value)
                 else:
-                    # if result must be in list
-                    if in_list is True:
-                        try:
-                            eval_feature_field_name_value = eval(feature_field_name_value)
-                            # force eval_feature_field_name_value to be in list type
-                            eval_feature_field_name_value = value_to_iterable_value(eval_feature_field_name_value, list)
-                        except (TypeError, NameError, ValueError):
-                            eval_feature_field_name_value = [feature_field_name_value]
-                        # put value in list in any case
-                        if isinstance(eval_feature_field_name_value, list):
-                            feature_field_name_value = eval_feature_field_name_value
-                        else:
-                            feature_field_name_value = [eval_feature_field_name_value]
+                    if feature_field_name_value in none_value_pattern:
+                        feature_field_name_value = None
+                    else:
+                        # if result must be in list
+                        if in_list is True:
+                            try:
+                                eval_feature_field_name_value = eval(feature_field_name_value)
+                                # force eval_feature_field_name_value to be in list type
+                                eval_feature_field_name_value = value_to_iterable_value(eval_feature_field_name_value, list)
+                            except (TypeError, NameError, ValueError, SyntaxError):
+                                eval_feature_field_name_value = [feature_field_name_value]
+                            # put value in list in any case
+                            if isinstance(eval_feature_field_name_value, list):
+                                feature_field_name_value = eval_feature_field_name_value
+                            else:
+                                feature_field_name_value = [eval_feature_field_name_value]
 
                 # recast value(s)
                 feature_field_name_value = recast_field_value(
