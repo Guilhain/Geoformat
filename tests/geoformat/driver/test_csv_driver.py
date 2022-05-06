@@ -53,8 +53,6 @@ geolayer_paris_velib_str_path = file_path_base(
     "tests/geoformat/driver/test/paris_velib_str.csv"
 )
 
-
-
 geoformat_feature_to_csv_feature_parameters = {
     0: {
         "feature": feature_attributes_only,
@@ -214,7 +212,7 @@ geolayer_to_csv_parameters = {
         "geometry_format": "WKT",
         "geometry_field_name": "geom",
         "encoding": None,
-        "return_value": geolayer_fr_dept_geometry_only_path
+        "return_value": geolayer_fr_dept_data_and_geometry_path
     },
     5: {
         "geolayer": geolayer_paris_velib,
@@ -239,7 +237,7 @@ geolayer_to_csv_parameters = {
         "delimiter": ";",  # we prefer semicolon because StringList, IntegerList and FloatList
         "header": True,
         "null_string": "",
-        "quote_character": "",
+        "quote_character": '"',
         "write_geometry": True,
         "geometry_format": "WKT",
         "geometry_field_name": "geom",
@@ -249,36 +247,39 @@ geolayer_to_csv_parameters = {
 }
 
 csv_to_geolayer_parameters = {
-    0: {
-        "path": geolayer_attributes_only_path,
-        "geolayer_name": None,
-        "delimiter": ';',
-        "header": True,
-        "field_name_filter": None,
-        "force_field_conversion": True,
-        "serialize": False,
-        "geometry_field": False,
-        "geometry_field_name": None,
-        "geometry_format": "WKT",
-        "encoding": None,
-        "return_value": geolayer_attributes_only_without_none_value
-    },
-    1: {
-        "path": geolayer_attributes_to_force_only_forced_path,
-        "geolayer_name": 'geolayer_attributes_to_force_only',
-        "delimiter": ';',
-        "header": True,
-        "field_name_filter": None,
-        "force_field_conversion": True,
-        "serialize": False,
-        "geometry_field": False,
-        "geometry_field_name": None,
-        "geometry_format": "WKT",
-        "encoding": None,
-        "return_value": geolayer_attributes_to_force_only_forced
-    },
+    # 0: {
+    #     "path": geolayer_attributes_only_path,
+    #     "geolayer_name": None,
+    #     "delimiter": ';',
+    #     "header": True,
+    #     "null_string": '',
+    #     "field_name_filter": None,
+    #     "force_field_conversion": True,
+    #     "serialize": False,
+    #     "geometry_field": False,
+    #     "geometry_field_name": None,
+    #     "geometry_format": "WKT",
+    #     "encoding": None,
+    #     "return_value": geolayer_attributes_only_without_none_value
+    # },
+    # 1: {
+    #     "path": geolayer_attributes_to_force_only_forced_path,
+    #     "geolayer_name": 'geolayer_attributes_to_force_only',
+    #     "delimiter": ';',
+    #     "header": True,
+    #     "null_string": '',
+    #     "field_name_filter": None,
+    #     "force_field_conversion": True,
+    #     "serialize": False,
+    #     "geometry_field": False,
+    #     "geometry_field_name": None,
+    #     "geometry_format": "WKT",
+    #     "encoding": None,
+    #     "return_value": geolayer_attributes_to_force_only_forced
+    # },
     # 2: {
     #     "path": geolayer_fr_dept_data_only_path,
+    #     "geolayer_name": 'FRANCE_DPT_GENERALIZE_LAMB93_ROUND_DATA_ONLY',
     #     "delimiter": ';',
     #     "header": True,
     #     "field_name_filter": None,
@@ -292,32 +293,38 @@ csv_to_geolayer_parameters = {
     # },
     # 3: {
     #     "path": geolayer_fr_dept_geometry_only_path,
+    #     "geolayer_name": 'FRANCE_DPT_GENERALIZE_LAMB93_ROUND_GEOMETRY_ONLY',
     #     "delimiter": ';',
     #     "header": True,
     #     "field_name_filter": None,
     #     "force_field_conversion": True,
     #     "serialize": False,
-    #     "geometry_field": False,
-    #     "geometry_field_name": None,
+    #     "geometry_field": True,
+    #     "geometry_field_name": 'geom',
     #     "geometry_format": "WKT",
+    #     "crs": 2154,
     #     "encoding": None,
     #     "return_value": geolayer_fr_dept_geometry_only
     # },
     # 4: {
     #     "path": geolayer_fr_dept_data_and_geometry_path,
+    #     "geolayer_name": "FRANCE_DPT_GENERALIZE_LAMB93_ROUND_DATA_AND_GEOMETRY",
     #     "delimiter": ';',
     #     "header": True,
     #     "field_name_filter": None,
     #     "force_field_conversion": True,
     #     "serialize": False,
-    #     "geometry_field": False,
-    #     "geometry_field_name": None,
+    #     "geometry_field": True,
+    #     "geometry_field_name": "geom",
     #     "geometry_format": "WKT",
+    #     "crs": 2154,
+    #     "bbox_extent": False,
     #     "encoding": None,
     #     "return_value": geolayer_fr_dept_data_and_geometry
     # },
     # 5: {
     #     "path": geolayer_paris_velib_path,
+    #     "geolayer_name": 'geolayer_paris_velib',
     #     "delimiter": ';',
     #     "header": True,
     #     "field_name_filter": None,
@@ -329,19 +336,19 @@ csv_to_geolayer_parameters = {
     #     "encoding": None,
     #     "return_value": geolayer_paris_velib
     # },
-    # 6: {
-    #     "path": geolayer_paris_velib_str_path,
-    #     "delimiter": ';',
-    #     "header": True,
-    #     "field_name_filter": None,
-    #     "force_field_conversion": False,
-    #     "serialize": False,
-    #     "geometry_field": False,
-    #     "geometry_field_name": None,
-    #     "geometry_format": "WKT",
-    #     "encoding": None,
-    #     "return_value": geolayer_paris_velib_str
-    # },
+    6: {
+        "path": geolayer_paris_velib_str_path,
+        "delimiter": ';',
+        "header": True,
+        "field_name_filter": None,
+        "force_field_conversion": False,
+        "serialize": False,
+        "geometry_field": False,
+        "geometry_field_name": None,
+        "geometry_format": "WKT",
+        "encoding": None,
+        "return_value": geolayer_paris_velib_str
+    },
 }
 
 
@@ -362,15 +369,3 @@ def test_all():
 
 if __name__ == '__main__':
     test_all()
-    # csv_to_geolayer(**{
-    #     "path": geolayer_attributes_to_force_only_forced_path,
-    #     "geolayer_name": 'attributes_to_force_only_forced',
-    #     "delimiter": ';',
-    #     "header": True,
-    #     "field_name_filter": None,
-    #     "force_field_conversion": True,
-    #     "serialize": False,
-    #     "geometry_field": False,
-    #     "geometry_field_name": None,
-    #     "geometry_format": "WKT",
-    #     "encoding": None})

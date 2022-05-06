@@ -27,6 +27,7 @@ from tests.data.coordinates import (
     multipolygon_coordinates,
 )
 
+
 from tests.data.features import (
     velib_attributes_feature,
     feature_list_date_time_datetime_attributes_str,
@@ -64,6 +65,7 @@ from tests.data.features import (
 from tests.data.geolayers import (
     geolayer_attributes_only,
     geolayer_attributes_to_force_only,
+    geolayer_attributes_to_force_in_str,
     geolayer_fr_dept_geometry_only,
     geolayer_fr_dept_data_and_geometry,
     geolayer_fr_dept_data_only,
@@ -694,7 +696,7 @@ features_fields_type_scan_parameters = {
             },
             "field_none": {
                 "values_in_list": False,
-                "values_out_list": True,
+                "values_out_list": False,
                 "field_list": False,
                 "field_type": None,
                 "field_width_str": 0,
@@ -1222,7 +1224,7 @@ features_fields_type_scan_parameters = {
             },
             "field_none": {
                 "values_in_list": False,
-                "values_out_list": True,
+                "values_out_list": False,
                 "field_list": False,
                 "field_type": None,
                 "field_width_str": 0,
@@ -2374,7 +2376,7 @@ features_fields_type_scan_parameters = {
             },
             "field_none": {
                 "values_in_list": False,
-                "values_out_list": True,
+                "values_out_list": False,
                 "field_list": False,
                 "field_type": None,
                 "field_width_str": 0,
@@ -2735,6 +2737,7 @@ features_fields_type_scan_parameters = {
         "field_name_filter": None,
         "try_to_force_type": True,
         "fields_index": False,
+        "none_value_pattern": {None, "NULL"},
         "return_value": {
             "field_integer": {
                 "values_in_list": False,
@@ -2909,7 +2912,7 @@ features_fields_type_scan_parameters = {
             },
             "field_none": {
                 "values_in_list": False,
-                "values_out_list": True,
+                "values_out_list": False,
                 "field_list": False,
                 "field_type": None,
                 "field_width_str": 0,
@@ -2917,7 +2920,7 @@ features_fields_type_scan_parameters = {
                 "field_precision": 0,
                 "none_value": True,
                 "not_none_value": False,
-                "field_recast": False,
+                "field_recast": True,
                 "native_type": set(),
                 "force_type": True,
                 "str_is_always_hexadecimal": None,
@@ -3640,8 +3643,28 @@ features_fields_type_scan_parameters = {
         "field_name_filter": "Coordonnées géographiques",
         "try_to_force_type": True,
         "fields_index": False,
-        "return_value": {'Coordonnées géographiques': {'values_in_list': True, 'values_out_list': False, 'field_list': True, 'field_type': float, 'field_width_str': 13, 'field_width_list': 29, 'field_precision': 11, 'none_value': False, 'not_none_value': True, 'field_recast': True, 'native_type': {str}, 'force_type': True, 'str_is_always_hexadecimal': False, 'field_width_float': 13, 'width_before_comma': 2, 'width_after_comma': 11, 'field_delete': False}}
+        "return_value": {
+            "Coordonnées géographiques": {
+                "values_in_list": True,
+                "values_out_list": False,
+                "field_list": True,
+                "field_type": float,
+                "field_width_str": 13,
+                "field_width_list": 29,
+                "field_precision": 11,
+                "none_value": False,
+                "not_none_value": True,
+                "field_recast": True,
+                "native_type": {str},
+                "force_type": True,
+                "str_is_always_hexadecimal": False,
+                "field_width_float": 13,
+                "width_before_comma": 2,
+                "width_after_comma": 11,
+                "field_delete": False,
+            }
         },
+    },
     61: {
         "geolayer_or_feature_list": [feature_attributes_only],
         "field_name_filter": None,
@@ -3770,7 +3793,7 @@ features_fields_type_scan_parameters = {
             },
             "field_none": {
                 "values_in_list": False,
-                "values_out_list": True,
+                "values_out_list": False,
                 "field_list": False,
                 "field_type": None,
                 "field_width_str": 0,
@@ -4118,6 +4141,146 @@ features_fields_type_scan_parameters = {
             },
         },
     },
+    63: {
+        "geolayer_or_feature_list": geolayer_attributes_to_force_in_str,
+        "field_name_filter": "field_string",
+        "try_to_force_type": True,
+        "fields_index": False,
+        "none_value_pattern": {None, ""},
+        "return_value": {
+            "field_string": {
+                "values_in_list": False,
+                "values_out_list": True,
+                "field_list": False,
+                "field_type": str,
+                "field_width_str": 26,
+                "field_width_list": None,
+                "field_precision": 0,
+                "none_value": True,
+                "not_none_value": True,
+                "field_recast": True,
+                "native_type": {str},
+                "force_type": True,
+                "str_is_always_hexadecimal": False,
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
+            }
+        },
+    },
+    64: {
+        "geolayer_or_feature_list": geolayer_attributes_to_force_only,
+        "field_name_filter": "field_none",
+        "try_to_force_type": False,
+        "fields_index": False,
+        "none_value_pattern": {None},
+        "return_value": {
+            "field_none": {
+                "values_in_list": False,
+                "values_out_list": True,
+                "field_list": False,
+                "field_type": str,
+                "field_width_str": 4,
+                "field_width_list": None,
+                "field_precision": 0,
+                "none_value": True,
+                "not_none_value": True,
+                "field_recast": False,
+                "native_type": {str},
+                "force_type": False,
+                "str_is_always_hexadecimal": False,
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
+            }
+        },
+    },
+    65: {
+        "geolayer_or_feature_list": geolayer_attributes_to_force_only,
+        "field_name_filter": "field_none",
+        "try_to_force_type": False,
+        "fields_index": False,
+        "none_value_pattern": {None, "NULL"},
+        "return_value": {
+            "field_none": {
+                "values_in_list": False,
+                "values_out_list": False,
+                "field_list": False,
+                "field_type": None,
+                "field_width_str": 0,
+                "field_width_list": None,
+                "field_precision": 0,
+                "none_value": True,
+                "not_none_value": False,
+                "field_recast": True,
+                "native_type": set(),
+                "force_type": False,
+                "str_is_always_hexadecimal": None,
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": True,
+            }
+        },
+    },
+    66: {
+        "geolayer_or_feature_list": geolayer_attributes_to_force_in_str,
+        "field_name_filter": "field_string_list",
+        "try_to_force_type": True,
+        "fields_index": False,
+        "none_value_pattern": {None, ""},
+        "return_value": {
+            "field_string_list": {
+                "values_in_list": True,
+                "values_out_list": False,
+                "field_list": True,
+                "field_type": str,
+                "field_width_str": 6,
+                "field_width_list": 16,
+                "field_precision": 0,
+                "none_value": True,
+                "not_none_value": True,
+                "field_recast": True,
+                "native_type": {str},
+                "force_type": True,
+                "str_is_always_hexadecimal": False,
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
+            }
+        },
+    },
+    67: {
+        "geolayer_or_feature_list": geolayer_attributes_to_force_in_str,
+        "field_name_filter": "field_date",
+        "try_to_force_type": True,
+        "fields_index": False,
+        "none_value_pattern": {None, ""},
+        "return_value": {
+            "field_date": {
+                "values_in_list": False,
+                "values_out_list": True,
+                "field_list": False,
+                "field_type": datetime.date,
+                "field_width_str": 10,
+                "field_width_list": None,
+                "field_precision": 0,
+                "none_value": True,
+                "not_none_value": True,
+                "field_recast": True,
+                "native_type": {str},
+                "force_type": True,
+                "str_is_always_hexadecimal": None,
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
+            }
+        },
+    },
 }
 
 feature_list_to_geolayer_parameters = {
@@ -4230,6 +4393,7 @@ feature_list_to_geolayer_parameters = {
         "force_field_conversion": True,
         "bbox_extent": False,
         "crs": None,
+        "none_value_pattern": {None, "NULL"},
         "return_value": {
             "metadata": {
                 "name": "new_geolayer",
@@ -4253,11 +4417,7 @@ feature_list_to_geolayer_parameters = {
                     "field_time": {"type": "Time", "index": 6},
                     "field_binary": {"type": "Binary", "index": 7},
                     "field_boolean": {"type": "Boolean", "index": 8},
-                    "field_string_list": {
-                        "type": "StringList",
-                        "width": 6,
-                        "index": 9,
-                    },
+                    "field_string_list": {"type": "StringList", "width": 6, "index": 9},
                     "field_datetime": {"type": "DateTime", "index": 10},
                 },
             },
@@ -7172,65 +7332,65 @@ return_if_value_is_time_date_or_datetime_parameters = {
 
 
 def test_all():
-    # # feature_serialize_parameters
-    # print(test_function(feature_serialize, feature_serialize_parameters))
-    #
-    # # feature_deserialize_parameters
-    # print(test_function(feature_deserialize, feature_deserialize_parameters))
-    #
-    # # features_geometry_ref_scan
-    # print(
-    #     test_function(features_geometry_ref_scan, features_geometry_ref_scan_parameters)
-    # )
+    # feature_serialize_parameters
+    print(test_function(feature_serialize, feature_serialize_parameters))
+
+    # feature_deserialize_parameters
+    print(test_function(feature_deserialize, feature_deserialize_parameters))
+
+    # features_geometry_ref_scan
+    print(
+        test_function(features_geometry_ref_scan, features_geometry_ref_scan_parameters)
+    )
 
     # features_fields_type_scan
     print(
         test_function(features_fields_type_scan, features_fields_type_scan_parameters)
     )
 
-    # # feature_list_to_geolayer
-    # print(test_function(feature_list_to_geolayer, feature_list_to_geolayer_parameters))
-    #
-    # # feature_filter_geometry
-    # print(test_function(feature_filter_geometry, feature_filter_geometry_parameters))
-    #
-    # # feature_filter_attributes
-    # print(
-    #     test_function(feature_filter_attributes, feature_filter_attributes_parameters)
-    # )
-    #
-    # # feature_filter
-    # print(test_function(feature_filter, feature_filter_parameters))
-    #
-    # # features_filter
-    # print(test_function(features_filter, features_filter_parameters))
-    #
-    # # check_if_value_is_from_datetime_lib
-    # print(
-    #     test_function(
-    #         check_if_value_is_from_datetime_lib,
-    #         check_if_value_is_from_datetime_lib_parameters,
-    #     )
-    # )
-    #
-    # # check_if_value_is_date
-    # print(test_function(check_if_value_is_date, check_if_value_is_date_parameters))
-    #
-    # # check_if_value_is_time
-    # print(test_function(check_if_value_is_time, check_if_value_is_time_parameters))
-    #
-    # # check_if_value_is_datetime
-    # print(
-    #     test_function(check_if_value_is_datetime, check_if_value_is_datetime_parameters)
-    # )
-    #
-    # # return_if_value_is_time_date_or_datetime
-    # print(
-    #     test_function(
-    #         return_if_value_is_time_date_or_datetime,
-    #         return_if_value_is_time_date_or_datetime_parameters,
-    #     )
-    # )
+    # feature_list_to_geolayer
+    print(test_function(feature_list_to_geolayer, feature_list_to_geolayer_parameters))
+
+    # feature_filter_geometry
+    print(test_function(feature_filter_geometry, feature_filter_geometry_parameters))
+
+    # feature_filter_attributes
+    print(
+        test_function(feature_filter_attributes, feature_filter_attributes_parameters)
+    )
+
+    # feature_filter
+    print(test_function(feature_filter, feature_filter_parameters))
+
+    # features_filter
+    print(test_function(features_filter, features_filter_parameters))
+
+    # check_if_value_is_from_datetime_lib
+    print(
+        test_function(
+            check_if_value_is_from_datetime_lib,
+            check_if_value_is_from_datetime_lib_parameters,
+        )
+    )
+
+    # check_if_value_is_date
+    print(test_function(check_if_value_is_date, check_if_value_is_date_parameters))
+
+    # check_if_value_is_time
+    print(test_function(check_if_value_is_time, check_if_value_is_time_parameters))
+
+    # check_if_value_is_datetime
+    print(
+        test_function(check_if_value_is_datetime, check_if_value_is_datetime_parameters)
+    )
+
+    # return_if_value_is_time_date_or_datetime
+    print(
+        test_function(
+            return_if_value_is_time_date_or_datetime,
+            return_if_value_is_time_date_or_datetime_parameters,
+        )
+    )
 
 
 if __name__ == "__main__":

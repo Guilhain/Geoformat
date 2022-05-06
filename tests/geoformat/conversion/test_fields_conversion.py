@@ -1053,6 +1053,36 @@ recast_field_value_parameters = {
         "resize_value_precision": None,
         "return_value": '[89798.3654, 8757.97568]'
     },
+    9: {
+        "field_value": None,
+        "recast_value_to_python_type": (str, list),
+        "resize_value_width": 6,
+        "resize_value_precision": None,
+        "return_value": None
+    },
+    10: {
+        "field_value": [None],
+        "recast_value_to_python_type": (str, list),
+        "resize_value_width": 6,
+        "resize_value_precision": None,
+        "return_value": [None]
+    },
+    11: {
+        "field_value": 'null',
+        "recast_value_to_python_type": (str, list),
+        "resize_value_width": 6,
+        "resize_value_precision": None,
+        "none_value_pattern": {None, 'null'},
+        "return_value": None
+    },
+    12: {
+        "field_value": ['null'],
+        "recast_value_to_python_type": (str, list),
+        "resize_value_width": 6,
+        "resize_value_precision": None,
+        "none_value_pattern": {None, 'null'},
+        "return_value": [None]
+    }
 }
 
 recast_field_parameters = {
