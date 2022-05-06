@@ -94,5 +94,5 @@ ogr_cod_field_type_to_geoformat_field_type = {
 field_metadata_width_required = {'Real', 'RealList', 'String', 'StringList'}
 field_metadata_precision_required = {'Real', 'RealList'}
 
-none_value_pattern = {None, 'null', 'NULL', ''}
+none_value_pattern = {None}
 
