@@ -1,5 +1,6 @@
 # python version
 python_inferior_to_3_7_forbidden = "you must have a version of python higher or equal to 3.7 to execute this function"
+python_inferior_to_3_8_forbidden = "you must have a version of python higher or equal to 3.8 to execute this function"
 
 # driver
 import_lib_error = "cannot run this function ! {lib} library not installed"
