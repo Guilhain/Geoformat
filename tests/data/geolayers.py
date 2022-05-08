@@ -1,3 +1,4 @@
+import copy
 import datetime
 
 
@@ -56,6 +57,9 @@ from tests.data.geometries import (
     POINT_WKB_HEX_BIG_ENDIAN,
     GEOMETRYCOLLECTION_WKB_HEX_BIG_ENDIAN,
 )
+
+from geoformat.conversion.metadata_conversion import get_field_name_list_ordered_by_i_field
+from geoformat.conversion.fields_conversion import rename_field
 
 
 date_time_value = datetime.datetime(
@@ -103187,3 +103191,8 @@ geolayer_paris_velib_str = {
         },
     },
 }
+
+geolayer_paris_velib_str_no_header = copy.deepcopy(geolayer_paris_velib_str)
+for i_field, field_name in enumerate(get_field_name_list_ordered_by_i_field(
+        geolayer_paris_velib_str_no_header['metadata']['fields'])):
+    rename_field(geolayer_paris_velib_str_no_header, old_field_name=field_name, new_field_name='field_{}'.format(i_field))
