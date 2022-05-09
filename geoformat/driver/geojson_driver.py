@@ -10,7 +10,7 @@ from geoformat.conf.path import path_to_file_path, verify_input_path_is_file
 
 from geoformat.conversion.feature_conversion import feature_deserialize
 
-from geoformat.driver.common_driver import get_recast_field_type_mapping
+from geoformat.driver.common_driver import _get_recast_field_type_mapping
 
 
 def feature_attributes_to_properties(attributes, recast_field_mapping=None):
@@ -91,7 +91,7 @@ def geolayer_to_geojson(geolayer, path, overwrite=False, add_extension=False, in
 
     # scan field metadata to check if field must have to be recast
     fields_metadata = geolayer['metadata'].get('fields', {})
-    recast_field_mapping = get_recast_field_type_mapping(
+    recast_field_mapping = _get_recast_field_type_mapping(
         fields_metadata=fields_metadata,
         geformat_type_to_output_driver_type=geoformat_field_type_to_geojson_field_type
     )
