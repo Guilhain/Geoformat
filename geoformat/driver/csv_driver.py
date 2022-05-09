@@ -18,7 +18,7 @@ from geoformat.conversion.metadata_conversion import (
 
 from geoformat.conversion.feature_conversion import feature_filter
 
-from geoformat.driver.common_driver import get_recast_field_type_mapping
+from geoformat.driver.common_driver import _get_recast_field_type_mapping
 
 from geoformat.conf.fields_variable import none_value_pattern
 
@@ -311,7 +311,7 @@ def geolayer_to_csv(
             header_line = [header_line]
 
         # scan field metadata to check if field must have to be recast
-        recast_field_mapping = get_recast_field_type_mapping(
+        recast_field_mapping = _get_recast_field_type_mapping(
             fields_metadata=geolayer_fields_metadata,
             geformat_type_to_output_driver_type=geoformat_field_type_to_csv_field_type,
         )
