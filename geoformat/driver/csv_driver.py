@@ -313,7 +313,7 @@ def geolayer_to_csv(
         # scan field metadata to check if field must have to be recast
         recast_field_mapping = _get_recast_field_type_mapping(
             fields_metadata=geolayer_fields_metadata,
-            geformat_type_to_output_driver_type=geoformat_field_type_to_csv_field_type,
+            geoformat_type_to_output_driver_type=geoformat_field_type_to_csv_field_type,
         )
         features_lines = [None] * len(geolayer["features"])
         for i_line, (i_feat, feature) in enumerate(geolayer["features"].items()):

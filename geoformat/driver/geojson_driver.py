@@ -93,7 +93,7 @@ def geolayer_to_geojson(geolayer, path, overwrite=False, add_extension=False, in
     fields_metadata = geolayer['metadata'].get('fields', {})
     recast_field_mapping = _get_recast_field_type_mapping(
         fields_metadata=fields_metadata,
-        geformat_type_to_output_driver_type=geoformat_field_type_to_geojson_field_type
+        geoformat_type_to_output_driver_type=geoformat_field_type_to_geojson_field_type
     )
 
     geojson_features_list = [None] * len(geolayer['features'])
