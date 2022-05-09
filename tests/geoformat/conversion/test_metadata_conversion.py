@@ -5,7 +5,13 @@ from test_all import test_function
 from geoformat.conversion.metadata_conversion import (
     geometries_scan_to_geometries_metadata,
     fields_scan_to_fields_metadata,
-    reorder_metadata_field_index_after_field_drop
+    reorder_metadata_field_index_after_field_drop,
+    get_field_name_list_ordered_by_i_field
+)
+
+from tests.data.fields_metadata import (
+    geolayer_attributes_only_fields_metadata,
+    geolayer_attributes_only_fields_metadata_without_index,
 )
 
 geometries_scan_to_geometries_metadata_parameters = {
@@ -1575,6 +1581,21 @@ reorder_metadata_field_index_after_field_drop_parameters = {
     },
 }
 
+get_field_name_list_ordered_by_i_field_parameters = {
+    0: {
+        "fields_metadata": geolayer_attributes_only_fields_metadata,
+        "return_value": ['field_integer', 'field_integer_list', 'field_real', 'field_real_list', 'field_string',
+                         'field_string_list', 'field_date', 'field_time', 'field_datetime', 'field_binary',
+                         'field_boolean']
+    },
+    1: {
+        "fields_metadata": geolayer_attributes_only_fields_metadata_without_index,
+        "return_value": ['field_integer', 'field_integer_list', 'field_real', 'field_real_list', 'field_string',
+                         'field_string_list', 'field_date', 'field_time', 'field_datetime', 'field_binary',
+                         'field_boolean']
+    }
+}
+
 
 def test_all():
     # geometries_scan_to_metadata
@@ -1589,6 +1610,9 @@ def test_all():
         reorder_metadata_field_index_after_field_drop_parameters
     )
     )
+
+    # get_field_name_list_ordered_by_i_field
+    print(test_function(get_field_name_list_ordered_by_i_field, get_field_name_list_ordered_by_i_field_parameters))
 
 
 if __name__ == '__main__':

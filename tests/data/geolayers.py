@@ -4,12 +4,14 @@ import datetime
 
 from tests.data.fields_metadata import (
     geolayer_attributes_only_fields_metadata,
+    geolayer_attributes_only_fields_metadata_rename,
     geolayer_data_fields_metadata_complete,
     geolayer_data_fields_metadata_extract,
 )
 
 from tests.data.features import (
     feature_attributes_only,
+    feature_attributes_only_rename,
     feature_attributes_only_without_none_field,
     feature_attributes_only_boolean_false,
     feature_structure_alpha_1,
@@ -48,7 +50,7 @@ from tests.data.features import (
     feature_geometry_only_multipolygon_empty,
     feature_geometry_only_collection,
     feature_geometry_only_collection_empty,
-    feature_geometry_only_collection_with_empty_geometries,
+    feature_geometry_only_collection_with_empty_geometries
 )
 
 from tests.data.geometries import (
@@ -75,6 +77,15 @@ geolayer_attributes_only = {
     },
     "features": {0: feature_attributes_only},
 }
+
+geolayer_attributes_only_rename = {
+    "metadata": {
+        "name": "attributes_only",
+        "fields": geolayer_attributes_only_fields_metadata_rename,
+    },
+    "features": {0: feature_attributes_only_rename},
+}
+
 geolayer_attributes_only_without_none_value = {
     "metadata": {
         "name": "attributes_only",

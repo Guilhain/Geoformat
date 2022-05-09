@@ -48,6 +48,24 @@ feature_attributes_only = {
         }
 }
 
+feature_attributes_only_rename = {
+    "attributes":
+        {
+            "field_integer_rename": 586,
+            "field_integer_list": [5879, 8557],
+            "field_real": 8789.97568,
+            "field_real_list": [89798.3654, 8757.97568],
+            "field_string": "salut",
+            "field_string_list": ["bonjour", "monsieur"],
+            "field_none": None,
+            "field_date": date_value,
+            "field_time": time_value,
+            "field_datetime": date_time_value,
+            "field_binary": b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00',
+            "field_boolean": True
+        }
+}
+
 feature_attributes_only_str = {
     "attributes": {
         "field_integer": "586",
