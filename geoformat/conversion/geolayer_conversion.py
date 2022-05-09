@@ -125,7 +125,7 @@ def create_geolayer_from_i_feat_list(geolayer, i_feat_list, serialize=False, res
     return new_layer
 
 
-def reproject_geolayer(geolayer, out_crs, in_crs=None):
+def reproject_geolayer(geolayer, out_crs, in_crs=None, precision=None):
     """
     Reproject geolayer from crs to an other
 
@@ -154,6 +154,7 @@ def reproject_geolayer(geolayer, out_crs, in_crs=None):
                 geometry=feature_geometry,
                 in_crs=in_crs,
                 out_crs=out_crs,
+                precision=precision
             )
 
             # assign new geometry
