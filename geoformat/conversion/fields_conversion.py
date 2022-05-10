@@ -2,7 +2,7 @@ import copy
 import datetime
 import sys
 
-from geoformat.conf.error_messages import missing_field, python_inferior_to_3_7_forbidden, python_inferior_to_3_8_forbidden
+from geoformat.conf.error_messages import missing_field, python_inferior_to_3_7_forbidden
 
 from geoformat.conf.fields_variable import (
     geoformat_field_type_to_python_type,
@@ -396,23 +396,20 @@ def rename_field(geolayer, old_field_name, new_field_name):
     :param old_field_name: actual name of field that we want to change.
     :param new_field_name: new field's name that we want to apply.
     """
-    if sys.version_info >= (3, 8):
-        if geolayer_fields_metadata := geolayer.get('metadata', {}).get('fields', {}):
-            if old_field_name in geolayer_fields_metadata:
-                # rename in geolayer metadata
-                geolayer_fields_metadata[new_field_name] = dict(geolayer_fields_metadata[old_field_name])
-                del geolayer_fields_metadata[old_field_name]
+    if geolayer_fields_metadata := geolayer.get('metadata', {}).get('fields', {}):
+        if old_field_name in geolayer_fields_metadata:
+            # rename in geolayer metadata
+            geolayer_fields_metadata[new_field_name] = dict(geolayer_fields_metadata[old_field_name])
+            del geolayer_fields_metadata[old_field_name]
 
-                # rename in features
-                for i_feat, feature in geolayer['features'].items():
-                    if feature_attributes := feature.get("attributes"):
-                        if old_field_name in feature_attributes:
-                            feature_attributes[new_field_name] = feature_attributes[old_field_name]
-                            del feature_attributes[old_field_name]
-            else:
-                raise Exception(missing_field.format(missing_field=old_field_name))
-    else:
-        raise Exception(python_inferior_to_3_8_forbidden)
+            # rename in features
+            for i_feat, feature in geolayer['features'].items():
+                if feature_attributes := feature.get("attributes"):
+                    if old_field_name in feature_attributes:
+                        feature_attributes[new_field_name] = feature_attributes[old_field_name]
+                        del feature_attributes[old_field_name]
+        else:
+            raise Exception(missing_field.format(missing_field=old_field_name))
 
     return geolayer
 
