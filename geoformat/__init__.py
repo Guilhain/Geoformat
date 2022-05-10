@@ -103,7 +103,11 @@ from geoformat.driver.ogr.ogr_driver import (
 )
 
 from geoformat.driver.csv_driver import (
-    csv_to_geolayer
+    csv_to_geolayer,
+    geoformat_feature_to_csv_feature,
+    feature_attributes_to_csv_attributes,
+    feature_attributes_to_csv_attributes,
+    geolayer_to_csv
 )
 
 from geoformat.driver.geojson_driver import (
@@ -281,7 +285,8 @@ __all__ = (
         [ogr_layer_to_geolayer, ogr_layers_to_geocontainer, geolayer_to_ogr_layer, geocontainer_to_ogr_data_source,
      geoformat_geom_type_to_ogr_geom_type, verify_geom_compatibility] +
         # driver.csv
-        [csv_to_geolayer] +
+        [csv_to_geolayer, geoformat_feature_to_csv_feature, feature_attributes_to_csv_attributes,
+         feature_attributes_to_csv_attributes, geolayer_to_csv] +
         # driver.geojson
         [feature_attributes_to_properties, geoformat_feature_to_geojson_feature, geolayer_to_geojson, load_json_data,
      json_object_to_feature_generator, from_geojson_get_features_list, geojson_to_geolayer] +
