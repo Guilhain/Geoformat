@@ -1,5 +1,5 @@
 from geoformat.conversion.geolayer_conversion import create_geolayer_from_i_feat_list
-
+from geoformat.conf.error_messages import missing_field
 ####
 #
 # CLAUSE
@@ -8,24 +8,30 @@ from geoformat.conversion.geolayer_conversion import create_geolayer_from_i_feat
 ###
 
 def clause_where(geolayer, field_name, predicate, values):
+
+    if field_name not in geolayer['metadata']['fields']:
+        raise Exception(missing_field.format(field_name=field_name))
+
     # transform values to iterate variable
     if not isinstance(values, (list, tuple)):
         if isinstance(values, tuple):
             values = list(values)
         else:
             values = [values]
+
     # init result list
     i_feat_list = []
     # loop on geolayer
     for i_feat in geolayer['features']:
         feature = geolayer['features'][i_feat]
-        feature_value = feature['attributes'][field_name]
+        feature_value = feature['attributes'].get(field_name)
 
         # save feature_value in list by default
         if isinstance(feature_value, (list, tuple, set)):
             feature_value_list = feature_value
         else:
             feature_value_list = [feature_value]
+
 
         save_i_feat = False
         # loop on feature_value_list
@@ -48,9 +54,10 @@ def clause_where(geolayer, field_name, predicate, values):
             if predicate == 'IS':
                 if feature_value in values:
                     feature_value = True
+                    save_i_feat = True
+
                 if 'NOT' in predicate and feature_value is True:
                     save_i_feat = False
-
 
         if save_i_feat:
             i_feat_list.append(i_feat)

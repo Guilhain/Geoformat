@@ -5,9 +5,16 @@ from geoformat.processing.data.clauses import (
 )
 from tests.data.geolayers import (
     geolayer_fr_dept_data_only,
-    geolayer_fr_dept_population
+    geolayer_fr_dept_population,
+    geolayer_attributes_only,
+    geolayer_attributes_to_force_only_forced
 )
+
 from test_all import test_function
+
+
+from geoformat.conf.error_messages import missing_field
+
 
 
 clause_where_parameters = {
@@ -38,6 +45,20 @@ clause_where_parameters = {
         "predicate": "IN",
         "values": ["HAUTE-SAONE", "PUY-DE-DOME", "TARN", "SEINE-MARITIME"],
         "return_value": [35, 36, 37, 38]
+    },
+    4: {
+        "geolayer": geolayer_attributes_only,
+        "field_name": "field_not_exists",
+        "predicate": "=",
+        "values": "foo",
+        "return_value": missing_field.format(field_name="field_not_exists")
+    },
+    6: {
+        "geolayer": geolayer_attributes_to_force_only_forced,
+        "field_name": "field_string",
+        "predicate": "IS",
+        "values": None,
+        "return_value": [0]
     }
 }
 
