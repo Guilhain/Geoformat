@@ -253,7 +253,6 @@ def clause_order_by(geolayer, order_parameters):
 
         return order_by_list[:list_cuter_idx] + [(value, i_feat_list)] + order_by_list[list_cuter_idx:]
 
-
     def order_values(dico_value, field_order):
         """
             This function ordered value in function of field order
@@ -286,7 +285,6 @@ def clause_order_by(geolayer, order_parameters):
                 order_by_list = [(None, none_value_i_feat)]
 
         return order_by_list
-
 
     def field_group_by_then_order(geolayer, order_parameters):
         """
@@ -328,7 +326,7 @@ def clause_order_by(geolayer, order_parameters):
 
     for (field_name, order_value) in order_parameters:
         if field_name not in geolayer['metadata']['fields']:
-            print('error : {field_name} does not exists in geolayer'.format(field_name))
+            raise Exception(missing_field.format(field_name=field_name))
 
     return field_group_by_then_order(geolayer, order_parameters)
 

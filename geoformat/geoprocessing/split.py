@@ -31,7 +31,6 @@ def segment_split_by_point(segment, point, tolerance=None):
     if point_intersects_segment(point, segment, tolerance):
         point_begin_segment = segment[0]
         point_end_segment = segment[1]
-        # print(point_intersects_point(point, point_begin_segment, tolerance) )
         # test if point is not at segment extremity
         if not point_intersects_point(point, point_begin_segment, tolerance) \
                 and not point_intersects_point(point, point_end_segment, tolerance):

@@ -331,10 +331,6 @@ def geolayer_to_csv(
             csv_attributes = csv_feature.get("attributes", [])
             csv_feature_line = None
             if csv_attributes:
-                print(                    [
-                        csv_attributes.get(field_name, null_string)
-                        for field_name in field_name_list
-                    ])
                 csv_feature_line = delimiter.join(
                     [
                         csv_attributes.get(field_name, null_string)
