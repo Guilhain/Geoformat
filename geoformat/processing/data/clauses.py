@@ -1,5 +1,7 @@
 from geoformat.conversion.geolayer_conversion import create_geolayer_from_i_feat_list
 from geoformat.conf.error_messages import missing_field
+
+
 ####
 #
 # CLAUSE
@@ -11,7 +13,12 @@ def clause_where(geolayer, field_name, predicate, values):
     """
     This function return an i_feat list from a geolayer that match with a predicate and given value.
 
-    :geolayer: geolayer that we want
+    :param geolayer: layer on which we want to apply the where clause
+    :param field_name: name of field on which is made the where clause
+    :param predicate: predicate used in this list : '=','<', '>', '<>', 'LIKE', 'BETWEEN', 'IS', 'IS NOT'
+    :param values: value that we want match or unmatch
+
+    :return: i_feat_list
     """
     if field_name not in geolayer['metadata']['fields']:
         raise Exception(missing_field.format(field_name=field_name))
@@ -25,6 +32,7 @@ def clause_where(geolayer, field_name, predicate, values):
 
     # init result list
     i_feat_list = []
+
     # loop on geolayer
     for i_feat in geolayer['features']:
         feature = geolayer['features'][i_feat]
@@ -44,15 +52,18 @@ def clause_where(geolayer, field_name, predicate, values):
                     save_i_feat = True
                     break
 
-            if predicate in '<>' or predicate == 'BETWEEN':
+            if '>' in predicate or '<' in predicate or predicate == 'BETWEEN':
                 if predicate == '<>':
                     if feature_value not in values:
                         save_i_feat = True
                 else:
-                    if (predicate == '>' or predicate == 'BETWEEN') and feature_value > values[0]:
+                    if '>' in predicate and feature_value > values[0]:
                         save_i_feat = True
-                    if (predicate == '<' or predicate == 'BETWEEN') and feature_value < values[-1]:
+                    if '<' in predicate and feature_value < values[-1]:
                         save_i_feat = True
+                    if predicate == 'BETWEEN':
+                        if values[0] < feature_value < values[-1]:
+                            save_i_feat = True
 
             if 'IS' in predicate:
                 if feature_value in values:
@@ -70,10 +81,6 @@ def clause_where(geolayer, field_name, predicate, values):
 def clause_group_by(geolayer, field_name_list):
     """
     Return a dictionnary with field name list as key and i_feat list from geolayer
-
-    :param geolayer: input geolayer
-    :param field_name_list:
-    :return:
     """
 
     if isinstance(field_name_list, str):
@@ -107,7 +114,7 @@ def clause_order_by(geolayer, order_parameters):
     """
     Send i_feat list in order define in order_parameters
 
-    order_parameters format : 3 possibilities :
+    order_parameters format : 3 poosibilities :
         order_parameters = 'field_name' (order by default is ASC)
         order_parameters = ('field_name', 'ASC' or 'DESC')
         order_parameter = [('field_name_a', 'ASC' or 'DESC'), ('field_name_b', 'ASC' or 'DESC'), ..., ('field_name_n', 'ASC' or 'DESC'
@@ -132,8 +139,8 @@ def clause_order_by(geolayer, order_parameters):
 
         # if no insertion we have to split in two
         list_cuter_idx = int(len(order_by_list) / 2)
-        if value <= order_by_list[list_cuter_idx-1][0]:
-            if value == order_by_list[list_cuter_idx-1][0]:
+        if value <= order_by_list[list_cuter_idx - 1][0]:
+            if value == order_by_list[list_cuter_idx - 1][0]:
                 order_by_list[list_cuter_idx - 1][1] += i_feat_list
                 return order_by_list
             else:
@@ -217,7 +224,7 @@ def clause_order_by(geolayer, order_parameters):
                 if field[1].upper() not in authorised_order_value:
                     raise Exception('error you must add "ASC" or "DESC" key in second position')
             else:
-                raise Exception('error')
+                raise Exception('error order_paramaters variable format is not correct')
     elif isinstance(order_parameters, str):
         order_parameters = [(order_parameters, 'ASC')]
     else:
