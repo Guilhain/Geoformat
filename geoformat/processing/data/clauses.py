@@ -47,6 +47,7 @@ def clause_where(geolayer, field_name, predicate, values):
         save_i_feat = False
         # loop on feature_value_list
         for feature_value in feature_value_list:
+
             if '=' in predicate or 'IN' in predicate or predicate == 'LIKE' or predicate == 'BETWEEN':
                 if feature_value in values:
                     save_i_feat = True
@@ -57,13 +58,14 @@ def clause_where(geolayer, field_name, predicate, values):
                     if feature_value not in values:
                         save_i_feat = True
                 else:
-                    if '>' in predicate and feature_value > values[0]:
-                        save_i_feat = True
-                    if '<' in predicate and feature_value < values[-1]:
-                        save_i_feat = True
-                    if predicate == 'BETWEEN':
-                        if values[0] < feature_value < values[-1]:
+                    if feature_value is not None:
+                        if '>' in predicate and feature_value > values[0]:
                             save_i_feat = True
+                        if '<' in predicate and feature_value < values[-1]:
+                            save_i_feat = True
+                        if predicate == 'BETWEEN':
+                            if values[0] < feature_value < values[-1]:
+                                save_i_feat = True
 
             if 'IS' in predicate:
                 if feature_value in values:

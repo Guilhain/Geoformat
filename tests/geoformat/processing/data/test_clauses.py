@@ -1,3 +1,5 @@
+import datetime
+
 from geoformat.processing.data.clauses import (
     clause_where,
     clause_group_by,
@@ -7,7 +9,8 @@ from tests.data.geolayers import (
     geolayer_fr_dept_data_only,
     geolayer_fr_dept_population,
     geolayer_attributes_only,
-    geolayer_attributes_to_force_only_forced
+    geolayer_attributes_to_force_only_forced,
+    geolayer_btc_price_sample
 )
 
 from test_all import test_function
@@ -59,7 +62,70 @@ clause_where_parameters = {
         "predicate": "IS",
         "values": None,
         "return_value": [0]
-    }
+    },
+    7: {
+        "geolayer": geolayer_btc_price_sample,
+        "field_name": "USD_PRICE_CLOSE",
+        "predicate": "IS",
+        "values": None,
+        "return_value": [21, 22]
+    },
+    8: {
+        "geolayer": geolayer_btc_price_sample,
+        "field_name": "USD_PRICE_CLOSE",
+        "predicate": "IS NOT",
+        "values": None,
+        "return_value": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+    },
+    9: {
+        "geolayer": geolayer_btc_price_sample,
+        "field_name": "USD_PRICE_CLOSE",
+        "predicate": ">",
+        "values": 39000,
+        "return_value": [0, 1, 7]
+    },
+    10: {
+        "geolayer": geolayer_btc_price_sample,
+        "field_name": "USD_PRICE_CLOSE",
+        "predicate": "<",
+        "values": 39000,
+        "return_value": [2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+    },
+    11: {
+        "geolayer": geolayer_btc_price_sample,
+        "field_name": "USD_PRICE_CLOSE",
+        "predicate": "BETWEEN",
+        "values": [28000, 31000],
+        "return_value": [12, 14, 15, 16, 17, 19, 20]
+    },
+    12: {
+        "geolayer": geolayer_btc_price_sample,
+        "field_name": "DATE",
+        "predicate": "BETWEEN",
+        "values": [datetime.date(2022, 5, 1), datetime.date(2022, 5, 9)],
+        "return_value": [4, 5, 6, 7, 8, 9, 10, 11, 12]
+    },
+    13: {
+        "geolayer": geolayer_btc_price_sample,
+        "field_name": "DATE",
+        "predicate": ">",
+        "values":  datetime.date(2022, 5, 9),
+        "return_value": [13, 14, 15, 16, 17, 18, 19, 20, 21, 22]
+    },
+    14: {
+        "geolayer": geolayer_btc_price_sample,
+        "field_name": "DATE",
+        "predicate": "<",
+        "values":  datetime.date(2022, 5, 9),
+        "return_value": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    },
+    15: {
+        "geolayer": geolayer_btc_price_sample,
+        "field_name": "DATE",
+        "predicate": "IN",
+        "values":  [datetime.date(2022, 5, 9), datetime.date(2022, 5, 6), datetime.date(2022, 5, 12)],
+        "return_value": [9, 12, 15]
+    },
 }
 
 clause_group_by_parameters = {
