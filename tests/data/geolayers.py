@@ -68,12 +68,14 @@ from geoformat.conversion.metadata_conversion import (
     get_field_name_list_ordered_by_i_field,
 )
 from geoformat.conversion.fields_conversion import rename_field
-
+from geoformat.processing.data.clauses import clause_where
+from geoformat.conversion.geolayer_conversion import create_geolayer_from_i_feat_list
 
 date_time_value = datetime.datetime(
     year=2020, month=3, day=31, hour=11, minute=22, second=10, microsecond=999
 )
 date_value = date_time_value.date()
+
 time_value = date_time_value.time()
 
 geolayer_attributes_only = {
@@ -109095,3 +109097,7 @@ geolayer_btc_price_sample = {
         },
     },
 }
+
+geolayer_btc_price_sample_a = create_geolayer_from_i_feat_list(geolayer=geolayer_btc_price_sample, i_feat_list=clause_where(geolayer=geolayer_btc_price_sample, field_name='DATE', predicate='BETWEEN', values=[datetime.date(2022, 4, 27), datetime.date(2022, 5, 7)]))
+geolayer_btc_price_sample_b = create_geolayer_from_i_feat_list(geolayer=geolayer_btc_price_sample, i_feat_list=clause_where(geolayer=geolayer_btc_price_sample, field_name='DATE', predicate='BETWEEN', values=[datetime.date(2022, 5, 8), datetime.date(2022, 5, 16)]))
+geolayer_btc_price_sample_c = create_geolayer_from_i_feat_list(geolayer=geolayer_btc_price_sample, i_feat_list=clause_where(geolayer=geolayer_btc_price_sample, field_name='DATE', predicate='BETWEEN', values=[datetime.date(2022, 5, 17), datetime.date(2022, 5, 19)]))

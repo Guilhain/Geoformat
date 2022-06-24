@@ -7,7 +7,6 @@ from geoformat.conversion.geometry_conversion import (
     geometry_to_2d_geometry,
     reproject_geometry
 )
-from geoformat.conversion.metadata_conversion import merge_geolayer_metadata
 
 from geoformat.conversion.feature_conversion import feature_serialize
 
@@ -160,13 +159,6 @@ def reproject_geolayer(geolayer, out_crs, in_crs=None, precision=None):
 
 
     return geolayer
-
-
-def union_geolayer(geoalyer_a, geolayer_b, geolayer_name, rename_geolayer_field='auto', recompute_index=False, recompute_matrix=False, feature_serialize=False):
-
-    merge_metadata = merge_geolayer_metadata(geolayer_a=geoalyer_a, geolayer_b=geolayer_b, geolayer_name=geolayer_name, rename_geolayer_field=rename_geolayer_field)
-
-    output_geolayer = {"metadata": merge_metadata, "features": {}}
 
 
 def merge_geolayer(geoalyer_a, geolayer_b, geolayer_name):

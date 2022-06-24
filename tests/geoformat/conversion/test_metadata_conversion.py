@@ -2,27 +2,18 @@ import datetime
 
 from test_all import test_function
 
-from geoformat.conf.error_messages import (
-    metadata_fields_not_same,
-    metadata_geometry_crs
-)
-
 from geoformat.conversion.metadata_conversion import (
     geometries_scan_to_geometries_metadata,
     fields_scan_to_fields_metadata,
     reorder_metadata_field_index_after_field_drop,
     get_field_name_list_ordered_by_i_field,
-    union_metadata,
 )
+
 
 from tests.data.fields_metadata import (
     geolayer_attributes_only_fields_metadata,
     geolayer_attributes_only_fields_metadata_without_index,
 )
-
-from tests.data.fields_metadata import geolayer_data_fields_metadata_complete
-
-from tests.data.metadata import metadata_fr_dept_data_and_geometry, metadata_paris_velib
 
 geometries_scan_to_geometries_metadata_parameters = {
     0: {
@@ -1718,70 +1709,6 @@ get_field_name_list_ordered_by_i_field_parameters = {
     },
 }
 
-union_metadata_parameters = {
-    0: {
-        "metadata_a": metadata_fr_dept_data_and_geometry,
-        "metadata_b": metadata_fr_dept_data_and_geometry,
-        "metadata_name": metadata_fr_dept_data_and_geometry["name"],
-        "feature_serialize": None,
-        "return_value": metadata_fr_dept_data_and_geometry,
-    },
-    1: {
-        "metadata_a": metadata_fr_dept_data_and_geometry,
-        "metadata_b": metadata_fr_dept_data_and_geometry,
-        "metadata_name": "test_metadata",
-        "feature_serialize": None,
-        "return_value": {
-            "name": "test_metadata",
-            "fields": {
-                "CODE_DEPT": {"type": "String", "width": 2, "index": 0},
-                "NOM_DEPT": {"type": "String", "width": 23, "index": 1},
-            },
-            "geometry_ref": {"type": {"Polygon", "MultiPolygon"}, "crs": 2154},
-        },
-    },
-    2: {
-        "metadata_a": metadata_fr_dept_data_and_geometry,
-        "metadata_b": metadata_paris_velib,
-        "metadata_name": "test_metadata",
-        "feature_serialize": None,
-        "return_value": metadata_fields_not_same,
-    },
-    3: {
-        "metadata_a": {
-            "name": "FRANCE_DPT_GENERALIZE_LAMB93_ROUND_DATA_AND_GEOMETRY",
-            "fields": geolayer_data_fields_metadata_complete,
-            "geometry_ref": {"type": {"MultiPolygon"}, "crs": 2154},
-        },
-        "metadata_b": {
-            "name": "FRANCE_DPT_GENERALIZE_LAMB93_ROUND_DATA_AND_GEOMETRY",
-            "fields": geolayer_data_fields_metadata_complete,
-            "geometry_ref": {"type": {"Polygon"}, "crs": 2154},
-        },
-        "metadata_name": "test_metadata",
-        "feature_serialize": None,
-        "return_value": {
-            "name": "test_metadata",
-            "fields": geolayer_data_fields_metadata_complete,
-            "geometry_ref": {"type": {"MultiPolygon", "Polygon"}, "crs": 2154},
-        }
-    },
-    4: {
-        "metadata_a": {
-            "name": "FRANCE_DPT_GENERALIZE_LAMB93_ROUND_DATA_AND_GEOMETRY",
-            "fields": geolayer_data_fields_metadata_complete,
-            "geometry_ref": {"type": {"MultiPolygon"}, "crs": 2154},
-        },
-        "metadata_b": {
-            "name": "FRANCE_DPT_GENERALIZE_LAMB93_ROUND_DATA_AND_GEOMETRY",
-            "fields": geolayer_data_fields_metadata_complete,
-            "geometry_ref": {"type": {"Polygon"}, "crs": 4326},
-        },
-        "metadata_name": "test_metadata",
-        "feature_serialize": None,
-        "return_value": metadata_geometry_crs
-    },
-}
 
 
 def test_all():
@@ -1815,10 +1742,6 @@ def test_all():
             get_field_name_list_ordered_by_i_field_parameters,
         )
     )
-
-    # union_metadata
-    print(test_function(union_metadata, union_metadata_parameters))
-
 
 if __name__ == "__main__":
     test_all()
