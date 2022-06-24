@@ -2,11 +2,17 @@ import datetime
 
 from test_all import test_function
 
+from geoformat.conf.error_messages import (
+    metadata_fields_not_same,
+    metadata_geometry_crs
+)
+
 from geoformat.conversion.metadata_conversion import (
     geometries_scan_to_geometries_metadata,
     fields_scan_to_fields_metadata,
     reorder_metadata_field_index_after_field_drop,
-    get_field_name_list_ordered_by_i_field
+    get_field_name_list_ordered_by_i_field,
+    union_metadata,
 )
 
 from tests.data.fields_metadata import (
@@ -14,114 +20,174 @@ from tests.data.fields_metadata import (
     geolayer_attributes_only_fields_metadata_without_index,
 )
 
+from tests.data.fields_metadata import geolayer_data_fields_metadata_complete
+
+from tests.data.metadata import metadata_fr_dept_data_and_geometry, metadata_paris_velib
+
 geometries_scan_to_geometries_metadata_parameters = {
     0: {
-        "geometry_scan": {'type': {'Polygon', 'MultiPolygon'}, "extent": None},
+        "geometry_scan": {"type": {"Polygon", "MultiPolygon"}, "extent": None},
         "extent": False,
         "crs": None,
-        "return_value": {'type': {'Polygon', 'MultiPolygon'}}
+        "return_value": {"type": {"Polygon", "MultiPolygon"}},
     },
     1: {
-        "geometry_scan": {'type': {'Polygon', 'MultiPolygon'}, "extent": None},
+        "geometry_scan": {"type": {"Polygon", "MultiPolygon"}, "extent": None},
         "extent": True,
         "crs": None,
-        "return_value":  {'type': {'Polygon', 'MultiPolygon'}}
+        "return_value": {"type": {"Polygon", "MultiPolygon"}},
     },
     2: {
-        "geometry_scan": {'type': None, "extent": None},
+        "geometry_scan": {"type": None, "extent": None},
         "extent": False,
         "crs": None,
-        "return_value": None
+        "return_value": None,
     },
     3: {
-        "geometry_scan": {'type': None, "extent": None},
+        "geometry_scan": {"type": None, "extent": None},
         "extent": True,
         "crs": None,
-        "return_value": None
+        "return_value": None,
     },
     4: {
-        "geometry_scan": {'type': {'Polygon'}, "extent": None},
+        "geometry_scan": {"type": {"Polygon"}, "extent": None},
         "crs": None,
         "extent": True,
-        "return_value":  {'type': {'Polygon'}}
+        "return_value": {"type": {"Polygon"}},
     },
     5: {
         "geometry_scan": {
-            'type': {
-                'Point',
-                'LineString',
-                'Polygon',
-                'MultiPoint',
-                'MultiLineString',
-                'MultiPolygon',
-                'GeometryCollection'
+            "type": {
+                "Point",
+                "LineString",
+                "Polygon",
+                "MultiPoint",
+                "MultiLineString",
+                "MultiPolygon",
+                "GeometryCollection",
             },
-            "extent": None
+            "extent": None,
         },
         "crs": None,
         "extent": True,
         "return_value": {
-            'type': {
-                'Point',
-                'LineString',
-                'Polygon',
-                'MultiPoint',
-                'MultiLineString',
-                'MultiPolygon',
-                'GeometryCollection'
+            "type": {
+                "Point",
+                "LineString",
+                "Polygon",
+                "MultiPoint",
+                "MultiLineString",
+                "MultiPolygon",
+                "GeometryCollection",
             }
-         }
+        },
     },
     6: {
-        "geometry_scan": {'type': {'Polygon', 'MultiPolygon'}, "extent": None},
+        "geometry_scan": {"type": {"Polygon", "MultiPolygon"}, "extent": None},
         "crs": None,
         "extent": True,
-        "return_value": {'type': {'Polygon', 'MultiPolygon'}}
+        "return_value": {"type": {"Polygon", "MultiPolygon"}},
     },
     7: {
-        "geometry_scan": {'type': {'Polygon', 'MultiPolygon'}, "extent": (124277.0, 6050136.0, 1242213.0, 7110430.0)},
+        "geometry_scan": {
+            "type": {"Polygon", "MultiPolygon"},
+            "extent": (124277.0, 6050136.0, 1242213.0, 7110430.0),
+        },
         "crs": None,
         "extent": True,
-        "return_value": {'type': {'Polygon', 'MultiPolygon'}, "extent": (124277.0, 6050136.0, 1242213.0, 7110430.0)}
+        "return_value": {
+            "type": {"Polygon", "MultiPolygon"},
+            "extent": (124277.0, 6050136.0, 1242213.0, 7110430.0),
+        },
     },
     8: {
-        "geometry_scan": {'type': None, "extent": None},
+        "geometry_scan": {"type": None, "extent": None},
         "crs": None,
         "extent": True,
-        "return_value": None
+        "return_value": None,
     },
     9: {
-        "geometry_scan": {'type': {'Polygon'}, "extent": (382932.0, 6743442.0, 790134.0, 6997000.0)},
+        "geometry_scan": {
+            "type": {"Polygon"},
+            "extent": (382932.0, 6743442.0, 790134.0, 6997000.0),
+        },
         "crs": None,
         "extent": True,
-        "return_value":  {'type': {'Polygon'}, "extent": (382932.0, 6743442.0, 790134.0, 6997000.0)}
+        "return_value": {
+            "type": {"Polygon"},
+            "extent": (382932.0, 6743442.0, 790134.0, 6997000.0),
+        },
     },
     10: {
-        "geometry_scan": {'type': {'Point', 'LineString', 'Polygon', 'MultiPoint', 'MultiLineString', 'MultiPolygon',
-                                   'GeometryCollection'}, "extent": (-157.97, -34.29, 35.12, 77.95)},
+        "geometry_scan": {
+            "type": {
+                "Point",
+                "LineString",
+                "Polygon",
+                "MultiPoint",
+                "MultiLineString",
+                "MultiPolygon",
+                "GeometryCollection",
+            },
+            "extent": (-157.97, -34.29, 35.12, 77.95),
+        },
         "crs": None,
         "extent": True,
-        "return_value": {'type': {'Point', 'LineString', 'Polygon', 'MultiPoint', 'MultiLineString', 'MultiPolygon',
-                                  'GeometryCollection'}, "extent": (-157.97, -34.29, 35.12, 77.95)}
+        "return_value": {
+            "type": {
+                "Point",
+                "LineString",
+                "Polygon",
+                "MultiPoint",
+                "MultiLineString",
+                "MultiPolygon",
+                "GeometryCollection",
+            },
+            "extent": (-157.97, -34.29, 35.12, 77.95),
+        },
     },
     11: {
-        "geometry_scan": {'type': {'Polygon', 'MultiPolygon'}, "extent": (124277.0, 6050136.0, 1242213.0, 7110430.0)},
+        "geometry_scan": {
+            "type": {"Polygon", "MultiPolygon"},
+            "extent": (124277.0, 6050136.0, 1242213.0, 7110430.0),
+        },
         "extent": True,
         "crs": 2154,
-        "return_value": {'type': {'Polygon', 'MultiPolygon'},
-                         "extent": (124277.0, 6050136.0, 1242213.0, 7110430.0),
-                         "crs": 2154}
+        "return_value": {
+            "type": {"Polygon", "MultiPolygon"},
+            "extent": (124277.0, 6050136.0, 1242213.0, 7110430.0),
+            "crs": 2154,
+        },
     },
     12: {
-        "geometry_scan": {'type': {'Point', 'LineString', 'Polygon', 'MultiPoint', 'MultiLineString', 'MultiPolygon',
-                                   'GeometryCollection'}, "extent": (-157.97, -34.29, 35.12, 77.95)},
+        "geometry_scan": {
+            "type": {
+                "Point",
+                "LineString",
+                "Polygon",
+                "MultiPoint",
+                "MultiLineString",
+                "MultiPolygon",
+                "GeometryCollection",
+            },
+            "extent": (-157.97, -34.29, 35.12, 77.95),
+        },
         "extent": True,
         "crs": 4326,
-        "return_value": {'type': {'Point', 'LineString', 'Polygon', 'MultiPoint', 'MultiLineString', 'MultiPolygon',
-                                  'GeometryCollection'},
-                         "extent": (-157.97, -34.29, 35.12, 77.95),
-                         "crs": 4326}
-    }
+        "return_value": {
+            "type": {
+                "Point",
+                "LineString",
+                "Polygon",
+                "MultiPoint",
+                "MultiLineString",
+                "MultiPolygon",
+                "GeometryCollection",
+            },
+            "extent": (-157.97, -34.29, 35.12, 77.95),
+            "crs": 4326,
+        },
+    },
 }
 
 fields_scan_to_fields_metadata_parameters = {
@@ -142,10 +208,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {float},
                 "str_is_always_hexadecimal": None,
                 "force_type": False,
-                'field_width_float': 4,
-                'width_before_comma': 4,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 4,
+                "width_before_comma": 4,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_integer_list": {
                 "values_in_list": True,
@@ -162,10 +228,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {str, int, float},
                 "force_type": False,
                 "str_is_always_hexadecimal": False,
-                'field_width_float': 4,
-                'width_before_comma': 4,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 4,
+                "width_before_comma": 4,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_real": {
                 "values_in_list": False,
@@ -182,10 +248,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {str, int},
                 "force_type": False,
                 "str_is_always_hexadecimal": False,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_real_list": {
                 "values_in_list": True,
@@ -202,10 +268,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {str, int},
                 "force_type": False,
                 "str_is_always_hexadecimal": False,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_string": {
                 "values_in_list": False,
@@ -222,10 +288,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {str, datetime.datetime},
                 "force_type": False,
                 "str_is_always_hexadecimal": False,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_date": {
                 "values_in_list": False,
@@ -242,10 +308,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {datetime.date},
                 "str_is_always_hexadecimal": None,
                 "force_type": False,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_time": {
                 "values_in_list": False,
@@ -262,10 +328,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {str, datetime.time},
                 "str_is_always_hexadecimal": False,
                 "force_type": False,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_binary": {
                 "values_in_list": False,
@@ -282,10 +348,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {str, bytes},
                 "force_type": False,
                 "str_is_always_hexadecimal": False,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_boolean": {
                 "values_in_list": False,
@@ -302,10 +368,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {bool, int},
                 "str_is_always_hexadecimal": None,
                 "force_type": False,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_none": {
                 "values_in_list": False,
@@ -322,10 +388,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {str},
                 "str_is_always_hexadecimal": False,
                 "force_type": False,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_string_list": {
                 "values_in_list": False,
@@ -342,10 +408,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {str},
                 "str_is_always_hexadecimal": False,
                 "force_type": False,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_datetime": {
                 "values_in_list": False,
@@ -362,10 +428,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {datetime.datetime},
                 "str_is_always_hexadecimal": None,
                 "force_type": False,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
         },
         "return_value": {
@@ -399,10 +465,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {float},
                 "str_is_always_hexadecimal": None,
                 "force_type": False,
-                'field_width_float': 4,
-                'width_before_comma': 4,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 4,
+                "width_before_comma": 4,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_integer_list": {
                 "values_in_list": True,
@@ -418,10 +484,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {str, int, float},
                 "str_is_always_hexadecimal": False,
                 "force_type": False,
-                'field_width_float': 4,
-                'width_before_comma': 4,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 4,
+                "width_before_comma": 4,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_real": {
                 "values_in_list": False,
@@ -437,10 +503,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {str, int},
                 "force_type": False,
                 "str_is_always_hexadecimal": False,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_real_list": {
                 "values_in_list": True,
@@ -456,10 +522,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {str, int},
                 "force_type": False,
                 "str_is_always_hexadecimal": False,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_string": {
                 "values_in_list": False,
@@ -475,10 +541,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {str, datetime.datetime},
                 "force_type": False,
                 "str_is_always_hexadecimal": False,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_date": {
                 "values_in_list": False,
@@ -494,10 +560,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {datetime.date},
                 "force_type": False,
                 "str_is_always_hexadecimal": None,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_time": {
                 "values_in_list": False,
@@ -513,10 +579,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {str, datetime.time},
                 "force_type": False,
                 "str_is_always_hexadecimal": False,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_binary": {
                 "values_in_list": False,
@@ -532,10 +598,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {str, bytes},
                 "force_type": False,
                 "str_is_always_hexadecimal": False,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_boolean": {
                 "values_in_list": False,
@@ -551,10 +617,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {bool, int},
                 "force_type": False,
                 "str_is_always_hexadecimal": None,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_none": {
                 "values_in_list": False,
@@ -570,10 +636,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {str},
                 "force_type": False,
                 "str_is_always_hexadecimal": False,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_string_list": {
                 "values_in_list": False,
@@ -589,10 +655,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {str},
                 "force_type": False,
                 "str_is_always_hexadecimal": False,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_datetime": {
                 "values_in_list": False,
@@ -608,10 +674,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {datetime.datetime},
                 "force_type": False,
                 "str_is_always_hexadecimal": None,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
         },
         "return_value": {
@@ -646,10 +712,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {int},
                 "force_type": True,
                 "str_is_always_hexadecimal": None,
-                'field_width_float': 3,
-                'width_before_comma': 3,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 3,
+                "width_before_comma": 3,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_integer_list": {
                 "values_in_list": True,
@@ -666,10 +732,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {int},
                 "force_type": True,
                 "str_is_always_hexadecimal": None,
-                'field_width_float': 4,
-                'width_before_comma': 4,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 4,
+                "width_before_comma": 4,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_real": {
                 "values_in_list": False,
@@ -686,10 +752,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {float},
                 "force_type": True,
                 "str_is_always_hexadecimal": None,
-                'field_width_float': 4,
-                'width_before_comma': 4,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 4,
+                "width_before_comma": 4,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_real_list": {
                 "values_in_list": True,
@@ -706,10 +772,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {float},
                 "force_type": True,
                 "str_is_always_hexadecimal": None,
-                'field_width_float': 10,
-                'width_before_comma': 5,
-                'width_after_comma': 5,
-                "field_delete": False
+                "field_width_float": 10,
+                "width_before_comma": 5,
+                "width_after_comma": 5,
+                "field_delete": False,
             },
             "field_string": {
                 "values_in_list": False,
@@ -726,10 +792,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {str},
                 "force_type": True,
                 "str_is_always_hexadecimal": False,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_string_list": {
                 "values_in_list": True,
@@ -746,10 +812,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {str},
                 "force_type": True,
                 "str_is_always_hexadecimal": False,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_none": {
                 "values_in_list": False,
@@ -766,10 +832,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": set(),
                 "force_type": True,
                 "str_is_always_hexadecimal": None,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": True
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": True,
             },
             "field_date": {
                 "values_in_list": False,
@@ -786,10 +852,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {datetime.date},
                 "force_type": True,
                 "str_is_always_hexadecimal": None,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_time": {
                 "values_in_list": False,
@@ -806,10 +872,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {datetime.time},
                 "force_type": True,
                 "str_is_always_hexadecimal": None,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_datetime": {
                 "values_in_list": False,
@@ -826,10 +892,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {datetime.datetime},
                 "force_type": True,
                 "str_is_always_hexadecimal": None,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_binary": {
                 "values_in_list": False,
@@ -846,10 +912,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {bytes},
                 "force_type": True,
                 "str_is_always_hexadecimal": None,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_boolean": {
                 "values_in_list": False,
@@ -866,25 +932,30 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {bool},
                 "force_type": True,
                 "str_is_always_hexadecimal": None,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
         },
         "return_value": {
             "field_integer": {"type": "Integer", "index": 0},
             "field_integer_list": {"type": "IntegerList", "index": 1},
             "field_real": {"type": "Integer", "index": 2},
-            "field_real_list": {"type": "RealList", "width": 10, "precision": 5, "index": 3},
+            "field_real_list": {
+                "type": "RealList",
+                "width": 10,
+                "precision": 5,
+                "index": 3,
+            },
             "field_string": {"type": "String", "width": 5, "index": 4},
             "field_string_list": {"type": "StringList", "width": 8, "index": 5},
             "field_date": {"type": "Date", "index": 6},
             "field_time": {"type": "Time", "index": 7},
             "field_datetime": {"type": "DateTime", "index": 8},
             "field_binary": {"type": "Binary", "index": 9},
-            "field_boolean":  {"type": "Boolean", "index": 10}
-        }
+            "field_boolean": {"type": "Boolean", "index": 10},
+        },
     },
     3: {
         "fields_scan": {
@@ -903,10 +974,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {int},
                 "force_type": False,
                 "str_is_always_hexadecimal": None,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_integer_list": {
                 "values_in_list": True,
@@ -923,10 +994,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {int},
                 "force_type": False,
                 "str_is_always_hexadecimal": None,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_real": {
                 "values_in_list": False,
@@ -943,10 +1014,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {float},
                 "force_type": False,
                 "str_is_always_hexadecimal": None,
-                'field_width_float': 4,
-                'width_before_comma': 4,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 4,
+                "width_before_comma": 4,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_real_list": {
                 "values_in_list": True,
@@ -963,10 +1034,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {float},
                 "force_type": False,
                 "str_is_always_hexadecimal": None,
-                'field_width_float': 10,
-                'width_before_comma': 5,
-                'width_after_comma': 5,
-                "field_delete": False
+                "field_width_float": 10,
+                "width_before_comma": 5,
+                "width_after_comma": 5,
+                "field_delete": False,
             },
             "field_string": {
                 "values_in_list": False,
@@ -983,10 +1054,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {str},
                 "force_type": False,
                 "str_is_always_hexadecimal": False,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_string_list": {
                 "values_in_list": True,
@@ -1003,10 +1074,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {str},
                 "force_type": False,
                 "str_is_always_hexadecimal": False,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_none": {
                 "values_in_list": False,
@@ -1023,10 +1094,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": set(),
                 "force_type": False,
                 "str_is_always_hexadecimal": None,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": True
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": True,
             },
             "field_date": {
                 "values_in_list": False,
@@ -1043,10 +1114,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {datetime.date},
                 "force_type": False,
                 "str_is_always_hexadecimal": None,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_time": {
                 "values_in_list": False,
@@ -1063,10 +1134,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {datetime.time},
                 "force_type": False,
                 "str_is_always_hexadecimal": None,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_datetime": {
                 "values_in_list": False,
@@ -1083,10 +1154,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {datetime.datetime},
                 "force_type": False,
                 "str_is_always_hexadecimal": None,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_binary": {
                 "values_in_list": False,
@@ -1103,10 +1174,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {bytes},
                 "force_type": False,
                 "str_is_always_hexadecimal": None,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_boolean": {
                 "values_in_list": False,
@@ -1123,25 +1194,30 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {bool},
                 "force_type": False,
                 "str_is_always_hexadecimal": None,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
         },
         "return_value": {
             "field_integer": {"type": "Integer", "index": 0},
             "field_integer_list": {"type": "IntegerList", "index": 1},
             "field_real": {"type": "Real", "width": 4, "precision": 0, "index": 2},
-            "field_real_list": {"type": "RealList", "width": 10, "precision": 5, "index": 3},
+            "field_real_list": {
+                "type": "RealList",
+                "width": 10,
+                "precision": 5,
+                "index": 3,
+            },
             "field_string": {"type": "String", "width": 5, "index": 4},
             "field_string_list": {"type": "StringList", "width": 8, "index": 5},
             "field_date": {"type": "Date", "index": 6},
             "field_time": {"type": "Time", "index": 7},
             "field_datetime": {"type": "DateTime", "index": 8},
             "field_binary": {"type": "Binary", "index": 9},
-            "field_boolean":  {"type": "Boolean", "index": 10}
-        }
+            "field_boolean": {"type": "Boolean", "index": 10},
+        },
     },
     4: {
         "fields_scan": {
@@ -1159,10 +1235,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "field_recast": False,
                 "native_type": set(),
                 "force_type": True,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": True
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": True,
             },
             "field_integer": {
                 "values_in_list": False,
@@ -1178,10 +1254,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "field_recast": False,
                 "native_type": {int},
                 "force_type": True,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_integer_list": {
                 "values_in_list": True,
@@ -1197,10 +1273,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "field_recast": False,
                 "native_type": {int},
                 "force_type": True,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_real": {
                 "values_in_list": False,
@@ -1216,10 +1292,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "field_recast": True,
                 "native_type": {float},
                 "force_type": True,
-                'field_width_float': 4,
-                'width_before_comma': 4,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 4,
+                "width_before_comma": 4,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_real_list": {
                 "values_in_list": True,
@@ -1235,10 +1311,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "field_recast": False,
                 "native_type": {float},
                 "force_type": True,
-                'field_width_float': 10,
-                'width_before_comma': 5,
-                'width_after_comma': 5,
-                "field_delete": False
+                "field_width_float": 10,
+                "width_before_comma": 5,
+                "width_after_comma": 5,
+                "field_delete": False,
             },
             "field_string": {
                 "values_in_list": False,
@@ -1254,10 +1330,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "field_recast": False,
                 "native_type": {str},
                 "force_type": True,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_string_list": {
                 "values_in_list": True,
@@ -1273,10 +1349,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "field_recast": False,
                 "native_type": {str},
                 "force_type": True,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_none_1": {
                 "values_in_list": False,
@@ -1292,10 +1368,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "field_recast": False,
                 "native_type": set(),
                 "force_type": True,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": True
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": True,
             },
             "field_date": {
                 "values_in_list": False,
@@ -1311,10 +1387,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "field_recast": False,
                 "native_type": {datetime.date},
                 "force_type": True,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_time": {
                 "values_in_list": False,
@@ -1330,10 +1406,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "field_recast": False,
                 "native_type": {datetime.time},
                 "force_type": True,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_none_2": {
                 "values_in_list": False,
@@ -1349,10 +1425,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "field_recast": False,
                 "native_type": set(),
                 "force_type": True,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": True
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": True,
             },
             "field_none_3": {
                 "values_in_list": False,
@@ -1368,10 +1444,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "field_recast": False,
                 "native_type": set(),
                 "force_type": True,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": True
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": True,
             },
             "field_datetime": {
                 "values_in_list": False,
@@ -1387,10 +1463,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "field_recast": False,
                 "native_type": {datetime.datetime},
                 "force_type": True,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_binary": {
                 "values_in_list": False,
@@ -1406,10 +1482,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "field_recast": False,
                 "native_type": {bytes},
                 "force_type": True,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_boolean": {
                 "values_in_list": False,
@@ -1425,10 +1501,10 @@ fields_scan_to_fields_metadata_parameters = {
                 "field_recast": False,
                 "native_type": {bool},
                 "force_type": True,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             },
             "field_none_4": {
                 "values_in_list": False,
@@ -1444,25 +1520,30 @@ fields_scan_to_fields_metadata_parameters = {
                 "field_recast": False,
                 "native_type": set(),
                 "force_type": True,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": True
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": True,
             },
         },
         "return_value": {
             "field_integer": {"type": "Integer", "index": 0},
             "field_integer_list": {"type": "IntegerList", "index": 1},
             "field_real": {"type": "Integer", "index": 2},
-            "field_real_list": {"type": "RealList", "width": 10, "precision": 5, "index": 3},
+            "field_real_list": {
+                "type": "RealList",
+                "width": 10,
+                "precision": 5,
+                "index": 3,
+            },
             "field_string": {"type": "String", "width": 5, "index": 4},
             "field_string_list": {"type": "StringList", "width": 8, "index": 5},
             "field_date": {"type": "Date", "index": 6},
             "field_time": {"type": "Time", "index": 7},
             "field_datetime": {"type": "DateTime", "index": 8},
             "field_binary": {"type": "Binary", "index": 9},
-            "field_boolean":  {"type": "Boolean", "index": 10}
-        }
+            "field_boolean": {"type": "Boolean", "index": 10},
+        },
     },
     5: {
         "fields_scan": {
@@ -1481,91 +1562,112 @@ fields_scan_to_fields_metadata_parameters = {
                 "native_type": {str, bytes},
                 "force_type": True,
                 "str_is_always_hexadecimal": True,
-                'field_width_float': 0,
-                'width_before_comma': 0,
-                'width_after_comma': 0,
-                "field_delete": False
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
             }
         },
-        "return_value": {
-            "field_binary": {"type": "Binary", 'index': 0}
-        }
-    }
+        "return_value": {"field_binary": {"type": "Binary", "index": 0}},
+    },
 }
 
 reorder_metadata_field_index_after_field_drop_parameters = {
     0: {
-        "fields_metadata": {
-            'NOM_DEPT': {'type': 'String', 'width': 10, 'index': 1}
-        },
+        "fields_metadata": {"NOM_DEPT": {"type": "String", "width": 10, "index": 1}},
         "reorder_field_index": 0,
-        "return_value": {'NOM_DEPT': {'type': 'String', 'width': 10, 'index': 0}}
+        "return_value": {"NOM_DEPT": {"type": "String", "width": 10, "index": 0}},
     },
     1: {
-        "fields_metadata": {'CODE_DEPT': {'type': 'String', 'width': 2, 'index': 0}},
+        "fields_metadata": {"CODE_DEPT": {"type": "String", "width": 2, "index": 0}},
         "reorder_field_index": 1,
-        "return_value": {'CODE_DEPT': {'type': 'String', 'width': 2, 'index': 0}}
+        "return_value": {"CODE_DEPT": {"type": "String", "width": 2, "index": 0}},
     },
     2: {
         "fields_metadata": {
-            'field_integer': {'type': 'Integer', 'index': 0},
-            'field_integer_list': {'type': 'IntegerList', 'index': 1},
-            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
-            'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
-            'field_date': {'type': 'Date', 'index': 6},
-            'field_time': {'type': 'Time', 'index': 7},
-            'field_datetime': {'type': 'DateTime', 'index': 8},
-            'field_binary': {'type': 'Binary', 'index': 9},
-            'field_boolean': {'type': 'Boolean', 'index': 10}
+            "field_integer": {"type": "Integer", "index": 0},
+            "field_integer_list": {"type": "IntegerList", "index": 1},
+            "field_real": {"type": "Real", "width": 6, "precision": 0, "index": 2},
+            "field_real_list": {
+                "type": "RealList",
+                "width": 10,
+                "precision": 5,
+                "index": 3,
+            },
+            "field_date": {"type": "Date", "index": 6},
+            "field_time": {"type": "Time", "index": 7},
+            "field_datetime": {"type": "DateTime", "index": 8},
+            "field_binary": {"type": "Binary", "index": 9},
+            "field_boolean": {"type": "Boolean", "index": 10},
         },
         "reorder_field_index": [4, 5],
         "return_value": {
-            'field_integer': {'type': 'Integer', 'index': 0},
-            'field_integer_list': {'type': 'IntegerList', 'index': 1},
-            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
-            'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
-            'field_date': {'type': 'Date', 'index': 4},
-            'field_time': {'type': 'Time', 'index': 5},
-            'field_datetime': {'type': 'DateTime', 'index': 6},
-            'field_binary': {'type': 'Binary', 'index': 7},
-            'field_boolean': {'type': 'Boolean', 'index': 8}
-        }
+            "field_integer": {"type": "Integer", "index": 0},
+            "field_integer_list": {"type": "IntegerList", "index": 1},
+            "field_real": {"type": "Real", "width": 6, "precision": 0, "index": 2},
+            "field_real_list": {
+                "type": "RealList",
+                "width": 10,
+                "precision": 5,
+                "index": 3,
+            },
+            "field_date": {"type": "Date", "index": 4},
+            "field_time": {"type": "Time", "index": 5},
+            "field_datetime": {"type": "DateTime", "index": 6},
+            "field_binary": {"type": "Binary", "index": 7},
+            "field_boolean": {"type": "Boolean", "index": 8},
+        },
     },
     3: {
         "fields_metadata": {
-            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
-            'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
-            'field_string': {'type': 'String', 'width': 5, 'index': 4},
-            'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
-            'field_date': {'type': 'Date', 'index': 6},
-            'field_time': {'type': 'Time', 'index': 7},
-            'field_datetime': {'type': 'DateTime', 'index': 8},
-            'field_binary': {'type': 'Binary', 'index': 9},
-            'field_boolean': {'type': 'Boolean', 'index': 10}
+            "field_real": {"type": "Real", "width": 6, "precision": 0, "index": 2},
+            "field_real_list": {
+                "type": "RealList",
+                "width": 10,
+                "precision": 5,
+                "index": 3,
+            },
+            "field_string": {"type": "String", "width": 5, "index": 4},
+            "field_string_list": {"type": "StringList", "width": 8, "index": 5},
+            "field_date": {"type": "Date", "index": 6},
+            "field_time": {"type": "Time", "index": 7},
+            "field_datetime": {"type": "DateTime", "index": 8},
+            "field_binary": {"type": "Binary", "index": 9},
+            "field_boolean": {"type": "Boolean", "index": 10},
         },
         "reorder_field_index": [0, 1],
         "return_value": {
-            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 0},
-            'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 1},
-            'field_string': {'type': 'String', 'width': 5, 'index': 2},
-            'field_string_list': {'type': 'StringList', 'width': 8, 'index': 3},
-            'field_date': {'type': 'Date', 'index': 4},
-            'field_time': {'type': 'Time', 'index': 5},
-            'field_datetime': {'type': 'DateTime', 'index': 6},
-            'field_binary': {'type': 'Binary', 'index': 7},
-            'field_boolean': {'type': 'Boolean', 'index': 8}
-        }
+            "field_real": {"type": "Real", "width": 6, "precision": 0, "index": 0},
+            "field_real_list": {
+                "type": "RealList",
+                "width": 10,
+                "precision": 5,
+                "index": 1,
+            },
+            "field_string": {"type": "String", "width": 5, "index": 2},
+            "field_string_list": {"type": "StringList", "width": 8, "index": 3},
+            "field_date": {"type": "Date", "index": 4},
+            "field_time": {"type": "Time", "index": 5},
+            "field_datetime": {"type": "DateTime", "index": 6},
+            "field_binary": {"type": "Binary", "index": 7},
+            "field_boolean": {"type": "Boolean", "index": 8},
+        },
     },
     4: {
         "fields_metadata": {
-            'field_integer': {'type': 'Integer', 'index': 0},
-            'field_integer_list': {'type': 'IntegerList', 'index': 1},
-            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
-            'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
-            'field_string': {'type': 'String', 'width': 5, 'index': 4},
-            'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
-            'field_date': {'type': 'Date', 'index': 6},
-            'field_time': {'type': 'Time', 'index': 7}
+            "field_integer": {"type": "Integer", "index": 0},
+            "field_integer_list": {"type": "IntegerList", "index": 1},
+            "field_real": {"type": "Real", "width": 6, "precision": 0, "index": 2},
+            "field_real_list": {
+                "type": "RealList",
+                "width": 10,
+                "precision": 5,
+                "index": 3,
+            },
+            "field_string": {"type": "String", "width": 5, "index": 4},
+            "field_string_list": {"type": "StringList", "width": 8, "index": 5},
+            "field_date": {"type": "Date", "index": 6},
+            "field_time": {"type": "Time", "index": 7},
         },
         "reorder_field_index": [8, 9, 10],
         "return_value":  {
@@ -1584,36 +1686,139 @@ reorder_metadata_field_index_after_field_drop_parameters = {
 get_field_name_list_ordered_by_i_field_parameters = {
     0: {
         "fields_metadata": geolayer_attributes_only_fields_metadata,
-        "return_value": ['field_integer', 'field_integer_list', 'field_real', 'field_real_list', 'field_string',
-                         'field_string_list', 'field_date', 'field_time', 'field_datetime', 'field_binary',
-                         'field_boolean']
+        "return_value": [
+            "field_integer",
+            "field_integer_list",
+            "field_real",
+            "field_real_list",
+            "field_string",
+            "field_string_list",
+            "field_date",
+            "field_time",
+            "field_datetime",
+            "field_binary",
+            "field_boolean",
+        ],
     },
     1: {
         "fields_metadata": geolayer_attributes_only_fields_metadata_without_index,
-        "return_value": ['field_integer', 'field_integer_list', 'field_real', 'field_real_list', 'field_string',
-                         'field_string_list', 'field_date', 'field_time', 'field_datetime', 'field_binary',
-                         'field_boolean']
-    }
+        "return_value": [
+            "field_integer",
+            "field_integer_list",
+            "field_real",
+            "field_real_list",
+            "field_string",
+            "field_string_list",
+            "field_date",
+            "field_time",
+            "field_datetime",
+            "field_binary",
+            "field_boolean",
+        ],
+    },
+}
+
+union_metadata_parameters = {
+    0: {
+        "metadata_a": metadata_fr_dept_data_and_geometry,
+        "metadata_b": metadata_fr_dept_data_and_geometry,
+        "metadata_name": metadata_fr_dept_data_and_geometry["name"],
+        "feature_serialize": None,
+        "return_value": metadata_fr_dept_data_and_geometry,
+    },
+    1: {
+        "metadata_a": metadata_fr_dept_data_and_geometry,
+        "metadata_b": metadata_fr_dept_data_and_geometry,
+        "metadata_name": "test_metadata",
+        "feature_serialize": None,
+        "return_value": {
+            "name": "test_metadata",
+            "fields": {
+                "CODE_DEPT": {"type": "String", "width": 2, "index": 0},
+                "NOM_DEPT": {"type": "String", "width": 23, "index": 1},
+            },
+            "geometry_ref": {"type": {"Polygon", "MultiPolygon"}, "crs": 2154},
+        },
+    },
+    2: {
+        "metadata_a": metadata_fr_dept_data_and_geometry,
+        "metadata_b": metadata_paris_velib,
+        "metadata_name": "test_metadata",
+        "feature_serialize": None,
+        "return_value": metadata_fields_not_same,
+    },
+    3: {
+        "metadata_a": {
+            "name": "FRANCE_DPT_GENERALIZE_LAMB93_ROUND_DATA_AND_GEOMETRY",
+            "fields": geolayer_data_fields_metadata_complete,
+            "geometry_ref": {"type": {"MultiPolygon"}, "crs": 2154},
+        },
+        "metadata_b": {
+            "name": "FRANCE_DPT_GENERALIZE_LAMB93_ROUND_DATA_AND_GEOMETRY",
+            "fields": geolayer_data_fields_metadata_complete,
+            "geometry_ref": {"type": {"Polygon"}, "crs": 2154},
+        },
+        "metadata_name": "test_metadata",
+        "feature_serialize": None,
+        "return_value": {
+            "name": "test_metadata",
+            "fields": geolayer_data_fields_metadata_complete,
+            "geometry_ref": {"type": {"MultiPolygon", "Polygon"}, "crs": 2154},
+        }
+    },
+    4: {
+        "metadata_a": {
+            "name": "FRANCE_DPT_GENERALIZE_LAMB93_ROUND_DATA_AND_GEOMETRY",
+            "fields": geolayer_data_fields_metadata_complete,
+            "geometry_ref": {"type": {"MultiPolygon"}, "crs": 2154},
+        },
+        "metadata_b": {
+            "name": "FRANCE_DPT_GENERALIZE_LAMB93_ROUND_DATA_AND_GEOMETRY",
+            "fields": geolayer_data_fields_metadata_complete,
+            "geometry_ref": {"type": {"Polygon"}, "crs": 4326},
+        },
+        "metadata_name": "test_metadata",
+        "feature_serialize": None,
+        "return_value": metadata_geometry_crs
+    },
 }
 
 
 def test_all():
     # geometries_scan_to_metadata
-    print(test_function(geometries_scan_to_geometries_metadata, geometries_scan_to_geometries_metadata_parameters))
+    print(
+        test_function(
+            geometries_scan_to_geometries_metadata,
+            geometries_scan_to_geometries_metadata_parameters,
+        )
+    )
 
     # fields_scan_to_fields_metadata
-    print(test_function(fields_scan_to_fields_metadata, fields_scan_to_fields_metadata_parameters))
+    print(
+        test_function(
+            fields_scan_to_fields_metadata, fields_scan_to_fields_metadata_parameters
+        )
+    )
 
     # reorder_metadata_field_index_after_field_drop
-    print(test_function(
-        reorder_metadata_field_index_after_field_drop,
-        reorder_metadata_field_index_after_field_drop_parameters
-    )
+    print(
+        test_function(
+            reorder_metadata_field_index_after_field_drop,
+            reorder_metadata_field_index_after_field_drop_parameters,
+        )
     )
 
     # get_field_name_list_ordered_by_i_field
-    print(test_function(get_field_name_list_ordered_by_i_field, get_field_name_list_ordered_by_i_field_parameters))
+    print(
+        test_function(
+            get_field_name_list_ordered_by_i_field,
+            get_field_name_list_ordered_by_i_field_parameters,
+        )
+    )
+
+    # union_metadata
+    print(test_function(union_metadata, union_metadata_parameters))
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     test_all()

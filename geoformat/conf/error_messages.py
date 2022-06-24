@@ -22,3 +22,7 @@ non_unique_values = "field : {field_name} contains non-unique values"
 
 # geometry format
 geometry_format_not_exists = "geometry format does not exists you must choose between GEOJSON, WKB or WKT format"
+
+# metadata
+metadata_fields_not_same = "metadata fields must be identical"
+metadata_geometry_crs = "crs must be identical"

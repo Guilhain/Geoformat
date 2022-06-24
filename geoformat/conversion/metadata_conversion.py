@@ -1,5 +1,11 @@
+import copy
+
 from geoformat.conf.format_data import value_to_iterable_value
 from geoformat.conf.fields_variable import python_type_to_field_type
+from geoformat.conf.error_messages import (
+    metadata_fields_not_same,
+    metadata_geometry_crs
+)
 
 
 def geometries_scan_to_geometries_metadata(
@@ -160,3 +166,91 @@ def get_field_name_list_ordered_by_i_field(fields_metadata):
         field_name_list = []
 
     return field_name_list
+
+
+def union_metadata(metadata_a, metadata_b, metadata_name, feature_serialize=None):
+
+    new_metadata = {"name": metadata_name}
+    # check if field metadata are equal
+    if metadata_a.get('fields') != metadata_b.get('fields'):
+        raise Exception(metadata_fields_not_same)
+    else:
+        new_metadata['fields'] = copy.deepcopy(metadata_a['fields'])
+
+    # if geometry
+    metadata_a_geometry_ref = metadata_a.get('geometry_ref', {})
+    metadata_b_geometry_ref = metadata_b.get('geometry_ref', {})
+    if metadata_a_geometry_ref or metadata_b_geometry_ref:
+        metadata_a_geometry_ref_type = copy.deepcopy(metadata_a_geometry_ref.get('type', set()))
+        metadata_b_geometry_ref_type = copy.deepcopy(metadata_b_geometry_ref.get('type', set()))
+        new_metadata_geometry_type = metadata_a_geometry_ref_type.union(metadata_b_geometry_ref_type)
+
+        new_metadata['geometry_ref'] = {"type": new_metadata_geometry_type}
+        metadata_a_geometry_ref_crs = metadata_a_geometry_ref.get('crs')
+        metadata_b_geometry_ref_crs = metadata_b_geometry_ref.get('crs')
+        if metadata_a_geometry_ref_crs or metadata_b_geometry_ref_crs:
+            if metadata_a_geometry_ref_crs and metadata_b_geometry_ref_crs is None:
+                crs = metadata_a_geometry_ref_crs
+            elif metadata_b_geometry_ref_crs is None and metadata_b_geometry_ref_crs:
+                crs = metadata_b_geometry_ref_crs
+            else:
+                if metadata_a_geometry_ref_crs != metadata_b_geometry_ref_crs:
+                    raise Exception(metadata_geometry_crs)
+                else:
+                    crs = metadata_b_geometry_ref_crs
+            new_metadata['geometry_ref']['crs'] = crs
+
+    # if feature serialize
+    if feature_serialize is not None:
+        new_metadata['feature_serialize'] = feature_serialize
+
+    return new_metadata
+
+
+def merge_geolayer_metadata(geolayer_a, geolayer_b, geolayer_name, rename_geolayer_field='auto'):
+
+    metadata = copy.deepcopy(geolayer_a['metadata'])
+    metadata["name"] = geolayer_name
+    geolayer_b_name = geolayer_b['metadata']['name']
+    # clean index and matrix
+    if 'index' in metadata:
+        del metadata['index']
+    if 'matrix' in metadata:
+        del metadata['matrix']
+
+    rename_field_correspondance = {}
+    for key, value in geolayer_b['metadata'].items():
+        if key in {'fields', 'geometry_ref'} and key not in metadata:
+            metadata[key] = copy.deepcopy(value)
+        else:
+            if key == 'fields':
+                for geolayer_b_field_name, geolayer_b_field_metadata in geolayer_b['metadata'][key].items():
+                    if metadata['fields'].get(geolayer_b_field_name):
+                        if geolayer_b_name not in rename_field_correspondance:
+                            rename_field_correspondance[geolayer_b_name] = {}
+                        if rename_geolayer_field == 'auto':
+                            exists = True
+                            it = 1
+                            new_field_name = geolayer_b_field_name
+                            while exists is True:
+                                new_field_name = f'{new_field_name}{it}'
+                                if new_field_name in metadata['fields']:
+                                    it += 1
+                                else:
+                                    exists = False
+                        else:
+                            new_field_name = rename_geolayer_field[geolayer_b['metadata']['name']].get(geolayer_b_field_name)
+                            if new_field_name is None:
+                                raise Exception(f'{geolayer_b_field_name} still exists in geolayer')
+                        rename_field_correspondance[geolayer_b_name][geolayer_b_field_name] = new_field_name
+                    else:
+                        new_field_name = geolayer_b_field_name
+
+                    metadata['fields'][new_field_name] = dict(geolayer_b_field_metadata)
+                    # reorder index
+                    metadata['fields'][new_field_name]['index'] = len(metadata['fields']) - 1
+            elif key == 'geometry_ref':
+                metadata['geometry_ref']['type'].update(geolayer_b['geometry_ref']['type'])
+                metadata['geometry_ref']['crs'].update(geolayer_b['geometry_ref'].get('crs'))
+
+    return metadata, rename_field_correspondance

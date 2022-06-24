@@ -1,6 +1,10 @@
 import copy
 import datetime
 
+from tests.data.metadata import (
+    metadata_fr_dept_data_and_geometry,
+    metadata_paris_velib
+)
 
 from tests.data.fields_metadata import (
     geolayer_attributes_only_fields_metadata,
@@ -95,6 +99,7 @@ geolayer_attributes_only_without_none_value = {
     },
     "features": {0: feature_attributes_only_without_none_field},
 }
+
 geolayer_attributes_only_boolean_false = {
     "metadata": {
         "name": "attributes_only_boolean_false",
@@ -178,7 +183,6 @@ geolayer_attributes_to_force_in_str = {
     },
 }
 
-
 geolayer_attributes_to_force_only_forced = {
     "metadata": {
         "name": "geolayer_attributes_to_force_only",
@@ -250,7 +254,6 @@ geolayer_attributes_to_force_only_forced = {
     },
 }
 
-
 geolayer_geometry_only_all_geometries_type = {
     "metadata": {
         "name": "all_geometry_type_only",
@@ -296,14 +299,7 @@ geolayer_attributes_to_force_only_2 = {
 }
 
 geolayer_fr_dept_data_and_geometry = {
-    "metadata": {
-        "name": "FRANCE_DPT_GENERALIZE_LAMB93_ROUND_DATA_AND_GEOMETRY",
-        "fields": {
-            "CODE_DEPT": {"type": "String", "width": 2, "index": 0},
-            "NOM_DEPT": {"type": "String", "width": 23, "index": 1},
-        },
-        "geometry_ref": {"type": {"MultiPolygon", "Polygon"}, "crs": 2154},
-    },
+    "metadata": metadata_fr_dept_data_and_geometry,
     "features": {
         0: {
             "geometry": {
@@ -11711,7 +11707,6 @@ geolayer_fr_dept_data_and_geometry_4326_precision_6 = {
     },
 }
 
-
 geolayer_fr_dept_geometry_only = {
     "metadata": {
         "name": "FRANCE_DPT_GENERALIZE_LAMB93_ROUND_GEOMETRY_ONLY",
@@ -17524,6 +17519,7 @@ geolayer_fr_dept_data_only = {
         95: {"attributes": {"CODE_DEPT": "93", "NOM_DEPT": "SEINE-SAINT-DENIS"}},
     },
 }
+
 geolayer_fr_dept_population = {
     "metadata": {
         "name": "dept_population",
@@ -18403,7 +18399,6 @@ geolayer_fr_dept_population = {
     },
 }
 
-
 geolayer_fields_with_bytes_values = {
     "metadata": {
         "name": "bytes_values",
@@ -18479,7 +18474,6 @@ geolayer_fields_with_bytes_values_forced = {
         },
     },
 }
-
 
 feature_list_data_and_geometry_geolayer = {
     "metadata": {
@@ -18747,6 +18741,7 @@ geolayer_for_index_grid_geolayer = {
         },
     },
 }
+
 geolayer_for_index_width_grid_geolayer = {
     "features": {
         0: {
@@ -18939,6 +18934,7 @@ geolayer_for_index_width_grid_geolayer = {
         },
     },
 }
+
 geolayer_for_index_height_grid_geolayer = {
     "features": {
         0: {
@@ -48516,29 +48512,7 @@ geolayer_for_index_width_height_grid_geolayer = {
 }
 
 geolayer_paris_velib = {
-    "metadata": {
-        "name": "geolayer_paris_velib",
-        "fields": {
-            "Identifiant station": {"type": "Integer", "index": 0},
-            "Nom station": {"type": "String", "width": 45, "index": 1},
-            "Station en fonctionnement": {"type": "String", "width": 3, "index": 2},
-            "Capacité de la station": {"type": "Integer", "index": 3},
-            "Nombre bornettes libres": {"type": "Integer", "index": 4},
-            "Nombre total vélos disponibles": {"type": "Integer", "index": 5},
-            "Vélos mécaniques disponibles": {"type": "Integer", "index": 6},
-            "Vélos électriques disponibles": {"type": "Integer", "index": 7},
-            "Borne de paiement disponible": {"type": "String", "width": 3, "index": 8},
-            "Retour vélib possible": {"type": "String", "width": 3, "index": 9},
-            "Actualisation de la donnée": {"type": "DateTime", "index": 10},
-            "Coordonnées géographiques": {
-                "type": "RealList",
-                "width": 13,
-                "precision": 11,
-                "index": 11,
-            },
-            "Nom communes équipées": {"type": "String", "width": 20, "index": 12},
-        },
-    },
+    "metadata": metadata_paris_velib,
     "features": {
         0: {
             "attributes": {
@@ -84456,7 +84430,6 @@ geolayer_paris_velib = {
         },
     },
 }
-
 
 geolayer_paris_velib_str = {
     "metadata": {
