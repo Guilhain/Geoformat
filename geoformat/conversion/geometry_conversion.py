@@ -7,9 +7,6 @@ try:
 except ImportError:
     import_ogr_success = False
 
-import time
-import geoformat
-
 from geoformat.conversion.bbox_conversion import bbox_extent_to_2d_bbox_extent
 from geoformat.conversion.coordinates_conversion import coordinates_to_2d_coordinates, format_coordinates
 
