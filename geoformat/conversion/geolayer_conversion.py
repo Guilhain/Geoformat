@@ -100,7 +100,7 @@ def create_geolayer_from_i_feat_list(geolayer, i_feat_list, serialize=False, res
     i_feat_list = value_to_iterable_value(value=i_feat_list, output_iterable_type=list)
 
     new_layer = {
-        'metadata': dict(geolayer['metadata'])
+        'metadata': copy.deepcopy(geolayer['metadata'])
     }
 
     if serialize:
@@ -161,5 +161,3 @@ def reproject_geolayer(geolayer, out_crs, in_crs=None, precision=None):
     return geolayer
 
 
-def merge_geolayer(geoalyer_a, geolayer_b, geolayer_name):
-    pass

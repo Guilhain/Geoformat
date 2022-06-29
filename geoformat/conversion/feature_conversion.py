@@ -7,9 +7,9 @@ from geoformat.conf.format_data import value_to_iterable_value, is_hexadecimal
 from geoformat.conf.fields_variable import none_value_pattern
 
 from geoformat.conversion.fields_conversion import (
-    drop_field,
     recast_field
 )
+from geoformat.manipulation.geolayer_manipulation import drop_field
 from geoformat.conversion.metadata_conversion import (
     geometries_scan_to_geometries_metadata,
     fields_scan_to_fields_metadata
@@ -1195,3 +1195,5 @@ def features_filter(
             if feature_limit:
                 if yield_count == feature_limit:
                     break
+
+

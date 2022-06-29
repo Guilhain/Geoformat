@@ -1,0 +1,819 @@
+import datetime
+
+from geoformat.manipulation.geolayer_manipulation import (
+    delete_feature,
+    drop_field
+)
+
+from tests.data.geolayers import geolayer_attributes_to_force_in_str
+
+from test_all import test_function
+
+
+delete_feature_parameters = {
+    0: {
+        "geolayer": geolayer_attributes_to_force_in_str,
+        "i_feat_to_delete": 0,
+        "return_value": None
+    }
+}
+
+drop_field_parameters = {
+    0: {
+        "geolayer": {
+            "metadata": {
+                "name": "new_geolayer",
+                "fields": {
+                    "field_integer": {
+                        "type": "Real",
+                        "width": 9,
+                        "precision": 5,
+                        "index": 0,
+                    },
+                    "field_integer_list": {"type": "String", "width": 13, "index": 1},
+                    "field_real": {"type": "String", "width": 7, "index": 2},
+                    "field_real_list": {"type": "String", "width": 19, "index": 3},
+                    "field_string": {"type": "String", "width": 26, "index": 4},
+                    "field_date": {"type": "Date", "index": 5},
+                    "field_time": {"type": "String", "width": 15, "index": 6},
+                    "field_binary": {"type": "String", "width": 201, "index": 7},
+                    "field_boolean": {"type": "String", "width": 5, "index": 8},
+                    "field_string_list": {"type": "String", "width": 16, "index": 9},
+                    "field_datetime": {"type": "DateTime", "index": 10},
+                },
+            },
+            "features": {
+                0: {
+                    "attributes": {
+                        "field_integer": 586.0,
+                        "field_integer_list": "[5879, 8557]",
+                        "field_real": "8789.98",
+                        "field_real_list": "[89798.3654, 8757.]",
+                        "field_string": None,
+                        "field_date": datetime.datetime(
+                            year=2020,
+                            month=3,
+                            day=31,
+                            hour=11,
+                            minute=22,
+                            second=10,
+                            microsecond=999,
+                        ).date(),  # 5
+                        "field_time": "18:41:04",
+                        "field_binary": "b'\\x00\\x00\\x00\\x00\\x04\\x00\\x00\\x00\\x02\\x00\\x00\\x00\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x01?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00'",
+                        "field_boolean": "True",
+                    }
+                },
+                1: {
+                    "attributes": {
+                        "field_integer": 1466.0,
+                        "field_integer_list": "[987, 2345.0]",  # good value "[987, 2345.0]",
+                        "field_real": "8789",
+                        "field_real_list": "[2, 5]",
+                        "field_string": "salut",
+                        "field_string_list": "['hi', 'mister']",
+                        "field_time": "11:22:10.000999",
+                        "field_datetime": datetime.datetime(
+                            year=2020,
+                            month=3,
+                            day=31,
+                            hour=11,
+                            minute=22,
+                            second=10,
+                            microsecond=999,
+                        ),
+                        "field_binary": str(
+                            b"\x00\x00\x00\x00\x01@\xef\xf3k\n=p\xa4@\xbd\xe6\x8b\x02\x0cI\xba"
+                        ),
+                        "field_boolean": "False",
+                    }
+                },
+                2: {
+                    "attributes": {
+                        "field_integer": 149.0,
+                        "field_integer_list": "[987, 2345.0]",  # good value "[987, 2345.0]"
+                        "field_real": "8789",
+                        "field_real_list": "[2, 5]",
+                        "field_string": "2020-03-31 11:22:10.000999",
+                        "field_string_list": "['hi', 'mister']",
+                        "field_time": "11:22:10.000999",
+                        "field_datetime": datetime.datetime(
+                            year=2020,
+                            month=3,
+                            day=31,
+                            hour=11,
+                            minute=22,
+                            second=10,
+                            microsecond=999,
+                        ),
+                        "field_binary": None,
+                        "field_boolean": "1",
+                    }
+                },
+            },
+        },
+        "field_name_to_drop": "field_integer",
+        "return_value": {
+            "metadata": {
+                "name": "new_geolayer",
+                "fields": {
+                    "field_integer_list": {"type": "String", "width": 13, "index": 0},
+                    "field_real": {"type": "String", "width": 7, "index": 1},
+                    "field_real_list": {"type": "String", "width": 19, "index": 2},
+                    "field_string": {"type": "String", "width": 26, "index": 3},
+                    "field_date": {"type": "Date", "index": 4},
+                    "field_time": {"type": "String", "width": 15, "index": 5},
+                    "field_binary": {"type": "String", "width": 201, "index": 6},
+                    "field_boolean": {"type": "String", "width": 5, "index": 7},
+                    "field_string_list": {"type": "String", "width": 16, "index": 8},
+                    "field_datetime": {"type": "DateTime", "index": 9},
+                },
+            },
+            "features": {
+                0: {
+                    "attributes": {
+                        "field_integer_list": "[5879, 8557]",
+                        "field_real": "8789.98",
+                        "field_real_list": "[89798.3654, 8757.]",
+                        "field_string": None,
+                        "field_date": datetime.datetime(
+                            year=2020,
+                            month=3,
+                            day=31,
+                            hour=11,
+                            minute=22,
+                            second=10,
+                            microsecond=999,
+                        ).date(),  # 5
+                        "field_time": "18:41:04",
+                        "field_binary": "b'\\x00\\x00\\x00\\x00\\x04\\x00\\x00\\x00\\x02\\x00\\x00\\x00\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x01?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00'",
+                        "field_boolean": "True",
+                    }
+                },
+                1: {
+                    "attributes": {
+                        "field_integer_list": "[987, 2345.0]",  # good value "[987, 2345.0]",
+                        "field_real": "8789",
+                        "field_real_list": "[2, 5]",
+                        "field_string": "salut",
+                        "field_string_list": "['hi', 'mister']",
+                        "field_time": "11:22:10.000999",
+                        "field_datetime": datetime.datetime(
+                            year=2020,
+                            month=3,
+                            day=31,
+                            hour=11,
+                            minute=22,
+                            second=10,
+                            microsecond=999,
+                        ),
+                        "field_binary": str(
+                            b"\x00\x00\x00\x00\x01@\xef\xf3k\n=p\xa4@\xbd\xe6\x8b\x02\x0cI\xba"
+                        ),
+                        "field_boolean": "False",
+                    }
+                },
+                2: {
+                    "attributes": {
+                        "field_integer_list": "[987, 2345.0]",  # good value "[987, 2345.0]"
+                        "field_real": "8789",
+                        "field_real_list": "[2, 5]",
+                        "field_string": "2020-03-31 11:22:10.000999",
+                        "field_string_list": "['hi', 'mister']",
+                        "field_time": "11:22:10.000999",
+                        "field_datetime": datetime.datetime(
+                            year=2020,
+                            month=3,
+                            day=31,
+                            hour=11,
+                            minute=22,
+                            second=10,
+                            microsecond=999,
+                        ),
+                        "field_binary": None,
+                        "field_boolean": "1",
+                    }
+                },
+            },
+        },
+    },
+    1: {
+        "geolayer": {
+            "metadata": {
+                "name": "new_geolayer",
+                "fields": {
+                    "field_integer": {
+                        "type": "Real",
+                        "width": 9,
+                        "precision": 5,
+                        "index": 0,
+                    },
+                    "field_integer_list": {"type": "String", "width": 13, "index": 1},
+                    "field_real": {"type": "String", "width": 7, "index": 2},
+                    "field_real_list": {"type": "String", "width": 19, "index": 3},
+                    "field_string": {"type": "String", "width": 26, "index": 4},
+                    "field_date": {"type": "Date", "index": 5},
+                    "field_time": {"type": "String", "width": 15, "index": 6},
+                    "field_binary": {"type": "String", "width": 201, "index": 7},
+                    "field_boolean": {"type": "String", "width": 5, "index": 8},
+                    "field_string_list": {"type": "String", "width": 16, "index": 9},
+                    "field_datetime": {"type": "DateTime", "index": 10},
+                },
+            },
+            "features": {
+                0: {
+                    "attributes": {
+                        "field_integer": 586.0,
+                        "field_integer_list": "[5879, 8557]",
+                        "field_real": "8789.98",
+                        "field_real_list": "[89798.3654, 8757.]",
+                        "field_string": None,
+                        "field_date": datetime.datetime(
+                            year=2020,
+                            month=3,
+                            day=31,
+                            hour=11,
+                            minute=22,
+                            second=10,
+                            microsecond=999,
+                        ).date(),  # 5
+                        "field_time": "18:41:04",
+                        "field_binary": "b'\\x00\\x00\\x00\\x00\\x04\\x00\\x00\\x00\\x02\\x00\\x00\\x00\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x01?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00'",
+                        "field_boolean": "True",
+                    }
+                },
+                1: {
+                    "attributes": {
+                        "field_integer": 1466.0,
+                        "field_integer_list": "[987, 2345.0]",  # good value "[987, 2345.0]",
+                        "field_real": "8789",
+                        "field_real_list": "[2, 5]",
+                        "field_string": "salut",
+                        "field_string_list": "['hi', 'mister']",
+                        "field_time": "11:22:10.000999",
+                        "field_datetime": datetime.datetime(
+                            year=2020,
+                            month=3,
+                            day=31,
+                            hour=11,
+                            minute=22,
+                            second=10,
+                            microsecond=999,
+                        ),
+                        "field_binary": str(
+                            b"\x00\x00\x00\x00\x01@\xef\xf3k\n=p\xa4@\xbd\xe6\x8b\x02\x0cI\xba"
+                        ),
+                        "field_boolean": "False",
+                    }
+                },
+                2: {
+                    "attributes": {
+                        "field_integer": 149.0,
+                        "field_integer_list": "[987, 2345.0]",  # good value "[987, 2345.0]"
+                        "field_real": "8789",
+                        "field_real_list": "[2, 5]",
+                        "field_string": "2020-03-31 11:22:10.000999",
+                        "field_string_list": "['hi', 'mister']",
+                        "field_time": "11:22:10.000999",
+                        "field_datetime": datetime.datetime(
+                            year=2020,
+                            month=3,
+                            day=31,
+                            hour=11,
+                            minute=22,
+                            second=10,
+                            microsecond=999,
+                        ),
+                        "field_binary": None,
+                        "field_boolean": "1",
+                    }
+                },
+            },
+        },
+        "field_name_to_drop": "field_datetime",
+        "return_value": {
+            "metadata": {
+                "name": "new_geolayer",
+                "fields": {
+                    "field_integer": {
+                        "type": "Real",
+                        "width": 9,
+                        "precision": 5,
+                        "index": 0,
+                    },
+                    "field_integer_list": {"type": "String", "width": 13, "index": 1},
+                    "field_real": {"type": "String", "width": 7, "index": 2},
+                    "field_real_list": {"type": "String", "width": 19, "index": 3},
+                    "field_string": {"type": "String", "width": 26, "index": 4},
+                    "field_date": {"type": "Date", "index": 5},
+                    "field_time": {"type": "String", "width": 15, "index": 6},
+                    "field_binary": {"type": "String", "width": 201, "index": 7},
+                    "field_boolean": {"type": "String", "width": 5, "index": 8},
+                    "field_string_list": {"type": "String", "width": 16, "index": 9},
+                },
+            },
+            "features": {
+                0: {
+                    "attributes": {
+                        "field_integer": 586.0,
+                        "field_integer_list": "[5879, 8557]",
+                        "field_real": "8789.98",
+                        "field_real_list": "[89798.3654, 8757.]",
+                        "field_string": None,
+                        "field_date": datetime.datetime(
+                            year=2020,
+                            month=3,
+                            day=31,
+                            hour=11,
+                            minute=22,
+                            second=10,
+                            microsecond=999,
+                        ).date(),  # 5
+                        "field_time": "18:41:04",
+                        "field_binary": "b'\\x00\\x00\\x00\\x00\\x04\\x00\\x00\\x00\\x02\\x00\\x00\\x00\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x01?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00'",
+                        "field_boolean": "True",
+                    }
+                },
+                1: {
+                    "attributes": {
+                        "field_integer": 1466.0,
+                        "field_integer_list": "[987, 2345.0]",  # good value "[987, 2345.0]",
+                        "field_real": "8789",
+                        "field_real_list": "[2, 5]",
+                        "field_string": "salut",
+                        "field_string_list": "['hi', 'mister']",
+                        "field_time": "11:22:10.000999",
+                        "field_binary": str(
+                            b"\x00\x00\x00\x00\x01@\xef\xf3k\n=p\xa4@\xbd\xe6\x8b\x02\x0cI\xba"
+                        ),
+                        "field_boolean": "False",
+                    }
+                },
+                2: {
+                    "attributes": {
+                        "field_integer": 149.0,
+                        "field_integer_list": "[987, 2345.0]",  # good value "[987, 2345.0]"
+                        "field_real": "8789",
+                        "field_real_list": "[2, 5]",
+                        "field_string": "2020-03-31 11:22:10.000999",
+                        "field_string_list": "['hi', 'mister']",
+                        "field_time": "11:22:10.000999",
+                        "field_binary": None,
+                        "field_boolean": "1",
+                    }
+                },
+            },
+        },
+    },
+    2: {
+        "geolayer": {
+            "metadata": {
+                "name": "new_geolayer",
+                "fields": {
+                    "field_integer": {
+                        "type": "Real",
+                        "width": 9,
+                        "precision": 5,
+                        "index": 0,
+                    },
+                    "field_integer_list": {"type": "String", "width": 13, "index": 1},
+                    "field_real": {"type": "String", "width": 7, "index": 2},
+                    "field_real_list": {"type": "String", "width": 19, "index": 3},
+                    "field_string": {"type": "String", "width": 26, "index": 4},
+                    "field_date": {"type": "Date", "index": 5},
+                    "field_time": {"type": "String", "width": 15, "index": 6},
+                    "field_binary": {"type": "String", "width": 201, "index": 7},
+                    "field_boolean": {"type": "String", "width": 5, "index": 8},
+                    "field_string_list": {"type": "String", "width": 16, "index": 9},
+                    "field_datetime": {"type": "DateTime", "index": 10},
+                },
+            },
+            "features": {
+                0: {
+                    "attributes": {
+                        "field_integer": 586.0,
+                        "field_integer_list": "[5879, 8557]",
+                        "field_real": "8789.98",
+                        "field_real_list": "[89798.3654, 8757.]",
+                        "field_string": None,
+                        "field_date": datetime.datetime(
+                            year=2020,
+                            month=3,
+                            day=31,
+                            hour=11,
+                            minute=22,
+                            second=10,
+                            microsecond=999,
+                        ).date(),  # 5
+                        "field_time": "18:41:04",
+                        "field_binary": "b'\\x00\\x00\\x00\\x00\\x04\\x00\\x00\\x00\\x02\\x00\\x00\\x00\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x01?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00'",
+                        "field_boolean": "True",
+                    }
+                },
+                1: {
+                    "attributes": {
+                        "field_integer": 1466.0,
+                        "field_integer_list": "[987, 2345.0]",  # good value "[987, 2345.0]",
+                        "field_real": "8789",
+                        "field_real_list": "[2, 5]",
+                        "field_string": "salut",
+                        "field_string_list": "['hi', 'mister']",
+                        "field_time": "11:22:10.000999",
+                        "field_datetime": datetime.datetime(
+                            year=2020,
+                            month=3,
+                            day=31,
+                            hour=11,
+                            minute=22,
+                            second=10,
+                            microsecond=999,
+                        ),
+                        "field_binary": str(
+                            b"\x00\x00\x00\x00\x01@\xef\xf3k\n=p\xa4@\xbd\xe6\x8b\x02\x0cI\xba"
+                        ),
+                        "field_boolean": "False",
+                    }
+                },
+                2: {
+                    "attributes": {
+                        "field_integer": 149.0,
+                        "field_integer_list": "[987, 2345.0]",  # good value "[987, 2345.0]"
+                        "field_real": "8789",
+                        "field_real_list": "[2, 5]",
+                        "field_string": "2020-03-31 11:22:10.000999",
+                        "field_string_list": "['hi', 'mister']",
+                        "field_time": "11:22:10.000999",
+                        "field_datetime": datetime.datetime(
+                            year=2020,
+                            month=3,
+                            day=31,
+                            hour=11,
+                            minute=22,
+                            second=10,
+                            microsecond=999,
+                        ),
+                        "field_binary": None,
+                        "field_boolean": "1",
+                    }
+                },
+            },
+        },
+        "field_name_to_drop": "field_string",
+        "return_value": {
+            "metadata": {
+                "name": "new_geolayer",
+                "fields": {
+                    "field_integer": {
+                        "type": "Real",
+                        "width": 9,
+                        "precision": 5,
+                        "index": 0,
+                    },
+                    "field_integer_list": {"type": "String", "width": 13, "index": 1},
+                    "field_real": {"type": "String", "width": 7, "index": 2},
+                    "field_real_list": {"type": "String", "width": 19, "index": 3},
+                    "field_date": {"type": "Date", "index": 4},
+                    "field_time": {"type": "String", "width": 15, "index": 5},
+                    "field_binary": {"type": "String", "width": 201, "index": 6},
+                    "field_boolean": {"type": "String", "width": 5, "index": 7},
+                    "field_string_list": {"type": "String", "width": 16, "index": 8},
+                    "field_datetime": {"type": "DateTime", "index": 9},
+                },
+            },
+            "features": {
+                0: {
+                    "attributes": {
+                        "field_integer": 586.0,
+                        "field_integer_list": "[5879, 8557]",
+                        "field_real": "8789.98",
+                        "field_real_list": "[89798.3654, 8757.]",
+                        "field_date": datetime.datetime(
+                            year=2020,
+                            month=3,
+                            day=31,
+                            hour=11,
+                            minute=22,
+                            second=10,
+                            microsecond=999,
+                        ).date(),  # 5
+                        "field_time": "18:41:04",
+                        "field_binary": "b'\\x00\\x00\\x00\\x00\\x04\\x00\\x00\\x00\\x02\\x00\\x00\\x00\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x01?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00'",
+                        "field_boolean": "True",
+                    }
+                },
+                1: {
+                    "attributes": {
+                        "field_integer": 1466.0,
+                        "field_integer_list": "[987, 2345.0]",  # good value "[987, 2345.0]",
+                        "field_real": "8789",
+                        "field_real_list": "[2, 5]",
+                        "field_string_list": "['hi', 'mister']",
+                        "field_time": "11:22:10.000999",
+                        "field_datetime": datetime.datetime(
+                            year=2020,
+                            month=3,
+                            day=31,
+                            hour=11,
+                            minute=22,
+                            second=10,
+                            microsecond=999,
+                        ),
+                        "field_binary": str(
+                            b"\x00\x00\x00\x00\x01@\xef\xf3k\n=p\xa4@\xbd\xe6\x8b\x02\x0cI\xba"
+                        ),
+                        "field_boolean": "False",
+                    }
+                },
+                2: {
+                    "attributes": {
+                        "field_integer": 149.0,
+                        "field_integer_list": "[987, 2345.0]",  # good value "[987, 2345.0]"
+                        "field_real": "8789",
+                        "field_real_list": "[2, 5]",
+                        "field_string_list": "['hi', 'mister']",
+                        "field_time": "11:22:10.000999",
+                        "field_datetime": datetime.datetime(
+                            year=2020,
+                            month=3,
+                            day=31,
+                            hour=11,
+                            minute=22,
+                            second=10,
+                            microsecond=999,
+                        ),
+                        "field_binary": None,
+                        "field_boolean": "1",
+                    }
+                },
+            },
+        },
+    },
+    3: {
+        "geolayer": {
+            "metadata": {
+                "name": "new_geolayer",
+                "fields": {
+                    "field_integer": {
+                        "type": "Real",
+                        "width": 9,
+                        "precision": 5,
+                        "index": 0,
+                    },
+                    "field_integer_list": {"type": "String", "width": 13, "index": 1},
+                    "field_real": {"type": "String", "width": 7, "index": 2},
+                    "field_real_list": {"type": "String", "width": 19, "index": 3},
+                    "field_string": {"type": "String", "width": 26, "index": 4},
+                    "field_date": {"type": "Date", "index": 5},
+                    "field_time": {"type": "String", "width": 15, "index": 6},
+                    "field_binary": {"type": "String", "width": 201, "index": 7},
+                    "field_boolean": {"type": "String", "width": 5, "index": 8},
+                    "field_string_list": {"type": "String", "width": 16, "index": 9},
+                    "field_datetime": {"type": "DateTime", "index": 10},
+                },
+            },
+            "features": {
+                0: {
+                    "attributes": {
+                        "field_integer": 586.0,
+                        "field_integer_list": "[5879, 8557]",
+                        "field_real": "8789.98",
+                        "field_real_list": "[89798.3654, 8757.]",
+                        "field_string": None,
+                        "field_date": datetime.datetime(
+                            year=2020,
+                            month=3,
+                            day=31,
+                            hour=11,
+                            minute=22,
+                            second=10,
+                            microsecond=999,
+                        ).date(),  # 5
+                        "field_time": "18:41:04",
+                        "field_binary": "b'\\x00\\x00\\x00\\x00\\x04\\x00\\x00\\x00\\x02\\x00\\x00\\x00\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x01?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00'",
+                        "field_boolean": "True",
+                    }
+                },
+                1: {
+                    "attributes": {
+                        "field_integer": 1466.0,
+                        "field_integer_list": "[987, 2345.0]",  # good value "[987, 2345.0]",
+                        "field_real": "8789",
+                        "field_real_list": "[2, 5]",
+                        "field_string": "salut",
+                        "field_string_list": "['hi', 'mister']",
+                        "field_time": "11:22:10.000999",
+                        "field_datetime": datetime.datetime(
+                            year=2020,
+                            month=3,
+                            day=31,
+                            hour=11,
+                            minute=22,
+                            second=10,
+                            microsecond=999,
+                        ),
+                        "field_binary": str(
+                            b"\x00\x00\x00\x00\x01@\xef\xf3k\n=p\xa4@\xbd\xe6\x8b\x02\x0cI\xba"
+                        ),
+                        "field_boolean": "False",
+                    }
+                },
+                2: {
+                    "attributes": {
+                        "field_integer": 149.0,
+                        "field_integer_list": "[987, 2345.0]",  # good value "[987, 2345.0]"
+                        "field_real": "8789",
+                        "field_real_list": "[2, 5]",
+                        "field_string": "2020-03-31 11:22:10.000999",
+                        "field_string_list": "['hi', 'mister']",
+                        "field_time": "11:22:10.000999",
+                        "field_datetime": datetime.datetime(
+                            year=2020,
+                            month=3,
+                            day=31,
+                            hour=11,
+                            minute=22,
+                            second=10,
+                            microsecond=999,
+                        ),
+                        "field_binary": None,
+                        "field_boolean": "1",
+                    }
+                },
+            },
+        },
+        "field_name_to_drop": ["field_string", "field_integer", "field_datetime"],
+        "return_value": {
+            "metadata": {
+                "name": "new_geolayer",
+                "fields": {
+                    "field_integer_list": {"type": "String", "width": 13, "index": 0},
+                    "field_real": {"type": "String", "width": 7, "index": 1},
+                    "field_real_list": {"type": "String", "width": 19, "index": 2},
+                    "field_date": {"type": "Date", "index": 3},
+                    "field_time": {"type": "String", "width": 15, "index": 4},
+                    "field_binary": {"type": "String", "width": 201, "index": 5},
+                    "field_boolean": {"type": "String", "width": 5, "index": 6},
+                    "field_string_list": {"type": "String", "width": 16, "index": 7},
+                },
+            },
+            "features": {
+                0: {
+                    "attributes": {
+                        "field_integer_list": "[5879, 8557]",
+                        "field_real": "8789.98",
+                        "field_real_list": "[89798.3654, 8757.]",
+                        "field_date": datetime.datetime(
+                            year=2020,
+                            month=3,
+                            day=31,
+                            hour=11,
+                            minute=22,
+                            second=10,
+                            microsecond=999,
+                        ).date(),  # 5
+                        "field_time": "18:41:04",
+                        "field_binary": "b'\\x00\\x00\\x00\\x00\\x04\\x00\\x00\\x00\\x02\\x00\\x00\\x00\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x01?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00'",
+                        "field_boolean": "True",
+                    }
+                },
+                1: {
+                    "attributes": {
+                        "field_integer_list": "[987, 2345.0]",  # good value "[987, 2345.0]",
+                        "field_real": "8789",
+                        "field_real_list": "[2, 5]",
+                        "field_string_list": "['hi', 'mister']",
+                        "field_time": "11:22:10.000999",
+                        "field_binary": str(
+                            b"\x00\x00\x00\x00\x01@\xef\xf3k\n=p\xa4@\xbd\xe6\x8b\x02\x0cI\xba"
+                        ),
+                        "field_boolean": "False",
+                    }
+                },
+                2: {
+                    "attributes": {
+                        "field_integer_list": "[987, 2345.0]",  # good value "[987, 2345.0]"
+                        "field_real": "8789",
+                        "field_real_list": "[2, 5]",
+                        "field_string_list": "['hi', 'mister']",
+                        "field_time": "11:22:10.000999",
+                        "field_binary": None,
+                        "field_boolean": "1",
+                    }
+                },
+            },
+        },
+    },
+    4: {
+        "geolayer": {
+            "metadata": {
+                "name": "new_geolayer",
+                "fields": {
+                    "field_integer": {
+                        "type": "Real",
+                        "width": 9,
+                        "precision": 5,
+                        "index": 0,
+                    },
+                    "field_integer_list": {"type": "String", "width": 13, "index": 1},
+                    "field_real": {"type": "String", "width": 7, "index": 2},
+                    "field_real_list": {"type": "String", "width": 19, "index": 3},
+                    "field_string": {"type": "String", "width": 26, "index": 4},
+                    "field_date": {"type": "Date", "index": 5},
+                    "field_time": {"type": "String", "width": 15, "index": 6},
+                    "field_binary": {"type": "String", "width": 201, "index": 7},
+                    "field_boolean": {"type": "String", "width": 5, "index": 8},
+                    "field_string_list": {"type": "String", "width": 16, "index": 9},
+                    "field_datetime": {"type": "DateTime", "index": 10},
+                },
+            },
+            "features": {
+                0: {
+                    "attributes": {
+                        "field_integer": 586.0,
+                        "field_integer_list": "[5879, 8557]",
+                        "field_real": "8789.98",
+                        "field_real_list": "[89798.3654, 8757.]",
+                        "field_string": None,
+                        "field_date": datetime.datetime(
+                            year=2020,
+                            month=3,
+                            day=31,
+                            hour=11,
+                            minute=22,
+                            second=10,
+                            microsecond=999,
+                        ).date(),  # 5
+                        "field_time": "18:41:04",
+                        "field_binary": "b'\\x00\\x00\\x00\\x00\\x04\\x00\\x00\\x00\\x02\\x00\\x00\\x00\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x01?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00?\\xf0\\x00\\x00\\x00\\x00\\x00\\x00'",
+                        "field_boolean": "True",
+                    }
+                },
+                1: {
+                    "attributes": {
+                        "field_integer": 1466.0,
+                        "field_integer_list": "[987, 2345.0]",  # good value "[987, 2345.0]",
+                        "field_real": "8789",
+                        "field_real_list": "[2, 5]",
+                        "field_string": "salut",
+                        "field_string_list": "['hi', 'mister']",
+                        "field_time": "11:22:10.000999",
+                        "field_datetime": datetime.datetime(
+                            year=2020,
+                            month=3,
+                            day=31,
+                            hour=11,
+                            minute=22,
+                            second=10,
+                            microsecond=999,
+                        ),
+                        "field_binary": str(
+                            b"\x00\x00\x00\x00\x01@\xef\xf3k\n=p\xa4@\xbd\xe6\x8b\x02\x0cI\xba"
+                        ),
+                        "field_boolean": "False",
+                    }
+                },
+                2: {
+                    "attributes": {
+                        "field_integer": 149.0,
+                        "field_integer_list": "[987, 2345.0]",  # good value "[987, 2345.0]"
+                        "field_real": "8789",
+                        "field_real_list": "[2, 5]",
+                        "field_string": "2020-03-31 11:22:10.000999",
+                        "field_string_list": "['hi', 'mister']",
+                        "field_time": "11:22:10.000999",
+                        "field_datetime": datetime.datetime(
+                            year=2020,
+                            month=3,
+                            day=31,
+                            hour=11,
+                            minute=22,
+                            second=10,
+                            microsecond=999,
+                        ),
+                        "field_binary": None,
+                        "field_boolean": "1",
+                    }
+                },
+            },
+        },
+        "field_name_to_drop": ["field_string_list", "field_binary", "field_time", "field_boolean", "field_integer_list", "field_datetime", "field_real", "field_string", "field_integer", "field_real_list", "field_date"],
+        "return_value": {
+            "metadata": {
+                "name": "new_geolayer",
+            },
+            "features": {},
+        },
+    },
+}
+
+
+def test_all():
+
+    # delete feature
+    print(test_function(delete_feature, delete_feature_parameters))
+    # drop_field
+    print(test_function(drop_field, drop_field_parameters))
+
+
+if __name__ == '__main__':
+    test_all()
