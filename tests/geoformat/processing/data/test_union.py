@@ -84,6 +84,13 @@ union_metadata_parameters = {
         "feature_serialize": None,
         "return_value": metadata_geometry_crs
     },
+    5: {
+        "metadata_a": {'name': 'BTC_DAILY_PRICE', 'fields': {'DATE': {'type': 'Date', 'index': 0}, 'DAYS': {'type': 'Integer', 'index': 1}, 'TIMESTAMP': {'type': 'Integer', 'index': 2}, 'USD_PRICE_CLOSE': {'type': 'Real', 'width': 7, 'precision': 2, 'index': 3}, 'PRICE_ESTIMATE_MINUS_1STD': {'type': 'Real', 'width': 22, 'precision': 20, 'index': 4}, 'PRICE_ESTIMATE_MINUS_2STD': {'type': 'Real', 'width': 21, 'precision': 20, 'index': 5}, 'PRICE_ESTIMATE_2019': {'type': 'Real', 'width': 22, 'precision': 20, 'index': 6}, 'PRICE_ESTIMATE': {'type': 'Real', 'width': 22, 'precision': 20, 'index': 7}, 'PRICE_ESTIMATE_PLUS_1STD': {'type': 'Real', 'width': 22, 'precision': 20, 'index': 8}, 'PRICE_ESTIMATE_PLUS_2STD': {'type': 'Real', 'width': 22, 'precision': 20, 'index': 9}}},
+        "metadata_b": {'name': 'BTC_DAILY_PRICE', 'fields': {'DATE': {'type': 'Date', 'index': 0}, 'DAYS': {'type': 'Integer', 'index': 1}, 'TIMESTAMP': {'type': 'Integer', 'index': 2}, 'USD_PRICE_CLOSE': {'type': 'Real', 'width': 7, 'precision': 2, 'index': 3}, 'PRICE_ESTIMATE_MINUS_1STD': {'type': 'Real', 'width': 18, 'precision': 15, 'index': 4}, 'PRICE_ESTIMATE_MINUS_2STD': {'type': 'Real', 'width': 18, 'precision': 15, 'index': 5}, 'PRICE_ESTIMATE_2019': {'type': 'Real', 'width': 19, 'precision': 15, 'index': 6}, 'PRICE_ESTIMATE': {'type': 'Real', 'width': 17, 'precision': 14, 'index': 7}, 'PRICE_ESTIMATE_PLUS_1STD': {'type': 'Real', 'width': 17, 'precision': 14, 'index': 8}, 'PRICE_ESTIMATE_PLUS_2STD': {'type': 'Real', 'width': 18, 'precision': 14, 'index': 9}}},
+        "metadata_name": "BTC_DAILY_PRICE",
+        "feature_serialize": None,
+        "return_value": {'name': 'BTC_DAILY_PRICE', 'fields': {'DATE': {'type': 'Date', 'index': 0}, 'DAYS': {'type': 'Integer', 'index': 1}, 'TIMESTAMP': {'type': 'Integer', 'index': 2}, 'USD_PRICE_CLOSE': {'type': 'Real', 'width': 7, 'precision': 2, 'index': 3}, 'PRICE_ESTIMATE_MINUS_1STD': {'type': 'Real', 'width': 22, 'precision': 20, 'index': 4}, 'PRICE_ESTIMATE_MINUS_2STD': {'type': 'Real', 'width': 21, 'precision': 20, 'index': 5}, 'PRICE_ESTIMATE_2019': {'type': 'Real', 'width': 22, 'precision': 20, 'index': 6}, 'PRICE_ESTIMATE': {'type': 'Real', 'width': 22, 'precision': 20, 'index': 7}, 'PRICE_ESTIMATE_PLUS_1STD': {'type': 'Real', 'width': 22, 'precision': 20, 'index': 8}, 'PRICE_ESTIMATE_PLUS_2STD': {'type': 'Real', 'width': 22, 'precision': 20, 'index': 9}}}
+    },
 }
 
 union_geolayer_parameters = {

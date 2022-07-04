@@ -143,9 +143,12 @@ def test_all():
     import tests.geoformat.geoprocessing.test_union
     import tests.geoformat.index.attributes.test_hash
     import tests.geoformat.index.geometry.test_grid
+    import tests.geoformat.manipulation.test_geolayer_manipulation
+    import tests.geoformat.manipulation.test_metadata_manipulation
     import tests.geoformat.obj.test_geometry
     import tests.geoformat.processing.data.test_clauses
     import tests.geoformat.processing.data.test_field_statistics
+    import tests.geoformat.processing.data.test_union
 
     tests.geoformat.conf.test_format_data.test_all()
     tests.geoformat.conf.test_path.test_all()
@@ -185,9 +188,12 @@ def test_all():
     tests.geoformat.geoprocessing.test_union.test_all()
     tests.geoformat.index.attributes.test_hash.test_all()
     tests.geoformat.index.geometry.test_grid.test_all()
+    tests.geoformat.manipulation.test_geolayer_manipulation.test_all()
+    tests.geoformat.manipulation.test_metadata_manipulation.test_all()
     tests.geoformat.obj.test_geometry.test_all()
     tests.geoformat.processing.data.test_clauses.test_all()
     tests.geoformat.processing.data.test_field_statistics.test_all()
+    tests.geoformat.processing.data.test_union.test_all()
 
 
 if __name__ == '__main__':

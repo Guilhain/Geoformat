@@ -1,6 +1,6 @@
 
 
-__version__ = 20220614
+__version__ = 20220625
 
 
 def version(version_value=__version__, verbose=True):

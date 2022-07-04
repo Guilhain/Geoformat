@@ -1,22 +1,97 @@
 import datetime
+import copy
 
 from geoformat.manipulation.geolayer_manipulation import (
     delete_feature,
     drop_field
 )
-
-from tests.data.geolayers import geolayer_attributes_to_force_in_str
+from tests.data.geolayers import (
+    geolayer_attributes_to_force_in_str,
+    feature_list_data_and_geometry_geolayer
+)
 
 from test_all import test_function
 
 
 delete_feature_parameters = {
     0: {
-        "geolayer": geolayer_attributes_to_force_in_str,
+        "geolayer": copy.deepcopy(geolayer_attributes_to_force_in_str),
         "i_feat_to_delete": 0,
-        "return_value": None
-    }
+        "return_value": {
+            "metadata": {
+                "name": "attributes_to_force_only_forced",
+                "fields": {
+                    "field_integer": {
+                        "type": "Real",
+                        "width": 9,
+                        "precision": 5,
+                        "index": 0,
+                    },
+                    "field_integer_list": {"type": "String", "width": 13, "index": 1},
+                    "field_real": {"type": "String", "width": 7, "index": 2},
+                    "field_real_list": {"type": "String", "width": 19, "index": 3},
+                    "field_string": {"type": "String", "width": 26, "index": 4},
+                    "field_date": {"type": "Date", "index": 5},
+                    "field_time": {"type": "String", "width": 15, "index": 6},
+                    "field_binary": {"type": "String", "width": 201, "index": 7},
+                    "field_boolean": {"type": "String", "width": 5, "index": 8},
+                    "field_string_list": {"type": "String", "width": 16, "index": 9},
+                    "field_datetime": {"type": "DateTime", "index": 10},
+                },
+            },
+            "features": {
+                1: {
+                    "attributes": {
+                        "field_integer": "1466",
+                        "field_integer_list": "[987, 2345]",
+                        "field_real": "8789.0",
+                        "field_real_list": "[2.0, 5.0]",
+                        "field_string": "salut",
+                        "field_date": "",
+                        "field_time": "11:22:10.000999",
+                        "field_binary": "000000000140eff36b0a3d70a440bde68b020c49ba",
+                        "field_boolean": "False",
+                        "field_string_list": "['hi', 'mister']",
+                        "field_datetime": "2020-03-31 11:22:10.000999",
+                    }
+                },
+                2: {
+                    "attributes": {
+                        "field_integer": "149",
+                        "field_integer_list": "[987, 2345]",
+                        "field_real": "8789.0",
+                        "field_real_list": "[2.0, 5.0]",
+                        "field_string": "2020-03-31 11:22:10.000999",
+                        "field_date": "",
+                        "field_time": "11:22:10.000999",
+                        "field_binary": "000000000140eff36b0a3d70a440bde68b020c49ba",
+                        "field_boolean": "True",
+                        "field_string_list": "['hi', 'mister']",
+                        "field_datetime": "2020-03-31 11:22:10.000999",
+                    }
+                },
+            },
+        },
+    },
+    1: {
+        "geolayer": copy.deepcopy(geolayer_attributes_to_force_in_str),
+        "i_feat_to_delete": [0, 1, 2],
+        "return_value": {
+            "metadata": {"name": "attributes_to_force_only_forced"},
+            "features": {},
+        },
+    },
+    2: {
+        "geolayer": copy.deepcopy(feature_list_data_and_geometry_geolayer),
+        "i_feat_to_delete": [0, 1, 2, 3],
+        "return_value": {
+            "metadata": {"name": "data_and_geometries"},
+            "features": {},
+        },
+    },
+
 }
+
 
 drop_field_parameters = {
     0: {
@@ -796,13 +871,20 @@ drop_field_parameters = {
                 },
             },
         },
-        "field_name_to_drop": ["field_string_list", "field_binary", "field_time", "field_boolean", "field_integer_list", "field_datetime", "field_real", "field_string", "field_integer", "field_real_list", "field_date"],
-        "return_value": {
-            "metadata": {
-                "name": "new_geolayer",
-            },
-            "features": {},
-        },
+        "field_name_to_drop": [
+            "field_string_list",
+            "field_binary",
+            "field_time",
+            "field_boolean",
+            "field_integer_list",
+            "field_datetime",
+            "field_real",
+            "field_string",
+            "field_integer",
+            "field_real_list",
+            "field_date",
+        ],
+        "return_value": {"metadata": {"name": "new_geolayer"}, "features": {}},
     },
 }
 
@@ -815,5 +897,5 @@ def test_all():
     print(test_function(drop_field, drop_field_parameters))
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     test_all()

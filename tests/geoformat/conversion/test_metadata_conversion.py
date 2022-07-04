@@ -5,10 +5,9 @@ from test_all import test_function
 from geoformat.conversion.metadata_conversion import (
     geometries_scan_to_geometries_metadata,
     fields_scan_to_fields_metadata,
-    reorder_metadata_field_index_after_field_drop,
     get_field_name_list_ordered_by_i_field,
 )
-
+from geoformat import reorder_metadata_field_index_after_field_drop
 
 from tests.data.fields_metadata import (
     geolayer_attributes_only_fields_metadata,
@@ -1563,117 +1562,6 @@ fields_scan_to_fields_metadata_parameters = {
     },
 }
 
-reorder_metadata_field_index_after_field_drop_parameters = {
-    0: {
-        "fields_metadata": {"NOM_DEPT": {"type": "String", "width": 10, "index": 1}},
-        "reorder_field_index": 0,
-        "return_value": {"NOM_DEPT": {"type": "String", "width": 10, "index": 0}},
-    },
-    1: {
-        "fields_metadata": {"CODE_DEPT": {"type": "String", "width": 2, "index": 0}},
-        "reorder_field_index": 1,
-        "return_value": {"CODE_DEPT": {"type": "String", "width": 2, "index": 0}},
-    },
-    2: {
-        "fields_metadata": {
-            "field_integer": {"type": "Integer", "index": 0},
-            "field_integer_list": {"type": "IntegerList", "index": 1},
-            "field_real": {"type": "Real", "width": 6, "precision": 0, "index": 2},
-            "field_real_list": {
-                "type": "RealList",
-                "width": 10,
-                "precision": 5,
-                "index": 3,
-            },
-            "field_date": {"type": "Date", "index": 6},
-            "field_time": {"type": "Time", "index": 7},
-            "field_datetime": {"type": "DateTime", "index": 8},
-            "field_binary": {"type": "Binary", "index": 9},
-            "field_boolean": {"type": "Boolean", "index": 10},
-        },
-        "reorder_field_index": [4, 5],
-        "return_value": {
-            "field_integer": {"type": "Integer", "index": 0},
-            "field_integer_list": {"type": "IntegerList", "index": 1},
-            "field_real": {"type": "Real", "width": 6, "precision": 0, "index": 2},
-            "field_real_list": {
-                "type": "RealList",
-                "width": 10,
-                "precision": 5,
-                "index": 3,
-            },
-            "field_date": {"type": "Date", "index": 4},
-            "field_time": {"type": "Time", "index": 5},
-            "field_datetime": {"type": "DateTime", "index": 6},
-            "field_binary": {"type": "Binary", "index": 7},
-            "field_boolean": {"type": "Boolean", "index": 8},
-        },
-    },
-    3: {
-        "fields_metadata": {
-            "field_real": {"type": "Real", "width": 6, "precision": 0, "index": 2},
-            "field_real_list": {
-                "type": "RealList",
-                "width": 10,
-                "precision": 5,
-                "index": 3,
-            },
-            "field_string": {"type": "String", "width": 5, "index": 4},
-            "field_string_list": {"type": "StringList", "width": 8, "index": 5},
-            "field_date": {"type": "Date", "index": 6},
-            "field_time": {"type": "Time", "index": 7},
-            "field_datetime": {"type": "DateTime", "index": 8},
-            "field_binary": {"type": "Binary", "index": 9},
-            "field_boolean": {"type": "Boolean", "index": 10},
-        },
-        "reorder_field_index": [0, 1],
-        "return_value": {
-            "field_real": {"type": "Real", "width": 6, "precision": 0, "index": 0},
-            "field_real_list": {
-                "type": "RealList",
-                "width": 10,
-                "precision": 5,
-                "index": 1,
-            },
-            "field_string": {"type": "String", "width": 5, "index": 2},
-            "field_string_list": {"type": "StringList", "width": 8, "index": 3},
-            "field_date": {"type": "Date", "index": 4},
-            "field_time": {"type": "Time", "index": 5},
-            "field_datetime": {"type": "DateTime", "index": 6},
-            "field_binary": {"type": "Binary", "index": 7},
-            "field_boolean": {"type": "Boolean", "index": 8},
-        },
-    },
-    4: {
-        "fields_metadata": {
-            "field_integer": {"type": "Integer", "index": 0},
-            "field_integer_list": {"type": "IntegerList", "index": 1},
-            "field_real": {"type": "Real", "width": 6, "precision": 0, "index": 2},
-            "field_real_list": {
-                "type": "RealList",
-                "width": 10,
-                "precision": 5,
-                "index": 3,
-            },
-            "field_string": {"type": "String", "width": 5, "index": 4},
-            "field_string_list": {"type": "StringList", "width": 8, "index": 5},
-            "field_date": {"type": "Date", "index": 6},
-            "field_time": {"type": "Time", "index": 7},
-        },
-        "reorder_field_index": [8, 9, 10],
-        "return_value":  {
-            'field_integer': {'type': 'Integer', 'index': 0},
-            'field_integer_list': {'type': 'IntegerList', 'index': 1},
-            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
-            'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
-            'field_string': {'type': 'String', 'width': 5, 'index': 4},
-            'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
-            'field_date': {'type': 'Date', 'index': 6},
-            'field_time': {'type': 'Time', 'index': 7},
-        }
-    },
-}
-
 get_field_name_list_ordered_by_i_field_parameters = {
     0: {
         "fields_metadata": geolayer_attributes_only_fields_metadata,
@@ -1724,14 +1612,6 @@ def test_all():
     print(
         test_function(
             fields_scan_to_fields_metadata, fields_scan_to_fields_metadata_parameters
-        )
-    )
-
-    # reorder_metadata_field_index_after_field_drop
-    print(
-        test_function(
-            reorder_metadata_field_index_after_field_drop,
-            reorder_metadata_field_index_after_field_drop_parameters,
         )
     )
 
