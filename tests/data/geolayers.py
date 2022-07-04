@@ -3,7 +3,8 @@ import datetime
 
 from tests.data.metadata import (
     metadata_fr_dept_data_and_geometry,
-    metadata_paris_velib
+    metadata_paris_velib,
+    metadata_attributes_to_force_in_str
 )
 
 from tests.data.fields_metadata import (
@@ -120,22 +121,7 @@ geolayer_attributes_to_force_only = {
 }
 
 geolayer_attributes_to_force_in_str = {
-    "metadata": {
-        "name": "attributes_to_force_only_forced",
-        "fields": {
-            "field_integer": {"type": "String", "width": 4, "index": 0},
-            "field_integer_list": {"type": "String", "width": 12, "index": 1},
-            "field_real": {"type": "String", "width": 7, "index": 2},
-            "field_real_list": {"type": "String", "width": 20, "index": 3},
-            "field_string": {"type": "String", "width": 26, "index": 4},
-            "field_date": {"type": "String", "width": 10, "index": 5},
-            "field_time": {"type": "String", "width": 15, "index": 6},
-            "field_binary": {"type": "String", "width": 102, "index": 7},
-            "field_boolean": {"type": "String", "width": 5, "index": 8},
-            "field_string_list": {"type": "String", "width": 16, "index": 9},
-            "field_datetime": {"type": "String", "width": 26, "index": 10},
-        },
-    },
+    "metadata": metadata_attributes_to_force_in_str,
     "features": {
         0: {
             "attributes": {

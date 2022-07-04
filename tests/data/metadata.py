@@ -29,3 +29,20 @@ metadata_paris_velib = {
             "Nom communes équipées": {"type": "String", "width": 20, "index": 12},
         },
     }
+
+metadata_attributes_to_force_in_str = {
+    "name": "attributes_to_force_only_forced",
+    "fields": {
+        'field_integer': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 0},
+        'field_integer_list': {'type': 'String', 'width': 13, 'index': 1},
+        'field_real': {'type': 'String', 'width': 7, 'index': 2},
+        'field_real_list': {'type': 'String', 'width': 19, 'index': 3},
+        'field_string': {'type': 'String', 'width': 26, 'index': 4},
+        'field_date': {'type': 'Date', 'index': 5},
+        'field_time': {'type': 'String', 'width': 15, 'index': 6},
+        'field_binary': {'type': 'String', 'width': 201, 'index': 7},
+        'field_boolean': {'type': 'String', 'width': 5, 'index': 8},
+        'field_string_list': {'type': 'String', 'width': 16, 'index': 9},
+        'field_datetime': {'type': 'DateTime', 'index': 10}
+    }
+}
