@@ -3,7 +3,6 @@ import datetime
 import sys
 
 from geoformat.conf.error_messages import missing_field, python_inferior_to_3_7_forbidden
-
 from geoformat.conf.fields_variable import (
     geoformat_field_type_to_python_type,
     recast_black_list,
@@ -13,8 +12,6 @@ from geoformat.conf.format_data import (
     value_to_iterable_value,
     is_hexadecimal
 )
-
-from geoformat.conversion.metadata_conversion import reorder_metadata_field_index_after_field_drop
 
 
 def update_field_index(fields_metadata, field_name, new_index):
@@ -349,43 +346,6 @@ def recast_field(
                     del feature['attributes'][field_name_to_recast]
 
     return geolayer_to_recast
-
-
-def drop_field(geolayer, field_name_to_drop):
-    """
-    This function allow to drop a field in geolayer.
-
-    :param geolayer: input geolayer.
-    :param field_name_to_drop: field name in geolayer to drop.
-    :return: geolayer with field drop.
-    """
-
-    # initialize input
-    field_name_to_drop = value_to_iterable_value(value=field_name_to_drop, output_iterable_type=list)
-    reorder_field_index = []
-    # delete field in metadata
-    for field_name in field_name_to_drop:
-        if field_name in geolayer['metadata']['fields']:
-            if "index" in geolayer['metadata']['fields'][field_name]:
-                reorder_field_index.append(geolayer['metadata']['fields'][field_name]['index'])
-            # delete field
-            del geolayer['metadata']['fields'][field_name]
-
-    # reorder field index
-    if reorder_field_index:
-        geolayer['metadata']['fields'] = reorder_metadata_field_index_after_field_drop(
-            fields_metadata=geolayer['metadata']['fields'],
-            reorder_field_index=reorder_field_index
-        )
-
-    # delete field in features
-    for i_feat, feature in geolayer['features'].items():
-        if 'attributes' in feature:
-            for field_name in field_name_to_drop:
-                if field_name in feature['attributes']:
-                    del feature['attributes'][field_name]
-
-    return geolayer
 
 
 def rename_field(geolayer, old_field_name, new_field_name):

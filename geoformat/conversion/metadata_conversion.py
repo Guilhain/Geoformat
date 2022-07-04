@@ -1,6 +1,4 @@
-import copy
-
-from geoformat.conf.format_data import value_to_iterable_value
+from geoformat.manipulation.metadata_manipulation import reorder_metadata_field_index_after_field_drop
 from geoformat.conf.fields_variable import python_type_to_field_type
 
 
@@ -114,31 +112,6 @@ def fields_scan_to_fields_metadata(fields_scan):
     if reorder_field_index:
         fields_metadata = reorder_metadata_field_index_after_field_drop(fields_metadata=fields_metadata,
                                                                         reorder_field_index=reorder_field_index)
-
-    return fields_metadata
-
-
-def reorder_metadata_field_index_after_field_drop(fields_metadata, reorder_field_index):
-    """
-    This function is used when a field is deleted in a geolayer.
-
-    Reorder "index" key in fields_metadata for step(s) specified in reorder_field_index.
-
-    :param fields_metadata: field metadata from geolayer
-    :param reorder_field_index: list that contains original index to delete field.
-    :return: fields_metadata with field index reordered after field delete
-    """
-
-    # init reorder field index
-    reorder_field_index = value_to_iterable_value(reorder_field_index, list)
-
-    # sort index
-    reorder_field_index.sort()
-    # loop on each index
-    for idx in reversed(reorder_field_index):
-        for field_name, field_metadata in fields_metadata.items():
-            if field_metadata['index'] > idx:
-                field_metadata['index'] = field_metadata['index'] - 1
 
     return fields_metadata
 
