@@ -1,4 +1,7 @@
+import copy
+
 from geoformat.conf.format_data import value_to_iterable_value
+from geoformat.manipulation.metadata_manipulation import drop_field_in_metadata
 
 
 def delete_feature(geolayer, i_feat_to_delete):
@@ -24,8 +27,38 @@ def delete_feature(geolayer, i_feat_to_delete):
         if 'index' in geolayer["metadata"]:
             del geolayer['metadata']['index']
 
-        if 'matrix' in geolayer['metadata']['matrix']:
+        if 'matrix' in geolayer['metadata']:
             del geolayer['metadata']['matrix']
 
+
+    return geolayer
+
+
+def drop_field(geolayer, field_name_to_drop):
+    """
+    This function allow to drop a field in geolayer.
+
+    :param geolayer: input geolayer.
+    :param field_name_to_drop: field name in geolayer to drop. can be a fields list
+    :return: geolayer with field drop.
+    """
+    field_name_to_drop = value_to_iterable_value(value=field_name_to_drop, output_iterable_type=list)
+    geolayer['metadata'] = drop_field_in_metadata(metadata=geolayer['metadata'], field_name_or_field_name_list=field_name_to_drop)
+
+    # delete field in features
+    delete_i_feat_list = []
+    for i_feat, feature in geolayer['features'].items():
+        if 'attributes' in feature:
+            for field_name in field_name_to_drop:
+                if field_name in feature['attributes']:
+                    del feature['attributes'][field_name]
+        if len(feature['attributes']) == 0:
+            del feature['attributes']
+
+        if not feature:
+            delete_i_feat_list.append(i_feat)
+
+    if delete_i_feat_list:
+        geolayer = delete_feature(geolayer=geolayer, i_feat_to_delete=delete_i_feat_list)
 
     return geolayer
