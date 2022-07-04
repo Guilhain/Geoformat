@@ -46,8 +46,7 @@ from geoformat.conversion.feature_conversion import (
 from geoformat.conversion.fields_conversion import (
     update_field_index,
     recast_field_value,
-    recast_field,
-    drop_field
+    recast_field
 )
 
 from geoformat.conversion.geolayer_conversion import (
@@ -77,9 +76,9 @@ from geoformat.conversion.geometry_conversion import (
 
 from geoformat.conversion.metadata_conversion import (
     geometries_scan_to_geometries_metadata,
-    fields_scan_to_fields_metadata,
-    reorder_metadata_field_index_after_field_drop
+    fields_scan_to_fields_metadata
 )
+from geoformat.manipulation.metadata_manipulation import reorder_metadata_field_index_after_field_drop
 
 from geoformat.conversion.precision_tolerance_conversion import (
     deduce_rounding_value_from_float,
@@ -230,6 +229,11 @@ from geoformat.index.geometry.grid import (
     grid_index_to_geolayer
 )
 
+from geoformat.manipulation.geolayer_manipulation import (
+    delete_feature,
+    drop_field
+)
+
 from geoformat.obj.geocontainer import get_geocontainer_extent
 
 from geoformat.obj.geometry import (
@@ -241,6 +245,11 @@ from geoformat.processing.data.clauses import (
     clause_where,
     clause_group_by,
     clause_order_by
+)
+
+from geoformat.processing.data.union import (
+    union_metadata,
+    union_geolayer
 )
 
 from geoformat.processing.data.field_statistics import field_statistics
@@ -263,7 +272,7 @@ __all__ = (
      return_if_value_is_time_date_or_datetime, features_fields_type_scan, feature_list_to_geolayer,
      feature_filter_geometry, feature_filter_attributes, feature_filter, features_filter] +
         # conversion.fields
-        [update_field_index, recast_field_value, recast_field, drop_field] +
+        [update_field_index, recast_field_value, recast_field] +
         # conversion.geolayer
         [multi_geometry_to_single_geometry_geolayer, geolayer_to_2d_geolayer, create_geolayer_from_i_feat_list,
      reproject_geolayer] +
@@ -342,6 +351,8 @@ __all__ = (
         # index.geometry.grid
         [bbox_to_g_id, point_to_g_id, g_id_to_bbox, g_id_to_point, g_id_neighbor_in_grid_index, create_grid_index,
      grid_index_to_geolayer] +
+        # manipulation.geolayer_manipulation
+        [delete_feature, drop_field] +
         # obj.geocontainer
         [get_geocontainer_extent] +
         # obj.geometry
@@ -349,5 +360,7 @@ __all__ = (
         # processing.data.clauses
         [clause_where, clause_group_by, clause_order_by] +
         # processing.data.fields_statistics
-        [field_statistics]
+        [field_statistics] +
+        # processing.data.union
+        [union_metadata, union_geolayer]
 )
