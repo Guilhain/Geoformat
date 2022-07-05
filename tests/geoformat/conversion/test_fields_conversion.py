@@ -3,7 +3,6 @@ from test_all import test_function
 
 from tests.data.geolayers import (
     geolayer_attributes_only,
-    geolayer_attributes_only_rename,
     geolayer_attributes_only_boolean_false,
     geolayer_fields_with_bytes_values,
     geolayer_fields_with_bytes_values_forced,
@@ -21,7 +20,6 @@ from geoformat.conversion.fields_conversion import (
     update_field_index,
     recast_field_value,
     recast_field,
-    rename_field,
 )
 from geoformat.manipulation.metadata_manipulation import drop_field_in_metadata
 
@@ -3639,16 +3637,6 @@ recast_field_parameters = {
 }
 
 
-rename_field_parameters = {
-    0: {
-        "geolayer": geolayer_attributes_only,
-        "old_field_name": "field_integer",
-        "new_field_name": "field_integer_rename",
-        "return_value": geolayer_attributes_only_rename,
-    }
-}
-
-
 def test_all():
     # update_field_index
     print(test_function(update_field_index, update_field_index_parameters))
@@ -3658,9 +3646,6 @@ def test_all():
 
     # recast_fields
     print(test_function(recast_field, recast_field_parameters))
-
-    # rename_field
-    print(test_function(rename_field, rename_field_parameters))
 
     # drop_field_in_metadata
     print(test_function(drop_field_in_metadata, drop_field_in_metadata_parameters))

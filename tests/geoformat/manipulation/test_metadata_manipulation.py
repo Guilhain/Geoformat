@@ -2,9 +2,13 @@ from test_all import test_function
 from geoformat.manipulation.metadata_manipulation import (
     drop_field_in_metadata,
     drop_field_that_not_exists_in_metadata,
-    reorder_metadata_field_index_after_field_drop
+    reorder_metadata_field_index_after_field_drop,
+    rename_field_in_metadata,
 )
-from tests.data.metadata import metadata_attributes_to_force_in_str
+from tests.data.metadata import (
+    metadata_attributes_to_force_in_str,
+    metadata_attributes_only,
+)
 
 reorder_metadata_field_index_after_field_drop_parameters = {
     0: {
@@ -104,16 +108,21 @@ reorder_metadata_field_index_after_field_drop_parameters = {
             "field_time": {"type": "Time", "index": 7},
         },
         "reorder_field_index": [8, 9, 10],
-        "return_value":  {
-            'field_integer': {'type': 'Integer', 'index': 0},
-            'field_integer_list': {'type': 'IntegerList', 'index': 1},
-            'field_real': {'type': 'Real', 'width': 6, 'precision': 0, 'index': 2},
-            'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
-            'field_string': {'type': 'String', 'width': 5, 'index': 4},
-            'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
-            'field_date': {'type': 'Date', 'index': 6},
-            'field_time': {'type': 'Time', 'index': 7},
-        }
+        "return_value": {
+            "field_integer": {"type": "Integer", "index": 0},
+            "field_integer_list": {"type": "IntegerList", "index": 1},
+            "field_real": {"type": "Real", "width": 6, "precision": 0, "index": 2},
+            "field_real_list": {
+                "type": "RealList",
+                "width": 10,
+                "precision": 5,
+                "index": 3,
+            },
+            "field_string": {"type": "String", "width": 5, "index": 4},
+            "field_string_list": {"type": "StringList", "width": 8, "index": 5},
+            "field_date": {"type": "Date", "index": 6},
+            "field_time": {"type": "Time", "index": 7},
+        },
     },
 }
 
@@ -228,7 +237,18 @@ drop_field_in_metadata_parameters = {
 drop_field_that_not_exists_in_metadata_parameters = {
     0: {
         "metadata": metadata_attributes_to_force_in_str,
-        "not_deleting_field_name_or_field_name_list": ['field_integer_list', 'field_real', 'field_real_list', 'field_string', 'field_date', 'field_time', 'field_binary', 'field_boolean', 'field_string_list', 'field_datetime'],
+        "not_deleting_field_name_or_field_name_list": [
+            "field_integer_list",
+            "field_real",
+            "field_real_list",
+            "field_string",
+            "field_date",
+            "field_time",
+            "field_binary",
+            "field_boolean",
+            "field_string_list",
+            "field_datetime",
+        ],
         "return_value": {
             "name": "attributes_to_force_only_forced",
             "fields": {
@@ -247,7 +267,18 @@ drop_field_that_not_exists_in_metadata_parameters = {
     },
     1: {
         "metadata": metadata_attributes_to_force_in_str,
-        "not_deleting_field_name_or_field_name_list": ['field_integer', 'field_integer_list', 'field_real', 'field_real_list', 'field_string', 'field_date', 'field_time', 'field_binary', 'field_boolean', 'field_string_list'],
+        "not_deleting_field_name_or_field_name_list": [
+            "field_integer",
+            "field_integer_list",
+            "field_real",
+            "field_real_list",
+            "field_string",
+            "field_date",
+            "field_time",
+            "field_binary",
+            "field_boolean",
+            "field_string_list",
+        ],
         "return_value": {
             "name": "attributes_to_force_only_forced",
             "fields": {
@@ -271,7 +302,18 @@ drop_field_that_not_exists_in_metadata_parameters = {
     },
     2: {
         "metadata": metadata_attributes_to_force_in_str,
-        "not_deleting_field_name_or_field_name_list": ['field_integer', 'field_integer_list', 'field_real', 'field_real_list', 'field_date', 'field_time', 'field_binary', 'field_boolean', 'field_string_list', 'field_datetime'],
+        "not_deleting_field_name_or_field_name_list": [
+            "field_integer",
+            "field_integer_list",
+            "field_real",
+            "field_real_list",
+            "field_date",
+            "field_time",
+            "field_binary",
+            "field_boolean",
+            "field_string_list",
+            "field_datetime",
+        ],
         "return_value": {
             "name": "attributes_to_force_only_forced",
             "fields": {
@@ -295,7 +337,16 @@ drop_field_that_not_exists_in_metadata_parameters = {
     },
     3: {
         "metadata": metadata_attributes_to_force_in_str,
-        "not_deleting_field_name_or_field_name_list":  ['field_integer_list', 'field_real', 'field_real_list','field_date', 'field_time', 'field_binary', 'field_boolean', 'field_string_list'],
+        "not_deleting_field_name_or_field_name_list": [
+            "field_integer_list",
+            "field_real",
+            "field_real_list",
+            "field_date",
+            "field_time",
+            "field_binary",
+            "field_boolean",
+            "field_string_list",
+        ],
         "return_value": {
             "name": "attributes_to_force_only_forced",
             "fields": {
@@ -317,13 +368,47 @@ drop_field_that_not_exists_in_metadata_parameters = {
     },
 }
 
+rename_field_in_metadata_parameters = {
+    0: {
+        "metadata": metadata_attributes_only,
+        "old_field_name": "field_string",
+        "new_field_name": "string",
+        "return_value": {
+            "name": "attributes_only",
+            "fields": {
+                "field_integer": {"type": "Integer", "index": 0},
+                "field_integer_list": {"type": "IntegerList", "index": 1},
+                "field_real": {"type": "Real", "width": 9, "precision": 5, "index": 2},
+                "field_real_list": {
+                    "type": "RealList",
+                    "width": 10,
+                    "precision": 5,
+                    "index": 3,
+                },
+                "field_string_list": {"type": "StringList", "width": 8, "index": 5},
+                "field_date": {"type": "Date", "index": 6},
+                "field_time": {"type": "Time", "index": 7},
+                "field_datetime": {"type": "DateTime", "index": 8},
+                "field_binary": {"type": "Binary", "index": 9},
+                "field_boolean": {"type": "Boolean", "index": 10},
+                "string": {"type": "String", "width": 5, "index": 4},
+            },
+        },
+    }
+}
+
 
 def test_all():
     # drop_field_in_metadata
     print(test_function(drop_field_in_metadata, drop_field_in_metadata_parameters))
 
     # drop_field_that_not_exists_in_metadata
-    print(test_function(drop_field_that_not_exists_in_metadata, drop_field_that_not_exists_in_metadata_parameters))
+    print(
+        test_function(
+            drop_field_that_not_exists_in_metadata,
+            drop_field_that_not_exists_in_metadata_parameters,
+        )
+    )
 
     # reorder_metadata_field_index_after_field_drop
     print(
@@ -333,5 +418,9 @@ def test_all():
         )
     )
 
-if __name__ == '__main__':
+    # rename_field_in_metadata_parameters
+    print(test_function(rename_field_in_metadata, rename_field_in_metadata_parameters))
+
+
+if __name__ == "__main__":
     test_all()

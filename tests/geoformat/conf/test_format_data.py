@@ -103,6 +103,11 @@ value_to_iterable_value_parameters = {
         "output_iterable_type": list,
         "return_value": ['foo', 'bar']
     },
+    20: {
+        "value": None,
+        "output_iterable_type": list,
+        "return_value": None
+    },
 
 }
 

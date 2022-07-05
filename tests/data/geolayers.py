@@ -3,6 +3,8 @@ import datetime
 
 from tests.data.metadata import (
     metadata_fr_dept_data_and_geometry,
+    metadata_fr_dept_data_only,
+    metadata_fr_dept_geometry_only,
     metadata_paris_velib,
     metadata_attributes_to_force_in_str
 )
@@ -68,7 +70,7 @@ from tests.data.geometries import (
 from geoformat.conversion.metadata_conversion import (
     get_field_name_list_ordered_by_i_field,
 )
-from geoformat.conversion.fields_conversion import rename_field
+from geoformat.manipulation.geolayer_manipulation import rename_field
 from geoformat.processing.data.clauses import clause_where
 from geoformat.conversion.geolayer_conversion import create_geolayer_from_i_feat_list
 
@@ -80,10 +82,7 @@ date_value = date_time_value.date()
 time_value = date_time_value.time()
 
 geolayer_attributes_only = {
-    "metadata": {
-        "name": "attributes_only",
-        "fields": geolayer_attributes_only_fields_metadata,
-    },
+    "metadata": ,
     "features": {0: feature_attributes_only},
 }
 
@@ -11696,14 +11695,7 @@ geolayer_fr_dept_data_and_geometry_4326_precision_6 = {
 }
 
 geolayer_fr_dept_geometry_only = {
-    "metadata": {
-        "name": "FRANCE_DPT_GENERALIZE_LAMB93_ROUND_GEOMETRY_ONLY",
-        "geometry_ref": {
-            "type": {"MultiPolygon", "Polygon"},
-            "extent": (124277.0, 6050136.0, 1242213.0, 7110430.0),
-            "crs": 2154,
-        },
-    },
+    "metadata": metadata_fr_dept_geometry_only,
     "features": {
         0: {
             "geometry": {
@@ -17404,10 +17396,7 @@ geolayer_fr_dept_geometry_only = {
 }
 
 geolayer_fr_dept_data_only = {
-    "metadata": {
-        "fields": geolayer_data_fields_metadata_complete,
-        "name": "FRANCE_DPT_GENERALIZE_LAMB93_ROUND_DATA_ONLY",
-    },
+    "metadata": metadata_fr_dept_data_only,
     "features": {
         0: {"attributes": {"CODE_DEPT": "32", "NOM_DEPT": "GERS"}},
         1: {"attributes": {"CODE_DEPT": "47", "NOM_DEPT": "LOT-ET-GARONNE"}},
@@ -108876,6 +108865,7 @@ geolayer_paris_velib_str = {
 }
 
 geolayer_paris_velib_str_no_header = copy.deepcopy(geolayer_paris_velib_str)
+
 for i_field, field_name in enumerate(
     get_field_name_list_ordered_by_i_field(
         geolayer_paris_velib_str_no_header["metadata"]["fields"]

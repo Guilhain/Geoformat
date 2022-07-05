@@ -3,11 +3,12 @@ import copy
 
 from geoformat.manipulation.geolayer_manipulation import (
     delete_feature,
-    drop_field
+    drop_field,
+    rename_field
 )
 from tests.data.geolayers import (
     geolayer_attributes_to_force_in_str,
-    feature_list_data_and_geometry_geolayer
+    feature_list_data_and_geometry_geolayer, geolayer_attributes_only, geolayer_attributes_only_rename
 )
 
 from test_all import test_function
@@ -888,13 +889,26 @@ drop_field_parameters = {
     },
 }
 
+rename_field_parameters = {
+    0: {
+        "geolayer": geolayer_attributes_only,
+        "old_field_name": "field_integer",
+        "new_field_name": "field_integer_rename",
+        "return_value": geolayer_attributes_only_rename,
+    }
+}
+
 
 def test_all():
 
     # delete feature
     print(test_function(delete_feature, delete_feature_parameters))
+
     # drop_field
     print(test_function(drop_field, drop_field_parameters))
+
+    # rename_field
+    print(test_function(rename_field, rename_field_parameters))
 
 
 if __name__ == "__main__":
