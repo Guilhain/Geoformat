@@ -1,5 +1,6 @@
 import copy
 
+from geoformat.conf.error_messages import missing_field
 from geoformat.conf.format_data import value_to_iterable_value
 
 
@@ -78,3 +79,23 @@ def reorder_metadata_field_index_after_field_drop(fields_metadata, reorder_field
                 field_metadata['index'] = field_metadata['index'] - 1
 
     return fields_metadata
+
+
+def rename_field_in_metadata(metadata, old_field_name, new_field_name):
+    """
+    Rename field in metadata
+
+    :param old_field_name: current name of the field you want to modify.
+    :param new_field_name: new name to the field that we want change.
+    :return: metadata with rename field name.
+    """
+    output_metadata = copy.deepcopy(metadata)
+    if geolayer_fields_metadata := output_metadata.get('fields', {}):
+        if old_field_name in geolayer_fields_metadata:
+            # rename in geolayer metadata
+            geolayer_fields_metadata[new_field_name] = dict(geolayer_fields_metadata[old_field_name])
+            del geolayer_fields_metadata[old_field_name]
+        else:
+            raise Exception(missing_field.format(field_name=old_field_name))
+
+    return output_metadata
