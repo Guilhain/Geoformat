@@ -231,7 +231,15 @@ from geoformat.index.geometry.grid import (
 
 from geoformat.manipulation.geolayer_manipulation import (
     delete_feature,
-    drop_field
+    drop_field,
+    rename_field
+)
+
+from geoformat.manipulation.metadata_manipulation import (
+    drop_field_in_metadata,
+    drop_field_that_not_exists_in_metadata,
+    reorder_metadata_field_index_after_field_drop,
+    rename_field_in_metadata
 )
 
 from geoformat.obj.geocontainer import get_geocontainer_extent
@@ -352,7 +360,10 @@ __all__ = (
         [bbox_to_g_id, point_to_g_id, g_id_to_bbox, g_id_to_point, g_id_neighbor_in_grid_index, create_grid_index,
      grid_index_to_geolayer] +
         # manipulation.geolayer_manipulation
-        [delete_feature, drop_field] +
+        [delete_feature, drop_field, rename_field] +
+        # manipulation.metadata_manipulation
+        [drop_field_in_metadata, drop_field_that_not_exists_in_metadata,  reorder_metadata_field_index_after_field_drop,
+        rename_field_in_metadata] +
         # obj.geocontainer
         [get_geocontainer_extent] +
         # obj.geometry
