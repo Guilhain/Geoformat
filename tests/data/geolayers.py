@@ -6,7 +6,8 @@ from tests.data.metadata import (
     metadata_fr_dept_data_only,
     metadata_fr_dept_geometry_only,
     metadata_paris_velib,
-    metadata_attributes_to_force_in_str
+    metadata_attributes_to_force_in_str,
+    metadata_attributes_only
 )
 
 from tests.data.fields_metadata import (
@@ -82,7 +83,7 @@ date_value = date_time_value.date()
 time_value = date_time_value.time()
 
 geolayer_attributes_only = {
-    "metadata": ,
+    "metadata": metadata_attributes_only,
     "features": {0: feature_attributes_only},
 }
 

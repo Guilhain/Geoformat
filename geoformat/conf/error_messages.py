@@ -14,7 +14,7 @@ path_not_valid_file_exists_overwrite_is_false = "path : {path} exists."
 
 # fields
 missing_field = "field : {field_name} does not exists in geolayer"
-
+field_exists = '{field_name} still exists in geolayer'
 # values
 
 # non unique value
@@ -26,3 +26,6 @@ geometry_format_not_exists = "geometry format does not exists you must choose be
 # metadata
 metadata_fields_not_same = "metadata fields must be identical"
 metadata_geometry_crs = "crs must be identical"
+
+# variable
+variable_wrong_formatting = 'variable {variable_name} not well formatted please refer to the documentation'
