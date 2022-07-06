@@ -146,6 +146,7 @@ def test_all():
     import tests.geoformat.manipulation.test_geolayer_manipulation
     import tests.geoformat.manipulation.test_metadata_manipulation
     import tests.geoformat.obj.test_geometry
+    import tests.geoformat.processing.data.join.test_merge_metadata
     import tests.geoformat.processing.data.test_clauses
     import tests.geoformat.processing.data.test_field_statistics
     import tests.geoformat.processing.data.test_union
@@ -191,6 +192,7 @@ def test_all():
     tests.geoformat.manipulation.test_geolayer_manipulation.test_all()
     tests.geoformat.manipulation.test_metadata_manipulation.test_all()
     tests.geoformat.obj.test_geometry.test_all()
+    tests.geoformat.processing.data.join.test_merge_metadata.test_all()
     tests.geoformat.processing.data.test_clauses.test_all()
     tests.geoformat.processing.data.test_field_statistics.test_all()
     tests.geoformat.processing.data.test_union.test_all()
