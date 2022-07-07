@@ -1,6 +1,12 @@
 import datetime
 import copy
 
+
+from geoformat.conf.error_messages import (
+    field_exists,
+    field_missing
+)
+
 from geoformat.manipulation.geolayer_manipulation import (
     delete_feature,
     drop_field,
@@ -895,6 +901,18 @@ rename_field_parameters = {
         "old_field_name": "field_integer",
         "new_field_name": "field_integer_rename",
         "return_value": geolayer_attributes_only_rename,
+    },
+    1: {
+        "geolayer": geolayer_attributes_only,
+        "old_field_name": "foo",
+        "new_field_name": "field_integer_rename",
+        "return_value": field_missing.format(field_name="foo"),
+    },
+    2: {
+        "geolayer": geolayer_attributes_only,
+        "old_field_name": "field_string_list",
+        "new_field_name": "field_string",
+        "return_value": field_exists.format(field_name="field_string"),
     }
 }
 

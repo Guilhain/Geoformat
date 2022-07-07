@@ -1,6 +1,9 @@
 import copy
 
-from geoformat.conf.error_messages import missing_field
+from geoformat.conf.error_messages import (
+    field_missing,
+    field_exists
+)
 from geoformat.conf.format_data import value_to_iterable_value
 
 
@@ -92,10 +95,13 @@ def rename_field_in_metadata(metadata, old_field_name, new_field_name):
     output_metadata = copy.deepcopy(metadata)
     if geolayer_fields_metadata := output_metadata.get('fields', {}):
         if old_field_name in geolayer_fields_metadata:
-            # rename in geolayer metadata
-            geolayer_fields_metadata[new_field_name] = dict(geolayer_fields_metadata[old_field_name])
-            del geolayer_fields_metadata[old_field_name]
+            if new_field_name not in geolayer_fields_metadata:
+                # rename in geolayer metadata
+                geolayer_fields_metadata[new_field_name] = dict(geolayer_fields_metadata[old_field_name])
+                del geolayer_fields_metadata[old_field_name]
+            else:
+                raise Exception(field_exists.format(field_name=new_field_name))
         else:
-            raise Exception(missing_field.format(field_name=old_field_name))
+            raise Exception(field_missing.format(field_name=old_field_name))
 
     return output_metadata

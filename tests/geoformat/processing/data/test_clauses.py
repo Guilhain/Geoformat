@@ -16,7 +16,7 @@ from tests.data.geolayers import (
 from test_all import test_function
 
 
-from geoformat.conf.error_messages import missing_field
+from geoformat.conf.error_messages import field_missing
 
 
 
@@ -54,7 +54,7 @@ clause_where_parameters = {
         "field_name": "field_not_exists",
         "predicate": "=",
         "values": "foo",
-        "return_value": missing_field.format(field_name="field_not_exists")
+        "return_value": field_missing.format(field_name="field_not_exists")
     },
     6: {
         "geolayer": geolayer_attributes_to_force_only_forced,

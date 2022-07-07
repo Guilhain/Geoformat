@@ -1,6 +1,9 @@
 from test_all import test_function
 
-from geoformat.conf.error_messages import missing_field
+from geoformat.conf.error_messages import (
+    field_missing,
+    field_exists
+)
 
 from geoformat.manipulation.metadata_manipulation import (
     drop_field_in_metadata,
@@ -402,7 +405,13 @@ rename_field_in_metadata_parameters = {
         "metadata": metadata_attributes_only,
         "old_field_name": "field_foo",
         "new_field_name": "string",
-        "return_value": missing_field.format(field_name="field_foo")
+        "return_value": field_missing.format(field_name="field_foo")
+    },
+    2: {
+        "metadata": metadata_attributes_only,
+        "old_field_name": "field_binary",
+        "new_field_name": "field_string",
+        "return_value": field_exists.format(field_name="field_string")
     }
 }
 

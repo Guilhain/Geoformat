@@ -13,8 +13,9 @@ path_not_valid = "path : {path} is not valid"
 path_not_valid_file_exists_overwrite_is_false = "path : {path} exists."
 
 # fields
-missing_field = "field : {field_name} does not exists in geolayer"
-field_exists = '{field_name} still exists in geolayer'
+field_missing = "field : {field_name} does not exists in geolayer"
+field_exists = "{field_name} still exists"
+
 # values
 
 # non unique value

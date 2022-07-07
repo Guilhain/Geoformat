@@ -11,7 +11,7 @@ from tests.data.geolayers import (
 )
 
 from geoformat.conf.error_messages import (
-    missing_field,
+    field_missing,
     non_unique_values
 )
 
@@ -74,7 +74,7 @@ create_pk_parameters = {
     11: {
         "geolayer": geolayer_fr_dept_geometry_only,
         "pk_field_name": 'foo',
-        "return_value": missing_field.format(field_name='foo')
+        "return_value": field_missing.format(field_name='foo')
     },
     12: {
         "geolayer": geolayer_attributes_to_force_only_forced,

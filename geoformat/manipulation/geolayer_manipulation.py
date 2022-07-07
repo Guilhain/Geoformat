@@ -1,6 +1,6 @@
 from geoformat.conf.format_data import value_to_iterable_value
 from geoformat.manipulation.metadata_manipulation import drop_field_in_metadata, rename_field_in_metadata
-
+from geoformat.manipulation.feature_manipulation import rename_field_in_feature
 
 def delete_feature(geolayer, i_feat_to_delete):
     """Delete given i_feat feature from geolayer
@@ -67,9 +67,9 @@ def rename_field(geolayer, old_field_name, new_field_name):
     Rename field in geolayer
 
     :param geolayer: input geolayer.
-
     :param old_field_name: actual name of field that we want to change.
     :param new_field_name: new field's name that we want to apply.
+    :return: geolayer with field rename
     """
     # rename field in metadata
     geolayer['metadata'] = rename_field_in_metadata(
@@ -79,10 +79,7 @@ def rename_field(geolayer, old_field_name, new_field_name):
     )
     # rename in features
     for i_feat, feature in geolayer['features'].items():
-        if feature_attributes := feature.get("attributes"):
-            if old_field_name in feature_attributes:
-                feature_attributes[new_field_name] = feature_attributes[old_field_name]
-                del feature_attributes[old_field_name]
-
+        feature = rename_field_in_feature(feature=feature, old_field_name=old_field_name, new_field_name=new_field_name)
+        geolayer["features"][i_feat] = feature
 
     return geolayer
