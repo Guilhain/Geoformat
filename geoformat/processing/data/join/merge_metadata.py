@@ -151,3 +151,9 @@ def merge_metadata(
                 metadata_merged['geometry_ref'] = copy.deepcopy(metadata_b['geometry_ref'])
 
     return {'metadata': metadata_merged, 'fields_correspondance': rename_field_correspondance}
+
+
+def merge_feature(feature_a, feature_b, merge_metadata=None, fields_correspondance=None):
+    """
+    """
+    pass

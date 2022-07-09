@@ -16,6 +16,9 @@ path_not_valid_file_exists_overwrite_is_false = "path : {path} exists."
 field_missing = "field : {field_name} does not exists in geolayer"
 field_exists = "{field_name} still exists"
 
+# geolayer
+geolayer_attributes_missing = "there is no attributes data in {geolayer_name} geolayer"
+
 # values
 
 # non unique value
