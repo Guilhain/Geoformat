@@ -229,6 +229,12 @@ from geoformat.index.geometry.grid import (
     grid_index_to_geolayer
 )
 
+from geoformat.manipulation.feature_manipulation import (
+    rename_field_in_feature,
+    drop_field_in_feature,
+    drop_field_that_not_exists_in_feature
+)
+
 from geoformat.manipulation.geolayer_manipulation import (
     delete_feature,
     drop_field,
@@ -359,6 +365,8 @@ __all__ = (
         # index.geometry.grid
         [bbox_to_g_id, point_to_g_id, g_id_to_bbox, g_id_to_point, g_id_neighbor_in_grid_index, create_grid_index,
      grid_index_to_geolayer] +
+        # manipulation.feature_manipulation
+        [rename_field_in_feature, drop_field_in_feature, drop_field_that_not_exists_in_feature] +
         # manipulation.geolayer_manipulation
         [delete_feature, drop_field, rename_field] +
         # manipulation.metadata_manipulation
