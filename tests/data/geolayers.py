@@ -7,7 +7,8 @@ from tests.data.metadata import (
     metadata_fr_dept_geometry_only,
     metadata_paris_velib,
     metadata_attributes_to_force_in_str,
-    metadata_attributes_only
+    metadata_attributes_only,
+    metadata_fr_dept_population
 )
 
 from tests.data.fields_metadata import (
@@ -37,6 +38,10 @@ from tests.data.features import (
     feature_dpt_data_and_geometry_b,
     feature_dpt_data_and_geometry_c,
     feature_dpt_data_and_geometry_d,
+    feature_dpt_population_a,
+    feature_dpt_population_b,
+    feature_dpt_population_c,
+    feature_dpt_population_d,
     feature_dpt_data_and_geometry_a_serialized,
     feature_dpt_data_and_geometry_b_serialized,
     feature_dpt_data_and_geometry_c_serialized,
@@ -17499,16 +17504,7 @@ geolayer_fr_dept_data_only = {
 }
 
 geolayer_fr_dept_population = {
-    "metadata": {
-        "name": "dept_population",
-        "fields": {
-            "CODE_DEPT": {"type": "String", "width": 2, "index": 0},
-            "INSEE_REG": {"type": "String", "width": 2, "index": 1},
-            "POPULATION": {"type": "Integer", "index": 2},
-            "AREA": {"type": "Real", "width": 7, "precision": 2, "index": 3},
-            "DENSITY": {"type": "Real", "width": 7, "precision": 2, "index": 4},
-        },
-    },
+    "metadata": metadata_fr_dept_population,
     "features": {
         0: {
             "attributes": {
@@ -17600,15 +17596,7 @@ geolayer_fr_dept_population = {
                 "DENSITY": 64.38,
             }
         },
-        10: {
-            "attributes": {
-                "CODE_DEPT": "53",
-                "INSEE_REG": "52",
-                "POPULATION": 307445,
-                "AREA": 5208.37,
-                "DENSITY": 59.03,
-            }
-        },
+        10: feature_dpt_population_a,
         11: {
             "attributes": {
                 "CODE_DEPT": "78",
@@ -17699,15 +17687,7 @@ geolayer_fr_dept_population = {
                 "DENSITY": 58.56,
             }
         },
-        21: {
-            "attributes": {
-                "CODE_DEPT": "02",
-                "INSEE_REG": "32",
-                "POPULATION": 534490,
-                "AREA": 7418.97,
-                "DENSITY": 72.04,
-            }
-        },
+        21: feature_dpt_population_b,
         22: {
             "attributes": {
                 "CODE_DEPT": "64",
@@ -17969,15 +17949,7 @@ geolayer_fr_dept_population = {
                 "DENSITY": 90.83,
             }
         },
-        51: {
-            "attributes": {
-                "CODE_DEPT": "56",
-                "INSEE_REG": "53",
-                "POPULATION": 750863,
-                "AREA": 6864.07,
-                "DENSITY": 109.39,
-            }
-        },
+        51: feature_dpt_population_d,
         52: {
             "attributes": {
                 "CODE_DEPT": "2A",
@@ -18122,15 +18094,7 @@ geolayer_fr_dept_population = {
                 "DENSITY": 139.9,
             }
         },
-        68: {
-            "attributes": {
-                "CODE_DEPT": "95",
-                "INSEE_REG": "11",
-                "POPULATION": 1228618,
-                "AREA": 1254.18,
-                "DENSITY": 979.62,
-            }
-        },
+        68: feature_dpt_population_c,
         69: {
             "attributes": {
                 "CODE_DEPT": "58",

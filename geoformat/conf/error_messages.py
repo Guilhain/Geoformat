@@ -29,7 +29,10 @@ geometry_format_not_exists = "geometry format does not exists you must choose be
 
 # metadata
 metadata_fields_not_same = "metadata fields must be identical"
+metadata_geometry_ref_not_found = "there is no geometry referenced in metadata"
+metadata_geometry_ref_type_not_match = "geometry type is not compatible with metadata"
 metadata_geometry_crs = "crs must be identical"
 
 # variable
 variable_wrong_formatting = 'variable {variable_name} not well formatted please refer to the documentation'
+variable_input_value_error = 'variable {variable_name} input error (see documentation)'

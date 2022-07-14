@@ -23,6 +23,17 @@ metadata_fr_dept_geometry_only = {
     },
 }
 
+metadata_fr_dept_population = {
+        "name": "dept_population",
+        "fields": {
+            "CODE_DEPT": {"type": "String", "width": 2, "index": 0},
+            "INSEE_REG": {"type": "String", "width": 2, "index": 1},
+            "POPULATION": {"type": "Integer", "index": 2},
+            "AREA": {"type": "Real", "width": 7, "precision": 2, "index": 3},
+            "DENSITY": {"type": "Real", "width": 7, "precision": 2, "index": 4},
+        },
+    }
+
 metadata_paris_velib = {
     "name": "geolayer_paris_velib",
     "fields": {

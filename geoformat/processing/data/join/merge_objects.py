@@ -1,19 +1,26 @@
 import copy
-from geoformat.manipulation.metadata_manipulation import (
-    drop_field_that_not_exists_in_metadata,
-    rename_field_in_metadata
+
+from geoformat.conf.error_messages import (
+    variable_wrong_formatting,
+    field_exists,
+    metadata_geometry_ref_not_found,
+    metadata_geometry_ref_type_not_match,
+    variable_input_value_error
 )
 from geoformat.conf.format_data import (
     value_to_iterable_value
 )
-
-from geoformat.conf.error_messages import (
-    variable_wrong_formatting,
-    field_exists
+from geoformat.manipulation.feature_manipulation import (
+    rename_field_in_feature,
+    drop_field_that_not_exists_in_feature
+)
+from geoformat.manipulation.metadata_manipulation import (
+    drop_field_that_not_exists_in_metadata,
+    rename_field_in_metadata
 )
 
 
-def _merge_metadata_rename_field(metadata, metadata_name, field_to_rename_dict,  rename_field_correspondance):
+def _merge_metadata_rename_field(metadata, metadata_name, field_to_rename_dict, rename_field_correspondance):
     """
     function build for merge_metadata
     """
@@ -31,13 +38,13 @@ def _merge_metadata_rename_field(metadata, metadata_name, field_to_rename_dict, 
 
 
 def merge_metadata(
-    metadata_a,
-    metadata_b,
-    geolayer_name,
-    field_name_filter_a=None,
-    field_name_filter_b=None,
-    geometry_ref='metadata_a',
-    rename_geolayer_field='auto',
+        metadata_a,
+        metadata_b,
+        geolayer_name,
+        field_name_filter_a=None,
+        field_name_filter_b=None,
+        geometry_ref='metadata_a',
+        rename_geolayer_field='auto',
 ):
     """
     When a join is performed between two geolayers : it results a new geolayer whose attribute component is the result
@@ -153,7 +160,112 @@ def merge_metadata(
     return {'metadata': metadata_merged, 'fields_correspondance': rename_field_correspondance}
 
 
-def merge_feature(feature_a, feature_b, merge_metadata=None, fields_correspondance=None):
+def merge_feature(
+    feature_a,
+    feature_b,
+    merge_metadata=None,
+    field_name_filter_a=None,
+    field_name_filter_b=None,
+    rename_fields_a=None,
+    rename_fields_b=None,
+    geometry_ref='feature_a'
+):
     """
+    Merge two features in one new feature.
+
+    :param feature_a: first feature to merge
+    :param feature_b: second feature to merge
+    :param merge_metadata: if we want add a constraint metadata to merge. Warning : here metadata are not updated by
+    feature that we want to merge. It is a constraint to check if the new feature will be compatible with given metadata
+    :param field_name_filter_a:  field name filter for feature_a
+    :param field_name_filter_b:  field name filter for feature_b
+    :param rename_fields_a: rename field mapping for feature_a
+    :param rename_fields_b: rename field mapping for feature_b
+    :param geometry_ref: feature that keep geometry references (default value : feature_a)
+    :return: merged result of feature_a and feature_bgeo
     """
-    pass
+    feature_a = copy.deepcopy(feature_a)
+    feature_b = copy.deepcopy(feature_b)
+
+    # delete useless field
+    if field_name_filter_a:
+        feature_a = drop_field_that_not_exists_in_feature(
+            feature=feature_a,
+            not_deleting_field_name_or_field_name_list=field_name_filter_a
+        )
+    if field_name_filter_b:
+        feature_b = drop_field_that_not_exists_in_feature(
+            feature=feature_b,
+            not_deleting_field_name_or_field_name_list=field_name_filter_b
+        )
+
+    # rename fields
+    if rename_fields_a:
+        for old_field_name, new_field_name in rename_fields_a.items():
+            feature_a = rename_field_in_feature(
+                feature=feature_a,
+                old_field_name=old_field_name,
+                new_field_name=new_field_name
+            )
+
+    if rename_fields_b:
+        for old_field_name, new_field_name in rename_fields_b.items():
+            feature_b = rename_field_in_feature(
+                feature=feature_b,
+                old_field_name=old_field_name,
+                new_field_name=new_field_name
+            )
+
+    # check there is no field_name collision between feature
+    feature_field_name_collision = set(feature_a.get('attributes', {}).keys()).intersection(set(feature_b.get('attributes', {}).keys()))
+    if len(feature_field_name_collision) > 0:
+        error_message_list = []
+        for field_name in feature_field_name_collision:
+            error_message_list.append(field_exists.format(field_name=field_name))
+        raise Exception('/n'.join(error_message_list))
+
+    # write attributes
+    output_feature = {}
+    feature_attributes_list = []
+    if feature_a_attributes := feature_a.get('attributes'):
+        feature_attributes_list.append(feature_a_attributes)
+    if feature_b_attributes := feature_b.get('attributes'):
+        feature_attributes_list.append(feature_b_attributes)
+
+    # if merge metadata we check fields and keep only matching fields
+    if merge_metadata:
+        if fields_metadata := merge_metadata.get('fields'):
+            for field_name, field_metadata in fields_metadata.items():
+                for feature_attributes in feature_attributes_list:
+                    if field_name in feature_attributes:
+                        if 'attributes' not in output_feature:
+                            output_feature['attributes'] = {}
+                        output_feature['attributes'][field_name] = feature_attributes[field_name]
+
+    else:
+        for feature_attributes in feature_attributes_list:
+            for field_name, field_value in feature_attributes.items():
+                if 'attributes' not in output_feature:
+                    output_feature['attributes'] = {}
+                output_feature['attributes'][field_name] = field_value
+
+    # write geometry
+    if geometry_ref == 'feature_a':
+        output_feature_geometry = feature_a.get('geometry')
+    elif geometry_ref == 'feature_b':
+        output_feature_geometry = feature_b.get('geometry')
+    else:
+        raise Exception(variable_input_value_error.format(variable_name='geometry_ref'))
+
+    # add geometry to feature
+    if output_feature_geometry is not None:
+        if merge_metadata:
+            if metadata_geometry :=merge_metadata.get('geometry_ref'):
+                if output_feature_geometry['type'] not in metadata_geometry['type']:
+                    raise Exception(metadata_geometry_ref_type_not_match)
+            else:
+                raise Exception(metadata_geometry_ref_not_found)
+
+        output_feature['geometry'] = output_feature_geometry
+
+    return output_feature

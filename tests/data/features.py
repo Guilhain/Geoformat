@@ -164,6 +164,43 @@ feature_dpt_data_only_b = {"attributes": {"CODE_DEPT": "02", "NOM_DEPT": "AISNE"
 feature_dpt_data_only_c = {"attributes": {"CODE_DEPT": "95", "NOM_DEPT": "VAL-D'OISE"}}
 feature_dpt_data_only_d = {"attributes": {"CODE_DEPT": "56", "NOM_DEPT": "MORBIHAN"}}
 
+feature_dpt_population_a = {
+            "attributes": {
+                "CODE_DEPT": "53",
+                "INSEE_REG": "52",
+                "POPULATION": 307445,
+                "AREA": 5208.37,
+                "DENSITY": 59.03,
+            }
+        }
+feature_dpt_population_b = {
+            "attributes": {
+                "CODE_DEPT": "02",
+                "INSEE_REG": "32",
+                "POPULATION": 534490,
+                "AREA": 7418.97,
+                "DENSITY": 72.04,
+            }
+        }
+feature_dpt_population_c = {
+            "attributes": {
+                "CODE_DEPT": "95",
+                "INSEE_REG": "11",
+                "POPULATION": 1228618,
+                "AREA": 1254.18,
+                "DENSITY": 979.62,
+            }
+        }
+feature_dpt_population_d = {
+            "attributes": {
+                "CODE_DEPT": "56",
+                "INSEE_REG": "53",
+                "POPULATION": 750863,
+                "AREA": 6864.07,
+                "DENSITY": 109.39,
+            }
+        }
+
 feature_dpt_geometry_only_a = {
             "geometry": {
                 "type": "Polygon",
