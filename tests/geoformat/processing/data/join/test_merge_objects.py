@@ -17,8 +17,8 @@ from geoformat.processing.data.join.merge_objects import (
 from tests.data.metadata import (
     metadata_fr_dept_data_and_geometry,
     metadata_fr_dept_data_only,
-    metadata_fr_dept_geometry_only,
     metadata_fr_dept_population,
+    metadata_fr_dept_population_geometry
 )
 
 from tests.data.features import (
@@ -26,6 +26,7 @@ from tests.data.features import (
     feature_dpt_geometry_only_a,
     feature_dpt_data_and_geometry_a,
     feature_dpt_population_a,
+    feature_dpt_population_geometry_a
 )
 
 merge_metadata_parameters = {
@@ -222,6 +223,19 @@ merge_metadata_parameters = {
             "fields_correspondance": {"metadata_b": {"CODE_DEPT": "CODE_DEPT1"}},
         },
     },
+    9: {
+        "metadata_a": metadata_fr_dept_data_and_geometry,
+        "metadata_b": metadata_fr_dept_population,
+        "geolayer_name": "FRANCE_DPT_WITH_POPULATION",
+        "field_name_filter_a": ['CODE_DEPT', 'NOM_DEPT'],
+        "field_name_filter_b": ['POPULATION', 'DENSITY'],
+        "geometry_ref": "metadata_a",
+        "rename_geolayer_field": "auto",
+        "return_value": {
+            "metadata": metadata_fr_dept_population_geometry,
+            "fields_correspondance": {}
+        },
+    },
 }
 
 del feature_dpt_geometry_only_a["geometry"]["bbox"]
@@ -353,6 +367,17 @@ merge_feature_parameters = {
         "rename_fields_b": None,
         "geometry_ref": "feature_c",
         "return_value": variable_input_value_error.format(variable_name='geometry_ref'),
+    },
+    10: {
+        "feature_a": feature_dpt_population_a,
+        "feature_b": feature_dpt_data_only_a,
+        "merge_metadata": metadata_fr_dept_population_geometry,
+        "field_name_filter_a": None,
+        "field_name_filter_b": None,
+        "rename_fields_a": ['POPULATION', 'DENSITY'],
+        "rename_fields_b": ['CODE_DEPT', 'NOM_DEPT'],
+        "geometry_ref": "feature_a",
+        "return_value": feature_dpt_population_geometry_a,
     },
 }
 

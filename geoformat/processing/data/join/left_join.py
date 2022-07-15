@@ -1,7 +1,10 @@
 import copy
 from geoformat.conf.error_messages import geolayer_attributes_missing, field_missing
 from geoformat.index.attributes.hash import create_attribute_index
-from geoformat.processing.data.join.merge_metadata import merge_metadata
+from geoformat.processing.data.join.merge_objects import (
+    merge_metadata,
+    merge_feature
+)
 from geoformat.manipulation.feature_manipulation import rename_field_in_feature
 
 
@@ -66,20 +69,20 @@ def left_join(
         if feature_left_attributes := feature_left.get('attributes'):
             # get left field value
             if on_field_left_value := feature_left_attributes.get(on_field_left):
-                # rename left field value
-                if field_left_rename_mapping := rename_field_correspondance.get('metadata_a'):
-                    for old_field_name, new_field_name in field_left_rename_mapping.items():
-                        feature_left = rename_field_in_feature(feature=feature_left, old_field_name=old_field_name, new_field_name=new_field_name)
-
-        # get join field value
-        if on_field_join_i_feat_list := on_field_join_index['index'].get(on_field_left_value):
-            for geolayer_join_i_feat in on_field_join_i_feat_list:
-                feature_join_feature = dict(geolayer_join['features'][geolayer_join_i_feat])
-                # rename field if necessary
-                for old_field_name, new_field_name in rename_field_correspondance['metadata_b'].items():
-                    feature_join_feature = rename_field_in_feature(feature=feature_join_feature, old_field_name=old_field_name, new_field_name=new_field_name)
-                new_feature = copy.deepcopy(feature_left)
-                new_feature['attributes'].update(feature_join_feature['attributes'])
+                # get join field value
+                if on_field_join_i_feat_list := on_field_join_index['index'].get(on_field_left_value):
+                    for geolayer_join_i_feat in on_field_join_i_feat_list:
+                        feature_join = geolayer_join['features'][geolayer_join_i_feat]
+                        new_feature = merge_feature(
+                            feature_a=feature_left,
+                            feature_b=feature_join,
+                            merge_metadata=output_metadata,
+                            field_name_filter_a=field_name_filter_a,
+                            field_name_filter_b=field_name_filter_b,
+                            rename_fields_a=rename_field_correspondance.get('metadata_a'),
+                            rename_fields_b=rename_field_correspondance.get('metadata_b'),
+                            geometry_ref='feature_a'
+                        )
         else:
             new_feature = copy.deepcopy(feature_left)
 

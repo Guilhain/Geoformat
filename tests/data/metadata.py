@@ -34,6 +34,17 @@ metadata_fr_dept_population = {
         },
     }
 
+metadata_fr_dept_population_geometry = {
+        "name": "FRANCE_DPT_WITH_POPULATION",
+        "fields": {
+            "CODE_DEPT": {"type": "String", "width": 2, "index": 0},
+            "NOM_DEPT": {"type": "String", "width": 23, "index": 1},
+            "POPULATION": {"type": "Integer", "index": 2},
+            "DENSITY": {"type": "Real", "width": 7, "precision": 2, "index": 3},
+        },
+        "geometry_ref": {"type": {"Polygon", "MultiPolygon"}, "crs": 2154},
+    }
+
 metadata_paris_velib = {
     "name": "geolayer_paris_velib",
     "fields": {
