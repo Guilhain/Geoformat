@@ -1,4 +1,4 @@
-from geoformat.processing.data.join.left_join import left_join
+from geoformat.processing.data.join.join import left_join
 
 from test_all import test_function
 
@@ -16,7 +16,7 @@ left_join_parameters = {
         "geolayer_join": geolayer_fr_dept_population,
         "on_field_left": 'CODE_DEPT',
         "on_field_join": 'CODE_DEPT',
-        "out_geolayer_name": None,
+        "output_geolayer_name": None,
         "field_name_filter_a": None,
         "field_name_filter_b": None,
         "rename_geolayer_field": 'auto',
@@ -27,7 +27,7 @@ left_join_parameters = {
         "geolayer_join": geolayer_fr_dept_population,
         "on_field_left": 'CODE_DEPT',
         "on_field_join": 'CODE_DEPT',
-        "out_geolayer_name": "FRANCE_DPT_WITH_POPULATION",
+        "output_geolayer_name": "FRANCE_DPT_WITH_POPULATION",
         "field_name_filter_a": None,
         "field_name_filter_b": None,
         "rename_geolayer_field": 'auto',
@@ -38,7 +38,7 @@ left_join_parameters = {
         "geolayer_join": geolayer_fr_dept_population,
         "on_field_left": 'CODE_DEPT',
         "on_field_join": 'CODE_DEPT',
-        "out_geolayer_name": "FRANCE_DPT_WITH_POPULATION",
+        "output_geolayer_name": "FRANCE_DPT_WITH_POPULATION",
         "field_name_filter_a": ['CODE_DEPT', 'NOM_DEPT'],
         "field_name_filter_b": ['POPULATION', 'DENSITY'],
         "rename_geolayer_field": 'auto',
@@ -49,7 +49,7 @@ left_join_parameters = {
         "geolayer_join": geolayer_fr_dept_population,
         "on_field_left": 'CODE_DEPT',
         "on_field_join": 'CODE_DEPT',
-        "out_geolayer_name": "FRANCE_DPT_WITH_POPULATION",
+        "output_geolayer_name": "FRANCE_DPT_WITH_POPULATION",
         "field_name_filter_a": ['CODE_DEPT', 'NOM_DEPT'],
         "field_name_filter_b": ['POPULATION', 'DENSITY'],
         "rename_geolayer_field": 'auto',
