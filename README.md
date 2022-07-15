@@ -2,8 +2,8 @@
 
 ## Introduction
 
-Geoformat is GDAL / OGR  overlayer wiht MIT licence.
-The library aim is to simplify loading and OGR 'DataSource' and 'Layer' manipulations.
+Geoformat is geopsatial library.
+The library aim is to simplify loading data and manipulations.
 Until now this library is in Alpha mode. This means that for the moment the structure of this library is not
 full oriented object compatible.
 
@@ -13,6 +13,74 @@ full oriented object compatible.
 ```sh
 $ pip install geoformat
 ```
+
+## Geolayer structure
+Geolayer is the equivalent of an attribute table.
+It stores entities that (see below) contain attribute data and/or geographic information.
+
+For the moment a geolayer is a python dictionary. 
+Some developments are underway to make it a python object easier to manipulate.
+
+## How is organised a geolayer 
+
+![Strucutre of Geoformat](https://framagit.org/Guilhain/Geoformat/raw/geometry_translator/images/geoformat.png)
+
+
+### Geolayer metadata
+
+'metadata' key in geolayer root structure is used to inform the structure of the geolayer.
+
+If geolayer contains attribute data "fields" key must be filled in.
+If geolayer contains geometries data "geometry_ref" key must be filled in.
+
+
+### Field type
+
+Each field in geolayer must be filed in "metadata" => "fields" structure.
+
+Is informed : 
+    - field name
+        - field type (mandatory)
+        - field width (if necessary)
+        - field precision (if necessary)
+        - field index (optional)
+        
+        | type          | width    | precision | index    |
+        +===============+==========+===========+==========+
+        | 'Integer'     | None     | None      | Optional |
+        | 'IntegerList' | None     | None      | Optional |
+        | 'Real'        | Required | Required  | Optional |
+        | 'RealList'    | Required | Required  | Optional |
+        | 'String'      | Required | None      | Optional |
+        | 'StringList'  | Required | None      | Optional |
+        | 'Binary'      | None     | None      | Optional |
+        | 'Date'        | None     | None      | Optional |
+        | 'Time'        | None     | None      | Optional |
+        | 'DateTime'    | None     | None      | Optional |
+        | 'Boolean'     | None     | None      | Optional |
+
+### Geometry type
+
+Each geometrie in geolayer must be filed in "metadata" => "geometry_ref" structure.
+
+Is informed 
+    - type : each geometries type code present in geolayer (see table below)
+    - crs :  coordinate reference systeme in WKT format or EPSG
+
+List of valid geometries : 
+
+| Code | Name               |
+|------|--------------------|
+| 0    | Unknown            |
+| 1    | Point              |
+| 2    | LineString         |
+| 3    | Polygon            |
+| 4    | MultiPoint         |
+| 5    | MultiLinestring    |
+| 6    | MultiPolygon       |
+| 7    | GeometryCollection |
+| 100  | None               |
+
 
 ## Feature structure
 
@@ -52,68 +120,43 @@ There are seven types of geometries that we can group into 3 categories.
 |----------------------|-----------------------------------------------------------------------------------------------------------------------------------|-----------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | *GeometryCollection* | ![GeometryCollection](https://framagit.org/Guilhain/Geoformat/raw/geometry_translator/images/51px-SFA_GeometryCollection.svg.png) | a mix of all examples above |  <pre lang="python">{<br>  "type": 'GeometryCollection',<br>  "geometries": [<br>    {<br>      "type": "Point",<br>      "coordinates": [-115.81, 37.24],<br>      'bbox': (-115.81, 37.24, -115.81, 37.24)<br>    },<br>    {<br>      "type": "LineString",<br>      "coordinates": [[8.919, 44.4074], [8.923, 44.4075]],<br>      'bbox': (8.919, 44.4074, 8.923, 44.4075)<br>    },<br>    {<br>      "type": "Polygon",<br>      "coordinates": [[[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]], [[-5.21, 23.51], [15.21, -10.81], [-20.51, 1.51], [-5.21, 23.51]]],<br>      'bbox': (-120.43, -20.28, 23.194, 57.322)<br>    }, <br>    {<br>      'type': 'MultiPoint',<br>      'coordinates': [[-155.52, 19.61], [-156.22, 20.74], [-157.97, 21.46]],<br>      'bbox': (-157.97, 19.61, -155.52, 21.46)<br>    },<br>    {<br>      "type": 'MultiLineString',<br>      "coordinates": [[[3.75, 9.25], [-130.95, 1.52]], [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]]],<br>      'bbox': (-130.95, -34.25, 23.15, 77.95)<br>    },<br>    {<br>      'type': 'MultiPolygon', <br>      'coordinates': [[[[3.78, 9.28], [-130.91, 1.52], [35.12, 72.234], [3.78, 9.28]]], [[[23.18, -34.29], [-1.31, -4.61], [3.41, 77.91], [23.18, -34.29]]]],<br>      'bbox': (-130.91, -34.29, 35.12, 77.91)<br>    }<br>  ],<br>  'bbox': (-157.97, -34.29, 35.12, 77.95)<br>}</pre> |
 
+## Drivers
 
-## Geolayer structure
+Driver are usefull for reading and writing data in a geospatial standard like Esri Shapefile, Geojson, Postgres/Postig, csv ...
 
-![Strucutre of Geoformat](https://framagit.org/Guilhain/Geoformat/raw/geometry_translator/images/geoformat.png)
+Geoformat is progressively integrating its own drivers but it is possible to use the GDAL/OGR library drivers.
 
-## Geolayer metadata
+### Geoformat driver
 
-'metadata' key in geolayer root structure is used to inform the structure of the geolayer.
+| driver             | read | write | read function name  | write function name   |
+|--------------------|------|-------|---------------------|-----------------------|
+| Geojson            | X    | X     | geojson_to_geolayer | geolayer_to_geojson   |
+| Postgres / Postgis | NOK  | X     |                     | geolayer_to_postgres  |
+| CSV                | X    | X     | csv_to_geolayer     | geolayer_to_csv       |
+| esri shapefile     | dev  | dev   |                     |                       |
 
-If geolayer contains attribute data "fields" key must be filled in.
-If geolayer contains geometries data "geometry_ref" key must be filled in.
+
+### OGR GDAL driver
+
+Usefull if you want to work with ESRI SHAPEFILE or MAP INFO FILE or GML you can use this two functions :
+
+| read                   | write                 |
+|------------------------|-----------------------|
+| ogr_layer_to_geolayer  | geolayer_to_ogr_layer |
 
 
-### Field type
+list of maintained drivers :
 
-Each field in geolayer must be filed in "metadata" => "fields" structure.
-
-Is informed : 
-    - field name
-        - field type : you have to give code of field type (see table below)
-        - field width 
-        - field precision
-        - field index
-        
- 
-| Code | Name           |
-|------|----------------|
-| 0    | Integer        |
-| 1    | Boolean        |
-| 2    | Real           |
-| 3    | RealList       |
-| 4    | String         |
-| 5    | StringList     |
-| 6    | WideString     |
-| 7    | WideStringList |
-| 8    | Binary         |
-| 9    | Date           |
-| 10   | DateList       |
-| 11   | DateTime       |
-| 12   | Integer64      |
-| 13   | Integer64List  |
-
-### Geometry type
-
-Each geometrie in geolayer must be filed in "metadata" => "geometry_ref" structure.
-
-Is informed 
-    - type : each geometries type code present in geolayer (see table below)
-    - crs :  coordinate reference systeme in WKT format or EPSG
-
-| Code | Name               |
-|------|--------------------|
-| 0    | Unknown            |
-| 1    | Point              |
-| 2    | LineString         |
-| 3    | Polygon            |
-| 4    | MultiPoint         |
-| 5    | MultiLinestring    |
-| 6    | MultiPolygon       |
-| 7    | GeometryCollection |
-| 100  | None               |
-
+| driver_name      |
+|------------------|
+| "ESRI SHAPEFILE" |  
+| "MAPINFO FILE"   |
+| "POSTGRESQL"     |
+| "GML"            |
+| "KML"            |           
+| "XLSX"           |          
+| "CSV"            |         
+| "GEOJSON"        |        
 
 ## Examples 
 
@@ -224,31 +267,6 @@ geolayer = geoformat.ogr_layer_to_geolayer(gares_shp_path)
 
 geolayer = geoformat.reproject_geolayer(geolayer, out_crs=4326)
 
-geoformat.geolayer_to_ogr_layer(geolayer, gares_geojson_path, 'GEOJSON')
+geoformat.geolayer_to_geojson(geolayer, gares_geojson_path)
 
 ```
-
-### Write a container in OGR compatible dataSource
-
-Like geolayer you can write a geoformat container in a folder or a GRG compatible datasource.
-Here we have a geocontainer with a lot of layers and we want to save all of this in an other folder (but it can be also a 'POSTGRESQL' database).
-
-```py
-import geoformat
-
-# INPUT
-commune_path = 'data/FRANCE_IGN/COMMUNE_2016_MPO_L93.shp'
-gare_path = 'data/FRANCE_IGN/GARES_PT_L93.shp'
-
-# OUTPUT
-output_folder = 'data/'
-
-layer_list = [commune_path, gare_path]
-
-geocontainer = geoformat.ogr_layers_to_geocontainer(layer_list)
-
-geoformat.geocontainer_to_ogr_data_source(geocontainer, output_folder, 'kml')
-
-```
-
-
