@@ -17,6 +17,8 @@ from geoformat.conf.driver_variable import (
     OGR_FORMAT_CSV,
     OGR_FORMAT_GEOJSON,
     OGR_FORMAT_POSTGRESQL,
+    OGR_FORMAT_MAPINFO,
+    OGR_FORMAT_GML,
     field_driver_uncompatibility
 )
 from geoformat.conf.geometry_variable import (
@@ -929,3 +931,30 @@ def verify_geom_compatibility(driver_name, metadata_geometry_type):
 
     if driver_name.upper() == OGR_FORMAT_CSV:
         return 100
+
+    if driver_name.upper() == OGR_FORMAT_GML:
+        if len(set_geometry_type) == 1:
+            return geoformat_geom_type_to_ogr_geom_type(geoformat_geom_type=metadata_geometry_type[0])
+        else:
+            raise Exception('mixed geometry type in geolayer. driver {driver_name} only accept on type of geometry.'
+                            ' You can use multi_geometry_to_single_geometry_geolayer to only work with single geometry '
+                            'use'.format(driver_name=OGR_FORMAT_GML))
+
+    if driver_name.upper() == OGR_FORMAT_MAPINFO:
+
+        # POLYGON
+        set_polygon = {'POLYGON', 'MULTIPOLYGON'}
+        if len(set_geometry_type) <= 3 and len(set_geometry_type.difference(set_polygon)) == 0:
+            return 3
+        # LINESTRING
+        set_linestring = {'LINESTRING', 'MULTILINESTRING'}
+        if len(set_geometry_type) <= 3 and len(set_geometry_type.difference(set_linestring)) == 0:
+            return 2
+        # POINT
+        set_point = {'POINT', 'MULTIPOINT'}
+        if len(set_geometry_type) <= 3 and len(set_geometry_type.difference(set_point)) == 0:
+            return 1
+
+        # NO GEOMETRY
+        if len(set_geometry_type) == 1 and 'NO GEOMETRY' in set_geometry_type:
+            return 100
