@@ -255,6 +255,15 @@ from geoformat.obj.geometry import (
     len_coordinates_in_geometry
 )
 
+from geoformat.processing.data.join.join import (
+    left_join
+)
+
+from geoformat.processing.data.join.merge_objects import (
+    merge_metadata,
+    merge_feature
+)
+
 from geoformat.processing.data.clauses import (
     clause_where,
     clause_group_by,
@@ -376,6 +385,10 @@ __all__ = (
         [get_geocontainer_extent] +
         # obj.geometry
         [len_coordinates, len_coordinates_in_geometry] +
+        # processing.data.join.join
+        [left_join] +
+        # processing.data.join.merge_objects
+        [merge_metadata, merge_feature] +
         # processing.data.clauses
         [clause_where, clause_group_by, clause_order_by] +
         # processing.data.fields_statistics

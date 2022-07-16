@@ -126,28 +126,36 @@ def left_join(
     # loop on each features and make join
     output_geolayer_i_feat = 0
     for i_feat, feature_left in geolayer_left["features"].items():
+        feature_join_list = []
         if feature_left_attributes := feature_left.get('attributes'):
             # get left field value
             if on_field_left_value := feature_left_attributes.get(on_field_left):
                 # get join field value
                 if on_field_join_i_feat_list := on_field_join_index['index'].get(on_field_left_value):
                     for geolayer_join_i_feat in on_field_join_i_feat_list:
-                        feature_join = geolayer_join['features'][geolayer_join_i_feat]
-                        new_feature = merge_feature(
-                            feature_a=feature_left,
-                            feature_b=feature_join,
-                            merge_metadata=output_metadata,
-                            field_name_filter_a=field_name_filter_a,
-                            field_name_filter_b=field_name_filter_b,
-                            rename_fields_a=rename_field_correspondance.get('metadata_a'),
-                            rename_fields_b=rename_field_correspondance.get('metadata_b'),
-                            geometry_ref='feature_a'
-                        )
-        else:
-            new_feature = copy.deepcopy(feature_left)
+                        feature_join_list.append(geolayer_join['features'][geolayer_join_i_feat])
+                # if not we create an empty feature
+                else:
+                    feature_join_list.append({})
 
-        output_geolayer["features"][output_geolayer_i_feat] = new_feature
-        output_geolayer_i_feat += 1
+        else:
+            feature_join_list.append({})
+
+        # merge feature_left with feature_join and add to output_geolayer
+        for feature_join in feature_join_list:
+            new_feature = merge_feature(
+                feature_a=feature_left,
+                feature_b=feature_join,
+                merge_metadata=output_metadata,
+                field_name_filter_a=field_name_filter_a,
+                field_name_filter_b=field_name_filter_b,
+                rename_fields_a=rename_field_correspondance.get('metadata_a'),
+                rename_fields_b=rename_field_correspondance.get('metadata_b'),
+                geometry_ref='feature_a'
+            )
+
+            output_geolayer["features"][output_geolayer_i_feat] = new_feature
+            output_geolayer_i_feat += 1
 
     return output_geolayer
 
