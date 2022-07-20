@@ -36,3 +36,8 @@ metadata_geometry_crs = "crs must be identical"
 # variable
 variable_wrong_formatting = 'variable {variable_name} not well formatted please refer to the documentation'
 variable_input_value_error = 'variable {variable_name} input error (see documentation)'
+
+# join
+geometry_ref_geolayer = "geometry_ref value must be 'geolayer_a' or 'geolayer_b'"
+geometry_ref_metadata = "geometry_ref value must be 'metadata_a' or 'metadata_b'"
+geometry_ref_feature =  "geometry_ref value must be 'feature_a' or 'feature_b'"

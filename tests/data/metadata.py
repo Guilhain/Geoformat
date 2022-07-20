@@ -45,6 +45,17 @@ metadata_fr_dept_population_geometry = {
         "geometry_ref": {"type": {"Polygon", "MultiPolygon"}, "crs": 2154},
     }
 
+metadata_fr_dept_population_geometry_right = {
+        "name": "fr_dept_data_and_geometry_right_join_fr_dept_population",
+        "fields": {
+            "POPULATION": {"type": "Integer", "index": 0},
+            "DENSITY": {"type": "Real", "width": 7, "precision": 2, "index": 1},
+            "CODE_DEPT": {"type": "String", "width": 2, "index": 2},
+            "NOM_DEPT": {"type": "String", "width": 23, "index": 3},
+        },
+        "geometry_ref": {"type": {"Polygon", "MultiPolygon"}, "crs": 2154},
+    }
+
 metadata_paris_velib = {
     "name": "geolayer_paris_velib",
     "fields": {

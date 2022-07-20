@@ -5,7 +5,8 @@ from geoformat.conf.error_messages import (
     field_exists,
     metadata_geometry_ref_not_found,
     metadata_geometry_ref_type_not_match,
-    variable_input_value_error
+    geometry_ref_metadata,
+    geometry_ref_feature
 )
 from geoformat.conf.format_data import (
     value_to_iterable_value
@@ -154,8 +155,12 @@ def merge_metadata(
 
         # update geometry ref if necessary
         if key == 'geometry_ref':
-            if geometry_ref == 'metadata_b':
+            if geometry_ref == 'metadata_a':
+                pass
+            elif geometry_ref == 'metadata_b':
                 metadata_merged['geometry_ref'] = copy.deepcopy(metadata_b['geometry_ref'])
+            else:
+                raise Exception(geometry_ref_metadata)
 
     return {'metadata': metadata_merged, 'fields_correspondance': rename_field_correspondance}
 
@@ -255,7 +260,7 @@ def merge_feature(
     elif geometry_ref == 'feature_b':
         output_feature_geometry = feature_b.get('geometry')
     else:
-        raise Exception(variable_input_value_error.format(variable_name='geometry_ref'))
+        raise Exception(geometry_ref_feature)
 
     # add geometry to feature
     if output_feature_geometry is not None:

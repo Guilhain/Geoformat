@@ -9,7 +9,8 @@ from tests.data.metadata import (
     metadata_attributes_to_force_in_str,
     metadata_attributes_only,
     metadata_fr_dept_population,
-    metadata_fr_dept_population_geometry
+    metadata_fr_dept_population_geometry,
+    metadata_fr_dept_population_geometry_right
 )
 
 from tests.data.fields_metadata import (
@@ -24273,6 +24274,11 @@ geolayer_fr_dept_population_geometry = {
             },
         },
     },
+}
+
+geolayer_fr_dept_population_geometry_right = {
+    "metadata": metadata_fr_dept_population_geometry_right,
+    "features": copy.deepcopy(geolayer_fr_dept_population_geometry['features']),
 }
 
 geolayer_fields_with_bytes_values = {
