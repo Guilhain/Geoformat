@@ -256,7 +256,10 @@ from geoformat.obj.geometry import (
 )
 
 from geoformat.processing.data.join.join import (
-    left_join
+    join,
+    left_join,
+    right_join,
+    full_join
 )
 
 from geoformat.processing.data.join.merge_objects import (
@@ -386,7 +389,7 @@ __all__ = (
         # obj.geometry
         [len_coordinates, len_coordinates_in_geometry] +
         # processing.data.join.join
-        [left_join] +
+        [join, left_join, right_join, full_join] +
         # processing.data.join.merge_objects
         [merge_metadata, merge_feature] +
         # processing.data.clauses
