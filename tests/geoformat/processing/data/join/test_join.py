@@ -9537,19 +9537,8 @@ def test_all():
 
 if __name__ == "__main__":
     test_all()
-    geolayer = right_join(**{
-        "geolayer_join": geolayer_fr_dept_population,
-        "geolayer_right": geolayer_fr_dept_data_and_geometry,
-        "on_field_right": "CODE_DEPT",
-        "on_field_join": "CODE_DEPT",
-        "output_geolayer_name": "fr_dept_data_and_geometry_right_join_fr_dept_population",
-        "field_name_filter_a": ["POPULATION", "DENSITY"],
-        "field_name_filter_b": ["CODE_DEPT", "NOM_DEPT"],
-        "rename_output_geolayer_field": "auto",
-        "geometry_ref": "geolayer_b"})
 
-    # TODO
-    # ajouter les exceptions aux tests
+
     # from geoformat.driver.postgresql_driver import geolayer_to_postgres
     # geolayer_to_postgres(geolayer=geolayer_dpt_full, host='127.0.0.1', database_name='guilhain', user='redpig', password='Flostib4', port=5433)
     # geolayer_to_postgres(geolayer=geolayer_dpt_full_with_duplicate, host='127.0.0.1', database_name='guilhain', user='redpig', password='Flostib4', port=5433)

@@ -5,6 +5,7 @@ from geoformat.conf.error_messages import (
 )
 from geoformat.index.attributes.hash import create_attribute_index
 from geoformat.processing.data.join.merge_objects import merge_metadata, merge_feature
+from geoformat.processing.data.union import union_geolayer
 
 
 def _check_input_geolayer_data(geolayer_a, geolayer_b, on_field_a, on_field_b):
@@ -253,12 +254,23 @@ def full_join(
     on_field_a,
     on_field_b,
     output_geolayer_name,
-    field_name_filter_a,
-    field_name_filter_b,
+    field_name_filter_a=None,
+    field_name_filter_b=None,
     rename_output_geolayer_field="auto",
     geometry_ref="geolayer_a",
 ):
-    pass
+
+    left_join_geolayer = left_join()
+    join_geolayer = join()
+    right_join_geolayer = right_join()
+
+    geolayer_list = [left_join_geolayer, join_geolayer, right_join_geolayer]
+    output_geolayer = union_geolayer(geolayer_list, geolayer_name=output_geolayer_name)
+
+    return output_geolayer
+
+
+
 
 
 def left_join(
@@ -282,50 +294,22 @@ def left_join(
     on_field_b=on_field_join,
     field_name_filter_a=field_name_filter_a,
     field_name_filter_b=field_name_filter_b,
-    rename_output_geolayer_field="auto",
+    rename_output_geolayer_field=rename_output_geolayer_field,
     geometry_ref=geometry_ref,
     )
 
-    # check if geolayer_join have an attributes index on on_field_join (if not we create it)
-    on_field_join_index = _get_attributes_index(geolayer=geolayer_join, field_name_to_index=on_field_join)
-
-    # loop on each features and make join
-    output_geolayer_i_feat = 0
-    for i_feat, feature_left in geolayer_left["features"].items():
-        feature_join_list = []
-        if feature_left_attributes := feature_left.get("attributes"):
-            # get left field value
-            if on_field_left_value := feature_left_attributes.get(on_field_left):
-                # get join field value
-                if on_field_join_i_feat_list := on_field_join_index["index"].get(
-                    on_field_left_value
-                ):
-                    for geolayer_join_i_feat in on_field_join_i_feat_list:
-                        feature_join_list.append(
-                            geolayer_join["features"][geolayer_join_i_feat]
-                        )
-                # if not we create an empty feature
-                else:
-                    feature_join_list.append({})
-
-        else:
-            feature_join_list.append({})
-
-        # merge feature_left with feature_join and add to output_geolayer
-        for feature_join in feature_join_list:
-            new_feature = merge_feature(
-                feature_a=feature_left,
-                feature_b=feature_join,
-                merge_metadata=output_metadata,
-                field_name_filter_a=field_name_filter_a,
-                field_name_filter_b=field_name_filter_b,
-                rename_fields_a=rename_field_correspondance.get("metadata_a"),
-                rename_fields_b=rename_field_correspondance.get("metadata_b"),
-                geometry_ref="feature_a",
-            )
-
-            output_geolayer["features"][output_geolayer_i_feat] = new_feature
-            output_geolayer_i_feat += 1
+    output_geolayer = _left_right_join(
+        geolayer_left_or_right=geolayer_left,
+        geolayer_join=geolayer_join,
+        on_field_left_or_right=on_field_left,
+        on_field_join=on_field_join,
+        output_metadata=output_metadata,
+        field_name_filter_left_or_right=field_name_filter_a,
+        field_name_filter_join=field_name_filter_b,
+        rename_field_correspondance=rename_field_correspondance,
+        geometry_ref=feature_geometry_ref,
+        output_geolayer=output_geolayer,
+    )
 
     return output_geolayer
 
