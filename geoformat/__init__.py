@@ -238,7 +238,8 @@ from geoformat.manipulation.feature_manipulation import (
 from geoformat.manipulation.geolayer_manipulation import (
     delete_feature,
     drop_field,
-    rename_field
+    rename_field,
+    create_field
 )
 
 from geoformat.manipulation.metadata_manipulation import (
@@ -381,7 +382,7 @@ __all__ = (
         # manipulation.feature_manipulation
         [rename_field_in_feature, drop_field_in_feature, drop_field_that_not_exists_in_feature] +
         # manipulation.geolayer_manipulation
-        [delete_feature, drop_field, rename_field] +
+        [delete_feature, drop_field, rename_field, create_field] +
         # manipulation.metadata_manipulation
         [drop_field_in_metadata, drop_field_that_not_exists_in_metadata,  reorder_metadata_field_index_after_field_drop,
         rename_field_in_metadata, create_field_in_metadata] +
