@@ -1,4 +1,5 @@
 import datetime
+import copy
 
 from geoformat.conversion.feature_conversion import (
     feature_serialize,
@@ -77,17 +78,17 @@ from tests.data.geolayers import (
 
 feature_serialize_parameters = {
     0: {
-        "feature": feature_dpt_data_only_a,
+        "feature": copy.deepcopy(feature_dpt_data_only_a),
         "return_value": {"attributes": str(feature_dpt_data_only_a["attributes"])},
     },
     1: {
-        "feature": feature_dpt_geometry_only_a,
+        "feature": copy.deepcopy(feature_dpt_geometry_only_a),
         "return_value": {
             "geometry": geometry_to_wkb(feature_dpt_geometry_only_a["geometry"])
         },
     },
     2: {
-        "feature": feature_dpt_data_and_geometry_a,
+        "feature": copy.deepcopy(feature_dpt_data_and_geometry_a),
         "return_value": {
             "attributes": str(feature_dpt_data_only_a["attributes"]),
             "geometry": geometry_to_wkb(feature_dpt_geometry_only_a["geometry"]),
@@ -115,7 +116,7 @@ feature_deserialize_parameters = {
             "geometry": geometry_to_wkb(feature_dpt_geometry_only_a["geometry"])
         },
         "bbox": True,
-        "return_value": feature_dpt_geometry_only_a,
+        "return_value": {'geometry': {'type': 'Polygon', 'coordinates': [[[399495.0, 6830885.0], [398130.0, 6822559.0], [400321.0, 6810723.0], [395852.0, 6803336.0], [398626.0, 6784333.0], [400465.0, 6781914.0], [400197.0, 6773697.0], [394099.0, 6773357.0], [390140.0, 6770978.0], [386941.0, 6760260.0], [382932.0, 6754022.0], [389872.0, 6749698.0], [393110.0, 6750366.0], [402067.0, 6747685.0], [404251.0, 6751414.0], [412442.0, 6746090.0], [419671.0, 6744167.0], [429458.0, 6743442.0], [440863.0, 6746201.0], [446732.0, 6745443.0], [446459.0, 6750432.0], [442128.0, 6753611.0], [448124.0, 6758669.0], [447308.0, 6764356.0], [455060.0, 6767070.0], [451057.0, 6776681.0], [459373.0, 6778102.0], [460615.0, 6783387.0], [458409.0, 6789055.0], [466280.0, 6794064.0], [465298.0, 6799724.0], [467628.0, 6811401.0], [473893.0, 6813452.0], [474394.0, 6821359.0], [467262.0, 6822174.0], [466087.0, 6830999.0], [463434.0, 6833996.0], [457920.0, 6827997.0], [451256.0, 6826715.0], [446687.0, 6829012.0], [441174.0, 6828584.0], [437568.0, 6825109.0], [429868.0, 6822252.0], [422197.0, 6821752.0], [414934.0, 6829326.0], [407934.0, 6831360.0], [404267.0, 6828490.0], [399495.0, 6830885.0]]], 'bbox': (382932.0, 6743442.0, 474394.0, 6833996.0)}},
     },
     3: {
         "serialized_feature": {
@@ -135,10 +136,7 @@ feature_deserialize_parameters = {
             "attributes": str(feature_dpt_data_only_a["attributes"]),
         },
         "bbox": True,
-        "return_value": {
-            "attributes": feature_dpt_data_only_a["attributes"],
-            "geometry": feature_dpt_geometry_only_a["geometry"],
-        },
+        "return_value": {'attributes': {'CODE_DEPT': '53', 'NOM_DEPT': 'MAYENNE'}, 'geometry': {'type': 'Polygon', 'coordinates': [[[399495.0, 6830885.0], [398130.0, 6822559.0], [400321.0, 6810723.0], [395852.0, 6803336.0], [398626.0, 6784333.0], [400465.0, 6781914.0], [400197.0, 6773697.0], [394099.0, 6773357.0], [390140.0, 6770978.0], [386941.0, 6760260.0], [382932.0, 6754022.0], [389872.0, 6749698.0], [393110.0, 6750366.0], [402067.0, 6747685.0], [404251.0, 6751414.0], [412442.0, 6746090.0], [419671.0, 6744167.0], [429458.0, 6743442.0], [440863.0, 6746201.0], [446732.0, 6745443.0], [446459.0, 6750432.0], [442128.0, 6753611.0], [448124.0, 6758669.0], [447308.0, 6764356.0], [455060.0, 6767070.0], [451057.0, 6776681.0], [459373.0, 6778102.0], [460615.0, 6783387.0], [458409.0, 6789055.0], [466280.0, 6794064.0], [465298.0, 6799724.0], [467628.0, 6811401.0], [473893.0, 6813452.0], [474394.0, 6821359.0], [467262.0, 6822174.0], [466087.0, 6830999.0], [463434.0, 6833996.0], [457920.0, 6827997.0], [451256.0, 6826715.0], [446687.0, 6829012.0], [441174.0, 6828584.0], [437568.0, 6825109.0], [429868.0, 6822252.0], [422197.0, 6821752.0], [414934.0, 6829326.0], [407934.0, 6831360.0], [404267.0, 6828490.0], [399495.0, 6830885.0]]], 'bbox': (382932.0, 6743442.0, 474394.0, 6833996.0)}}
     },
     5: {
         "serialized_feature": {
@@ -148,39 +146,34 @@ feature_deserialize_parameters = {
         "bbox": False,
         "return_value": {
             "attributes": feature_dpt_data_and_geometry_a["attributes"],
-            "geometry": {
-                "type": feature_dpt_data_and_geometry_a["geometry"]["type"],
-                "coordinates": feature_dpt_data_and_geometry_a["geometry"][
-                    "coordinates"
-                ],
+            "geometry": feature_dpt_data_and_geometry_a["geometry"]
             },
-        },
     },
 }
 
 features_geometry_ref_scan_parameters = {
     0: {
-        "geolayer_or_feature_list": geolayer_fr_dept_geometry_only,
+        "geolayer_or_feature_list": copy.deepcopy(geolayer_fr_dept_geometry_only),
         "extent": False,
         "return_value": {"type": {"Polygon", "MultiPolygon"}, "extent": None},
     },
     1: {
-        "geolayer_or_feature_list": geolayer_fr_dept_data_and_geometry,
+        "geolayer_or_feature_list": copy.deepcopy(geolayer_fr_dept_data_and_geometry),
         "extent": False,
         "return_value": {"type": {"Polygon", "MultiPolygon"}, "extent": None},
     },
     2: {
-        "geolayer_or_feature_list": geolayer_fr_dept_data_only,
+        "geolayer_or_feature_list": copy.deepcopy(geolayer_fr_dept_data_only),
         "extent": False,
         "return_value": {"type": None, "extent": None},
     },
     3: {
-        "geolayer_or_feature_list": feature_list_geometry_only,
+        "geolayer_or_feature_list": copy.deepcopy(feature_list_geometry_only),
         "extent": False,
         "return_value": {"type": {"Polygon", "MultiPolygon"}, "extent": None},
     },
     4: {
-        "geolayer_or_feature_list": feature_list_geometry_only_with_all_geometries,
+        "geolayer_or_feature_list": copy.deepcopy(feature_list_geometry_only_with_all_geometries),
         "extent": False,
         "return_value": {
             "type": {
@@ -196,12 +189,12 @@ features_geometry_ref_scan_parameters = {
         },
     },
     5: {
-        "geolayer_or_feature_list": geolayer_fr_dept_geometry_only,
+        "geolayer_or_feature_list": copy.deepcopy(geolayer_fr_dept_geometry_only),
         "extent": False,
         "return_value": {"type": {"Polygon", "MultiPolygon"}, "extent": None},
     },
     6: {
-        "geolayer_or_feature_list": geolayer_fr_dept_data_and_geometry,
+        "geolayer_or_feature_list": copy.deepcopy(geolayer_fr_dept_data_and_geometry),
         "extent": True,
         "return_value": {
             "type": {"Polygon", "MultiPolygon"},
@@ -209,12 +202,12 @@ features_geometry_ref_scan_parameters = {
         },
     },
     7: {
-        "geolayer_or_feature_list": geolayer_fr_dept_data_only,
+        "geolayer_or_feature_list": copy.deepcopy(geolayer_fr_dept_data_only),
         "extent": True,
         "return_value": {"type": None, "extent": None},
     },
     8: {
-        "geolayer_or_feature_list": feature_list_geometry_only,
+        "geolayer_or_feature_list": copy.deepcopy(feature_list_geometry_only),
         "extent": True,
         "return_value": {
             "type": {"Polygon", "MultiPolygon"},
@@ -222,7 +215,7 @@ features_geometry_ref_scan_parameters = {
         },
     },
     9: {
-        "geolayer_or_feature_list": feature_list_geometry_only_with_all_geometries,
+        "geolayer_or_feature_list": copy.deepcopy(feature_list_geometry_only_with_all_geometries),
         "extent": True,
         "return_value": {
             "type": {
@@ -4285,7 +4278,7 @@ features_fields_type_scan_parameters = {
 
 feature_list_to_geolayer_parameters = {
     0: {
-        "feature_list": feature_list_structure_alpha,
+        "feature_list": copy.deepcopy(feature_list_structure_alpha),
         "geolayer_name": "new_geolayer",
         "field_name_filter": None,
         "force_field_conversion": False,
@@ -4387,7 +4380,7 @@ feature_list_to_geolayer_parameters = {
         },
     },
     1: {
-        "feature_list": feature_list_structure_alpha,
+        "feature_list": copy.deepcopy(feature_list_structure_alpha),
         "geolayer_name": "new_geolayer",
         "field_name_filter": None,
         "force_field_conversion": True,
@@ -4491,7 +4484,7 @@ feature_list_to_geolayer_parameters = {
         },
     },
     2: {
-        "feature_list": feature_list_attribute_only,
+        "feature_list": copy.deepcopy(feature_list_attribute_only),
         "geolayer_name": "attributes_only",
         "field_name_filter": None,
         "force_field_conversion": False,
@@ -4544,7 +4537,7 @@ feature_list_to_geolayer_parameters = {
         },
     },
     3: {
-        "feature_list": feature_list_attribute_only,
+        "feature_list": copy.deepcopy(feature_list_attribute_only),
         "geolayer_name": "attributes_only",
         "field_name_filter": None,
         "force_field_conversion": True,
@@ -4597,7 +4590,7 @@ feature_list_to_geolayer_parameters = {
         },
     },
     4: {
-        "feature_list": feature_list_geometry_only,
+        "feature_list": copy.deepcopy(feature_list_geometry_only),
         "geolayer_name": "geometry_only",
         "field_name_filter": None,
         "force_field_conversion": False,
@@ -4609,15 +4602,15 @@ feature_list_to_geolayer_parameters = {
                 "geometry_ref": {"type": {"Polygon", "MultiPolygon"}},
             },
             "features": {
-                0: feature_list_geometry_only[0],
-                1: feature_list_geometry_only[1],
-                2: feature_list_geometry_only[2],
-                3: feature_list_geometry_only[3],
+                0: copy.deepcopy(feature_list_geometry_only[0]),
+                1: copy.deepcopy(feature_list_geometry_only[1]),
+                2: copy.deepcopy(feature_list_geometry_only[2]),
+                3: copy.deepcopy(feature_list_geometry_only[3]),
             },
         },
     },
     5: {
-        "feature_list": feature_list_geometry_only,
+        "feature_list": copy.deepcopy(feature_list_geometry_only),
         "geolayer_name": "geometry_only",
         "field_name_filter": None,
         "force_field_conversion": False,
@@ -4633,15 +4626,15 @@ feature_list_to_geolayer_parameters = {
                 },
             },
             "features": {
-                0: feature_list_geometry_only[0],
-                1: feature_list_geometry_only[1],
-                2: feature_list_geometry_only[2],
-                3: feature_list_geometry_only[3],
+                0: copy.deepcopy(feature_list_geometry_only[0]),
+                1: copy.deepcopy(feature_list_geometry_only[1]),
+                2: copy.deepcopy(feature_list_geometry_only[2]),
+                3: copy.deepcopy(feature_list_geometry_only[3]),
             },
         },
     },
     6: {
-        "feature_list": feature_list_geometry_only_with_all_geometries,
+        "feature_list": copy.deepcopy(feature_list_geometry_only_with_all_geometries),
         "geolayer_name": "all_geometries",
         "field_name_filter": None,
         "force_field_conversion": False,
@@ -4683,7 +4676,7 @@ feature_list_to_geolayer_parameters = {
         },
     },
     7: {
-        "feature_list": feature_list_geometry_only_with_all_geometries,
+        "feature_list": copy.deepcopy(feature_list_geometry_only_with_all_geometries),
         "geolayer_name": "all_geometries",
         "field_name_filter": "foo",
         "force_field_conversion": True,
@@ -4879,7 +4872,7 @@ feature_list_to_geolayer_parameters = {
         },
     },
     8: {
-        "feature_list": feature_list_geometry_only_with_all_geometries,
+        "feature_list": copy.deepcopy(feature_list_geometry_only_with_all_geometries),
         "geolayer_name": "all_geometries",
         "field_name_filter": "foo",
         "force_field_conversion": True,
@@ -4921,7 +4914,7 @@ feature_list_to_geolayer_parameters = {
         },
     },
     9: {
-        "feature_list": feature_list_data_and_geometry,
+        "feature_list": copy.deepcopy(feature_list_data_and_geometry),
         "geolayer_name": "data_and_geometries",
         "field_name_filter": None,
         "force_field_conversion": False,
@@ -4930,7 +4923,7 @@ feature_list_to_geolayer_parameters = {
         "return_value": feature_list_data_and_geometry_geolayer,
     },
     10: {
-        "feature_list": feature_list_data_and_geometry,
+        "feature_list": copy.deepcopy(feature_list_data_and_geometry),
         "geolayer_name": "data_and_geometries",
         "field_name_filter": None,
         "force_field_conversion": True,
@@ -5193,7 +5186,7 @@ feature_list_to_geolayer_parameters = {
         },
     },
     11: {
-        "feature_list": feature_list_data_and_geometry,
+        "feature_list": copy.deepcopy(feature_list_data_and_geometry),
         "geolayer_name": "data_and_geometries",
         "field_name_filter": ["NOM_DEPT", "CODE_DEPT"],
         "force_field_conversion": True,
@@ -5456,7 +5449,7 @@ feature_list_to_geolayer_parameters = {
         },
     },
     12: {
-        "feature_list": feature_list_data_and_geometry,
+        "feature_list": copy.deepcopy(feature_list_data_and_geometry),
         "geolayer_name": "data_and_geometries",
         "field_name_filter": ["NOM_DEPT"],
         "force_field_conversion": True,
@@ -5716,7 +5709,7 @@ feature_list_to_geolayer_parameters = {
         },
     },
     13: {
-        "feature_list": feature_list_data_and_geometry,
+        "feature_list": copy.deepcopy(feature_list_data_and_geometry),
         "geolayer_name": "data_and_geometries",
         "field_name_filter": "NOM_DEPT",
         "force_field_conversion": True,
@@ -5978,7 +5971,7 @@ feature_list_to_geolayer_parameters = {
         },
     },
     14: {
-        "feature_list": feature_list_data_and_geometry,
+        "feature_list": copy.deepcopy(feature_list_data_and_geometry),
         "geolayer_name": "data_and_geometries",
         "field_name_filter": "NOM_DEPT",
         "force_field_conversion": True,
@@ -6077,7 +6070,7 @@ feature_list_to_geolayer_parameters = {
         },
     },
     15: {
-        "feature_list": feature_list_data_and_geometry,
+        "feature_list": copy.deepcopy(feature_list_data_and_geometry),
         "geolayer_name": "data_and_geometries",
         "field_name_filter": "NOM_DEPT",
         "force_field_conversion": True,
@@ -6137,7 +6130,7 @@ feature_list_to_geolayer_parameters = {
         },
     },
     16: {
-        "feature_list": feature_list_data_and_geometry,
+        "feature_list": copy.deepcopy(feature_list_data_and_geometry),
         "geolayer_name": "data_and_geometries",
         "field_name_filter": None,
         "force_field_conversion": False,
@@ -6149,7 +6142,7 @@ feature_list_to_geolayer_parameters = {
         "return_value": feature_list_data_and_geometry_serialized_geolayer,
     },
     17: {
-        "feature_list": feature_list_bytes_attributes,
+        "feature_list": copy.deepcopy(feature_list_bytes_attributes),
         "geolayer_name": "bytes_values",
         "field_name_filter": None,
         "force_field_conversion": False,
@@ -6161,7 +6154,7 @@ feature_list_to_geolayer_parameters = {
         "return_value": geolayer_fields_with_bytes_values,
     },
     18: {
-        "feature_list": feature_list_bytes_attributes,
+        "feature_list": copy.deepcopy(feature_list_bytes_attributes),
         "geolayer_name": "bytes_values",
         "field_name_filter": None,
         "force_field_conversion": True,
@@ -6176,170 +6169,171 @@ feature_list_to_geolayer_parameters = {
 
 feature_filter_geometry_parameters = {
     0: {
-        "feature": feature_dpt_geometry_only_a,
+        "feature": copy.deepcopy(feature_dpt_geometry_only_a),
         "geometry_type_filter": None,
         "bbox_filter": None,
+        "bbox": False,
         "return_value": feature_dpt_geometry_only_a["geometry"],
     },
     1: {
-        "feature": feature_dpt_geometry_only_a,
+        "feature": copy.deepcopy(feature_dpt_geometry_only_a),
         "geometry_type_filter": "Point",
         "bbox_filter": None,
         "return_value": {},
     },
     2: {
-        "feature": feature_dpt_geometry_only_a,
+        "feature": copy.deepcopy(feature_dpt_geometry_only_a),
         "geometry_type_filter": "MultiPolygon",
         "bbox_filter": None,
         "return_value": {},
     },
     3: {
-        "feature": feature_dpt_geometry_only_a,
+        "feature": copy.deepcopy(feature_dpt_geometry_only_a),
         "geometry_type_filter": "Polygon",
         "bbox_filter": None,
         "return_value": feature_dpt_geometry_only_a["geometry"],
     },
     4: {
-        "feature": feature_dpt_geometry_only_a,
+        "feature": copy.deepcopy(feature_dpt_geometry_only_a),
         "geometry_type_filter": {"MultiPolygon", "Polygon"},
         "bbox_filter": None,
         "return_value": feature_dpt_geometry_only_a["geometry"],
     },
     5: {
-        "feature": feature_dpt_geometry_only_a,
+        "feature": copy.deepcopy(feature_dpt_geometry_only_a),
         "geometry_type_filter": None,
         "bbox_filter": (381932, 6742442, 473394, 6832996),
         "return_value": feature_dpt_geometry_only_a["geometry"],
     },
     6: {
-        "feature": feature_dpt_geometry_only_a,
+        "feature": copy.deepcopy(feature_dpt_geometry_only_a),
         "geometry_type_filter": None,
         "bbox_filter": (-10, -10, 10, 10),
         "return_value": {},
     },
     7: {
-        "feature": feature_dpt_geometry_only_a,
+        "feature": copy.deepcopy(feature_dpt_geometry_only_a),
         "geometry_type_filter": None,
         "bbox_filter": {(-10, -10, 10, 10), (381932, 6742442, 473394, 6832996)},
         "return_value": feature_dpt_geometry_only_a["geometry"],
     },
     8: {
-        "feature": feature_dpt_geometry_only_a,
+        "feature": copy.deepcopy(feature_dpt_geometry_only_a),
         "geometry_type_filter": "Point",
         "bbox_filter": (381932, 6742442, 473394, 6832996),
         "return_value": {},
     },
     9: {
-        "feature": feature_dpt_geometry_only_a,
+        "feature": copy.deepcopy(feature_dpt_geometry_only_a),
         "geometry_type_filter": "MultiPolygon",
         "bbox_filter": (381932, 6742442, 473394, 6832996),
         "return_value": {},
     },
     10: {
-        "feature": feature_dpt_geometry_only_a,
+        "feature": copy.deepcopy(feature_dpt_geometry_only_a),
         "geometry_type_filter": "Polygon",
         "bbox_filter": (381932, 6742442, 473394, 6832996),
         "return_value": feature_dpt_geometry_only_a["geometry"],
     },
     11: {
-        "feature": feature_dpt_geometry_only_a,
+        "feature": copy.deepcopy(feature_dpt_geometry_only_a),
         "geometry_type_filter": "Polygon",
         "bbox_filter": (-10, -10, 10, 10),
         "return_value": {},
     },
     12: {
-        "feature": feature_dpt_geometry_only_a,
+        "feature": copy.deepcopy(feature_dpt_geometry_only_a),
         "geometry_type_filter": {"MultiPolygon", "Polygon"},
         "bbox_filter": {(-10, -10, 10, 10), (381932, 6742442, 473394, 6832996)},
         "return_value": feature_dpt_geometry_only_a["geometry"],
     },
     13: {
-        "feature": feature_dpt_data_and_geometry_a,
+        "feature": copy.deepcopy(feature_dpt_data_and_geometry_a),
         "geometry_type_filter": None,
         "bbox_filter": None,
         "return_value": feature_dpt_geometry_only_a["geometry"],
     },
     14: {
-        "feature": feature_dpt_data_and_geometry_a,
+        "feature": copy.deepcopy(feature_dpt_data_and_geometry_a),
         "geometry_type_filter": "Point",
         "bbox_filter": None,
         "return_value": {},
     },
     15: {
-        "feature": feature_dpt_data_and_geometry_a,
+        "feature": copy.deepcopy(feature_dpt_data_and_geometry_a),
         "geometry_type_filter": "MultiPolygon",
         "bbox_filter": None,
         "return_value": {},
     },
     16: {
-        "feature": feature_dpt_data_and_geometry_a,
+        "feature": copy.deepcopy(feature_dpt_data_and_geometry_a),
         "geometry_type_filter": "Polygon",
         "bbox_filter": None,
         "return_value": feature_dpt_geometry_only_a["geometry"],
     },
     17: {
-        "feature": feature_dpt_data_and_geometry_a,
+        "feature": copy.deepcopy(feature_dpt_data_and_geometry_a),
         "geometry_type_filter": {"MultiPolygon", "Polygon"},
         "bbox_filter": None,
         "return_value": feature_dpt_geometry_only_a["geometry"],
     },
     18: {
-        "feature": feature_dpt_data_and_geometry_a,
+        "feature": copy.deepcopy(feature_dpt_data_and_geometry_a),
         "geometry_type_filter": None,
         "bbox_filter": (381932, 6742442, 473394, 6832996),
         "return_value": feature_dpt_geometry_only_a["geometry"],
     },
     19: {
-        "feature": feature_dpt_data_and_geometry_a,
+        "feature": copy.deepcopy(feature_dpt_data_and_geometry_a),
         "geometry_type_filter": None,
         "bbox_filter": (-10, -10, 10, 10),
         "return_value": {},
     },
     20: {
-        "feature": feature_dpt_data_and_geometry_a,
+        "feature": copy.deepcopy(feature_dpt_data_and_geometry_a),
         "geometry_type_filter": None,
         "bbox_filter": {(-10, -10, 10, 10), (381932, 6742442, 473394, 6832996)},
         "return_value": feature_dpt_geometry_only_a["geometry"],
     },
     21: {
-        "feature": feature_dpt_data_and_geometry_a,
+        "feature": copy.deepcopy(feature_dpt_data_and_geometry_a),
         "geometry_type_filter": "Point",
         "bbox_filter": (381932, 6742442, 473394, 6832996),
         "return_value": {},
     },
     22: {
-        "feature": feature_dpt_data_and_geometry_a,
+        "feature": copy.deepcopy(feature_dpt_data_and_geometry_a),
         "geometry_type_filter": "MultiPolygon",
         "bbox_filter": (381932, 6742442, 473394, 6832996),
         "return_value": {},
     },
     23: {
-        "feature": feature_dpt_data_and_geometry_a,
+        "feature": copy.deepcopy(feature_dpt_data_and_geometry_a),
         "geometry_type_filter": "Polygon",
         "bbox_filter": (381932, 6742442, 473394, 6832996),
         "return_value": feature_dpt_geometry_only_a["geometry"],
     },
     24: {
-        "feature": feature_dpt_data_and_geometry_a,
+        "feature": copy.deepcopy(feature_dpt_data_and_geometry_a),
         "geometry_type_filter": "Polygon",
         "bbox_filter": (-10, -10, 10, 10),
         "return_value": {},
     },
     25: {
-        "feature": feature_dpt_data_and_geometry_a,
+        "feature": copy.deepcopy(feature_dpt_data_and_geometry_a),
         "geometry_type_filter": {"MultiPolygon", "Polygon"},
         "bbox_filter": {(-10, -10, 10, 10), (381932, 6742442, 473394, 6832996)},
         "return_value": feature_dpt_geometry_only_a["geometry"],
     },
     26: {
-        "feature": feature_geometry_only_collection,
+        "feature": copy.deepcopy(feature_geometry_only_collection),
         "geometry_type_filter": None,
         "bbox_filter": None,
         "bbox": False,
         "return_value": feature_geometry_only_collection["geometry"],
     },
     27: {
-        "feature": feature_geometry_only_collection,
+        "feature": copy.deepcopy(feature_geometry_only_collection),
         "geometry_type_filter": None,
         "bbox_filter": None,
         "bbox": True,
@@ -6418,7 +6412,7 @@ feature_filter_geometry_parameters = {
         },
     },
     28: {
-        "feature": feature_geometry_only_collection_with_empty_geometries,
+        "feature": copy.deepcopy(feature_geometry_only_collection_with_empty_geometries),
         "geometry_type_filter": None,
         "bbox_filter": None,
         "bbox": True,
@@ -6464,7 +6458,7 @@ feature_filter_geometry_parameters = {
         },
     },
     29: {
-        "feature": feature_geometry_only_collection_with_empty_geometries,
+        "feature": copy.deepcopy(feature_geometry_only_collection_with_empty_geometries),
         "geometry_type_filter": None,
         "bbox_filter": None,
         "bbox": False,
@@ -6506,14 +6500,14 @@ feature_filter_geometry_parameters = {
         },
     },
     30: {
-        "feature": feature_geometry_only_collection,
+        "feature": copy.deepcopy(feature_geometry_only_collection),
         "geometry_type_filter": "Point",
         "bbox_filter": None,
         "bbox": False,
         "return_value": {"type": "Point", "coordinates": [-115.81, 37.24]},
     },
     31: {
-        "feature": feature_geometry_only_collection_with_empty_geometries,
+        "feature": copy.deepcopy(feature_geometry_only_collection_with_empty_geometries),
         "geometry_type_filter": {"Point", "LineString"},
         "bbox_filter": None,
         "bbox": False,
@@ -6529,14 +6523,14 @@ feature_filter_geometry_parameters = {
         },
     },
     32: {
-        "feature": feature_geometry_only_point_empty,
+        "feature": copy.deepcopy(feature_geometry_only_point_empty),
         "geometry_type_filter": "Point",
         "bbox_filter": (-115.81, 37.24, -115.81, 37.24),
         "bbox": False,
         "return_value": {},
     },
     33: {
-        "feature": feature_geometry_only_point,
+        "feature": copy.deepcopy(feature_geometry_only_point),
         "geometry_type_filter": "Point",
         "bbox_filter": (
             (-115.81, 37.24, -115.81, 37.24),
@@ -6546,7 +6540,7 @@ feature_filter_geometry_parameters = {
         "return_value": {"type": "Point", "coordinates": [-115.81, 37.24]},
     },
     34: {
-        "feature": feature_geometry_only_polygon,
+        "feature": copy.deepcopy(feature_geometry_only_polygon),
         "geometry_type_filter": None,
         "bbox_filter": (
             (-115.81, 37.24, -115.81, 37.24),
@@ -6562,7 +6556,7 @@ feature_filter_geometry_parameters = {
         },
     },
     35: {
-        "feature": feature_geometry_only_collection,
+        "feature": copy.deepcopy(feature_geometry_only_collection),
         "geometry_type_filter": None,
         "bbox_filter": (
             (-115.81, 37.24, -115.81, 37.24),
@@ -6637,57 +6631,57 @@ feature_filter_geometry_parameters = {
 
 feature_filter_attributes_parameters = {
     0: {
-        "feature": feature_dpt_data_only_a,
+        "feature": copy.deepcopy(feature_dpt_data_only_a),
         "field_name_filter": None,
         "return_value": {"CODE_DEPT": "53", "NOM_DEPT": "MAYENNE"},
     },
     1: {
-        "feature": feature_dpt_data_only_a,
+        "feature": copy.deepcopy(feature_dpt_data_only_a),
         "field_name_filter": "CODE_DEPT",
         "return_value": {"CODE_DEPT": "53"},
     },
     2: {
-        "feature": feature_dpt_data_only_a,
+        "feature": copy.deepcopy(feature_dpt_data_only_a),
         "field_name_filter": ["CODE_DEPT"],
         "return_value": {"CODE_DEPT": "53"},
     },
     3: {
-        "feature": feature_dpt_data_only_a,
+        "feature": copy.deepcopy(feature_dpt_data_only_a),
         "field_name_filter": ["foo"],
         "return_value": {},
     },
     4: {
-        "feature": feature_dpt_data_only_a,
+        "feature": copy.deepcopy(feature_dpt_data_only_a),
         "field_name_filter": ["foo", "NOM_DEPT"],
         "return_value": {"NOM_DEPT": "MAYENNE"},
     },
     5: {
-        "feature": feature_dpt_data_and_geometry_a,
+        "feature": copy.deepcopy(feature_dpt_data_and_geometry_a),
         "field_name_filter": None,
         "return_value": {"CODE_DEPT": "53", "NOM_DEPT": "MAYENNE"},
     },
     6: {
-        "feature": feature_dpt_data_and_geometry_a,
+        "feature": copy.deepcopy(feature_dpt_data_and_geometry_a),
         "field_name_filter": "CODE_DEPT",
         "return_value": {"CODE_DEPT": "53"},
     },
     7: {
-        "feature": feature_dpt_data_and_geometry_a,
+        "feature": copy.deepcopy(feature_dpt_data_and_geometry_a),
         "field_name_filter": ["CODE_DEPT"],
         "return_value": {"CODE_DEPT": "53"},
     },
     8: {
-        "feature": feature_dpt_data_and_geometry_a,
+        "feature": copy.deepcopy(feature_dpt_data_and_geometry_a),
         "field_name_filter": ["foo"],
         "return_value": {},
     },
     9: {
-        "feature": feature_dpt_data_and_geometry_a,
+        "feature": copy.deepcopy(feature_dpt_data_and_geometry_a),
         "field_name_filter": ["foo", "NOM_DEPT"],
         "return_value": {"NOM_DEPT": "MAYENNE"},
     },
     10: {
-        "feature": feature_dpt_geometry_only_a,
+        "feature": copy.deepcopy(feature_dpt_geometry_only_a),
         "field_name_filter": ["foo", "NOM_DEPT"],
         "return_value": {},
     },
@@ -6695,7 +6689,7 @@ feature_filter_attributes_parameters = {
 
 feature_filter_parameters = {
     0: {
-        "feature": feature_dpt_data_only_a,
+        "feature": copy.deepcopy(feature_dpt_data_only_a),
         "field_name_filter": ["CODE_DEPT", "NOM_DEPT"],
         "geometry_type_filter": None,
         "bbox_filter": None,
@@ -6703,7 +6697,7 @@ feature_filter_parameters = {
         "return_value": feature_dpt_data_only_a,
     },
     1: {
-        "feature": feature_dpt_data_only_a,
+        "feature": copy.deepcopy(feature_dpt_data_only_a),
         "field_name_filter": ("NOM_DEPT",),
         "geometry_type_filter": None,
         "bbox_filter": None,
@@ -6711,7 +6705,7 @@ feature_filter_parameters = {
         "return_value": {"attributes": {"NOM_DEPT": "MAYENNE"}},
     },
     2: {
-        "feature": feature_dpt_data_only_a,
+        "feature": copy.deepcopy(feature_dpt_data_only_a),
         "field_name_filter": None,
         "geometry_type_filter": "Polygon",
         "bbox_filter": None,
@@ -6719,7 +6713,7 @@ feature_filter_parameters = {
         "return_value": None,
     },
     3: {
-        "feature": feature_dpt_data_only_a,
+        "feature": copy.deepcopy(feature_dpt_data_only_a),
         "field_name_filter": "foo",
         "geometry_type_filter": "Polygon",
         "bbox_filter": None,
@@ -6727,7 +6721,7 @@ feature_filter_parameters = {
         "return_value": None,
     },
     4: {
-        "feature": feature_dpt_data_only_a,
+        "feature": copy.deepcopy(feature_dpt_data_only_a),
         "field_name_filter": ("NOM_DEPT", "foo"),
         "geometry_type_filter": None,
         "bbox_filter": None,
@@ -6735,7 +6729,7 @@ feature_filter_parameters = {
         "return_value": {"attributes": {"NOM_DEPT": "MAYENNE"}},
     },
     5: {
-        "feature": feature_dpt_data_only_a,
+        "feature": copy.deepcopy(feature_dpt_data_only_a),
         "field_name_filter": None,
         "geometry_type_filter": None,
         "bbox_filter": (-10, -10, 10, 10),
@@ -6743,7 +6737,7 @@ feature_filter_parameters = {
         "return_value": None,
     },
     6: {
-        "feature": feature_dpt_data_only_a,
+        "feature": copy.deepcopy(feature_dpt_data_only_a),
         "field_name_filter": ("NOM_DEPT",),
         "geometry_type_filter": "Polygon",
         "bbox_filter": (-10, -10, 10, 10),
@@ -6751,7 +6745,7 @@ feature_filter_parameters = {
         "return_value": None,
     },
     7: {
-        "feature": feature_dpt_data_only_a,
+        "feature": copy.deepcopy(feature_dpt_data_only_a),
         "field_name_filter": ("NOM_DEPT",),
         "geometry_type_filter": "Polygon",
         "bbox_filter": (-10, -10, 10, 10),
@@ -6759,7 +6753,7 @@ feature_filter_parameters = {
         "return_value": None,
     },
     8: {
-        "feature": feature_dpt_geometry_only_a,
+        "feature": copy.deepcopy(feature_dpt_geometry_only_a),
         "field_name_filter": None,
         "geometry_type_filter": "Polygon",
         "bbox_filter": None,
@@ -6767,7 +6761,7 @@ feature_filter_parameters = {
         "return_value": feature_dpt_geometry_only_a,
     },
     9: {
-        "feature": feature_dpt_geometry_only_a,
+        "feature": copy.deepcopy(feature_dpt_geometry_only_a),
         "field_name_filter": None,
         "geometry_type_filter": "Polygon",
         "bbox_filter": (382900, 6743400, 474400, 6834000),
@@ -6775,7 +6769,7 @@ feature_filter_parameters = {
         "return_value": feature_dpt_geometry_only_a,
     },
     10: {
-        "feature": feature_dpt_geometry_only_a,
+        "feature": copy.deepcopy(feature_dpt_geometry_only_a),
         "field_name_filter": None,
         "geometry_type_filter": "Point",
         "bbox_filter": (382900, 6743400, 474400, 6834000),
@@ -6783,7 +6777,7 @@ feature_filter_parameters = {
         "return_value": None,
     },
     11: {
-        "feature": feature_dpt_geometry_only_a,
+        "feature": copy.deepcopy(feature_dpt_geometry_only_a),
         "field_name_filter": None,
         "geometry_type_filter": "MultiPolygon",
         "bbox_filter": (382900, 6743400, 474400, 6834000),
@@ -6791,7 +6785,7 @@ feature_filter_parameters = {
         "return_value": None,
     },
     12: {
-        "feature": feature_dpt_geometry_only_a,
+        "feature": copy.deepcopy(feature_dpt_geometry_only_a),
         "field_name_filter": None,
         "geometry_type_filter": "Polygon",
         "bbox_filter": (-10, -10, 10, 10),
@@ -6799,7 +6793,7 @@ feature_filter_parameters = {
         "return_value": None,
     },
     13: {
-        "feature": feature_dpt_geometry_only_a,
+        "feature": copy.deepcopy(feature_dpt_geometry_only_a),
         "field_name_filter": None,
         "geometry_type_filter": "Polygon",
         "bbox_filter": (-10, -10, 10, 10),
@@ -6807,7 +6801,7 @@ feature_filter_parameters = {
         "return_value": None,
     },
     14: {
-        "feature": feature_dpt_geometry_only_a,
+        "feature": copy.deepcopy(feature_dpt_geometry_only_a),
         "field_name_filter": "foo",
         "geometry_type_filter": "Polygon",
         "bbox_filter": (-10, -10, 10, 10),
@@ -6815,7 +6809,7 @@ feature_filter_parameters = {
         "return_value": None,
     },
     15: {
-        "feature": feature_dpt_geometry_only_a,
+        "feature": copy.deepcopy(feature_dpt_geometry_only_a),
         "field_name_filter": None,
         "geometry_type_filter": None,
         "bbox_filter": [(-10, -10, 10, 10), (382900, 6743400, 474400, 6834000)],
@@ -6823,7 +6817,7 @@ feature_filter_parameters = {
         "return_value": feature_dpt_geometry_only_a,
     },
     16: {
-        "feature": feature_dpt_geometry_only_a,
+        "feature": copy.deepcopy(feature_dpt_geometry_only_a),
         "field_name_filter": "foo",
         "geometry_type_filter": None,
         "bbox_filter": None,
@@ -6831,7 +6825,7 @@ feature_filter_parameters = {
         "return_value": feature_dpt_geometry_only_a,
     },
     17: {
-        "feature": feature_dpt_data_and_geometry_a,
+        "feature": copy.deepcopy(feature_dpt_data_and_geometry_a),
         "field_name_filter": ["foo", "bar"],
         "geometry_type_filter": None,
         "bbox_filter": None,
@@ -6839,7 +6833,7 @@ feature_filter_parameters = {
         "return_value": {"geometry": feature_dpt_data_and_geometry_a["geometry"]},
     },
     18: {
-        "feature": feature_dpt_data_and_geometry_a,
+        "feature": copy.deepcopy(feature_dpt_data_and_geometry_a),
         "field_name_filter": ["foo", "bar", "NOM_DEPT"],
         "geometry_type_filter": None,
         "bbox_filter": None,
@@ -6852,7 +6846,7 @@ feature_filter_parameters = {
         },
     },
     19: {
-        "feature": feature_dpt_data_and_geometry_a,
+        "feature": copy.deepcopy(feature_dpt_data_and_geometry_a),
         "field_name_filter": ["foo", "bar", "NOM_DEPT"],
         "geometry_type_filter": "Polygon",
         "bbox_filter": None,
@@ -6865,7 +6859,7 @@ feature_filter_parameters = {
         },
     },
     20: {
-        "feature": feature_dpt_data_and_geometry_a,
+        "feature": copy.deepcopy(feature_dpt_data_and_geometry_a),
         "field_name_filter": ["foo", "bar", "NOM_DEPT"],
         "geometry_type_filter": "LineString",
         "bbox_filter": None,
@@ -6873,7 +6867,7 @@ feature_filter_parameters = {
         "return_value": None,
     },
     21: {
-        "feature": feature_dpt_data_and_geometry_a,
+        "feature": copy.deepcopy(feature_dpt_data_and_geometry_a),
         "field_name_filter": ["foo", "bar", "NOM_DEPT"],
         "geometry_type_filter": None,
         "bbox_filter": (-10, -10, 10, 10),
@@ -6881,7 +6875,7 @@ feature_filter_parameters = {
         "return_value": None,
     },
     22: {
-        "feature": feature_dpt_data_and_geometry_a,
+        "feature": copy.deepcopy(feature_dpt_data_and_geometry_a),
         "field_name_filter": ["foo", "bar", "NOM_DEPT"],
         "geometry_type_filter": None,
         "bbox_filter": (-10, -10, 10, 10),
@@ -6889,7 +6883,7 @@ feature_filter_parameters = {
         "return_value": None,
     },
     23: {
-        "feature": feature_dpt_data_and_geometry_a,
+        "feature": copy.deepcopy(feature_dpt_data_and_geometry_a),
         "field_name_filter": None,
         "geometry_type_filter": "MultiPolygon",
         "bbox_filter": None,
@@ -6897,7 +6891,7 @@ feature_filter_parameters = {
         "return_value": None,
     },
     24: {
-        "feature": feature_dpt_data_and_geometry_a,
+        "feature": copy.deepcopy(feature_dpt_data_and_geometry_a),
         "field_name_filter": "foo",
         "geometry_type_filter": None,
         "bbox_filter": None,
@@ -6905,7 +6899,7 @@ feature_filter_parameters = {
         "return_value": {"geometry": feature_dpt_data_and_geometry_a["geometry"]},
     },
     25: {
-        "feature": feature_dpt_data_and_geometry_a,
+        "feature": copy.deepcopy(feature_dpt_data_and_geometry_a),
         "field_name_filter": None,
         "geometry_type_filter": "Polygon",
         "bbox_filter": [(-10, -10, 10, 10), (382900, 6743400, 474400, 6834000)],
@@ -6913,7 +6907,7 @@ feature_filter_parameters = {
         "return_value": feature_dpt_data_and_geometry_a,
     },
     26: {
-        "feature": feature_dpt_data_and_geometry_a,
+        "feature": copy.deepcopy(feature_dpt_data_and_geometry_a),
         "field_name_filter": "foo",
         "geometry_type_filter": "Polygon",
         "bbox_filter": [(-10, -10, 10, 10), (382900, 6743400, 474400, 6834000)],
@@ -6921,7 +6915,7 @@ feature_filter_parameters = {
         "return_value": {"geometry": feature_dpt_data_and_geometry_a["geometry"]},
     },
     27: {
-        "feature": feature_dpt_data_and_geometry_a,
+        "feature": copy.deepcopy(feature_dpt_data_and_geometry_a),
         "field_name_filter": ["foo", "NOM_DEPT"],
         "geometry_type_filter": "Polygon",
         "bbox_filter": [(-10, -10, 10, 10), (382900, 6743400, 474400, 6834000)],
@@ -6937,7 +6931,7 @@ feature_filter_parameters = {
 
 features_filter_parameters = {
     0: {
-        "geolayer_feature_list_or_generator": feature_list_data_and_geometry,
+        "geolayer_feature_list_or_generator": copy.deepcopy(feature_list_data_and_geometry),
         "field_name_filter": None,
         "geometry_type_filter": None,
         "bbox_filter": None,
@@ -6948,7 +6942,7 @@ features_filter_parameters = {
         "return_value": tuple(feature_list_data_and_geometry),
     },
     1: {
-        "geolayer_feature_list_or_generator": feature_list_data_and_geometry,
+        "geolayer_feature_list_or_generator": copy.deepcopy(feature_list_data_and_geometry),
         "field_name_filter": ["CODE_DEPT"],
         "geometry_type_filter": None,
         "bbox_filter": None,
@@ -7351,7 +7345,7 @@ def test_all():
     # feature_list_to_geolayer
     print(test_function(feature_list_to_geolayer, feature_list_to_geolayer_parameters))
 
-    # feature_filter_geometry
+    feature_filter_geometry
     print(test_function(feature_filter_geometry, feature_filter_geometry_parameters))
 
     # feature_filter_attributes
@@ -7395,3 +7389,10 @@ def test_all():
 
 if __name__ == "__main__":
     test_all()
+    # print(copy.deepcopy(feature_dpt_geometry_only_a))
+    # print(feature_filter_geometry(**{        "feature": copy.deepcopy(feature_dpt_geometry_only_a),
+    #     "geometry_type_filter": None,
+    #     "bbox_filter": None,
+    #     "bbox": True,})
+    #       )
+    # print(feature_dpt_geometry_only_a["geometry"])

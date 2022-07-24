@@ -1,4 +1,5 @@
-import geoformat
+import copy
+
 from geoformat.processing.data.join.join import (
     join,
     left_join,
@@ -30,56 +31,56 @@ from tests.data.features import (
 
 
 geolayer_dpt_full = feature_list_to_geolayer(
-    feature_list=[
+    feature_list=copy.deepcopy([
         feature_dpt_data_only_a,
         feature_dpt_data_only_b,
         feature_dpt_data_only_c,
         feature_dpt_data_only_d,
-    ],
+    ]),
     geolayer_name="geolayer_dpt_full",
 )
 
 geolayer_dpt_full_with_duplicate = feature_list_to_geolayer(
-    feature_list=[
+    feature_list=copy.deepcopy([
         feature_dpt_data_only_a,
         feature_dpt_data_only_b,
         feature_dpt_data_only_b,
         feature_dpt_data_only_c,
         feature_dpt_data_only_d,
         feature_dpt_data_only_d,
-    ],
+    ]),
     geolayer_name="geolayer_dpt_full_with_duplicate",
 )
 
 geolayer_dpt_2 = feature_list_to_geolayer(
-    feature_list=[feature_dpt_data_only_b, feature_dpt_data_only_c],
+    feature_list=copy.deepcopy([feature_dpt_data_only_b, feature_dpt_data_only_c]),
     geolayer_name="geolayer_dpt_2",
 )
 
 geolayer_dpt_pop_full = feature_list_to_geolayer(
-    feature_list=[
+    feature_list=copy.deepcopy([
         feature_dpt_population_a,
         feature_dpt_population_b,
         feature_dpt_population_c,
         feature_dpt_population_d,
-    ],
+    ]),
     geolayer_name="geolayer_dpt_pop_full",
 )
 
 geolayer_dpt_pop_full_with_duplicate = feature_list_to_geolayer(
-    feature_list=[
+    feature_list=copy.deepcopy([
         feature_dpt_population_a,
         feature_dpt_population_b,
         feature_dpt_population_b,
         feature_dpt_population_c,
         feature_dpt_population_d,
         feature_dpt_population_d,
-    ],
+    ]),
     geolayer_name="geolayer_dpt_pop_full_with_duplicate",
 )
 
 geolayer_dpt_pop_2 = feature_list_to_geolayer(
-    feature_list=[feature_dpt_population_a, feature_dpt_population_d],
+    feature_list=copy.deepcopy([feature_dpt_population_a, feature_dpt_population_d]),
     geolayer_name="geolayer_dpt_pop_2",
 )
 
@@ -9537,13 +9538,3 @@ def test_all():
 
 if __name__ == "__main__":
     test_all()
-
-
-    # from geoformat.driver.postgresql_driver import geolayer_to_postgres
-    # geolayer_to_postgres(geolayer=geolayer_dpt_full, host='127.0.0.1', database_name='guilhain', user='redpig', password='Flostib4', port=5433)
-    # geolayer_to_postgres(geolayer=geolayer_dpt_full_with_duplicate, host='127.0.0.1', database_name='guilhain', user='redpig', password='Flostib4', port=5433)
-    # geolayer_to_postgres(geolayer=geolayer_dpt_2, host='127.0.0.1', database_name='guilhain', user='redpig', password='Flostib4', port=5433)
-    # geolayer_to_postgres(geolayer=geolayer_dpt_pop_full_with_duplicate,  host='127.0.0.1', database_name='guilhain', user='redpig', password='Flostib4', port=5433)
-    # geolayer_to_postgres(geolayer=geolayer_dpt_pop_full,  host='127.0.0.1', database_name='guilhain', user='redpig', password='Flostib4', port=5433)
-    # geolayer_to_postgres(geolayer=geolayer_dpt_pop_2,  host='127.0.0.1', database_name='guilhain', user='redpig', password='Flostib4', port=5433)
-    # print(geoformat.print_features_data_table(geolayer=geolayer))
