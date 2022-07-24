@@ -10,11 +10,14 @@ from geoformat.conf.error_messages import (
 from geoformat.manipulation.geolayer_manipulation import (
     delete_feature,
     drop_field,
-    rename_field
+    rename_field,
+    create_field
 )
 from tests.data.geolayers import (
     geolayer_attributes_to_force_in_str,
-    feature_list_data_and_geometry_geolayer, geolayer_attributes_only, geolayer_attributes_only_rename
+    feature_list_data_and_geometry_geolayer,
+    geolayer_attributes_only,
+    geolayer_attributes_only_rename
 )
 
 from test_all import test_function
@@ -917,6 +920,27 @@ rename_field_parameters = {
 }
 
 
+create_field_parameters = {
+    0: {
+        "geolayer": copy.deepcopy(geolayer_attributes_only),
+        "field_name": "foo",
+        "field_type": "Date",
+        "field_width": None,
+        "field_precision": None,
+        "field_index": None,
+        "return_value": {'metadata': {'name': 'attributes_only', 'fields': {'field_integer': {'type': 'Integer', 'index': 0}, 'field_integer_list': {'type': 'IntegerList', 'index': 1}, 'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2}, 'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3}, 'field_string': {'type': 'String', 'width': 5, 'index': 4}, 'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5}, 'field_date': {'type': 'Date', 'index': 6}, 'field_time': {'type': 'Time', 'index': 7}, 'field_datetime': {'type': 'DateTime', 'index': 8}, 'field_binary': {'type': 'Binary', 'index': 9}, 'field_boolean': {'type': 'Boolean', 'index': 10}, 'foo': {'type': 'Date', 'index': 11}}}, 'features': {0: {'attributes': {'field_integer': 586, 'field_integer_list': [5879, 8557], 'field_real': 8789.97568, 'field_real_list': [89798.3654, 8757.97568], 'field_string': 'salut', 'field_string_list': ['bonjour', 'monsieur'], 'field_none': None, 'field_date': datetime.date(2020, 3, 31), 'field_time': datetime.time(11, 22, 10, 999), 'field_datetime': datetime.datetime(2020, 3, 31, 11, 22, 10, 999), 'field_binary': b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00', 'field_boolean': True}}}}
+    },
+    1: {
+        "geolayer": copy.deepcopy(geolayer_attributes_only),
+        "field_name": "foo",
+        "field_type": "Binary",
+        "field_width": None,
+        "field_precision": None,
+        "field_index": 0,
+        "return_value": {'metadata': {'name': 'attributes_only', 'fields': {'field_integer': {'type': 'Integer', 'index': 1}, 'field_integer_list': {'type': 'IntegerList', 'index': 2}, 'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 3}, 'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 4}, 'field_string': {'type': 'String', 'width': 5, 'index': 5}, 'field_string_list': {'type': 'StringList', 'width': 8, 'index': 6}, 'field_date': {'type': 'Date', 'index': 7}, 'field_time': {'type': 'Time', 'index': 8}, 'field_datetime': {'type': 'DateTime', 'index': 9}, 'field_binary': {'type': 'Binary', 'index': 10}, 'field_boolean': {'type': 'Boolean', 'index': 11}, 'foo': {'type': 'Binary', 'index': 0}}}, 'features': {0: {'attributes': {'field_integer': 586, 'field_integer_list': [5879, 8557], 'field_real': 8789.97568, 'field_real_list': [89798.3654, 8757.97568], 'field_string': 'salut', 'field_string_list': ['bonjour', 'monsieur'], 'field_none': None, 'field_date': datetime.date(2020, 3, 31), 'field_time': datetime.time(11, 22, 10, 999), 'field_datetime': datetime.datetime(2020, 3, 31, 11, 22, 10, 999), 'field_binary': b'\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00', 'field_boolean': True}}}}
+    }
+}
+
 def test_all():
 
     # delete feature
@@ -927,6 +951,9 @@ def test_all():
 
     # rename_field
     print(test_function(rename_field, rename_field_parameters))
+
+    # create field
+    print(test_function(create_field, create_field_parameters))
 
 
 if __name__ == "__main__":

@@ -2,8 +2,19 @@ import copy
 
 from geoformat.conf.error_messages import (
     field_missing,
-    field_exists
+    field_exists,
+    field_type_not_valid,
+    field_width_not_valid,
+    field_precision_not_valid,
+    variable_must_be_int
 )
+
+from geoformat.conf.fields_variable import (
+    field_metadata_width_required,
+    field_metadata_precision_required,
+    field_type_set
+)
+
 from geoformat.conf.format_data import value_to_iterable_value
 
 
@@ -105,3 +116,59 @@ def rename_field_in_metadata(metadata, old_field_name, new_field_name):
             raise Exception(field_missing.format(field_name=old_field_name))
 
     return output_metadata
+
+
+def create_field_in_metadata(metadata, field_name, field_type, field_width, field_precision):
+    """
+    Add a field in metadata
+
+    :param field_name: new field name to create
+    :param field_type: field type for new field
+    :param field_width: field width for new field
+    :param field_precision: field precision for new field
+    :return: input metadata with new field in it
+    """
+
+    # check if field not exists
+    if metadata_fields := metadata.get('fields'):
+        if field_name in metadata_fields:
+            raise Exception(field_exists.format(field_name=field_name))
+    else:
+        metadata['fields' ] = {}
+
+    # check field_type
+    if field_type not in field_type_set:
+        raise Exception(field_type_not_valid.format(field_type=field_type, field_type_list=sorted(list(field_type_set))))
+
+    # check field_width
+    if field_type in field_metadata_width_required:
+        if field_width is None:
+            raise Exception(field_width_not_valid.format(field_name=field_name))
+        else:
+            if not isinstance(field_width, int):
+                raise Exception(variable_must_be_int.format(variable_name='field_width'))
+    else:
+        field_width = None
+
+    # check field_precision
+    if field_type in field_metadata_precision_required:
+        if field_precision is None:
+            raise Exception(field_precision_not_valid.format(field_name=field_name))
+        else:
+            if not isinstance(field_precision, int):
+                raise Exception(variable_must_be_int.format(variable_name='field_precision'))
+    else:
+        field_precision = None
+
+    metadata['fields'][field_name] = {'type': field_type}
+
+    if field_width:
+        metadata['fields'][field_name]['width'] = field_width
+
+    if field_precision:
+        metadata['fields'][field_name]['precision'] = field_precision
+
+    # add index
+    metadata['fields'][field_name]['index'] = len(metadata['fields']) - 1
+
+    return metadata

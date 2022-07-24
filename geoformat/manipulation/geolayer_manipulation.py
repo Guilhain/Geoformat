@@ -1,6 +1,17 @@
+import copy
+
 from geoformat.conf.format_data import value_to_iterable_value
-from geoformat.manipulation.metadata_manipulation import drop_field_in_metadata, rename_field_in_metadata
+from geoformat.manipulation.metadata_manipulation import (
+    drop_field_in_metadata,
+    rename_field_in_metadata,
+    create_field_in_metadata,
+)
 from geoformat.manipulation.feature_manipulation import rename_field_in_feature
+
+from geoformat.conversion.fields_conversion import (
+    recast_field
+)
+
 
 def delete_feature(geolayer, i_feat_to_delete):
     """Delete given i_feat feature from geolayer
@@ -83,3 +94,40 @@ def rename_field(geolayer, old_field_name, new_field_name):
         geolayer["features"][i_feat] = feature
 
     return geolayer
+
+
+def create_field(
+    geolayer,
+    field_name,
+    field_type,
+    field_width=None,
+    field_precision=None,
+    field_index=None
+):
+    """
+    Create new field in geolayer
+
+    :param geolayer: input geolayer
+    :param field_name: new field name
+    :param field_type: field type
+    :param field_width: field width
+    :param field_precision: field precision
+    :param field_index: field index
+    :return: geolayer with new field in it
+    """
+
+    output_geolayer = copy.deepcopy(geolayer)
+
+    new_metadata = create_field_in_metadata(
+        metadata=geolayer['metadata'],
+        field_name=field_name,
+        field_type=field_type,
+        field_width=field_width,
+        field_precision=field_precision
+    )
+
+    output_geolayer['metadata'] = new_metadata
+    if new_metadata['fields'][field_name]['index'] != field_index:
+        output_geolayer = recast_field(geolayer_to_recast=output_geolayer, field_name_to_recast=field_name, reindex=field_index)
+
+    return output_geolayer
