@@ -181,7 +181,7 @@ geocontainer
 Others ideas
 ------------
 
-
+- offset limit in driver
 - recast_field_value :
     - we must full tested (with all types of data) this function
     - float to integer rounding ? do we have to keep python weird python rounding ?)

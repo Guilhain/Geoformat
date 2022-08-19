@@ -33,8 +33,8 @@ def compare_geolayer(geolayer_a, geolayer_b):
 
     print('ATTRIBUTES')
     for i_feat in geolayer_a['features']:
-        geolayer_a_feature = geolayer_a['features'][i_feat]
-        geolayer_b_feature = geolayer_b['features'][i_feat]
+        geolayer_a_feature = geolayer_a['features'].get(i_feat)
+        geolayer_b_feature = geolayer_b['features'].get(i_feat, {})
         if geolayer_a_feature != geolayer_b_feature:
             if geolayer_a_feature.get('attributes') != geolayer_b_feature.get('attributes'):
                 print(i_feat, 'attributes_diff')
