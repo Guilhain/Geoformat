@@ -46,7 +46,7 @@ def point_bbox_position(point, bbox):
     """
     Return point position and sector (NW, N, NE, W, E, SW, S, SE) in regard to given bbox.
 
-    Diagram showing sectors's position around a bbox :
+    Diagram showing sector's position around a bbox :
 
        NW  |   N  |  NE
     -------+------+-------
