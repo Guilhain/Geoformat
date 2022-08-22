@@ -16,10 +16,10 @@ from tests.data.geometries import (
 )
 
 from tests.data.coordinates import (
-    linestring_coordinates,
-    multilinestring_coordinates,
-    polygon_coordinates,
-    multipolygon_coordinates
+    linestring_coordinates_list,
+    multilinestring_coordinates_list,
+    polygon_coordinates_list,
+    multipolygon_coordinates_list
 )
 
 from tests.data.segments import (
@@ -67,19 +67,19 @@ coordinates_to_point_parameters = {
 
 coordinates_to_segment_parameters = {
     0: {
-        'coordinates': linestring_coordinates,
+        'coordinates': linestring_coordinates_list,
         'return_value': ([[8.919, 44.4074], [8.923, 44.4075]],)
     },
     1: {
-        'coordinates': multilinestring_coordinates,
+        'coordinates': multilinestring_coordinates_list,
         'return_value': ([[3.75, 9.25], [-130.95, 1.52]], [[23.15, -34.25], [-1.35, -4.65]], [[-1.35, -4.65], [3.45, 77.95]])
     },
     2: {
-        'coordinates': polygon_coordinates,
+        'coordinates': polygon_coordinates_list,
         'return_value': ([[2.38, 57.322], [23.194, -20.28]], [[23.194, -20.28], [-120.43, 19.15]], [[-120.43, 19.15], [2.38, 57.322]], [[-5.21, 23.51], [15.21, -10.81]], [[15.21, -10.81], [-20.51, 1.51]], [[-20.51, 1.51], [-5.21, 23.51]])
     },
     3: {
-        'coordinates': multipolygon_coordinates,
+        'coordinates': multipolygon_coordinates_list,
         'return_value': ([[3.78, 9.28], [-130.91, 1.52]], [[-130.91, 1.52], [35.12, 72.234]], [[35.12, 72.234], [3.78, 9.28]], [[23.18, -34.29], [-1.31, -4.61]], [[-1.31, -4.61], [3.41, 77.91]], [[3.41, 77.91], [23.18, -34.29]])
     },
 }

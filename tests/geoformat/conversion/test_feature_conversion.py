@@ -19,12 +19,12 @@ from geoformat.conversion.feature_conversion import (
 from geoformat.conversion.geometry_conversion import geometry_to_wkb
 from test_all import test_function
 from tests.data.coordinates import (
-    point_coordinates,
-    linestring_coordinates,
-    polygon_coordinates,
-    multipoint_coordinates,
-    multilinestring_coordinates,
-    multipolygon_coordinates,
+    point_coordinates_list,
+    linestring_coordinates_list,
+    polygon_coordinates_list,
+    multipoint_coordinates_list,
+    multilinestring_coordinates_list,
+    multipolygon_coordinates_list,
 )
 
 
@@ -4712,7 +4712,7 @@ feature_list_to_geolayer_parameters = {
                 0: {
                     "geometry": {
                         "type": "Point",
-                        "coordinates": point_coordinates,
+                        "coordinates": point_coordinates_list,
                         "bbox": (-115.81, 37.24, -115.81, 37.24),
                     }
                 },
@@ -4720,7 +4720,7 @@ feature_list_to_geolayer_parameters = {
                 2: {
                     "geometry": {
                         "type": "LineString",
-                        "coordinates": linestring_coordinates,
+                        "coordinates": linestring_coordinates_list,
                         "bbox": (8.919, 44.4074, 8.923, 44.4075),
                     }
                 },
@@ -4728,7 +4728,7 @@ feature_list_to_geolayer_parameters = {
                 4: {
                     "geometry": {
                         "type": "Polygon",
-                        "coordinates": polygon_coordinates,
+                        "coordinates": polygon_coordinates_list,
                         "bbox": (-120.43, -20.28, 23.194, 57.322),
                     }
                 },
@@ -4736,7 +4736,7 @@ feature_list_to_geolayer_parameters = {
                 6: {
                     "geometry": {
                         "type": "MultiPoint",
-                        "coordinates": multipoint_coordinates,
+                        "coordinates": multipoint_coordinates_list,
                         "bbox": (-157.97, 19.61, -155.52, 21.46),
                     }
                 },
@@ -4744,7 +4744,7 @@ feature_list_to_geolayer_parameters = {
                 8: {
                     "geometry": {
                         "type": "MultiLineString",
-                        "coordinates": multilinestring_coordinates,
+                        "coordinates": multilinestring_coordinates_list,
                         "bbox": (-130.95, -34.25, 23.15, 77.95),
                     }
                 },
@@ -4752,7 +4752,7 @@ feature_list_to_geolayer_parameters = {
                 10: {
                     "geometry": {
                         "type": "MultiPolygon",
-                        "coordinates": multipolygon_coordinates,
+                        "coordinates": multipolygon_coordinates_list,
                         "bbox": (-130.91, -34.29, 35.12, 77.91),
                     }
                 },

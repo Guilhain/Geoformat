@@ -4,12 +4,12 @@ from geoformat.obj.geometry import (
 )
 
 from tests.data.coordinates import (
-    point_coordinates,
-    linestring_coordinates,
-    polygon_coordinates,
-    multipoint_coordinates,
-    multilinestring_coordinates,
-    multipolygon_coordinates
+    point_coordinates_list,
+    linestring_coordinates_list,
+    polygon_coordinates_list,
+    multipoint_coordinates_list,
+    multilinestring_coordinates_list,
+    multipolygon_coordinates_list
 )
 
 from tests.data.geometries import (
@@ -26,27 +26,27 @@ from test_all import test_function
 
 len_coordinates_parameters = {
     0: {
-        "coordinates": point_coordinates,
+        "coordinates": point_coordinates_list,
         "return_value": 1
     },
     1: {
-        "coordinates": linestring_coordinates,
+        "coordinates": linestring_coordinates_list,
         "return_value": 2
     },
     2: {
-        "coordinates": polygon_coordinates,
+        "coordinates": polygon_coordinates_list,
         "return_value": 8
     },
     3: {
-        "coordinates": multipoint_coordinates,
+        "coordinates": multipoint_coordinates_list,
         "return_value": 3
     },
     4: {
-        "coordinates": multilinestring_coordinates,
+        "coordinates": multilinestring_coordinates_list,
         "return_value": 5
     },
     5: {
-        "coordinates": multipolygon_coordinates,
+        "coordinates": multipolygon_coordinates_list,
         "return_value": 8
     }
 }

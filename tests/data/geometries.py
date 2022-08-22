@@ -1,16 +1,16 @@
 from tests.data.coordinates import (
-    point_coordinates,
-    linestring_coordinates,
-    polygon_coordinates,
-    multipoint_coordinates,
-    multilinestring_coordinates,
-    multipolygon_coordinates,
-    point_coordinates_3d,
-    linestring_coordinates_3d,
-    polygon_coordinates_3d,
-    multipoint_coordinates_3d,
-    multilinestring_coordinates_3d,
-    multipolygon_coordinates_3d,
+    point_coordinates_list,
+    linestring_coordinates_list,
+    polygon_coordinates_list,
+    multipoint_coordinates_list,
+    multilinestring_coordinates_list,
+    multipolygon_coordinates_list,
+    point_coordinates_3d_list,
+    linestring_coordinates_3d_list,
+    polygon_coordinates_3d_list,
+    multipoint_coordinates_3d_list,
+    multilinestring_coordinates_3d_list,
+    multipolygon_coordinates_3d_list,
     paris_4326,
     paris_3857,
     tokyo_4326,
@@ -28,11 +28,11 @@ from tests.data.coordinates import (
 
 # FORMAT : geojson like
 
-POINT = {"type": "Point", "coordinates": point_coordinates}
+POINT = {"type": "Point", "coordinates": point_coordinates_list}
 POINT_EMPTY = {"type": "Point", "coordinates": []}
-MULTIPOINT = {"type": "MultiPoint", "coordinates": multipoint_coordinates}
+MULTIPOINT = {"type": "MultiPoint", "coordinates": multipoint_coordinates_list}
 MULTIPOINT_EMPTY = {"type": "MultiPoint", "coordinates": []}
-LINESTRING = {"type": "LineString", "coordinates": linestring_coordinates}
+LINESTRING = {"type": "LineString", "coordinates": linestring_coordinates_list}
 LINESTRING_EMPTY = {"type": "LineString", "coordinates": []}
 
 LINESTRING_TEST_POINT_ON_LINESTRING = {
@@ -46,12 +46,12 @@ LINESTRING_TEST_POINT_ON_LINESTRING_REVERSE = {
 
 MULTILINESTRING = {
     "type": "MultiLineString",
-    "coordinates": multilinestring_coordinates,
+    "coordinates": multilinestring_coordinates_list,
 }
 MULTILINESTRING_EMPTY = {"type": "MultiLineString", "coordinates": []}
-POLYGON = {"type": "Polygon", "coordinates": polygon_coordinates}
+POLYGON = {"type": "Polygon", "coordinates": polygon_coordinates_list}
 POLYGON_EMPTY = {"type": "Polygon", "coordinates": []}
-MULTIPOLYGON = {"type": "MultiPolygon", "coordinates": multipolygon_coordinates}
+MULTIPOLYGON = {"type": "MultiPolygon", "coordinates": multipolygon_coordinates_list}
 MULTIPOLYGON_EMPTY = {"type": "MultiPolygon", "coordinates": []}
 GEOMETRYCOLLECTION = {
     "type": "GeometryCollection",
@@ -111,17 +111,17 @@ GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES = {
 }
 
 # 3D
-POINT_3D = {"type": "Point25D", "coordinates": point_coordinates_3d}
-LINESTRING_3D = {"type": "LineString25D", "coordinates": linestring_coordinates_3d}
-POLYGON_3D = {"type": "Polygon25D", "coordinates": polygon_coordinates_3d}
-MULTIPOINT_3D = {"type": "MultiPoint25D", "coordinates": multipoint_coordinates_3d}
+POINT_3D = {"type": "Point25D", "coordinates": point_coordinates_3d_list}
+LINESTRING_3D = {"type": "LineString25D", "coordinates": linestring_coordinates_3d_list}
+POLYGON_3D = {"type": "Polygon25D", "coordinates": polygon_coordinates_3d_list}
+MULTIPOINT_3D = {"type": "MultiPoint25D", "coordinates": multipoint_coordinates_3d_list}
 MULTILINESTRING_3D = {
     "type": "MultiLineString25D",
-    "coordinates": multilinestring_coordinates_3d,
+    "coordinates": multilinestring_coordinates_3d_list,
 }
 MULTIPOLYGON_3D = {
     "type": "MultiPolygon25D",
-    "coordinates": multipolygon_coordinates_3d,
+    "coordinates": multipolygon_coordinates_3d_list,
 }
 GEOMETRYCOLLECTION_3D = {
     "type": "GeometryCollection",
@@ -139,32 +139,32 @@ GEOMETRYCOLLECTION_3D = {
 # FORMAT : geoformat geojson like + bbox
 POINT_WITH_BBOX = {
     "type": "Point",
-    "coordinates": point_coordinates,
+    "coordinates": point_coordinates_list,
     "bbox": (-115.81, 37.24, -115.81, 37.24),
 }
 MULTIPOINT_WITH_BBOX = {
     "type": "MultiPoint",
-    "coordinates": multipoint_coordinates,
+    "coordinates": multipoint_coordinates_list,
     "bbox": (-157.97, 19.61, -155.52, 21.46),
 }
 LINESTRING_WITH_BBOX = {
     "type": "LineString",
-    "coordinates": linestring_coordinates,
+    "coordinates": linestring_coordinates_list,
     "bbox": (8.919, 44.4074, 8.923, 44.4075),
 }
 MULTILINESTRING_WITH_BBOX = {
     "type": "MultiLineString",
-    "coordinates": multilinestring_coordinates,
+    "coordinates": multilinestring_coordinates_list,
     "bbox": (-130.95, -34.25, 23.15, 77.95),
 }
 POLYGON_WITH_BBOX = {
     "type": "Polygon",
-    "coordinates": polygon_coordinates,
+    "coordinates": polygon_coordinates_list,
     "bbox": (-120.43, -20.28, 23.194, 57.322),
 }
 MULTIPOLYGON_WITH_BBOX = {
     "type": "MultiPolygon",
-    "coordinates": multipolygon_coordinates,
+    "coordinates": multipolygon_coordinates_list,
     "bbox": (-130.91, -34.29, 35.12, 77.91),
 }
 GEOMETRYCOLLECTION_WITH_BBOX = {

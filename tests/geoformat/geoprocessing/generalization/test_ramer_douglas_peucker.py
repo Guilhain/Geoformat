@@ -2,9 +2,9 @@ from test_all import test_function
 from geoformat.geoprocessing.generalization.ramer_douglas_peucker import ramer_douglas_peucker
 
 from tests.data.coordinates import (
-    point_coordinates,
-    linestring_coordinates,
-    polygon_coordinates
+    point_coordinates_list,
+    linestring_coordinates_list,
+    polygon_coordinates_list
 )
 
 ramer_douglas_peucker_parameters = {
@@ -39,14 +39,14 @@ ramer_douglas_peucker_parameters = {
         'return_value': []
     },
     6: {
-        'coordinate_list': point_coordinates,
+        'coordinate_list': point_coordinates_list,
         'tolerance': 2.5,
-        'return_value': point_coordinates
+        'return_value': point_coordinates_list
     },
     7: {
-        'coordinate_list': linestring_coordinates,
+        'coordinate_list': linestring_coordinates_list,
         'tolerance': 2.5,
-        'return_value': linestring_coordinates
+        'return_value': linestring_coordinates_list
     },
     8: {
         'coordinate_list': [[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]],

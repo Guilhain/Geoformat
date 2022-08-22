@@ -8,18 +8,18 @@ from tests.data.coordinates import (
     coordinates_with_list,
     coordinates_with_tuple,
     coordinates_with_duplicated_coordinates,
-    point_coordinates,
-    linestring_coordinates,
-    polygon_coordinates,
-    multipoint_coordinates,
-    multilinestring_coordinates,
-    multipolygon_coordinates,
-    point_coordinates_3d,
-    linestring_coordinates_3d,
-    polygon_coordinates_3d,
-    multipoint_coordinates_3d,
-    multilinestring_coordinates_3d,
-    multipolygon_coordinates_3d,
+    point_coordinates_list,
+    linestring_coordinates_list,
+    polygon_coordinates_list,
+    multipoint_coordinates_list,
+    multilinestring_coordinates_list,
+    multipolygon_coordinates_list,
+    point_coordinates_3d_list,
+    linestring_coordinates_3d_list,
+    polygon_coordinates_3d_list,
+    multipoint_coordinates_3d_list,
+    multilinestring_coordinates_3d_list,
+    multipolygon_coordinates_3d_list,
 )
 from test_all import test_function
 
@@ -261,7 +261,7 @@ format_coordinates_parameters = {
         "return_value": [[[2.33, 48.82], [2.26, 48.83], [2.23, 48.87]], [[2.59, 48.81], [2.61, 48.76]]]
     },
     20: {
-        "coordinates_list_tuple": point_coordinates,
+        "coordinates_list_tuple": point_coordinates_list,
         "format_to_type": list,
         "precision": 5,
         "delete_duplicate_following_coordinates": False,
@@ -271,7 +271,7 @@ format_coordinates_parameters = {
 
     },
     21: {
-        "coordinates_list_tuple": linestring_coordinates,
+        "coordinates_list_tuple": linestring_coordinates_list,
         "format_to_type": list,
         "precision": 2,
         "delete_duplicate_following_coordinates": False,
@@ -281,7 +281,7 @@ format_coordinates_parameters = {
 
     },
     22: {
-        "coordinates_list_tuple": multipolygon_coordinates,
+        "coordinates_list_tuple": multipolygon_coordinates_list,
         "format_to_type": list,
         "precision": 4,
         "delete_duplicate_following_coordinates": False,
@@ -298,59 +298,59 @@ coordinates_to_2d_coordinates_parameters = {
         "return_value": []
     },
     1: {
-        "coordinates_list": point_coordinates_3d,
-        "return_value": point_coordinates
+        "coordinates_list": point_coordinates_3d_list,
+        "return_value": point_coordinates_list
     },
     2: {
-        "coordinates_list": linestring_coordinates_3d,
-        "return_value": linestring_coordinates
+        "coordinates_list": linestring_coordinates_3d_list,
+        "return_value": linestring_coordinates_list
     },
     3: {
-        "coordinates_list": polygon_coordinates_3d,
-        "return_value": polygon_coordinates
+        "coordinates_list": polygon_coordinates_3d_list,
+        "return_value": polygon_coordinates_list
     },
     4: {
-        "coordinates_list": multipoint_coordinates_3d,
-        "return_value": multipoint_coordinates
+        "coordinates_list": multipoint_coordinates_3d_list,
+        "return_value": multipoint_coordinates_list
     },
     5: {
-        "coordinates_list": multilinestring_coordinates_3d,
-        "return_value": multilinestring_coordinates
+        "coordinates_list": multilinestring_coordinates_3d_list,
+        "return_value": multilinestring_coordinates_list
     },
     6: {
-        "coordinates_list": multipolygon_coordinates_3d,
-        "return_value": multipolygon_coordinates
+        "coordinates_list": multipolygon_coordinates_3d_list,
+        "return_value": multipolygon_coordinates_list
     }
 }
 
 coordinates_to_centroid_parameters = {
     0: {
-        "coordinates_list_tuple": point_coordinates,
+        "coordinates_list_tuple": point_coordinates_list,
         "precision": None,
-        "return_value": point_coordinates
+        "return_value": point_coordinates_list
     },
     1: {
-        "coordinates_list_tuple": linestring_coordinates,
+        "coordinates_list_tuple": linestring_coordinates_list,
         "precision": None,
         "return_value": [8.921, 44.40745]
     },
     2: {
-        "coordinates_list_tuple": polygon_coordinates,
+        "coordinates_list_tuple": polygon_coordinates_list,
         "precision": None,
         "return_value": [-13.5245,	18.90425]
     },
     3: {
-        "coordinates_list_tuple": multipoint_coordinates,
+        "coordinates_list_tuple": multipoint_coordinates_list,
         "precision": 2,
         "return_value": [-156.57, 20.60]
     },
     4: {
-        "coordinates_list_tuple": multilinestring_coordinates,
+        "coordinates_list_tuple": multilinestring_coordinates_list,
         "precision": 3,
         "return_value": [-20.39, 9.964]
     },
     5: {
-        "coordinates_list_tuple": multipolygon_coordinates,
+        "coordinates_list_tuple": multipolygon_coordinates_list,
         "precision": 5,
         "return_value": [-4.97125, 12.12925]
     },
