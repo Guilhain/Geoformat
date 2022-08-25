@@ -19,21 +19,148 @@ coordinates_dimension_invalid = 'add Vertex with different dimension in same Coo
 coordinates_store_vertex_depth_invalid = 'Coordinates object storing Vertex must have depht equal to 0'
 coordinates_depth_invalid = 'mixed depth Coordinates at same level of coordinates is not allowed'
 coordinates_max_depth = 'maximum depth for Coordinates object is 2'
+bbox_coordinates_not_vertex = 'Bbox coordinates must be Vertex'
+bbox_nb_coordinates_invalid = 'A bbox can only have two vertex in it (allowed index are 0 or 1)'
+bbox_vertex_dimension_invalid = 'Bbox coordinates must have same dimension'
+bbox_vertex_position_error = 'Vertex input are incoherent. 1st correspond to x_min, y_min of Bbox, 2nd correspond ' \
+                             'to x_max, y_max.'
+
+
+def add_vertex_to_bbox(bbox, vertex):
+    if isinstance(bbox, Bbox) and isinstance(vertex, Vertex):
+        if bbox.dimension == vertex.dimension:
+            print(vertex)
+            for i_coordinate, coordinate in vertex:
+                if coordinate < bbox[0][i_coordinate]:
+                    bbox[0][i_coordinate] = coordinate
+                if coordinate > bbox[1][i_coordinate]:
+                    bbox[1][i_coordinate] = coordinate
+        else:
+            raise Exception(bbox_vertex_dimension_invalid)
+
+    return bbox
+
+class Bbox:
+
+    def __init__(self, xmin_ymin_vertex, xmax_ymax_vertex):
+        self.dimension = None
+        self._bbox = [None] * 2
+        self[0] = Vertex(xmin_ymin_vertex.coordinates)
+        self[1] = Vertex(xmax_ymax_vertex.coordinates)
+
+    def check_vertex_order(self, index, vertex):
+
+        # if index is x_min y_min coordinates get in counter_index var the index of x_max y_max Vertex
+        if index == 0:
+            counter_index = 1
+        else:
+            counter_index = 0
+
+        # define the boolean return of test
+        if counter_index == 0:
+            inferior_or_equal = False
+        else:
+            inferior_or_equal = True
+
+        # loop on each coordinates and verify is vertex
+        for i_coordinate, coordinate in enumerate(vertex.coordinates):
+            opposite_vertex = self[counter_index]
+            if opposite_vertex is not None:
+                opposite_vertex_coordinate = opposite_vertex[i_coordinate]
+                if (coordinate < opposite_vertex_coordinate) != inferior_or_equal:
+                    raise Exception(bbox_vertex_position_error)
+
+
+            # counter_index = {0: 1,
+           #  1: 0,
+            #  -1: 0}
+        # update Bbox vertex
+        else:
+            pass
+    def __setitem__(self, index, vertex):
+        if -2 < index < 2:
+            if isinstance(vertex, Vertex):
+                if self.dimension is None:
+                    self.dimension = vertex.dimension
+                else:
+                    if self.dimension != vertex.dimension:
+                        raise Exception(bbox_vertex_dimension_invalid)
+
+                self.check_vertex_order(index=index, vertex=vertex)
+                self._bbox[index] = Vertex(vertex.coordinates)
+
+            else:
+                raise Exception(bbox_coordinates_not_vertex)
+
+        else:
+            raise Exception(bbox_coordinates_not_vertex)
+
+    def __getitem__(self, item):
+        return self._bbox[item]
+
+    def __repr__(self):
+        return f'({self.bbox[0][0]}, {self.bbox[0][1]}, {self.bbox[1][0]}, {self.bbox[1][1]})'
+
+    @property
+    def bbox(self):
+        return self._bbox
+
+    def vertex_checker(self, vertex_list):
+
+        for vertex in vertex_list:
+            if isinstance(vertex, Vertex):
+                if self.dimension is None:
+                    self.dimension = vertex.dimension
+                else:
+                    if self.dimension != vertex.dimension:
+                        raise Exception()
+            else:
+                raise Exception(bbox_coordinates_not_vertex)
+
+    @property
+    def bbox(self):
+
+        return self._bbox
 
 class Vertex:
 
     def __init__(self, vertex_coordinates):
 
-        if isinstance(vertex_coordinates, (list, tuple)):
-            self.coodinate_checker(vertex_coordinates=vertex_coordinates)
-            self._vertex = list(vertex_coordinates)
+
+        if isinstance(vertex_coordinates, (Vertex, list, tuple)):
+            # self.coodinate_checker(vertex_coordinates=vertex_coordinates)
+            self._vertex = [None] * len(vertex_coordinates)
+            for i_coordinate, coordinate in enumerate(vertex_coordinates):
+                self._vertex[i_coordinate] = coordinate
         else:
             raise Exception(vertex_coordinates_type_invalid)
 
-        self.dimension = len(self._vertex)
+        self._dimension = len(self._vertex)
+
+    def __setitem__(self, key, coordinate):
+        if isinstance(coordinate, (float, int)):
+            self._vertex[key] = coordinate
+        else:
+            raise Exception(vertex_coordinates_value_type_invalid)
+
+    def __getitem__(self, item):
+        return self._vertex[item]
+
+    def __len__(self):
+
+        return len(self._vertex)
 
     def __repr__(self):
-        return str(self._vertex)
+        return f'[{self[0]}, {self[1]}]'
+
+
+    @property
+    def coordinates(self):
+        return self._vertex
+    @property
+    def dimension(self):
+        return self._dimension
+
 
     def coodinate_checker(self, vertex_coordinates):
         for coordinate in vertex_coordinates:
@@ -50,10 +177,17 @@ class Coordinates:
         self.depth = None
         self.nb_vertex = 0
         self.nb_ring = 0
-        self.bbox = None
+        self._bbox = None
 
     def __repr__(self):
-        return str(self._coordinates)
+        return str(self.coordinates)
+
+    def __getitem__(self, item):
+        return self._coordinates[item]
+
+    @property
+    def coordinates(self):
+        return self._coordinates
 
     def add(self, coordinates_or_vertex):
         if isinstance(coordinates_or_vertex, Vertex):
@@ -160,16 +294,6 @@ class Coordinates:
                     import ipdb; ipdb.set_trace()
                     raise Exception()
 
-    def get_coordinates_node_type(self, node_type):
-
-        if self.node_type == node_type:
-            yield self
-
-        for coordinate in self._coordinates:
-            if isinstance(coordinate, Coordinates):
-                for y in coordinate.get_coordinates_node_type(node_type=node_type):
-                    yield y
-
     def geometry_compatibility(self):
         geometry_set = set()
         nb_vertex = self.nb_vertex
@@ -192,6 +316,26 @@ class Coordinates:
 
         return geometry_set
 
+    @property
+    def bbox(self):
+        if self._bbox is None:
+            if self.node_type == 'vertex':
+                for i_coordinate, coordinate in enumerate(self):
+                    if i_coordinate == 0:
+                        # import ipdb; ipdb.set_trace()
+                        self._bbox = Bbox(xmin_ymin_vertex=Vertex(coordinate), xmax_ymax_vertex=Vertex(coordinate))
+                    else:
+                        self._bbox = add_vertex_to_bbox(bbox=self._bbox, vertex=coordinate)
+            # if self.node_type is coordinates
+            else:
+                for i_coordinate, coordinate in enumerate(self):
+                    if i_coordinate == 0:
+                        self._bbox = coordinate.bbox
+                    else:
+                        self._bbox = bbox_union(bbox_a=self._bbox, bbox_b=coordinate.bbox)
+
+        return self._bbox
+
 
 
 
@@ -204,15 +348,69 @@ if __name__ == '__main__':
         print('get_nb_vertex', coordinates_obj.get_nb_vertex())
         all_vertex_depth = list(coordinates_obj.get_depth_coordinates(depth=0))
         print('all vertex by depth', len(all_vertex_depth), all_vertex_depth)
-        all_vertex_by_type = list(coordinates_obj.get_coordinates_node_type(node_type='vertex'))
-        print('all vertex         ', len(all_vertex_by_type), all_vertex_by_type)
-        all_coordinates = list(coordinates_obj.get_coordinates_node_type(node_type='coordinates'))
-        print('all coordinates    ', len(all_coordinates), all_coordinates)
         print('dimension', coordinates_obj.dimension)
         print('depth', coordinates_obj.depth)
         print('is ring', coordinates_obj.is_ring())
         print('coordinates are only ring', coordinates_obj.coordinates_are_only_ring())
         print('geometry_type', coordinates_obj.geometry_compatibility())
+        print('bbox', coordinates_obj.bbox)
+
+
+    def check_bbox_and_vertex():
+        v1 = Vertex([-10, -10])
+        print(v1)
+        v1[1] = 20
+        print(v1)
+        v1[1] = -10
+        print(v1)
+        v2 = Vertex([10, 10])
+        print('before create bbox', v1, v2)
+        bbox = Bbox(v1, v2)
+        print('bbox', bbox)
+
+        # verify that editing a vertex don't impact bbox
+        v1[1] = 30
+        print(v1)
+        print(bbox)
+
+        bbox[1] = v1
+
+        print(bbox)
+
+        # edit v1
+        v1[1] = -30
+        print(v1)
+        # verify that bbox is not impact
+        print(bbox)
+
+        # modify bbox is ok
+        bbox[1] = Vertex([-10, 10])
+        print(bbox)
+
+        # restore old value
+        # modify bbox is ok
+        bbox[1] = Vertex([10, 10])
+        print(bbox)
+
+        # # ERROR 1 - on x_min and y_min
+        # bbox[1] = Vertex([-20, -20])
+        # print(bbox)
+
+        # # ERROR 2 - on y_min
+        # bbox[1] = Vertex([0, -20])
+        # print(bbox)
+
+        # # # ERROR 3 - on x_max and y_max
+        # bbox[0] = Vertex([20, 20])
+        # print(bbox)
+
+        # # ERROR 4 - on y_max
+        # bbox[0] = Vertex([10, 20])
+        # print(bbox)
+
+        for i_vertex, vertex in enumerate(bbox):
+            print(i_vertex, vertex)
+
 
     # Point
     print('Point')
@@ -278,5 +476,11 @@ if __name__ == '__main__':
         print('multi_polygon_coordinates', multi_polygon_coordinates.geometry_compatibility(), multi_polygon_coordinates)
     print()
 
-    # scan_coordinates_obj(coordinates_obj=multi_polygon_coordinates)
+
+
+    # check_bbox_and_vertex()
+    scan_coordinates_obj(coordinates_obj=linestring_coordinates)
+
+
+
 
