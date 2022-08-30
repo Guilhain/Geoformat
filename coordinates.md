@@ -12,7 +12,7 @@
 - coordinates must be Vertex object
 - Vertex that compose bbox are not linked to input Vertex object (we create a new Vertex object inside bbox)
 - input Vertex must have same dimension
-- input Vertex must respect x_min, y_min (first input Vertex) and x_max y_max order (second input Vertex)  [WIP]
+- input Vertex must respect x_min, y_min (first input Vertex) and x_max y_max order (second input Vertex).
 
 
 # Coordinates object 
@@ -31,3 +31,10 @@
 - add precision constaint
 - add tolerance constraint
 - add coordinates index
+- add coortinates like geojson coordinates list
+
+
+TODO
+- create uniq access to coordinate : .coordinate or simply by index ?
+- Verify __setitem__ and validate dependencie when vertex is edited
+- put Coordinates node_type as @property
