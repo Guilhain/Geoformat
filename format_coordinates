@@ -1,0 +1,25 @@
+Algorithme de tri :
+    RADIX SORT : https://www.geeksforgeeks.org/radix-sort/
+
+Idées :
+
+    1. grille avec coordonnées unique par maille
+    2. somme des coordonnées + x_min + y_min
+
+
+
+
+serialization :
+
+    Rocks DB
+    level db
+    kyoto cabinet
+
+
+stockage distribué
+
+    Gluster FS
+
+Contacter  :
+
+    iso geo
