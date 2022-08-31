@@ -90,13 +90,6 @@ class Bbox:
                 if (coordinate < opposite_vertex_coordinate) != inferior_or_equal:
                     raise Exception(bbox_vertex_position_error)
 
-
-            # counter_index = {0: 1,
-           #  1: 0,
-            #  -1: 0}
-        # update Bbox vertex
-        else:
-            pass
     def __setitem__(self, index, vertex):
         if -2 < index < 2:
             if isinstance(vertex, Vertex):
@@ -173,14 +166,13 @@ class Vertex:
     def __repr__(self):
         return f'[{self[0]}, {self[1]}]'
 
-
     @property
     def coordinates(self):
         return self._vertex
+
     @property
     def dimensions(self):
         return self._dimensions
-
 
     def coodinate_checker(self, vertex_coordinates):
         for coordinate in vertex_coordinates:
@@ -294,7 +286,7 @@ class Coordinates:
         if self._depth is None:
             self._depth = 0
         self.add_checker(node_type='vertex', dimensions=vertex.dimensions, depth=0)
-        self._coordinates.append(vertex)
+        self._coordinates.append(Vertex(vertex.coordinates))
         self._nb_vertex += 1
 
     def add_coordinates(self, coordinates):
@@ -351,19 +343,20 @@ class Coordinates:
         return True
 
     def get_depth_coordinates(self, depth):
-        if depth > self._depth:
-            raise Exception()
-        else:
-            if self._depth == depth:
-                yield self
+        if self.depth:
+            if depth > self.depth:
+                raise Exception()
             else:
-                if self._depth > depth:
-                    for coordinate in self._coordinates:
-                        for y in coordinate.get_depth_coordinates(depth=depth):
-                            yield y
+                if self.depth == depth:
+                    yield self
                 else:
-                    import ipdb; ipdb.set_trace()
-                    raise Exception()
+                    if self.depth > depth:
+                        for coordinate in self._coordinates:
+                            for y in coordinate.get_depth_coordinates(depth=depth):
+                                yield y
+                    else:
+                        import ipdb; ipdb.set_trace()
+                        raise Exception()
 
 
 
@@ -457,13 +450,25 @@ if __name__ == '__main__':
 
         # drawn polygon
         print('polygon_coordinates')
-        polygon_coordinates = Coordinates()
-        print_info(polygon_coordinates)
-        polygon_coordinates.add(first_ring_polygon_coordinates)
-        print_info(polygon_coordinates)
-        polygon_coordinates.add(second_ring_hole_left_up_coordinates)
-        print_info(polygon_coordinates)
-        polygon_coordinates.add(third_ring_hole_right_up_coordinates)
+        first_polygon_coordinates = Coordinates()
+        print_info(first_polygon_coordinates)
+        first_polygon_coordinates.add(first_ring_polygon_coordinates)
+        print_info(first_polygon_coordinates)
+        first_polygon_coordinates.add(second_ring_hole_left_up_coordinates)
+        print_info(first_polygon_coordinates)
+        first_polygon_coordinates.add(third_ring_hole_right_up_coordinates)
+        print_info(first_polygon_coordinates)
+        first_polygon_coordinates.add(fourth_ring_hole_right_down_coordinates)
+        print_info(first_polygon_coordinates)
+
+        # create a multi polygon
+
+        second_polygon_left_down_vertex = Vertex([-5, -10])
+        second_polygon_left_up_vertex = Vertex([-10, 10])
+        second_polygon_right_down_vertex = Vertex([10, -10])
+        second_polygon_right_up_vertex = Vertex([10, 10])
+
+        second_polygon_coordinates = Coordinates()
 
     def scan_coordinates_obj(coordinates_obj):
 
@@ -600,9 +605,32 @@ if __name__ == '__main__':
             print('multi_polygon_coordinates', multi_polygon_coordinates.geometry_compatibility, multi_polygon_coordinates)
         print()
 
+        return point_coordinates, linestring_coordinates, polygon_coordinates, multi_point_coordinates, multi_linestring_coordinates, multi_polygon_coordinates
 
-
-    # check_bbox_and_vertex()
-    # create_coordinates()
-    # scan_coordinates_obj(coordinates_obj=multi_polygon_coordinates)
+    check_bbox_and_vertex()
+    point_coordinates, linestring_coordinates, polygon_coordinates, multi_point_coordinates, multi_linestring_coordinates, multi_polygon_coordinates = create_coordinates()
+    scan_coordinates_obj(coordinates_obj=multi_polygon_coordinates)
     create_hole_polygon()
+
+
+    point_a = Vertex([-10, -10])
+
+    point_b = Vertex([0, 0])
+
+    c = Coordinates()
+    c.add(point_a)
+    c.add(point_b)
+    print(c.bbox)
+
+    point_a[0] = 10
+    print(point_a)
+    print(c)
+    print(c.bbox)  # --> ok because Vertex inside Coordinates is independent tat
+
+    c[0][0] = 10
+    print(c)
+    print(c.bbox)  # --> bug because and update is done on Vertex object inside Coordinates. self._bbox of Coordinates
+                   # must be re initialize
+
+    print(c.geometry_compatibility)
+
