@@ -1,3 +1,4 @@
+import geoformat
 from geoformat.conf.error_messages import (
     geolayer_attributes_missing,
     field_missing,
@@ -315,7 +316,7 @@ def full_join(
         )
         union_geolayer_list.append(left_join_geolayer)
 
-    if value_in_a_and_b and (value_in_a_not_in_b is None and value_in_b_not_in_a is None):
+    if value_in_a_and_b and (value_in_a_not_in_b == set() and value_in_b_not_in_a == set()):
         join_geolayer = join(
             geolayer_a=geolayer_a,
             geolayer_b=geolayer_b,
@@ -344,7 +345,7 @@ def full_join(
         union_geolayer_list.append(right_join_geolayer)
 
     print('len', 'union_geolayer_list', len(union_geolayer_list))
-
+    print(union_geolayer_list)
     # union join
     if len(union_geolayer_list) > 1:
         output_geolayer = union_geolayer(union_geolayer_list, geolayer_name=output_geolayer_name)
