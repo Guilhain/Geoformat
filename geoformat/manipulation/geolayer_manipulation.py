@@ -1,15 +1,18 @@
 import copy
 
+from geoformat.conf.error_messages import (
+    field_missing,
+    field_name_still_indexing_in_geolayer
+)
 from geoformat.conf.format_data import value_to_iterable_value
+from geoformat.conversion.fields_conversion import (
+    recast_field
+)
+from geoformat.manipulation.feature_manipulation import rename_field_in_feature
 from geoformat.manipulation.metadata_manipulation import (
     drop_field_in_metadata,
     rename_field_in_metadata,
     create_field_in_metadata,
-)
-from geoformat.manipulation.feature_manipulation import rename_field_in_feature
-
-from geoformat.conversion.fields_conversion import (
-    recast_field
 )
 
 
@@ -131,3 +134,34 @@ def create_field(
         output_geolayer = recast_field(geolayer_to_recast=output_geolayer, field_name_to_recast=field_name, reindex=field_index)
 
     return output_geolayer
+
+
+def add_attributes_index(geolayer, field_name, index):
+    """Store index in geolayer"""
+
+    # check if field_name exists in geolayer
+    if fields_metadata := geolayer['metadata'].get('fields'):
+        if field_name not in fields_metadata:
+            raise Exception(field_missing.format(field_name=field_name))
+    else:
+        raise Exception(field_missing.format(field_name=field_name))
+
+    # create index structure in metadata (if not)
+    geolayer_index = geolayer['metadata'].get('index')
+    if geolayer_index is None:
+        geolayer['metadata']['index'] = {}
+        geolayer_index = geolayer['metadata']['index']
+
+    geolayer_index_attributes = geolayer_index.get('attributes')
+    if geolayer_index_attributes is None:
+        geolayer_index['attributes'] = {}
+        geolayer_index_attributes = geolayer_index['attributes']
+
+    # check if index is yet in store in geolayer
+    if geolayer_index_attributes.get(field_name):
+        raise Exception(field_name_still_indexing_in_geolayer.format(field_name=field_name))
+
+    # store index in metadata structure
+    geolayer['metadata']['index']['attributes'][field_name] = index
+
+    return geolayer
