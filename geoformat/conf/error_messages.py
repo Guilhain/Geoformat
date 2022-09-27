@@ -45,3 +45,6 @@ variable_must_be_int = "varialbe {variable_name} must be in int"
 geometry_ref_geolayer = "geometry_ref value must be 'geolayer_a' or 'geolayer_b'"
 geometry_ref_metadata = "geometry_ref value must be 'metadata_a' or 'metadata_b'"
 geometry_ref_feature =  "geometry_ref value must be 'feature_a' or 'feature_b'"
+
+# index
+field_name_still_indexing_in_geolayer = "{field_name} is still indexing in geolayer"
