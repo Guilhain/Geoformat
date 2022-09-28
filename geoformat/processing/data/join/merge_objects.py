@@ -78,6 +78,10 @@ def merge_metadata(
     field_name_filter_a = value_to_iterable_value(value=field_name_filter_a, output_iterable_type=list)
     field_name_filter_b = value_to_iterable_value(value=field_name_filter_b, output_iterable_type=list)
 
+    # delete geometry ref
+    if 'geometry_ref' in metadata_merged and geometry_ref == 'metadata_b':
+        del metadata_merged['geometry_ref']
+
     # add new name to merge metadata
     metadata_merged["name"] = geolayer_name
 

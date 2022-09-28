@@ -1,4 +1,3 @@
-import geoformat
 from geoformat.conf.error_messages import (
     geolayer_attributes_missing,
     field_missing,
@@ -7,6 +6,7 @@ from geoformat.conf.error_messages import (
 from geoformat.index.attributes.hash import create_attribute_index
 from geoformat.processing.data.join.merge_objects import merge_metadata, merge_feature
 from geoformat.processing.data.union import union_geolayer
+from geoformat.manipulation.geolayer_manipulation import add_attributes_index
 
 
 def _check_input_geolayer_data(geolayer_a, geolayer_b, on_field_a, on_field_b):
@@ -76,6 +76,18 @@ def _get_attributes_indexing_on_geolayer():
     pass
 
 
+def _get_attributes_index(geolayer, field_name_to_index):
+
+    # check if geolayer_join have an attributes index on on_field_join (if not we create it)
+    field_index = geolayer["metadata"].get("index", {}).get("attributes", {}).get(field_name_to_index, None)
+    if field_index is None:
+        field_index = create_attribute_index(
+            geolayer=geolayer, field_name=field_name_to_index
+        )
+
+    return field_index
+
+
 def _prepare_join(
     geolayer_a,
     geolayer_b,
@@ -119,18 +131,6 @@ def _prepare_join(
         raise Exception(geometry_ref_geolayer)
 
     return output_geolayer, output_metadata, rename_field_correspondance, feature_geometry_ref
-
-
-def _get_attributes_index(geolayer, field_name_to_index):
-
-    # check if geolayer_join have an attributes index on on_field_join (if not we create it)
-    field_index = geolayer["metadata"].get("index", {}).get("attributes", {}).get(field_name_to_index, None)
-    if field_index is None:
-        field_index = create_attribute_index(
-            geolayer=geolayer, field_name=field_name_to_index
-        )
-
-    return field_index
 
 
 def _left_right_join(
@@ -203,15 +203,15 @@ def join(
     geometry_ref="geolayer_a",
 ):
     output_geolayer, output_metadata, rename_field_correspondance, feature_geometry_ref = _prepare_join(
-    geolayer_a,
-    geolayer_b,
-    output_geolayer_name,
-    on_field_a,
-    on_field_b,
-    field_name_filter_a,
-    field_name_filter_b,
-    rename_output_geolayer_field,
-    geometry_ref,
+        geolayer_a,
+        geolayer_b,
+        output_geolayer_name,
+        on_field_a,
+        on_field_b,
+        field_name_filter_a,
+        field_name_filter_b,
+        rename_output_geolayer_field,
+        geometry_ref,
     )
 
     # create index
@@ -281,6 +281,15 @@ def full_join(
     # geolayer_b['metadata']['index']['attributes'][on_field_b] = _get_attributes_index(geolayer=geolayer_b, field_name_to_index=on_field_b)
     geolayer_a_on_field_index = _get_attributes_index(geolayer=geolayer_a, field_name_to_index=on_field_a)
     geolayer_b_on_field_index = _get_attributes_index(geolayer=geolayer_b, field_name_to_index=on_field_b)
+    delete_index_a = False
+    if geolayer_a['metadata'].get('index', {}).get('attributes', {}).get(on_field_a) is None:
+        add_attributes_index(geolayer=geolayer_a, field_name=on_field_a, index=geolayer_a_on_field_index)
+        delete_index_a = True
+
+    delete_index_b = False
+    if geolayer_b['metadata'].get('index', {}).get('attributes', {}).get(on_field_b) is None:
+        add_attributes_index(geolayer=geolayer_b, field_name=on_field_b, index=geolayer_b_on_field_index)
+        delete_index_b = True
 
     geolayer_a_on_field_value_set = set(geolayer_a_on_field_index['index'].keys())
     geolayer_b_on_field_value_set = set(geolayer_b_on_field_index['index'].keys())
@@ -294,14 +303,8 @@ def full_join(
     # check i_feat for right join only
     value_in_b_not_in_a = geolayer_b_on_field_value_set - geolayer_a_on_field_value_set
 
-    print()
-    print('value_in_a_not_in_b', value_in_a_not_in_b)
-    print('value_in_a_and_b   ', value_in_a_and_b)
-    print('value_in_b_not_in_a', value_in_b_not_in_a)
-    print()
-
+    # make join between geolayers
     union_geolayer_list = []
-    # make join
     if value_in_a_not_in_b:
         left_join_geolayer = left_join(
             geolayer_left=geolayer_a,
@@ -344,8 +347,6 @@ def full_join(
         )
         union_geolayer_list.append(right_join_geolayer)
 
-    print('len', 'union_geolayer_list', len(union_geolayer_list))
-    print(union_geolayer_list)
     # union join
     if len(union_geolayer_list) > 1:
         output_geolayer = union_geolayer(union_geolayer_list, geolayer_name=output_geolayer_name)
@@ -353,10 +354,10 @@ def full_join(
         output_geolayer = union_geolayer_list[0]
 
     # # delete created index if not exists originally
-    # if index_geolayer_a is False:
-    #     del geolayer_a['metadata']['index']['attributes'][on_field_a]
-    # if index_geolayer_b is False:
-    #     del geolayer_b['metadata']['index']['attributes'][on_field_b]
+    if delete_index_a is False:
+        del geolayer_a['metadata']['index']['attributes'][on_field_a]
+    if delete_index_b is False:
+        del geolayer_b['metadata']['index']['attributes'][on_field_b]
 
     return output_geolayer
 

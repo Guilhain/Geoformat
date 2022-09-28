@@ -135,6 +135,10 @@ def create_field(
 
     return output_geolayer
 
+def check_attributes_index(geolayer, field_name):
+    pass
+
+    
 
 def add_attributes_index(geolayer, field_name, index):
     """Store index in geolayer"""
@@ -165,3 +169,7 @@ def add_attributes_index(geolayer, field_name, index):
     geolayer['metadata']['index']['attributes'][field_name] = index
 
     return geolayer
+
+def delete_attributes_index(geolayer, field_name):
+
+    pass
