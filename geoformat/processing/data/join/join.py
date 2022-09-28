@@ -1,12 +1,15 @@
 from geoformat.conf.error_messages import (
     geolayer_attributes_missing,
     field_missing,
-    geometry_ref_geolayer
+    geometry_ref_geolayer,
 )
 from geoformat.index.attributes.hash import create_attribute_index
 from geoformat.processing.data.join.merge_objects import merge_metadata, merge_feature
 from geoformat.processing.data.union import union_geolayer
-from geoformat.manipulation.geolayer_manipulation import add_attributes_index
+from geoformat.manipulation.geolayer_manipulation import (
+    add_attributes_index,
+    check_attributes_index,
+)
 
 
 def _check_input_geolayer_data(geolayer_a, geolayer_b, on_field_a, on_field_b):
@@ -42,10 +45,10 @@ def _join_create_output_geolayer(
     rename_output_geolayer_field,
 ):
 
-    if geometry_ref == 'geolayer_a':
-        metadata_geometry_ref = 'metadata_a'
-    elif geometry_ref == 'geolayer_b':
-        metadata_geometry_ref = 'metadata_b'
+    if geometry_ref == "geolayer_a":
+        metadata_geometry_ref = "metadata_a"
+    elif geometry_ref == "geolayer_b":
+        metadata_geometry_ref = "metadata_b"
     else:
         raise Exception(geometry_ref_geolayer)
 
@@ -53,9 +56,10 @@ def _join_create_output_geolayer(
     merge_metadata_result = merge_metadata(
         metadata_a=geolayer_a["metadata"],
         metadata_b=geolayer_b["metadata"],
-        geolayer_name=output_geolayer_name or "{geolayer_a_name}_join_{geolayer_b_name}".format(
-            geolayer_a_name=geolayer_a['metadata']['name'],
-            geolayer_b_name=geolayer_b['metadata']['name']
+        geolayer_name=output_geolayer_name
+        or "{geolayer_a_name}_join_{geolayer_b_name}".format(
+            geolayer_a_name=geolayer_a["metadata"]["name"],
+            geolayer_b_name=geolayer_b["metadata"]["name"],
         ),
         field_name_filter_a=field_name_filter_a,
         field_name_filter_b=field_name_filter_b,
@@ -79,7 +83,12 @@ def _get_attributes_indexing_on_geolayer():
 def _get_attributes_index(geolayer, field_name_to_index):
 
     # check if geolayer_join have an attributes index on on_field_join (if not we create it)
-    field_index = geolayer["metadata"].get("index", {}).get("attributes", {}).get(field_name_to_index, None)
+    field_index = (
+        geolayer["metadata"]
+        .get("index", {})
+        .get("attributes", {})
+        .get(field_name_to_index, None)
+    )
     if field_index is None:
         field_index = create_attribute_index(
             geolayer=geolayer, field_name=field_name_to_index
@@ -122,15 +131,20 @@ def _prepare_join(
         rename_output_geolayer_field=rename_output_geolayer_field,
     )
 
-    feature_geometry_ref = 'feature_{}'
-    if geometry_ref == 'geolayer_a':
-        feature_geometry_ref = feature_geometry_ref.format('a')
-    elif geometry_ref == 'geolayer_b':
-        feature_geometry_ref = feature_geometry_ref.format('b')
+    feature_geometry_ref = "feature_{}"
+    if geometry_ref == "geolayer_a":
+        feature_geometry_ref = feature_geometry_ref.format("a")
+    elif geometry_ref == "geolayer_b":
+        feature_geometry_ref = feature_geometry_ref.format("b")
     else:
         raise Exception(geometry_ref_geolayer)
 
-    return output_geolayer, output_metadata, rename_field_correspondance, feature_geometry_ref
+    return (
+        output_geolayer,
+        output_metadata,
+        rename_field_correspondance,
+        feature_geometry_ref,
+    )
 
 
 def _left_right_join(
@@ -143,11 +157,13 @@ def _left_right_join(
     field_name_filter_join,
     rename_field_correspondance,
     geometry_ref,
-    output_geolayer
+    output_geolayer,
 ):
 
     # check if geolayer_join have an attributes index on on_field_join (if not we create it)
-    on_field_join_index = _get_attributes_index(geolayer=geolayer_join, field_name_to_index=on_field_join)
+    on_field_join_index = _get_attributes_index(
+        geolayer=geolayer_join, field_name_to_index=on_field_join
+    )
 
     # loop on each features and make join
     output_geolayer_i_feat = 0
@@ -155,10 +171,12 @@ def _left_right_join(
         feature_join_list = []
         if feature_left_attributes := feature_left_or_right.get("attributes"):
             # get left field value
-            if on_field_left_value := feature_left_attributes.get(on_field_left_or_right):
+            if on_field_left_value := feature_left_attributes.get(
+                on_field_left_or_right
+            ):
                 # get join field value
                 if on_field_join_i_feat_list := on_field_join_index["index"].get(
-                        on_field_left_value
+                    on_field_left_value
                 ):
                     for geolayer_join_i_feat in on_field_join_i_feat_list:
                         feature_join_list.append(
@@ -190,7 +208,6 @@ def _left_right_join(
     return output_geolayer
 
 
-
 def join(
     geolayer_a,
     geolayer_b,
@@ -202,7 +219,12 @@ def join(
     rename_output_geolayer_field="auto",
     geometry_ref="geolayer_a",
 ):
-    output_geolayer, output_metadata, rename_field_correspondance, feature_geometry_ref = _prepare_join(
+    (
+        output_geolayer,
+        output_metadata,
+        rename_field_correspondance,
+        feature_geometry_ref,
+    ) = _prepare_join(
         geolayer_a,
         geolayer_b,
         output_geolayer_name,
@@ -215,24 +237,30 @@ def join(
     )
 
     # create index
-    on_field_a_index = _get_attributes_index(geolayer=geolayer_a, field_name_to_index=on_field_a)
-    on_field_b_index = _get_attributes_index(geolayer=geolayer_b, field_name_to_index=on_field_b)
+    on_field_a_index = _get_attributes_index(
+        geolayer=geolayer_a, field_name_to_index=on_field_a
+    )
+    on_field_b_index = _get_attributes_index(
+        geolayer=geolayer_b, field_name_to_index=on_field_b
+    )
 
     # get common key value
-    common_value_set = set(on_field_a_index['index'].keys()).intersection(set(on_field_b_index['index'].keys()))
+    common_value_set = set(on_field_a_index["index"].keys()).intersection(
+        set(on_field_b_index["index"].keys())
+    )
 
     # get i_feat
     i_feat_list = []
     for common_value in common_value_set:
-        for i_feat in on_field_a_index['index'][common_value]:
+        for i_feat in on_field_a_index["index"][common_value]:
             i_feat_list.append(i_feat)
 
     output_geolayer_i_feat = 0
     for i_feat in sorted(i_feat_list):
-        feature_a = geolayer_a['features'][i_feat]
-        feature_a_field_value = feature_a.get('attributes').get(on_field_a)
-        for i_feat_b in sorted(on_field_b_index['index'][feature_a_field_value]):
-            feature_b = geolayer_b['features'][i_feat_b]
+        feature_a = geolayer_a["features"][i_feat]
+        feature_a_field_value = feature_a.get("attributes").get(on_field_a)
+        for i_feat_b in sorted(on_field_b_index["index"][feature_a_field_value]):
+            feature_b = geolayer_b["features"][i_feat_b]
             new_feature = merge_feature(
                 feature_a,
                 feature_b,
@@ -241,12 +269,13 @@ def join(
                 field_name_filter_b=field_name_filter_b,
                 rename_fields_a=rename_field_correspondance.get("metadata_a"),
                 rename_fields_b=rename_field_correspondance.get("metadata_b"),
-                geometry_ref=feature_geometry_ref
+                geometry_ref=feature_geometry_ref,
             )
-            output_geolayer['features'][output_geolayer_i_feat] = new_feature
+            output_geolayer["features"][output_geolayer_i_feat] = new_feature
             output_geolayer_i_feat += 1
 
     return output_geolayer
+
 
 def full_join(
     geolayer_a,
@@ -279,26 +308,36 @@ def full_join(
     #
     # geolayer_a['metadata']['index']['attributes'][on_field_a] = _get_attributes_index(geolayer=geolayer_a, field_name_to_index=on_field_a)
     # geolayer_b['metadata']['index']['attributes'][on_field_b] = _get_attributes_index(geolayer=geolayer_b, field_name_to_index=on_field_b)
-    geolayer_a_on_field_index = _get_attributes_index(geolayer=geolayer_a, field_name_to_index=on_field_a)
-    geolayer_b_on_field_index = _get_attributes_index(geolayer=geolayer_b, field_name_to_index=on_field_b)
+    geolayer_a_on_field_index = _get_attributes_index(
+        geolayer=geolayer_a, field_name_to_index=on_field_a
+    )
+    geolayer_b_on_field_index = _get_attributes_index(
+        geolayer=geolayer_b, field_name_to_index=on_field_b
+    )
     delete_index_a = False
-    if geolayer_a['metadata'].get('index', {}).get('attributes', {}).get(on_field_a) is None:
-        add_attributes_index(geolayer=geolayer_a, field_name=on_field_a, index=geolayer_a_on_field_index)
+    if check_attributes_index(geolayer=geolayer_a, field_name=on_field_a):
+        add_attributes_index(
+            geolayer=geolayer_a, field_name=on_field_a, index=geolayer_a_on_field_index
+        )
         delete_index_a = True
 
     delete_index_b = False
-    if geolayer_b['metadata'].get('index', {}).get('attributes', {}).get(on_field_b) is None:
-        add_attributes_index(geolayer=geolayer_b, field_name=on_field_b, index=geolayer_b_on_field_index)
+    if check_attributes_index(geolayer=geolayer_b, field_name=on_field_b):
+        add_attributes_index(
+            geolayer=geolayer_b, field_name=on_field_b, index=geolayer_b_on_field_index
+        )
         delete_index_b = True
 
-    geolayer_a_on_field_value_set = set(geolayer_a_on_field_index['index'].keys())
-    geolayer_b_on_field_value_set = set(geolayer_b_on_field_index['index'].keys())
+    geolayer_a_on_field_value_set = set(geolayer_a_on_field_index["index"].keys())
+    geolayer_b_on_field_value_set = set(geolayer_b_on_field_index["index"].keys())
 
     # check i_feat for left join only
     value_in_a_not_in_b = geolayer_a_on_field_value_set - geolayer_b_on_field_value_set
 
     # check i_feat for join only
-    value_in_a_and_b = geolayer_a_on_field_value_set.intersection(geolayer_b_on_field_value_set)
+    value_in_a_and_b = geolayer_a_on_field_value_set.intersection(
+        geolayer_b_on_field_value_set
+    )
 
     # check i_feat for right join only
     value_in_b_not_in_a = geolayer_b_on_field_value_set - geolayer_a_on_field_value_set
@@ -315,11 +354,13 @@ def full_join(
             field_name_filter_a=field_name_filter_a,
             field_name_filter_b=field_name_filter_b,
             rename_output_geolayer_field=rename_output_geolayer_field,
-            geometry_ref=geometry_ref
+            geometry_ref=geometry_ref,
         )
         union_geolayer_list.append(left_join_geolayer)
 
-    if value_in_a_and_b and (value_in_a_not_in_b == set() and value_in_b_not_in_a == set()):
+    if value_in_a_and_b and (
+        value_in_a_not_in_b == set() and value_in_b_not_in_a == set()
+    ):
         join_geolayer = join(
             geolayer_a=geolayer_a,
             geolayer_b=geolayer_b,
@@ -343,21 +384,23 @@ def full_join(
             field_name_filter_a=field_name_filter_a,
             field_name_filter_b=field_name_filter_b,
             rename_output_geolayer_field=rename_output_geolayer_field,
-            geometry_ref=geometry_ref
+            geometry_ref=geometry_ref,
         )
         union_geolayer_list.append(right_join_geolayer)
 
     # union join
     if len(union_geolayer_list) > 1:
-        output_geolayer = union_geolayer(union_geolayer_list, geolayer_name=output_geolayer_name)
+        output_geolayer = union_geolayer(
+            union_geolayer_list, geolayer_name=output_geolayer_name
+        )
     else:
         output_geolayer = union_geolayer_list[0]
 
     # # delete created index if not exists originally
     if delete_index_a is False:
-        del geolayer_a['metadata']['index']['attributes'][on_field_a]
+        del geolayer_a["metadata"]["index"]["attributes"][on_field_a]
     if delete_index_b is False:
-        del geolayer_b['metadata']['index']['attributes'][on_field_b]
+        del geolayer_b["metadata"]["index"]["attributes"][on_field_b]
 
     return output_geolayer
 
@@ -371,20 +414,25 @@ def left_join(
     field_name_filter_a=None,
     field_name_filter_b=None,
     rename_output_geolayer_field="auto",
-    geometry_ref="geolayer_a"
+    geometry_ref="geolayer_a",
 ):
     """ """
 
-    output_geolayer, output_metadata, rename_field_correspondance, feature_geometry_ref = _prepare_join(
-    geolayer_a=geolayer_left,
-    geolayer_b=geolayer_join,
-    output_geolayer_name=output_geolayer_name,
-    on_field_a=on_field_left,
-    on_field_b=on_field_join,
-    field_name_filter_a=field_name_filter_a,
-    field_name_filter_b=field_name_filter_b,
-    rename_output_geolayer_field=rename_output_geolayer_field,
-    geometry_ref=geometry_ref,
+    (
+        output_geolayer,
+        output_metadata,
+        rename_field_correspondance,
+        feature_geometry_ref,
+    ) = _prepare_join(
+        geolayer_a=geolayer_left,
+        geolayer_b=geolayer_join,
+        output_geolayer_name=output_geolayer_name,
+        on_field_a=on_field_left,
+        on_field_b=on_field_join,
+        field_name_filter_a=field_name_filter_a,
+        field_name_filter_b=field_name_filter_b,
+        rename_output_geolayer_field=rename_output_geolayer_field,
+        geometry_ref=geometry_ref,
     )
 
     output_geolayer = _left_right_join(
@@ -412,25 +460,30 @@ def right_join(
     field_name_filter_a=None,
     field_name_filter_b=None,
     rename_output_geolayer_field="auto",
-    geometry_ref="geolayer_b"
+    geometry_ref="geolayer_b",
 ):
 
-    output_geolayer, output_metadata, rename_field_correspondance, feature_geometry_ref = _prepare_join(
-    geolayer_a=geolayer_join,
-    geolayer_b=geolayer_right,
-    output_geolayer_name=output_geolayer_name,
-    on_field_a=on_field_join,
-    on_field_b=on_field_right,
-    field_name_filter_a=field_name_filter_a,
-    field_name_filter_b=field_name_filter_b,
-    rename_output_geolayer_field=rename_output_geolayer_field,
-    geometry_ref=geometry_ref,
+    (
+        output_geolayer,
+        output_metadata,
+        rename_field_correspondance,
+        feature_geometry_ref,
+    ) = _prepare_join(
+        geolayer_a=geolayer_join,
+        geolayer_b=geolayer_right,
+        output_geolayer_name=output_geolayer_name,
+        on_field_a=on_field_join,
+        on_field_b=on_field_right,
+        field_name_filter_a=field_name_filter_a,
+        field_name_filter_b=field_name_filter_b,
+        rename_output_geolayer_field=rename_output_geolayer_field,
+        geometry_ref=geometry_ref,
     )
 
-    if feature_geometry_ref == 'feature_b':
-        feature_geometry_ref = 'feature_a'
+    if feature_geometry_ref == "feature_b":
+        feature_geometry_ref = "feature_a"
     else:
-        feature_geometry_ref = 'feature_b'
+        feature_geometry_ref = "feature_b"
 
     output_geolayer = _left_right_join(
         geolayer_left_or_right=geolayer_right,

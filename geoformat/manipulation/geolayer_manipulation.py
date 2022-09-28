@@ -135,13 +135,14 @@ def create_field(
 
     return output_geolayer
 
-def check_attributes_index(geolayer, field_name):
-    pass
-
-    
-
 def add_attributes_index(geolayer, field_name, index):
-    """Store index in geolayer"""
+    """Store index in geolayer
+
+    :param geolayer: geolayer to add an attributes
+    :field_name: name of field concern by index
+    :index: index that we want to add to field of geolayer
+    :return: geolayer with index in it
+    """
 
     # check if field_name exists in geolayer
     if fields_metadata := geolayer['metadata'].get('fields'):
@@ -169,6 +170,29 @@ def add_attributes_index(geolayer, field_name, index):
     geolayer['metadata']['index']['attributes'][field_name] = index
 
     return geolayer
+
+    
+
+def check_attributes_index(geolayer, field_name, type=None):
+    """
+    Return True or False if an attributes index in found in geolayer for input field_name optionaly we can test
+    type index
+
+    :param geolayer: input geolayer
+    :param field_name: field name where is the index
+    :param type: type of indexing (hashtable/btree ...)
+    :return: Boolean
+    """
+    found_index = False
+    if "index" in geolayer['metadata']:
+        if "attributes" in geolayer['metadata']['index']:
+            if field_name in geolayer['metadata']['index']['attributes']:
+                found_index = True
+                if type:
+                    if geolayer['metadata']['index']['attributes'][field_name]['type'] != type:
+                        found_index = False
+
+    return found_index
 
 def delete_attributes_index(geolayer, field_name):
 
