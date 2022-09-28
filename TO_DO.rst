@@ -83,6 +83,35 @@ Driver geometry compatibility
     [[1, 2, 3, 4, 5, 6, 7, 100]],  # POSTGRESQL
     [[1, 2, 3, 4, 5, 6, 7, 100]]   # CSV
 
+
+Contributor Guidelines
+======================
+
+The code
+--------
+
+Te code must be auto commented as much as possible
+
+variables
+---------
+
+Naming variable must general to specific.
+Example :
+you want a variable that store geolayer's name. Logicaly you have two possibilities :
+- name_geolayer
+- geolayer_name
+
+Then the best practice if you want the name of field in a geolayer the variable name should be:
+geolayer_field_name because a geolayer contains field who have a name.
+
+functions
+----------
+naming :
+if the function name begin by "check" then the return is a boolean
+
+outstanding issues
+------------------
+
 Active Branch
 =============
 
