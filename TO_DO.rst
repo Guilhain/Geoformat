@@ -112,6 +112,12 @@ if the function name begin by "check" then the return is a boolean
 outstanding issues
 ------------------
 
+delete or drop ? when you want to supress something do we have to use delete or drop name ?
+maybe :
+- delete when you want to supress an object
+- drop when you want delete something in a object (a data inside an object that is not an object himself)
+
+
 Active Branch
 =============
 
