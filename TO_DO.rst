@@ -112,10 +112,20 @@ if the function name begin by "check" then the return is a boolean
 outstanding issues
 ------------------
 
+drop or delete ?
+________________
 delete or drop ? when you want to supress something do we have to use delete or drop name ?
 maybe :
 - delete when you want to supress an object
 - drop when you want delete something in a object (a data inside an object that is not an object himself)
+
+
+raise
+______
+how to andle with raise exception ? Must be restricve or not ? By example : if you want to drop/delete a field that not
+exists : do we return an Exception (because field name does not exists) ?
+undecided opinion : I think that we must be restrictive to avoid miscoding (except for boolean function, in case
+returning a False value would be considered as an error).
 
 
 Active Branch
