@@ -47,4 +47,5 @@ geometry_ref_metadata = "geometry_ref value must be 'metadata_a' or 'metadata_b'
 geometry_ref_feature =  "geometry_ref value must be 'feature_a' or 'feature_b'"
 
 # index
-field_name_still_indexing_in_geolayer = "{field_name} is still indexing in geolayer"
+field_name_not_indexing = "field name : {field_name} not indexing the index type is not the one you are looking for"
+field_name_still_indexing = "{field_name} is still indexing"
