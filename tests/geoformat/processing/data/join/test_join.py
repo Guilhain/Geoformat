@@ -1,7 +1,6 @@
 import copy
 
-import geoformat
-from geoformat.processing.data.join.join import join, left_join, right_join, full_join
+from geoformat.processing.data.join.join import join, join_left, join_right, join_full
 
 from geoformat.conversion.feature_conversion import feature_list_to_geolayer
 
@@ -30,6 +29,7 @@ from tests.data.features import (
     feature_dpt_data_and_geometry_d,
 )
 
+from geoformat.conf.error_messages import field_missing
 
 geolayer_dpt_full = feature_list_to_geolayer(
     feature_list=copy.deepcopy(
@@ -149,7 +149,8 @@ join_parameters = {
         "output_geolayer_name": "FRANCE_DPT_GENERALIZE_LAMB93_ROUND_DATA_ONLY",
         "field_name_filter_a": None,
         "field_name_filter_b": None,
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "return_value": {
             "metadata": {
                 "name": "FRANCE_DPT_GENERALIZE_LAMB93_ROUND_DATA_ONLY",
@@ -1231,7 +1232,8 @@ join_parameters = {
         "output_geolayer_name": "FRANCE_DPT_WITH_POPULATION",
         "field_name_filter_a": None,
         "field_name_filter_b": None,
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "return_value": {
             "metadata": {
                 "name": "FRANCE_DPT_WITH_POPULATION",
@@ -2313,7 +2315,8 @@ join_parameters = {
         "output_geolayer_name": "FRANCE_DPT_WITH_POPULATION",
         "field_name_filter_a": ["CODE_DEPT", "NOM_DEPT"],
         "field_name_filter_b": ["POPULATION", "DENSITY"],
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "return_value": {
             "metadata": {
                 "name": "FRANCE_DPT_WITH_POPULATION",
@@ -3104,7 +3107,8 @@ join_parameters = {
         "output_geolayer_name": "FRANCE_DPT_WITH_POPULATION",
         "field_name_filter_a": ["CODE_DEPT", "NOM_DEPT"],
         "field_name_filter_b": ["POPULATION", "DENSITY"],
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "return_value": geolayer_fr_dept_population_geometry,
     },
     4: {
@@ -3115,7 +3119,8 @@ join_parameters = {
         "output_geolayer_name": "FRANCE_DPT_FULL_LEFT_JOIN_POP_2",
         "field_name_filter_a": ["CODE_DEPT", "NOM_DEPT"],
         "field_name_filter_b": ["POPULATION", "DENSITY"],
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "return_value": {
             "metadata": {
                 "name": "FRANCE_DPT_FULL_LEFT_JOIN_POP_2",
@@ -3154,7 +3159,8 @@ join_parameters = {
         "output_geolayer_name": "FRANCE_DPT_FULL_WITH_DUPLICATE_LEFT_JOIN_POP_2",
         "field_name_filter_a": ["CODE_DEPT", "NOM_DEPT"],
         "field_name_filter_b": ["POPULATION", "DENSITY"],
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "return_value": {
             "metadata": {
                 "name": "FRANCE_DPT_FULL_WITH_DUPLICATE_LEFT_JOIN_POP_2",
@@ -3201,7 +3207,8 @@ join_parameters = {
         "output_geolayer_name": "FRANCE_DPT_2_LEFT_JOIN_POP_FULL",
         "field_name_filter_a": ["CODE_DEPT", "NOM_DEPT"],
         "field_name_filter_b": ["POPULATION", "DENSITY"],
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "return_value": {
             "metadata": {
                 "name": "FRANCE_DPT_2_LEFT_JOIN_POP_FULL",
@@ -3240,7 +3247,8 @@ join_parameters = {
         "output_geolayer_name": "FRANCE_DPT_2_LEFT_JOIN_POP_FULL_WITH_DUPLICATE",
         "field_name_filter_a": ["CODE_DEPT", "NOM_DEPT"],
         "field_name_filter_b": ["POPULATION", "DENSITY"],
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "return_value": {
             "metadata": {
                 "name": "FRANCE_DPT_2_LEFT_JOIN_POP_FULL_WITH_DUPLICATE",
@@ -3287,7 +3295,8 @@ join_parameters = {
         "output_geolayer_name": "FRANCE_DPT_2_JOIN_POP_2",
         "field_name_filter_a": ["CODE_DEPT", "NOM_DEPT"],
         "field_name_filter_b": ["POPULATION", "DENSITY"],
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "return_value": {
             "metadata": {
                 "name": "FRANCE_DPT_2_JOIN_POP_2",
@@ -3309,7 +3318,8 @@ join_parameters = {
         "output_geolayer_name": "FRANCE_DPT_2_WITH_GEOM_JOIN_POP_FULL",
         "field_name_filter_a": ["CODE_DEPT", "NOM_DEPT"],
         "field_name_filter_b": ["POPULATION", "DENSITY"],
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "geometry_ref": "geolayer_a",
         "return_value": {
             "metadata": {
@@ -3451,7 +3461,8 @@ join_parameters = {
         "output_geolayer_name": "FRANCE_DPT_2_WITH_GEOM_JOIN_POP_FULL",
         "field_name_filter_a": ["CODE_DEPT", "NOM_DEPT"],
         "field_name_filter_b": ["POPULATION", "DENSITY"],
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "geometry_ref": "geolayer_b",
         "return_value": {
             "metadata": {
@@ -3491,55 +3502,303 @@ join_parameters = {
         "output_geolayer_name": "FRANCE_DPT_2_WITH_GEOM_JOIN_POP_FULL",
         "field_name_filter_a": ["POPULATION", "DENSITY"],
         "field_name_filter_b": ["CODE_DEPT", "NOM_DEPT"],
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "geometry_ref": "geolayer_b",
-        "return_value": {'metadata': {'name': 'FRANCE_DPT_2_WITH_GEOM_JOIN_POP_FULL',
-                                      'fields': {'POPULATION': {'type': 'Integer', 'index': 0},
-                                                 'DENSITY': {'type': 'Real', 'width': 5, 'precision': 2, 'index': 1},
-                                                 'CODE_DEPT': {'type': 'String', 'width': 2, 'index': 2},
-                                                 'NOM_DEPT': {'type': 'String', 'width': 10, 'index': 3}},
-                                      'geometry_ref': {'type': {'Polygon'},
-                                                       'extent': (598361.0, 6861428.0, 790134.0, 6997000.0)}},
-                         'features': { 0: {
-                             'attributes': {'POPULATION': 534490, 'DENSITY': 72.04, 'CODE_DEPT': '02',
-                                            'NOM_DEPT': 'AISNE'}, 'geometry': {'type': 'Polygon', 'coordinates': [
-                                 [[776081.0, 6923412.0], [775403.0, 6934852.0], [777906.0, 6941851.0],
-                                  [774574.0, 6946610.0], [779463.0, 6948255.0], [781387.0, 6953785.0],
-                                  [790134.0, 6962730.0], [787172.0, 6965431.0], [789845.0, 6973793.0],
-                                  [788558.0, 6985051.0], [781905.0, 6987282.0], [778060.0, 6986162.0],
-                                  [770359.0, 6988977.0], [766237.0, 6992385.0], [753505.0, 6995276.0],
-                                  [751253.0, 6997000.0], [744014.0, 6992056.0], [739058.0, 6995179.0],
-                                  [735248.0, 6991264.0], [725313.0, 6993104.0], [720100.0, 6990781.0],
-                                  [716534.0, 6992565.0], [712391.0, 6990404.0], [713833.0, 6986563.0],
-                                  [708480.0, 6979518.0], [705667.0, 6969289.0], [708546.0, 6956332.0],
-                                  [707064.0, 6950845.0], [709520.0, 6938240.0], [706939.0, 6934901.0],
-                                  [711648.0, 6928031.0], [706805.0, 6926038.0], [706929.0, 6919738.0],
-                                  [698137.0, 6911415.0], [701957.0, 6908433.0], [704672.0, 6899225.0],
-                                  [710189.0, 6894765.0], [705248.0, 6890863.0], [712067.0, 6888882.0],
-                                  [712559.0, 6879371.0], [722321.0, 6872132.0], [724211.0, 6867685.0],
-                                  [729581.0, 6862815.0], [735603.0, 6861428.0], [738742.0, 6868146.0],
-                                  [744067.0, 6871735.0], [747254.0, 6882494.0], [743801.0, 6891376.0],
-                                  [745398.0, 6894771.0], [751361.0, 6898188.0], [747051.0, 6913033.0],
-                                  [761575.0, 6918670.0], [767112.0, 6923360.0], [775242.0, 6918312.0],
-                                  [776081.0, 6923412.0]]], 'bbox': (698137.0, 6861428.0, 790134.0, 6997000.0)}}, 1: {
-                             'attributes': {'POPULATION': 1228618, 'DENSITY': 979.62, 'CODE_DEPT': '95',
-                                            'NOM_DEPT': "VAL-D'OISE"}, 'geometry': {'type': 'Polygon', 'coordinates': [
-                                 [[598361.0, 6887345.0], [603102.0, 6887292.0], [606678.0, 6883543.0],
-                                  [614076.0, 6886919.0], [622312.0, 6880731.0], [628641.0, 6878089.0],
-                                  [633062.0, 6879807.0], [641836.0, 6872490.0], [641404.0, 6867928.0],
-                                  [648071.0, 6872567.0], [653619.0, 6875101.0], [660416.0, 6872923.0],
-                                  [667303.0, 6878971.0], [670084.0, 6886723.0], [659205.0, 6894147.0],
-                                  [652314.0, 6895981.0], [649761.0, 6898738.0], [645465.0, 6895048.0],
-                                  [633020.0, 6901508.0], [626847.0, 6897876.0], [618689.0, 6896449.0],
-                                  [612180.0, 6899061.0], [608283.0, 6898554.0], [605624.0, 6904387.0],
-                                  [603501.0, 6902160.0], [601892.0, 6893098.0], [598361.0, 6887345.0]]], 'bbox': (
-                             598361.0, 6867928.0, 670084.0, 6904387.0)}},
-                                      }}
+        "return_value": {
+            "metadata": {
+                "name": "FRANCE_DPT_2_WITH_GEOM_JOIN_POP_FULL",
+                "fields": {
+                    "POPULATION": {"type": "Integer", "index": 0},
+                    "DENSITY": {"type": "Real", "width": 5, "precision": 2, "index": 1},
+                    "CODE_DEPT": {"type": "String", "width": 2, "index": 2},
+                    "NOM_DEPT": {"type": "String", "width": 10, "index": 3},
+                },
+                "geometry_ref": {
+                    "type": {"Polygon"},
+                    "extent": (598361.0, 6861428.0, 790134.0, 6997000.0),
+                },
+            },
+            "features": {
+                0: {
+                    "attributes": {
+                        "POPULATION": 534490,
+                        "DENSITY": 72.04,
+                        "CODE_DEPT": "02",
+                        "NOM_DEPT": "AISNE",
+                    },
+                    "geometry": {
+                        "type": "Polygon",
+                        "coordinates": [
+                            [
+                                [776081.0, 6923412.0],
+                                [775403.0, 6934852.0],
+                                [777906.0, 6941851.0],
+                                [774574.0, 6946610.0],
+                                [779463.0, 6948255.0],
+                                [781387.0, 6953785.0],
+                                [790134.0, 6962730.0],
+                                [787172.0, 6965431.0],
+                                [789845.0, 6973793.0],
+                                [788558.0, 6985051.0],
+                                [781905.0, 6987282.0],
+                                [778060.0, 6986162.0],
+                                [770359.0, 6988977.0],
+                                [766237.0, 6992385.0],
+                                [753505.0, 6995276.0],
+                                [751253.0, 6997000.0],
+                                [744014.0, 6992056.0],
+                                [739058.0, 6995179.0],
+                                [735248.0, 6991264.0],
+                                [725313.0, 6993104.0],
+                                [720100.0, 6990781.0],
+                                [716534.0, 6992565.0],
+                                [712391.0, 6990404.0],
+                                [713833.0, 6986563.0],
+                                [708480.0, 6979518.0],
+                                [705667.0, 6969289.0],
+                                [708546.0, 6956332.0],
+                                [707064.0, 6950845.0],
+                                [709520.0, 6938240.0],
+                                [706939.0, 6934901.0],
+                                [711648.0, 6928031.0],
+                                [706805.0, 6926038.0],
+                                [706929.0, 6919738.0],
+                                [698137.0, 6911415.0],
+                                [701957.0, 6908433.0],
+                                [704672.0, 6899225.0],
+                                [710189.0, 6894765.0],
+                                [705248.0, 6890863.0],
+                                [712067.0, 6888882.0],
+                                [712559.0, 6879371.0],
+                                [722321.0, 6872132.0],
+                                [724211.0, 6867685.0],
+                                [729581.0, 6862815.0],
+                                [735603.0, 6861428.0],
+                                [738742.0, 6868146.0],
+                                [744067.0, 6871735.0],
+                                [747254.0, 6882494.0],
+                                [743801.0, 6891376.0],
+                                [745398.0, 6894771.0],
+                                [751361.0, 6898188.0],
+                                [747051.0, 6913033.0],
+                                [761575.0, 6918670.0],
+                                [767112.0, 6923360.0],
+                                [775242.0, 6918312.0],
+                                [776081.0, 6923412.0],
+                            ]
+                        ],
+                        "bbox": (698137.0, 6861428.0, 790134.0, 6997000.0),
+                    },
+                },
+                1: {
+                    "attributes": {
+                        "POPULATION": 1228618,
+                        "DENSITY": 979.62,
+                        "CODE_DEPT": "95",
+                        "NOM_DEPT": "VAL-D'OISE",
+                    },
+                    "geometry": {
+                        "type": "Polygon",
+                        "coordinates": [
+                            [
+                                [598361.0, 6887345.0],
+                                [603102.0, 6887292.0],
+                                [606678.0, 6883543.0],
+                                [614076.0, 6886919.0],
+                                [622312.0, 6880731.0],
+                                [628641.0, 6878089.0],
+                                [633062.0, 6879807.0],
+                                [641836.0, 6872490.0],
+                                [641404.0, 6867928.0],
+                                [648071.0, 6872567.0],
+                                [653619.0, 6875101.0],
+                                [660416.0, 6872923.0],
+                                [667303.0, 6878971.0],
+                                [670084.0, 6886723.0],
+                                [659205.0, 6894147.0],
+                                [652314.0, 6895981.0],
+                                [649761.0, 6898738.0],
+                                [645465.0, 6895048.0],
+                                [633020.0, 6901508.0],
+                                [626847.0, 6897876.0],
+                                [618689.0, 6896449.0],
+                                [612180.0, 6899061.0],
+                                [608283.0, 6898554.0],
+                                [605624.0, 6904387.0],
+                                [603501.0, 6902160.0],
+                                [601892.0, 6893098.0],
+                                [598361.0, 6887345.0],
+                            ]
+                        ],
+                        "bbox": (598361.0, 6867928.0, 670084.0, 6904387.0),
+                    },
+                },
+            },
+        },
     },
-
+    12: {
+        "geolayer_a": geolayer_dpt_pop_full,
+        "geolayer_b": geolayer_dpt_2_with_geom,
+        "on_field_a": "CODE_DEPT",
+        "on_field_b": "CODE_DEPT",
+        "output_geolayer_name": "FRANCE_DPT_2_WITH_GEOM_JOIN_POP_FULL",
+        "field_name_filter_a": ["POPULATION", "DENSITY"],
+        "field_name_filter_b": ["CODE_DEPT", "NOM_DEPT"],
+        "rename_output_field_from_geolayer_a": {"POPULATION": "pop"},
+        "rename_output_field_from_geolayer_b": {"CODE_DEPT": "id"},
+        "geometry_ref": "geolayer_b",
+        "return_value": {
+            "metadata": {
+                "name": "FRANCE_DPT_2_WITH_GEOM_JOIN_POP_FULL",
+                "fields": {
+                    "DENSITY": {"type": "Real", "width": 5, "precision": 2, "index": 1},
+                    "pop": {"type": "Integer", "index": 0},
+                    "NOM_DEPT": {"type": "String", "width": 10, "index": 2},
+                    "id": {"type": "String", "width": 2, "index": 3},
+                },
+                "geometry_ref": {
+                    "type": {"Polygon"},
+                    "extent": (598361.0, 6861428.0, 790134.0, 6997000.0),
+                },
+            },
+            "features": {
+                0: {
+                    "attributes": {
+                        "DENSITY": 72.04,
+                        "pop": 534490,
+                        "NOM_DEPT": "AISNE",
+                        "id": "02",
+                    },
+                    "geometry": {
+                        "type": "Polygon",
+                        "coordinates": [
+                            [
+                                [776081.0, 6923412.0],
+                                [775403.0, 6934852.0],
+                                [777906.0, 6941851.0],
+                                [774574.0, 6946610.0],
+                                [779463.0, 6948255.0],
+                                [781387.0, 6953785.0],
+                                [790134.0, 6962730.0],
+                                [787172.0, 6965431.0],
+                                [789845.0, 6973793.0],
+                                [788558.0, 6985051.0],
+                                [781905.0, 6987282.0],
+                                [778060.0, 6986162.0],
+                                [770359.0, 6988977.0],
+                                [766237.0, 6992385.0],
+                                [753505.0, 6995276.0],
+                                [751253.0, 6997000.0],
+                                [744014.0, 6992056.0],
+                                [739058.0, 6995179.0],
+                                [735248.0, 6991264.0],
+                                [725313.0, 6993104.0],
+                                [720100.0, 6990781.0],
+                                [716534.0, 6992565.0],
+                                [712391.0, 6990404.0],
+                                [713833.0, 6986563.0],
+                                [708480.0, 6979518.0],
+                                [705667.0, 6969289.0],
+                                [708546.0, 6956332.0],
+                                [707064.0, 6950845.0],
+                                [709520.0, 6938240.0],
+                                [706939.0, 6934901.0],
+                                [711648.0, 6928031.0],
+                                [706805.0, 6926038.0],
+                                [706929.0, 6919738.0],
+                                [698137.0, 6911415.0],
+                                [701957.0, 6908433.0],
+                                [704672.0, 6899225.0],
+                                [710189.0, 6894765.0],
+                                [705248.0, 6890863.0],
+                                [712067.0, 6888882.0],
+                                [712559.0, 6879371.0],
+                                [722321.0, 6872132.0],
+                                [724211.0, 6867685.0],
+                                [729581.0, 6862815.0],
+                                [735603.0, 6861428.0],
+                                [738742.0, 6868146.0],
+                                [744067.0, 6871735.0],
+                                [747254.0, 6882494.0],
+                                [743801.0, 6891376.0],
+                                [745398.0, 6894771.0],
+                                [751361.0, 6898188.0],
+                                [747051.0, 6913033.0],
+                                [761575.0, 6918670.0],
+                                [767112.0, 6923360.0],
+                                [775242.0, 6918312.0],
+                                [776081.0, 6923412.0],
+                            ]
+                        ],
+                        "bbox": (698137.0, 6861428.0, 790134.0, 6997000.0),
+                    },
+                },
+                1: {
+                    "attributes": {
+                        "DENSITY": 979.62,
+                        "pop": 1228618,
+                        "NOM_DEPT": "VAL-D'OISE",
+                        "id": "95",
+                    },
+                    "geometry": {
+                        "type": "Polygon",
+                        "coordinates": [
+                            [
+                                [598361.0, 6887345.0],
+                                [603102.0, 6887292.0],
+                                [606678.0, 6883543.0],
+                                [614076.0, 6886919.0],
+                                [622312.0, 6880731.0],
+                                [628641.0, 6878089.0],
+                                [633062.0, 6879807.0],
+                                [641836.0, 6872490.0],
+                                [641404.0, 6867928.0],
+                                [648071.0, 6872567.0],
+                                [653619.0, 6875101.0],
+                                [660416.0, 6872923.0],
+                                [667303.0, 6878971.0],
+                                [670084.0, 6886723.0],
+                                [659205.0, 6894147.0],
+                                [652314.0, 6895981.0],
+                                [649761.0, 6898738.0],
+                                [645465.0, 6895048.0],
+                                [633020.0, 6901508.0],
+                                [626847.0, 6897876.0],
+                                [618689.0, 6896449.0],
+                                [612180.0, 6899061.0],
+                                [608283.0, 6898554.0],
+                                [605624.0, 6904387.0],
+                                [603501.0, 6902160.0],
+                                [601892.0, 6893098.0],
+                                [598361.0, 6887345.0],
+                            ]
+                        ],
+                        "bbox": (598361.0, 6867928.0, 670084.0, 6904387.0),
+                    },
+                },
+            },
+        },
+    },
+    13: {
+        "geolayer_a": geolayer_dpt_pop_full,
+        "geolayer_b": geolayer_dpt_2_with_geom,
+        "on_field_a": "CODE_DEPT",
+        "on_field_b": "CODE_DEPT",
+        "output_geolayer_name": "FRANCE_DPT_2_WITH_GEOM_JOIN_POP_FULL",
+        "field_name_filter_a": ["POPULATION", "DENSITY"],
+        "field_name_filter_b": ["CODE_DEPT", "NOM_DEPT"],
+        "rename_output_field_from_geolayer_a": {
+            "CODE_DEPT": "code",
+            "POPULATION": "pop",
+        },
+        "rename_output_field_from_geolayer_b": "auto",
+        "geometry_ref": "geolayer_b",
+        "return_value": field_missing.format(field_name="CODE_DEPT"),
+    },
 }
 
-left_join_parameters = {
+join_left_parameters = {
     0: {
         "geolayer_left": geolayer_fr_dept_data_only,
         "geolayer_join": geolayer_fr_dept_population,
@@ -3548,7 +3807,8 @@ left_join_parameters = {
         "output_geolayer_name": "FRANCE_DPT_GENERALIZE_LAMB93_ROUND_DATA_ONLY",
         "field_name_filter_a": None,
         "field_name_filter_b": None,
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "return_value": {
             "metadata": {
                 "name": "FRANCE_DPT_GENERALIZE_LAMB93_ROUND_DATA_ONLY",
@@ -4630,7 +4890,8 @@ left_join_parameters = {
         "output_geolayer_name": "FRANCE_DPT_WITH_POPULATION",
         "field_name_filter_a": None,
         "field_name_filter_b": None,
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "return_value": {
             "metadata": {
                 "name": "FRANCE_DPT_WITH_POPULATION",
@@ -5712,7 +5973,8 @@ left_join_parameters = {
         "output_geolayer_name": "FRANCE_DPT_WITH_POPULATION",
         "field_name_filter_a": ["CODE_DEPT", "NOM_DEPT"],
         "field_name_filter_b": ["POPULATION", "DENSITY"],
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "return_value": {
             "metadata": {
                 "name": "FRANCE_DPT_WITH_POPULATION",
@@ -6503,7 +6765,8 @@ left_join_parameters = {
         "output_geolayer_name": "FRANCE_DPT_WITH_POPULATION",
         "field_name_filter_a": ["CODE_DEPT", "NOM_DEPT"],
         "field_name_filter_b": ["POPULATION", "DENSITY"],
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "return_value": geolayer_fr_dept_population_geometry,
     },
     4: {
@@ -6514,7 +6777,8 @@ left_join_parameters = {
         "output_geolayer_name": "FRANCE_DPT_FULL_LEFT_JOIN_POP_2",
         "field_name_filter_a": ["CODE_DEPT", "NOM_DEPT"],
         "field_name_filter_b": ["POPULATION", "DENSITY"],
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "return_value": {
             "metadata": {
                 "name": "FRANCE_DPT_FULL_LEFT_JOIN_POP_2",
@@ -6555,7 +6819,8 @@ left_join_parameters = {
         "output_geolayer_name": "FRANCE_DPT_FULL_WITH_DUPLICATE_LEFT_JOIN_POP_2",
         "field_name_filter_a": ["CODE_DEPT", "NOM_DEPT"],
         "field_name_filter_b": ["POPULATION", "DENSITY"],
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "return_value": {
             "metadata": {
                 "name": "FRANCE_DPT_FULL_WITH_DUPLICATE_LEFT_JOIN_POP_2",
@@ -6605,7 +6870,8 @@ left_join_parameters = {
         "output_geolayer_name": "FRANCE_DPT_2_LEFT_JOIN_POP_FULL",
         "field_name_filter_a": ["CODE_DEPT", "NOM_DEPT"],
         "field_name_filter_b": ["POPULATION", "DENSITY"],
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "return_value": {
             "metadata": {
                 "name": "FRANCE_DPT_2_LEFT_JOIN_POP_FULL",
@@ -6644,7 +6910,8 @@ left_join_parameters = {
         "output_geolayer_name": "FRANCE_DPT_2_LEFT_JOIN_POP_FULL_WITH_DUPLICATE",
         "field_name_filter_a": ["CODE_DEPT", "NOM_DEPT"],
         "field_name_filter_b": ["POPULATION", "DENSITY"],
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "return_value": {
             "metadata": {
                 "name": "FRANCE_DPT_2_LEFT_JOIN_POP_FULL_WITH_DUPLICATE",
@@ -6691,7 +6958,8 @@ left_join_parameters = {
         "output_geolayer_name": "FRANCE_DPT_2_LEFT_JOIN_POP_2",
         "field_name_filter_a": ["CODE_DEPT", "NOM_DEPT"],
         "field_name_filter_b": ["POPULATION", "DENSITY"],
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "return_value": {
             "metadata": {
                 "name": "FRANCE_DPT_2_LEFT_JOIN_POP_2",
@@ -6716,7 +6984,8 @@ left_join_parameters = {
         "output_geolayer_name": "FRANCE_DPT_2_WITH_GEOM_LEFT_JOIN_POP_FULL",
         "field_name_filter_a": ["CODE_DEPT", "NOM_DEPT"],
         "field_name_filter_b": ["POPULATION", "DENSITY"],
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "geometry_ref": "geolayer_a",
         "return_value": {
             "metadata": {
@@ -6858,7 +7127,8 @@ left_join_parameters = {
         "output_geolayer_name": "FRANCE_DPT_2_WITH_GEOM_LEFT_JOIN_POP_FULL",
         "field_name_filter_a": ["CODE_DEPT", "NOM_DEPT"],
         "field_name_filter_b": ["POPULATION", "DENSITY"],
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "geometry_ref": "geolayer_b",
         "return_value": {
             "metadata": {
@@ -6898,13 +7168,307 @@ left_join_parameters = {
         "output_geolayer_name": "FRANCE_DPT_2_WITH_GEOM_LEFT_JOIN_POP_FULL",
         "field_name_filter_a": ["POPULATION", "DENSITY"],
         "field_name_filter_b": ["CODE_DEPT", "NOM_DEPT"],
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "geometry_ref": "geolayer_b",
-        "return_value": {'metadata': {'name': 'FRANCE_DPT_2_WITH_GEOM_LEFT_JOIN_POP_FULL', 'fields': {'POPULATION': {'type': 'Integer', 'index': 0}, 'DENSITY': {'type': 'Real', 'width': 5, 'precision': 2, 'index': 1}, 'CODE_DEPT': {'type': 'String', 'width': 2, 'index': 2}, 'NOM_DEPT': {'type': 'String', 'width': 10, 'index': 3}}, 'geometry_ref': {'type': {'Polygon'}, 'extent': (598361.0, 6861428.0, 790134.0, 6997000.0)}}, 'features': {0: {'attributes': {'POPULATION': 307445, 'DENSITY': 59.03}}, 1: {'attributes': {'POPULATION': 534490, 'DENSITY': 72.04, 'CODE_DEPT': '02', 'NOM_DEPT': 'AISNE'}, 'geometry': {'type': 'Polygon', 'coordinates': [[[776081.0, 6923412.0], [775403.0, 6934852.0], [777906.0, 6941851.0], [774574.0, 6946610.0], [779463.0, 6948255.0], [781387.0, 6953785.0], [790134.0, 6962730.0], [787172.0, 6965431.0], [789845.0, 6973793.0], [788558.0, 6985051.0], [781905.0, 6987282.0], [778060.0, 6986162.0], [770359.0, 6988977.0], [766237.0, 6992385.0], [753505.0, 6995276.0], [751253.0, 6997000.0], [744014.0, 6992056.0], [739058.0, 6995179.0], [735248.0, 6991264.0], [725313.0, 6993104.0], [720100.0, 6990781.0], [716534.0, 6992565.0], [712391.0, 6990404.0], [713833.0, 6986563.0], [708480.0, 6979518.0], [705667.0, 6969289.0], [708546.0, 6956332.0], [707064.0, 6950845.0], [709520.0, 6938240.0], [706939.0, 6934901.0], [711648.0, 6928031.0], [706805.0, 6926038.0], [706929.0, 6919738.0], [698137.0, 6911415.0], [701957.0, 6908433.0], [704672.0, 6899225.0], [710189.0, 6894765.0], [705248.0, 6890863.0], [712067.0, 6888882.0], [712559.0, 6879371.0], [722321.0, 6872132.0], [724211.0, 6867685.0], [729581.0, 6862815.0], [735603.0, 6861428.0], [738742.0, 6868146.0], [744067.0, 6871735.0], [747254.0, 6882494.0], [743801.0, 6891376.0], [745398.0, 6894771.0], [751361.0, 6898188.0], [747051.0, 6913033.0], [761575.0, 6918670.0], [767112.0, 6923360.0], [775242.0, 6918312.0], [776081.0, 6923412.0]]], 'bbox': (698137.0, 6861428.0, 790134.0, 6997000.0)}}, 2: {'attributes': {'POPULATION': 1228618, 'DENSITY': 979.62, 'CODE_DEPT': '95', 'NOM_DEPT': "VAL-D'OISE"}, 'geometry': {'type': 'Polygon', 'coordinates': [[[598361.0, 6887345.0], [603102.0, 6887292.0], [606678.0, 6883543.0], [614076.0, 6886919.0], [622312.0, 6880731.0], [628641.0, 6878089.0], [633062.0, 6879807.0], [641836.0, 6872490.0], [641404.0, 6867928.0], [648071.0, 6872567.0], [653619.0, 6875101.0], [660416.0, 6872923.0], [667303.0, 6878971.0], [670084.0, 6886723.0], [659205.0, 6894147.0], [652314.0, 6895981.0], [649761.0, 6898738.0], [645465.0, 6895048.0], [633020.0, 6901508.0], [626847.0, 6897876.0], [618689.0, 6896449.0], [612180.0, 6899061.0], [608283.0, 6898554.0], [605624.0, 6904387.0], [603501.0, 6902160.0], [601892.0, 6893098.0], [598361.0, 6887345.0]]], 'bbox': (598361.0, 6867928.0, 670084.0, 6904387.0)}}, 3: {'attributes': {'POPULATION': 750863, 'DENSITY': 109.39}}}}
+        "return_value": {
+            "metadata": {
+                "name": "FRANCE_DPT_2_WITH_GEOM_LEFT_JOIN_POP_FULL",
+                "fields": {
+                    "POPULATION": {"type": "Integer", "index": 0},
+                    "DENSITY": {"type": "Real", "width": 5, "precision": 2, "index": 1},
+                    "CODE_DEPT": {"type": "String", "width": 2, "index": 2},
+                    "NOM_DEPT": {"type": "String", "width": 10, "index": 3},
+                },
+                "geometry_ref": {
+                    "type": {"Polygon"},
+                    "extent": (598361.0, 6861428.0, 790134.0, 6997000.0),
+                },
+            },
+            "features": {
+                0: {"attributes": {"POPULATION": 307445, "DENSITY": 59.03}},
+                1: {
+                    "attributes": {
+                        "POPULATION": 534490,
+                        "DENSITY": 72.04,
+                        "CODE_DEPT": "02",
+                        "NOM_DEPT": "AISNE",
+                    },
+                    "geometry": {
+                        "type": "Polygon",
+                        "coordinates": [
+                            [
+                                [776081.0, 6923412.0],
+                                [775403.0, 6934852.0],
+                                [777906.0, 6941851.0],
+                                [774574.0, 6946610.0],
+                                [779463.0, 6948255.0],
+                                [781387.0, 6953785.0],
+                                [790134.0, 6962730.0],
+                                [787172.0, 6965431.0],
+                                [789845.0, 6973793.0],
+                                [788558.0, 6985051.0],
+                                [781905.0, 6987282.0],
+                                [778060.0, 6986162.0],
+                                [770359.0, 6988977.0],
+                                [766237.0, 6992385.0],
+                                [753505.0, 6995276.0],
+                                [751253.0, 6997000.0],
+                                [744014.0, 6992056.0],
+                                [739058.0, 6995179.0],
+                                [735248.0, 6991264.0],
+                                [725313.0, 6993104.0],
+                                [720100.0, 6990781.0],
+                                [716534.0, 6992565.0],
+                                [712391.0, 6990404.0],
+                                [713833.0, 6986563.0],
+                                [708480.0, 6979518.0],
+                                [705667.0, 6969289.0],
+                                [708546.0, 6956332.0],
+                                [707064.0, 6950845.0],
+                                [709520.0, 6938240.0],
+                                [706939.0, 6934901.0],
+                                [711648.0, 6928031.0],
+                                [706805.0, 6926038.0],
+                                [706929.0, 6919738.0],
+                                [698137.0, 6911415.0],
+                                [701957.0, 6908433.0],
+                                [704672.0, 6899225.0],
+                                [710189.0, 6894765.0],
+                                [705248.0, 6890863.0],
+                                [712067.0, 6888882.0],
+                                [712559.0, 6879371.0],
+                                [722321.0, 6872132.0],
+                                [724211.0, 6867685.0],
+                                [729581.0, 6862815.0],
+                                [735603.0, 6861428.0],
+                                [738742.0, 6868146.0],
+                                [744067.0, 6871735.0],
+                                [747254.0, 6882494.0],
+                                [743801.0, 6891376.0],
+                                [745398.0, 6894771.0],
+                                [751361.0, 6898188.0],
+                                [747051.0, 6913033.0],
+                                [761575.0, 6918670.0],
+                                [767112.0, 6923360.0],
+                                [775242.0, 6918312.0],
+                                [776081.0, 6923412.0],
+                            ]
+                        ],
+                        "bbox": (698137.0, 6861428.0, 790134.0, 6997000.0),
+                    },
+                },
+                2: {
+                    "attributes": {
+                        "POPULATION": 1228618,
+                        "DENSITY": 979.62,
+                        "CODE_DEPT": "95",
+                        "NOM_DEPT": "VAL-D'OISE",
+                    },
+                    "geometry": {
+                        "type": "Polygon",
+                        "coordinates": [
+                            [
+                                [598361.0, 6887345.0],
+                                [603102.0, 6887292.0],
+                                [606678.0, 6883543.0],
+                                [614076.0, 6886919.0],
+                                [622312.0, 6880731.0],
+                                [628641.0, 6878089.0],
+                                [633062.0, 6879807.0],
+                                [641836.0, 6872490.0],
+                                [641404.0, 6867928.0],
+                                [648071.0, 6872567.0],
+                                [653619.0, 6875101.0],
+                                [660416.0, 6872923.0],
+                                [667303.0, 6878971.0],
+                                [670084.0, 6886723.0],
+                                [659205.0, 6894147.0],
+                                [652314.0, 6895981.0],
+                                [649761.0, 6898738.0],
+                                [645465.0, 6895048.0],
+                                [633020.0, 6901508.0],
+                                [626847.0, 6897876.0],
+                                [618689.0, 6896449.0],
+                                [612180.0, 6899061.0],
+                                [608283.0, 6898554.0],
+                                [605624.0, 6904387.0],
+                                [603501.0, 6902160.0],
+                                [601892.0, 6893098.0],
+                                [598361.0, 6887345.0],
+                            ]
+                        ],
+                        "bbox": (598361.0, 6867928.0, 670084.0, 6904387.0),
+                    },
+                },
+                3: {"attributes": {"POPULATION": 750863, "DENSITY": 109.39}},
+            },
+        },
+    },
+    12: {
+        "geolayer_left": geolayer_dpt_pop_full,
+        "geolayer_join": geolayer_dpt_2_with_geom,
+        "on_field_left": "CODE_DEPT",
+        "on_field_join": "CODE_DEPT",
+        "output_geolayer_name": "FRANCE_DPT_2_WITH_GEOM_LEFT_JOIN_POP_FULL",
+        "field_name_filter_a": ["POPULATION", "DENSITY"],
+        "field_name_filter_b": ["CODE_DEPT", "NOM_DEPT"],
+        "rename_output_field_from_geolayer_a": {"POPULATION": "pop"},
+        "rename_output_field_from_geolayer_b": {"CODE_DEPT": "id"},
+        "geometry_ref": "geolayer_b",
+        "return_value": {
+            "metadata": {
+                "name": "FRANCE_DPT_2_WITH_GEOM_LEFT_JOIN_POP_FULL",
+                "fields": {
+                    "DENSITY": {"type": "Real", "width": 5, "precision": 2, "index": 1},
+                    "pop": {"type": "Integer", "index": 0},
+                    "NOM_DEPT": {"type": "String", "width": 10, "index": 2},
+                    "id": {"type": "String", "width": 2, "index": 3},
+                },
+                "geometry_ref": {
+                    "type": {"Polygon"},
+                    "extent": (598361.0, 6861428.0, 790134.0, 6997000.0),
+                },
+            },
+            "features": {
+                0: {"attributes": {"DENSITY": 59.03, "pop": 307445}},
+                1: {
+                    "attributes": {
+                        "DENSITY": 72.04,
+                        "pop": 534490,
+                        "NOM_DEPT": "AISNE",
+                        "id": "02",
+                    },
+                    "geometry": {
+                        "type": "Polygon",
+                        "coordinates": [
+                            [
+                                [776081.0, 6923412.0],
+                                [775403.0, 6934852.0],
+                                [777906.0, 6941851.0],
+                                [774574.0, 6946610.0],
+                                [779463.0, 6948255.0],
+                                [781387.0, 6953785.0],
+                                [790134.0, 6962730.0],
+                                [787172.0, 6965431.0],
+                                [789845.0, 6973793.0],
+                                [788558.0, 6985051.0],
+                                [781905.0, 6987282.0],
+                                [778060.0, 6986162.0],
+                                [770359.0, 6988977.0],
+                                [766237.0, 6992385.0],
+                                [753505.0, 6995276.0],
+                                [751253.0, 6997000.0],
+                                [744014.0, 6992056.0],
+                                [739058.0, 6995179.0],
+                                [735248.0, 6991264.0],
+                                [725313.0, 6993104.0],
+                                [720100.0, 6990781.0],
+                                [716534.0, 6992565.0],
+                                [712391.0, 6990404.0],
+                                [713833.0, 6986563.0],
+                                [708480.0, 6979518.0],
+                                [705667.0, 6969289.0],
+                                [708546.0, 6956332.0],
+                                [707064.0, 6950845.0],
+                                [709520.0, 6938240.0],
+                                [706939.0, 6934901.0],
+                                [711648.0, 6928031.0],
+                                [706805.0, 6926038.0],
+                                [706929.0, 6919738.0],
+                                [698137.0, 6911415.0],
+                                [701957.0, 6908433.0],
+                                [704672.0, 6899225.0],
+                                [710189.0, 6894765.0],
+                                [705248.0, 6890863.0],
+                                [712067.0, 6888882.0],
+                                [712559.0, 6879371.0],
+                                [722321.0, 6872132.0],
+                                [724211.0, 6867685.0],
+                                [729581.0, 6862815.0],
+                                [735603.0, 6861428.0],
+                                [738742.0, 6868146.0],
+                                [744067.0, 6871735.0],
+                                [747254.0, 6882494.0],
+                                [743801.0, 6891376.0],
+                                [745398.0, 6894771.0],
+                                [751361.0, 6898188.0],
+                                [747051.0, 6913033.0],
+                                [761575.0, 6918670.0],
+                                [767112.0, 6923360.0],
+                                [775242.0, 6918312.0],
+                                [776081.0, 6923412.0],
+                            ]
+                        ],
+                        "bbox": (698137.0, 6861428.0, 790134.0, 6997000.0),
+                    },
+                },
+                2: {
+                    "attributes": {
+                        "DENSITY": 979.62,
+                        "pop": 1228618,
+                        "NOM_DEPT": "VAL-D'OISE",
+                        "id": "95",
+                    },
+                    "geometry": {
+                        "type": "Polygon",
+                        "coordinates": [
+                            [
+                                [598361.0, 6887345.0],
+                                [603102.0, 6887292.0],
+                                [606678.0, 6883543.0],
+                                [614076.0, 6886919.0],
+                                [622312.0, 6880731.0],
+                                [628641.0, 6878089.0],
+                                [633062.0, 6879807.0],
+                                [641836.0, 6872490.0],
+                                [641404.0, 6867928.0],
+                                [648071.0, 6872567.0],
+                                [653619.0, 6875101.0],
+                                [660416.0, 6872923.0],
+                                [667303.0, 6878971.0],
+                                [670084.0, 6886723.0],
+                                [659205.0, 6894147.0],
+                                [652314.0, 6895981.0],
+                                [649761.0, 6898738.0],
+                                [645465.0, 6895048.0],
+                                [633020.0, 6901508.0],
+                                [626847.0, 6897876.0],
+                                [618689.0, 6896449.0],
+                                [612180.0, 6899061.0],
+                                [608283.0, 6898554.0],
+                                [605624.0, 6904387.0],
+                                [603501.0, 6902160.0],
+                                [601892.0, 6893098.0],
+                                [598361.0, 6887345.0],
+                            ]
+                        ],
+                        "bbox": (598361.0, 6867928.0, 670084.0, 6904387.0),
+                    },
+                },
+                3: {"attributes": {"DENSITY": 109.39, "pop": 750863}},
+            },
+        },
+    },
+    13: {
+        "geolayer_left": geolayer_dpt_pop_full,
+        "geolayer_join": geolayer_dpt_2_with_geom,
+        "on_field_left": "CODE_DEPT",
+        "on_field_join": "CODE_DEPT",
+        "output_geolayer_name": "FRANCE_DPT_2_WITH_GEOM_LEFT_JOIN_POP_FULL",
+        "field_name_filter_a": ["POPULATION", "DENSITY"],
+        "field_name_filter_b": ["CODE_DEPT", "NOM_DEPT"],
+        "rename_output_field_from_geolayer_a": {
+            "CODE_DEPT": "code",
+            "POPULATION": "pop",
+        },
+        "rename_output_field_from_geolayer_b": "auto",
+        "geometry_ref": "geolayer_b",
+        "return_value": field_missing.format(field_name="CODE_DEPT"),
     },
 }
 
-right_join_parameters = {
+join_right_parameters = {
     0: {
         "geolayer_join": geolayer_fr_dept_population,
         "geolayer_right": geolayer_fr_dept_data_only,
@@ -6913,7 +7477,8 @@ right_join_parameters = {
         "output_geolayer_name": "fr_dept_data_only_right_join_fr_dept_population",
         "field_name_filter_a": None,
         "field_name_filter_b": None,
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "geometry_ref": "geolayer_b",
         "return_value": {
             "metadata": {
@@ -7996,7 +8561,8 @@ right_join_parameters = {
         "output_geolayer_name": "fr_dept_population_right_join_fr_dept_data_only",
         "field_name_filter_a": None,
         "field_name_filter_b": None,
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "geometry_ref": "geolayer_b",
         "return_value": {
             "metadata": {
@@ -9079,7 +9645,8 @@ right_join_parameters = {
         "output_geolayer_name": "fr_dept_data_only_right_join_fr_dept_population",
         "field_name_filter_a": ["POPULATION", "DENSITY"],
         "field_name_filter_b": ["CODE_DEPT", "NOM_DEPT"],
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "geometry_ref": "geolayer_b",
         "return_value": {
             "metadata": {
@@ -9871,7 +10438,8 @@ right_join_parameters = {
         "output_geolayer_name": "fr_dept_data_and_geometry_right_join_fr_dept_population",
         "field_name_filter_a": ["POPULATION", "DENSITY"],
         "field_name_filter_b": ["CODE_DEPT", "NOM_DEPT"],
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "geometry_ref": "geolayer_b",
         "return_value": geolayer_fr_dept_population_geometry_right,
     },
@@ -9883,7 +10451,8 @@ right_join_parameters = {
         "output_geolayer_name": "dpt_pop_2_right_join_dpt_full",
         "field_name_filter_a": ["POPULATION", "DENSITY"],
         "field_name_filter_b": ["CODE_DEPT", "NOM_DEPT"],
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "return_value": {
             "metadata": {
                 "name": "dpt_pop_2_right_join_dpt_full",
@@ -9924,7 +10493,8 @@ right_join_parameters = {
         "output_geolayer_name": "dpt_pop_2_right_join_dpt_full_with_duplicate",
         "field_name_filter_a": ["POPULATION", "DENSITY"],
         "field_name_filter_b": ["CODE_DEPT", "NOM_DEPT"],
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "return_value": {
             "metadata": {
                 "name": "dpt_pop_2_right_join_dpt_full_with_duplicate",
@@ -9974,7 +10544,8 @@ right_join_parameters = {
         "output_geolayer_name": "dpt_pop_ful_right_join_dpt_2",
         "field_name_filter_a": ["POPULATION", "DENSITY"],
         "field_name_filter_b": ["CODE_DEPT", "NOM_DEPT"],
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "return_value": {
             "metadata": {
                 "name": "dpt_pop_ful_right_join_dpt_2",
@@ -10013,7 +10584,8 @@ right_join_parameters = {
         "output_geolayer_name": "dpt_pop_full_with_duplicate_right_join_dpt_2",
         "field_name_filter_a": ["POPULATION", "DENSITY"],
         "field_name_filter_b": ["CODE_DEPT", "NOM_DEPT"],
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "return_value": {
             "metadata": {
                 "name": "dpt_pop_full_with_duplicate_right_join_dpt_2",
@@ -10060,7 +10632,8 @@ right_join_parameters = {
         "output_geolayer_name": "FRANCE_DPT_2_RIGHT_JOIN_POP_2",
         "field_name_filter_a": ["POPULATION", "DENSITY"],
         "field_name_filter_b": ["CODE_DEPT", "NOM_DEPT"],
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "return_value": {
             "metadata": {
                 "name": "FRANCE_DPT_2_RIGHT_JOIN_POP_2",
@@ -10085,7 +10658,8 @@ right_join_parameters = {
         "output_geolayer_name": "FRANCE_DPT_2_WITH_GEOM_RIGHT_JOIN_POP_FULL",
         "field_name_filter_a": ["CODE_DEPT", "NOM_DEPT"],
         "field_name_filter_b": ["POPULATION", "DENSITY"],
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "geometry_ref": "geolayer_a",
         "return_value": {
             "metadata": {
@@ -10229,7 +10803,8 @@ right_join_parameters = {
         "output_geolayer_name": "FRANCE_DPT_2_WITH_GEOM_RIGHT_JOIN_POP_FULL",
         "field_name_filter_a": ["CODE_DEPT", "NOM_DEPT"],
         "field_name_filter_b": ["POPULATION", "DENSITY"],
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "geometry_ref": "geolayer_b",
         "return_value": {
             "metadata": {
@@ -10271,13 +10846,173 @@ right_join_parameters = {
         "output_geolayer_name": "FRANCE_DPT_2_WITH_GEOM_RIGHT_JOIN_POP_FULL",
         "field_name_filter_a": ["POPULATION", "DENSITY"],
         "field_name_filter_b": ["CODE_DEPT", "NOM_DEPT"],
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "geometry_ref": "geolayer_b",
-        "return_value": {'metadata': {'name': 'FRANCE_DPT_2_WITH_GEOM_RIGHT_JOIN_POP_FULL', 'fields': {'POPULATION': {'type': 'Integer', 'index': 0}, 'DENSITY': {'type': 'Real', 'width': 5, 'precision': 2, 'index': 1}, 'CODE_DEPT': {'type': 'String', 'width': 2, 'index': 2}, 'NOM_DEPT': {'type': 'String', 'width': 10, 'index': 3}}, 'geometry_ref': {'type': {'Polygon'}, 'extent': (598361.0, 6861428.0, 790134.0, 6997000.0)}}, 'features': {0: {'attributes': {'POPULATION': 534490, 'DENSITY': 72.04, 'CODE_DEPT': '02', 'NOM_DEPT': 'AISNE'}, 'geometry': {'type': 'Polygon', 'coordinates': [[[776081.0, 6923412.0], [775403.0, 6934852.0], [777906.0, 6941851.0], [774574.0, 6946610.0], [779463.0, 6948255.0], [781387.0, 6953785.0], [790134.0, 6962730.0], [787172.0, 6965431.0], [789845.0, 6973793.0], [788558.0, 6985051.0], [781905.0, 6987282.0], [778060.0, 6986162.0], [770359.0, 6988977.0], [766237.0, 6992385.0], [753505.0, 6995276.0], [751253.0, 6997000.0], [744014.0, 6992056.0], [739058.0, 6995179.0], [735248.0, 6991264.0], [725313.0, 6993104.0], [720100.0, 6990781.0], [716534.0, 6992565.0], [712391.0, 6990404.0], [713833.0, 6986563.0], [708480.0, 6979518.0], [705667.0, 6969289.0], [708546.0, 6956332.0], [707064.0, 6950845.0], [709520.0, 6938240.0], [706939.0, 6934901.0], [711648.0, 6928031.0], [706805.0, 6926038.0], [706929.0, 6919738.0], [698137.0, 6911415.0], [701957.0, 6908433.0], [704672.0, 6899225.0], [710189.0, 6894765.0], [705248.0, 6890863.0], [712067.0, 6888882.0], [712559.0, 6879371.0], [722321.0, 6872132.0], [724211.0, 6867685.0], [729581.0, 6862815.0], [735603.0, 6861428.0], [738742.0, 6868146.0], [744067.0, 6871735.0], [747254.0, 6882494.0], [743801.0, 6891376.0], [745398.0, 6894771.0], [751361.0, 6898188.0], [747051.0, 6913033.0], [761575.0, 6918670.0], [767112.0, 6923360.0], [775242.0, 6918312.0], [776081.0, 6923412.0]]], 'bbox': (698137.0, 6861428.0, 790134.0, 6997000.0)}}, 1: {'attributes': {'POPULATION': 1228618, 'DENSITY': 979.62, 'CODE_DEPT': '95', 'NOM_DEPT': "VAL-D'OISE"}, 'geometry': {'type': 'Polygon', 'coordinates': [[[598361.0, 6887345.0], [603102.0, 6887292.0], [606678.0, 6883543.0], [614076.0, 6886919.0], [622312.0, 6880731.0], [628641.0, 6878089.0], [633062.0, 6879807.0], [641836.0, 6872490.0], [641404.0, 6867928.0], [648071.0, 6872567.0], [653619.0, 6875101.0], [660416.0, 6872923.0], [667303.0, 6878971.0], [670084.0, 6886723.0], [659205.0, 6894147.0], [652314.0, 6895981.0], [649761.0, 6898738.0], [645465.0, 6895048.0], [633020.0, 6901508.0], [626847.0, 6897876.0], [618689.0, 6896449.0], [612180.0, 6899061.0], [608283.0, 6898554.0], [605624.0, 6904387.0], [603501.0, 6902160.0], [601892.0, 6893098.0], [598361.0, 6887345.0]]], 'bbox': (598361.0, 6867928.0, 670084.0, 6904387.0)}}}}
+        "return_value": {
+            "metadata": {
+                "name": "FRANCE_DPT_2_WITH_GEOM_RIGHT_JOIN_POP_FULL",
+                "fields": {
+                    "POPULATION": {"type": "Integer", "index": 0},
+                    "DENSITY": {"type": "Real", "width": 5, "precision": 2, "index": 1},
+                    "CODE_DEPT": {"type": "String", "width": 2, "index": 2},
+                    "NOM_DEPT": {"type": "String", "width": 10, "index": 3},
+                },
+                "geometry_ref": {
+                    "type": {"Polygon"},
+                    "extent": (598361.0, 6861428.0, 790134.0, 6997000.0),
+                },
+            },
+            "features": {
+                0: {
+                    "attributes": {
+                        "POPULATION": 534490,
+                        "DENSITY": 72.04,
+                        "CODE_DEPT": "02",
+                        "NOM_DEPT": "AISNE",
+                    },
+                    "geometry": {
+                        "type": "Polygon",
+                        "coordinates": [
+                            [
+                                [776081.0, 6923412.0],
+                                [775403.0, 6934852.0],
+                                [777906.0, 6941851.0],
+                                [774574.0, 6946610.0],
+                                [779463.0, 6948255.0],
+                                [781387.0, 6953785.0],
+                                [790134.0, 6962730.0],
+                                [787172.0, 6965431.0],
+                                [789845.0, 6973793.0],
+                                [788558.0, 6985051.0],
+                                [781905.0, 6987282.0],
+                                [778060.0, 6986162.0],
+                                [770359.0, 6988977.0],
+                                [766237.0, 6992385.0],
+                                [753505.0, 6995276.0],
+                                [751253.0, 6997000.0],
+                                [744014.0, 6992056.0],
+                                [739058.0, 6995179.0],
+                                [735248.0, 6991264.0],
+                                [725313.0, 6993104.0],
+                                [720100.0, 6990781.0],
+                                [716534.0, 6992565.0],
+                                [712391.0, 6990404.0],
+                                [713833.0, 6986563.0],
+                                [708480.0, 6979518.0],
+                                [705667.0, 6969289.0],
+                                [708546.0, 6956332.0],
+                                [707064.0, 6950845.0],
+                                [709520.0, 6938240.0],
+                                [706939.0, 6934901.0],
+                                [711648.0, 6928031.0],
+                                [706805.0, 6926038.0],
+                                [706929.0, 6919738.0],
+                                [698137.0, 6911415.0],
+                                [701957.0, 6908433.0],
+                                [704672.0, 6899225.0],
+                                [710189.0, 6894765.0],
+                                [705248.0, 6890863.0],
+                                [712067.0, 6888882.0],
+                                [712559.0, 6879371.0],
+                                [722321.0, 6872132.0],
+                                [724211.0, 6867685.0],
+                                [729581.0, 6862815.0],
+                                [735603.0, 6861428.0],
+                                [738742.0, 6868146.0],
+                                [744067.0, 6871735.0],
+                                [747254.0, 6882494.0],
+                                [743801.0, 6891376.0],
+                                [745398.0, 6894771.0],
+                                [751361.0, 6898188.0],
+                                [747051.0, 6913033.0],
+                                [761575.0, 6918670.0],
+                                [767112.0, 6923360.0],
+                                [775242.0, 6918312.0],
+                                [776081.0, 6923412.0],
+                            ]
+                        ],
+                        "bbox": (698137.0, 6861428.0, 790134.0, 6997000.0),
+                    },
+                },
+                1: {
+                    "attributes": {
+                        "POPULATION": 1228618,
+                        "DENSITY": 979.62,
+                        "CODE_DEPT": "95",
+                        "NOM_DEPT": "VAL-D'OISE",
+                    },
+                    "geometry": {
+                        "type": "Polygon",
+                        "coordinates": [
+                            [
+                                [598361.0, 6887345.0],
+                                [603102.0, 6887292.0],
+                                [606678.0, 6883543.0],
+                                [614076.0, 6886919.0],
+                                [622312.0, 6880731.0],
+                                [628641.0, 6878089.0],
+                                [633062.0, 6879807.0],
+                                [641836.0, 6872490.0],
+                                [641404.0, 6867928.0],
+                                [648071.0, 6872567.0],
+                                [653619.0, 6875101.0],
+                                [660416.0, 6872923.0],
+                                [667303.0, 6878971.0],
+                                [670084.0, 6886723.0],
+                                [659205.0, 6894147.0],
+                                [652314.0, 6895981.0],
+                                [649761.0, 6898738.0],
+                                [645465.0, 6895048.0],
+                                [633020.0, 6901508.0],
+                                [626847.0, 6897876.0],
+                                [618689.0, 6896449.0],
+                                [612180.0, 6899061.0],
+                                [608283.0, 6898554.0],
+                                [605624.0, 6904387.0],
+                                [603501.0, 6902160.0],
+                                [601892.0, 6893098.0],
+                                [598361.0, 6887345.0],
+                            ]
+                        ],
+                        "bbox": (598361.0, 6867928.0, 670084.0, 6904387.0),
+                    },
+                },
+            },
+        },
+    },
+    12: {
+        "geolayer_join": geolayer_dpt_pop_full,
+        "geolayer_right": geolayer_dpt_2_with_geom,
+        "on_field_join": "CODE_DEPT",
+        "on_field_right": "CODE_DEPT",
+        "output_geolayer_name": "FRANCE_DPT_2_WITH_GEOM_RIGHT_JOIN_POP_FULL",
+        "field_name_filter_a": ["POPULATION", "DENSITY"],
+        "field_name_filter_b": ["CODE_DEPT", "NOM_DEPT"],
+        "rename_output_field_from_geolayer_a": {"POPULATION": "pop"},
+        "rename_output_field_from_geolayer_b": {"CODE_DEPT": "id"},
+        "geometry_ref": "geolayer_b",
+        "return_value": {'metadata': {'name': 'FRANCE_DPT_2_WITH_GEOM_RIGHT_JOIN_POP_FULL', 'fields': {'DENSITY': {'type': 'Real', 'width': 5, 'precision': 2, 'index': 1}, 'pop': {'type': 'Integer', 'index': 0}, 'NOM_DEPT': {'type': 'String', 'width': 10, 'index': 2}, 'id': {'type': 'String', 'width': 2, 'index': 3}}, 'geometry_ref': {'type': {'Polygon'}, 'extent': (598361.0, 6861428.0, 790134.0, 6997000.0)}}, 'features': {0: {'attributes': {'DENSITY': 72.04, 'NOM_DEPT': 'AISNE'}, 'geometry': {'type': 'Polygon', 'coordinates': [[[776081.0, 6923412.0], [775403.0, 6934852.0], [777906.0, 6941851.0], [774574.0, 6946610.0], [779463.0, 6948255.0], [781387.0, 6953785.0], [790134.0, 6962730.0], [787172.0, 6965431.0], [789845.0, 6973793.0], [788558.0, 6985051.0], [781905.0, 6987282.0], [778060.0, 6986162.0], [770359.0, 6988977.0], [766237.0, 6992385.0], [753505.0, 6995276.0], [751253.0, 6997000.0], [744014.0, 6992056.0], [739058.0, 6995179.0], [735248.0, 6991264.0], [725313.0, 6993104.0], [720100.0, 6990781.0], [716534.0, 6992565.0], [712391.0, 6990404.0], [713833.0, 6986563.0], [708480.0, 6979518.0], [705667.0, 6969289.0], [708546.0, 6956332.0], [707064.0, 6950845.0], [709520.0, 6938240.0], [706939.0, 6934901.0], [711648.0, 6928031.0], [706805.0, 6926038.0], [706929.0, 6919738.0], [698137.0, 6911415.0], [701957.0, 6908433.0], [704672.0, 6899225.0], [710189.0, 6894765.0], [705248.0, 6890863.0], [712067.0, 6888882.0], [712559.0, 6879371.0], [722321.0, 6872132.0], [724211.0, 6867685.0], [729581.0, 6862815.0], [735603.0, 6861428.0], [738742.0, 6868146.0], [744067.0, 6871735.0], [747254.0, 6882494.0], [743801.0, 6891376.0], [745398.0, 6894771.0], [751361.0, 6898188.0], [747051.0, 6913033.0], [761575.0, 6918670.0], [767112.0, 6923360.0], [775242.0, 6918312.0], [776081.0, 6923412.0]]], 'bbox': (698137.0, 6861428.0, 790134.0, 6997000.0)}}, 1: {'attributes': {'DENSITY': 979.62, 'NOM_DEPT': "VAL-D'OISE"}, 'geometry': {'type': 'Polygon', 'coordinates': [[[598361.0, 6887345.0], [603102.0, 6887292.0], [606678.0, 6883543.0], [614076.0, 6886919.0], [622312.0, 6880731.0], [628641.0, 6878089.0], [633062.0, 6879807.0], [641836.0, 6872490.0], [641404.0, 6867928.0], [648071.0, 6872567.0], [653619.0, 6875101.0], [660416.0, 6872923.0], [667303.0, 6878971.0], [670084.0, 6886723.0], [659205.0, 6894147.0], [652314.0, 6895981.0], [649761.0, 6898738.0], [645465.0, 6895048.0], [633020.0, 6901508.0], [626847.0, 6897876.0], [618689.0, 6896449.0], [612180.0, 6899061.0], [608283.0, 6898554.0], [605624.0, 6904387.0], [603501.0, 6902160.0], [601892.0, 6893098.0], [598361.0, 6887345.0]]], 'bbox': (598361.0, 6867928.0, 670084.0, 6904387.0)}}}},
+    },
+    13: {
+        "geolayer_join": geolayer_dpt_pop_full,
+        "geolayer_right": geolayer_dpt_2_with_geom,
+        "on_field_join": "CODE_DEPT",
+        "on_field_right": "CODE_DEPT",
+        "output_geolayer_name": "FRANCE_DPT_2_WITH_GEOM_RIGHT_JOIN_POP_FULL",
+        "field_name_filter_a": ["POPULATION", "DENSITY"],
+        "field_name_filter_b": ["CODE_DEPT", "NOM_DEPT"],
+        "rename_output_field_from_geolayer_a":  {
+            "CODE_DEPT": "code",
+            "POPULATION": "pop",
+        },
+        "rename_output_field_from_geolayer_b": "auto",
+        "geometry_ref": "geolayer_b",
+        "return_value": field_missing.format(field_name="CODE_DEPT")
     },
 }
 
-full_join_parameters = {
+join_full_parameters = {
     0: {
         "geolayer_a": geolayer_fr_dept_data_only,
         "geolayer_b": geolayer_fr_dept_population,
@@ -10286,7 +11021,8 @@ full_join_parameters = {
         "output_geolayer_name": "FRANCE_DPT_GENERALIZE_LAMB93_ROUND_DATA_ONLY",
         "field_name_filter_a": None,
         "field_name_filter_b": None,
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "return_value": {
             "metadata": {
                 "name": "FRANCE_DPT_GENERALIZE_LAMB93_ROUND_DATA_ONLY",
@@ -11368,7 +12104,8 @@ full_join_parameters = {
         "output_geolayer_name": "FRANCE_DPT_WITH_POPULATION",
         "field_name_filter_a": None,
         "field_name_filter_b": None,
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "return_value": {
             "metadata": {
                 "name": "FRANCE_DPT_WITH_POPULATION",
@@ -12450,7 +13187,8 @@ full_join_parameters = {
         "output_geolayer_name": "FRANCE_DPT_WITH_POPULATION",
         "field_name_filter_a": ["CODE_DEPT", "NOM_DEPT"],
         "field_name_filter_b": ["POPULATION", "DENSITY"],
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "return_value": {
             "metadata": {
                 "name": "FRANCE_DPT_WITH_POPULATION",
@@ -13241,7 +13979,8 @@ full_join_parameters = {
         "output_geolayer_name": "FRANCE_DPT_WITH_POPULATION",
         "field_name_filter_a": ["CODE_DEPT", "NOM_DEPT"],
         "field_name_filter_b": ["POPULATION", "DENSITY"],
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "return_value": geolayer_fr_dept_population_geometry,
     },
     4: {
@@ -13252,7 +13991,8 @@ full_join_parameters = {
         "output_geolayer_name": "FRANCE_DPT_FULL_FULL_JOIN_POP_2",
         "field_name_filter_a": ["CODE_DEPT", "NOM_DEPT"],
         "field_name_filter_b": ["POPULATION", "DENSITY"],
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "return_value": {
             "metadata": {
                 "name": "FRANCE_DPT_FULL_FULL_JOIN_POP_2",
@@ -13293,7 +14033,8 @@ full_join_parameters = {
         "output_geolayer_name": "FRANCE_DPT_FULL_WITH_DUPLICATE_FULL_JOIN_POP_2",
         "field_name_filter_a": ["CODE_DEPT", "NOM_DEPT"],
         "field_name_filter_b": ["POPULATION", "DENSITY"],
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "return_value": {
             "metadata": {
                 "name": "FRANCE_DPT_FULL_WITH_DUPLICATE_FULL_JOIN_POP_2",
@@ -13343,7 +14084,8 @@ full_join_parameters = {
         "output_geolayer_name": "FRANCE_DPT_2_FULL_JOIN_POP_FULL",
         "field_name_filter_a": ["CODE_DEPT", "NOM_DEPT"],
         "field_name_filter_b": ["POPULATION", "DENSITY"],
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "return_value": {
             "metadata": {
                 "name": "FRANCE_DPT_2_FULL_JOIN_POP_FULL",
@@ -13384,7 +14126,8 @@ full_join_parameters = {
         "output_geolayer_name": "FRANCE_DPT_2_FULL_JOIN_POP_FULL_WITH_DUPLICATE",
         "field_name_filter_a": ["CODE_DEPT", "NOM_DEPT"],
         "field_name_filter_b": ["POPULATION", "DENSITY"],
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "return_value": {
             "metadata": {
                 "name": "FRANCE_DPT_2_FULL_JOIN_POP_FULL_WITH_DUPLICATE",
@@ -13434,7 +14177,8 @@ full_join_parameters = {
         "output_geolayer_name": "FRANCE_DPT_2_FULL_JOIN_POP_2",
         "field_name_filter_a": ["CODE_DEPT", "NOM_DEPT"],
         "field_name_filter_b": ["POPULATION", "DENSITY"],
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "return_value": {
             "metadata": {
                 "name": "FRANCE_DPT_2_FULL_JOIN_POP_2",
@@ -13461,7 +14205,8 @@ full_join_parameters = {
         "output_geolayer_name": "FRANCE_DPT_2_WITH_GEOM_FULL_JOIN_POP_FULL",
         "field_name_filter_a": ["CODE_DEPT", "NOM_DEPT"],
         "field_name_filter_b": ["POPULATION", "DENSITY"],
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "geometry_ref": "geolayer_a",
         "return_value": {
             "metadata": {
@@ -13605,7 +14350,8 @@ full_join_parameters = {
         "output_geolayer_name": "FRANCE_DPT_2_WITH_GEOM_FULL_JOIN_POP_FULL",
         "field_name_filter_a": ["CODE_DEPT", "NOM_DEPT"],
         "field_name_filter_b": ["POPULATION", "DENSITY"],
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "geometry_ref": "geolayer_b",
         "return_value": {
             "metadata": {
@@ -13647,9 +14393,171 @@ full_join_parameters = {
         "output_geolayer_name": "FRANCE_DPT_2_WITH_GEOM_FULL_JOIN_POP_FULL",
         "field_name_filter_a": ["POPULATION", "DENSITY"],
         "field_name_filter_b": ["CODE_DEPT", "NOM_DEPT"],
-        "rename_output_geolayer_field": "auto",
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
         "geometry_ref": "geolayer_b",
-        "return_value": {'metadata': {'name': 'FRANCE_DPT_2_WITH_GEOM_FULL_JOIN_POP_FULL', 'fields': {'POPULATION': {'type': 'Integer', 'index': 0}, 'DENSITY': {'type': 'Real', 'width': 5, 'precision': 2, 'index': 1}, 'CODE_DEPT': {'type': 'String', 'width': 2, 'index': 2}, 'NOM_DEPT': {'type': 'String', 'width': 10, 'index': 3}}, 'geometry_ref': {'type': {'Polygon'}, 'extent': (598361.0, 6861428.0, 790134.0, 6997000.0)}}, 'features': {0: {'attributes': {'POPULATION': 307445, 'DENSITY': 59.03}}, 1: {'attributes': {'POPULATION': 534490, 'DENSITY': 72.04, 'CODE_DEPT': '02', 'NOM_DEPT': 'AISNE'}, 'geometry': {'type': 'Polygon', 'coordinates': [[[776081.0, 6923412.0], [775403.0, 6934852.0], [777906.0, 6941851.0], [774574.0, 6946610.0], [779463.0, 6948255.0], [781387.0, 6953785.0], [790134.0, 6962730.0], [787172.0, 6965431.0], [789845.0, 6973793.0], [788558.0, 6985051.0], [781905.0, 6987282.0], [778060.0, 6986162.0], [770359.0, 6988977.0], [766237.0, 6992385.0], [753505.0, 6995276.0], [751253.0, 6997000.0], [744014.0, 6992056.0], [739058.0, 6995179.0], [735248.0, 6991264.0], [725313.0, 6993104.0], [720100.0, 6990781.0], [716534.0, 6992565.0], [712391.0, 6990404.0], [713833.0, 6986563.0], [708480.0, 6979518.0], [705667.0, 6969289.0], [708546.0, 6956332.0], [707064.0, 6950845.0], [709520.0, 6938240.0], [706939.0, 6934901.0], [711648.0, 6928031.0], [706805.0, 6926038.0], [706929.0, 6919738.0], [698137.0, 6911415.0], [701957.0, 6908433.0], [704672.0, 6899225.0], [710189.0, 6894765.0], [705248.0, 6890863.0], [712067.0, 6888882.0], [712559.0, 6879371.0], [722321.0, 6872132.0], [724211.0, 6867685.0], [729581.0, 6862815.0], [735603.0, 6861428.0], [738742.0, 6868146.0], [744067.0, 6871735.0], [747254.0, 6882494.0], [743801.0, 6891376.0], [745398.0, 6894771.0], [751361.0, 6898188.0], [747051.0, 6913033.0], [761575.0, 6918670.0], [767112.0, 6923360.0], [775242.0, 6918312.0], [776081.0, 6923412.0]]], 'bbox': (698137.0, 6861428.0, 790134.0, 6997000.0)}}, 2: {'attributes': {'POPULATION': 1228618, 'DENSITY': 979.62, 'CODE_DEPT': '95', 'NOM_DEPT': "VAL-D'OISE"}, 'geometry': {'type': 'Polygon', 'coordinates': [[[598361.0, 6887345.0], [603102.0, 6887292.0], [606678.0, 6883543.0], [614076.0, 6886919.0], [622312.0, 6880731.0], [628641.0, 6878089.0], [633062.0, 6879807.0], [641836.0, 6872490.0], [641404.0, 6867928.0], [648071.0, 6872567.0], [653619.0, 6875101.0], [660416.0, 6872923.0], [667303.0, 6878971.0], [670084.0, 6886723.0], [659205.0, 6894147.0], [652314.0, 6895981.0], [649761.0, 6898738.0], [645465.0, 6895048.0], [633020.0, 6901508.0], [626847.0, 6897876.0], [618689.0, 6896449.0], [612180.0, 6899061.0], [608283.0, 6898554.0], [605624.0, 6904387.0], [603501.0, 6902160.0], [601892.0, 6893098.0], [598361.0, 6887345.0]]], 'bbox': (598361.0, 6867928.0, 670084.0, 6904387.0)}}, 3: {'attributes': {'POPULATION': 750863, 'DENSITY': 109.39}}}}
+        "return_value": {
+            "metadata": {
+                "name": "FRANCE_DPT_2_WITH_GEOM_FULL_JOIN_POP_FULL",
+                "fields": {
+                    "POPULATION": {"type": "Integer", "index": 0},
+                    "DENSITY": {"type": "Real", "width": 5, "precision": 2, "index": 1},
+                    "CODE_DEPT": {"type": "String", "width": 2, "index": 2},
+                    "NOM_DEPT": {"type": "String", "width": 10, "index": 3},
+                },
+                "geometry_ref": {
+                    "type": {"Polygon"},
+                    "extent": (598361.0, 6861428.0, 790134.0, 6997000.0),
+                },
+            },
+            "features": {
+                0: {"attributes": {"POPULATION": 307445, "DENSITY": 59.03}},
+                1: {
+                    "attributes": {
+                        "POPULATION": 534490,
+                        "DENSITY": 72.04,
+                        "CODE_DEPT": "02",
+                        "NOM_DEPT": "AISNE",
+                    },
+                    "geometry": {
+                        "type": "Polygon",
+                        "coordinates": [
+                            [
+                                [776081.0, 6923412.0],
+                                [775403.0, 6934852.0],
+                                [777906.0, 6941851.0],
+                                [774574.0, 6946610.0],
+                                [779463.0, 6948255.0],
+                                [781387.0, 6953785.0],
+                                [790134.0, 6962730.0],
+                                [787172.0, 6965431.0],
+                                [789845.0, 6973793.0],
+                                [788558.0, 6985051.0],
+                                [781905.0, 6987282.0],
+                                [778060.0, 6986162.0],
+                                [770359.0, 6988977.0],
+                                [766237.0, 6992385.0],
+                                [753505.0, 6995276.0],
+                                [751253.0, 6997000.0],
+                                [744014.0, 6992056.0],
+                                [739058.0, 6995179.0],
+                                [735248.0, 6991264.0],
+                                [725313.0, 6993104.0],
+                                [720100.0, 6990781.0],
+                                [716534.0, 6992565.0],
+                                [712391.0, 6990404.0],
+                                [713833.0, 6986563.0],
+                                [708480.0, 6979518.0],
+                                [705667.0, 6969289.0],
+                                [708546.0, 6956332.0],
+                                [707064.0, 6950845.0],
+                                [709520.0, 6938240.0],
+                                [706939.0, 6934901.0],
+                                [711648.0, 6928031.0],
+                                [706805.0, 6926038.0],
+                                [706929.0, 6919738.0],
+                                [698137.0, 6911415.0],
+                                [701957.0, 6908433.0],
+                                [704672.0, 6899225.0],
+                                [710189.0, 6894765.0],
+                                [705248.0, 6890863.0],
+                                [712067.0, 6888882.0],
+                                [712559.0, 6879371.0],
+                                [722321.0, 6872132.0],
+                                [724211.0, 6867685.0],
+                                [729581.0, 6862815.0],
+                                [735603.0, 6861428.0],
+                                [738742.0, 6868146.0],
+                                [744067.0, 6871735.0],
+                                [747254.0, 6882494.0],
+                                [743801.0, 6891376.0],
+                                [745398.0, 6894771.0],
+                                [751361.0, 6898188.0],
+                                [747051.0, 6913033.0],
+                                [761575.0, 6918670.0],
+                                [767112.0, 6923360.0],
+                                [775242.0, 6918312.0],
+                                [776081.0, 6923412.0],
+                            ]
+                        ],
+                        "bbox": (698137.0, 6861428.0, 790134.0, 6997000.0),
+                    },
+                },
+                2: {
+                    "attributes": {
+                        "POPULATION": 1228618,
+                        "DENSITY": 979.62,
+                        "CODE_DEPT": "95",
+                        "NOM_DEPT": "VAL-D'OISE",
+                    },
+                    "geometry": {
+                        "type": "Polygon",
+                        "coordinates": [
+                            [
+                                [598361.0, 6887345.0],
+                                [603102.0, 6887292.0],
+                                [606678.0, 6883543.0],
+                                [614076.0, 6886919.0],
+                                [622312.0, 6880731.0],
+                                [628641.0, 6878089.0],
+                                [633062.0, 6879807.0],
+                                [641836.0, 6872490.0],
+                                [641404.0, 6867928.0],
+                                [648071.0, 6872567.0],
+                                [653619.0, 6875101.0],
+                                [660416.0, 6872923.0],
+                                [667303.0, 6878971.0],
+                                [670084.0, 6886723.0],
+                                [659205.0, 6894147.0],
+                                [652314.0, 6895981.0],
+                                [649761.0, 6898738.0],
+                                [645465.0, 6895048.0],
+                                [633020.0, 6901508.0],
+                                [626847.0, 6897876.0],
+                                [618689.0, 6896449.0],
+                                [612180.0, 6899061.0],
+                                [608283.0, 6898554.0],
+                                [605624.0, 6904387.0],
+                                [603501.0, 6902160.0],
+                                [601892.0, 6893098.0],
+                                [598361.0, 6887345.0],
+                            ]
+                        ],
+                        "bbox": (598361.0, 6867928.0, 670084.0, 6904387.0),
+                    },
+                },
+                3: {"attributes": {"POPULATION": 750863, "DENSITY": 109.39}},
+            },
+        },
+    },
+    12: {
+        "geolayer_a": geolayer_dpt_pop_full,
+        "geolayer_b": geolayer_dpt_2_with_geom,
+        "on_field_a": "CODE_DEPT",
+        "on_field_b": "CODE_DEPT",
+        "output_geolayer_name": "FRANCE_DPT_2_WITH_GEOM_FULL_JOIN_POP_FULL",
+        "field_name_filter_a": ["POPULATION", "DENSITY"],
+        "field_name_filter_b": ["CODE_DEPT", "NOM_DEPT"],
+        "rename_output_field_from_geolayer_a": {"POPULATION": "pop"},
+        "rename_output_field_from_geolayer_b": {"CODE_DEPT": "id"},
+        "geometry_ref": "geolayer_b",
+        "return_value": {'metadata': {'name': 'FRANCE_DPT_2_WITH_GEOM_FULL_JOIN_POP_FULL', 'fields': {'DENSITY': {'type': 'Real', 'width': 5, 'precision': 2, 'index': 1}, 'pop': {'type': 'Integer', 'index': 0}, 'NOM_DEPT': {'type': 'String', 'width': 10, 'index': 2}, 'id': {'type': 'String', 'width': 2, 'index': 3}}, 'geometry_ref': {'type': {'Polygon'}, 'extent': (598361.0, 6861428.0, 790134.0, 6997000.0)}}, 'features': {0: {'attributes': {'DENSITY': 59.03, 'pop': 307445}}, 1: {'attributes': {'DENSITY': 72.04, 'pop': 534490, 'NOM_DEPT': 'AISNE', 'id': '02'}, 'geometry': {'type': 'Polygon', 'coordinates': [[[776081.0, 6923412.0], [775403.0, 6934852.0], [777906.0, 6941851.0], [774574.0, 6946610.0], [779463.0, 6948255.0], [781387.0, 6953785.0], [790134.0, 6962730.0], [787172.0, 6965431.0], [789845.0, 6973793.0], [788558.0, 6985051.0], [781905.0, 6987282.0], [778060.0, 6986162.0], [770359.0, 6988977.0], [766237.0, 6992385.0], [753505.0, 6995276.0], [751253.0, 6997000.0], [744014.0, 6992056.0], [739058.0, 6995179.0], [735248.0, 6991264.0], [725313.0, 6993104.0], [720100.0, 6990781.0], [716534.0, 6992565.0], [712391.0, 6990404.0], [713833.0, 6986563.0], [708480.0, 6979518.0], [705667.0, 6969289.0], [708546.0, 6956332.0], [707064.0, 6950845.0], [709520.0, 6938240.0], [706939.0, 6934901.0], [711648.0, 6928031.0], [706805.0, 6926038.0], [706929.0, 6919738.0], [698137.0, 6911415.0], [701957.0, 6908433.0], [704672.0, 6899225.0], [710189.0, 6894765.0], [705248.0, 6890863.0], [712067.0, 6888882.0], [712559.0, 6879371.0], [722321.0, 6872132.0], [724211.0, 6867685.0], [729581.0, 6862815.0], [735603.0, 6861428.0], [738742.0, 6868146.0], [744067.0, 6871735.0], [747254.0, 6882494.0], [743801.0, 6891376.0], [745398.0, 6894771.0], [751361.0, 6898188.0], [747051.0, 6913033.0], [761575.0, 6918670.0], [767112.0, 6923360.0], [775242.0, 6918312.0], [776081.0, 6923412.0]]], 'bbox': (698137.0, 6861428.0, 790134.0, 6997000.0)}}, 2: {'attributes': {'DENSITY': 979.62, 'pop': 1228618, 'NOM_DEPT': "VAL-D'OISE", 'id': '95'}, 'geometry': {'type': 'Polygon', 'coordinates': [[[598361.0, 6887345.0], [603102.0, 6887292.0], [606678.0, 6883543.0], [614076.0, 6886919.0], [622312.0, 6880731.0], [628641.0, 6878089.0], [633062.0, 6879807.0], [641836.0, 6872490.0], [641404.0, 6867928.0], [648071.0, 6872567.0], [653619.0, 6875101.0], [660416.0, 6872923.0], [667303.0, 6878971.0], [670084.0, 6886723.0], [659205.0, 6894147.0], [652314.0, 6895981.0], [649761.0, 6898738.0], [645465.0, 6895048.0], [633020.0, 6901508.0], [626847.0, 6897876.0], [618689.0, 6896449.0], [612180.0, 6899061.0], [608283.0, 6898554.0], [605624.0, 6904387.0], [603501.0, 6902160.0], [601892.0, 6893098.0], [598361.0, 6887345.0]]], 'bbox': (598361.0, 6867928.0, 670084.0, 6904387.0)}}, 3: {'attributes': {'DENSITY': 109.39, 'pop': 750863}}}},
+    },
+    13: {
+        "geolayer_a": geolayer_dpt_pop_full,
+        "geolayer_b": geolayer_dpt_2_with_geom,
+        "on_field_a": "CODE_DEPT",
+        "on_field_b": "CODE_DEPT",
+        "output_geolayer_name": "FRANCE_DPT_2_WITH_GEOM_FULL_JOIN_POP_FULL",
+        "field_name_filter_a": ["POPULATION", "DENSITY"],
+        "field_name_filter_b": ["CODE_DEPT", "NOM_DEPT"],
+        "rename_output_field_from_geolayer_a": {
+            "CODE_DEPT": "code",
+            "POPULATION": "pop",
+        },
+        "rename_output_field_from_geolayer_b": "auto",
+        "geometry_ref": "geolayer_b",
+        "return_value": field_missing.format(field_name='CODE_DEPT'),
     },
 }
 
@@ -13658,19 +14566,31 @@ def test_all():
     # join
     print(test_function(join, join_parameters))
 
-    # left join
-    print(test_function(left_join, left_join_parameters))
+    # join left
+    print(test_function(join_left, join_left_parameters))
 
-    # right join
-    print(test_function(right_join, right_join_parameters))
+    # join right
+    print(test_function(join_right, join_right_parameters))
 
-    # full join
-    print(test_function(full_join, full_join_parameters))
+    # join full
+    print(test_function(join_full, join_full_parameters))
 
 
 if __name__ == "__main__":
     test_all()
 
+    # join(
+    #     **{        "geolayer_a": geolayer_dpt_pop_full,
+    #     "geolayer_b": geolayer_dpt_2_with_geom,
+    #     "on_field_a": "CODE_DEPT",
+    #     "on_field_b": "CODE_DEPT",
+    #     "output_geolayer_name": "FRANCE_DPT_2_WITH_GEOM_JOIN_POP_FULL",
+    #     "field_name_filter_a": ["POPULATION", "DENSITY"],
+    #     "field_name_filter_b": ["CODE_DEPT", "NOM_DEPT"],
+    #     "rename_output_field_from_geolayer_a": {"CODE_DEPT": "code", "POPULATION": "pop"},
+    #     "rename_output_field_from_geolayer_b": {"CODE_DEPT": "id"},
+    #     "geometry_ref": "geolayer_b",}
+    # )
     # geolayer = full_join(
     #     **{
     #         "geolayer_a": geolayer_dpt_2,
@@ -13694,5 +14614,4 @@ if __name__ == "__main__":
 
     # TODO
     # delete geolayer_left, geolayer_right and geolayer_join variable replace by geolayer_a and geolayer_b
-    # rename_output_geolayer_field dégager et faire geolayer par geoalyer
-    # add docstring
+    # add docstring and update rename_output_field_from_geolayer_a changing name variable

@@ -13,7 +13,7 @@ path_not_valid = "path : {path} is not valid"
 path_not_valid_file_exists_overwrite_is_false = "path : {path} exists."
 
 # fields
-field_missing = "field : {field_name} does not exists in geolayer"
+field_missing = "field : {field_name} does not exists."
 field_exists = "{field_name} still exists"
 field_type_not_valid = "field type {field_type} not valid. You must use a type in this list : {field_type_list}"
 field_width_not_valid = "width value for field {field_name} must be specified"
