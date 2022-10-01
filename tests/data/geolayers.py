@@ -10,7 +10,8 @@ from tests.data.metadata import (
     metadata_attributes_only,
     metadata_fr_dept_population,
     metadata_fr_dept_population_geometry,
-    metadata_fr_dept_population_geometry_right
+    metadata_fr_dept_population_geometry_right,
+    metadata_geometry_only_all_geometries_type,
 )
 
 from tests.data.fields_metadata import (
@@ -254,21 +255,7 @@ geolayer_attributes_to_force_only_forced = {
 }
 
 geolayer_geometry_only_all_geometries_type = {
-    "metadata": {
-        "name": "all_geometry_type_only",
-        "geometry_ref": {
-            "type": {
-                "Point",
-                "LineString",
-                "Polygon",
-                "MultiPoint",
-                "MultiLineString",
-                "MultiPolygon",
-                "GeometryCollection",
-            },
-            "crs": 4326,
-        },
-    },
+    "metadata": metadata_geometry_only_all_geometries_type,
     "features": {
         0: feature_geometry_only_point,
         1: feature_geometry_only_point_empty,
@@ -21567,7 +21554,7 @@ geolayer_fr_dept_population_geometry = {
                 ],
             },
         },
-        51:  feature_dpt_population_geometry_d,
+        51: feature_dpt_population_geometry_d,
         52: {
             "attributes": {
                 "CODE_DEPT": "28",
@@ -24278,7 +24265,7 @@ geolayer_fr_dept_population_geometry = {
 
 geolayer_fr_dept_population_geometry_right = {
     "metadata": metadata_fr_dept_population_geometry_right,
-    "features": copy.deepcopy(geolayer_fr_dept_population_geometry['features']),
+    "features": copy.deepcopy(geolayer_fr_dept_population_geometry["features"]),
 }
 
 geolayer_fields_with_bytes_values = {

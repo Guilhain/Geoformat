@@ -4,7 +4,8 @@ import datetime
 from geoformat.conf.error_messages import (
     field_exists,
     field_missing,
-    field_name_still_indexing_in_geolayer,
+    field_name_still_indexing,
+    field_name_not_indexing,
 )
 from geoformat.manipulation.geolayer_manipulation import (
     delete_feature,
@@ -13,13 +14,14 @@ from geoformat.manipulation.geolayer_manipulation import (
     create_field,
     add_attributes_index,
     check_attributes_index,
+    delete_attributes_index,
+    check_if_field_exists,
 )
 from test_all import test_function
 from tests.data.geolayers import (
     geolayer_attributes_to_force_in_str,
     feature_list_data_and_geometry_geolayer,
     geolayer_attributes_only,
-    geolayer_geometry_only_all_geometries_type,
     geolayer_attributes_only_rename,
     geolayer_fr_dept_population,
     geolayer_geometry_only_all_geometries_type,
@@ -103,7 +105,6 @@ delete_feature_parameters = {
         },
     },
 }
-
 
 drop_field_parameters = {
     0: {
@@ -920,7 +921,6 @@ rename_field_parameters = {
         "return_value": field_exists.format(field_name="field_string"),
     },
 }
-
 
 create_field_parameters = {
     0: {
@@ -3014,9 +3014,7 @@ add_attributes_index_parameters = {
         },
         "field_name": "CODE_DEPT",
         "index": geolayer_fr_dept_population_CODE_DEPT_hash_index,
-        "return_value": field_name_still_indexing_in_geolayer.format(
-            field_name="CODE_DEPT"
-        ),
+        "return_value": field_name_still_indexing.format(field_name="CODE_DEPT"),
     },
     2: {
         "geolayer": geolayer_fr_dept_population,
@@ -3073,12 +3071,63 @@ check_attributes_index_parameters = {
         ),
         "field_name": "FOO",
         "type": "hashtable",
-        "return_value": False,
+        "return_value": field_missing.format(field_name="FOO"),
     },
-    3: {
+    4: {
         "geolayer": geolayer_geometry_only_all_geometries_type,
         "field_name": "FOO",
         "type": "hashtable",
+        "return_value": field_missing.format(field_name="FOO"),
+    },
+}
+
+delete_attributes_index_parameters = {
+    0: {
+        "geolayer": geolayer_fr_dept_population,
+        "field_name": "CODE_DEPT",
+        "type": None,
+        "return_value": field_name_not_indexing.format(field_name="CODE_DEPT"),
+    },
+    1: {
+        "geolayer": add_attributes_index(
+            **{
+                "geolayer": copy.deepcopy(geolayer_fr_dept_population),
+                "field_name": "CODE_DEPT",
+                "index": geolayer_fr_dept_population_CODE_DEPT_hash_index,
+            }
+        ),
+        "field_name": "CODE_DEPT",
+        "type": None,
+        "return_value": geolayer_fr_dept_population,
+    },
+    2: {
+        "geolayer": add_attributes_index(
+            **{
+                "geolayer": copy.deepcopy(geolayer_fr_dept_population),
+                "field_name": "CODE_DEPT",
+                "index": geolayer_fr_dept_population_CODE_DEPT_hash_index,
+            }
+        ),
+        "field_name": "CODE_DEPT",
+        "type": "btree",
+        "return_value": field_name_not_indexing.format(field_name="CODE_DEPT"),
+    },
+}
+
+check_if_field_exists_parameters = {
+    0: {
+        "geolayer": geolayer_attributes_only,
+        "field_name": "field_integer",
+        "return_value": True,
+    },
+    1: {
+        "geolayer": geolayer_attributes_only,
+        "field_name": "foo",
+        "return_value": False,
+    },
+    2: {
+        "geolayer": geolayer_geometry_only_all_geometries_type,
+        "field_name": "bar",
         "return_value": False,
     },
 }
@@ -3103,6 +3152,12 @@ def test_all():
 
     # check_attributes_index
     print(test_function(check_attributes_index, check_attributes_index_parameters))
+
+    # delete_attributes_index
+    print(test_function(delete_attributes_index, delete_attributes_index_parameters))
+
+    # check_if_field_exists
+    print(test_function(check_if_field_exists, check_if_field_exists_parameters))
 
 
 if __name__ == "__main__":
