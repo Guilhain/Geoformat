@@ -341,10 +341,10 @@ def join_full(
     union_geolayer_list = []
     if value_in_a_not_in_b:
         left_join_geolayer = join_left(
-            geolayer_left=geolayer_a,
-            geolayer_join=geolayer_b,
-            on_field_left=on_field_a,
-            on_field_join=on_field_b,
+            geolayer_a=geolayer_a,
+            geolayer_b=geolayer_b,
+            on_field_a=on_field_a,
+            on_field_b=on_field_b,
             output_geolayer_name=output_geolayer_name,
             field_name_filter_a=field_name_filter_a,
             field_name_filter_b=field_name_filter_b,
@@ -373,10 +373,10 @@ def join_full(
 
     if value_in_b_not_in_a:
         right_join_geolayer = join_right(
-            geolayer_join=geolayer_a,
-            geolayer_right=geolayer_b,
-            on_field_join=on_field_a,
-            on_field_right=on_field_b,
+            geolayer_a=geolayer_a,
+            geolayer_b=geolayer_b,
+            on_field_a=on_field_a,
+            on_field_b=on_field_b,
             output_geolayer_name=output_geolayer_name,
             field_name_filter_a=field_name_filter_a,
             field_name_filter_b=field_name_filter_b,
@@ -404,10 +404,10 @@ def join_full(
 
 
 def join_left(
-    geolayer_left,
-    geolayer_join,
-    on_field_left,
-    on_field_join,
+    geolayer_a,
+    geolayer_b,
+    on_field_a,
+    on_field_b,
     output_geolayer_name=None,
     field_name_filter_a=None,
     field_name_filter_b=None,
@@ -424,11 +424,11 @@ def join_left(
         rename_field_correspondance_b,
         feature_geometry_ref,
     ) = _prepare_join(
-        geolayer_a=geolayer_left,
-        geolayer_b=geolayer_join,
+        geolayer_a=geolayer_a,
+        geolayer_b=geolayer_b,
         output_geolayer_name=output_geolayer_name,
-        on_field_a=on_field_left,
-        on_field_b=on_field_join,
+        on_field_a=on_field_a,
+        on_field_b=on_field_b,
         field_name_filter_a=field_name_filter_a,
         field_name_filter_b=field_name_filter_b,
         rename_output_field_from_geolayer_a=rename_output_field_from_geolayer_a,
@@ -437,10 +437,10 @@ def join_left(
     )
 
     output_geolayer = _left_right_join(
-        geolayer_left_or_right=geolayer_left,
-        geolayer_join=geolayer_join,
-        on_field_left_or_right=on_field_left,
-        on_field_join=on_field_join,
+        geolayer_left_or_right=geolayer_a,
+        geolayer_join=geolayer_b,
+        on_field_left_or_right=on_field_a,
+        on_field_join=on_field_b,
         output_metadata=output_metadata,
         field_name_filter_left_or_right=field_name_filter_a,
         field_name_filter_join=field_name_filter_b,
@@ -454,10 +454,10 @@ def join_left(
 
 
 def join_right(
-    geolayer_join,
-    geolayer_right,
-    on_field_join,
-    on_field_right,
+    geolayer_a,
+    geolayer_b,
+    on_field_a,
+    on_field_b,
     output_geolayer_name=None,
     field_name_filter_a=None,
     field_name_filter_b=None,
@@ -473,11 +473,11 @@ def join_right(
         rename_field_correspondance_b,
         feature_geometry_ref,
     ) = _prepare_join(
-        geolayer_a=geolayer_join,
-        geolayer_b=geolayer_right,
+        geolayer_a=geolayer_a,
+        geolayer_b=geolayer_b,
         output_geolayer_name=output_geolayer_name,
-        on_field_a=on_field_join,
-        on_field_b=on_field_right,
+        on_field_a=on_field_a,
+        on_field_b=on_field_b,
         field_name_filter_a=field_name_filter_a,
         field_name_filter_b=field_name_filter_b,
         rename_output_field_from_geolayer_a=rename_output_field_from_geolayer_a,
@@ -491,10 +491,10 @@ def join_right(
         feature_geometry_ref = "feature_b"
 
     output_geolayer = _left_right_join(
-        geolayer_left_or_right=geolayer_right,
-        geolayer_join=geolayer_join,
-        on_field_left_or_right=on_field_right,
-        on_field_join=on_field_join,
+        geolayer_left_or_right=geolayer_b,
+        geolayer_join=geolayer_a,
+        on_field_left_or_right=on_field_b,
+        on_field_join=on_field_a,
         output_metadata=output_metadata,
         field_name_filter_left_or_right=field_name_filter_b,
         field_name_filter_join=field_name_filter_a,
