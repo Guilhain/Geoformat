@@ -23,7 +23,7 @@ from geoformat.manipulation.metadata_manipulation import (
     check_attributes_index_in_metadata,
     delete_attributes_index_in_metadata,
 )
-from test_all import test_function
+from tests.utils.tests_utils import test_function
 
 from tests.data.metadata import (
     metadata_attributes_to_force_in_str,

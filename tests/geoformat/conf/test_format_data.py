@@ -1,4 +1,4 @@
-from test_all import test_function
+from tests.utils.tests_utils import test_function
 
 from geoformat.conf.format_data import (
     value_to_iterable_value,

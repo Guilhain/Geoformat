@@ -1,4 +1,4 @@
-from test_all import test_function
+from tests.utils.tests_utils import test_function
 
 from tests.data.geometries import (
     POINT_paris_3857,

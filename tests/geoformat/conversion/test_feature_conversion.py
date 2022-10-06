@@ -18,7 +18,7 @@ from geoformat.conversion.feature_conversion import (
     return_if_value_is_time_date_or_datetime,
 )
 from geoformat.conversion.geometry_conversion import geometry_to_wkb
-from test_all import test_function
+from tests.utils.tests_utils import test_function
 from tests.data.coordinates import (
     point_coordinates,
     linestring_coordinates,

@@ -1,5 +1,5 @@
 import shutil
-from test_all import test_function
+from tests.utils.tests_utils import test_function
 from geoformat.driver.csv_driver import (
     csv_to_geolayer,
     geoformat_feature_to_csv_feature,

@@ -21,7 +21,7 @@ from tests.data.coordinates import (
     multilinestring_coordinates_3d,
     multipolygon_coordinates_3d,
 )
-from test_all import test_function
+from tests.utils.tests_utils import test_function
 
 try:
     import pyproj

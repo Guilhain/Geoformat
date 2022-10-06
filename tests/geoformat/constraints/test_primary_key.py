@@ -2,7 +2,7 @@ import datetime
 
 from geoformat.constraints.primary_key import create_pk
 
-from test_all import test_function
+from tests.utils.tests_utils import test_function
 
 from tests.data.geolayers import (
     geolayer_attributes_only_without_none_value,

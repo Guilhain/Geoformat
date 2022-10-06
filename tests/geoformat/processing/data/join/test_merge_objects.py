@@ -1,5 +1,5 @@
 import copy
-from test_all import test_function
+from tests.utils.tests_utils import test_function
 
 from geoformat.conf.error_messages import (
     variable_wrong_formatting,

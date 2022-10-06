@@ -13,8 +13,7 @@ from tests.data.geolayers import (
     geolayer_btc_price_sample
 )
 
-from test_all import test_function
-
+from tests.utils.tests_utils import test_function
 
 from geoformat.conf.error_messages import field_missing
 

@@ -3,7 +3,7 @@ from geoformat.index.attributes.hash import create_attribute_index
 from tests.data.geolayers import geolayer_fr_dept_population
 from tests.data.index import geolayer_fr_dept_population_CODE_DEPT_hash_index
 
-from test_all import test_function
+from tests.utils.tests_utils import test_function
 
 create_attribute_index_parameters = {
     0: {

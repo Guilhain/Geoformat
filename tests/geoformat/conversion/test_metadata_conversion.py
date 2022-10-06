@@ -1,6 +1,6 @@
 import datetime
 
-from test_all import test_function
+from tests.utils.tests_utils import test_function
 
 from geoformat.conversion.metadata_conversion import (
     geometries_scan_to_geometries_metadata,

@@ -4,7 +4,7 @@ from geoformat.processing.data.join.join import join, join_left, join_right, joi
 
 from geoformat.conversion.feature_conversion import feature_list_to_geolayer
 
-from test_all import test_function
+from tests.utils.tests_utils import test_function
 
 from tests.data.geolayers import (
     geolayer_fr_dept_data_only,

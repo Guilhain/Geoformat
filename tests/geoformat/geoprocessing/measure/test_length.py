@@ -12,8 +12,7 @@ from tests.data.segments import (
     segment_h,
     segment_i
 )
-from test_all import test_function
-
+from tests.utils.tests_utils import test_function
 
 segment_length_parameters = {
     0: {

@@ -15,7 +15,7 @@ from tests.data.features import (
     feature_attributes_only
 )
 
-from test_all import test_function
+from tests.utils.tests_utils import test_function
 
 rename_field_in_feature_parameters = {
     0: {

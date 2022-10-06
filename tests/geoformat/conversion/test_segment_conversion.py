@@ -7,8 +7,7 @@ from tests.data.segments import (
     segment_e,
     segment_h)
 
-from test_all import test_function
-
+from tests.utils.tests_utils import test_function
 
 segment_list_to_linestring_parameters = {
     0: {

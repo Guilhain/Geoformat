@@ -3,7 +3,7 @@ from geoformat.geoprocessing.measure.area import (
     triangle_area
 )
 
-from test_all import test_function
+from tests.utils.tests_utils import test_function
 
 shoelace_formula_parameters = {
     0: {

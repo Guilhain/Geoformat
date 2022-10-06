@@ -29,7 +29,7 @@ from tests.data.features import (
     feature_dpt_data_and_geometry_a
 
 )
-from test_all import test_function
+from tests.utils.tests_utils import test_function
 
 # declare path
 file_path_base = Path(__file__).parent.parent.parent.parent.joinpath

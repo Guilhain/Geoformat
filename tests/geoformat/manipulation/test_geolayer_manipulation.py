@@ -17,7 +17,7 @@ from geoformat.manipulation.geolayer_manipulation import (
     delete_attributes_index,
     check_if_field_exists,
 )
-from test_all import test_function
+from tests.utils.tests_utils import test_function
 from tests.data.geolayers import (
     geolayer_attributes_to_force_in_str,
     feature_list_data_and_geometry_geolayer,

@@ -1,5 +1,4 @@
-from test_all import test_function
-
+from tests.utils.tests_utils import test_function
 
 from geoformat.processing.data.union import (
     union_metadata,

@@ -1,4 +1,4 @@
-from test_all import test_function, test_dependencies
+from tests.utils.tests_utils import test_dependencies, test_function
 
 from tests.data.geolayers import (
     geolayer_fr_dept_data_only,
