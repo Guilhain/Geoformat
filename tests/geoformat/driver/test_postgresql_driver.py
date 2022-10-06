@@ -36,9 +36,9 @@ except ImportError:
 
 host = "localhost"
 database_name = "guilhain"
-user = "redpig"
-password = "Flostib4"
-port = 5433
+user = "postgres"
+password = "postgres"
+port = 5434
 schema = "public"
 geometry_column_name = "geom"
 overwrite = True

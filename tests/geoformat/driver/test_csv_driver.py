@@ -1,4 +1,4 @@
-import geoformat
+import shutil
 from test_all import test_function
 from geoformat.driver.csv_driver import (
     csv_to_geolayer,
@@ -25,11 +25,14 @@ from tests.data.features import (
     feature_dpt_data_and_geometry_a
 )
 
+
 # declare path
 file_path_base = Path(__file__).parent.parent.parent.parent.joinpath
+
 geolayer_attributes_only_path = file_path_base(
     "tests/geoformat/driver/test/attributes_only.csv"
 )
+
 geolayer_attributes_to_force_only_forced_path = file_path_base(
     "tests/geoformat/driver/test/attributes_to_force_only_forced.csv"
 )
@@ -382,6 +385,10 @@ csv_to_geolayer_parameters = {
 
 
 def test_all():
+    # create test dir
+    dir_test_path = file_path_base('tests/geoformat/driver/test/')
+    if not dir_test_path.exists():
+        dir_test_path.mkdir()
 
     # geoformat_feature_to_csv_feature
     print(test_function(geoformat_feature_to_csv_feature, geoformat_feature_to_csv_feature_parameters))
@@ -394,6 +401,8 @@ def test_all():
 
     # csv_to_geolayer
     print(test_function(csv_to_geolayer, csv_to_geolayer_parameters))
+
+    shutil.rmtree(path=dir_test_path)
 
 
 if __name__ == '__main__':

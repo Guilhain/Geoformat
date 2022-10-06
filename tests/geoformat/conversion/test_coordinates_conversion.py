@@ -245,11 +245,11 @@ format_coordinates_parameters = {
     18: {
         "coordinates_list_tuple": coordinates_with_list,
         "format_to_type": list,
-        "precision": None,
+        "precision": 12,
         "delete_duplicate_following_coordinates": False,
         "in_crs": 2154,
         "out_crs": 4326,
-        "return_value": [[[2.3318980606376245, 48.817010929655545], [2.2551442384175053, 48.83480954938315], [2.2317363597468605, 48.86906858162379]], [[2.5922736733656317, 48.807437551966245], [2.613651742567929, 48.76102540674434]]]
+        "return_value": [[[2.331898060638, 48.817010929656], [2.255144238418, 48.834809549383], [2.231736359747, 48.869068581624]], [[2.592273673366, 48.807437551966], [2.613651742568, 48.761025406744]]]
     },
     19: {
         "coordinates_list_tuple": coordinates_with_list,

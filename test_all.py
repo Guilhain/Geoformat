@@ -20,6 +20,9 @@ except ImportError:
     import_psycopg2_success = False
 
 
+# from tests.geoformat.conf.test_format_data import test_all
+# from tests.geoformat.conf.test_path import test_all
+
 def test_dependencies():
 
     try:
