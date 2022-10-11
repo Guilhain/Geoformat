@@ -1,6 +1,8 @@
 import types
 from pathlib import Path
 import inspect
+import importlib.util
+import sys
 
 class GeoformatInspector:
     module_without_unit_test = {
@@ -60,6 +62,7 @@ class GeoformatInspector:
                     else:
                         d[function_name] = py_path
         return d
+
     def get_objects_in_geoformat_module(self, geoformat_module_import_path, from_list=None, object_type=None):
 
         if from_list is None:
@@ -201,8 +204,8 @@ class GeoformatInspector:
 
         return geoformat_tested_function_set
 
-    def print_done(self, error):
-        if error is False:
+    def print_done(self, no_error):
+        if no_error is True:
             print('Done : All clear !')
 
     def get_py_path(self, path, test=False):
@@ -226,8 +229,22 @@ class GeoformatInspector:
 
         return init_function_set
 
+    def get_test_py_path(self):
+
+        for relative_path_to_py_path_from_root_path in self.get_geoformat_py_file_path():
+            if relative_path_to_py_path_from_root_path not in self.module_without_unit_test:
+                relative_py_path = Path(relative_path_to_py_path_from_root_path)
+                relative_tests_py_path_str_for_import = self.get_py_path(path=relative_py_path, test=True)
+                yield relative_tests_py_path_str_for_import
+
+
+    def get_test_module_that_not_exists(self):
+
+        for relative_tests_py_path_str_for_import in self.get_test_py_path():
+            if self.get_module(py_path=relative_tests_py_path_str_for_import) is None:
+                yield relative_tests_py_path_str_for_import
     def check_tests_structure(self):
-        error = False
+        no_error = True
         # dir_list = iterate_over_directory_in_geoformat_module(p=self.geoformat_lib_dir_path)
 
         # for dir_path in dir_list:
@@ -237,12 +254,12 @@ class GeoformatInspector:
             test_geoformat_lib_dir_path = self.tests_geoformat_lib_dir.joinpath(relativ_part_path)
             if test_geoformat_lib_dir_path.is_dir() is False:
                 print(f'tests dir {relativ_part_path} missing !')
-                error &= True
+                no_error &= False
 
-        self.print_done(error=error)
+        self.print_done(no_error=no_error)
 
     def check_function_in_init(self):
-        error = False
+        no_error = True
         # we make difference between geoformat function and function in init
         missing_function_set = self.get_geoformat_functions() - self.get_functions_in_init()
         # we deduce the functions for which it is not necessary that they appear in the init
@@ -266,7 +283,9 @@ class GeoformatInspector:
                     print(f'\tmissing at path : {missing_function_py_path}')
                     for missing_function in missing_by_path_order_dict[missing_function_py_path]:
                         print(f"\t\tfunction : {missing_function}")
-                        error &= True
+                        no_error &= False
+
+        self.print_done(no_error=no_error)
 
     def check_tests_function(self):
         # dir_list = iterate_over_directory_in_geoformat_module(p=self.geoformat_lib_dir_path)
@@ -310,7 +329,7 @@ class GeoformatInspector:
         # # recreate original name with test function name
         # geoformat_tested_function_set = {suffix.join(value.split(suffix)[:-1]) for value in geoformat_tested_function_set if value.endswith(suffix)}
         #
-        error = False
+        no_error = True
         geoformat_function_to_test_set = self.get_geoformat_functions()
         geoformat_tested_function_set = self.get_tested_geoformat_function()
 
@@ -320,41 +339,26 @@ class GeoformatInspector:
             for not_tested_function_name in not_tested_function_set:
                 if not_tested_function_name not in self.function_deprecated:
                     print(f'\tfunction : {not_tested_function_name} must be tested')
-                    error &= True
+                    no_error &= False
 
-        self.print_done(error=error)
+        self.print_done(no_error=no_error)
 
     def check_tests_files_structure(self):
 
-        error = True
-        for relative_path_to_py_path_from_root_path in self.get_geoformat_py_file_path():
-            if relative_path_to_py_path_from_root_path not in self.module_without_unit_test:
-                relative_py_path = Path(relative_path_to_py_path_from_root_path)
+        no_error = True
+        for relative_tests_py_path_str_for_import in self.get_test_module_that_not_exists():
+            print(f'\ttests file {relative_tests_py_path_str_for_import.replace(".", "/")} missing')
+            no_error &= False
 
-                # relative_tests_py_path = Path('tests').joinpath(relative_py_path)
-                # relative_tests_py_path_parts = list(relative_tests_py_path.parts)
-                # relative_tests_py_path_parts[-1] = 'test_' + relative_tests_py_path_parts[-1]
-                # relative_tests_py_path_str_for_import = '.'.join(relative_tests_py_path_parts).replace('.py', '')
-                relative_tests_py_path_str_for_import = self.get_py_path(path=relative_py_path, test=True)
-                if self.get_module(py_path=relative_tests_py_path_str_for_import) is None:
-                    print(f'tests files {relative_path_to_py_path_from_root_path} missing')
-                    error &= False
-
-        self.print_done(error=error)
+        self.print_done(no_error=no_error)
 
     def check_function_name(self):
-        error = False
+        no_error = True
         self.function_path_dict = self.get_function_path_dict()
-        self.print_done(error=error)
+        self.print_done(no_error=no_error)
 
     def check_if_all_test_module_are_import_in_test_all(self):
-
-        #
-        # test_module = self.get_module(py_path='geoformat.test_all', fromlist=[None])
-        # print(dir(test_module))
-        import importlib.util
-        import sys
-
+        no_error = True
         test_all_path = self.geoformat_root_path.joinpath('test_all.py')
         if not test_all_path.exists():
             raise Exception("test_all.py does not exists")
@@ -362,8 +366,16 @@ class GeoformatInspector:
         foo = importlib.util.module_from_spec(spec)
         sys.modules["module.name"] = foo
         spec.loader.exec_module(foo)
-        print(foo)
-        print(dir(foo))
+
+        test_all_py_test_set = {test_py for test_py in dir(foo) if test_py.startswith('test_')}
+        geoformat_test_py_set = {test_py_path.split('.')[-1] for test_py_path in self.get_test_py_path()}
+        test_module_that_not_exists = {relative_tests_py_path_str_for_import.split('.')[-1] for relative_tests_py_path_str_for_import in self.get_test_module_that_not_exists()}
+        missing_test_in_test_all = geoformat_test_py_set - test_all_py_test_set - test_module_that_not_exists
+        for missing_test in missing_test_in_test_all:
+            print(f'\t {missing_test} is not referenced in test_all.py')
+            no_error &= False
+
+        self.print_done(no_error=no_error)
 
     def inspect(self):
 
@@ -381,11 +393,10 @@ class GeoformatInspector:
         print()
         print("####### check if function are referenced in __init__")
         self.check_function_in_init()
+        print()
+        print("####### check if all tests are referenced in test_all.py")
+        self.check_if_all_test_module_are_import_in_test_all()
 
 if __name__ == '__main__':
     inspector = GeoformatInspector()
-    # inspector.inspect()
-    print()
-    inspector.check_if_all_test_module_are_import_in_test_all()
-
-    # TODO check if tested function are in test_all
+    inspector.inspect()

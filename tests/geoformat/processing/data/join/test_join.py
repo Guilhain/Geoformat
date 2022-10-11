@@ -100,46 +100,6 @@ geolayer_dpt_pop_2 = feature_list_to_geolayer(
     geolayer_name="geolayer_dpt_pop_2",
 )
 
-from geoformat.driver.postgresql_driver import geolayer_to_postgres
-
-host = "localhost"
-database_name = "guilhain"
-user = "postgres"
-password = "postgres"
-port = 5434
-
-geolayer_to_postgres(
-    geolayer_fr_dept_data_only, host, database_name, user, password, port
-)
-
-geolayer_to_postgres(
-    geolayer_fr_dept_population, host, database_name, user, password, port
-)
-
-geolayer_to_postgres(
-    geolayer_fr_dept_data_and_geometry, host, database_name, user, password, port
-)
-
-geolayer_to_postgres(geolayer_dpt_full, host, database_name, user, password, port)
-
-geolayer_to_postgres(geolayer_dpt_pop_2, host, database_name, user, password, port)
-
-geolayer_to_postgres(
-    geolayer_dpt_full_with_duplicate, host, database_name, user, password, port
-)
-
-geolayer_to_postgres(geolayer_dpt_pop_full, host, database_name, user, password, port)
-
-geolayer_to_postgres(
-    geolayer_dpt_pop_full_with_duplicate, host, database_name, user, password, port
-)
-
-geolayer_to_postgres(geolayer_dpt_2, host, database_name, user, password, port)
-
-geolayer_to_postgres(
-    geolayer_dpt_2_with_geom, host, database_name, user, password, port
-)
-
 join_parameters = {
     0: {
         "geolayer_a": geolayer_fr_dept_data_only,
