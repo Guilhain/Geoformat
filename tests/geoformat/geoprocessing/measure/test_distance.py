@@ -4,8 +4,7 @@ from geoformat.geoprocessing.measure.distance import (
     euclidean_distance_point_vs_segment,
     point_vs_segment_distance
 )
-from test_all import test_function
-
+from tests.utils.tests_utils import test_function
 
 euclidean_distance_parameters = {
     0: {

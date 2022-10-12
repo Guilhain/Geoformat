@@ -23,7 +23,7 @@ from geoformat.driver.postgresql_driver import (
     format_to_posgresq_values
 )
 
-from test_all import test_function
+from tests.utils.tests_utils import test_function
 
 try:
     import psycopg2
@@ -36,9 +36,9 @@ except ImportError:
 
 host = "localhost"
 database_name = "guilhain"
-user = "redpig"
-password = "Flostib4"
-port = 5433
+user = "postgres"
+password = "postgres"
+port = 5434
 schema = "public"
 geometry_column_name = "geom"
 overwrite = True

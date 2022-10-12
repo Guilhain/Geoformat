@@ -2,6 +2,7 @@ import json
 
 from geoformat.conf.fields_variable import geoformat_field_type_to_geojson_field_type
 from geoformat.conf.format_data import value_to_iterable_value
+from geoformat.conf.proj_var import proj_correspondance
 from geoformat.conf.geometry_variable import GEOFORMAT_GEOMETRY_TYPE
 from geoformat.conversion.feature_conversion import features_filter, feature_list_to_geolayer
 from geoformat.conversion.fields_conversion import recast_field_value
@@ -295,7 +296,12 @@ def geojson_to_geolayer(
         # add coordinate reference system
         if "crs" in data_geojson_in_dict and crs is None:
             if 'geometry_ref' in geolayer['metadata']:
-                geolayer['metadata']['geometry_ref']['crs'] = int(data_geojson_in_dict['crs']['properties']['name'].split(':')[-1])
+                crs_raw_value = data_geojson_in_dict['crs']['properties']['name'].split(':')[-1]
+                try:
+                    crs = int(crs_raw_value)
+                except ValueError:
+                    crs = proj_correspondance.get(crs_raw_value)
+
         if crs and 'geometry_ref' in geolayer['metadata']:
             geolayer['metadata']['geometry_ref']['crs'] = crs
 

@@ -110,12 +110,10 @@ from tests.data.geometries import (
     POLYGON_france_3857,
     MULTIPOLYGON_france_japan_3857,
     GEOMETRYCOLLECTION_paris_tokyo_loire_katsuragawa_river_france_japan_3857,
+    GEOMETRYCOLLECTION_3D,
 )
 
-from test_all import (
-    test_function,
-    test_dependencies
-)
+from tests.utils.tests_utils import test_dependencies, test_function
 
 try:
     from osgeo import ogr
@@ -316,6 +314,12 @@ geometry_to_geometry_collection_parameters = {
         "geometry_type_filter": None,
         "bbox": False,
         "return_value": GEOMETRYCOLLECTION
+    },
+    16: {
+        "geometry": GEOMETRYCOLLECTION_3D,
+        "geometry_type_filter": None,
+        "bbox": False,
+        "return_value": GEOMETRYCOLLECTION_3D
     }
 }
 

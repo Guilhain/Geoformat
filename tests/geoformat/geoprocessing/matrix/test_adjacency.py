@@ -4,10 +4,7 @@ from geoformat.geoprocessing.matrix.adjacency import (
     get_area_intersecting_neighbors_i_feat
 )
 
-from test_all import (
-    test_function,
-    test_dependencies
-)
+from tests.utils.tests_utils import test_dependencies, test_function
 
 from tests.data.geolayers import geolayer_grid_3_3
 from tests.data.matrix import matrix_grid_3_3

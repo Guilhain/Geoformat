@@ -6,10 +6,7 @@ from tests.data.geometries import (
     test_polygon_c
 )
 
-from test_all import (
-    test_function,
-    test_dependencies
-)
+from tests.utils.tests_utils import test_dependencies, test_function
 
 union_by_split_parameters = {
     0: {

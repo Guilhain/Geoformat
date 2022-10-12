@@ -1,5 +1,5 @@
 from geoformat.conversion.geolayer_conversion import create_geolayer_from_i_feat_list
-from geoformat.conf.error_messages import missing_field
+from geoformat.conf.error_messages import field_missing
 
 
 ####
@@ -21,7 +21,7 @@ def clause_where(geolayer, field_name, predicate, values):
     :return: i_feat_list
     """
     if field_name not in geolayer['metadata']['fields']:
-        raise Exception(missing_field.format(field_name=field_name))
+        raise Exception(field_missing.format(field_name=field_name))
 
     # transform values to iterate variable
     if not isinstance(values, (list, tuple)):
@@ -234,7 +234,7 @@ def clause_order_by(geolayer, order_parameters):
 
     for (field_name, order_value) in order_parameters:
         if field_name not in geolayer['metadata']['fields']:
-            raise Exception(missing_field.format(field_name=field_name))
+            raise Exception(field_missing.format(field_name=field_name))
 
     return field_group_by_then_order(geolayer, order_parameters)
 

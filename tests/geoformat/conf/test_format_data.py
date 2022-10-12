@@ -1,4 +1,4 @@
-from test_all import test_function
+from tests.utils.tests_utils import test_function
 
 from geoformat.conf.format_data import (
     value_to_iterable_value,
@@ -102,6 +102,11 @@ value_to_iterable_value_parameters = {
         "value": ('foo', 'bar'),
         "output_iterable_type": list,
         "return_value": ['foo', 'bar']
+    },
+    20: {
+        "value": None,
+        "output_iterable_type": list,
+        "return_value": None
     },
 
 }

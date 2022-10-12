@@ -1,6 +1,4 @@
-
-from test_all import test_function
-
+from tests.utils.tests_utils import test_function
 
 from geoformat.geoprocessing.split import (
     segment_split_by_point,

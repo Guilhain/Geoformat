@@ -1,4 +1,4 @@
-from test_all import test_function
+from tests.utils.tests_utils import test_function
 from geoformat.geoprocessing.generalization.visvalingam_whyatt import visvalingam_whyatt
 
 visvalingam_whyatt_parameters = {

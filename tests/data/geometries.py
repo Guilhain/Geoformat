@@ -124,7 +124,7 @@ MULTIPOLYGON_3D = {
     "coordinates": multipolygon_coordinates_3d,
 }
 GEOMETRYCOLLECTION_3D = {
-    "type": "GeometryCollection",
+    "type": "GeometryCollection25D",
     "geometries": [
         POINT_3D,
         LINESTRING_3D,

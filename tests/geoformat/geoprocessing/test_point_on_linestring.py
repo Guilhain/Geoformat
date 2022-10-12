@@ -8,8 +8,7 @@ from tests.data.geometries import (
     LINESTRING_TEST_POINT_ON_LINESTRING_REVERSE
 )
 
-
-from test_all import test_function
+from tests.utils.tests_utils import test_function
 
 point_at_a_distance_on_segment_parameters = {
     0: {

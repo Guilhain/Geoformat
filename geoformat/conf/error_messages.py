@@ -13,7 +13,14 @@ path_not_valid = "path : {path} is not valid"
 path_not_valid_file_exists_overwrite_is_false = "path : {path} exists."
 
 # fields
-missing_field = "field : {field_name} does not exists in geolayer"
+field_missing = "field : {field_name} does not exists."
+field_exists = "{field_name} still exists"
+field_type_not_valid = "field type {field_type} not valid. You must use a type in this list : {field_type_list}"
+field_width_not_valid = "width value for field {field_name} must be specified"
+field_precision_not_valid = "precision value for field {field_name} must be specified"
+
+# geolayer
+geolayer_attributes_missing = "there is no attributes data in {geolayer_name} geolayer"
 
 # values
 
@@ -22,3 +29,23 @@ non_unique_values = "field : {field_name} contains non-unique values"
 
 # geometry format
 geometry_format_not_exists = "geometry format does not exists you must choose between GEOJSON, WKB or WKT format"
+
+# metadata
+metadata_fields_not_same = "metadata fields must be identical"
+metadata_geometry_ref_not_found = "there is no geometry referenced in metadata"
+metadata_geometry_ref_type_not_match = "geometry type is not compatible with metadata"
+metadata_geometry_crs = "crs must be identical"
+
+# variable
+variable_wrong_formatting = 'variable {variable_name} not well formatted please refer to the documentation'
+variable_input_value_error = 'variable {variable_name} input error (see documentation)'
+variable_must_be_int = "varialbe {variable_name} must be in int"
+
+# join
+geometry_ref_geolayer = "geometry_ref value must be 'geolayer_a' or 'geolayer_b'"
+geometry_ref_metadata = "geometry_ref value must be 'metadata_a' or 'metadata_b'"
+geometry_ref_feature =  "geometry_ref value must be 'feature_a' or 'feature_b'"
+
+# index
+field_name_not_indexing = "field name : {field_name} not indexing the index type is not the one you are looking for"
+field_name_still_indexing = "{field_name} is still indexing"

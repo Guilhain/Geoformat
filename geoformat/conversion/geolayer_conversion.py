@@ -8,10 +8,6 @@ from geoformat.conversion.geometry_conversion import (
     reproject_geometry
 )
 
-from geoformat.geoprocessing.geoparameters.bbox import (
-    bbox_union
-)
-
 from geoformat.conversion.feature_conversion import feature_serialize, feature_deserialize
 
 
@@ -57,27 +53,30 @@ def multi_geometry_to_single_geometry_geolayer(geolayer):
 
 def geolayer_to_2d_geolayer(input_geolayer):
     """
+    Transform geolayer with x dimension to geolayer who contain geometries with 2d dimension only.
 
-    :param input_geolayer:
-    :return:
+    :param input_geolayer: geolayer to transform
+    :return: 2d geometry geolayer
     """
-    new_geolayer = {'features': {}, 'metadata': copy.deepcopy(input_geolayer['metadata'])}
-    input_geometry_type = input_geolayer['metadata']['geometry_ref']['type']
-    if isinstance(input_geometry_type, (list, tuple)):
-        new_geometry_type = []
-        for geom_type in input_geometry_type:
-            new_geometry_type.append(geometry_type_to_2d_geometry_type(geom_type))
-    else:
-        new_geometry_type = geometry_type_to_2d_geometry_type(input_geometry_type)
-    new_geolayer['metadata']['geometry_ref']['type'] = new_geometry_type
+    new_geolayer = {'metadata': copy.deepcopy(input_geolayer['metadata']), 'features': {}}
 
-    if 'extent' in new_geolayer['metadata']['geometry_ref']:
-        bbox_extent = True
-    else:
-        bbox_extent = False
+    # if geometry in geolayer
+    if input_geolayer['metadata'].get('geometry_ref'):
+        input_geometry_type = input_geolayer['metadata']['geometry_ref']['type']
+        if isinstance(input_geometry_type, (list, tuple, set)):
+            new_geometry_type = set()
+            for geom_type in input_geometry_type:
+                new_geometry_type.update([geometry_type_to_2d_geometry_type(geom_type)])
+        else:
+            new_geometry_type = geometry_type_to_2d_geometry_type(input_geometry_type)
+        new_geolayer['metadata']['geometry_ref']['type'] = new_geometry_type
 
-    for i_feat in input_geolayer['features']:
-        input_feature = input_geolayer['features'][i_feat]
+        if 'extent' in new_geolayer['metadata']['geometry_ref']:
+            bbox_extent = True
+        else:
+            bbox_extent = False
+
+    for i_feat, input_feature in input_geolayer['features'].items():
         if 'feature_serialize' in input_geolayer['metadata']:
             if input_geolayer['metadata']['feature_serialize'] == True:
                 input_feature = eval(input_feature)

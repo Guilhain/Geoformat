@@ -1,7 +1,7 @@
 from geoformat.conf.error_messages import non_unique_values
 from geoformat.conversion.feature_conversion import feature_deserialize
 from geoformat.conf.format_data import value_to_iterable_value
-from geoformat.conf.error_messages import missing_field
+from geoformat.conf.error_messages import field_missing
 
 
 def create_pk(geolayer, pk_field_name):
@@ -45,4 +45,4 @@ def create_pk(geolayer, pk_field_name):
 
         return pk_dictionary
     else:
-        raise Exception(missing_field.format(field_name=pk_field_name))
+        raise Exception(field_missing.format(field_name=pk_field_name))

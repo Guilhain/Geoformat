@@ -83,6 +83,51 @@ Driver geometry compatibility
     [[1, 2, 3, 4, 5, 6, 7, 100]],  # POSTGRESQL
     [[1, 2, 3, 4, 5, 6, 7, 100]]   # CSV
 
+
+Contributor Guidelines
+======================
+
+The code
+--------
+
+Te code must be auto commented as much as possible
+
+variables
+---------
+
+Naming variable must general to specific.
+Example :
+you want a variable that store geolayer's name. Logicaly you have two possibilities :
+- name_geolayer
+- geolayer_name
+
+Then the best practice if you want the name of field in a geolayer the variable name should be:
+geolayer_field_name because a geolayer contains field who have a name.
+
+functions
+----------
+naming :
+if the function name begin by "check" then the return is a boolean
+
+outstanding issues
+------------------
+
+drop or delete ?
+________________
+delete or drop ? when you want to supress something do we have to use delete or drop name ?
+maybe :
+- delete when you want to supress an object
+- drop when you want delete something in a object (a data inside an object that is not an object himself)
+
+
+raise
+______
+how to andle with raise exception ? Must be restricve or not ? By example : if you want to drop/delete a field that not
+exists : do we return an Exception (because field name does not exists) ?
+undecided opinion : I think that we must be restrictive to avoid miscoding (except for boolean function, in case
+returning a False value would be considered as an error).
+
+
 Active Branch
 =============
 
@@ -181,7 +226,7 @@ geocontainer
 Others ideas
 ------------
 
-
+- offset limit in driver
 - recast_field_value :
     - we must full tested (with all types of data) this function
     - float to integer rounding ? do we have to keep python weird python rounding ?)
