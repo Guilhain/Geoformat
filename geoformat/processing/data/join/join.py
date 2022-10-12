@@ -223,6 +223,29 @@ def join(
     rename_output_field_from_geolayer_b="auto",
     geometry_ref="geolayer_a",
 ):
+    """
+    Make an attributes join between two geolayer.
+        - keep only feature with matching on_field_a and on_field_b
+    
+    :param geolayer_a: first geolayer to join.
+    :param geolayer_b: second geolayer to join.
+    :param on_field_a: field of geolayer_a on which we make the join.
+    :param on_field_b: field of geolayer_b on which we make the join.
+    :param output_geolayer_name: name of new geolayer
+    :param field_name_filter_a: field from geolayer_a that we keep.
+    :param field_name_filter_b: field from geolayer_b that we keep.
+    :param rename_output_field_from_geolayer_a: field from geolayer that we want to rename in output geolayer
+    (to avoid field with same name between geolayer_a and geolayer_b). By default, the renaming is automatic, but
+    you can give a dict with thi pattern :
+        {'old_field_name_x': 'new_field_name_x' 'old_field_name_y': 'new_field_name_y'}
+    :param rename_output_field_from_geolayer_b: field from geolayer that we want to rename in output geolayer
+    (to avoid field with same name between geolayer_a and geolayer_b). By default, the renaming is automatic, but
+    you can give a dict with thi pattern :
+        {'old_field_name_x': 'new_field_name_x' 'old_field_name_y': 'new_field_name_y'}
+    :param geometry_ref: if there is geometry in geolayer_a and/or geolayer_b from which geolayer geometry is keep ? (
+   'geolayer_a' or 'geolayer_b').
+    :return: geolayer_a join by geolayer_b
+    """
     (
         output_geolayer,
         output_metadata,
@@ -295,6 +318,30 @@ def join_full(
     rename_output_field_from_geolayer_b="auto",
     geometry_ref="geolayer_a",
 ):
+    """
+    Make an attributes full join between two geolayer.
+    - keep all feature with matching or not on_field_a and on_field_b.
+    - If no matching the field from geolayer_a or geolayer_b that not match have None value.
+    
+    :param geolayer_a: first geolayer to join.
+    :param geolayer_b: second geolayer to join.
+    :param on_field_a: field of geolayer_a on which we make the join.
+    :param on_field_b: field of geolayer_b on which we make the join.
+    :param output_geolayer_name: name of new geolayer
+    :param field_name_filter_a: field from geolayer_a that we keep.
+    :param field_name_filter_b: field from geolayer_b that we keep.
+    :param rename_output_field_from_geolayer_a: field from geolayer that we want to rename in output geolayer
+    (to avoid field with same name between geolayer_a and geolayer_b). By default, the renaming is automatic, but
+    you can give a dict with thi pattern :
+        {'old_field_name_x': 'new_field_name_x' 'old_field_name_y': 'new_field_name_y'}
+    :param rename_output_field_from_geolayer_b: field from geolayer that we want to rename in output geolayer
+    (to avoid field with same name between geolayer_a and geolayer_b). By default, the renaming is automatic, but
+    you can give a dict with thi pattern :
+        {'old_field_name_x': 'new_field_name_x' 'old_field_name_y': 'new_field_name_y'}
+    :param geometry_ref: if there is geometry in geolayer_a and/or geolayer_b from which geolayer geometry is keep ? (
+   'geolayer_a' or 'geolayer_b').
+    :return: geolayer_a join by geolayer_b
+    """
     # create or get attributes index for on_field_a and on_field_b
     delete_index_a = False
     if check_attributes_index(geolayer=geolayer_a, field_name=on_field_a) is False:
@@ -415,7 +462,29 @@ def join_left(
     rename_output_field_from_geolayer_b="auto",
     geometry_ref="geolayer_a",
 ):
-    """ """
+    """    
+    Make an attributes left join between two geolayer.
+        - keep all features from geolayer_a and only features from geolayer_b with matching on_field_a and on_field_b
+
+    
+    :param geolayer_a: first geolayer to join.
+    :param geolayer_b: second geolayer to join.
+    :param on_field_a: field of geolayer_a on which we make the join.
+    :param on_field_b: field of geolayer_b on which we make the join.
+    :param output_geolayer_name: name of new geolayer
+    :param field_name_filter_a: field from geolayer_a that we keep.
+    :param field_name_filter_b: field from geolayer_b that we keep.
+    :param rename_output_field_from_geolayer_a: field from geolayer that we want to rename in output geolayer
+    (to avoid field with same name between geolayer_a and geolayer_b). By default, the renaming is automatic, but
+    you can give a dict with thi pattern :
+        {'old_field_name_x': 'new_field_name_x' 'old_field_name_y': 'new_field_name_y'}
+    :param rename_output_field_from_geolayer_b: field from geolayer that we want to rename in output geolayer
+    (to avoid field with same name between geolayer_a and geolayer_b). By default, the renaming is automatic, but
+    you can give a dict with thi pattern :
+        {'old_field_name_x': 'new_field_name_x' 'old_field_name_y': 'new_field_name_y'}
+    :param geometry_ref: if there is geometry in geolayer_a and/or geolayer_b from which geolayer geometry is keep ? (
+   'geolayer_a' or 'geolayer_b').
+    :return: geolayer_a join by geolayer_b"""
 
     (
         output_geolayer,
@@ -465,7 +534,30 @@ def join_right(
     rename_output_field_from_geolayer_b="auto",
     geometry_ref="geolayer_b",
 ):
+    """
+    Make an attributes right join between two geolayer.
+        - keep all features from geolayer_b and only features from geolayer_a with matching on_field_a and on_field_b
 
+
+    :param geolayer_a: first geolayer to join.
+    :param geolayer_b: second geolayer to join.
+    :param on_field_a: field of geolayer_a on which we make the join.
+    :param on_field_b: field of geolayer_b on which we make the join.
+    :param output_geolayer_name: name of new geolayer
+    :param field_name_filter_a: field from geolayer_a that we keep.
+    :param field_name_filter_b: field from geolayer_b that we keep.
+    :param rename_output_field_from_geolayer_a: field from geolayer that we want to rename in output geolayer
+    (to avoid field with same name between geolayer_a and geolayer_b). By default, the renaming is automatic, but
+    you can give a dict with thi pattern :
+        {'old_field_name_x': 'new_field_name_x' 'old_field_name_y': 'new_field_name_y'}
+    :param rename_output_field_from_geolayer_b: field from geolayer that we want to rename in output geolayer
+    (to avoid field with same name between geolayer_a and geolayer_b). By default, the renaming is automatic, but
+    you can give a dict with thi pattern :
+        {'old_field_name_x': 'new_field_name_x' 'old_field_name_y': 'new_field_name_y'}
+    :param geometry_ref: if there is geometry in geolayer_a and/or geolayer_b from which geolayer geometry is keep ? (
+   'geolayer_a' or 'geolayer_b').
+    :return: geolayer_a join by geolayer_b
+    """
     (
         output_geolayer,
         output_metadata,
