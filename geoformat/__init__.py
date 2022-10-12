@@ -6,6 +6,7 @@ Contributors :
   Charlotte Montesinos Chevalley
   Coralie Rabiniaux
 """
+from geoformat.conf.format_data import is_hexadecimal
 
 from geoformat.constraints.primary_key import create_pk
 
@@ -75,8 +76,9 @@ from geoformat.conversion.geometry_conversion import (
 )
 
 from geoformat.conversion.metadata_conversion import (
+    get_field_name_list_ordered_by_i_field,
     geometries_scan_to_geometries_metadata,
-    fields_scan_to_fields_metadata
+    fields_scan_to_fields_metadata,
 )
 from geoformat.manipulation.metadata_manipulation import reorder_metadata_field_index_after_field_drop
 
@@ -236,6 +238,10 @@ from geoformat.manipulation.feature_manipulation import (
 )
 
 from geoformat.manipulation.geolayer_manipulation import (
+    add_attributes_index,
+    check_attributes_index,
+    check_if_field_exists,
+    delete_attributes_index,
     delete_feature,
     drop_field,
     rename_field,
@@ -243,14 +249,16 @@ from geoformat.manipulation.geolayer_manipulation import (
 )
 
 from geoformat.manipulation.metadata_manipulation import (
+    add_attributes_index_in_metadata,
+    check_attributes_index_in_metadata,
+    check_if_field_exists_in_metadata,
+    delete_attributes_index_in_metadata,
     drop_field_in_metadata,
     drop_field_that_not_exists_in_metadata,
     reorder_metadata_field_index_after_field_drop,
     rename_field_in_metadata,
     create_field_in_metadata
 )
-
-from geoformat.obj.geocontainer import get_geocontainer_extent
 
 from geoformat.obj.geometry import (
     len_coordinates,
@@ -284,9 +292,11 @@ from geoformat.processing.data.field_statistics import field_statistics
 
 from geoformat._version import __version__
 
-from  test_all import test_all
+# from test_all import test_all
 
 __all__ = (
+    # conf.format_data
+    [is_hexadecimal] +
     # constraints
     [create_pk] +
     # conversion.bbox
@@ -312,7 +322,7 @@ __all__ = (
  ogr_geometry_to_geometry, geometry_to_ogr_geometry, geometry_to_wkb, wkb_to_geometry, geometry_to_wkt,
  wkt_to_geometry, force_rhr, geometry_to_bbox, reproject_geometry] +
     # conversion.metadata
-    [geometries_scan_to_geometries_metadata, fields_scan_to_fields_metadata,
+    [get_field_name_list_ordered_by_i_field, geometries_scan_to_geometries_metadata, fields_scan_to_fields_metadata,
  reorder_metadata_field_index_after_field_drop] +
     # conversion.precision_tolerance
     [deduce_rounding_value_from_float, deduce_precision_from_round] +
@@ -384,12 +394,10 @@ __all__ = (
     # manipulation.feature_manipulation
     [rename_field_in_feature, drop_field_in_feature, drop_field_that_not_exists_in_feature] +
     # manipulation.geolayer_manipulation
-    [delete_feature, drop_field, rename_field, create_field] +
+    [add_attributes_index, check_attributes_index, check_if_field_exists, delete_attributes_index, delete_feature, drop_field, rename_field, create_field] +
     # manipulation.metadata_manipulation
-    [drop_field_in_metadata, drop_field_that_not_exists_in_metadata,  reorder_metadata_field_index_after_field_drop,
+    [add_attributes_index_in_metadata, check_attributes_index_in_metadata, check_if_field_exists_in_metadata, delete_attributes_index_in_metadata, drop_field_in_metadata, drop_field_that_not_exists_in_metadata,  reorder_metadata_field_index_after_field_drop,
     rename_field_in_metadata, create_field_in_metadata] +
-    # obj.geocontainer
-    [get_geocontainer_extent] +
     # obj.geometry
     [len_coordinates, len_coordinates_in_geometry] +
     # processing.data.join.join
@@ -401,7 +409,7 @@ __all__ = (
     # processing.data.fields_statistics
     [field_statistics] +
     # processing.data.union
-    [union_metadata, union_geolayer] +
+    [union_metadata, union_geolayer] # +
     # test
-    [test_all]
+    # [test_all]
 )

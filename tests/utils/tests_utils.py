@@ -66,6 +66,7 @@ def test_function(function, test_parameters):
                 result_value = return_value
 
         if test_dependencies()['ogr']:
+            from osgeo import ogr
             if isinstance(result_value, ogr.Geometry):
                 if result_value.Equals(return_value):
                     result_value = True

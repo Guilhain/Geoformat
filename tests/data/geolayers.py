@@ -12,6 +12,8 @@ from tests.data.metadata import (
     metadata_fr_dept_population_geometry,
     metadata_fr_dept_population_geometry_right,
     metadata_geometry_only_all_geometries_type,
+    metadata_geometry_2d,
+    metadata_geometry_3d
 )
 
 from tests.data.fields_metadata import (
@@ -71,6 +73,8 @@ from tests.data.features import (
     feature_geometry_only_collection,
     feature_geometry_only_collection_empty,
     feature_geometry_only_collection_with_empty_geometries,
+    feature_geometry_2d,
+    feature_geometry_3d,
 )
 
 from tests.data.geometries import (
@@ -273,6 +277,16 @@ geolayer_geometry_only_all_geometries_type = {
         13: feature_geometry_only_collection_empty,
         14: feature_geometry_only_collection_with_empty_geometries,
     },
+}
+
+geolayer_geometry_2d = {
+    "metadata": metadata_geometry_2d,
+    "features": {0: feature_geometry_2d}
+}
+
+geolayer_geometry_3d = {
+    "metadata": metadata_geometry_3d,
+    "features": {0: feature_geometry_3d}
 }
 
 geolayer_attributes_to_force_only_2 = {

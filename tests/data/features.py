@@ -16,6 +16,7 @@ from tests.data.geometries import (
     MULTIPOLYGON_EMPTY,
     GEOMETRYCOLLECTION,
     GEOMETRYCOLLECTION_EMPTY,
+    GEOMETRYCOLLECTION_3D,
     GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES,
     POINT_WKB_BIG_ENDIAN,
     GEOMETRYCOLLECTION_WKB_BIG_ENDIAN,
@@ -965,6 +966,9 @@ feature_geometry_only_multipolygon_empty = {"geometry": MULTIPOLYGON_EMPTY}
 feature_geometry_only_collection = {"geometry": GEOMETRYCOLLECTION}
 feature_geometry_only_collection_empty = {"geometry": GEOMETRYCOLLECTION_EMPTY}
 feature_geometry_only_collection_with_empty_geometries = {"geometry": GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES}
+
+feature_geometry_2d = {"geometry": GEOMETRYCOLLECTION}
+feature_geometry_3d = {"geometry": GEOMETRYCOLLECTION_3D}
 
 feature_attributes_bytes_only_a = {"attributes": {
     "field_bytes": POINT_WKB_BIG_ENDIAN,

@@ -117,3 +117,13 @@ metadata_geometry_only_all_geometries_type = {
         "crs": 4326,
     },
 }
+
+metadata_geometry_2d = {
+    "name": 'geolayer_geometry',
+    "geometry_ref": {"type": {"GeometryCollection"}}
+}
+
+metadata_geometry_3d = {
+    "name": 'geolayer_geometry',
+    "geometry_ref": {"type": {"GeometryCollection25D"}}
+}

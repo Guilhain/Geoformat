@@ -5,6 +5,8 @@ from tests.data.geolayers import (
     geolayer_fr_dept_data_and_geometry,
     geolayer_fr_dept_data_and_geometry_4326_precision_6,
     geolayer_idf_reseau_ferre,
+    geolayer_geometry_2d,
+    geolayer_geometry_3d,
 )
 
 from tests.data.fields_metadata import geolayer_data_fields_metadata_complete
@@ -15,7 +17,23 @@ from geoformat.conversion.geolayer_conversion import (
     create_geolayer_from_i_feat_list,
     reproject_geolayer,
     multi_geometry_to_single_geometry_geolayer,
+    geolayer_to_2d_geolayer,
 )
+
+geolayer_to_2d_geolayer_parameters = {
+    0: {
+        "input_geolayer": geolayer_fr_dept_data_only,
+        "return_value": geolayer_fr_dept_data_only,
+    },
+    1: {
+        "input_geolayer": geolayer_fr_dept_data_and_geometry,
+        "return_value": geolayer_fr_dept_data_and_geometry,
+    },
+    2: {
+        "input_geolayer": geolayer_geometry_3d,
+        "return_value": geolayer_geometry_2d,
+    },
+}
 
 create_geolayer_from_i_feat_list_parameters = {
     0: {
@@ -104641,24 +104659,27 @@ multi_geometry_to_single_geometry_geolayer_parameters = {
 
 
 def test_all():
-    # create_geolayer_from_i_feat_list
-    print(
-        test_function(
-            create_geolayer_from_i_feat_list,
-            create_geolayer_from_i_feat_list_parameters,
-        )
-    )
+    # # create_geolayer_from_i_feat_list
+    # print(
+    #     test_function(
+    #         create_geolayer_from_i_feat_list,
+    #         create_geolayer_from_i_feat_list_parameters,
+    #     )
+    # )
+    # 
+    # # reproject_geolayer
+    # print(test_function(reproject_geolayer, reproject_geolayer_parameters))
+    # 
+    # # multi_geometry_to_single_geometry_geolayer
+    # print(
+    #     test_function(
+    #         multi_geometry_to_single_geometry_geolayer,
+    #         multi_geometry_to_single_geometry_geolayer_parameters,
+    #     )
+    # )
 
-    # reproject_geolayer
-    print(test_function(reproject_geolayer, reproject_geolayer_parameters))
-
-    # multi_geometry_to_single_geometry_geolayer
-    print(
-        test_function(
-            multi_geometry_to_single_geometry_geolayer,
-            multi_geometry_to_single_geometry_geolayer_parameters,
-        )
-    )
+    # geolayer_to_2d_geolayer
+    print(test_function(geolayer_to_2d_geolayer, geolayer_to_2d_geolayer_parameters))
 
 
 if __name__ == "__main__":
