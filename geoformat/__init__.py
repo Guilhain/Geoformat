@@ -28,6 +28,7 @@ from geoformat.conversion.coordinates_conversion import (
     coordinates_to_2d_coordinates,
     coordinates_to_centroid
 )
+from geoformat.conversion.datetime_conversion import format_datetime_object_to_str_value
 from geoformat.conversion.feature_conversion import (
     feature_serialize,
     feature_deserialize,
@@ -306,6 +307,8 @@ __all__ = (
  integer_4_bytes_to_int] +
     # conversion.coordinates
     [format_coordinates, coordinates_to_2d_coordinates, coordinates_to_centroid] +
+    # conversion.datetime
+    [format_datetime_object_to_str_value] +
     # conversion.feature
     [feature_serialize, feature_deserialize, features_geometry_ref_scan, check_if_value_is_from_datetime_lib,
  check_if_value_is_date, check_if_value_is_datetime, check_if_value_is_time,
