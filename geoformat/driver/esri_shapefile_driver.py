@@ -478,4 +478,4 @@ def geolayer_to_shapefile(
 if __name__ == '__main__':
     dir_path = 'tests/geoformat/driver/test'
     geolayer_to_shapefile(geolayer=geolayer_attributes_only, path=dir_path)
-    geolayer_to_shapefile(geolayer=geolayer_geometry_only_all_geometries_type, path=dir_path)
+    # geolayer_to_shapefile(geolayer=geolayer_geometry_only_all_geometries_type, path=dir_path)

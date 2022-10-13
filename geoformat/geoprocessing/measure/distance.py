@@ -34,11 +34,15 @@ def manhattan_distance(point_a, point_b):
 
 def euclidean_distance_point_vs_segment(point, segment):
     """
-    Give minimum euclidean distance betwen point and segment
+    Calculate distance between a point and a segment
 
     adapted from : https://stackoverflow.com/questions/849211/shortest-distance-between-a-point-and-a-line-segment
 
     Much more faster than point_vs_segment_distance
+
+    :param point: vertex coordinate
+    :param segment: segment coordinates
+    :return: distance between point and segment
     """
 
     ((x1, y1), (x2, y2)) = segment
@@ -49,26 +53,29 @@ def euclidean_distance_point_vs_segment(point, segment):
 
     something = px*px + py*py
 
-    u = ((x3 - x1) * px + (y3 - y1) * py) / float(something)
+    # if segment is actually a point
+    if something == 0:
+        dist = euclidean_distance(point_a=point, point_b=segment[0])
+    else:
+        u = ((x3 - x1) * px + (y3 - y1) * py) / float(something)
 
-    if u > 1:
-        u = 1
-    elif u < 0:
-        u = 0
+        if u > 1:
+            u = 1
+        elif u < 0:
+            u = 0
 
-    x = x1 + u * px
-    y = y1 + u * py
+        x = x1 + u * px
+        y = y1 + u * py
 
-    dx = x - x3
-    dy = y - y3
+        dx = x - x3
+        dy = y - y3
 
-    # Note: If the actual distance does not matter,
-    # if you only want to compare what this function
-    # returns to other results of this function, you
-    # can just return the squared distance instead
-    # (i.e. remove the sqrt) to gain a little performance
+        # Note: If the actual distance does not matter,
+        # if you only want to compare what this function
+        # returns to other results of this function, you
+        # can just return the squared distance instead
 
-    dist = (dx*dx + dy*dy) ** 0.5
+        dist = (dx*dx + dy*dy) ** 0.5
 
     return dist
 

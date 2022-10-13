@@ -3,7 +3,7 @@ from geoformat.conversion.precision_tolerance_conversion import (
     deduce_precision_from_round
 )
 
-from test_all import test_function
+from tests.utils.tests_utils import test_function
 
 deduce_rounding_value_from_float_parameters = {
     0: {

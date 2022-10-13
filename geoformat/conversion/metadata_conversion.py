@@ -1,5 +1,5 @@
-from geoformat.conf.format_data import value_to_iterable_value
-from geoformat.conf.fields_variable import python_type_to_geoformat_field_type
+from geoformat.manipulation.metadata_manipulation import reorder_metadata_field_index_after_field_drop
+from geoformat.conf.fields_variable import python_type_to_field_type
 
 
 def geometries_scan_to_geometries_metadata(
@@ -120,20 +120,17 @@ def fields_scan_to_fields_metadata(fields_scan):
                 field_type_key = (field_type_key, list)
             # add data in field_metadata_dict
             # get type
-            field_metadata_dict['type'] = python_type_to_geoformat_field_type[field_type_key]
+            field_metadata_dict['type'] = python_type_to_field_type[field_type_key]
             # get width for str
-            field_width = determine_width(
-                field_type=field_type,
-                field_in_list=field_dict['field_list'],
-                field_width_str=field_dict['field_width_str'],
-                field_width_float=field_dict['field_width_float'],
-                field_width_list=field_dict['field_width_list'],
-                max_width=None
-            )
-            if field_width:
-                field_metadata_dict['width'] = field_width
-            # get precision for float
+            if field_type == str:
+                field_metadata_dict['width'] = field_dict['field_width_str']
+                # if we transform an list original to str (does not work with StringList type)
+                if field_type is str and field_dict['field_list'] is False:
+                    if field_dict['field_width_list'] and field_dict['field_width_list'] > field_dict['field_width_str']:
+                        field_metadata_dict['width'] = field_dict['field_width_list']
+            # get with and precision for float
             if field_type == float:
+                field_metadata_dict['width'] = field_dict['field_width_float']
                 field_metadata_dict['precision'] = field_dict['field_precision']
             # get field_index (if require)
             if 'field_index' in field_dict:
@@ -155,26 +152,23 @@ def fields_scan_to_fields_metadata(fields_scan):
     return fields_metadata
 
 
-def reorder_metadata_field_index_after_field_drop(fields_metadata, reorder_field_index):
+def get_field_name_list_ordered_by_i_field(fields_metadata):
     """
-    This function is used when a field is deleted in a geolayer.
+    Return field_name list ordered by i_field
 
-    Reorder "index" key in fields_metadata for step(s) specified in reorder_field_index.
-
-    :param fields_metadata: field metadata from geolayer
-    :param reorder_field_index: list that contains original index to delete field.
-    :return: fields_metadata with field index reordered after field delete
+    :param fields_metadata: field's metadata
     """
 
-    # init reorder field index
-    reorder_field_index = value_to_iterable_value(reorder_field_index, list)
+    if fields_metadata:
+        field_name_list = [None] * len(fields_metadata)
+        for i_field, field_name in enumerate(fields_metadata):
+            if fields_metadata[field_name].get('index'):
+                idx_field = fields_metadata[field_name]['index']
+            else:
+                idx_field = i_field
+            field_name_list[idx_field] = field_name
+    else:
+        field_name_list = []
 
-    # sort index
-    reorder_field_index.sort()
-    # loop on each index
-    for idx in reversed(reorder_field_index):
-        for field_name, field_metadata in fields_metadata.items():
-            if field_metadata['index'] > idx:
-                field_metadata['index'] = field_metadata['index'] - 1
+    return field_name_list
 
-    return fields_metadata

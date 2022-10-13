@@ -14,7 +14,6 @@ Default values :
     serialize=False,
     feature_limit=None,
     feature_offset=None,
-    clean_data=False ?
 
 options list with concerned objects and keys
 
@@ -67,6 +66,67 @@ DATA OR ATTRIBUTES
         | 'Time'        | None     | None      | Optional |
         | 'DateTime'    | None     | None      | Optional |
         | 'Boolean'     | None     | None      | Optional |
+
+
+Driver geometry compatibility
+=============
+
+    [[0],[1], [2, 5], [3, 6], [4], [100]],  # 'Esri Shapefile'
+    [[1, 4], [2, 5], [3, 6], [100]],  # TAB 'Mapinfo File'
+    [[1, 4], [2, 5], [3, 6], [100]],  # MIF/MID 'Mapinfo File'
+    [[1, 2, 3, 4, 5, 6, 7, 100]],  # KML
+    [[1, 2, 3, 4, 5, 6, 7, 100]],  # GML
+    [[0, 1, 2, 3, 4, 5, 6, 7, 100]],  # GeoJSON
+    [[1], [2], [3, 6], [4], [5], [100]],  # Geoconcept
+    [[1], [2, 5], [3, 6], [4], [100]],  # FileGDB
+    [[1, 2, 3, 4, 5, 6, 7, 100]],  # SQLite
+    [[1, 2, 3, 4, 5, 6, 7, 100]],  # POSTGRESQL
+    [[1, 2, 3, 4, 5, 6, 7, 100]]   # CSV
+
+
+Contributor Guidelines
+======================
+
+The code
+--------
+
+Te code must be auto commented as much as possible
+
+variables
+---------
+
+Naming variable must general to specific.
+Example :
+you want a variable that store geolayer's name. Logicaly you have two possibilities :
+- name_geolayer
+- geolayer_name
+
+Then the best practice if you want the name of field in a geolayer the variable name should be:
+geolayer_field_name because a geolayer contains field who have a name.
+
+functions
+----------
+naming :
+if the function name begin by "check" then the return is a boolean
+
+outstanding issues
+------------------
+
+drop or delete ?
+________________
+delete or drop ? when you want to supress something do we have to use delete or drop name ?
+maybe :
+- delete when you want to supress an object
+- drop when you want delete something in a object (a data inside an object that is not an object himself)
+
+
+raise
+______
+how to andle with raise exception ? Must be restricve or not ? By example : if you want to drop/delete a field that not
+exists : do we return an Exception (because field name does not exists) ?
+undecided opinion : I think that we must be restrictive to avoid miscoding (except for boolean function, in case
+returning a False value would be considered as an error).
+
 
 Active Branch
 =============
@@ -125,8 +185,24 @@ Clauses
 - i_feat list transform to set (most compatible with combinations and intersections)
 
 
+Simplify
+---------
+- optimize Visvalingam Whyatt :
+    - do not calculate in a first loop all the areas of the triangles with coordinates.
+    - Keep starting loop on reverse coordinate and adapt _recompute_idx_point_with_low_area in consequence (no need to
+    recompute area for point before).
+    - in _recompute_idx_point_with_low_area delete usage of .index search.
+    - For perf-testing use script in /tests/perf/compare_func and try to make a generic function
+
+
 Idea(s)
 ========
+
+
+Driver
+------
+
+- driver_to_geolayer -> make it possible to name a geolayer different from the name of the file from which it comes
 
 Geoformat oriented objects
 --------------------------
@@ -150,7 +226,7 @@ geocontainer
 Others ideas
 ------------
 
-
+- offset limit in driver
 - recast_field_value :
     - we must full tested (with all types of data) this function
     - float to integer rounding ? do we have to keep python weird python rounding ?)
@@ -171,7 +247,7 @@ Others ideas
 - add function in MAP_1635_2049 inside script.py
 - create new geolayer skeleton inspire from existing geolayer
 - add ogr layer in ogr_layer_to geolayer [KML / GML/ MAPINFO FILE /  SQL LITE] [may be it's better to create our own driver ?]
-    - test ogr driver (works in progress here : tests/geoformat_lib/driver/ogr)
+    - test ogr driver (works in progress here : tests/geoformat/driver/ogr)
 
 
 - add translation and rotation geometry :

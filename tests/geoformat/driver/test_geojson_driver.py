@@ -1,4 +1,5 @@
 import datetime
+import shutil
 
 from pathlib import Path
 
@@ -28,7 +29,7 @@ from tests.data.features import (
     feature_dpt_data_and_geometry_a
 
 )
-from test_all import test_function
+from tests.utils.tests_utils import test_function
 
 # declare path
 file_path_base = Path(__file__).parent.parent.parent.parent.joinpath
@@ -18970,6 +18971,11 @@ geoformat_feature_to_geojson_feature_parameters = {
 }
 
 def test_all():
+    # create test dir
+    dir_test_path = file_path_base('tests/geoformat/driver/test/')
+    if not dir_test_path.exists():
+        dir_test_path.mkdir()
+
     # geolayer_to_geojson
     print(test_function(geolayer_to_geojson, geolayer_to_geojson_parameters))
 
@@ -18994,6 +19000,8 @@ def test_all():
 
     # geoformat_feature_to_geojson_feature
     print(test_function(geoformat_feature_to_geojson_feature, geoformat_feature_to_geojson_feature_parameters))
+
+    shutil.rmtree(path=dir_test_path)
 
 
 if __name__ == "__main__":

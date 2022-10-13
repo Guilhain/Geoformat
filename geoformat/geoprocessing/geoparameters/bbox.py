@@ -1,3 +1,4 @@
+
 def extent_bbox(bbox, extent):
     """
     Realize ratio enlargement or reduction of a given bbox
@@ -17,7 +18,6 @@ def extent_bbox(bbox, extent):
     y_max = y_max + extent
 
     return x_min, y_min, x_max, y_max
-
 
 def bbox_union(bbox_a, bbox_b):
     """

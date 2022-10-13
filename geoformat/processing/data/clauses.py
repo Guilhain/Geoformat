@@ -1,4 +1,6 @@
 from geoformat.conversion.geolayer_conversion import create_geolayer_from_i_feat_list
+from geoformat.conf.error_messages import field_missing
+
 
 ####
 #
@@ -8,18 +10,33 @@ from geoformat.conversion.geolayer_conversion import create_geolayer_from_i_feat
 ###
 
 def clause_where(geolayer, field_name, predicate, values):
+    """
+    This function return an i_feat list from a geolayer that match with a predicate and given value.
+
+    :param geolayer: layer on which we want to apply the where clause
+    :param field_name: name of field on which is made the where clause
+    :param predicate: predicate used in this list : '=','<', '>', '<>', 'LIKE', 'BETWEEN', 'IS', 'IS NOT'
+    :param values: value that we want match or unmatch
+
+    :return: i_feat_list
+    """
+    if field_name not in geolayer['metadata']['fields']:
+        raise Exception(field_missing.format(field_name=field_name))
+
     # transform values to iterate variable
     if not isinstance(values, (list, tuple)):
         if isinstance(values, tuple):
             values = list(values)
         else:
             values = [values]
+
     # init result list
     i_feat_list = []
+
     # loop on geolayer
     for i_feat in geolayer['features']:
         feature = geolayer['features'][i_feat]
-        feature_value = feature['attributes'][field_name]
+        feature_value = feature.get('attributes', {}).get(field_name)
 
         # save feature_value in list by default
         if isinstance(feature_value, (list, tuple, set)):
@@ -30,137 +47,35 @@ def clause_where(geolayer, field_name, predicate, values):
         save_i_feat = False
         # loop on feature_value_list
         for feature_value in feature_value_list:
+
             if '=' in predicate or 'IN' in predicate or predicate == 'LIKE' or predicate == 'BETWEEN':
                 if feature_value in values:
                     save_i_feat = True
                     break
 
-            if predicate in '<>' or predicate == 'BETWEEN':
+            if '>' in predicate or '<' in predicate or predicate == 'BETWEEN':
                 if predicate == '<>':
                     if feature_value not in values:
                         save_i_feat = True
                 else:
-                    if (predicate == '>' or predicate == 'BETWEEN') and feature_value > values[0]:
-                        save_i_feat = True
-                    if (predicate == '<' or predicate == 'BETWEEN') and feature_value < values[-1]:
-                        save_i_feat = True
+                    if feature_value is not None:
+                        if '>' in predicate and feature_value > values[0]:
+                            save_i_feat = True
+                        if '<' in predicate and feature_value < values[-1]:
+                            save_i_feat = True
+                        if predicate == 'BETWEEN':
+                            if values[0] < feature_value < values[-1]:
+                                save_i_feat = True
 
-            if predicate == 'IS':
+            if 'IS' in predicate:
                 if feature_value in values:
-                    feature_value = True
-                if 'NOT' in predicate and feature_value is True:
-                    save_i_feat = False
+                    save_i_feat = True
 
+                if 'NOT' in predicate:
+                    save_i_feat = not save_i_feat
 
         if save_i_feat:
             i_feat_list.append(i_feat)
-
-    return i_feat_list
-
-
-def clause_where_combination(geolayer, clause_where_dict):
-    """
-    WATCH OUT THIS FUNCTION IS DEPRECATED PLEASE USE clause_where AND MAKE YOUR COMBINATION BY YOURSELF
-
-    example for clause_where_dict :
-           clause_where_dict= {'field_predicate': {
-                                    'foo_field_name': {
-                                        'predicate': '=',
-                                        'values': [0, 1, 2]
-                                    }
-                                }
-                            }
-
-
-    :param geolayer:
-    :param clause_where_dict:
-    :param field_combination:
-    :return:
-    """
-
-    def field_predicate(geolayer, field_predicate_dict, field_combination=None):
-
-        i_feat_predicate = {}
-        for field_name in field_predicate_dict['field_predicate']:
-            field_predicate = field_predicate_dict['field_predicate'][field_name]
-            predicate = field_predicate['predicate'].upper()
-            if 'values' in field_predicate.keys():
-                values = field_predicate['values']
-                if not isinstance(values, (list, tuple)):
-                    if isinstance(values, tuple):
-                        values = list(values)
-                    else:
-                        values = [field_predicate['values']]
-
-            i_feat_list = []
-
-            for i_feat in geolayer['features']:
-                feature = geolayer['features'][i_feat]
-                feature_value = feature['attributes'][field_name]
-
-                # save feature_value in list by default
-                if isinstance(feature_value, (list, tuple, set)):
-                    feature_value_list = feature_value
-                else:
-                    feature_value_list = [feature_value]
-
-                save_i_feat = False
-                # loop on feature_value_list
-                for feature_value in feature_value_list:
-                    if '=' in predicate or 'IN' in predicate or predicate == 'LIKE' or predicate == 'BETWEEN':
-                        if feature_value in values:
-                            save_i_feat = True
-                            break
-
-                    if predicate in '<>' or predicate == 'BETWEEN':
-                        if predicate == '<>':
-                            if feature_value not in values:
-                                save_i_feat = True
-                        else:
-                            if (predicate == '>' or predicate == 'BETWEEN') and feature_value > values[0]:
-                                save_i_feat = True
-                            if (predicate == '<' or predicate == 'BETWEEN') and feature_value < values[-1]:
-                                save_i_feat = True
-
-                    if 'IS' in predicate:
-                        if 'NOT' in predicate:
-                            if feature_value:
-                                save_i_feat = True
-                        else:
-                            if not feature_value:
-                                save_i_feat = True
-
-                if save_i_feat:
-                    i_feat_list.append(i_feat)
-
-            # save i_feat
-            i_feat_predicate[field_name] = i_feat_list
-
-        if field_combination:
-            final_i_feat_set = set([])
-            for field_name in i_feat_predicate:
-                field_name_i_feat_set = set(i_feat_predicate[field_name])
-                if field_combination == 'OR':
-                    final_i_feat_set.update(field_name_i_feat_set)
-                if field_combination == 'AND':
-                    if len(final_i_feat_set) == 0:
-                        final_i_feat_set = field_name_i_feat_set
-                    else:
-                        final_i_feat_set.intersection_update(field_name_i_feat_set)
-
-            final_i_feat_list = list(final_i_feat_set)
-            return final_i_feat_list
-        else:
-            return i_feat_list
-
-    if 'field_combination' in clause_where_dict.keys():
-        if isinstance(clause_where_dict['field_combination'], str):
-            field_combination = clause_where_dict['field_combination']
-            i_feat_list = field_predicate(geolayer, clause_where_dict, field_combination)
-
-    # just field_predicate in  clause_where_dict
-    else:
-        i_feat_list = field_predicate(geolayer, clause_where_dict)
 
     return i_feat_list
 
@@ -226,8 +141,8 @@ def clause_order_by(geolayer, order_parameters):
 
         # if no insertion we have to split in two
         list_cuter_idx = int(len(order_by_list) / 2)
-        if value <= order_by_list[list_cuter_idx-1][0]:
-            if value == order_by_list[list_cuter_idx-1][0]:
+        if value <= order_by_list[list_cuter_idx - 1][0]:
+            if value == order_by_list[list_cuter_idx - 1][0]:
                 order_by_list[list_cuter_idx - 1][1] += i_feat_list
                 return order_by_list
             else:
@@ -245,7 +160,6 @@ def clause_order_by(geolayer, order_parameters):
                 return order_by_list[:list_cuter_idx] + result
 
         return order_by_list[:list_cuter_idx] + [(value, i_feat_list)] + order_by_list[list_cuter_idx:]
-
 
     def order_values(dico_value, field_order):
         """
@@ -280,7 +194,6 @@ def clause_order_by(geolayer, order_parameters):
 
         return order_by_list
 
-
     def field_group_by_then_order(geolayer, order_parameters):
         """
         This function is used to realise first a group by and reorder result
@@ -313,7 +226,7 @@ def clause_order_by(geolayer, order_parameters):
                 if field[1].upper() not in authorised_order_value:
                     raise Exception('error you must add "ASC" or "DESC" key in second position')
             else:
-                raise Exception('error')
+                raise Exception('error order_paramaters variable format is not correct')
     elif isinstance(order_parameters, str):
         order_parameters = [(order_parameters, 'ASC')]
     else:
@@ -321,7 +234,7 @@ def clause_order_by(geolayer, order_parameters):
 
     for (field_name, order_value) in order_parameters:
         if field_name not in geolayer['metadata']['fields']:
-            print('error : {field_name} does not exists in geolayer'.format(field_name))
+            raise Exception(field_missing.format(field_name=field_name))
 
     return field_group_by_then_order(geolayer, order_parameters)
 

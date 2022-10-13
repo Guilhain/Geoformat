@@ -406,13 +406,15 @@ def print_metadata_field_table(
     :return: line that compose table
     """
     return_value = ''
-    for line in _get_fields_metadata_table_line(geolayer,
-                                                field_name_list=field_name_list,
-                                                key_field_name=key_field_name,
-                                                order_value=order_value,
-                                                table_type=table_type,
-                                                light=light,
-                                                header=header):
+    for line in _get_fields_metadata_table_line(
+        geolayer=geolayer,
+        field_name_list=field_name_list,
+        key_field_name=key_field_name,
+        order_value=order_value,
+        table_type=table_type,
+        light=light,
+        header=header
+    ):
         return_value += line + '\n'
 
     return return_value

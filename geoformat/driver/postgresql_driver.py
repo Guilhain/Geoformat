@@ -124,7 +124,6 @@ def format_to_posgresq_values(geolayer):
             feature_geometry = feature['geometry']
             if srid:
                 feature_geometry_wkt = geometry_to_wkt(feature_geometry)
-                geometry_to_wkb(feature_geometry)
                 feature_geometry_for_pg = 'SRID={srid};{feature_geometry_wkt}'.format(
                     feature_geometry_wkt=feature_geometry_wkt,
                     srid=srid

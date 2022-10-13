@@ -1,8 +1,9 @@
 from geoformat.geoprocessing.measure.area import (
-    shoelace_formula
+    shoelace_formula,
+    triangle_area
 )
 
-from test_all import test_function
+from tests.utils.tests_utils import test_function
 
 shoelace_formula_parameters = {
     0: {
@@ -48,9 +49,33 @@ shoelace_formula_parameters = {
 }
 
 
+triangle_area_parameters = {
+    0: {
+        "vertex_a": (0, 1),
+        "vertex_b": (1, 0),
+        "vertex_c": (0, 0),
+        "return_value": 0.5000000000000001
+    },
+    1: {
+        "vertex_a": [1, 3.5],
+        "vertex_b": [4, 0.5],
+        "vertex_c": [5, 4.5],
+        "return_value": 7.5
+    },
+    2: {
+        "vertex_a": [4, 0.5],
+        "vertex_b": [5, 4.5],
+        "vertex_c": [1.5, 5],
+        "return_value": 7.250000000000002
+    },
+}
+
 def test_all():
     # shoelace_formula
     print(test_function(shoelace_formula, shoelace_formula_parameters))
+
+    # triangle_area
+    print(test_function(triangle_area, triangle_area_parameters))
 
 
 if __name__ == '__main__':

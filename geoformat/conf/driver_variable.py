@@ -7,12 +7,16 @@ OGR_FORMAT_KML = "KML"
 OGR_FORMAT_XLSX = "XLSX"
 OGR_FORMAT_CSV = "CSV"
 OGR_FORMAT_GEOJSON = "GEOJSON"
+OGR_FORMAT_GML = "GML"
+OGR_FORMAT_MAPINFO = "MAPINFO FILE"
 OGR_DRIVER_NAMES = {OGR_FORMAT_ESRI_SHAPEFILE,
                     OGR_FORMAT_POSTGRESQL,
                     OGR_FORMAT_KML,
                     OGR_FORMAT_XLSX,
                     OGR_FORMAT_CSV,
                     OGR_FORMAT_GEOJSON,
+                    OGR_FORMAT_GML,
+                    OGR_FORMAT_MAPINFO
                     }
 
 

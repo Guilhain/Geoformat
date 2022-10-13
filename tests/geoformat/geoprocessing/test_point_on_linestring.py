@@ -8,10 +8,9 @@ from tests.data.geometries import (
     LINESTRING_TEST_POINT_ON_LINESTRING_REVERSE
 )
 
+from tests.utils.tests_utils import test_function
 
-from test_all import test_function
-
-point_on_segment_range_parameters = {
+point_at_a_distance_on_segment_parameters = {
     0: {
         "segment": ((-10, 0), (10, 0)),
         "step_distance": 5,
@@ -100,7 +99,7 @@ points_on_linestring_distance_parameters = {
 
 def test_all():
     # point_at_a_distance_on_segment
-    print(test_function(point_at_a_distance_on_segment, point_on_segment_range_parameters))
+    print(test_function(point_at_a_distance_on_segment, point_at_a_distance_on_segment_parameters))
 
     # points_on_linestring_distance
     print(test_function(points_on_linestring_distance, points_on_linestring_distance_parameters))

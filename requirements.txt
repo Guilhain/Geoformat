@@ -1,2 +1,4 @@
 psycopg2-binary
+pyproj
 pyshp
+# pygdal=="`gdal-config --version`.*" # https://github.com/nextgis/pygdal/blob/master/README.rst

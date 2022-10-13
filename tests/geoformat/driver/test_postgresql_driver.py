@@ -23,7 +23,7 @@ from geoformat.driver.postgresql_driver import (
     format_to_posgresq_values
 )
 
-from test_all import test_function
+from tests.utils.tests_utils import test_function
 
 try:
     import psycopg2
@@ -36,9 +36,9 @@ except ImportError:
 
 host = "localhost"
 database_name = "guilhain"
-user = "redpig"
-password = "Flostib4"
-port = 5433
+user = "postgres"
+password = "postgres"
+port = 5434
 schema = "public"
 geometry_column_name = "geom"
 overwrite = True
@@ -759,7 +759,7 @@ format_to_posgresq_values_parameters = {
                 [89798.3654, 8757.0],
                 None,
                 datetime.date(2020, 3, 31),
-                "18:41:04",
+                datetime.time(18, 41, 4),
                 b"\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00",
                 True,
                 None,
@@ -772,7 +772,7 @@ format_to_posgresq_values_parameters = {
                 [2.0, 5.0],
                 "salut",
                 None,
-                "11:22:10.000999",
+                datetime.time(11, 22, 10, 999),
                 b"\x00\x00\x00\x00\x01@\xef\xf3k\n=p\xa4@\xbd\xe6\x8b\x02\x0cI\xba",
                 False,
                 ["hi", "mister"],
@@ -785,7 +785,7 @@ format_to_posgresq_values_parameters = {
                 [2.0, 5.0],
                 "2020-03-31 11:22:10.000999",
                 None,
-                "11:22:10.000999",
+                datetime.time(11, 22, 10, 999),
                 b"\x00\x00\x00\x00\x01@\xef\xf3k\n=p\xa4@\xbd\xe6\x8b\x02\x0cI\xba",
                 True,
                 ["hi", "mister"],
@@ -793,12 +793,6 @@ format_to_posgresq_values_parameters = {
             ],
         ],
     },
-}
-
-method_execute_batch_parameters = {
-    0: {
-
-    }
 }
 
 

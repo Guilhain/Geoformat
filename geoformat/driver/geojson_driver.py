@@ -1,7 +1,8 @@
 import json
 
-from geoformat.conf.fields_variable import recast_geoformat_field_type_to_geojson_field_type
+from geoformat.conf.fields_variable import geoformat_field_type_to_geojson_field_type
 from geoformat.conf.format_data import value_to_iterable_value
+from geoformat.conf.proj_var import proj_correspondance
 from geoformat.conf.geometry_variable import GEOFORMAT_GEOMETRY_TYPE
 from geoformat.conversion.feature_conversion import features_filter, feature_list_to_geolayer
 from geoformat.conversion.fields_conversion import recast_field_value
@@ -9,6 +10,8 @@ from geoformat.conversion.fields_conversion import recast_field_value
 from geoformat.conf.path import path_to_file_path, verify_input_path_is_file
 
 from geoformat.conversion.feature_conversion import feature_deserialize
+
+from geoformat.driver.common_driver import _get_recast_field_type_mapping
 
 
 def feature_attributes_to_properties(attributes, recast_field_mapping=None):
@@ -63,6 +66,8 @@ def geoformat_feature_to_geojson_feature(feature, i_feat=None, recast_field_mapp
     return geojson_feature
 
 
+
+
 def geolayer_to_geojson(geolayer, path, overwrite=False, add_extension=False, indent=4):
     """
     Save geolayer to geojson format
@@ -87,15 +92,10 @@ def geolayer_to_geojson(geolayer, path, overwrite=False, add_extension=False, in
 
     # scan field metadata to check if field must have to be recast
     fields_metadata = geolayer['metadata'].get('fields', {})
-    recast_field_mapping = {}
-    for field_name, field_metadata in fields_metadata.items():
-        recast_to_python_type = recast_geoformat_field_type_to_geojson_field_type.get(field_metadata['type'], None)
-        if recast_to_python_type is not None:
-            recast_field_mapping[field_name] = {
-                "recast_value_to_python_type": recast_to_python_type,
-                "resize_value_width": None,
-                "resize_value_precision": None
-            }
+    recast_field_mapping = _get_recast_field_type_mapping(
+        fields_metadata=fields_metadata,
+        geoformat_type_to_output_driver_type=geoformat_field_type_to_geojson_field_type
+    )
 
     geojson_features_list = [None] * len(geolayer['features'])
     for i, (i_feat, feature) in enumerate(geolayer['features'].items()):
@@ -368,7 +368,12 @@ def geojson_to_geolayer(
         # add coordinate reference system
         if "crs" in data_geojson_in_dict and crs is None:
             if 'geometry_ref' in geolayer['metadata']:
-                geolayer['metadata']['geometry_ref']['crs'] = int(data_geojson_in_dict['crs']['properties']['name'].split(':')[-1])
+                crs_raw_value = data_geojson_in_dict['crs']['properties']['name'].split(':')[-1]
+                try:
+                    crs = int(crs_raw_value)
+                except ValueError:
+                    crs = proj_correspondance.get(crs_raw_value)
+
         if crs and 'geometry_ref' in geolayer['metadata']:
             geolayer['metadata']['geometry_ref']['crs'] = crs
 

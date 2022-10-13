@@ -1,4 +1,5 @@
-def coordinates_to_point(coordinates):
+
+def coordinates_to_point(coordinates, ):
     """
     With geometry coordinates this function return each point individually in iterator
     :param coordinates

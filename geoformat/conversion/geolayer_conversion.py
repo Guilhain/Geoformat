@@ -10,45 +10,43 @@ from geoformat.conversion.geometry_conversion import (
     geometry_to_2d_geometry,
     reproject_geometry
 )
-from geoformat.geoprocessing.geoparameters.bbox import (
-    bbox_union
-)
 
-from geoformat.conversion.feature_conversion import feature_serialize
+from geoformat.conversion.feature_conversion import feature_serialize, feature_deserialize
 
 
 def multi_geometry_to_single_geometry_geolayer(geolayer):
+    """
+    Transform multi geometry geolayer (MultiPolygon, MultiLineString, MultiPoint) to single geometry geolayer (
+    """
     # creation de l'output en copiant les metadata de l'input
     geolayer_out = copy.deepcopy(geolayer)
 
     del geolayer_out['features']
-    if geolayer['metadata']['geometry_ref']['type'].upper() == 'MULTIPOINT':  # 'MultiPoint'
-        geolayer_out['metadata']['geometry_ref']['type'] = 'Point'
-    elif geolayer['metadata']['geometry_ref']['type'].upper() == 'MULTILINESTRING':  # 'MultiLineString'
-        geolayer_out['metadata']['geometry_ref']['type'] = 'LineString'
-    elif geolayer['metadata']['geometry_ref']['type'].upper() == 'MULTIPOLYGON':  # 'MultiPolygon'
-        geolayer_out['metadata']['geometry_ref']['type'] = 'Polygon'
+    if 'geometry_ref' in geolayer_out['metadata']:
+        geolayer_out['metadata']['geometry_ref']['type'] = set()
 
     # boucle et transformation des géométries multi part en single part
     new_i_feat = 0
     geolayer_out['features'] = {}
-    for i_feat in geolayer['features']:
+    for i_feat, feature in geolayer['features'].items():
 
-        feature = geolayer['features'][i_feat]
         # if feature is serialized
         if 'feature_serialize' in geolayer['metadata']:
             if geolayer['metadata']['feature_serialize']:
-                feature = eval(feature)
+                feature = feature_deserialize(serialized_feature=feature, bbox=False)
 
         geometry = feature['geometry']
-        for new_geometry in multi_geometry_to_single_geometry(geometry):
-            new_feature = {'attributes': feature['attributes'],
-                           'geometry': new_geometry}
+        if geometry:
+            for new_geometry in multi_geometry_to_single_geometry(geometry):
+                new_feature = {'attributes': feature['attributes'],
+                               'geometry': new_geometry}
+                # update geolayer metadata geometry type
+                geolayer_out['metadata']['geometry_ref']['type'].update(set([new_geometry['type']]))
 
             # if feature is serialized
             if 'feature_serialize' in geolayer['metadata']:
                 if geolayer['metadata']['feature_serialize']:
-                    new_feature = str(new_feature)
+                    new_feature = feature_serialize(feature=new_feature)
 
             geolayer_out['features'][new_i_feat] = new_feature
             new_i_feat += 1
@@ -58,27 +56,30 @@ def multi_geometry_to_single_geometry_geolayer(geolayer):
 
 def geolayer_to_2d_geolayer(input_geolayer):
     """
+    Transform geolayer with x dimension to geolayer who contain geometries with 2d dimension only.
 
-    :param input_geolayer:
-    :return:
+    :param input_geolayer: geolayer to transform
+    :return: 2d geometry geolayer
     """
-    new_geolayer = {'features': {}, 'metadata': copy.deepcopy(input_geolayer['metadata'])}
-    input_geometry_type = input_geolayer['metadata']['geometry_ref']['type']
-    if isinstance(input_geometry_type, (list, tuple)):
-        new_geometry_type = []
-        for geom_type in input_geometry_type:
-            new_geometry_type.append(geometry_type_to_2d_geometry_type(geom_type))
-    else:
-        new_geometry_type = geometry_type_to_2d_geometry_type(input_geometry_type)
-    new_geolayer['metadata']['geometry_ref']['type'] = new_geometry_type
+    new_geolayer = {'metadata': copy.deepcopy(input_geolayer['metadata']), 'features': {}}
 
-    if 'extent' in new_geolayer['metadata']['geometry_ref']:
-        bbox_extent = True
-    else:
-        bbox_extent = False
+    # if geometry in geolayer
+    if input_geolayer['metadata'].get('geometry_ref'):
+        input_geometry_type = input_geolayer['metadata']['geometry_ref']['type']
+        if isinstance(input_geometry_type, (list, tuple, set)):
+            new_geometry_type = set()
+            for geom_type in input_geometry_type:
+                new_geometry_type.update([geometry_type_to_2d_geometry_type(geom_type)])
+        else:
+            new_geometry_type = geometry_type_to_2d_geometry_type(input_geometry_type)
+        new_geolayer['metadata']['geometry_ref']['type'] = new_geometry_type
 
-    for i_feat in input_geolayer['features']:
-        input_feature = input_geolayer['features'][i_feat]
+        if 'extent' in new_geolayer['metadata']['geometry_ref']:
+            bbox_extent = True
+        else:
+            bbox_extent = False
+
+    for i_feat, input_feature in input_geolayer['features'].items():
         if 'feature_serialize' in input_geolayer['metadata']:
             if input_geolayer['metadata']['feature_serialize'] == True:
                 input_feature = eval(input_feature)
@@ -161,14 +162,13 @@ def create_geolayer_from_i_feat_list(
     return new_geolayer
 
 
-def reproject_geolayer(geolayer, out_crs, in_crs=None, bbox=True):
+def reproject_geolayer(geolayer, out_crs, in_crs=None, precision=None):
     """
     Reproject geolayer from crs to an other
 
     :param geolayer: input geolayer.
     :param out_crs: new crs.
     :param in_crs:  input geolayer crs (if not present in geolayer metadata).
-    :param bbox: add bbox to geolayer.
     :return:
     """
 
@@ -179,8 +179,6 @@ def reproject_geolayer(geolayer, out_crs, in_crs=None, bbox=True):
     # change metadata
     geolayer['metadata']['geometry_ref']['crs'] = out_crs
 
-    if bbox:
-        geolayer['metadata']['geometry_ref']['extent'] = None
 
     # reproject geometry
     for i_feat in geolayer['features']:
@@ -193,19 +191,11 @@ def reproject_geolayer(geolayer, out_crs, in_crs=None, bbox=True):
                 geometry=feature_geometry,
                 in_crs=in_crs,
                 out_crs=out_crs,
-                bbox_extent=bbox
+                precision=precision
             )
-
-            if geolayer['metadata']['geometry_ref']['extent'] is None:
-                geolayer['metadata']['geometry_ref']['extent'] = new_geometry['bbox']
-            else:
-                bbox_extent = geolayer['metadata']['geometry_ref']['extent']
-                geolayer['metadata']['geometry_ref']['extent'] = bbox_union(bbox_extent, new_geometry['bbox'])
 
             # assign new geometry
             feature['geometry'] = new_geometry
 
-    if bbox:
-        geolayer['metadata']['geometry_ref']['extent'] = bbox_extent
 
     return geolayer

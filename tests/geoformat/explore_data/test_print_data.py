@@ -11,7 +11,7 @@ from tests.data.geolayers import (
     geolayer_fr_dept_geometry_only
 )
 
-from test_all import test_function
+from tests.utils.tests_utils import test_function
 
 get_features_data_table_line_parameters = {
     0: {

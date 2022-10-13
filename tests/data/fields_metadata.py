@@ -13,6 +13,20 @@ geolayer_attributes_only_fields_metadata = {
     'field_boolean': {'type': 'Boolean', 'index': 10}
 }
 
+geolayer_attributes_only_fields_metadata_rename = {
+    'field_integer_rename': {'type': 'Integer', 'index': 0},
+    'field_integer_list': {'type': 'IntegerList', 'index': 1},
+    'field_real': {'type': 'Real', 'width': 9, 'precision': 5, 'index': 2},
+    'field_real_list': {'type': 'RealList', 'width': 10, 'precision': 5, 'index': 3},
+    'field_string': {'type': 'String', 'width': 5, 'index': 4},
+    'field_string_list': {'type': 'StringList', 'width': 8, 'index': 5},
+    'field_date': {'type': 'Date', 'index': 6},
+    'field_time': {'type': 'Time', 'index': 7},
+    'field_datetime': {'type': 'DateTime', 'index': 8},
+    'field_binary': {'type': 'Binary', 'index': 9},
+    'field_boolean': {'type': 'Boolean', 'index': 10}
+}
+
 
 geolayer_attributes_only_fields_metadata_without_index = {
     'field_integer': {'type': 'Integer'},

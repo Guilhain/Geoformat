@@ -3,17 +3,15 @@ import datetime
 import sys
 
 from geoformat.conf.error_messages import python_inferior_to_3_7_forbidden
-
 from geoformat.conf.fields_variable import (
     geoformat_field_type_to_python_type,
-    recast_black_list
+    recast_black_list,
+    none_value_pattern
 )
 from geoformat.conf.format_data import (
     value_to_iterable_value,
     is_hexadecimal
 )
-
-from geoformat.conversion.metadata_conversion import reorder_metadata_field_index_after_field_drop
 
 
 def update_field_index(fields_metadata, field_name, new_index):
@@ -62,7 +60,7 @@ def update_field_index(fields_metadata, field_name, new_index):
                                 output_fields_metadata[field_name_in_metadata]['index'] += 1
                 else:
                     raise Exception('new index filed name cannot be superior to {nb_fields}'.format(
-                        nb_fields=len(output_fields_metadata)-1))
+                        nb_fields=len(output_fields_metadata) - 1))
             else:
                 raise Exception('new index for field name {field_name} must be superior or equal than 0'.format(
                     field_name=field_name))
@@ -75,48 +73,45 @@ def update_field_index(fields_metadata, field_name, new_index):
 def recast_field_value(
     field_value,
     recast_value_to_python_type,
-    recast_value_in_list,
     resize_value_width,
-    resize_value_precision
+    resize_value_precision,
+    none_value_pattern=none_value_pattern
 ):
     """
     Recast a typed value (field_value) to another typed (recast_to_type) value.
 
     :param field_value: field value in feature
     :param recast_value_to_python_type: recast field_value to python type
-    :param recast_value_in_list:
-        - True value that we want to recast is in list [1, 546] to ["1", "546"]
-        - False if value is in list we recast allvalue (list inclue) it is usefull if you want convert a list of data
-        to string like this [1, 546] to "[1, 546]"
     :param resize_value_width: new width for value
     :param resize_value_precision: new precision for value
+    :param none_value_pattern: set of values that can be considered as None (usefull when you convert format from a
+    driver to another).
     :return: recast value
     """
-    feature_field_name_type = type(field_value)
-    if feature_field_name_type == list:
-        # if value in list and output is not in list we have to recast value in str
-        if recast_value_in_list is False:
-            field_value = str(field_value)
-    else:
-        # if result must be in list
-        if recast_value_in_list is True:
-            try:
-                eval_feature_field_name_value = eval(field_value)
-            except (TypeError, NameError, ValueError):
-                eval_feature_field_name_value = [field_value]
 
-            if isinstance(eval_feature_field_name_value, list):
-                field_value = eval_feature_field_name_value
-            else:
-                field_value = [field_value]
+    python_type = recast_value_to_python_type
+    collection_type = None
+
+    if isinstance(recast_value_to_python_type, tuple):
+        python_type, collection_type = recast_value_to_python_type
+
+    # check if result must be return in list or not
+    return_to_list = False
+    if collection_type is not None:
+        # if value is not None
+        if not isinstance(field_value, list):
+            if field_value not in none_value_pattern:
+                return_to_list = True
+        else:
+            return_to_list = True
 
     # put value in list
     if isinstance(field_value, list):
         field_value_list = field_value
-        return_to_list = True
+        if collection_type is None:
+            field_value_list = [python_type(field_value)]
     else:
         field_value_list = [field_value]
-        return_to_list = False
 
     for i_value, field_value in enumerate(field_value_list):
         field_value_type = type(field_value)
@@ -125,61 +120,68 @@ def recast_field_value(
             field_value_list[i_value] = recast_field_value(
                 field_value=field_value,
                 recast_value_to_python_type=recast_value_to_python_type,
-                recast_value_in_list=recast_value_in_list,
                 resize_value_width=resize_value_width,
-                resize_value_precision=resize_value_width
+                resize_value_precision=resize_value_precision,
+                none_value_pattern=none_value_pattern
             )
         else:
             # we cannot retype a None value
-            if field_value is not None:
+            if field_value not in none_value_pattern:
                 # recast value
-                if field_value_type != recast_value_to_python_type:
+                if field_value_type != python_type:
                     # recast bytes
-                    if recast_value_to_python_type is bytes and field_value_type is str:
+                    if python_type is bytes and field_value_type is str:
                         # if field_value is hexadecimal we convert it to bytes
                         if is_hexadecimal(field_value):
                             field_value = bytes.fromhex(field_value)
                         else:
                             field_value = eval(field_value)
-                    elif recast_value_to_python_type is str and field_value_type is bytes:
+                    elif python_type is str and field_value_type is bytes:
                         # recast bytes to hexadecimal string
                         field_value = field_value.hex()
                     # recast date, time datetime value
-                    elif recast_value_to_python_type in {datetime.date, datetime.time, datetime.datetime} and field_value_type is str:
+                    elif python_type in {datetime.date, datetime.time,
+                                                         datetime.datetime} and field_value_type is str:
                         if sys.version_info >= (3, 7):
-                            field_value = recast_value_to_python_type.fromisoformat(field_value)
+                            field_value = python_type.fromisoformat(field_value)
                         else:
                             raise Exception(python_inferior_to_3_7_forbidden)
-                    elif recast_value_to_python_type is datetime.date and field_value_type is datetime.datetime:
+                    elif python_type is datetime.date and field_value_type is datetime.datetime:
                         field_value = field_value.date()
-                    elif recast_value_to_python_type is datetime.time and field_value_type is datetime.datetime:
+                    elif python_type is datetime.time and field_value_type is datetime.datetime:
                         field_value = field_value.time()
-                    elif recast_value_to_python_type is datetime.datetime and field_value_type is datetime.date:
+                    elif python_type is datetime.datetime and field_value_type is datetime.date:
                         field_value = datetime.datetime.combine(field_value, datetime.time.min)
                     # recast boolean
-                    elif recast_value_to_python_type is bool and field_value_type is str and field_value.upper() == 'FALSE':
+                    elif python_type is bool and field_value_type is str and field_value.upper() == 'FALSE':
                         field_value = False
+                    # recast str None value
+                    elif field_value_type is str and field_value == '':
+                        field_value = None
                     else:
                         try:
-                            field_value = recast_value_to_python_type(field_value)
+                            field_value = python_type(field_value)
                         except ValueError:
                             raise ValueError('value : {field_value} is not compatible with '
-                                             '{recast_value_to_python_type} type'.format(
+                                             '{python_type} type'.format(
                                 field_value=field_value,
-                                recast_value_to_python_type=recast_value_to_python_type)
+                                python_type=python_type)
                             )
 
                 # change precision
-                if recast_value_to_python_type == float and resize_value_precision:
+                if python_type == float and resize_value_precision and field_value:
                     field_value = round(field_value, resize_value_precision)
                 # change width
-                if recast_value_to_python_type in {str, float} and resize_value_width:
-                    if recast_value_to_python_type is float:
-                        field_value = str(field_value)
-                        resize_value_width += 1  # add comma width
-                    field_value = field_value[:resize_value_width]
-                    if recast_value_to_python_type is float:
-                        field_value = float(field_value)
+                if python_type in {str, float} and resize_value_width:
+                    if field_value is not None:
+                        if python_type is float:
+                            field_value = str(field_value)
+                            resize_value_width += 1  # add comma width
+                        field_value = field_value[:resize_value_width]
+                        if python_type is float:
+                            field_value = float(field_value)
+            else:
+                field_value = None
 
             # save value
             field_value_list[i_value] = field_value
@@ -199,7 +201,8 @@ def recast_field(
     rename_to=None,
     resize_width=None,
     resize_precision=None,
-    reindex=None
+    reindex=None,
+    none_value_pattern=none_value_pattern
 ):
     """
     This function allow to recast a field.
@@ -211,6 +214,8 @@ def recast_field(
     :param resize_width: if you want to resize width enter new width
     :param resize_precision: if you want to change field precision enter new precision
     :param reindex: if you want to change field index position enter new index.
+    :param none_value_pattern: set of values that can be considered as None (usefull when you convert format from a
+    driver to another).
     :return: field recasted on geolayer
     """
 
@@ -299,32 +304,37 @@ def recast_field(
         if 'attributes' in feature:
             if field_name_to_recast in feature['attributes']:
                 feature_field_name_value = feature['attributes'][field_name_to_recast]
-                # # TODO put this shit in recast_field_value
-                # feature_field_name_type = type(feature_field_name_value)
-                # if feature_field_name_type == list:
-                #     # if value in list and output is not in list we have to recast value in str
-                #     if in_list is False:
-                #         feature_field_name_value = str(feature_field_name_value)
-                # else:
-                #     # if result must be in list
-                #     if in_list is True:
-                #         try:
-                #             eval_feature_field_name_value = eval(feature_field_name_value)
-                #         except (TypeError, NameError, ValueError):
-                #             eval_feature_field_name_value = [feature_field_name_value]
-                #
-                #         if isinstance(eval_feature_field_name_value, list):
-                #             feature_field_name_value = eval_feature_field_name_value
-                #         else:
-                #             feature_field_name_value = [feature_field_name_value]
+                feature_field_name_type = type(feature_field_name_value)
+
+                if feature_field_name_type == list:
+                    # if value in list and output is not in list we have to recast value in str
+                    if in_list is False:
+                        feature_field_name_value = str(feature_field_name_value)
+                else:
+                    if feature_field_name_value in none_value_pattern:
+                        feature_field_name_value = None
+                    else:
+                        # if result must be in list
+                        if in_list is True:
+                            try:
+                                eval_feature_field_name_value = eval(feature_field_name_value)
+                                # force eval_feature_field_name_value to be in list type
+                                eval_feature_field_name_value = value_to_iterable_value(eval_feature_field_name_value, list)
+                            except (TypeError, NameError, ValueError, SyntaxError):
+                                eval_feature_field_name_value = [feature_field_name_value]
+                            # put value in list in any case
+                            if isinstance(eval_feature_field_name_value, list):
+                                feature_field_name_value = eval_feature_field_name_value
+                            else:
+                                feature_field_name_value = [eval_feature_field_name_value]
 
                 # recast value(s)
                 feature_field_name_value = recast_field_value(
                     field_value=feature_field_name_value,
                     recast_value_to_python_type=recast_to_python_type,
-                    recast_value_in_list=in_list,
                     resize_value_width=resize_width,
-                    resize_value_precision=resize_precision
+                    resize_value_precision=resize_precision,
+                    none_value_pattern=none_value_pattern
                 )
 
                 # saving recasting data
@@ -336,40 +346,3 @@ def recast_field(
                     del feature['attributes'][field_name_to_recast]
 
     return geolayer_to_recast
-
-
-def drop_field(geolayer, field_name_to_drop):
-    """
-    This function allow to drop a field in geolayer.
-
-    :param geolayer: input geolayer.
-    :param field_name_to_drop: field name in geolayer to drop.
-    :return: geolayer with field drop.
-    """
-
-    # initialize input
-    field_name_to_drop = value_to_iterable_value(value=field_name_to_drop, output_iterable_type=list)
-    reorder_field_index = []
-    # delete field in metadata
-    for field_name in field_name_to_drop:
-        if field_name in geolayer['metadata']['fields']:
-            if "index" in geolayer['metadata']['fields'][field_name]:
-                reorder_field_index.append(geolayer['metadata']['fields'][field_name]['index'])
-            # delete field
-            del geolayer['metadata']['fields'][field_name]
-
-    # reorder field index
-    if reorder_field_index:
-        geolayer['metadata']['fields'] = reorder_metadata_field_index_after_field_drop(
-            fields_metadata=geolayer['metadata']['fields'],
-            reorder_field_index=reorder_field_index
-        )
-
-    # delete field in features
-    for i_feat, feature in geolayer['features'].items():
-        if 'attributes' in feature:
-            for field_name in field_name_to_drop:
-                if field_name in feature['attributes']:
-                    del feature['attributes'][field_name]
-
-    return geolayer

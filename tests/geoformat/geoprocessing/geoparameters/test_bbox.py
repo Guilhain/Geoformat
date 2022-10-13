@@ -1,4 +1,4 @@
-from test_all import test_function
+from tests.utils.tests_utils import test_function
 from geoformat.geoprocessing.geoparameters.bbox import bbox_union, extent_bbox, point_bbox_position
 
 extent_bbox_parameters = {

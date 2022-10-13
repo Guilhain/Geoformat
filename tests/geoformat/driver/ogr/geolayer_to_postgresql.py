@@ -1,6 +1,6 @@
 from tests.data.geolayers import geolayer_attributes_only
 from geoformat.driver.ogr.ogr_driver import geolayer_to_ogr_layer, ogr_layer_to_geolayer
-from tests.geoformat.driver.ogr_driver.compare_ogr_files import compare_geolayer
+from tests.geoformat.driver.ogr.compare_ogr_files import compare_geolayer
 
 
 def test_postgresql_attributes(attributes_geolayer):
