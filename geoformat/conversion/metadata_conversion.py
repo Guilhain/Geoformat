@@ -1,5 +1,5 @@
 from geoformat.manipulation.metadata_manipulation import reorder_metadata_field_index_after_field_drop
-from geoformat.conf.fields_variable import python_type_to_field_type
+from geoformat.conf.fields_variable import python_type_to_geoformat_field_type
 
 
 def geometries_scan_to_geometries_metadata(
@@ -120,7 +120,7 @@ def fields_scan_to_fields_metadata(fields_scan):
                 field_type_key = (field_type_key, list)
             # add data in field_metadata_dict
             # get type
-            field_metadata_dict['type'] = python_type_to_field_type[field_type_key]
+            field_metadata_dict['type'] = python_type_to_geoformat_field_type[field_type_key]
             # get width for str
             if field_type == str:
                 field_metadata_dict['width'] = field_dict['field_width_str']

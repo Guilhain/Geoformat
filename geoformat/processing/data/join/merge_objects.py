@@ -117,24 +117,6 @@ def merge_metadata(
             field_to_rename_dict=rename_output_field_from_geolayer_b,
             rename_field_correspondance=rename_field_correspondance_b)
 
-    # if rename_geolayer_field != 'auto':
-    #     for metadata_name, field_to_rename_dict in rename_geolayer_field.items():
-    #         if metadata_name == 'metadata_a':
-    #             metadata_merged, rename_field_correspondance = _merge_metadata_rename_field(
-    #                 metadata=metadata_merged,
-    #                 metadata_name=metadata_name,
-    #                 field_to_rename_dict=field_to_rename_dict,
-    #                 rename_field_correspondance=rename_field_correspondance)
-    #
-    #         elif metadata_name == 'metadata_b':
-    #             metadata_b, rename_field_correspondance = _merge_metadata_rename_field(
-    #                 metadata=metadata_b,
-    #                 metadata_name=metadata_name,
-    #                 field_to_rename_dict=field_to_rename_dict,
-    #                 rename_field_correspondance=rename_field_correspondance)
-    #         else:
-    #             raise Exception(variable_wrong_formatting.format(variable_name="rename_geolayer_field"))
-
     # add fields in metadata
     for key, value in metadata_b.items():
         if key == 'fields':

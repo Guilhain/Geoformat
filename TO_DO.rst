@@ -109,6 +109,17 @@ functions
 naming :
 if the function name begin by "check" then the return is a boolean
 
+Geoformat object
+-----------------
+
+geolayer name
+_____________
+
+- lower case
+- cannot begin by digit
+- can not contain '/' in name (to avoid to be consider as path)
+
+
 outstanding issues
 ------------------
 
@@ -170,7 +181,55 @@ Convex Hull
 --------------
 
 sources : https://en.wikibooks.org/wiki/Algorithm_Implementation/Geometry/Convex_hull/Monotone_chain
+idea resolve by Quadtree:
+for each quad create a priority in function of priority according to its location
 
+example of priority for Quad NW
+|---|---|
+| 0 | 1 |
+|---|–––|
+| 1 | 2 |
+|---|---|
+
+example of priorty for Quad NE
+|---|---|
+| 1 | 0 |
+|---|–––|
+| 2 | 1 |
+|---|---|
+
+
+example of priorty for Quad SE
+|---|---|
+| 2 | 1 |
+|---|–––|
+| 1 | 0 |
+|---|---|
+
+example of priorty for Quad SW
+|---|---|
+| 1 | 2 |
+|---|–––|
+| 0 | 1 |
+|---|---|
+
+example of cross sector 4
+\ /
+ *
+/ \
+example of cross sector 8
+\|/
+-*-
+/|\
+
+when vertex on priority 0 select him (forget the others in same quad):
+ if not
+    Select point in priority 1 (forget the others)
+        if not
+            Select priority 2 only adjacent quad (quad that share a frontier with priority 2 quad) have not priority 0 and priority 1 point)
+                compute cross sector for point
+                #-- if there is neighbor quad with p0 or p1
+                #--    select point p0 or p1 by order of priorty and forget actual point and keep actual point
 
 Distance
 ----------

@@ -57,7 +57,8 @@ def drop_field_in_metadata(metadata, field_name_or_field_name_list):
 
 
 def drop_field_that_not_exists_in_metadata(
-    metadata, not_deleting_field_name_or_field_name_list
+    metadata,
+    not_deleting_field_name_or_field_name_list
 ):
     """
     Drop field that not exists in metadata

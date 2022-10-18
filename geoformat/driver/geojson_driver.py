@@ -66,9 +66,13 @@ def geoformat_feature_to_geojson_feature(feature, i_feat=None, recast_field_mapp
     return geojson_feature
 
 
-
-
-def geolayer_to_geojson(geolayer, path, overwrite=False, add_extension=False, indent=4):
+def geolayer_to_geojson(
+    geolayer,
+    path,
+    overwrite=False,
+    add_extension=False,
+    indent=4
+):
     """
     Save geolayer to geojson format
 
