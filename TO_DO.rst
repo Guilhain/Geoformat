@@ -83,6 +83,58 @@ Driver geometry compatibility
     [[1, 2, 3, 4, 5, 6, 7, 100]],  # POSTGRESQL
     [[1, 2, 3, 4, 5, 6, 7, 100]]   # CSV
 
+xxx_to_geolayer
+---------------
+
++------------------------+------+----------------+---------+
+| variable               | csv  | esri shapefile | geojson |
++------------------------+------+----------------+---------+
+| path                   |  x   |  x             |  x      |
+| geolayer_name          |  x   |                |         |
+| delimiter              |  x   |                |         |
+| header                 |  x   |                |         |
+| null_string            |  x   |                |         |
+| quote_character        | todo |                |         |
+| field_name_filter      |  x   |  x             |  x      |
+| bbox_extent            |  x   |  x             |  x      |
+| bbox_filter            |  x   |  x             |  x      |
+| serialize              |  x   |  x             |  x      |
+| geometry_type_filter   |  x   |                |  x      |
+| feature_limit          |      |  x             |  x      |
+| feature_offset         |      |  x             |  x      |
+| force_field_conversion |  x   |  x             |  x      |
+| crs                    |  x   |  x             |  x      |
+| geometry field         |  x   |                |         |
+| geometry_field_name    |  x   |                |         |
+| geometry_format        |  x   |                |         |
+| encoding               |  x   |  x             |         |
++------------------------+------+----------------+---------+
+
+ TODO add feature_limit and feature_offset to csv driver
+ TODO add rename_field
+
+geolayer_to_xxx
+---------------
+
+| variable            | csv | esri shapefile | geojson |
++---------------------+-----+----------------+---------+
+| geolayer            |  x  |  x             |  x      |
+| path                |  x  |  x             |  x      |
+| overwrite           |  x  |  x             |  x      |
+| add_extension       |  x  |  x             |  x      |
+| driver_parameters   |     |  x             |         |
+| indent              |     |                |  x      |
+| delimiter           |  x  |                |         |
+| header              |  x  |                |         |
+| null_string         |  x  |                |         |
+| quote_character     |  x  |                |         |
+| write_geometry      |  x  |                |         |
+| geometry_format     |  x  |                |         |
+| geometry_field_name |  x  |                |         |
+| encoding            |  x  |                |         |
++---------------------+-----+----------------+---------+
+ TODO add rename_field
+
 
 Contributor Guidelines
 ======================
