@@ -158,11 +158,10 @@ def get_field_name_list_ordered_by_i_field(fields_metadata):
 
     :param fields_metadata: field's metadata
     """
-
     if fields_metadata:
         field_name_list = [None] * len(fields_metadata)
         for i_field, field_name in enumerate(fields_metadata):
-            if fields_metadata[field_name].get('index'):
+            if 'index' in fields_metadata[field_name]:
                 idx_field = fields_metadata[field_name]['index']
             else:
                 idx_field = i_field

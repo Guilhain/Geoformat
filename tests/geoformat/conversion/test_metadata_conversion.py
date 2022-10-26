@@ -1595,6 +1595,10 @@ get_field_name_list_ordered_by_i_field_parameters = {
             "field_boolean",
         ],
     },
+    2: {
+        "fields_metadata": {'commune': {'type': 'String', 'width': 254, 'index': 2}, 'id_uic': {'type': 'Real', 'width': 19, 'precision': 11, 'index': 0}, 'id_ligne': {'type': 'String', 'width': 254, 'index': 1}, 'dpt': {'type': 'String', 'width': 254, 'index': 3}},
+        "return_value": None
+    }
 }
 
 
@@ -1624,4 +1628,11 @@ def test_all():
     )
 
 if __name__ == "__main__":
-    test_all()
+    # test_all(
+    print(get_field_name_list_ordered_by_i_field(**{
+        "fields_metadata": {'commune': {'type': 'String', 'width': 254, 'index': 2},
+                            'id_uic': {'type': 'Real', 'width': 19, 'precision': 11, 'index': 0},
+                            'id_ligne': {'type': 'String', 'width': 254, 'index': 1},
+                            'dpt': {'type': 'String', 'width': 254, 'index': 3}},
+
+    }))

@@ -7,6 +7,8 @@ import_lib_error = "cannot run this function ! {lib} library not installed"
 import_ogr_error = import_lib_error.format(lib='Python-gdal')
 import_psycopg2_error = import_lib_error.format(lib='psycopg2')
 import_pyproj_error = import_lib_error.format(lib='pyproj')
+key_parameter_invalid = "key : {key} not supported"
+
 
 # path
 path_not_valid = "path : {path} is not valid"
@@ -18,6 +20,7 @@ field_exists = "{field_name} still exists"
 field_type_not_valid = "field type {field_type} not valid. You must use a type in this list : {field_type_list}"
 field_width_not_valid = "width value for field {field_name} must be specified"
 field_precision_not_valid = "precision value for field {field_name} must be specified"
+field_name_length_not_valid = "the maximum number of characters possible for a field (defined by the variable {variable_name}) does not allow to create a unique field."
 
 # geolayer
 geolayer_attributes_missing = "there is no attributes data in {geolayer_name} geolayer"
@@ -29,7 +32,8 @@ non_unique_values = "field : {field_name} contains non-unique values"
 
 # geometry format
 geometry_format_not_exists = "geometry format does not exists you must choose between GEOJSON, WKB or WKT format"
-geometry_type_does_not_match = "geometry type : {geometry_type} in geolayer is not allowed"
+geometry_type_not_allowed  = "geometry type : {geometry_type} not allowed"
+geometry_type_does_not_allowed_in_geolayer = geometry_type_not_allowed + "in geolayer"
 
 # metadata
 metadata_fields_not_same = "metadata fields must be identical"
