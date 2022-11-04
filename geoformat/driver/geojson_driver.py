@@ -4,7 +4,8 @@ from geoformat.conf.fields_variable import geoformat_field_type_to_geojson_field
 from geoformat.conf.format_data import value_to_iterable_value
 from geoformat.conf.proj_var import proj_correspondance
 from geoformat.conf.geometry_variable import GEOFORMAT_GEOMETRY_TYPE
-from geoformat.conversion.feature_conversion import features_filter, feature_list_to_geolayer
+from geoformat.conversion.feature_conversion import features_filter
+from geoformat.manipulation.geolayer_manipulation import feature_list_to_geolayer
 from geoformat.conversion.fields_conversion import recast_field_value
 
 from geoformat.conf.path import path_to_file_path, verify_input_path_is_file

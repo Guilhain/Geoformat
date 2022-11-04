@@ -2,7 +2,7 @@ import copy
 
 from geoformat.processing.data.join.join import join, join_left, join_right, join_full
 
-from geoformat.conversion.feature_conversion import feature_list_to_geolayer
+from geoformat.manipulation.geolayer_manipulation import feature_list_to_geolayer
 
 from tests.utils.tests_utils import test_function
 

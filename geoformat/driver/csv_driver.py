@@ -4,7 +4,7 @@ import json
 from geoformat.conf.error_messages import geometry_format_not_exists
 from geoformat.conf.fields_variable import geoformat_field_type_to_csv_field_type
 from geoformat.conf.path import path_to_file_path, verify_input_path_is_file
-from geoformat.conversion.feature_conversion import feature_list_to_geolayer
+from geoformat.manipulation.geolayer_manipulation import feature_list_to_geolayer
 from geoformat.conversion.fields_conversion import recast_field_value
 from geoformat.conversion.geometry_conversion import (
     geometry_to_wkb,

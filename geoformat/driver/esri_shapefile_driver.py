@@ -23,8 +23,8 @@ from geoformat.conversion.coordinates_conversion import format_coordinates
 from geoformat.conversion.feature_conversion import (
     features_fields_type_scan,
     feature_filter,
-    feature_list_to_geolayer,
 )
+from geoformat.manipulation.geolayer_manipulation import feature_list_to_geolayer
 from geoformat.conversion.fields_conversion import recast_field_value
 from geoformat.conversion.geometry_conversion import geometry_to_bbox
 from geoformat.conversion.metadata_conversion import (

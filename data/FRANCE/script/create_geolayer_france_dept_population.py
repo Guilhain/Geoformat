@@ -1,5 +1,5 @@
 import geoformat
-
+import geoformat.manipulation.geolayer_manipulation
 
 
 def create_geolayer_fr_dept_population():
@@ -41,7 +41,7 @@ def create_geolayer_fr_dept_population():
         # store feature in list
         feature_list[i_dept] = dept_feature
 
-    return geoformat.feature_list_to_geolayer(feature_list, 'dept_population')
+    return geoformat.manipulation.geolayer_manipulation.feature_list_to_geolayer(feature_list, 'dept_population')
 
 
 print(geoformat.__version__)

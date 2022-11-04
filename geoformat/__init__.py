@@ -39,7 +39,6 @@ from geoformat.conversion.feature_conversion import (
     check_if_value_is_time,
     return_if_value_is_time_date_or_datetime,
     features_fields_type_scan,
-    feature_list_to_geolayer,
     feature_filter_geometry,
     feature_filter_attributes,
     feature_filter,
@@ -246,7 +245,7 @@ from geoformat.manipulation.geolayer_manipulation import (
     delete_feature,
     drop_field,
     rename_field,
-    create_field
+    create_field, feature_list_to_geolayer
 )
 
 from geoformat.manipulation.metadata_manipulation import (

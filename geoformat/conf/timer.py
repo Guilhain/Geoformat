@@ -1,4 +1,5 @@
-import pprint
+from geoformat.manipulation.geolayer_manipulation import feature_list_to_geolayer
+from geoformat.explore_data.print_data import print_features_data_table
 
 time_unit_factor = {
     'h': 1 / 3600,
@@ -241,6 +242,4 @@ class Timer:
         features_list = self._get_format_field_time(features_list, time_field_list, time_unit, round_value=round_value)
 
         # we print result
-        from geoformat.conversion.feature_conversion import feature_list_to_geolayer
-        from geoformat.explore_data.print_data import print_features_data_table
         print(print_features_data_table(geolayer=feature_list_to_geolayer(features_list, geolayer_name='timer')))
