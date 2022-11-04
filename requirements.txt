@@ -1,4 +1,7 @@
+black
 psycopg2-binary
 pyproj
 pyshp
+## INSTALL GDAL
+# sudo aptitude install libgdal-dev
 # pygdal=="`gdal-config --version`.*" # https://github.com/nextgis/pygdal/blob/master/README.rst

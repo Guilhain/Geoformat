@@ -6,6 +6,7 @@ from geoformat.conf.error_messages import (
     field_missing,
     field_name_still_indexing,
     field_name_not_indexing,
+    geometry_not_in_variable
 )
 from geoformat.manipulation.geolayer_manipulation import (
     delete_feature,
@@ -16,6 +17,7 @@ from geoformat.manipulation.geolayer_manipulation import (
     check_attributes_index,
     delete_attributes_index,
     check_if_field_exists,
+    split_geolayer_by_geometry_type,
 )
 from tests.utils.tests_utils import test_function
 from tests.data.geolayers import (
@@ -25,8 +27,20 @@ from tests.data.geolayers import (
     geolayer_attributes_only_rename,
     geolayer_fr_dept_population,
     geolayer_geometry_only_all_geometries_type,
+    geolayer_paris_velib,
+    geolayer_paris_tokyo,
+    geolayer_idf_reseau_ferre,
+    feature_list_data_and_geometry_serialized_geolayer,
+)
+
+from tests.data.features import (
+    feature_geometry_only_collection,
+    feature_geometry_only_collection_with_empty_geometries,
+    feature_geometry_only_collection_empty,
 )
 from tests.data.index import geolayer_fr_dept_population_CODE_DEPT_hash_index
+
+from geoformat.conversion.feature_conversion import feature_list_to_geolayer
 
 delete_feature_parameters = {
     0: {
@@ -3132,6 +3146,672 @@ check_if_field_exists_parameters = {
     },
 }
 
+split_geolayer_by_geometry_type_parameters = {
+    0: {
+        "geolayer": geolayer_attributes_only,
+        "geometry_type_mapping": {
+            "Point": "Point",
+            "LineString": "LineString",
+            "Polygon": "Polygon",
+            "MultiPoint": "MultiPoint",
+            "MultiLineString": "MultiLineString",
+            "MultiPolygon": "MultiPolygon",
+            "GeometryCollection": "GeometryCollection",
+        },
+        "return_value": (),
+    },
+    1: {
+        "geolayer": geolayer_paris_tokyo,
+        "geometry_type_mapping": {
+            "Point": "Point",
+            "LineString": "LineString",
+            "Polygon": "Polygon",
+            "MultiPoint": "MultiPoint",
+            "MultiLineString": "MultiLineString",
+            "MultiPolygon": "MultiPolygon",
+            "GeometryCollection": "GeometryCollection",
+        },
+        "return_value": (geolayer_paris_tokyo,),
+    },
+    2: {
+        "geolayer": feature_list_to_geolayer(
+            feature_list=feature_geometry_only_collection,
+            geolayer_name="test_geometry_collection",
+            bbox_extent=False,
+        ),
+        "geometry_type_mapping": {
+            "Point": "Point",
+            "LineString": "LineString",
+            "Polygon": "Polygon",
+            "MultiPoint": "MultiPoint",
+            "MultiLineString": "MultiLineString",
+            "MultiPolygon": "MultiPolygon",
+            "GeometryCollection": "SPLIT_BY_GEOMETRY_TYPE",
+        },
+        "return_value": (
+            {
+                "metadata": {
+                    "name": "test_geometry_collection_Point",
+                    "geometry_ref": {"type": {"Point"}},
+                },
+                "features": {
+                    0: {"geometry": {"type": "Point", "coordinates": [-115.81, 37.24]}}
+                },
+            },
+            {
+                "metadata": {
+                    "name": "test_geometry_collection_LineString",
+                    "geometry_ref": {"type": {"LineString"}},
+                },
+                "features": {
+                    0: {
+                        "geometry": {
+                            "type": "LineString",
+                            "coordinates": [[8.919, 44.4074], [8.923, 44.4075]],
+                        }
+                    }
+                },
+            },
+            {
+                "metadata": {
+                    "name": "test_geometry_collection_Polygon",
+                    "geometry_ref": {"type": {"Polygon"}},
+                },
+                "features": {
+                    0: {
+                        "geometry": {
+                            "type": "Polygon",
+                            "coordinates": [
+                                [
+                                    [2.38, 57.322],
+                                    [23.194, -20.28],
+                                    [-120.43, 19.15],
+                                    [2.38, 57.322],
+                                ],
+                                [
+                                    [-5.21, 23.51],
+                                    [15.21, -10.81],
+                                    [-20.51, 1.51],
+                                    [-5.21, 23.51],
+                                ],
+                            ],
+                        }
+                    }
+                },
+            },
+            {
+                "metadata": {
+                    "name": "test_geometry_collection_MultiPoint",
+                    "geometry_ref": {"type": {"MultiPoint"}},
+                },
+                "features": {
+                    0: {
+                        "geometry": {
+                            "type": "MultiPoint",
+                            "coordinates": [
+                                [-155.52, 19.61],
+                                [-156.22, 20.74],
+                                [-157.97, 21.46],
+                            ],
+                        }
+                    }
+                },
+            },
+            {
+                "metadata": {
+                    "name": "test_geometry_collection_MultiLineString",
+                    "geometry_ref": {"type": {"MultiLineString"}},
+                },
+                "features": {
+                    0: {
+                        "geometry": {
+                            "type": "MultiLineString",
+                            "coordinates": [
+                                [[3.75, 9.25], [-130.95, 1.52]],
+                                [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]],
+                            ],
+                        }
+                    }
+                },
+            },
+            {
+                "metadata": {
+                    "name": "test_geometry_collection_MultiPolygon",
+                    "geometry_ref": {"type": {"MultiPolygon"}},
+                },
+                "features": {
+                    0: {
+                        "geometry": {
+                            "type": "MultiPolygon",
+                            "coordinates": [
+                                [
+                                    [
+                                        [3.78, 9.28],
+                                        [-130.91, 1.52],
+                                        [35.12, 72.234],
+                                        [3.78, 9.28],
+                                    ]
+                                ],
+                                [
+                                    [
+                                        [23.18, -34.29],
+                                        [-1.31, -4.61],
+                                        [3.41, 77.91],
+                                        [23.18, -34.29],
+                                    ]
+                                ],
+                            ],
+                        }
+                    }
+                },
+            },
+        ),
+    },
+    3: {
+        "geolayer": feature_list_to_geolayer(
+            feature_list=feature_geometry_only_collection,
+            geolayer_name="test_geometry_collection",
+            bbox_extent=False,
+        ),
+        "geometry_type_mapping": {
+            "Point": "Point",
+            "LineString": "LineString",
+            "Polygon": "Polygon",
+            "MultiPoint": "MultiPoint",
+            "MultiLineString": "MultiLineString",
+            "MultiPolygon": "MultiPolygon",
+            "GeometryCollection": "SPLIT_BY_GEOMETRY_TYPE",
+        },
+        "return_value": (
+            {
+                "metadata": {
+                    "name": "test_geometry_collection_Point",
+                    "geometry_ref": {"type": {"Point"}},
+                },
+                "features": {
+                    0: {"geometry": {"type": "Point", "coordinates": [-115.81, 37.24]}}
+                },
+            },
+            {
+                "metadata": {
+                    "name": "test_geometry_collection_LineString",
+                    "geometry_ref": {"type": {"LineString"}},
+                },
+                "features": {
+                    0: {
+                        "geometry": {
+                            "type": "LineString",
+                            "coordinates": [[8.919, 44.4074], [8.923, 44.4075]],
+                        }
+                    }
+                },
+            },
+            {
+                "metadata": {
+                    "name": "test_geometry_collection_Polygon",
+                    "geometry_ref": {"type": {"Polygon"}},
+                },
+                "features": {
+                    0: {
+                        "geometry": {
+                            "type": "Polygon",
+                            "coordinates": [
+                                [
+                                    [2.38, 57.322],
+                                    [23.194, -20.28],
+                                    [-120.43, 19.15],
+                                    [2.38, 57.322],
+                                ],
+                                [
+                                    [-5.21, 23.51],
+                                    [15.21, -10.81],
+                                    [-20.51, 1.51],
+                                    [-5.21, 23.51],
+                                ],
+                            ],
+                        }
+                    }
+                },
+            },
+            {
+                "metadata": {
+                    "name": "test_geometry_collection_MultiPoint",
+                    "geometry_ref": {"type": {"MultiPoint"}},
+                },
+                "features": {
+                    0: {
+                        "geometry": {
+                            "type": "MultiPoint",
+                            "coordinates": [
+                                [-155.52, 19.61],
+                                [-156.22, 20.74],
+                                [-157.97, 21.46],
+                            ],
+                        }
+                    }
+                },
+            },
+            {
+                "metadata": {
+                    "name": "test_geometry_collection_MultiLineString",
+                    "geometry_ref": {"type": {"MultiLineString"}},
+                },
+                "features": {
+                    0: {
+                        "geometry": {
+                            "type": "MultiLineString",
+                            "coordinates": [
+                                [[3.75, 9.25], [-130.95, 1.52]],
+                                [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]],
+                            ],
+                        }
+                    }
+                },
+            },
+            {
+                "metadata": {
+                    "name": "test_geometry_collection_MultiPolygon",
+                    "geometry_ref": {"type": {"MultiPolygon"}},
+                },
+                "features": {
+                    0: {
+                        "geometry": {
+                            "type": "MultiPolygon",
+                            "coordinates": [
+                                [
+                                    [
+                                        [3.78, 9.28],
+                                        [-130.91, 1.52],
+                                        [35.12, 72.234],
+                                        [3.78, 9.28],
+                                    ]
+                                ],
+                                [
+                                    [
+                                        [23.18, -34.29],
+                                        [-1.31, -4.61],
+                                        [3.41, 77.91],
+                                        [23.18, -34.29],
+                                    ]
+                                ],
+                            ],
+                        }
+                    }
+                },
+            },
+        ),
+    },
+    4: {
+        "geolayer": feature_list_to_geolayer(
+            feature_list=feature_geometry_only_collection_empty,
+            geolayer_name="test_geometry_collection",
+            bbox_extent=False,
+        ),
+        "geometry_type_mapping": {
+            "Point": "Point",
+            "LineString": "LineString",
+            "Polygon": "Polygon",
+            "MultiPoint": "MultiPoint",
+            "MultiLineString": "MultiLineString",
+            "MultiPolygon": "MultiPolygon",
+            "GeometryCollection": "SPLIT_BY_GEOMETRY_TYPE",
+        },
+        "return_value": (
+            {
+                "metadata": {
+                    "name": "test_geometry_collection_Point",
+                    "geometry_ref": {"type": {"Point"}},
+                },
+                "features": {0: {"geometry": {"type": "Point", "coordinates": []}}},
+            },
+            {
+                "metadata": {
+                    "name": "test_geometry_collection_LineString",
+                    "geometry_ref": {"type": {"LineString"}},
+                },
+                "features": {
+                    0: {"geometry": {"type": "LineString", "coordinates": []}}
+                },
+            },
+            {
+                "metadata": {
+                    "name": "test_geometry_collection_Polygon",
+                    "geometry_ref": {"type": {"Polygon"}},
+                },
+                "features": {0: {"geometry": {"type": "Polygon", "coordinates": []}}},
+            },
+            {
+                "metadata": {
+                    "name": "test_geometry_collection_MultiPoint",
+                    "geometry_ref": {"type": {"MultiPoint"}},
+                },
+                "features": {
+                    0: {"geometry": {"type": "MultiPoint", "coordinates": []}}
+                },
+            },
+            {
+                "metadata": {
+                    "name": "test_geometry_collection_MultiLineString",
+                    "geometry_ref": {"type": {"MultiLineString"}},
+                },
+                "features": {
+                    0: {"geometry": {"type": "MultiLineString", "coordinates": []}}
+                },
+            },
+            {
+                "metadata": {
+                    "name": "test_geometry_collection_MultiPolygon",
+                    "geometry_ref": {"type": {"MultiPolygon"}},
+                },
+                "features": {
+                    0: {"geometry": {"type": "MultiPolygon", "coordinates": []}}
+                },
+            },
+        ),
+    },
+    5: {
+        "geolayer": feature_list_to_geolayer(
+            feature_list=feature_geometry_only_collection_empty,
+            geolayer_name="test_geometry_collection",
+            bbox_extent=False,
+        ),
+        "geometry_type_mapping": {
+            "Point": "Point",
+            "LineString": "LineString",
+            "Polygon": "Polygon",
+            "MultiPoint": "Point",
+            "MultiLineString": "LineString",
+            "MultiPolygon": "Polygon",
+            "GeometryCollection": "SPLIT_BY_GEOMETRY_TYPE",
+        },
+        "return_value": (
+            {
+                "metadata": {
+                    "name": "test_geometry_collection_Point",
+                    "geometry_ref": {"type": {"Point"}},
+                },
+                "features": {0: {"geometry": {"type": "Point", "coordinates": []}}},
+            },
+            {
+                "metadata": {
+                    "name": "test_geometry_collection_LineString",
+                    "geometry_ref": {"type": {"LineString"}},
+                },
+                "features": {
+                    0: {"geometry": {"type": "LineString", "coordinates": []}}
+                },
+            },
+            {
+                "metadata": {
+                    "name": "test_geometry_collection_Polygon",
+                    "geometry_ref": {"type": {"Polygon"}},
+                },
+                "features": {0: {"geometry": {"type": "Polygon", "coordinates": []}}},
+            },
+        ),
+    },
+    6: {
+        "geolayer": geolayer_geometry_only_all_geometries_type,
+        "geometry_type_mapping": {
+            "Point": "Point",
+            "LineString": "LineString",
+            "Polygon": "Polygon",
+            "MultiPoint": "MultiPoint",
+            "MultiLineString": "LineString",
+            "MultiPolygon": "Polygon",
+            "GeometryCollection": "SPLIT_BY_GEOMETRY_TYPE",
+        },
+        "return_value": (
+            {
+                "metadata": {
+                    "name": "all_geometry_type_only_Point",
+                    "geometry_ref": {"type": {"Point"}, "crs": 4326},
+                },
+                "features": {
+                    0: {"geometry": {"type": "Point", "coordinates": [-115.81, 37.24]}},
+                    1: {"geometry": {"type": "Point", "coordinates": []}},
+                    2: {"geometry": {"type": "Point", "coordinates": [-115.81, 37.24]}},
+                    3: {"geometry": {"type": "Point", "coordinates": []}},
+                    4: {"geometry": {"type": "Point", "coordinates": []}},
+                },
+            },
+            {
+                "metadata": {
+                    "name": "all_geometry_type_only_LineString",
+                    "geometry_ref": {"type": {"LineString"}, "crs": 4326},
+                },
+                "features": {
+                    0: {
+                        "geometry": {
+                            "type": "LineString",
+                            "coordinates": [[8.919, 44.4074], [8.923, 44.4075]],
+                        }
+                    },
+                    1: {"geometry": {"type": "LineString", "coordinates": []}},
+                    2: {
+                        "geometry": {
+                            "type": "MultiLineString",
+                            "coordinates": [
+                                [[3.75, 9.25], [-130.95, 1.52]],
+                                [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]],
+                            ],
+                        }
+                    },
+                    3: {"geometry": {"type": "MultiLineString", "coordinates": []}},
+                    4: {
+                        "geometry": {
+                            "type": "LineString",
+                            "coordinates": [[8.919, 44.4074], [8.923, 44.4075]],
+                        }
+                    },
+                    5: {
+                        "geometry": {
+                            "type": "MultiLineString",
+                            "coordinates": [
+                                [[3.75, 9.25], [-130.95, 1.52]],
+                                [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]],
+                            ],
+                        }
+                    },
+                    6: {"geometry": {"type": "LineString", "coordinates": []}},
+                    7: {
+                        "geometry": {
+                            "type": "LineString",
+                            "coordinates": [[8.919, 44.4074], [8.923, 44.4075]],
+                        }
+                    },
+                    8: {
+                        "geometry": {
+                            "type": "MultiLineString",
+                            "coordinates": [
+                                [[3.75, 9.25], [-130.95, 1.52]],
+                                [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]],
+                            ],
+                        }
+                    },
+                },
+            },
+            {
+                "metadata": {
+                    "name": "all_geometry_type_only_Polygon",
+                    "geometry_ref": {"type": {"Polygon"}, "crs": 4326},
+                },
+                "features": {
+                    0: {
+                        "geometry": {
+                            "type": "Polygon",
+                            "coordinates": [
+                                [
+                                    [2.38, 57.322],
+                                    [23.194, -20.28],
+                                    [-120.43, 19.15],
+                                    [2.38, 57.322],
+                                ],
+                                [
+                                    [-5.21, 23.51],
+                                    [15.21, -10.81],
+                                    [-20.51, 1.51],
+                                    [-5.21, 23.51],
+                                ],
+                            ],
+                        }
+                    },
+                    1: {"geometry": {"type": "Polygon", "coordinates": []}},
+                    2: {
+                        "geometry": {
+                            "type": "MultiPolygon",
+                            "coordinates": [
+                                [
+                                    [
+                                        [3.78, 9.28],
+                                        [-130.91, 1.52],
+                                        [35.12, 72.234],
+                                        [3.78, 9.28],
+                                    ]
+                                ],
+                                [
+                                    [
+                                        [23.18, -34.29],
+                                        [-1.31, -4.61],
+                                        [3.41, 77.91],
+                                        [23.18, -34.29],
+                                    ]
+                                ],
+                            ],
+                        }
+                    },
+                    3: {"geometry": {"type": "MultiPolygon", "coordinates": []}},
+                    4: {
+                        "geometry": {
+                            "type": "Polygon",
+                            "coordinates": [
+                                [
+                                    [2.38, 57.322],
+                                    [23.194, -20.28],
+                                    [-120.43, 19.15],
+                                    [2.38, 57.322],
+                                ],
+                                [
+                                    [-5.21, 23.51],
+                                    [15.21, -10.81],
+                                    [-20.51, 1.51],
+                                    [-5.21, 23.51],
+                                ],
+                            ],
+                        }
+                    },
+                    5: {
+                        "geometry": {
+                            "type": "MultiPolygon",
+                            "coordinates": [
+                                [
+                                    [
+                                        [3.78, 9.28],
+                                        [-130.91, 1.52],
+                                        [35.12, 72.234],
+                                        [3.78, 9.28],
+                                    ]
+                                ],
+                                [
+                                    [
+                                        [23.18, -34.29],
+                                        [-1.31, -4.61],
+                                        [3.41, 77.91],
+                                        [23.18, -34.29],
+                                    ]
+                                ],
+                            ],
+                        }
+                    },
+                    6: {"geometry": {"type": "Polygon", "coordinates": []}},
+                    7: {
+                        "geometry": {
+                            "type": "Polygon",
+                            "coordinates": [
+                                [
+                                    [2.38, 57.322],
+                                    [23.194, -20.28],
+                                    [-120.43, 19.15],
+                                    [2.38, 57.322],
+                                ],
+                                [
+                                    [-5.21, 23.51],
+                                    [15.21, -10.81],
+                                    [-20.51, 1.51],
+                                    [-5.21, 23.51],
+                                ],
+                            ],
+                        }
+                    },
+                    8: {"geometry": {"type": "MultiPolygon", "coordinates": []}},
+                },
+            },
+            {
+                "metadata": {
+                    "name": "all_geometry_type_only_MultiPoint",
+                    "geometry_ref": {"type": {"MultiPoint"}, "crs": 4326},
+                },
+                "features": {
+                    0: {
+                        "geometry": {
+                            "type": "MultiPoint",
+                            "coordinates": [
+                                [-155.52, 19.61],
+                                [-156.22, 20.74],
+                                [-157.97, 21.46],
+                            ],
+                        }
+                    },
+                    1: {"geometry": {"type": "MultiPoint", "coordinates": []}},
+                    2: {
+                        "geometry": {
+                            "type": "MultiPoint",
+                            "coordinates": [
+                                [-155.52, 19.61],
+                                [-156.22, 20.74],
+                                [-157.97, 21.46],
+                            ],
+                        }
+                    },
+                    3: {"geometry": {"type": "MultiPoint", "coordinates": []}},
+                    4: {"geometry": {"type": "MultiPoint", "coordinates": []}},
+                },
+            },
+        ),
+    },
+    7: {
+        "geolayer": geolayer_idf_reseau_ferre,
+        "geometry_type_mapping": {
+            "Point": "Point",
+        },
+        "return_value": "LineString must be include in geometry_type_mapping"  # geometry_not_in_variable.format(geometry_type="LineString", variable_name="geometry_type_mapping")
+    },
+    8: {
+        "geolayer": feature_list_to_geolayer(
+            feature_list=[feature for i_feat, feature in geolayer_geometry_only_all_geometries_type['features'].items()],
+            geolayer_name="test_geometry_collection_bbox_extent",
+            bbox_extent=True,
+        ),
+        "geometry_type_mapping": {
+            "Point": "Point",
+            "LineString": "LineString",
+            "Polygon": "Polygon",
+            "MultiPoint": "MultiPoint",
+            "MultiLineString": "LineString",
+            "MultiPolygon": "Polygon",
+            "GeometryCollection": "SPLIT_BY_GEOMETRY_TYPE",
+        },
+        "return_value": ({'metadata': {'name': 'test_geometry_collection_bbox_extent_Point', 'geometry_ref': {'type': {'Point'}}, 'extent': (-115.81, 37.24, -115.81, 37.24)}, 'features': {0: {'geometry': {'type': 'Point', 'coordinates': [-115.81, 37.24], 'bbox': (-115.81, 37.24, -115.81, 37.24)}}, 1: {'geometry': {'type': 'Point', 'coordinates': []}}, 2: {'geometry': {'type': 'Point', 'coordinates': [-115.81, 37.24], 'bbox': (-115.81, 37.24, -115.81, 37.24)}}, 3: {'geometry': {'type': 'Point', 'coordinates': []}}, 4: {'geometry': {'type': 'Point', 'coordinates': []}}}}, {'metadata': {'name': 'test_geometry_collection_bbox_extent_LineString', 'geometry_ref': {'type': {'LineString'}}, 'extent': (-130.95, -34.25, 23.15, 77.95)}, 'features': {0: {'geometry': {'type': 'LineString', 'coordinates': [[8.919, 44.4074], [8.923, 44.4075]], 'bbox': (8.919, 44.4074, 8.923, 44.4075)}}, 1: {'geometry': {'type': 'LineString', 'coordinates': []}}, 2: {'geometry': {'type': 'MultiLineString', 'coordinates': [[[3.75, 9.25], [-130.95, 1.52]], [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]]], 'bbox': (-130.95, -34.25, 23.15, 77.95)}}, 3: {'geometry': {'type': 'MultiLineString', 'coordinates': []}}, 4: {'geometry': {'type': 'LineString', 'coordinates': [[8.919, 44.4074], [8.923, 44.4075]], 'bbox': (8.919, 44.4074, 8.923, 44.4075)}}, 5: {'geometry': {'type': 'MultiLineString', 'coordinates': [[[3.75, 9.25], [-130.95, 1.52]], [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]]], 'bbox': (-130.95, -34.25, 23.15, 77.95)}}, 6: {'geometry': {'type': 'LineString', 'coordinates': []}}, 7: {'geometry': {'type': 'LineString', 'coordinates': [[8.919, 44.4074], [8.923, 44.4075]], 'bbox': (8.919, 44.4074, 8.923, 44.4075)}}, 8: {'geometry': {'type': 'MultiLineString', 'coordinates': [[[3.75, 9.25], [-130.95, 1.52]], [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]]], 'bbox': (-130.95, -34.25, 23.15, 77.95)}}}}, {'metadata': {'name': 'test_geometry_collection_bbox_extent_Polygon', 'geometry_ref': {'type': {'Polygon'}}, 'extent': (-130.91, -34.29, 35.12, 77.91)}, 'features': {0: {'geometry': {'type': 'Polygon', 'coordinates': [[[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]], [[-5.21, 23.51], [15.21, -10.81], [-20.51, 1.51], [-5.21, 23.51]]], 'bbox': (-120.43, -20.28, 23.194, 57.322)}}, 1: {'geometry': {'type': 'Polygon', 'coordinates': []}}, 2: {'geometry': {'type': 'MultiPolygon', 'coordinates': [[[[3.78, 9.28], [-130.91, 1.52], [35.12, 72.234], [3.78, 9.28]]], [[[23.18, -34.29], [-1.31, -4.61], [3.41, 77.91], [23.18, -34.29]]]], 'bbox': (-130.91, -34.29, 35.12, 77.91)}}, 3: {'geometry': {'type': 'MultiPolygon', 'coordinates': []}}, 4: {'geometry': {'type': 'Polygon', 'coordinates': [[[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]], [[-5.21, 23.51], [15.21, -10.81], [-20.51, 1.51], [-5.21, 23.51]]], 'bbox': (-120.43, -20.28, 23.194, 57.322)}}, 5: {'geometry': {'type': 'MultiPolygon', 'coordinates': [[[[3.78, 9.28], [-130.91, 1.52], [35.12, 72.234], [3.78, 9.28]]], [[[23.18, -34.29], [-1.31, -4.61], [3.41, 77.91], [23.18, -34.29]]]], 'bbox': (-130.91, -34.29, 35.12, 77.91)}}, 6: {'geometry': {'type': 'Polygon', 'coordinates': []}}, 7: {'geometry': {'type': 'Polygon', 'coordinates': [[[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]], [[-5.21, 23.51], [15.21, -10.81], [-20.51, 1.51], [-5.21, 23.51]]], 'bbox': (-120.43, -20.28, 23.194, 57.322)}}, 8: {'geometry': {'type': 'MultiPolygon', 'coordinates': []}}}}, {'metadata': {'name': 'test_geometry_collection_bbox_extent_MultiPoint', 'geometry_ref': {'type': {'MultiPoint'}}, 'extent': (-157.97, 19.61, -155.52, 21.46)}, 'features': {0: {'geometry': {'type': 'MultiPoint', 'coordinates': [[-155.52, 19.61], [-156.22, 20.74], [-157.97, 21.46]], 'bbox': (-157.97, 19.61, -155.52, 21.46)}}, 1: {'geometry': {'type': 'MultiPoint', 'coordinates': []}}, 2: {'geometry': {'type': 'MultiPoint', 'coordinates': [[-155.52, 19.61], [-156.22, 20.74], [-157.97, 21.46]], 'bbox': (-157.97, 19.61, -155.52, 21.46)}}, 3: {'geometry': {'type': 'MultiPoint', 'coordinates': []}}, 4: {'geometry': {'type': 'MultiPoint', 'coordinates': []}}}}),
+    },
+    9: {
+        "geolayer": feature_list_data_and_geometry_serialized_geolayer,
+        "geometry_type_mapping": {
+            "Polygon": "Polygon",
+            "MultiPolygon": "MultiPolygon",
+        },
+        "return_value": ({'metadata': {'name': 'test_geometry_collection_bbox_extent_Point', 'geometry_ref': {'type': {'Point'}}, 'extent': (-115.81, 37.24, -115.81, 37.24)}, 'features': {0: {'geometry': {'type': 'Point', 'coordinates': [-115.81, 37.24], 'bbox': (-115.81, 37.24, -115.81, 37.24)}}, 1: {'geometry': {'type': 'Point', 'coordinates': []}}, 2: {'geometry': {'type': 'Point', 'coordinates': [-115.81, 37.24], 'bbox': (-115.81, 37.24, -115.81, 37.24)}}, 3: {'geometry': {'type': 'Point', 'coordinates': []}}, 4: {'geometry': {'type': 'Point', 'coordinates': []}}}}, {'metadata': {'name': 'test_geometry_collection_bbox_extent_LineString', 'geometry_ref': {'type': {'LineString'}}, 'extent': (-130.95, -34.25, 23.15, 77.95)}, 'features': {0: {'geometry': {'type': 'LineString', 'coordinates': [[8.919, 44.4074], [8.923, 44.4075]], 'bbox': (8.919, 44.4074, 8.923, 44.4075)}}, 1: {'geometry': {'type': 'LineString', 'coordinates': []}}, 2: {'geometry': {'type': 'MultiLineString', 'coordinates': [[[3.75, 9.25], [-130.95, 1.52]], [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]]], 'bbox': (-130.95, -34.25, 23.15, 77.95)}}, 3: {'geometry': {'type': 'MultiLineString', 'coordinates': []}}, 4: {'geometry': {'type': 'LineString', 'coordinates': [[8.919, 44.4074], [8.923, 44.4075]], 'bbox': (8.919, 44.4074, 8.923, 44.4075)}}, 5: {'geometry': {'type': 'MultiLineString', 'coordinates': [[[3.75, 9.25], [-130.95, 1.52]], [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]]], 'bbox': (-130.95, -34.25, 23.15, 77.95)}}, 6: {'geometry': {'type': 'LineString', 'coordinates': []}}, 7: {'geometry': {'type': 'LineString', 'coordinates': [[8.919, 44.4074], [8.923, 44.4075]], 'bbox': (8.919, 44.4074, 8.923, 44.4075)}}, 8: {'geometry': {'type': 'MultiLineString', 'coordinates': [[[3.75, 9.25], [-130.95, 1.52]], [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]]], 'bbox': (-130.95, -34.25, 23.15, 77.95)}}}}, {'metadata': {'name': 'test_geometry_collection_bbox_extent_Polygon', 'geometry_ref': {'type': {'Polygon'}}, 'extent': (-130.91, -34.29, 35.12, 77.91)}, 'features': {0: {'geometry': {'type': 'Polygon', 'coordinates': [[[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]], [[-5.21, 23.51], [15.21, -10.81], [-20.51, 1.51], [-5.21, 23.51]]], 'bbox': (-120.43, -20.28, 23.194, 57.322)}}, 1: {'geometry': {'type': 'Polygon', 'coordinates': []}}, 2: {'geometry': {'type': 'MultiPolygon', 'coordinates': [[[[3.78, 9.28], [-130.91, 1.52], [35.12, 72.234], [3.78, 9.28]]], [[[23.18, -34.29], [-1.31, -4.61], [3.41, 77.91], [23.18, -34.29]]]], 'bbox': (-130.91, -34.29, 35.12, 77.91)}}, 3: {'geometry': {'type': 'MultiPolygon', 'coordinates': []}}, 4: {'geometry': {'type': 'Polygon', 'coordinates': [[[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]], [[-5.21, 23.51], [15.21, -10.81], [-20.51, 1.51], [-5.21, 23.51]]], 'bbox': (-120.43, -20.28, 23.194, 57.322)}}, 5: {'geometry': {'type': 'MultiPolygon', 'coordinates': [[[[3.78, 9.28], [-130.91, 1.52], [35.12, 72.234], [3.78, 9.28]]], [[[23.18, -34.29], [-1.31, -4.61], [3.41, 77.91], [23.18, -34.29]]]], 'bbox': (-130.91, -34.29, 35.12, 77.91)}}, 6: {'geometry': {'type': 'Polygon', 'coordinates': []}}, 7: {'geometry': {'type': 'Polygon', 'coordinates': [[[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]], [[-5.21, 23.51], [15.21, -10.81], [-20.51, 1.51], [-5.21, 23.51]]], 'bbox': (-120.43, -20.28, 23.194, 57.322)}}, 8: {'geometry': {'type': 'MultiPolygon', 'coordinates': []}}}}, {'metadata': {'name': 'test_geometry_collection_bbox_extent_MultiPoint', 'geometry_ref': {'type': {'MultiPoint'}}, 'extent': (-157.97, 19.61, -155.52, 21.46)}, 'features': {0: {'geometry': {'type': 'MultiPoint', 'coordinates': [[-155.52, 19.61], [-156.22, 20.74], [-157.97, 21.46]], 'bbox': (-157.97, 19.61, -155.52, 21.46)}}, 1: {'geometry': {'type': 'MultiPoint', 'coordinates': []}}, 2: {'geometry': {'type': 'MultiPoint', 'coordinates': [[-155.52, 19.61], [-156.22, 20.74], [-157.97, 21.46]], 'bbox': (-157.97, 19.61, -155.52, 21.46)}}, 3: {'geometry': {'type': 'MultiPoint', 'coordinates': []}}, 4: {'geometry': {'type': 'MultiPoint', 'coordinates': []}}}}),
+    },
+}
 
 def test_all():
 
@@ -3159,6 +3839,20 @@ def test_all():
     # check_if_field_exists
     print(test_function(check_if_field_exists, check_if_field_exists_parameters))
 
+    # split_geolayer_by_geometry_type
+    print(
+        test_function(
+            split_geolayer_by_geometry_type, split_geolayer_by_geometry_type_parameters
+        )
+    )
+
 
 if __name__ == "__main__":
-    test_all()
+    # test_all()
+    print(list(split_geolayer_by_geometry_type(**{
+        "geolayer": feature_list_data_and_geometry_serialized_geolayer,
+        "geometry_type_mapping": {
+            "Polygon": "Polygon",
+            "MultiPolygon": "MultiPolygon",
+        },
+    })))

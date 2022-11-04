@@ -56,3 +56,7 @@ field_name_not_indexing = "field name : {field_name} not indexing the index type
 field_name_still_indexing = "{field_name} is still indexing"
 # date to str format
 date_format_error = "value must one/or a list of this key 'year' 'month' 'day'  'hour' 'second' 'microsecond'"
+
+# geometry type
+geometry_not_in_variable = "{geometry_type} must be include in {variable_name}"
+key_use_only_by_geometry = "{key} can only be used on {geometry_type} type"

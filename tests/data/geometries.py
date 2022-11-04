@@ -332,6 +332,7 @@ GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES_WKT = "GEOMETRYCOLLECTION (POINT EMPTY
 
 # "true" geometries
 POINT_paris = {"type": "Point", "coordinates": paris_4326}
+POINT_tokyo = {"type": "Point", "coordinates": tokyo_4326}
 
 # loire
 LINESTRING_loire = {

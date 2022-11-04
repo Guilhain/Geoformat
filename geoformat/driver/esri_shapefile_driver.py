@@ -31,7 +31,7 @@ from geoformat.conversion.metadata_conversion import (
     determine_width,
     get_field_name_list_ordered_by_i_field
 )
-from geoformat.manipulation.geolayer_manipulation import rename_field
+from geoformat.manipulation.geolayer_manipulation import rename_field, split_geolayer_by_geometry_type
 from geoformat.manipulation.metadata_manipulation import drop_field_that_not_exists_in_metadata
 
 from tests.data.geolayers import (
@@ -43,7 +43,6 @@ from tests.data.geolayers import (
 )
 from geoformat.geoprocessing.geoparameters.bbox import bbox_union
 from geoformat.conf.fields_variable import none_value_pattern
-from geoformat.manipulation.metadata_manipulation import rename_field_in_metadata
 
 shapefile_driver_function_dict = {
     "driver_formating": {
@@ -161,69 +160,6 @@ def _get_function(metadata_dict, locals_var=None):
     function = getattr(module, function_name)
 
     return function
-
-
-def _get_driver_geometry_type_matching_i_feat_and_geometry_type_filter(
-    geolayer, geometry_type_mapping
-):
-    driver_geometry_type_matching_i_feat = {}
-    driver_i_feat_geometry_to_filter = {}
-    # loop on each features
-    for i_feat, feature in geolayer["features"].items():
-        if feature.get("geometry"):
-            geometry = feature["geometry"]
-            geometry_type = geometry["type"]
-            group_geometry_key = geometry_type_mapping[geometry_type]
-            # put geometry(ies) in a list
-            if group_geometry_key == "SPLIT_BY_GEOMETRY_TYPE":
-                geometry_list = geometry["geometries"]
-
-            else:
-                geometry_list = [geometry]
-            # TODO driver_geometry_type_matching_i_feat must be like this :
-            #   { 'Point':  [i_feat: [i_geom, ... , i_geom_i]]  :
-            #   * if there is many i_geom then we have to duplicate feature
-            #   * if i_geom is at None we have to create an empty geometry (in case of empty GeometryCollection)
-            # loop on geometries
-            if geometry_list:
-                for i_geom, geometry_in_list in enumerate(geometry_list):
-                    geometry_in_list_type = geometry_in_list["type"]
-                    group_geometry_key_in_list = geometry_type_mapping[
-                        geometry_in_list_type
-                    ]
-                    # if driver_geometry_type_matching_i_feat.get(
-                    #     group_geometry_key_in_list
-                    # ):
-                    #     driver_geometry_type_matching_i_feat[
-                    #         group_geometry_key_in_list
-                    #     ].append(i_feat)
-                    # else:
-                    #     driver_geometry_type_matching_i_feat[
-                    #         group_geometry_key_in_list
-                    #     ] = [i_feat]
-
-                    i_feat_matching_geom = {
-                        "i_feat": i_feat,
-                        "i_geom": i_geom,
-                        "feature_geometry": geometry_in_list,
-                    }
-                    if driver_i_feat_geometry_to_filter.get(group_geometry_key_in_list):
-                        driver_i_feat_geometry_to_filter[
-                            group_geometry_key_in_list
-                        ].append(i_feat_matching_geom)
-                        # if i_feat in driver_i_feat_geometry_to_filter[group_geometry_key_in_list]:
-                        #     driver_i_feat_geometry_to_filter[group_geometry_key_in_list][i_feat].append(i_geom)
-                        # else:
-                        #     driver_i_feat_geometry_to_filter[group_geometry_key_in_list][i_feat] = [i_geom]
-                    else:
-                        driver_i_feat_geometry_to_filter[group_geometry_key_in_list] = [
-                            i_feat_matching_geom
-                        ]
-            # if no geometries
-            else:
-                pass
-
-    return driver_i_feat_geometry_to_filter
 
 
 def _format_coordinates_for_pyshp(geometry):
@@ -604,49 +540,6 @@ def write_layer(
                     create_layer.null()
 
 
-def split_geolayer_by_geometry_type(geolayer, geometry_type_mapping):
-    # TODO clean
-    # TODO what we do for EMPTY GeometryCollection
-
-    driver_i_feat_geometry_to_filter = _get_driver_geometry_type_matching_i_feat_and_geometry_type_filter(
-    geolayer=geolayer, geometry_type_mapping=geometry_type_mapping
-    )
-
-    # if not split
-    if len(driver_i_feat_geometry_to_filter) == 1:
-        yield geolayer
-
-    # we create a geolayer by geometry split
-    else:
-        for (
-            driver_geometry_type,
-            geolayer_i_feat_and_i_geom,
-        ) in driver_i_feat_geometry_to_filter.items():
-            # create geolayer
-            output_geolayer_metadata = copy.deepcopy(geolayer["metadata"])
-            output_geolayer_metadata["geometry_ref"]["type"] = {driver_geometry_type}
-            output_geolayer_metadata["name"] = (
-                output_geolayer_metadata["name"] + "_" + driver_geometry_type
-            )
-            output_geolayer = {"metadata": output_geolayer_metadata, "features": {}}
-            for i, i_feat_and_i_geom in enumerate(geolayer_i_feat_and_i_geom):
-                # initialize feature
-                feature = {}
-                i_feat = i_feat_and_i_geom["i_feat"]
-                feature_geometry = i_feat_and_i_geom["feature_geometry"]
-                if feature_geometry:
-                    feature["geometry"] = feature_geometry
-                # get attributes
-                feature_attributes = geolayer["features"][i_feat].get("attributes")
-                if feature_attributes:
-                    feature["attributes"] = feature_attributes
-
-                # put feature in geolayer
-                output_geolayer["features"][i] = feature
-
-            yield output_geolayer
-
-
 def geolayer_to_shapefile(
     geolayer,
     path,
@@ -1024,10 +917,9 @@ if __name__ == "__main__":
     geolayer_to_shapefile(geolayer, path=path_dir, encoding='utf8', overwrite=True)
 
 
-    # TODO check Geometry Collection geolayer OK what we do for empty geometries collection
     # [DONE] add all driver variables
     #     - TODO add test feature_serialize + bbox_filter + bbox_extent
-    # test function list :
+    # test function list (rename the others with _ before):
     # - determine_width
     # - rename_field_list and store it in module and use it in join module
     # - split_geolayer_by_geometry_type

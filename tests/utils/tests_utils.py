@@ -41,6 +41,17 @@ def print_errors(in_error):
         return False
 
 
+def _return_value(exec, param):
+    try:
+        if type(param) is dict:
+            result_value = exec(**param)
+        else:
+            result_value = exec(param)
+    except Exception as e:
+        result_value = e.__str__()
+
+    return result_value
+
 def test_function(function, test_parameters):
     in_error = []
     test_parameters_copy = copy.deepcopy(test_parameters)
@@ -48,17 +59,15 @@ def test_function(function, test_parameters):
         return_value = parameters['return_value']
         del parameters['return_value']
 
-        try:
-            result_value = function(**parameters)
-        except Exception as e:
-            result_value = e.__str__()
+        # execute function
+        result_value = _return_value(exec=function, param=parameters)
 
         # if return is a generator we transform it to tuple
         if isinstance(result_value, types.GeneratorType):
-            result_value = tuple(result_value)
+            result_value = _return_value(exec=tuple, param=result_value)
 
         elif isinstance(result_value, zip):
-            result_value = list(result_value)
+            result_value = _return_value(exec=list, param=result_value)
 
         # if return value is a path we just verify if file exists
         elif isinstance(return_value, pathlib.Path):

@@ -13,7 +13,8 @@ from tests.data.metadata import (
     metadata_fr_dept_population_geometry_right,
     metadata_geometry_only_all_geometries_type,
     metadata_geometry_2d,
-    metadata_geometry_3d
+    metadata_geometry_3d,
+    metadata_paris_tokyo,
 )
 
 from tests.data.fields_metadata import (
@@ -75,6 +76,8 @@ from tests.data.features import (
     feature_geometry_only_collection_with_empty_geometries,
     feature_geometry_2d,
     feature_geometry_3d,
+    feature_paris,
+    feature_tokyo,
 )
 
 from tests.data.geometries import (
@@ -281,12 +284,12 @@ geolayer_geometry_only_all_geometries_type = {
 
 geolayer_geometry_2d = {
     "metadata": metadata_geometry_2d,
-    "features": {0: feature_geometry_2d}
+    "features": {0: feature_geometry_2d},
 }
 
 geolayer_geometry_3d = {
     "metadata": metadata_geometry_3d,
-    "features": {0: feature_geometry_3d}
+    "features": {0: feature_geometry_3d},
 }
 
 geolayer_attributes_to_force_only_2 = {
@@ -115036,8 +115039,8 @@ geolayer_idf_reseau_ferre = {
             "shape_leng": {"type": "Real", "width": 0, "precision": 0, "index": 16},
         },
         "geometry_ref": {
-            "type": ["LineString", "MultiLineString"],
-            "crs": 'GEOGCS["WGS 84",DATUM["WGS_1984",SPHEROID["WGS 84",6378137,298.257223563,AUTHORITY["EPSG","7030"]],AUTHORITY["EPSG","6326"]],PRIMEM["Greenwich",0,AUTHORITY["EPSG","8901"]],UNIT["degree",0.0174532925199433,AUTHORITY["EPSG","9122"]],AXIS["Latitude",NORTH],AXIS["Longitude",EAST],AUTHORITY["EPSG","4326"]]',
+            "type": {"LineString", "MultiLineString"},
+            "crs": 4326,
             "extent": (
                 1.149003549412462,
                 47.95742785371423,
@@ -219678,5 +219681,14 @@ geolayer_idf_reseau_ferre = {
                 "shape_leng": 5803.08638244,
             },
         },
+    },
+}
+
+
+geolayer_paris_tokyo = {
+    "metadata": metadata_paris_tokyo,
+    "features": {
+        0: feature_paris,
+        1: feature_tokyo
     },
 }
