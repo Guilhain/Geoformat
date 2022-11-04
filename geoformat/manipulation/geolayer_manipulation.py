@@ -258,11 +258,10 @@ def _get_driver_geometry_type_matching_i_feat_and_geometry_type_filter(
     :return: dict described above
     """
     driver_i_feat_geometry_to_filter = {}
-    geolayer_serialize = geolayer['metadata'].get("serialize")
-
+    geolayer_serialize = geolayer['metadata'].get("feature_serialize")
     # loop on each features
     for i_feat, feature in geolayer["features"].items():
-        if geolayer_serialize:
+        if geolayer_serialize is True:
             feature = feature_deserialize(feature, bbox=False)
         if feature.get("geometry"):
             geometry = feature["geometry"]
@@ -376,6 +375,8 @@ def split_geolayer_by_geometry_type(
                 output_geolayer_metadata["name"] + "_" + driver_geometry_type
             )
             output_geolayer = {"metadata": output_geolayer_metadata, "features": {}}
+            output_geolayer_serialize = output_geolayer['metadata'].get("feature_serialize")
+
             for i, i_feat_and_i_geom in enumerate(geolayer_i_feat_and_i_geom):
                 # initialize feature
                 feature = {}
@@ -394,6 +395,8 @@ def split_geolayer_by_geometry_type(
                 if feature_attributes:
                     feature["attributes"] = feature_attributes
 
+                if output_geolayer_serialize is True:
+                    feature = feature_serialize(feature)
                 # put feature in geolayer
                 output_geolayer["features"][i] = feature
 
