@@ -11,7 +11,10 @@ from geoformat.conf.fields_variable import (
     field_metadata_precision_required
 )
 from geoformat.conf.format_data import value_to_iterable_value
-from geoformat.conf.path import path_to_file_path
+from geoformat.conf.path import (
+    verify_input_path_is_dir,
+    path_to_file_path
+)
 from geoformat.conf.error_messages import (
     geometry_type_does_not_allowed_in_geolayer,
     geometry_type_not_allowed,
@@ -28,7 +31,7 @@ from geoformat.manipulation.geolayer_manipulation import feature_list_to_geolaye
 from geoformat.conversion.fields_conversion import recast_field_value
 from geoformat.conversion.geometry_conversion import geometry_to_bbox
 from geoformat.conversion.metadata_conversion import (
-    determine_width,
+    from_field_scan_determine_field_width,
     get_field_name_list_ordered_by_i_field
 )
 from geoformat.manipulation.geolayer_manipulation import rename_field, split_geolayer_by_geometry_type
@@ -265,7 +268,7 @@ def check_fields_metadata(_geolayer, _driver_parameters):
                 field_in_list = False
                 if isinstance(recast_to_python_type, tuple):
                     field_in_list = True
-                field_name_width = determine_width(
+                field_name_width = from_field_scan_determine_field_width(
                     field_type=recast_to_python_type,
                     field_in_list=field_in_list,
                     field_width_str=field_name_scan_dict["field_width_str"],
@@ -545,8 +548,9 @@ def geolayer_to_shapefile(
     path,
     overwrite=False,
     encoding='utf8',
-    driver_parameters=shapefile_driver_function_dict,
 ):
+    # get shapefile driver dict
+    driver_parameters=shapefile_driver_function_dict
 
     # check fields metadata and identifies the fields that are to be recast
     output_field_recast_mapping = check_fields_metadata(
@@ -560,16 +564,19 @@ def geolayer_to_shapefile(
         _recast_field_mapping=output_field_recast_mapping,
     )
 
-    # chek geometry compatibility
+    # check geometry compatibility
     geometry_metadata = geolayer["metadata"].get("geometry_ref")
     geometry_mapping = driver_parameters["driver_formating"].get("geometry_mapping")
     if geometry_metadata and geometry_mapping:
-        geolayer_list = split_geolayer_by_geometry_type(
+        geolayer_list = list(split_geolayer_by_geometry_type(
             geolayer=geolayer, geometry_type_mapping=geometry_mapping
-        )
+        ))
     else:
         geolayer_list = [geolayer]
 
+    # we have multi geolayer to create then path must be a folder not a file
+    if len(geolayer_list) > 1:
+        verify_input_path_is_dir(path=path)
 
     for i_geolayer, _geolayer in enumerate(geolayer_list):
         if _geolayer['metadata'].get('geometry_ref'):
@@ -584,6 +591,7 @@ def geolayer_to_shapefile(
             overwrite=overwrite,
             add_extension=add_extension,
         )
+
         # write layer
         write_layer(
             _geolayer=_geolayer,
@@ -829,8 +837,6 @@ if __name__ == "__main__":
 
     path_dir = file_path_base("tests/geoformat/driver/test")
 
-    geolayer_to_shapefile(geolayer=geolayer_fr_dept_data_only, path=path_dir, overwrite=True)
-    geolayer = shapefile_to_geolayer(path="tests/geoformat/driver/test/FRANCE_DPT_GENERALIZE_LAMB93_ROUND_DATA_ONLY.dbf")
 
     geolayer_to_shapefile(geolayer=geolayer_attributes_only, path=path_dir, overwrite=True)
     geolayer = shapefile_to_geolayer(path="tests/geoformat/driver/test/attributes_only.dbf")
@@ -838,91 +844,94 @@ if __name__ == "__main__":
     print(geolayer['metadata'])
     geoformat.print_metadata_field_table(geolayer=geolayer)
     geoformat.print_features_data_table(geolayer=geolayer)
-
-
-
-    geolayer_to_shapefile(
-        geolayer=geolayer_geometry_only_all_geometries_type, path=path_dir, overwrite=True
-    )
-
-    geolayer_to_shapefile(
-        geolayer=geolayer_fr_dept_data_and_geometry_4326_precision_6, path=path_dir, overwrite=True
-    )
-    geolayer_fr_dept_data_and_geometry["metadata"]["name"] = "france_data_geometry"
-    geolayer_to_shapefile(
-        geolayer=geolayer_fr_dept_data_and_geometry,
-        path=path_dir,
-        overwrite=True,
-    )
-    geolayer_fr_dept_data_and_geometry["metadata"]["name"] = "france_data_geometry"
-    geolayer_to_shapefile(
-        geolayer=geolayer_fr_dept_data_and_geometry,
-        path=path_dir,
-        overwrite=True,
-    )
-
-    gare_geoalyer = shapefile_to_geolayer(
-        path='/home/guilhain/PycharmProjects/Geoformat/data/FRANCE_IGN/GARES_L93.shp',
-        bbox_extent=False,
-        encoding="iso-8859-15"
-    )
-    geolayer_to_shapefile(geolayer=gare_geoalyer, path=path_dir, overwrite=True)
-
-
-
-    # p = "/home/guilhain/PycharmProjects/Geoformat/data/FRANCE/COMMUNE_CARTO.shp"
-    p = '/home/guilhain/PycharmProjects/Geoformat/tests/geoformat/driver/test/attributes_only.shp'
-    p = '/home/guilhain/PycharmProjects/Geoformat/data/shp/attributes_only_bad_field_name.shp'
-    shapefile_to_geolayer(path=p)
-
-    p = '/home/guilhain/PycharmProjects/Geoformat/tests/geoformat/driver/test/attributes_only.shp'
-    shapefile_to_geolayer(path=p)
-
-    p = '/home/guilhain/PycharmProjects/Geoformat/tests/geoformat/driver/test/all_geometry_type_only_Polygon.shp'
-    shapefile_to_geolayer(path=p)
-
-    d = {'field_integer': {'name': 'field_integer', 'fieldType': 'N'}, 'field_integer_list': {'name': 'field_integer_list', 'fieldType': 'C'}, 'field_real': {'name': 'field_real', 'fieldType': 'N', 'size': 9, 'decimal': 5}, 'field_real_list': {'name': 'field_real_list', 'fieldType': 'C', 'size': 10, 'decimal': 5}, 'field_string': {'name': 'field_string', 'fieldType': 'C', 'size': 5}, 'field_string_list': {'name': 'field_string_list', 'fieldType': 'C', 'size': 8}, 'field_date': {'name': 'field_date', 'fieldType': 'D'}, 'field_time': {'name': 'field_time', 'fieldType': 'C'}, 'field_datetime': {'name': 'field_datetime', 'fieldType': 'C'}, 'field_binary': {'name': 'field_binary', 'fieldType': 'C'}, 'field_boolean': {'name': 'field_boolean', 'fieldType': 'L'}}
-    rename_field_list(field_name_list=d.keys(), max_field_name_char=10)
-
-    field_name_list = ['field_integer'] * 1001
-    rename_field_list(field_name_list=field_name_list, max_field_name_char=None)
-
-
-    try:
-        rename_field_list(field_name_list=field_name_list, max_field_name_char=3)
-    except Exception:
-        print('fail ok')
-
-    p = '/home/guilhain/PycharmProjects/Geoformat/data/FRANCE_IGN/GARES_L93.shp'
-    geolayer = shapefile_to_geolayer(
-        path=p,
-        field_name_filter=['code_uic', 'code_ligne', 'commune', 'departemen'],
-        encoding='iso-8859-15',
-        force_field_conversion=False,
-        rename_field_dict={'code_uic': 'id_uic', 'code_ligne': 'id_ligne', 'departemen': 'dpt'}
-    )
-
-    # #### for testing renaming with field conversion
-    geolayer = shapefile_to_geolayer(
-        path=p,
-        field_name_filter=['code_uic', 'code_ligne', 'commune', 'departemen'],
-        encoding='iso-8859-15',
-        force_field_conversion=True,
-        rename_field_dict={'code_uic': 'id_uic', 'code_ligne': 'id_ligne', 'departemen': 'dpt'}
-    )
-    import geoformat
-    print(geoformat.print_metadata_field_table(geolayer=geolayer))
-    print(geoformat.print_features_data_table(geolayer=geolayer, limit=10))
-    geolayer['metadata']['name'] = geolayer['metadata']['name'] + '_utf8'
-    geolayer_to_shapefile(geolayer, path=path_dir, encoding='utf8', overwrite=True)
+    #
+    # geolayer_to_shapefile(geolayer=geolayer_fr_dept_data_only, path=path_dir, overwrite=True)
+    # geolayer = shapefile_to_geolayer(path="tests/geoformat/driver/test/FRANCE_DPT_GENERALIZE_LAMB93_ROUND_DATA_ONLY.dbf")
+    #
+    #
+    #
+    # geolayer_to_shapefile(
+    #     geolayer=geolayer_geometry_only_all_geometries_type, path=path_dir, overwrite=True
+    # )
+    #
+    # geolayer_to_shapefile(
+    #     geolayer=geolayer_fr_dept_data_and_geometry_4326_precision_6, path=path_dir, overwrite=True
+    # )
+    # geolayer_fr_dept_data_and_geometry["metadata"]["name"] = "france_data_geometry"
+    # geolayer_to_shapefile(
+    #     geolayer=geolayer_fr_dept_data_and_geometry,
+    #     path=path_dir,
+    #     overwrite=True,
+    # )
+    # geolayer_fr_dept_data_and_geometry["metadata"]["name"] = "france_data_geometry"
+    # geolayer_to_shapefile(
+    #     geolayer=geolayer_fr_dept_data_and_geometry,
+    #     path=path_dir,
+    #     overwrite=True,
+    # )
+    #
+    # gare_geoalyer = shapefile_to_geolayer(
+    #     path='/home/guilhain/PycharmProjects/Geoformat/data/FRANCE_IGN/GARES_L93.shp',
+    #     bbox_extent=False,
+    #     encoding="iso-8859-15"
+    # )
+    # geolayer_to_shapefile(geolayer=gare_geoalyer, path=path_dir, overwrite=True)
+    #
+    #
+    #
+    # # p = "/home/guilhain/PycharmProjects/Geoformat/data/FRANCE/COMMUNE_CARTO.shp"
+    # p = '/home/guilhain/PycharmProjects/Geoformat/tests/geoformat/driver/test/attributes_only.shp'
+    # p = '/home/guilhain/PycharmProjects/Geoformat/data/shp/attributes_only_bad_field_name.shp'
+    # shapefile_to_geolayer(path=p)
+    #
+    # p = '/home/guilhain/PycharmProjects/Geoformat/tests/geoformat/driver/test/attributes_only.shp'
+    # shapefile_to_geolayer(path=p)
+    #
+    # p = '/home/guilhain/PycharmProjects/Geoformat/tests/geoformat/driver/test/all_geometry_type_only_Polygon.shp'
+    # shapefile_to_geolayer(path=p)
+    #
+    # d = {'field_integer': {'name': 'field_integer', 'fieldType': 'N'}, 'field_integer_list': {'name': 'field_integer_list', 'fieldType': 'C'}, 'field_real': {'name': 'field_real', 'fieldType': 'N', 'size': 9, 'decimal': 5}, 'field_real_list': {'name': 'field_real_list', 'fieldType': 'C', 'size': 10, 'decimal': 5}, 'field_string': {'name': 'field_string', 'fieldType': 'C', 'size': 5}, 'field_string_list': {'name': 'field_string_list', 'fieldType': 'C', 'size': 8}, 'field_date': {'name': 'field_date', 'fieldType': 'D'}, 'field_time': {'name': 'field_time', 'fieldType': 'C'}, 'field_datetime': {'name': 'field_datetime', 'fieldType': 'C'}, 'field_binary': {'name': 'field_binary', 'fieldType': 'C'}, 'field_boolean': {'name': 'field_boolean', 'fieldType': 'L'}}
+    # rename_field_list(field_name_list=d.keys(), max_field_name_char=10)
+    #
+    # field_name_list = ['field_integer'] * 1001
+    # rename_field_list(field_name_list=field_name_list, max_field_name_char=None)
+    #
+    #
+    # try:
+    #     rename_field_list(field_name_list=field_name_list, max_field_name_char=3)
+    # except Exception:
+    #     print('fail ok')
+    #
+    # p = '/home/guilhain/PycharmProjects/Geoformat/data/FRANCE_IGN/GARES_L93.shp'
+    # geolayer = shapefile_to_geolayer(
+    #     path=p,
+    #     field_name_filter=['code_uic', 'code_ligne', 'commune', 'departemen'],
+    #     encoding='iso-8859-15',
+    #     force_field_conversion=False,
+    #     rename_field_dict={'code_uic': 'id_uic', 'code_ligne': 'id_ligne', 'departemen': 'dpt'}
+    # )
+    #
+    # # #### for testing renaming with field conversion
+    # geolayer = shapefile_to_geolayer(
+    #     path=p,
+    #     field_name_filter=['code_uic', 'code_ligne', 'commune', 'departemen'],
+    #     encoding='iso-8859-15',
+    #     force_field_conversion=True,
+    #     rename_field_dict={'code_uic': 'id_uic', 'code_ligne': 'id_ligne', 'departemen': 'dpt'}
+    # )
+    # import geoformat
+    # print(geoformat.print_metadata_field_table(geolayer=geolayer))
+    # print(geoformat.print_features_data_table(geolayer=geolayer, limit=10))
+    # geolayer['metadata']['name'] = geolayer['metadata']['name'] + '_utf8'
+    # geolayer_to_shapefile(geolayer, path=path_dir, encoding='utf8', overwrite=True)
 
 
     # [DONE] add all driver variables
     #     - TODO add test feature_serialize + bbox_filter + bbox_extent
     # test function list (rename the others with _ before):
-    # - determine_width
+    # - from_field_scan_determine_field_width
     # - rename_field_list and store it in module and use it in join module
-    # - split_geolayer_by_geometry_type
+    # - DONE split_geolayer_by_geometry_type
     # - shapefile_to_geolayer
     # - geolayer_to_shapefile
 

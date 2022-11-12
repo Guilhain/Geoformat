@@ -6,8 +6,8 @@ from geoformat.conversion.metadata_conversion import (
     geometries_scan_to_geometries_metadata,
     fields_scan_to_fields_metadata,
     get_field_name_list_ordered_by_i_field,
+    from_field_scan_determine_field_width
 )
-from geoformat import reorder_metadata_field_index_after_field_drop
 
 from tests.data.fields_metadata import (
     geolayer_attributes_only_fields_metadata,
@@ -1597,7 +1597,7 @@ get_field_name_list_ordered_by_i_field_parameters = {
     },
     2: {
         "fields_metadata": {'commune': {'type': 'String', 'width': 254, 'index': 2}, 'id_uic': {'type': 'Real', 'width': 19, 'precision': 11, 'index': 0}, 'id_ligne': {'type': 'String', 'width': 254, 'index': 1}, 'dpt': {'type': 'String', 'width': 254, 'index': 3}},
-        "return_value": None
+        "return_value": ['id_uic', 'id_ligne', 'commune', 'dpt']
     }
 }
 
@@ -1628,11 +1628,4 @@ def test_all():
     )
 
 if __name__ == "__main__":
-    # test_all(
-    print(get_field_name_list_ordered_by_i_field(**{
-        "fields_metadata": {'commune': {'type': 'String', 'width': 254, 'index': 2},
-                            'id_uic': {'type': 'Real', 'width': 19, 'precision': 11, 'index': 0},
-                            'id_ligne': {'type': 'String', 'width': 254, 'index': 1},
-                            'dpt': {'type': 'String', 'width': 254, 'index': 3}},
-
-    }))
+    test_all()

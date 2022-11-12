@@ -36,7 +36,7 @@ file_path_base = Path(__file__).parent.parent.parent.parent.joinpath
 all_geometries_path = file_path_base(
     "tests/geoformat/driver/test/all_geometry_type_only.geojson"
 )
-geometry_only_path = file_path_base(
+fr_dpt_generalize = file_path_base(
     "tests/geoformat/driver/test/FRANCE_DPT_GENERALIZE_LAMB93_ROUND_GEOMETRY_ONLY.geojson"
 )
 geolayer_attributes_only_path = file_path_base(
@@ -64,10 +64,10 @@ geolayer_to_geojson_parameters = {
     },
     1: {
         "geolayer": geolayer_fr_dept_geometry_only,
-        "path": geometry_only_path,
+        "path": fr_dpt_generalize,
         "overwrite": True,
         "add_extension": True,
-        "return_value": geometry_only_path,
+        "return_value": fr_dpt_generalize,
     },
     2: {
         "geolayer": geolayer_attributes_only_without_none_value,
@@ -364,7 +364,7 @@ load_json_data_parameters = {
         ),
     },
     1: {
-        "path": geometry_only_path,
+        "path": fr_dpt_generalize,
         "return_value": (
             {
                 "type": "FeatureCollection",
@@ -18699,7 +18699,7 @@ geojson_to_geolayer_parameters = {
         "return_value": geolayer_geometry_only_all_geometries_type,
     },
     1: {
-        "path": geometry_only_path,
+        "path": fr_dpt_generalize,
         "field_name_filter": None,
         "geometry_type_filter": None,
         "bbox_extent": True,

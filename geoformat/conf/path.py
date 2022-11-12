@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from geoformat.conf.error_messages import path_not_valid, path_not_valid_file_exists_overwrite_is_false
+from geoformat.conf.error_messages import path_not_a_dir, path_not_a_file, path_not_valid, path_not_valid_file_exists_overwrite_is_false
 
 
 def add_extension_path(path, add_extension):
@@ -27,7 +27,20 @@ def verify_input_path_is_file(path):
     if p.is_file():
         return p
     else:
-        raise Exception(path_not_valid.format(path=path))
+        raise Exception(path_not_a_file.format(path=path))
+
+
+def verify_input_path_is_dir(path):
+    """
+    Transform str path to Path object from pathlib if given path exists and is a dir
+    :param path: str path or pathlib Path object
+    :return: Path object
+    """
+    p = Path(path)
+    if p.is_dir():
+        return p
+    else:
+        raise Exception(path_not_a_dir.format(path=path))
 
 
 def path_to_file_path(path, geolayer_name, overwrite=True, add_extension=None):
@@ -51,7 +64,8 @@ def path_to_file_path(path, geolayer_name, overwrite=True, add_extension=None):
         # chek if it's file
         elif p.is_file():
             file_path = p
-    # file or dir does not exists
+
+    # file or dir does not exist
     else:
         if p.parent.exists():
             file_path = p

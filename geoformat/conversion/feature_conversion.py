@@ -242,17 +242,17 @@ def return_if_value_is_time_date_or_datetime(value, try_to_force):
 
 
 def features_fields_type_scan(
-        geolayer_or_feature_list,
-        field_name_filter=None,
-        try_to_force_type=False,
-        fields_index=True,
-        none_value_pattern=none_value_pattern
+    geolayer_or_feature_list,
+    field_name_filter=None,
+    try_to_force_type=False,
+    fields_index=True,
+    none_value_pattern=none_value_pattern
 ):
     """
     Loop on each features on a geolayer or a list and deduce fields metadata from it.
 
     :param geolayer_or_feature_list: geolayer_or_feature_list: geolayer or features list to scan
-    :param field_name_filter: filter only on srecified field_name (can be a list)
+    :param field_name_filter: filter only on specified field_name (can be a list)
     :param try_to_force_type: option that can force the Type of value on geolayer or features list
     :param fields_index: if True add field index position on field_name contians in geolayer or features list
     :return: fields scan result

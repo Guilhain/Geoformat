@@ -12,6 +12,8 @@ key_parameter_invalid = "key : {key} not supported"
 
 # path
 path_not_valid = "path : {path} is not valid"
+path_not_a_dir = f"{path_not_valid}, it must be a directory"
+path_not_a_file = f"{path_not_valid}, it must be a file"
 path_not_valid_file_exists_overwrite_is_false = "path : {path} exists."
 
 # fields

@@ -28,7 +28,7 @@ def geometries_scan_to_geometries_metadata(
     return geometry_metadata
 
 
-def determine_width(
+def from_field_scan_determine_field_width(
     field_type,
     field_in_list,
     field_width_str=None,
@@ -37,14 +37,15 @@ def determine_width(
     max_width=None
 ):
     """
+    Determine the width of a field when you want to recast a field, with field scan information str/float/list.
 
-    :param field_type:
-    :param field_in_list:
-    :param field_width_str:
-    :param field_width_float:
-    :param field_width_list:
+    :param field_type: python field type wanted
+    :param field_in_list: True if field's value is in list False if not
+    :param field_width_str: result to field scan for field_width_str key
+    :param field_width_float: result to field scan for field_width_float key
+    :param field_width_list: result to field scan for field_width_list key
     :param max_width:
-    :return:
+    :return: with for
     """
     if field_type == str:
         field_width = field_width_str
@@ -52,13 +53,14 @@ def determine_width(
         if field_type is str and field_in_list is False:  # TODO bullshit
             if field_width_list > field_width_str:
                 field_width = field_width_list
+
     # get with and precision for float
     elif field_type == float:
         field_width = field_width_float
     else:
         field_width = None
 
-    if max_width and field_width > max_width:
+    if field_width and max_width and field_width > max_width:
         field_width = max_width
 
     return field_width

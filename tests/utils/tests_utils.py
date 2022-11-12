@@ -2,6 +2,7 @@ import copy
 import pathlib
 import types
 import warnings
+import shutil
 
 
 def test_dependencies():
@@ -52,34 +53,75 @@ def _return_value(exec, param):
 
     return result_value
 
+def _check_path(result_value, return_value):
+    if isinstance(return_value, tuple):
+        path_in_tuple = False
+        if return_value:
+            if isinstance(return_value[0], pathlib.Path):
+                path_in_tuple = True
+                result_value = []
+                for value in return_value:
+                    result_value.append(_check_path(result_value=result_value, return_value=value))
+                result_value = tuple(result_value)
+
+        # if tuple is not composed of path we skip this test
+        if path_in_tuple is False:
+            return result_value
+    else:
+        if return_value.is_file():
+            result_value = return_value
+        else:
+            result_value = f'file {return_value} not found'
+
+    return result_value
+
+def _get_result_value(function, parameters, return_value):
+    # execute function
+    result_value = _return_value(exec=function, param=parameters)
+
+    # if return is a generator we transform it to tuple
+    if isinstance(result_value, types.GeneratorType):
+        result_value = _return_value(exec=tuple, param=result_value)
+
+    elif isinstance(result_value, zip):
+        result_value = _return_value(exec=list, param=result_value)
+
+    # check path
+    # if return value is a path we just verify if file exists
+    elif isinstance(return_value, (pathlib.Path, tuple)):
+        result_value = _check_path(result_value=result_value, return_value=return_value)
+
+
+
+
+    if test_dependencies()['ogr']:
+        from osgeo import ogr
+        if isinstance(result_value, ogr.Geometry):
+            if result_value.Equals(return_value):
+                result_value = True
+                return_value = True
+
+    return result_value
+
 def test_function(function, test_parameters):
+
+
     in_error = []
     test_parameters_copy = copy.deepcopy(test_parameters)
     for id_parameters, parameters in test_parameters_copy.items():
         return_value = parameters['return_value']
         del parameters['return_value']
 
-        # execute function
-        result_value = _return_value(exec=function, param=parameters)
-
-        # if return is a generator we transform it to tuple
-        if isinstance(result_value, types.GeneratorType):
-            result_value = _return_value(exec=tuple, param=result_value)
-
-        elif isinstance(result_value, zip):
-            result_value = _return_value(exec=list, param=result_value)
-
-        # if return value is a path we just verify if file exists
-        elif isinstance(return_value, pathlib.Path):
-            if (return_value.is_file()):
-                result_value = return_value
-
+        result_value = _get_result_value(
+            function=function,
+            parameters=parameters,
+            return_value=return_value
+        )
+        # exception for ogr geometries
         if test_dependencies()['ogr']:
             from osgeo import ogr
-            if isinstance(result_value, ogr.Geometry):
-                if result_value.Equals(return_value):
-                    result_value = True
-                    return_value = True
+            if result_value is True:
+                return_value = True
 
         if result_value != return_value:
             in_error.append(
@@ -96,3 +138,16 @@ def test_function(function, test_parameters):
         sentence = '{function_name} OK'.format(function_name=function.__name__)
 
     return sentence
+
+
+def create_test_dir(file_path_base, test_dir_path):
+    # create test dir
+    dir_test_path = file_path_base(test_dir_path)
+    if not dir_test_path.exists():
+        dir_test_path.mkdir()
+
+    return dir_test_path
+
+
+def delete_test_dir(dir_test_path):
+    shutil.rmtree(path=dir_test_path)
