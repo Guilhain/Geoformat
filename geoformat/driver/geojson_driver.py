@@ -7,7 +7,7 @@ from geoformat.conf.geometry_variable import GEOFORMAT_GEOMETRY_TYPE
 from geoformat.conversion.feature_conversion import features_filter, feature_list_to_geolayer
 from geoformat.conversion.fields_conversion import recast_field_value
 
-from geoformat.conf.path import path_to_file_path, verify_input_path_is_file
+from geoformat.conf.path import path_to_file_path, verify_input_path_is_file, verify_input_path_is_http
 
 from geoformat.conversion.feature_conversion import feature_deserialize
 
@@ -137,8 +137,16 @@ def load_json_data(path):
     :return: json load to str (index 0) and name of geojson (index 1)
     """
     # verify that path exist
-    p = verify_input_path_is_file(path)
-
+    try:
+        p = verify_input_path_is_file(path)
+    except Exception as error_message:
+        error_message = Exception
+    print(error_message)
+    try:
+        p = verify_input_path_is_http(path)
+    except Exception as error_message:
+        error_message = Exception
+    print(error_message)
     # open file
     with open(path, 'r') as geojson_file:
         json_object = json.loads(geojson_file.read())

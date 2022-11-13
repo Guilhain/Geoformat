@@ -1,6 +1,16 @@
 from pathlib import Path
-
-from geoformat.conf.error_messages import path_not_valid, path_not_valid_file_exists_overwrite_is_false
+from urllib.parse import urlparse, urlunparse
+from urllib.request import urlopen, Request
+from urllib.error import HTTPError, URLError
+import tempfile
+import os
+import json
+from geoformat.conf.error_messages import (
+    path_not_valid,
+    path_not_valid_file_exists_overwrite_is_false,
+    http_path_not_valid,
+)
+import requests
 
 
 def add_extension_path(path, add_extension):
@@ -16,18 +26,49 @@ def add_extension_path(path, add_extension):
 
     return path
 
+def path_is_file(path):
+    p = Path(path)
+    is_file = False
+    if p.is_file():
+        is_file =  True
 
+    return is_file
 def verify_input_path_is_file(path):
     """
     Transform str path to Path object from pathlib if given path exists and is a file
     :param path: str path or pathlib Path object
     :return: Path object
     """
-    p = Path(path)
-    if p.is_file():
+
+    if path_is_file(path) is True:
+        p = Path(path)
         return p
     else:
         raise Exception(path_not_valid.format(path=path))
+
+
+def path_is_http(path, headers=None):
+
+    is_http = False
+    if path.startswith('http'):
+        req = Request(path, headers=headers)
+        try:
+            resp = urlopen(req)
+            resp_code = resp.code
+            if resp_code == 200:
+                is_http = True
+        except URLError:
+            resp_code = 404
+
+    return (is_http, resp_code)
+
+def verify_input_path_is_http(path, headers=None):
+
+    is_http, resp_code = path_is_http(path=path, headers=headers)
+    if is_http:
+        return path
+    else:
+        raise Exception(http_path_not_valid.format(path=path, code=resp_code))
 
 
 def path_to_file_path(path, geolayer_name, overwrite=True, add_extension=None):

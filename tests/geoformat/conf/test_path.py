@@ -5,10 +5,16 @@ from tests.utils.tests_utils import test_function
 from geoformat.conf.path import (
     add_extension_path,
     path_to_file_path,
-    verify_input_path_is_file
+    path_is_file,
+    verify_input_path_is_file,
+    path_is_http,
+    verify_input_path_is_http,
 )
 
-from geoformat.conf.error_messages import path_not_valid
+from geoformat.conf.error_messages import (
+    path_not_valid,
+    http_path_not_valid
+)
 
 add_extension_path_parameters = {
     0: {
@@ -28,6 +34,21 @@ add_extension_path_parameters = {
     }
 }
 
+path_is_file_parameters = {
+    0: {
+        "path": Path(__file__).parent.parent.parent.parent.joinpath('geoformat/conf/path.py'),
+        "return_value": True
+    },
+    1: {
+        "path":  Path(__file__).parent.parent.parent.parent.joinpath('geoformat/conf'),
+        "return_value": False
+    },
+    2: {
+        "path": Path(__file__).parent.parent.parent.parent.joinpath('geoformat/foo'),
+        "return_value": False
+    }
+}
+
 verify_input_path_is_file_parameters = {
     0: {
         "path": Path(__file__).parent.parent.parent.parent.joinpath('geoformat/conf/path.py'),
@@ -40,6 +61,52 @@ verify_input_path_is_file_parameters = {
     2: {
         "path": Path(__file__).parent.parent.parent.parent.joinpath('geoformat/foo'),
         "return_value": path_not_valid.format(path=Path(__file__).parent.parent.parent.parent.joinpath('geoformat/foo'))
+    }
+}
+
+path_is_http_parameters = {
+    0: {
+        "path": "https://france-geojson.gregoiredavid.fr/repo/regions.geojson",
+        "headers": None,
+        "return_value": (True, 200),
+    },
+    1: {
+        "path": "https://datahub.io/core/geo-countries/r/countries.geojson",
+        "headers": None,
+        "return_value": (True, 200),
+    },
+    2: {
+        "path": "https://france-geojson.gregoiredavid.fr/repo/toto.geojson",
+        "headers": None,
+        "return_value": (False, 404),
+    },
+    3: {
+        "path": "https://foo/bar",
+        "headers": None,
+        "return_value": (False, 404),
+    }
+}
+
+verify_input_path_is_http_parameters = {
+    0: {
+        "path": "https://france-geojson.gregoiredavid.fr/repo/regions.geojson",
+        "headers": None,
+        "return_value": "https://france-geojson.gregoiredavid.fr/repo/regions.geojson",
+    },
+    1: {
+        "path": "https://datahub.io/core/geo-countries/r/countries.geojson",
+        "headers": None,
+        "return_value": "https://datahub.io/core/geo-countries/r/countries.geojson",
+    },
+    3: {
+        "path": "https://france-geojson.gregoiredavid.fr/repo/toto.geojson",
+        "headers": None,
+        "return_value": http_path_not_valid.format(path="https://france-geojson.gregoiredavid.fr/repo/toto.geojson", code=404)
+    },
+    2: {
+        "path": "https://foo/bar",
+        "headers": None,
+        "return_value": http_path_not_valid.format(path="https://foo/bar", code=None),
     }
 }
 
@@ -94,8 +161,17 @@ def test_all():
     # add_extension_path
     print(test_function(add_extension_path, add_extension_path_parameters))
 
+    # path_is_file
+    print(test_function(path_is_file, path_is_file_parameters))
+
     # verify_input_path_is_file
     print(test_function(verify_input_path_is_file, verify_input_path_is_file_parameters))
+
+    # path_is_http
+    print(test_function(path_is_http, path_is_http_parameters))
+
+    # verify_input_path_is_http
+    print(test_function(verify_input_path_is_http, verify_input_path_is_http_parameters))
 
     # path_to_file_path
     print(test_function(path_to_file_path, path_to_file_path_parameters))

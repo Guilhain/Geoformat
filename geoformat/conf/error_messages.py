@@ -11,6 +11,7 @@ import_pyproj_error = import_lib_error.format(lib='pyproj')
 # path
 path_not_valid = "path : {path} is not valid"
 path_not_valid_file_exists_overwrite_is_false = "path : {path} exists."
+http_path_not_valid = "{path} not valid, code : {code}"
 
 # fields
 field_missing = "field : {field_name} does not exists."
