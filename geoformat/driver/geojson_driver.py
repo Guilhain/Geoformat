@@ -7,8 +7,14 @@ from geoformat.conf.geometry_variable import GEOFORMAT_GEOMETRY_TYPE
 from geoformat.conversion.feature_conversion import features_filter, feature_list_to_geolayer
 from geoformat.conversion.fields_conversion import recast_field_value
 
-from geoformat.conf.path import path_to_file_path, verify_input_path_is_file, verify_input_path_is_http
-
+from geoformat.conf.path import (
+    path_to_file_path,
+    verify_input_path_is_file,
+    verify_input_path_is_http,
+    path_is_file,
+    path_is_http,
+    open_http_path,
+)
 from geoformat.conversion.feature_conversion import feature_deserialize
 
 from geoformat.driver.common_driver import _get_recast_field_type_mapping
@@ -129,29 +135,27 @@ def geolayer_to_geojson(geolayer, path, overwrite=False, add_extension=False, in
         json.dump(obj=geojson_feature_collection, fp=geojson_file, indent=indent)
 
 
-def load_json_data(path):
+def load_json_data(path, headers=None):
     """
     Return a tuple that contain : json load to str (index 0) and name of geojson (index 1)
 
     :param path: json path
+    :param headers: for http request we can use optionally headers
     :return: json load to str (index 0) and name of geojson (index 1)
     """
-    # verify that path exist
-    try:
-        p = verify_input_path_is_file(path)
-    except Exception as error_message:
-        error_message = Exception
-    print(error_message)
-    try:
-        p = verify_input_path_is_http(path)
-    except Exception as error_message:
-        error_message = Exception
-    print(error_message)
-    # open file
-    with open(path, 'r') as geojson_file:
-        json_object = json.loads(geojson_file.read())
+    if path_is_file(path=path):
+        p = verify_input_path_is_file(path=path)
+        # open file
+        with open(p, 'r') as geojson_file:
+            json_object = json.loads(geojson_file.read())
+        json_name = p.stem
+    elif path_is_http(path=path, headers=headers):
+        p = verify_input_path_is_http(path=path, headers=headers)
+        http_req = open_http_path(path=p, headers=headers)
+        json_object = json.loads(http_req.read())
+        json_name = http_req.info().get_filename().replace('.json', "").replace('.geojson', '')
 
-    return json_object, p.stem
+    return json_object, json_name
 
 
 def json_object_to_feature_generator(
@@ -249,7 +253,8 @@ def geojson_to_geolayer(
     feature_limit=None,
     feature_offset=None,
     force_field_conversion=False,
-    crs=None
+    crs=None,
+    headers=None,
 ):
     """
     Convert geojson file to geolayer
@@ -274,7 +279,7 @@ def geojson_to_geolayer(
     bbox_filter = value_to_iterable_value(bbox_filter, output_iterable_type=tuple)
 
     # load data and get name
-    data_geojson_in_dict, name = load_json_data(path)
+    data_geojson_in_dict, name = load_json_data(path=path, headers=headers)
     if data_geojson_in_dict:
         # filter features
         features_list = from_geojson_get_features_list(

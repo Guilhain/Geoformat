@@ -120,7 +120,6 @@ verify_input_path_is_http_parameters = {
         "return_value": path_not_http.format(path=Path(__file__).parent.parent.parent.parent.joinpath('geoformat/conf/path.py'))
     },
 }
-# Path(__file__).parent.parent.parent.parent.joinpath('geoformat/conf/path.py')
 
 path_to_file_path_parameters = {
     0: {

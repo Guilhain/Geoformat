@@ -76,6 +76,20 @@ def path_is_http(path, headers=None):
 
     return is_http, resp_code
 
+def open_http_path(path, headers=None):
+    """
+    Open a http path and return response.
+
+    :param path:
+    :param headers:
+    :return: response of http request
+    """
+    if headers is None:
+        headers = {}
+    req = Request(path, headers=headers)
+    resp = urlopen(req)
+
+    return resp
 
 def verify_input_path_is_http(path, headers=None):
     """
