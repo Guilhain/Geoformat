@@ -1,16 +1,13 @@
 from pathlib import Path
-from urllib.parse import urlparse, urlunparse
 from urllib.request import urlopen, Request
-from urllib.error import HTTPError, URLError
-import tempfile
-import os
-import json
+from urllib.error import URLError
+
 from geoformat.conf.error_messages import (
     path_not_valid,
     path_not_valid_file_exists_overwrite_is_false,
-    http_path_not_valid,
+    path_http_not_valid,
+    path_not_http,
 )
-import requests
 
 
 def add_extension_path(path, add_extension):
@@ -26,18 +23,27 @@ def add_extension_path(path, add_extension):
 
     return path
 
+
 def path_is_file(path):
+    """
+    Test if given path is a file.
+
+    :param path: path to something
+    :return: True if path is a path / False if not.
+    """
     p = Path(path)
     is_file = False
     if p.is_file():
-        is_file =  True
+        is_file = True
 
     return is_file
+
+
 def verify_input_path_is_file(path):
     """
     Transform str path to Path object from pathlib if given path exists and is a file
     :param path: str path or pathlib Path object
-    :return: Path object
+    :return: Path object or error message if path isn't valid.
     """
 
     if path_is_file(path) is True:
@@ -48,9 +54,17 @@ def verify_input_path_is_file(path):
 
 
 def path_is_http(path, headers=None):
+    """
+    Test if given path is a http valid http link.
 
+    :param path: path to something
+    :return: True if path is a http path / False if not.
+    """
+    if headers is None:
+        headers = {}
     is_http = False
-    if path.startswith('http'):
+    resp_code = None
+    if str(path).startswith("http"):
         req = Request(path, headers=headers)
         try:
             resp = urlopen(req)
@@ -60,15 +74,25 @@ def path_is_http(path, headers=None):
         except URLError:
             resp_code = 404
 
-    return (is_http, resp_code)
+    return is_http, resp_code
+
 
 def verify_input_path_is_http(path, headers=None):
+    """
+    Take http path and test it validity. Return http path if it ok.
 
+    :param path: str path or pathlib Path object
+    :param headers: Optionally you can add headers of http parameters
+    :return: http path if it's ok then error message
+    """
     is_http, resp_code = path_is_http(path=path, headers=headers)
-    if is_http:
+    if is_http is True:
         return path
     else:
-        raise Exception(http_path_not_valid.format(path=path, code=resp_code))
+        if resp_code is None:
+            raise Exception(path_not_http.format(path=path))
+        else:
+            raise Exception(path_http_not_valid.format(path=path, code=resp_code))
 
 
 def path_to_file_path(path, geolayer_name, overwrite=True, add_extension=None):
@@ -92,7 +116,7 @@ def path_to_file_path(path, geolayer_name, overwrite=True, add_extension=None):
         # chek if it's file
         elif p.is_file():
             file_path = p
-    # file or dir does not exists
+    # file or dir does not exist
     else:
         if p.parent.exists():
             file_path = p
@@ -104,6 +128,8 @@ def path_to_file_path(path, geolayer_name, overwrite=True, add_extension=None):
 
     # check overwrite
     if file_path.exists() and overwrite is False:
-        raise Exception(path_not_valid_file_exists_overwrite_is_false.format(path=file_path))
+        raise Exception(
+            path_not_valid_file_exists_overwrite_is_false.format(path=file_path)
+        )
 
     return file_path
