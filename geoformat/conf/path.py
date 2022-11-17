@@ -57,7 +57,8 @@ def path_is_http(path, headers=None):
     """
     Test if given path is a http valid http link.
 
-    :param path: path to something
+    :param path: path to something.
+    :param headers: optionally you can add headers of http parameters
     :return: True if path is a http path / False if not.
     """
     if headers is None:
@@ -80,8 +81,8 @@ def open_http_path(path, headers=None):
     """
     Open a http path and return response.
 
-    :param path:
-    :param headers:
+    :param path: http path
+    :param headers: optionally you can add headers of http parameters.
     :return: response of http request
     """
     if headers is None:

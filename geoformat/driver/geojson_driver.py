@@ -270,6 +270,7 @@ def geojson_to_geolayer(
     :param force_field_conversion:  True if you want to force value in field (can change field type) / False if you want
            to deduce field type without forcing field type.
     :param crs: epsg code for coordinates reference system.
+    :param headers:
     :return geolayer: geolayer
     """
 
