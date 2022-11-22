@@ -9,6 +9,7 @@ from geoformat.conf.path import (
     verify_input_path_is_file,
     path_is_http,
     verify_input_path_is_http,
+    open_http_path
 )
 
 from geoformat.conf.error_messages import (
@@ -16,6 +17,9 @@ from geoformat.conf.error_messages import (
     path_http_not_valid,
     path_not_http
 )
+
+from urllib.error import URLError
+from http.client import HTTPResponse
 
 add_extension_path_parameters = {
     0: {
@@ -63,6 +67,19 @@ verify_input_path_is_file_parameters = {
         "path": Path(__file__).parent.parent.parent.parent.joinpath('geoformat/foo'),
         "return_value": path_not_valid.format(path=Path(__file__).parent.parent.parent.parent.joinpath('geoformat/foo'))
     }
+}
+
+open_http_path_parameters = {
+    0: {
+        "path": "https://foo/bar",
+        "headers": None,
+        "return_value": "<urlopen error [Errno -2] Name or service not known>"
+    },
+    1: {
+        "path": "https://france-geojson.gregoiredavid.fr/repo/regions.geojson",
+        "headers": None,
+        "return_value": HTTPResponse
+    },
 }
 
 path_is_http_parameters = {
@@ -177,6 +194,9 @@ def test_all():
 
     # verify_input_path_is_file
     print(test_function(verify_input_path_is_file, verify_input_path_is_file_parameters))
+
+    # open_http_path
+    print(test_function(open_http_path, open_http_path_parameters))
 
     # path_is_http
     print(test_function(path_is_http, path_is_http_parameters))

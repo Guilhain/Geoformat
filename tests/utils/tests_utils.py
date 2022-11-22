@@ -2,7 +2,7 @@ import copy
 import pathlib
 import types
 import warnings
-
+import inspect
 
 def test_dependencies():
 
@@ -52,6 +52,11 @@ def test_function(function, test_parameters):
             result_value = function(**parameters)
         except Exception as e:
             result_value = e.__str__()
+
+        # test return class object
+        if inspect.isclass(return_value):
+            if isinstance(result_value, return_value):
+                result_value = return_value
 
         # if return is a generator we transform it to tuple
         if isinstance(result_value, types.GeneratorType):
