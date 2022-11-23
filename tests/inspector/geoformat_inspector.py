@@ -12,6 +12,7 @@ class GeoformatInspector:
         "geoformat/conf/error_messages.py",
         "geoformat/conf/fields_variable.py",
         "geoformat/conf/geometry_variable.py",
+        "geoformat/conf/geoformat_var.py",
         "geoformat/conf/proj_var.py",
         "geoformat/conf/timer.py",
         "geoformat/db/db_request.py",
@@ -35,7 +36,6 @@ class GeoformatInspector:
         "add_extension_path",
         "path_to_file_path",
         "pairwise",
-        # "urlopen",
     }
 
     duplicate_function_exception = {"test_all"}
