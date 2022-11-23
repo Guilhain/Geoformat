@@ -64,7 +64,7 @@ def load_data(path, encoding='utf8', headers=None, extension=None):
         fp.write(http_req_str)
         file_name = http_req.info().get_filename()
         # delete extension from name
-        if extension:
+        if extension and file_name:
             for ext in extension:
                 file_name.replace(ext, "")
 

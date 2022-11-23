@@ -3,7 +3,10 @@ import json
 
 from geoformat.conf.error_messages import geometry_format_not_exists
 from geoformat.conf.fields_variable import geoformat_field_type_to_csv_field_type
-from geoformat.conf.path import path_to_file_path, verify_input_path_is_file
+from geoformat.conf.fields_variable import none_value_pattern
+from geoformat.conf.geoformat_var import GEOLAYER_DEFAULT_NAME
+from geoformat.conf.path import path_to_file_path
+from geoformat.conversion.feature_conversion import feature_filter
 from geoformat.conversion.feature_conversion import feature_list_to_geolayer
 from geoformat.conversion.fields_conversion import recast_field_value
 from geoformat.conversion.geometry_conversion import (
@@ -15,13 +18,7 @@ from geoformat.conversion.geometry_conversion import (
 from geoformat.conversion.metadata_conversion import (
     get_field_name_list_ordered_by_i_field,
 )
-
-from geoformat.conversion.feature_conversion import feature_filter
-
 from geoformat.driver.common_driver import _get_recast_field_type_mapping
-
-from geoformat.conf.fields_variable import none_value_pattern
-
 from geoformat.driver.common_driver import load_data
 
 
@@ -138,7 +135,7 @@ def csv_to_geolayer(
 
     # with open(p, "r", encoding=encoding) as csv_file:
     csv_file, csv_name = load_data(path=path, encoding=encoding, headers=headers, extension=['.txt', '.csv'])
-    geolayer_name = geolayer_name or csv_name
+    geolayer_name = geolayer_name or csv_name or GEOLAYER_DEFAULT_NAME
     with open(csv_file.name, 'r') as csv_data:
         raw_feature_list = csv.reader(csv_data, delimiter=delimiter)
         raw_feature_list = list(
