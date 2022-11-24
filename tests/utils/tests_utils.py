@@ -2,8 +2,7 @@ import copy
 import pathlib
 import types
 import warnings
-import shutil
-
+import inspect
 
 def test_dependencies():
 
@@ -79,6 +78,11 @@ def _get_result_value(function, parameters, return_value):
     # execute function
     result_value = _return_value(exec=function, param=parameters)
 
+    # test return class object
+    if inspect.isclass(return_value):
+        if isinstance(result_value, return_value):
+            result_value = return_value
+
     # if return is a generator we transform it to tuple
     if isinstance(result_value, types.GeneratorType):
         result_value = _return_value(exec=tuple, param=result_value)
@@ -87,19 +91,18 @@ def _get_result_value(function, parameters, return_value):
         result_value = _return_value(exec=list, param=result_value)
 
     # check path
-    # if return value is a path we just verify if file exists
-    elif isinstance(return_value, (pathlib.Path, tuple)):
+    # # if return value is a path we just verify if file exists
+    # elif isinstance(return_value, (pathlib.Path, tuple)):
         result_value = _check_path(result_value=result_value, return_value=return_value)
-
-
-
-
+    # if return value is a path we just verify if file exists
+    elif isinstance(return_value, pathlib.Path):
+        if (return_value.is_file()):
+            result_value = return_value
     if test_dependencies()['ogr']:
         from osgeo import ogr
         if isinstance(result_value, ogr.Geometry):
             if result_value.Equals(return_value):
                 result_value = True
-                return_value = True
 
     return result_value
 
