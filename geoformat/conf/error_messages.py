@@ -7,14 +7,14 @@ import_lib_error = "cannot run this function ! {lib} library not installed"
 import_ogr_error = import_lib_error.format(lib='Python-gdal')
 import_psycopg2_error = import_lib_error.format(lib='psycopg2')
 import_pyproj_error = import_lib_error.format(lib='pyproj')
-key_parameter_invalid = "key : {key} not supported"
-
 
 # path
 path_not_valid = "path : {path} is not valid"
 path_not_a_dir = f"{path_not_valid}, it must be a directory"
 path_not_a_file = f"{path_not_valid}, it must be a file"
 path_not_valid_file_exists_overwrite_is_false = "path : {path} exists."
+path_http_not_valid = "{path} not valid, code : {code}"
+path_not_http = "{path} is not http path"
 
 # fields
 field_missing = "field : {field_name} does not exists."
