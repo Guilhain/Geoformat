@@ -3,7 +3,10 @@ import json
 
 from geoformat.conf.error_messages import geometry_format_not_exists
 from geoformat.conf.fields_variable import geoformat_field_type_to_csv_field_type
-from geoformat.conf.path import path_to_file_path, verify_input_path_is_file
+from geoformat.conf.fields_variable import none_value_pattern
+from geoformat.conf.geoformat_var import GEOLAYER_DEFAULT_NAME
+from geoformat.conf.path import path_to_file_path
+from geoformat.conversion.feature_conversion import feature_filter
 from geoformat.manipulation.geolayer_manipulation import feature_list_to_geolayer
 from geoformat.conversion.fields_conversion import recast_field_value
 from geoformat.conversion.geometry_conversion import (
@@ -15,12 +18,8 @@ from geoformat.conversion.geometry_conversion import (
 from geoformat.conversion.metadata_conversion import (
     get_field_name_list_ordered_by_i_field,
 )
-
-from geoformat.conversion.feature_conversion import feature_filter
-
 from geoformat.driver.common_driver import _get_recast_field_type_mapping
-
-from geoformat.conf.fields_variable import none_value_pattern
+from geoformat.driver.common_driver import load_data
 
 
 def _from_csv_get_features_list(
@@ -100,7 +99,7 @@ def csv_to_geolayer(
     field_name_filter=None,
     force_field_conversion=False,
     serialize=False,
-    encoding=None,
+    encoding="utf8",
     geometry_field=False,
     geometry_field_name=None,
     geometry_type_filter=None,
@@ -108,6 +107,7 @@ def csv_to_geolayer(
     crs="",
     bbox_extent= False,
     bbox_filter= None,
+    headers=None
 ):
     """
     From csv file get a geolayer.
@@ -124,19 +124,20 @@ def csv_to_geolayer(
     :param geometry_field_name: field's name that contain geometry
     :param geometry_format: geometry format (WKT / WKB or GEOJSON)
     :param encoding: string encoding default utf8
+    :param headers: optionally you can add headers of http parameters
 
     :return: geolayer
     """
-    # verify that path exist
-    p = verify_input_path_is_file(path)
-    geolayer_name = geolayer_name or p.stem
 
     # update none_value_pattern variable
     if null_string is not None:
         none_value_pattern.update([null_string])
 
-    with open(p, "r", encoding=encoding) as csv_file:
-        raw_feature_list = csv.reader(csv_file, delimiter=delimiter)
+    # with open(p, "r", encoding=encoding) as csv_file:
+    csv_file, csv_name = load_data(path=path, encoding=encoding, headers=headers, extension=['.txt', '.csv'])
+    geolayer_name = geolayer_name or csv_name or GEOLAYER_DEFAULT_NAME
+    with open(csv_file.name, 'r') as csv_data:
+        raw_feature_list = csv.reader(csv_data, delimiter=delimiter)
         raw_feature_list = list(
             _from_csv_get_features_list(
                 csv_reader=raw_feature_list,
@@ -151,7 +152,6 @@ def csv_to_geolayer(
                 bbox=bbox_extent
             )
         )
-
         geolayer = feature_list_to_geolayer(
             feature_list=raw_feature_list,
             geolayer_name=geolayer_name,
@@ -162,7 +162,7 @@ def csv_to_geolayer(
             none_value_pattern=none_value_pattern,
         )
 
-        return geolayer
+    return geolayer
 
 
 def geoformat_feature_to_csv_feature(
