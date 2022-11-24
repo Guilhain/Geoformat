@@ -153,7 +153,7 @@ geolayer_to_csv_parameters = {
         "write_geometry": True,
         "geometry_format": "WKT",
         "geometry_field_name": "geom",
-        "encoding": None,
+        "encoding": "utf8",
         "return_value": geolayer_attributes_only_path
     },
     1: {
@@ -168,7 +168,7 @@ geolayer_to_csv_parameters = {
         "write_geometry": True,
         "geometry_format": "WKT",
         "geometry_field_name": "geom",
-        "encoding": None,
+        "encoding": "utf8",
         "return_value": geolayer_attributes_to_force_only_forced_path
     },
     2: {
@@ -183,7 +183,7 @@ geolayer_to_csv_parameters = {
         "write_geometry": True,
         "geometry_format": "WKT",
         "geometry_field_name": "geom",
-        "encoding": None,
+        "encoding": "utf8",
         "return_value": geolayer_fr_dept_data_only_path
     },
     3: {
@@ -198,7 +198,7 @@ geolayer_to_csv_parameters = {
         "write_geometry": True,
         "geometry_format": "WKT",
         "geometry_field_name": "geom",
-        "encoding": None,
+        "encoding": "utf8",
         "return_value": geolayer_fr_dept_geometry_only_path
     },
     4: {
@@ -213,7 +213,7 @@ geolayer_to_csv_parameters = {
         "write_geometry": True,
         "geometry_format": "WKT",
         "geometry_field_name": "geom",
-        "encoding": None,
+        "encoding": "utf8",
         "return_value": geolayer_fr_dept_data_and_geometry_path
     },
     5: {
@@ -228,7 +228,7 @@ geolayer_to_csv_parameters = {
         "write_geometry": True,
         "geometry_format": "WKT",
         "geometry_field_name": "geom",
-        "encoding": None,
+        "encoding": "utf8",
         "return_value": geolayer_paris_velib_path
     },
     6: {
@@ -243,7 +243,7 @@ geolayer_to_csv_parameters = {
         "write_geometry": True,
         "geometry_format": "WKT",
         "geometry_field_name": "geom",
-        "encoding": None,
+        "encoding": "utf8",
         "return_value": geolayer_paris_velib_str_path
     },
     7: {
@@ -258,7 +258,7 @@ geolayer_to_csv_parameters = {
         "write_geometry": True,
         "geometry_format": "WKT",
         "geometry_field_name": "geom",
-        "encoding": None,
+        "encoding": "utf8",
         "return_value": paris_velib_str_no_header_path
     },
 }
@@ -276,7 +276,7 @@ csv_to_geolayer_parameters = {
         "geometry_field": False,
         "geometry_field_name": None,
         "geometry_format": "WKT",
-        "encoding": None,
+        "encoding": "utf8",
         "return_value": geolayer_attributes_only_without_none_value
     },
     1: {
@@ -291,7 +291,7 @@ csv_to_geolayer_parameters = {
         "geometry_field": False,
         "geometry_field_name": None,
         "geometry_format": "WKT",
-        "encoding": None,
+        "encoding": "utf8",
         "return_value": geolayer_attributes_to_force_only_forced
     },
     2: {
@@ -305,7 +305,7 @@ csv_to_geolayer_parameters = {
         "geometry_field": False,
         "geometry_field_name": None,
         "geometry_format": "WKT",
-        "encoding": None,
+        "encoding": "utf8",
         "return_value": geolayer_fr_dept_data_only
     },
     3: {
@@ -321,7 +321,7 @@ csv_to_geolayer_parameters = {
         "geometry_format": "WKT",
         "crs": 2154,
         "bbox_extent": True,
-        "encoding": None,
+        "encoding": "utf8",
         "return_value": geolayer_fr_dept_geometry_only
     },
     4: {
@@ -337,7 +337,7 @@ csv_to_geolayer_parameters = {
         "geometry_format": "WKT",
         "crs": 2154,
         "bbox_extent": False,
-        "encoding": None,
+        "encoding": "utf8",
         "return_value": geolayer_fr_dept_data_and_geometry
     },
     5: {
@@ -351,7 +351,7 @@ csv_to_geolayer_parameters = {
         "geometry_field": False,
         "geometry_field_name": None,
         "geometry_format": "WKT",
-        "encoding": None,
+        "encoding": "utf8",
         "return_value": geolayer_paris_velib
     },
     6: {
@@ -364,7 +364,7 @@ csv_to_geolayer_parameters = {
         "geometry_field": False,
         "geometry_field_name": None,
         "geometry_format": "WKT",
-        "encoding": None,
+        "encoding": "utf8",
         "return_value": geolayer_paris_velib_str
     },
     7: {
@@ -378,8 +378,22 @@ csv_to_geolayer_parameters = {
         "geometry_field": False,
         "geometry_field_name": None,
         "geometry_format": "WKT",
-        "encoding": None,
+        "encoding": "utf8",
         "return_value": geolayer_paris_velib_str_no_header
+    },
+    8: {
+        "path": "https://framagit.org/Guilhain/Geoformat/-/raw/master/data/csv/velib-disponibilite-en-temps-reel.csv?inline=false",
+        "geolayer_name": "geolayer_paris_velib",
+        "delimiter": ';',
+        "header": True,
+        "field_name_filter": None,
+        "force_field_conversion": True,
+        "serialize": False,
+        "geometry_field": False,
+        "geometry_field_name": None,
+        "geometry_format": "WKT",
+        "encoding": "utf8",
+        "return_value": geolayer_paris_velib
     },
 }
 
