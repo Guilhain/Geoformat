@@ -1,4 +1,3 @@
-import types
 from pathlib import Path
 import inspect
 import importlib.util
@@ -12,6 +11,7 @@ class GeoformatInspector:
         "geoformat/conf/error_messages.py",
         "geoformat/conf/fields_variable.py",
         "geoformat/conf/geometry_variable.py",
+        "geoformat/conf/geoformat_var.py",
         "geoformat/conf/proj_var.py",
         "geoformat/conf/timer.py",
         "geoformat/db/db_request.py",
@@ -28,6 +28,10 @@ class GeoformatInspector:
     function_not_in_init = {
         "value_to_iterable_value",
         "verify_input_path_is_file",
+        "verify_input_path_is_http",
+        "path_is_file",
+        "path_is_http",
+        "open_http_path",
         "add_extension_path",
         "path_to_file_path",
         "pairwise",
@@ -132,12 +136,16 @@ class GeoformatInspector:
             if self.is_module_function(mod, func)
         ]
 
-    def from_path_get_function_in_it(self, path):
+    def from_path_get_function_in_it(self, path, exclude_underscore_func=False):
 
         module = self.get_module(py_path=path)
         if module:
             for function_name in self.module_list_functions(mod=module):
-                yield function_name
+                if exclude_underscore_func is True:
+                    if not function_name.startswith("_"):
+                        yield function_name
+                else:
+                    yield function_name
 
     def get_geoformat_py_file_path(self):
 
@@ -157,7 +165,7 @@ class GeoformatInspector:
                     yield relative_path_to_py_path_from_root_path
 
     def get_geoformat_functions(self):
-
+        """scan all py file in geoformat and return functions in it"""
         geoformat_function_to_test_set = set()
         for (
             relative_path_to_py_path_from_root_path
@@ -171,10 +179,8 @@ class GeoformatInspector:
                     relative_py_path.parts
                 ).replace(".py", "")
                 geoformat_function_to_test_set.update(
-                    self.get_objects_in_geoformat_module(
-                        geoformat_module_import_path=relative_geoformat_lib_py_path_str_for_import,
-                        from_list=["object"],
-                        object_type=types.FunctionType,
+                    self.from_path_get_function_in_it(path=relative_geoformat_lib_py_path_str_for_import,
+                                                      exclude_underscore_func=True
                     )
                 )
 
@@ -314,15 +320,19 @@ class GeoformatInspector:
 
             missing_by_path_order_dict = {}
             for missing_function in missing_function_set:
-                missing_function_py_path = self.function_path_dict[missing_function]
-                if missing_function_py_path in missing_by_path_order_dict:
-                    missing_by_path_order_dict[missing_function_py_path].append(
-                        missing_function
-                    )
+                missing_function_py_path = self.function_path_dict.get(missing_function)
+                if missing_function_py_path:
+                    if missing_function_py_path in missing_by_path_order_dict:
+                        missing_by_path_order_dict[missing_function_py_path].append(
+                            missing_function
+                        )
+                    else:
+                        missing_by_path_order_dict[missing_function_py_path] = [
+                            missing_function
+                        ]
                 else:
-                    missing_by_path_order_dict[missing_function_py_path] = [
-                        missing_function
-                    ]
+                    raise Exception(f"function : {missing_function} not exists in self.function_path_dict variable. May"
+                                    f" be this function must be put in self.function_not_in_init variable.")
 
             # print error
             if missing_by_path_order_dict:
