@@ -84,6 +84,7 @@ def _get_result_value(function, parameters, return_value):
     # execute function
     result_value = _return_value(exec=function, param=parameters)
 
+    # if result_value is different than return_value we check specific cases
     if result_value != return_value:
         # test return class object
         if inspect.isclass(return_value):
