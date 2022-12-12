@@ -17,8 +17,6 @@ from geoformat.conf.error_messages import (
     path_http_not_valid,
     path_not_http
 )
-
-from urllib.error import URLError
 from http.client import HTTPResponse
 
 add_extension_path_parameters = {

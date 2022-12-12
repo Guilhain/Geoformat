@@ -56,12 +56,18 @@ def _check_path(result_value, return_value):
     if isinstance(return_value, tuple):
         path_in_tuple = False
         if return_value:
+
             if isinstance(return_value[0], pathlib.Path):
-                path_in_tuple = True
-                result_value = []
-                for value in return_value:
-                    result_value.append(_check_path(result_value=result_value, return_value=value))
-                result_value = tuple(result_value)
+                if len(return_value) == 2 and return_value[1] == 'check':
+                    if return_value[0].is_file():
+                        result_value = return_value
+                else:
+                    path_in_tuple = True
+                    result_value = []
+                    for value in return_value:
+                        result_value.append(_check_path(result_value=result_value, return_value=value))
+                    result_value = tuple(result_value)
+
 
         # if tuple is not composed of path we skip this test
         if path_in_tuple is False:
@@ -78,31 +84,30 @@ def _get_result_value(function, parameters, return_value):
     # execute function
     result_value = _return_value(exec=function, param=parameters)
 
-    # test return class object
-    if inspect.isclass(return_value):
-        if isinstance(result_value, return_value):
-            result_value = return_value
+    if result_value != return_value:
+        # test return class object
+        if inspect.isclass(return_value):
+            if isinstance(result_value, return_value):
+                result_value = return_value
 
-    # if return is a generator we transform it to tuple
-    if isinstance(result_value, types.GeneratorType):
-        result_value = _return_value(exec=tuple, param=result_value)
+        # if return is a generator we transform it to tuple
+        if isinstance(result_value, types.GeneratorType):
+            result_value = _return_value(exec=tuple, param=result_value)
 
-    elif isinstance(result_value, zip):
-        result_value = _return_value(exec=list, param=result_value)
+        elif isinstance(result_value, zip):
+            result_value = _return_value(exec=list, param=result_value)
 
-    # check path
-    # # if return value is a path we just verify if file exists
-    # elif isinstance(return_value, (pathlib.Path, tuple)):
-        result_value = _check_path(result_value=result_value, return_value=return_value)
-    # if return value is a path we just verify if file exists
-    elif isinstance(return_value, pathlib.Path):
-        if (return_value.is_file()):
-            result_value = return_value
-    if test_dependencies()['ogr']:
-        from osgeo import ogr
-        if isinstance(result_value, ogr.Geometry):
-            if result_value.Equals(return_value):
-                result_value = True
+        # TODO FIX IT
+        # check path
+        # if return value is a path we just verify if file exists
+        elif isinstance(return_value, (pathlib.Path, tuple)):
+           result_value = _check_path(result_value=result_value, return_value=return_value)
+
+        if test_dependencies()['ogr']:
+            from osgeo import ogr
+            if isinstance(result_value, ogr.Geometry):
+                if result_value.Equals(return_value):
+                    result_value = True
 
     return result_value
 
