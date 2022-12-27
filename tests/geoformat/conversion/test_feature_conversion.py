@@ -17,7 +17,6 @@ from geoformat.conversion.feature_conversion import (
     return_if_value_is_time_date_or_datetime,
 )
 from geoformat.conversion.geometry_conversion import geometry_to_wkb
-from tests.geoformat.manipulation.test_geolayer_manipulation import feature_list_to_geolayer_parameters
 from tests.utils.tests_utils import test_function
 
 from tests.data.features import (
@@ -4251,6 +4250,42 @@ features_fields_type_scan_parameters = {
             }
         },
     },
+    68: {
+        "geolayer_or_feature_list": [{'attributes': {'id': 0}}, {'attributes': {'id': 1}}, {'attributes': {'id': 2}}, {'attributes': {'id': 3}}, {'attributes': {'id': 4}}],
+        "field_name_filter": None,
+        "try_to_force_type": True,
+        "fields_index": True,
+        "none_value_pattern": {None, ""},
+        "return_value": {'id': {'values_in_list': False, 'values_out_list': True, 'field_list': False, 'field_type': int, 'field_width_str': 1, 'field_width_list': None, 'field_precision': 0, 'none_value': False, 'not_none_value': True, 'field_index': 0, 'field_recast': False, 'native_type': {int}, 'force_type': True, 'str_is_always_hexadecimal': None, 'field_width_float': 1, 'width_before_comma': 1, 'width_after_comma': 0, 'field_delete': False}}
+    },
+    69: {
+        "geolayer_or_feature_list": [feature_attributes_only_str],
+        "field_name_filter": 'field_boolean',
+        "try_to_force_type": True,
+        "fields_index": True,
+        "return_value": {
+            "field_boolean": {
+                "values_in_list": False,
+                "values_out_list": True,
+                "field_list": False,
+                "field_type": bool,
+                "field_width_str": 4,
+                "field_width_list": None,
+                "field_precision": 0,
+                "none_value": False,
+                "not_none_value": True,
+                "field_index": 0,
+                "field_recast": True,
+                "native_type": {str},
+                "force_type": True,
+                "str_is_always_hexadecimal": False,
+                "field_width_float": 0,
+                "width_before_comma": 0,
+                "width_after_comma": 0,
+                "field_delete": False,
+            },
+        },
+    },
 }
 
 feature_filter_geometry_parameters = {
@@ -5428,7 +5463,7 @@ def test_all():
         test_function(features_fields_type_scan, features_fields_type_scan_parameters)
     )
 
-    feature_filter_geometry
+    # feature_filter_geometry
     print(test_function(feature_filter_geometry, feature_filter_geometry_parameters))
 
     # feature_filter_attributes
@@ -5472,10 +5507,3 @@ def test_all():
 
 if __name__ == "__main__":
     test_all()
-    # print(copy.deepcopy(feature_dpt_geometry_only_a))
-    # print(feature_filter_geometry(**{        "feature": copy.deepcopy(feature_dpt_geometry_only_a),
-    #     "geometry_type_filter": None,
-    #     "bbox_filter": None,
-    #     "bbox": True,})
-    #       )
-    # print(feature_dpt_geometry_only_a["geometry"])

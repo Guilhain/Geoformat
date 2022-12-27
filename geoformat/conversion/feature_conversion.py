@@ -331,6 +331,7 @@ def features_fields_type_scan(
         # loop on each value_to_force in list
         for value in values_list:
             # init var
+            never_bool = False
             bool_type = None
             float_value = None
             # check if value is None
@@ -384,8 +385,13 @@ def features_fields_type_scan(
                     # if not iterable we can deduce type
                     if not iterable_value:
                         bool_type = force_value(value, bool)
-                        if isinstance(value, bool) or bool_type is not None:
-                            field_dict["tmp_field_type"].update({bool})
+                        if never_bool is False:
+                            if isinstance(bool_type, bool):
+                                field_dict["tmp_field_type"].update({bool})
+                            else:
+                                if bool in field_dict["tmp_field_type"]:
+                                    field_dict["tmp_field_type"].remove(bool)
+                                never_bool = True
 
                         if not isinstance(value, bool):
                             # if not float try to force in float
@@ -501,7 +507,7 @@ def features_fields_type_scan(
 
         return field_dict
 
-    def loop_on_each_features(
+    def loop_on_each_feature(
             _geolayer_or_feature_list,
             _is_geolayer,
             _scan_all_field_name_for_each_feature,
@@ -534,7 +540,7 @@ def features_fields_type_scan(
                     _field_name_list = feature["attributes"].keys()
 
                 # we loop on feature's fields
-                # if field does not exists in fields_name_set we create it enter in fields_scan
+                # if field does not exist in fields_name_set we create it enter in fields_scan
                 for i_field, field_name_filter in enumerate(_field_name_list):
                     # first apparition initialise dico
                     if field_name_filter not in fields_name_set:
@@ -802,8 +808,8 @@ def features_fields_type_scan(
     else:
         field_name_list = None
 
-    # loop on each features and get raw metadata
-    feature_list_fields_scan = loop_on_each_features(
+    # loop on each feature and get raw metadata
+    feature_list_fields_scan = loop_on_each_feature(
         _geolayer_or_feature_list=feature_list,
         _is_geolayer=is_geolayer,
         _scan_all_field_name_for_each_feature=scan_all_field_name_for_each_feature,
