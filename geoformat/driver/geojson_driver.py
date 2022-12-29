@@ -74,15 +74,24 @@ def geoformat_feature_to_geojson_feature(feature, i_feat=None, recast_field_mapp
 
 
 
-def geolayer_to_geojson(geolayer, path, overwrite=False, add_extension=False, indent=4):
+def geolayer_to_geojson(
+    geolayer,
+    path,
+    overwrite=False,
+    add_extension=False,
+    indent=4,
+    encoding='utf8'
+):
     """
     Save geolayer to geojson format
 
     :param geolayer: input geolayer.
-    :param path:  output geojson file or directory path .
+    :param path: output geojson file or directory path .
     :param overwrite: True we overwrite if exists false we raise an exception.
-    :param add_extension: True we add .geojson extension to file path if extension .geojson not exists
+    :param add_extension: True we add .geojson extension to file path if extension .geojson not exists.
     :param indent: format output file with specific indentation.
+    :param encoding: string encoding default utf8.
+
     """
 
     if add_extension:
@@ -131,7 +140,7 @@ def geolayer_to_geojson(geolayer, path, overwrite=False, add_extension=False, in
             geojson_feature_collection['crs'] = crs_string
 
     # write geojson file
-    with open(output_path, 'w') as geojson_file:
+    with open(output_path, 'w', encoding=encoding) as geojson_file:
         json.dump(obj=geojson_feature_collection, fp=geojson_file, indent=indent)
 
 
@@ -255,7 +264,8 @@ def geojson_to_geolayer(
     feature_offset=None,
     force_field_conversion=False,
     crs=None,
-    headers=None,
+    http_headers=None,
+    encoding="utf8"
 ):
     """
     Convert geojson file to geolayer
@@ -271,7 +281,9 @@ def geojson_to_geolayer(
     :param force_field_conversion:  True if you want to force value in field (can change field type) / False if you want
            to deduce field type without forcing field type.
     :param crs: epsg code for coordinates reference system.
-    :param headers:
+    :param http_headers:
+    :param encoding: string encoding default utf8
+
     :return geolayer: geolayer
     """
 
@@ -281,7 +293,7 @@ def geojson_to_geolayer(
     bbox_filter = value_to_iterable_value(bbox_filter, output_iterable_type=tuple)
 
     # load data and get name
-    data_geojson_in_dict, name = load_json_data(path=path, headers=headers)
+    data_geojson_in_dict, name = load_json_data(path=path, headers=http_headers)
     geolayer_name = geolayer_name or name or GEOLAYER_DEFAULT_NAME
     if data_geojson_in_dict:
         # filter features

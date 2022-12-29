@@ -107,7 +107,7 @@ def csv_to_geolayer(
     crs="",
     bbox_extent= False,
     bbox_filter= None,
-    headers=None
+    http_headers=None
 ):
     """
     From csv file get a geolayer.
@@ -124,7 +124,7 @@ def csv_to_geolayer(
     :param geometry_field_name: field's name that contain geometry
     :param geometry_format: geometry format (WKT / WKB or GEOJSON)
     :param encoding: string encoding default utf8
-    :param headers: optionally you can add headers of http parameters
+    :param http_headers: optionally you can add headers of http parameters
 
     :return: geolayer
     """
@@ -134,7 +134,7 @@ def csv_to_geolayer(
         none_value_pattern.update([null_string])
 
     # with open(p, "r", encoding=encoding) as csv_file:
-    csv_file, csv_name = load_data(path=path, encoding=encoding, headers=headers, extension=['.txt', '.csv'])
+    csv_file, csv_name = load_data(path=path, encoding=encoding, http_headers=http_headers, extension=['.txt', '.csv'])
     geolayer_name = geolayer_name or csv_name or GEOLAYER_DEFAULT_NAME
     with open(csv_file.name, 'r') as csv_data:
         raw_feature_list = csv.reader(csv_data, delimiter=delimiter)
