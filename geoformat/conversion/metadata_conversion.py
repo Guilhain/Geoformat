@@ -50,9 +50,10 @@ def from_field_scan_determine_field_width(
     if field_type == str:
         field_width = field_width_str
         # if we transform an list original to str (does not work with StringList type)
-        if field_type is str and field_in_list is False:  # TODO bullshit
-            if field_width_list > field_width_str:
-                field_width = field_width_list
+        if field_width_list is not None:
+            if field_type is str and field_in_list is False:
+                if field_width_list > field_width_str:
+                    field_width = field_width_list
 
     # get with and precision for float
     elif field_type == float:
