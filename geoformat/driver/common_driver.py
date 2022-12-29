@@ -34,13 +34,13 @@ def _get_recast_field_type_mapping(fields_metadata, geoformat_type_to_output_dri
     return recast_field_mapping
 
 
-def load_data(path, encoding='utf8', headers=None, extension=None):
+def load_data(path, encoding='utf8', http_headers=None, extension=None):
     """
     From path return data
 
     :param path: file path or http path
     :param encoding: specify file char encoding (default value utf8)
-    :param headers: optionally you can add headers of http parameters
+    :param http_headers: optionally you can add headers of http parameters
     :param extension: extension or list of extension to delete from filename
     :return:
     """
@@ -56,9 +56,9 @@ def load_data(path, encoding='utf8', headers=None, extension=None):
             fp.write(file.read())
             file_name = p.stem
 
-    elif path_is_http(path=path, headers=headers):
-        p = verify_input_path_is_http(path=path, headers=headers)
-        http_req = open_http_path(path=p, headers=headers)
+    elif path_is_http(path=path, headers=http_headers):
+        p = verify_input_path_is_http(path=path, headers=http_headers)
+        http_req = open_http_path(path=p, headers=http_headers)
         # file_object = http_req
         http_req_str = http_req.read().decode(encoding)
         fp.write(http_req_str)
