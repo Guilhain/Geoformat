@@ -872,7 +872,6 @@ def feature_filter_geometry(
                     geometry_type_filter=geometry_type_filter,
                     bbox=False
                 )
-
                 if geometry_in_collection['geometries']:
                     # if we get only one geometry in geometryCollection we return the only geometry in it
                     if len(geometry_in_collection['geometries']) == 1:
@@ -908,7 +907,6 @@ def feature_filter_geometry(
                     geometry_bbox = geometry_to_bbox(geometry)
                     if geometry_bbox:
                         geometry['bbox'] = geometry_bbox
-
         return geometry
 
 
@@ -948,12 +946,12 @@ def feature_filter_attributes(feature, field_name_filter=None):
 
 
 def feature_filter(
-        feature,
-        serialize=None,
-        field_name_filter=None,
-        geometry_type_filter=None,
-        bbox_filter=None,
-        bbox=True
+    feature,
+    serialize=None,
+    field_name_filter=None,
+    geometry_type_filter=None,
+    bbox_filter=None,
+    bbox=True
 ):
     """
     This function apply filter on "attributes" and/or "geometry"
@@ -965,14 +963,14 @@ def feature_filter(
             - bbox filter if feature geometry
 
 
-    :param serialize: if you want serialize your data
+    :param serialize: if you want to serialize your data
     :param feature: feature that we want filter
     :param field_name_filter: field name that we want to keep in feature (if present in feature).
     :param geometry_type_filter: Geometry(ies) type(s) that we want to keep in feature.
         If type not existing the feature is None.
     :param bbox_filter: if bbox(s) intersects features return feature. If feature not intersecting bbox function return
         None
-    :param bbox: if you want compute feature geometry bbox
+    :param bbox: if you want to compute feature geometry bbox
     :return: filtered feature
     """
     # check value to deduce if we must filter feature or not
