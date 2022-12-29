@@ -16,7 +16,7 @@ def compare_geolayer(geolayer_a, geolayer_b, metadata_only=False):
         print(*l, sep='\t')
 
     if metadata_only is False:
-        print('ATTRIBUTES')
+        print('FEATURES')
         for i_feat in geolayer_a['features']:
             geolayer_a_feature = geolayer_a['features'].get(i_feat)
             geolayer_b_feature = geolayer_b['features'].get(i_feat, {})
