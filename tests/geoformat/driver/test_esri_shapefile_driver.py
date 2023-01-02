@@ -6423,7 +6423,6 @@ def test_all():
 if __name__ == "__main__":
     test_all()
 
-    # TODO add all raise Exception in test
     # TODO for all driver test "field_name_filter": []
 
     # index = 11

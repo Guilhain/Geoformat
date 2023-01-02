@@ -3,6 +3,7 @@ import pathlib
 import types
 import warnings
 import inspect
+import tempfile
 
 def test_dependencies():
 
@@ -41,7 +42,7 @@ def print_errors(in_error):
         return False
 
 
-def _return_value(exec, param):
+def _get_function_value(exec, param):
     try:
         if type(param) is dict:
             result_value = exec(**param)
@@ -80,37 +81,76 @@ def _check_path(result_value, return_value):
 
     return result_value
 
-def _get_result_value(function, parameters, return_value):
+def _compare_return_value_and_function_value(
+        id_parameters,
+        in_error,
+        function,
+        parameters,
+        return_value
+):
     # execute function
-    result_value = _return_value(exec=function, param=parameters)
+    function_value = _get_function_value(exec=function, param=parameters)
+    in_error = inspect_result_value(
+        id_parameters=id_parameters,
+        in_error=in_error,
+        return_value=return_value,
+        function_value=function_value
+    )
 
-    # if result_value is different than return_value we check specific cases
-    if result_value != return_value:
-        # test return class object
-        if inspect.isclass(return_value):
-            if isinstance(result_value, return_value):
-                result_value = return_value
+    return in_error
 
-        # if return is a generator we transform it to tuple
-        if isinstance(result_value, types.GeneratorType):
-            result_value = _return_value(exec=tuple, param=result_value)
 
-        elif isinstance(result_value, zip):
-            result_value = _return_value(exec=list, param=result_value)
+def inspect_result_value(id_parameters, in_error, return_value, function_value):
 
-        # TODO FIX IT
-        # check path
-        # if return value is a path we just verify if file exists
-        elif isinstance(return_value, (pathlib.Path, tuple)):
-           result_value = _check_path(result_value=result_value, return_value=return_value)
+    # if result_value is different from return_value we check specific cases
+    if function_value != return_value:
+        if isinstance(return_value, (list, tuple)) and isinstance(function_value, (list, tuple)):
+            for i, i_return_value in enumerate(return_value):
+                i_function_value = function_value[i]
+                in_error = inspect_result_value(id_parameters, in_error, i_return_value, i_function_value)
+        else:
+            # test return class object
+            if inspect.isclass(return_value):
+                if isinstance(function_value, return_value):
+                    function_value = return_value
 
-        if test_dependencies()['ogr']:
-            from osgeo import ogr
-            if isinstance(result_value, ogr.Geometry):
-                if result_value.Equals(return_value):
-                    result_value = True
+            if isinstance(function_value, tempfile._TemporaryFileWrapper):
+                with open(function_value.name, 'r') as function_data:
+                    if function_data.read() == return_value:
+                        function_value = return_value
 
-    return result_value
+            # if return is a generator we transform it to tuple
+            elif isinstance(function_value, types.GeneratorType):
+                function_value = _get_function_value(exec=tuple, param=function_value)
+
+            elif isinstance(function_value, zip):
+                function_value = _get_function_value(exec=list, param=function_value)
+
+            # TODO FIX IT
+            # check path
+            # if return value is a path we just verify if file exists
+            elif isinstance(return_value, (pathlib.Path, tuple)):
+                function_value = _check_path(result_value=function_value, return_value=return_value)
+
+            if test_dependencies()['ogr']:
+                from osgeo import ogr
+                if isinstance(function_value, ogr.Geometry):
+                    if function_value.Equals(return_value):
+                        function_value = True
+
+            # exception for ogr geometries
+            if test_dependencies()['ogr']:
+                from osgeo import ogr
+                if function_value is True:
+                    return_value = True
+
+            if function_value != return_value:
+                in_error.append(
+                    (id_parameters,
+                     'ERROR: return value must be {return_value}'.format(return_value=return_value),
+                     'ERROR: function return this {result_value}'.format(result_value=function_value)))
+
+    return in_error
 
 def test_function(function, test_parameters):
 
@@ -121,22 +161,14 @@ def test_function(function, test_parameters):
         return_value = parameters['return_value']
         del parameters['return_value']
 
-        result_value = _get_result_value(
+        in_error = _compare_return_value_and_function_value(
+            id_parameters=id_parameters,
+            in_error=in_error,
             function=function,
             parameters=parameters,
             return_value=return_value
         )
-        # exception for ogr geometries
-        if test_dependencies()['ogr']:
-            from osgeo import ogr
-            if result_value is True:
-                return_value = True
 
-        if result_value != return_value:
-            in_error.append(
-                (id_parameters,
-                 'ERROR: return value must be {return_value}'.format(return_value=return_value),
-                 'ERROR: function return this {result_value}'.format(result_value=result_value)))
 
     error_value = print_errors(in_error)
     if error_value:

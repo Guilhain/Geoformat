@@ -277,6 +277,7 @@ csv_to_geolayer_parameters = {
         "geometry_field_name": None,
         "geometry_format": "WKT",
         "encoding": "utf8",
+        "http_headers": None,
         "return_value": geolayer_attributes_only_without_none_value
     },
     1: {
@@ -292,6 +293,7 @@ csv_to_geolayer_parameters = {
         "geometry_field_name": None,
         "geometry_format": "WKT",
         "encoding": "utf8",
+        "http_headers": None,
         "return_value": geolayer_attributes_to_force_only_forced
     },
     2: {
@@ -306,6 +308,7 @@ csv_to_geolayer_parameters = {
         "geometry_field_name": None,
         "geometry_format": "WKT",
         "encoding": "utf8",
+        "http_headers": None,
         "return_value": geolayer_fr_dept_data_only
     },
     3: {
@@ -322,6 +325,7 @@ csv_to_geolayer_parameters = {
         "crs": 2154,
         "bbox_extent": True,
         "encoding": "utf8",
+        "http_headers": None,
         "return_value": geolayer_fr_dept_geometry_only
     },
     4: {
@@ -338,6 +342,7 @@ csv_to_geolayer_parameters = {
         "crs": 2154,
         "bbox_extent": False,
         "encoding": "utf8",
+        "http_headers": None,
         "return_value": geolayer_fr_dept_data_and_geometry
     },
     5: {
@@ -352,6 +357,7 @@ csv_to_geolayer_parameters = {
         "geometry_field_name": None,
         "geometry_format": "WKT",
         "encoding": "utf8",
+        "http_headers": None,
         "return_value": geolayer_paris_velib
     },
     6: {
@@ -365,6 +371,7 @@ csv_to_geolayer_parameters = {
         "geometry_field_name": None,
         "geometry_format": "WKT",
         "encoding": "utf8",
+        "http_headers": None,
         "return_value": geolayer_paris_velib_str
     },
     7: {
@@ -379,6 +386,7 @@ csv_to_geolayer_parameters = {
         "geometry_field_name": None,
         "geometry_format": "WKT",
         "encoding": "utf8",
+        "http_headers": None,
         "return_value": geolayer_paris_velib_str_no_header
     },
     8: {
@@ -393,6 +401,7 @@ csv_to_geolayer_parameters = {
         "geometry_field_name": None,
         "geometry_format": "WKT",
         "encoding": "utf8",
+        "http_headers": None,
         "return_value": geolayer_paris_velib
     },
 }

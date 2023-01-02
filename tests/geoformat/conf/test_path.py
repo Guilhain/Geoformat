@@ -9,7 +9,10 @@ from geoformat.conf.path import (
     verify_input_path_is_file,
     path_is_http,
     verify_input_path_is_http,
-    open_http_path
+    path_is_dir,
+    path_not_a_dir,
+    verify_input_path_is_dir,
+    open_http_path,
 )
 
 from geoformat.conf.error_messages import (
@@ -108,6 +111,36 @@ path_is_http_parameters = {
     }
 }
 
+path_is_dir_parameters = {
+    0: {
+        "path": Path(__file__).parent.parent.parent.parent.joinpath('geoformat/conf/path.py'),
+        "return_value": False
+    },
+    1: {
+        "path": Path(__file__).parent.parent.parent.parent.joinpath('geoformat/conf'),
+        "return_value": True
+    },
+    2: {
+        "path": Path(__file__).parent.parent.parent.parent.joinpath('geoformat/foo'),
+        "return_value": False
+    }
+}
+
+verify_input_path_is_dir_parameters = {
+    0: {
+        "path": Path(__file__).parent.parent.parent.parent.joinpath('geoformat/conf/path.py'),
+        "return_value": path_not_a_dir.format(path=Path(__file__).parent.parent.parent.parent.joinpath('geoformat/conf/path.py'))
+    },
+    1: {
+        "path": Path(__file__).parent.parent.parent.parent.joinpath('geoformat/conf'),
+        "return_value": Path(__file__).parent.parent.parent.parent.joinpath('geoformat/conf')
+    },
+    2: {
+        "path": Path(__file__).parent.parent.parent.parent.joinpath('geoformat/foo'),
+        "return_value": path_not_a_dir.format(path=Path(__file__).parent.parent.parent.parent.joinpath('geoformat/foo'))
+    }
+}
+
 verify_input_path_is_http_parameters = {
     0: {
         "path": "https://france-geojson.gregoiredavid.fr/repo/regions.geojson",
@@ -198,6 +231,12 @@ def test_all():
 
     # path_is_http
     print(test_function(path_is_http, path_is_http_parameters))
+
+    # path_is_dir
+    print(test_function(path_is_dir, path_is_dir_parameters))
+
+    # verify_input_path_is_dir
+    print(test_function(verify_input_path_is_dir, verify_input_path_is_dir_parameters))
 
     # verify_input_path_is_http
     print(test_function(verify_input_path_is_http, verify_input_path_is_http_parameters))
