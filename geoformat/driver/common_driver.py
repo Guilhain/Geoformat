@@ -1,4 +1,5 @@
 import tempfile
+from pathlib import Path
 
 from geoformat.conf.path import (
     path_to_file_path,
@@ -34,40 +35,39 @@ def _get_recast_field_type_mapping(fields_metadata, geoformat_type_to_output_dri
     return recast_field_mapping
 
 
-def load_data(path, encoding='utf8', http_headers=None, extension=None):
+def load_data(path, encoding='utf8', http_headers=None, read_mode='r',  temp_mode='w',):
     """
-    From path return data
+    From path return data as a NamedTemporaryFile object
 
     :param path: file path or http path
     :param encoding: specify file char encoding (default value utf8)
     :param http_headers: optionally you can add headers of http parameters
-    :param extension: extension or list of extension to delete from filename
+    :param read_mode: data is open in 'r' mode (by default) but you can choose an other parameters ('rb', 'r+b')
+    :param temp_mode: data is load in NamedTemporaryFile we can choose writing mode
     :return:
     """
-    extension = value_to_iterable_value(extension, output_iterable_type=list)
-
     # create temporary file
-    fp = tempfile.NamedTemporaryFile(mode="w")
+    fp = tempfile.NamedTemporaryFile(mode=temp_mode)
 
     if path_is_file(path=path):
         p = verify_input_path_is_file(path=path)
         # open file
-        with open(file=p, mode='r', encoding=encoding) as file:
+        with open(file=p, mode=read_mode, encoding=encoding) as file:
             fp.write(file.read())
-            file_name = p.stem
 
     elif path_is_http(path=path, headers=http_headers):
         p = verify_input_path_is_http(path=path, headers=http_headers)
         http_req = open_http_path(path=p, headers=http_headers)
-        # file_object = http_req
-        http_req_str = http_req.read().decode(encoding)
+        http_req_str = http_req.read()
+        if encoding is not None:
+            http_req_str = http_req_str.decode(encoding)
         fp.write(http_req_str)
         file_name = http_req.info().get_filename()
-        # delete extension from name
-        if extension and file_name:
-            for ext in extension:
-                file_name.replace(ext, "")
+        if file_name is None:
+            file_name = path.split('/')[-1]
+        p = Path(file_name)
 
     fp.seek(0)
 
+    file_name = p.stem
     return fp, file_name

@@ -16,7 +16,7 @@ from geoformat.conf.proj_var import proj_correspondance
 from geoformat.conversion.feature_conversion import feature_deserialize
 from geoformat.conversion.feature_conversion import features_filter
 from geoformat.conversion.fields_conversion import recast_field_value
-from geoformat.driver.common_driver import _get_recast_field_type_mapping
+from geoformat.driver.common_driver import _get_recast_field_type_mapping, load_data
 from geoformat.manipulation.geolayer_manipulation import feature_list_to_geolayer
 
 
@@ -144,27 +144,27 @@ def geolayer_to_geojson(
         json.dump(obj=geojson_feature_collection, fp=geojson_file, indent=indent)
 
 
-def load_json_data(path, headers=None):
-    """
-    Return a tuple that contain : json load to str (index 0) and name of geojson (index 1)
-
-    :param path: json path
-    :param headers: for http request we can use optionally headers
-    :return: json load to str (index 0) and name of geojson (index 1)
-    """
-    if path_is_file(path=path):
-        p = verify_input_path_is_file(path=path)
-        # open file
-        with open(p, 'r') as geojson_file:
-            json_object = json.loads(geojson_file.read())
-        json_name = p.stem
-    elif path_is_http(path=path, headers=headers):
-        p = verify_input_path_is_http(path=path, headers=headers)
-        http_req = open_http_path(path=p, headers=headers)
-        json_object = json.loads(http_req.read())
-        json_name = http_req.info().get_filename().replace('.json', "").replace('.geojson', '')
-
-    return json_object, json_name
+# def load_json_data(path, http_headers=None, encoding=None):
+#     """
+#     Return a tuple that contain : json load to str (index 0) and name of geojson (index 1)
+#
+#     :param path: json path
+#     :param http_headers: for http request we can use optionally headers
+#     :return: json load to str (index 0) and name of geojson (index 1)
+#     """
+#     if path_is_file(path=path):
+#         p = verify_input_path_is_file(path=path)
+#         # open file
+#         with open(p, 'r', encoding=encoding) as geojson_file:
+#             json_object = json.loads(geojson_file.read())
+#         json_name = p.stem
+#     elif path_is_http(path=path, headers=http_headers):
+#         p = verify_input_path_is_http(path=path, headers=http_headers)
+#         http_req = open_http_path(path=p, headers=http_headers)
+#         json_object = json.loads(http_req.read())
+#         json_name = http_req.info().get_filename().replace('.json', "").replace('.geojson', '')
+#
+#     return json_object, json_name
 
 
 def json_object_to_feature_generator(
@@ -293,44 +293,46 @@ def geojson_to_geolayer(
     bbox_filter = value_to_iterable_value(bbox_filter, output_iterable_type=tuple)
 
     # load data and get name
-    data_geojson_in_dict, name = load_json_data(path=path, headers=http_headers)
-    geolayer_name = geolayer_name or name or GEOLAYER_DEFAULT_NAME
-    if data_geojson_in_dict:
-        # filter features
-        features_list = from_geojson_get_features_list(
-            geojson_in_dict=data_geojson_in_dict,
-            field_name_filter=field_name_filter,
-            geometry_type_filter=geometry_type_filter,
-            bbox_filter=bbox_filter,
-            serialize=None,
-            bbox_extent=False,
-            feature_limit=feature_limit,
-            feature_offset=feature_offset
-        )
+    data_geojson_raw, name = load_data(path=path, encoding=encoding, http_headers=http_headers)
+    with open(data_geojson_raw.name, 'r') as geojson_data:
+        data_geojson_in_dict = json.loads(geojson_data.read())
+        geolayer_name = geolayer_name or name or GEOLAYER_DEFAULT_NAME
+        if data_geojson_in_dict:
+            # filter features
+            features_list = from_geojson_get_features_list(
+                geojson_in_dict=data_geojson_in_dict,
+                field_name_filter=field_name_filter,
+                geometry_type_filter=geometry_type_filter,
+                bbox_filter=bbox_filter,
+                serialize=None,
+                bbox_extent=False,
+                feature_limit=feature_limit,
+                feature_offset=feature_offset
+            )
 
-        # create geolayer from filter feature list
-        geolayer = feature_list_to_geolayer(
-            feature_list=features_list,
-            geolayer_name=name,
-            field_name_filter=None,
-            force_field_conversion=force_field_conversion,
-            geometry_type_filter=None,
-            bbox_filter=None,
-            bbox_extent=bbox_extent,
-            crs=crs,
-            serialize=serialize,
-        )
+            # create geolayer from filter feature list
+            geolayer = feature_list_to_geolayer(
+                feature_list=features_list,
+                geolayer_name=geolayer_name,
+                field_name_filter=None,
+                force_field_conversion=force_field_conversion,
+                geometry_type_filter=None,
+                bbox_filter=None,
+                bbox_extent=bbox_extent,
+                crs=crs,
+                serialize=serialize,
+            )
 
-        # add coordinate reference system
-        if "crs" in data_geojson_in_dict and crs is None:
-            if 'geometry_ref' in geolayer['metadata']:
-                crs_raw_value = data_geojson_in_dict['crs']['properties']['name'].split(':')[-1]
-                try:
-                    crs = int(crs_raw_value)
-                except ValueError:
-                    crs = proj_correspondance.get(crs_raw_value)
+            # add coordinate reference system
+            if "crs" in data_geojson_in_dict and crs is None:
+                if 'geometry_ref' in geolayer['metadata']:
+                    crs_raw_value = data_geojson_in_dict['crs']['properties']['name'].split(':')[-1]
+                    try:
+                        crs = int(crs_raw_value)
+                    except ValueError:
+                        crs = proj_correspondance.get(crs_raw_value)
 
-        if crs and 'geometry_ref' in geolayer['metadata']:
-            geolayer['metadata']['geometry_ref']['crs'] = crs
+            if crs and 'geometry_ref' in geolayer['metadata']:
+                geolayer['metadata']['geometry_ref']['crs'] = crs
 
         return geolayer
