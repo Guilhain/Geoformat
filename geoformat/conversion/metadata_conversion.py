@@ -39,12 +39,12 @@ def from_field_scan_determine_field_width(
     """
     Determine the width of a field when you want to recast a field, with field scan information str/float/list.
 
-    :param field_type: python field type wanted
-    :param field_in_list: True if field's value is in list False if not
-    :param field_width_str: result to field scan for field_width_str key
-    :param field_width_float: result to field scan for field_width_float key
-    :param field_width_list: result to field scan for field_width_list key
-    :param max_width:
+    :param field_type: python field type wanted.
+    :param field_in_list: True if field's value is in list False if not.
+    :param field_width_str: result to field scan for field_width_str key.
+    :param field_width_float: result to field scan for field_width_float key.
+    :param field_width_list: result to field scan for field_width_list key.
+    :param max_width: is it possible optionally to put a maximum value because in some format fields have a max width.
     :return: with for
     """
     if field_type == str:
