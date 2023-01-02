@@ -6,13 +6,9 @@ from tests.utils.tests_utils import test_function
 # declare path
 file_path_base = Path(__file__).parent.parent.parent.parent.joinpath
 
-loire_path = file_path_base(
-    "data/geojson/loire.geojson"
-)
+loire_path = file_path_base("data/geojson/loire.geojson")
 
-gares_csv_path = file_path_base(
-    "data/csv/GARES_EXTRACT_ISO_8859_15.csv"
-)
+gares_csv_path = file_path_base("data/csv/GARES_EXTRACT_ISO_8859_15.csv")
 
 load_data_parameters = {
     0: {
@@ -282,13 +278,14 @@ load_data_parameters = {
         "path": gares_csv_path,
         "http_headers": None,
         "encoding": None,
-        "return_value": "'utf-8' codec can't decode byte 0xe9 in position 324: invalid continuation byte"
+        "return_value": "'utf-8' codec can't decode byte 0xe9 in position 324: invalid continuation byte",
     },
     2: {
         "path": gares_csv_path,
         "http_headers": None,
-        "encoding": 'iso-8859-15',
-        "return_value": ("""code_uic,libelle_gare,fret,voyageurs,code_ligne,rang,pk,x_lambert,y_lambert,x_wgs84,y_wgs84,commune,departement
+        "encoding": "iso-8859-15",
+        "return_value": (
+            """code_uic,libelle_gare,fret,voyageurs,code_ligne,rang,pk,x_lambert,y_lambert,x_wgs84,y_wgs84,commune,departement
 87471185,Messac-Guipry,N,O,463000,1,398+272,339653,6757878,-202440,6077344,Messac,Ille-et-Vilaine
 87471029,Vern,N,O,466000,1,50+491,357685,6781809,-177731,6114673,Vern-sur-Seiche,Ille-et-Vilaine
 87476317,Quimperlé,O,O,470000,1,639+694,210637,6772419,-395516,6085140,Quimperlé,Finistère
@@ -307,13 +304,16 @@ load_data_parameters = {
 87491290,Loulay,N,O,500000,1,450+644,429297,6555301,-55846,5787313,Loulay,Charente-Maritime
 87491357,St-Jean-d'Angély,O,O,500000,1,463+049,428167,6543942,-56744,5770867,St-Jean-d'Angély,Charente-Maritime
 87491001,Saintes,O,O,500000,1,488+553,418839,6522913,-68749,5740032,Saintes,Charente-Maritime
-""" ,'GARES_EXTRACT_ISO_8859_15')
+""",
+            "GARES_EXTRACT_ISO_8859_15",
+        ),
     },
     3: {
         "path": gares_csv_path,
         "http_headers": None,
-        "encoding": 'iso-8859-15',
-        "return_value": ("""code_uic,libelle_gare,fret,voyageurs,code_ligne,rang,pk,x_lambert,y_lambert,x_wgs84,y_wgs84,commune,departement
+        "encoding": "iso-8859-15",
+        "return_value": (
+            """code_uic,libelle_gare,fret,voyageurs,code_ligne,rang,pk,x_lambert,y_lambert,x_wgs84,y_wgs84,commune,departement
 87471185,Messac-Guipry,N,O,463000,1,398+272,339653,6757878,-202440,6077344,Messac,Ille-et-Vilaine
 87471029,Vern,N,O,466000,1,50+491,357685,6781809,-177731,6114673,Vern-sur-Seiche,Ille-et-Vilaine
 87476317,Quimperlé,O,O,470000,1,639+694,210637,6772419,-395516,6085140,Quimperlé,Finistère
@@ -332,13 +332,16 @@ load_data_parameters = {
 87491290,Loulay,N,O,500000,1,450+644,429297,6555301,-55846,5787313,Loulay,Charente-Maritime
 87491357,St-Jean-d'Angély,O,O,500000,1,463+049,428167,6543942,-56744,5770867,St-Jean-d'Angély,Charente-Maritime
 87491001,Saintes,O,O,500000,1,488+553,418839,6522913,-68749,5740032,Saintes,Charente-Maritime
-""" ,'GARES_EXTRACT_ISO_8859_15')
+""",
+            "GARES_EXTRACT_ISO_8859_15",
+        ),
     },
     4: {
-        "path": 'https://framagit.org/Guilhain/Geoformat/-/raw/925196e7335f7743531a963f0617d25052b9462d/data/geojson/loire.geojson',
+        "path": "https://framagit.org/Guilhain/Geoformat/-/raw/925196e7335f7743531a963f0617d25052b9462d/data/geojson/loire.geojson",
         "http_headers": None,
-        "encoding": 'utf8',
-        "return_value": ("""{
+        "encoding": "utf8",
+        "return_value": (
+            """{
   "type": "FeatureCollection",
   "features": [
     {
@@ -592,10 +595,11 @@ load_data_parameters = {
     }
   ]
 }
-""" , 'loire')
+""",
+            "loire",
+        ),
     },
 }
-
 
 
 def test_all():
@@ -604,7 +608,7 @@ def test_all():
     print(test_function(load_data, load_data_parameters))
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     test_all()
     # print(load_data(**{
     #     "path": 'https://framagit.org/Guilhain/Geoformat/-/raw/925196e7335f7743531a963f0617d25052b9462d/data/geojson/loire.geojson',
