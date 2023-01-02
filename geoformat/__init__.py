@@ -115,7 +115,6 @@ from geoformat.driver.geojson_driver import (
     feature_attributes_to_properties,
     geoformat_feature_to_geojson_feature,
     geolayer_to_geojson,
-    load_json_data,
     json_object_to_feature_generator,
     from_geojson_get_features_list,
     geojson_to_geolayer
@@ -339,7 +338,7 @@ __all__ = (
     [csv_to_geolayer, geoformat_feature_to_csv_feature, feature_attributes_to_csv_attributes,
      feature_attributes_to_csv_attributes, geolayer_to_csv] +
     # driver.geojson
-    [feature_attributes_to_properties, geoformat_feature_to_geojson_feature, geolayer_to_geojson, load_json_data,
+    [feature_attributes_to_properties, geoformat_feature_to_geojson_feature, geolayer_to_geojson,
  json_object_to_feature_generator, from_geojson_get_features_list, geojson_to_geolayer] +
     # driver.prostgresql
     [fields_metadata_to_create_table_fields_structure, geometry_ref_to_geometry_field_structure,
