@@ -11,6 +11,8 @@ import_lib_error = "cannot run this function ! {lib} library not installed"
 import_ogr_error = import_lib_error.format(lib="Python-gdal")
 import_psycopg2_error = import_lib_error.format(lib="psycopg2")
 import_pyproj_error = import_lib_error.format(lib="pyproj")
+import_shapefile_error = import_lib_error.format(lib="shapefile")
+
 key_parameter_invalid = "key : {key} not supported"
 
 
