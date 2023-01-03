@@ -181,8 +181,9 @@ class GeoformatInspector:
                     relative_py_path.parts
                 ).replace(".py", "")
                 geoformat_function_to_test_set.update(
-                    self.from_path_get_function_in_it(path=relative_geoformat_lib_py_path_str_for_import,
-                                                      exclude_underscore_func=True
+                    self.from_path_get_function_in_it(
+                        path=relative_geoformat_lib_py_path_str_for_import,
+                        exclude_underscore_func=True,
                     )
                 )
 
@@ -333,8 +334,10 @@ class GeoformatInspector:
                             missing_function
                         ]
                 else:
-                    raise Exception(f"function : {missing_function} not exists in self.function_path_dict variable. May"
-                                    f" be this function must be put in self.function_not_in_init variable.")
+                    raise Exception(
+                        f"function : {missing_function} not exists in self.function_path_dict variable. May"
+                        f" be this function must be put in self.function_not_in_init variable."
+                    )
 
             # print error
             if missing_by_path_order_dict:

@@ -23,7 +23,7 @@ from geoformat.conf.error_messages import path_not_a_dir
 # declare path
 file_path_base = Path(__file__).parent.parent.parent.parent.joinpath
 
-dir_test_path = file_path_base('tests/geoformat/driver/test/')
+dir_test_path = file_path_base("tests/geoformat/driver/test/")
 
 all_geometries_path = file_path_base(
     "tests/geoformat/driver/test/all_geometry_type_only.shp"
@@ -6420,7 +6420,6 @@ def test_all():
     print(test_function(shapefile_to_geolayer, shapefile_to_geolayer_parameters))
 
     delete_test_dir(dir_test_path=dir_test_path)
-
 
 
 if __name__ == "__main__":

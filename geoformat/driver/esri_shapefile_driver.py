@@ -8,18 +8,15 @@ from geoformat.conf.fields_variable import (
     python_type_to_geoformat_field_type,
     shapefile_str_max_width,
     field_metadata_width_required,
-    field_metadata_precision_required
+    field_metadata_precision_required,
 )
 from geoformat.conf.format_data import value_to_iterable_value
-from geoformat.conf.path import (
-    verify_input_path_is_dir,
-    path_to_file_path
-)
+from geoformat.conf.path import verify_input_path_is_dir, path_to_file_path
 from geoformat.conf.error_messages import (
     geometry_type_does_not_allowed_in_geolayer,
     geometry_type_not_allowed,
     key_parameter_invalid,
-    field_name_length_not_valid
+    field_name_length_not_valid,
 )
 from geoformat.conf.geometry_variable import GEOFORMAT_GEOMETRY_TYPE
 from geoformat.conversion.coordinates_conversion import format_coordinates
@@ -29,16 +26,18 @@ from geoformat.conversion.feature_conversion import (
 )
 from geoformat.manipulation.geolayer_manipulation import feature_list_to_geolayer
 from geoformat.conversion.fields_conversion import recast_field_value
-from geoformat.conversion.geometry_conversion import (
-    geometry_to_bbox,
-    force_rhr
-)
+from geoformat.conversion.geometry_conversion import geometry_to_bbox, force_rhr
 from geoformat.conversion.metadata_conversion import (
     from_field_scan_determine_field_width,
-    get_field_name_list_ordered_by_i_field
+    get_field_name_list_ordered_by_i_field,
 )
-from geoformat.manipulation.geolayer_manipulation import rename_field, split_geolayer_by_geometry_type
-from geoformat.manipulation.metadata_manipulation import drop_field_that_not_exists_in_metadata
+from geoformat.manipulation.geolayer_manipulation import (
+    rename_field,
+    split_geolayer_by_geometry_type,
+)
+from geoformat.manipulation.metadata_manipulation import (
+    drop_field_that_not_exists_in_metadata,
+)
 
 from tests.data.geolayers import (
     geolayer_fr_dept_data_only,
@@ -54,13 +53,13 @@ shapefile_driver_function_dict = {
     "driver_formating": {
         "max_field_name_char": 10,
         "geometry_mapping": {
-            "Point": 'Point',
-            "LineString": 'LineString',
+            "Point": "Point",
+            "LineString": "LineString",
             "Polygon": "Polygon",
             "MultiPoint": "MultiPoint",
             "MultiLineString": "LineString",
             "MultiPolygon": "Polygon",
-            "GeometryCollection": "SPLIT_BY_GEOMETRY_TYPE"
+            "GeometryCollection": "SPLIT_BY_GEOMETRY_TYPE",
         },
         "geometry_type": {
             None: 0,
@@ -94,7 +93,7 @@ shapefile_driver_function_dict = {
                 "need_parameters_name": "datetime_value",
                 "default_parameters": {"format": ["year", "month", "day"]},
             }
-        }
+        },
     },
     "layer_creator": {
         "create_layer": {
@@ -105,27 +104,28 @@ shapefile_driver_function_dict = {
         },
         "create_field": {
             "function_name": "field",
-            "module":  "create_layer",
+            "module": "create_layer",
             "method_child_from": "create_layer",
-            "need_parameters_name":  {
-                'name': 'new_field_name',
-                'fieldType': 'type',
-                'size': "width",
-                'decimal': 'precision'},
-            "default_field": {"id": {"type": 'Integer'}}
+            "need_parameters_name": {
+                "name": "new_field_name",
+                "fieldType": "type",
+                "size": "width",
+                "decimal": "precision",
+            },
+            "default_field": {"id": {"type": "Integer"}},
         },
         "create_feature_attributes": {
             "function_name": "record",
             "module": "create_layer",
-            "need_parameters_name": "recordList",   # we can use recordDict too
-            "method_child_from": "create_layer"
+            "need_parameters_name": "recordList",  # we can use recordDict too
+            "method_child_from": "create_layer",
         },
         "create_feature_geometry": {
             "function_name": "shape",
-            "need_parameters_name": "recordList",   # we can use recordDict too
-            "method_child_from": "create_layer"
+            "need_parameters_name": "recordList",  # we can use recordDict too
+            "method_child_from": "create_layer",
         },
-    }
+    },
 }
 
 pyshp_geometry_type = {
@@ -133,13 +133,11 @@ pyshp_geometry_type = {
     1: "Point",
     3: "LineString",
     5: "Polygon",
-    8: "MultiPoint"
+    8: "MultiPoint",
 }
 
-def _get_module(
-    metadata_dict,
-        locals_var=None
-):
+
+def _get_module(metadata_dict, locals_var=None):
     """
     Return module wanted in metadata dict.
 
@@ -235,7 +233,7 @@ def _esri_shapefile_check_fields_metadata(_geolayer, _driver_parameters):
     :param _driver_parameters: esri shapefile driver parameters
     :return: dict (describes below) that contains field name to recast and parameters for recasting
     """
-    field_recast = _driver_parameters['driver_formating'].get("field_recast", False)
+    field_recast = _driver_parameters["driver_formating"].get("field_recast", False)
 
     # scan field metadata to check if field must have to be recast
     fields_metadata = _geolayer["metadata"].get("fields", {})
@@ -347,8 +345,7 @@ def _geoformat_feature_to_shapefile_feature(
                 if reformat_dict_for_field_type:
                     # get reformat_function
                     reformat_function = _get_function(
-                        reformat_dict_for_field_type,
-                        locals_var=locals_var
+                        reformat_dict_for_field_type, locals_var=locals_var
                     )
                     # init parameters
                     parameters = reformat_dict_for_field_type["default_parameters"]
@@ -361,7 +358,10 @@ def _geoformat_feature_to_shapefile_feature(
 
     return output_feature
 
-def _esri_shapefile_format_field_metadata(_geolayer, _driver_parameters, _recast_field_mapping):
+
+def _esri_shapefile_format_field_metadata(
+    _geolayer, _driver_parameters, _recast_field_mapping
+):
     """
     Return field metadata for output format.
 
@@ -406,8 +406,10 @@ def _esri_shapefile_format_field_metadata(_geolayer, _driver_parameters, _recast
                     "resize_value_precision"
                 ]
         # add + 1 size for number and float type
-        if shapefile_field_type in {'N', 'F'}:
-            if shapefile_field_decimal is not None and shapefile_field_decimal > 0: # if there is number after comma
+        if shapefile_field_type in {"N", "F"}:
+            if (
+                shapefile_field_decimal is not None and shapefile_field_decimal > 0
+            ):  # if there is number after comma
                 shapefile_field_size += 1
         # TODO big refacto here
         # TODO is it overkill ? Response : YES
@@ -484,10 +486,14 @@ def _write_layer(
                     if len(geometry_type_set) == 1:
                         key_value = list(geometry_type_set)[0]
                     else:
-                        raise Exception(geometry_type_does_not_allowed_in_geolayer.format(geometry_type=geometry_type_set))
+                        raise Exception(
+                            geometry_type_does_not_allowed_in_geolayer.format(
+                                geometry_type=geometry_type_set
+                            )
+                        )
                 else:
                     continue  # if no geometry_ref in geolayer we create only the dbf
-                              # then we do not need geometry_type parameter
+                    # then we do not need geometry_type parameter
             else:
                 raise Exception(key_parameter_invalid.format(key=key))
 
@@ -497,14 +503,15 @@ def _write_layer(
         **create_layer_parameters,
     }
 
-    with create_layer_function(**create_layer_parameters, encoding=encoding) as create_layer:
+    with create_layer_function(
+        **create_layer_parameters, encoding=encoding
+    ) as create_layer:
 
         # get method and parameters for field creation
         # get parameters
         field_creator_dict = _driver_parameters["layer_creator"]["create_field"]
         # get method
         field_creator_method = _get_function(field_creator_dict, locals_var=locals())
-
 
         # get parameters and associate method for feature creation
         # get parameters
@@ -522,14 +529,21 @@ def _write_layer(
         ].get("method_child_from")
         if mother_class_for_create_field:
             # reformat field name (if necessary)
-            ori_field_name_list = get_field_name_list_ordered_by_i_field(fields_metadata=_esri_shapefile_field_metadata)
-            max_field_name_char = _driver_parameters["driver_formating"].get("max_field_name_char")
-            new_field_name_list = _esri_shapefile_rename_field_list(field_name_list=ori_field_name_list, max_field_name_char=max_field_name_char)
+            ori_field_name_list = get_field_name_list_ordered_by_i_field(
+                fields_metadata=_esri_shapefile_field_metadata
+            )
+            max_field_name_char = _driver_parameters["driver_formating"].get(
+                "max_field_name_char"
+            )
+            new_field_name_list = _esri_shapefile_rename_field_list(
+                field_name_list=ori_field_name_list,
+                max_field_name_char=max_field_name_char,
+            )
 
             for i_field, new_field_name in enumerate(new_field_name_list):
                 ori_field_name = ori_field_name_list[i_field]
                 shp_field_metadata = _esri_shapefile_field_metadata[ori_field_name]
-                shp_field_metadata['name'] = new_field_name
+                shp_field_metadata["name"] = new_field_name
 
                 field_creator_method(**shp_field_metadata)
 
@@ -572,7 +586,9 @@ def _write_layer(
                         elif feature_geometry_type in {"Polygon", "MultiPolygon"}:
                             create_feature_geometry = create_layer.poly
                             # use force rhr
-                            feature_geometry = force_rhr(polygon_geometry=feature_geometry)
+                            feature_geometry = force_rhr(
+                                polygon_geometry=feature_geometry
+                            )
                         elif feature_geometry_type == "MultiPoint":
                             create_feature_geometry = create_layer.multipoint
                         # write geometry in feature
@@ -587,7 +603,7 @@ def geolayer_to_shapefile(
     geolayer,
     path,
     overwrite=False,
-    encoding='utf8',
+    encoding="utf8",
 ):
     """
     Convert geolayer to esri shapefile file.
@@ -598,12 +614,11 @@ def geolayer_to_shapefile(
     :param encoding: string encoding default utf8
     """
     # get shapefile driver dict
-    driver_parameters=shapefile_driver_function_dict
+    driver_parameters = shapefile_driver_function_dict
 
     # check fields metadata and identifies the fields that must be recast
     output_field_recast_mapping = _esri_shapefile_check_fields_metadata(
-        _geolayer=geolayer,
-        _driver_parameters=driver_parameters
+        _geolayer=geolayer, _driver_parameters=driver_parameters
     )
 
     # get adjusted field metadata
@@ -617,9 +632,11 @@ def geolayer_to_shapefile(
     geometry_metadata = geolayer["metadata"].get("geometry_ref")
     geometry_mapping = driver_parameters["driver_formating"].get("geometry_mapping")
     if geometry_metadata and geometry_mapping:
-        geolayer_list = list(split_geolayer_by_geometry_type(
-            geolayer=geolayer, geometry_type_mapping=geometry_mapping
-        ))
+        geolayer_list = list(
+            split_geolayer_by_geometry_type(
+                geolayer=geolayer, geometry_type_mapping=geometry_mapping
+            )
+        )
     else:
         geolayer_list = [geolayer]
 
@@ -628,10 +645,10 @@ def geolayer_to_shapefile(
         verify_input_path_is_dir(path=path)
 
     for i_geolayer, _geolayer in enumerate(geolayer_list):
-        if _geolayer['metadata'].get('geometry_ref'):
-            add_extension = '.shp'
+        if _geolayer["metadata"].get("geometry_ref"):
+            add_extension = ".shp"
         else:
-            add_extension = '.dbf'
+            add_extension = ".dbf"
 
         # verify output path
         output_path = path_to_file_path(
@@ -648,13 +665,12 @@ def geolayer_to_shapefile(
             _driver_parameters=driver_parameters,
             _esri_shapefile_field_metadata=esri_shapefile_field_metadata,
             _output_field_recast_mapping=output_field_recast_mapping,
-            encoding=encoding
+            encoding=encoding,
         )
 
 
 def _shapefile_fields_to_geoformat_field_metadata(
-    shp_fields,
-    shp_rename_field_name_list
+    shp_fields, shp_rename_field_name_list
 ):
     """
     Deduce geoformat field metadata for shapefile field parameters
@@ -668,31 +684,35 @@ def _shapefile_fields_to_geoformat_field_metadata(
 
     # loop on each field and create geolayer metadata
     for i_field, shp_metadata_field in enumerate(shp_fields):
-        shp_ori_field_name, shp_field_type, shp_width, shp_precision = shp_metadata_field
+        (
+            shp_ori_field_name,
+            shp_field_type,
+            shp_width,
+            shp_precision,
+        ) = shp_metadata_field
         shp_field_name = shp_rename_field_name_list[i_field]
-        if shp_ori_field_name != 'DeletionFlag':
-            geoformat_field_type = shapefile_field_type_to_geoformat_field_type.get(shp_field_type)
-            if geoformat_field_type == 'Real':
+        if shp_ori_field_name != "DeletionFlag":
+            geoformat_field_type = shapefile_field_type_to_geoformat_field_type.get(
+                shp_field_type
+            )
+            if geoformat_field_type == "Real":
                 if shp_precision == 0:
-                    geoformat_field_type = 'Integer'
+                    geoformat_field_type = "Integer"
                 else:
                     shp_width -= 1  # esri shapefile count real comma in width
             geoformat_field_metadata[shp_field_name] = {"type": geoformat_field_type}
             if geoformat_field_type in field_metadata_width_required:
-                geoformat_field_metadata[shp_field_name]['width'] = shp_width
+                geoformat_field_metadata[shp_field_name]["width"] = shp_width
             if geoformat_field_type in field_metadata_precision_required:
-                geoformat_field_metadata[shp_field_name]['precision'] = shp_precision
+                geoformat_field_metadata[shp_field_name]["precision"] = shp_precision
 
             geoformat_field_metadata[shp_field_name]["index"] = field_index
             field_index += 1
 
     return geoformat_field_metadata
 
-def _get_record_to_layer(
-    layer,
-    feature_offset=None,
-    feature_limit=None
-):
+
+def _get_record_to_layer(layer, feature_offset=None, feature_limit=None):
     """
     Yield record (feature) of layer. You can add offset and limit parameters to have only some record and not all
      layer's records.
@@ -730,7 +750,7 @@ def _shapefile_record_to_geoformat_feature(
     ordered_field_name_list,
     layer_shape_type,
     pyshp_geometry_type,
-    bbox_extent
+    bbox_extent,
 ):
     """
     Convert shapefile record (feature) to geoformat feature
@@ -745,34 +765,37 @@ def _shapefile_record_to_geoformat_feature(
     feature = {}
     # attributes
     if record.record and selected_field_shapefile_index is not None:
-        feature['attributes'] = {}
+        feature["attributes"] = {}
         for i_field, shp_i_field in enumerate(selected_field_shapefile_index):
             field_value = record.record[shp_i_field]
-            feature['attributes'][ordered_field_name_list[i_field]] = field_value
+            feature["attributes"][ordered_field_name_list[i_field]] = field_value
 
     # geometry
     if layer_shape_type:
         if record.shape:
             if record.shape.shapeType:
                 feature_geometry = record.shape.__geo_interface__
-                feature_geometry['coordinates'] = format_coordinates(
-                    coordinates_list_tuple=feature_geometry['coordinates'],
-                    format_to_type=list
+                feature_geometry["coordinates"] = format_coordinates(
+                    coordinates_list_tuple=feature_geometry["coordinates"],
+                    format_to_type=list,
                 )
             else:
-                feature_geometry = {"type": pyshp_geometry_type[layer_shape_type], "coordinates": []}
+                feature_geometry = {
+                    "type": pyshp_geometry_type[layer_shape_type],
+                    "coordinates": [],
+                }
 
             # add bbox (if required)
-            if bbox_extent is True and feature_geometry['coordinates']:
+            if bbox_extent is True and feature_geometry["coordinates"]:
                 if record.shape.shapeType != 1:
                     bbox = tuple(record.shape.bbox)
                 else:
                     bbox = geometry_to_bbox(geometry=feature_geometry)
-                feature_geometry['bbox'] = bbox
+                feature_geometry["bbox"] = bbox
 
             if feature_geometry:
                 # add geometry to feature
-                feature['geometry'] = feature_geometry
+                feature["geometry"] = feature_geometry
 
     return feature
 
@@ -789,7 +812,7 @@ def shapefile_to_geolayer(
     feature_offset=None,
     force_field_conversion=False,
     crs=None,
-    encoding="utf8"
+    encoding="utf8",
 ):
     """
     Convert esri shapefile file to geolayer
@@ -808,7 +831,9 @@ def shapefile_to_geolayer(
     :param crs: epsg code for coordinates reference system.
     :param encoding: string encoding default utf8
     """
-    field_name_filter = value_to_iterable_value(field_name_filter, output_iterable_type=list)
+    field_name_filter = value_to_iterable_value(
+        field_name_filter, output_iterable_type=list
+    )
 
     with shapefile.Reader(path, encoding=encoding) as shp:
         geolayer_name = Path(shp.shapeName).name
@@ -816,45 +841,58 @@ def shapefile_to_geolayer(
         # get fields metadata
         # rename field name if necessary
         shp_field_obj = shp.fields
-        shp_field_name_list = [shp_metadata_field[0] for shp_metadata_field in shp_field_obj]
+        shp_field_name_list = [
+            shp_metadata_field[0] for shp_metadata_field in shp_field_obj
+        ]
         shp_rename_field_name_list = _esri_shapefile_rename_field_list(
-            field_name_list=shp_field_name_list,
-            max_field_name_char=None)
+            field_name_list=shp_field_name_list, max_field_name_char=None
+        )
         geolayer_metadata_fields = _shapefile_fields_to_geoformat_field_metadata(
             shp_fields=shp_field_obj,
-            shp_rename_field_name_list=shp_rename_field_name_list
+            shp_rename_field_name_list=shp_rename_field_name_list,
         )
-        shapefile_ordered_field_name_list = get_field_name_list_ordered_by_i_field(fields_metadata=geolayer_metadata_fields)
+        shapefile_ordered_field_name_list = get_field_name_list_ordered_by_i_field(
+            fields_metadata=geolayer_metadata_fields
+        )
         if geolayer_metadata_fields:
-            output_geolayer['metadata']['fields'] = geolayer_metadata_fields
+            output_geolayer["metadata"]["fields"] = geolayer_metadata_fields
 
         if field_name_filter is not None:
-            output_geolayer['metadata'] = drop_field_that_not_exists_in_metadata(
-                metadata=output_geolayer['metadata'],
-                not_deleting_field_name_or_field_name_list=field_name_filter
+            output_geolayer["metadata"] = drop_field_that_not_exists_in_metadata(
+                metadata=output_geolayer["metadata"],
+                not_deleting_field_name_or_field_name_list=field_name_filter,
             )
 
-        geolayer_metadata_fields = output_geolayer['metadata'].get('fields')
+        geolayer_metadata_fields = output_geolayer["metadata"].get("fields")
 
         # re order fields
         ordered_field_name_list = None
         selected_field_shapefile_index = None
         if geolayer_metadata_fields:
             # create correspondence table between field order in shapefile and kipped field in geolayer
-            ordered_field_name_list = get_field_name_list_ordered_by_i_field(fields_metadata=output_geolayer['metadata']['fields'])
-            selected_field_shapefile_index = [shapefile_ordered_field_name_list.index(field_name) for field_name in geolayer_metadata_fields]
+            ordered_field_name_list = get_field_name_list_ordered_by_i_field(
+                fields_metadata=output_geolayer["metadata"]["fields"]
+            )
+            selected_field_shapefile_index = [
+                shapefile_ordered_field_name_list.index(field_name)
+                for field_name in geolayer_metadata_fields
+            ]
 
         # get geometry metadata
         layer_shape_type = None
         if shp.shp is not None:
             layer_shape_type = shp.shapeType
             if layer_shape_type != 0:
-                output_geolayer['metadata']['geometry_ref'] = {'type': set()}
+                output_geolayer["metadata"]["geometry_ref"] = {"type": set()}
                 if bbox_extent is True:
-                    output_geolayer['metadata']['geometry_ref']['extent'] = tuple(shp.bbox)
+                    output_geolayer["metadata"]["geometry_ref"]["extent"] = tuple(
+                        shp.bbox
+                    )
 
         i_feat = 0
-        for record in _get_record_to_layer(layer=shp, feature_limit=feature_limit, feature_offset=feature_offset):
+        for record in _get_record_to_layer(
+            layer=shp, feature_limit=feature_limit, feature_offset=feature_offset
+        ):
             feature = _shapefile_record_to_geoformat_feature(
                 record=record,
                 selected_field_shapefile_index=selected_field_shapefile_index,
@@ -872,23 +910,30 @@ def shapefile_to_geolayer(
                 bbox=bbox_extent,
             )
             if feature:
-                output_geolayer['features'][i_feat] = feature
+                output_geolayer["features"][i_feat] = feature
                 # add metadata geolayer
-                feature_geometry = feature.get('geometry')
+                feature_geometry = feature.get("geometry")
                 if feature_geometry:
-                    output_geolayer['metadata']['geometry_ref']['type'].update([feature_geometry['type']])
-                    if (bbox_filter or geometry_type_filter):
+                    output_geolayer["metadata"]["geometry_ref"]["type"].update(
+                        [feature_geometry["type"]]
+                    )
+                    if bbox_filter or geometry_type_filter:
                         feature_geometry_bbox = geometry_to_bbox(feature_geometry)
                         if i_feat == 0:
-                            geolayer['geometry_ref']['extent'] = feature_geometry_bbox
+                            geolayer["geometry_ref"]["extent"] = feature_geometry_bbox
                         else:
-                            geolayer['geometry_ref']['extent'] = bbox_union(feature_geometry_bbox, geolayer['geometry_ref']['extent'])
+                            geolayer["geometry_ref"]["extent"] = bbox_union(
+                                feature_geometry_bbox,
+                                geolayer["geometry_ref"]["extent"],
+                            )
                 i_feat += 1
 
         if force_field_conversion is True:
             output_geolayer = feature_list_to_geolayer(
-                feature_list=[feature for i_feat, feature in output_geolayer['features'].items()],
-                geolayer_name=output_geolayer['metadata']['name'],
+                feature_list=[
+                    feature for i_feat, feature in output_geolayer["features"].items()
+                ],
+                geolayer_name=output_geolayer["metadata"]["name"],
                 field_name_filter=None,
                 force_field_conversion=force_field_conversion,
                 geometry_type_filter=None,
@@ -896,13 +941,16 @@ def shapefile_to_geolayer(
                 bbox_extent=bbox_extent,
                 crs=crs,
                 serialize=serialize,
-                none_value_pattern=none_value_pattern
+                none_value_pattern=none_value_pattern,
             )
 
         if rename_field_dict:
             for field_name, new_field_name in rename_field_dict.items():
-                output_geolayer = rename_field(geolayer=output_geolayer, old_field_name=field_name, new_field_name=new_field_name)
-
+                output_geolayer = rename_field(
+                    geolayer=output_geolayer,
+                    old_field_name=field_name,
+                    new_field_name=new_field_name,
+                )
 
     return output_geolayer
 
@@ -933,21 +981,27 @@ def _esri_shapefile_rename_field_list(field_name_list, max_field_name_char=None)
             while exists is True:
                 len_it = len(str(it))
                 max_field_lenght_with_length_it = new_max_field_length - len_it
-                if max_field_lenght_with_length_it < 1:  # alway keep the first letter of input field_name
-                    raise Exception(field_name_length_not_valid.format(variable_name=max_field_name_char))
+                if (
+                    max_field_lenght_with_length_it < 1
+                ):  # alway keep the first letter of input field_name
+                    raise Exception(
+                        field_name_length_not_valid.format(
+                            variable_name=max_field_name_char
+                        )
+                    )
                 new_field_name = new_field_name[:max_field_lenght_with_length_it]
 
-                new_field_name = f'{new_field_name}{it}'
+                new_field_name = f"{new_field_name}{it}"
                 if new_field_name in new_field_name_set:
                     it += 1
                 else:
                     exists = False
 
-
         result_field_list[i_field] = new_field_name
         new_field_name_set.update([new_field_name])
 
     return result_field_list
+
 
 if __name__ == "__main__":
     # create test dir
@@ -958,10 +1012,14 @@ if __name__ == "__main__":
 
     path_dir = file_path_base("tests/geoformat/driver/test")
 
-
-    geolayer_to_shapefile(geolayer=geolayer_attributes_only, path=path_dir, overwrite=True)
-    geolayer = shapefile_to_geolayer(path="tests/geoformat/driver/test/attributes_only.dbf")
+    geolayer_to_shapefile(
+        geolayer=geolayer_attributes_only, path=path_dir, overwrite=True
+    )
+    geolayer = shapefile_to_geolayer(
+        path="tests/geoformat/driver/test/attributes_only.dbf"
+    )
     import geoformat
+
     geoformat.print_metadata_field_table(geolayer=geolayer)
     geoformat.print_features_data_table(geolayer=geolayer)
     #
@@ -1045,7 +1103,6 @@ if __name__ == "__main__":
     # geolayer['metadata']['name'] = geolayer['metadata']['name'] + '_utf8'
     # geolayer_to_shapefile(geolayer, path=path_dir, encoding='utf8', overwrite=True)
 
-
     # [DONE] add all driver variables
     #     - TODO add test feature_serialize + bbox_filter + bbox_extent
     # test function list (rename the others with _ before):
@@ -1071,4 +1128,3 @@ if __name__ == "__main__":
 # POLYGONM = 25
 # MULTIPOINTM = 28
 # MULTIPATCH = 31
-

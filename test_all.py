@@ -9,6 +9,7 @@ except ImportError:
 try:
     import psycopg2
     import psycopg2.extras
+
     import_psycopg2_success = True
 except ImportError:
     import_psycopg2_success = False
@@ -116,5 +117,5 @@ def test_all():
     test_union.test_all()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     test_all()
