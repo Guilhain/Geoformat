@@ -1,6 +1,9 @@
 import copy
 
 from geoformat.conf.format_data import value_to_iterable_value
+from geoformat.conversion.feature_conversion import (
+    feature_filter
+)
 from geoformat.conversion.geometry_conversion import (
     multi_geometry_to_single_geometry,
     geometry_type_to_2d_geometry_type,
@@ -97,33 +100,66 @@ def geolayer_to_2d_geolayer(input_geolayer):
     return new_geolayer
 
 
-def create_geolayer_from_i_feat_list(geolayer, i_feat_list, serialize=False, reset_i_feat=True):
+def create_geolayer_from_i_feat_list(
+        geolayer,
+        i_feat_list,
+        output_geolayer_name=None,
+        field_name_filter=None,
+        geometry_type_filter=None,
+        bbox_filter=None,
+        serialize=False,
+        reset_i_feat=True
+):
     """
     Create a new layer with i_feat_list from an input layer
     """
     i_feat_list = value_to_iterable_value(value=i_feat_list, output_iterable_type=list)
 
-    new_layer = {
-        'metadata': dict(geolayer['metadata'])
+    new_geolayer_metadata = dict(geolayer['metadata'])
+
+     # rename geolayer
+    if output_geolayer_name:
+        new_geolayer_metadata['name'] = output_geolayer_name
+
+    if geometry_type_filter:
+        # erase geometry type in geometry ref
+        if 'geometry_ref' in new_geolayer_metadata:
+            new_geolayer_metadata['geometry_ref']['type'] = set()
+
+    new_geolayer = {
+        'metadata': new_geolayer_metadata
     }
 
     if serialize:
         geolayer['metadata']['feature_serialize'] = True
 
-    new_layer['features'] = {}
-    for new_i_feat, i_feat in enumerate(i_feat_list):
-        if i_feat in geolayer['features']:
-            if serialize:
-                new_feature = feature_serialize(geolayer['features'][i_feat])
-            else:
-                new_feature = geolayer['features'][i_feat]
+    new_geolayer['features'] = {}
+    for i, i_feat in enumerate(i_feat_list):
 
+        # if we have to reset i_feat
         if reset_i_feat:
-            new_layer['features'][new_i_feat] = new_feature
+            new_i_feat = i
         else:
-            new_layer['features'][i_feat] = new_feature
+            new_i_feat = i_feat
 
-    return new_layer
+        # add feature to geolayer
+        feature = geolayer['features'][i_feat]
+        new_feature = feature_filter(
+            feature=feature,
+            serialize=serialize,
+            field_name_filter=field_name_filter,
+            geometry_type_filter=geometry_type_filter,
+            bbox_filter=bbox_filter,
+            bbox=False
+        )
+        if geometry_type_filter:
+            # update geolayer geometry metadata
+            if 'geometry' in new_feature:
+                new_geolayer['metadata']['geometry_ref']['type'].update([new_feature['geometry']['type']])
+
+        new_geolayer['features'][new_i_feat] = new_feature
+
+    return new_geolayer
 
 
 def reproject_geolayer(geolayer, out_crs, in_crs=None, precision=None):

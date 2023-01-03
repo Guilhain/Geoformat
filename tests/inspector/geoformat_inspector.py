@@ -1,4 +1,3 @@
-import types
 from pathlib import Path
 import inspect
 import importlib.util
@@ -29,8 +28,10 @@ class GeoformatInspector:
     function_not_in_init = {
         "value_to_iterable_value",
         "verify_input_path_is_file",
+        "verify_input_path_is_dir",
         "verify_input_path_is_http",
         "path_is_file",
+        "path_is_dir",
         "path_is_http",
         "open_http_path",
         "add_extension_path",
@@ -63,7 +64,6 @@ class GeoformatInspector:
         return "/".join(path.parts[len(origin_path.parts) :])
 
     def get_function_path_dict(self):
-        "scan all"
         d = {}
         for file_path in self.get_geoformat_py_file_path():
             py_path = self.get_py_path(path=file_path, test=False)
@@ -71,7 +71,9 @@ class GeoformatInspector:
                 if function_name not in self.duplicate_function_exception:
                     if function_name in d:
                         print(
-                            f"this function {function_name} still exists in geoformat ! May be a duplicate ? Or you just should rename it."
+                            f"\tthis function {function_name} still exists in geoformat ! May be a duplicate ? Or you just should rename it."
+                            f"\n\t\t {function_name} in {d[function_name]}"
+                            f"\n\t\t {function_name} in {py_path}"
                         )
                     else:
                         d[function_name] = py_path
@@ -80,6 +82,7 @@ class GeoformatInspector:
     def get_objects_in_geoformat_module(
         self, geoformat_module_import_path, from_list=None, object_type=None
     ):
+
         if from_list is None:
             from_list = [None]
 
@@ -101,12 +104,8 @@ class GeoformatInspector:
                     if object_type:
                         if not isinstance(obj, object_type):
                             write_str_obj = False
-
-
                     if write_str_obj is True:
                         function_set.update({str_obj})
-                    # print(str_obj, object_type, obj, write_str_obj)
-
 
         except ModuleNotFoundError:
             pass
@@ -182,8 +181,9 @@ class GeoformatInspector:
                     relative_py_path.parts
                 ).replace(".py", "")
                 geoformat_function_to_test_set.update(
-                    self.from_path_get_function_in_it(path=relative_geoformat_lib_py_path_str_for_import,
-                                                      exclude_underscore_func=True
+                    self.from_path_get_function_in_it(
+                        path=relative_geoformat_lib_py_path_str_for_import,
+                        exclude_underscore_func=True,
                     )
                 )
 
@@ -334,8 +334,10 @@ class GeoformatInspector:
                             missing_function
                         ]
                 else:
-                    raise Exception(f"function : {missing_function} not exists in self.function_path_dict variable. May"
-                                    f" be this function must be put in self.function_not_in_init variable.")
+                    raise Exception(
+                        f"function : {missing_function} not exists in self.function_path_dict variable. May"
+                        f" be this function must be put in self.function_not_in_init variable."
+                    )
 
             # print error
             if missing_by_path_order_dict:
@@ -471,6 +473,4 @@ class GeoformatInspector:
 
 if __name__ == "__main__":
     inspector = GeoformatInspector()
-    # print(list(inspector.from_path_get_function_in_it('geoformat.conf.path')))
-    # print(list(inspector.get_objects_in_geoformat_module('geoformat.conf.path',["object"],types.FunctionType)))
     inspector.inspect()

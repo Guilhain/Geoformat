@@ -21,7 +21,6 @@ from geoformat.conversion.fields_conversion import (
     recast_field_value,
     recast_field,
 )
-from geoformat.manipulation.metadata_manipulation import drop_field_in_metadata
 
 from tests.data.geometries import (
     POINT_WKB_BIG_ENDIAN,
@@ -3646,9 +3645,6 @@ def test_all():
 
     # recast_fields
     print(test_function(recast_field, recast_field_parameters))
-
-    # drop_field_in_metadata
-    print(test_function(drop_field_in_metadata, drop_field_in_metadata_parameters))
 
 
 if __name__ == "__main__":

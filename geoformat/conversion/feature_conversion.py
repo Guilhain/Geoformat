@@ -6,14 +6,6 @@ from geoformat.conf.format_data import value_to_iterable_value, is_hexadecimal
 
 from geoformat.conf.fields_variable import none_value_pattern
 
-from geoformat.conversion.fields_conversion import (
-    recast_field
-)
-from geoformat.manipulation.geolayer_manipulation import drop_field
-from geoformat.conversion.metadata_conversion import (
-    geometries_scan_to_geometries_metadata,
-    fields_scan_to_fields_metadata
-)
 from geoformat.conversion.geometry_conversion import (
     geometry_to_wkb,
     wkb_to_geometry,
@@ -250,17 +242,17 @@ def return_if_value_is_time_date_or_datetime(value, try_to_force):
 
 
 def features_fields_type_scan(
-        geolayer_or_feature_list,
-        field_name_filter=None,
-        try_to_force_type=False,
-        fields_index=True,
-        none_value_pattern=none_value_pattern
+    geolayer_or_feature_list,
+    field_name_filter=None,
+    try_to_force_type=False,
+    fields_index=True,
+    none_value_pattern=none_value_pattern
 ):
     """
     Loop on each features on a geolayer or a list and deduce fields metadata from it.
 
     :param geolayer_or_feature_list: geolayer_or_feature_list: geolayer or features list to scan
-    :param field_name_filter: filter only on srecified field_name (can be a list)
+    :param field_name_filter: filter only on specified field_name (can be a list)
     :param try_to_force_type: option that can force the Type of value on geolayer or features list
     :param fields_index: if True add field index position on field_name contians in geolayer or features list
     :return: fields scan result
@@ -339,6 +331,7 @@ def features_fields_type_scan(
         # loop on each value_to_force in list
         for value in values_list:
             # init var
+            never_bool = False
             bool_type = None
             float_value = None
             # check if value is None
@@ -392,8 +385,13 @@ def features_fields_type_scan(
                     # if not iterable we can deduce type
                     if not iterable_value:
                         bool_type = force_value(value, bool)
-                        if isinstance(value, bool) or bool_type is not None:
-                            field_dict["tmp_field_type"].update({bool})
+                        if never_bool is False:
+                            if isinstance(bool_type, bool):
+                                field_dict["tmp_field_type"].update({bool})
+                            else:
+                                if bool in field_dict["tmp_field_type"]:
+                                    field_dict["tmp_field_type"].remove(bool)
+                                never_bool = True
 
                         if not isinstance(value, bool):
                             # if not float try to force in float
@@ -509,7 +507,7 @@ def features_fields_type_scan(
 
         return field_dict
 
-    def loop_on_each_features(
+    def loop_on_each_feature(
             _geolayer_or_feature_list,
             _is_geolayer,
             _scan_all_field_name_for_each_feature,
@@ -542,7 +540,7 @@ def features_fields_type_scan(
                     _field_name_list = feature["attributes"].keys()
 
                 # we loop on feature's fields
-                # if field does not exists in fields_name_set we create it enter in fields_scan
+                # if field does not exist in fields_name_set we create it enter in fields_scan
                 for i_field, field_name_filter in enumerate(_field_name_list):
                     # first apparition initialise dico
                     if field_name_filter not in fields_name_set:
@@ -810,8 +808,8 @@ def features_fields_type_scan(
     else:
         field_name_list = None
 
-    # loop on each features and get raw metadata
-    feature_list_fields_scan = loop_on_each_features(
+    # loop on each feature and get raw metadata
+    feature_list_fields_scan = loop_on_each_feature(
         _geolayer_or_feature_list=feature_list,
         _is_geolayer=is_geolayer,
         _scan_all_field_name_for_each_feature=scan_all_field_name_for_each_feature,
@@ -836,140 +834,6 @@ def features_fields_type_scan(
             del field_name_dict['field_index']
 
     return feature_list_fields_scan
-
-
-def feature_list_to_geolayer(
-        feature_list,
-        geolayer_name,
-        field_name_filter=None,
-        force_field_conversion=False,
-        geometry_type_filter=None,
-        bbox_filter=None,
-        bbox_extent=True,
-        crs=None,
-        serialize=False,
-        none_value_pattern=none_value_pattern
-):
-    """
-    Create a geolayer with an input feature list.
-
-    :param feature_list: features list that we want to transform to geolayer.
-    :param geolayer_name: name for geolayer.
-    :param field_name_filter: field_name that we want to keep in geolayer (can be a list).
-    :param force_field_conversion: True if you want to force value in field (can change field type) / False if you want
-           to deduce field type without forcing field type.
-    :param geometry_type_filter: keep only features with geometry type in this variable (can be a list).
-    :param bbox_filter: keep only feature that intersects bbox (can be a list of bbox).
-    :param bbox_extent: add "bbox" key in each features and "extent" key in geometry metadata.
-    :param crs: coordinates spatial reference for geolayer.
-    :param serialize: True if features in geolayer are serialized (can reduce performance) / False if not.
-    :return: Return geolayer that contains features in feature_list depending on the options specified at the start
-    of this function.
-    """
-    # initialize input variable
-    feature_list = value_to_iterable_value(feature_list, list)
-    field_name_filter = value_to_iterable_value(field_name_filter, list)
-    geometry_type_filter = value_to_iterable_value(geometry_type_filter, list)
-    if isinstance(bbox_filter, (list, tuple)):  # TODO remove when bbox will be an object
-        if isinstance(bbox_filter[0], (int, float)):  # TODO remove when bbox will be an object
-            bbox_filter = [bbox_filter]
-    bbox_filter = value_to_iterable_value(bbox_filter, set)
-
-    # initialize output variable
-    # create empty _geolayer
-    _geolayer = {
-        "metadata": {
-            "name": geolayer_name
-        },
-        "features": {
-
-        }
-    }
-
-    # metadata
-    # get fields metadata
-    features_fields_scan = features_fields_type_scan(
-        geolayer_or_feature_list=feature_list,
-        field_name_filter=field_name_filter,
-        try_to_force_type=force_field_conversion,
-        fields_index=True,
-        none_value_pattern=none_value_pattern
-    )
-    geolayer_fields_metadata = fields_scan_to_fields_metadata(
-        fields_scan=features_fields_scan
-    )
-
-    # get geometry metadata
-    features_geometries_scan = features_geometry_ref_scan(
-        geolayer_or_feature_list=feature_list,
-        geometry_type_filter=geometry_type_filter,
-        bbox_filter=bbox_filter,
-        extent=bbox_extent
-    )
-    geolayer_geometry_metadata = geometries_scan_to_geometries_metadata(
-        geometry_scan=features_geometries_scan,
-        crs=crs,
-        extent=bbox_extent
-    )
-
-    # add metadata to _geolayer
-    if geolayer_fields_metadata:
-        _geolayer['metadata']['fields'] = geolayer_fields_metadata
-    if geolayer_geometry_metadata:
-        _geolayer['metadata']['geometry_ref'] = geolayer_geometry_metadata
-    if serialize is True:
-        _geolayer['metadata']['feature_serialize'] = True
-
-    # add feature to _geolayer
-    i_feat = 0
-
-    for feature in feature_list:
-        feature = feature_filter(
-            feature=feature,
-            field_name_filter=field_name_filter,
-            geometry_type_filter=geometry_type_filter,
-            bbox_filter=bbox_filter,
-            bbox=bbox_extent
-        )
-        # if feature
-        if feature:
-            # if feature must be serialized
-            if serialize:
-                feature = feature_serialize(feature)
-            _geolayer['features'][i_feat] = feature
-            i_feat += 1
-
-    # drop field if necessary
-    if geolayer_fields_metadata:
-        for field_name, field_dict in features_fields_scan.items():
-            if field_dict['field_delete'] is True:
-                _geolayer = drop_field(geolayer=_geolayer, field_name_to_drop=field_name)
-
-    # recast field if necessary
-    if geolayer_fields_metadata:
-        for field_name, field_dict in features_fields_scan.items():
-            if field_dict['field_recast'] is True and field_dict['field_delete'] is False:
-                # define type to recast
-                recast_to_type = _geolayer['metadata']['fields'][field_name]['type']
-                # resize width to recast
-                resize_width = None
-                if 'width' in _geolayer['metadata']['fields'][field_name]:
-                    resize_width = _geolayer['metadata']['fields'][field_name]['width']
-                # resize precision to recast
-                resize_precision = None
-                if 'precision' in _geolayer['metadata']['fields'][field_name]:
-                    resize_precision = _geolayer['metadata']['fields'][field_name]['precision']
-                # recast field in _geolayer
-                _geolayer = recast_field(
-                    geolayer_to_recast=_geolayer,
-                    field_name_to_recast=field_name,
-                    recast_to_geoformat_type=recast_to_type,
-                    resize_width=resize_width,
-                    resize_precision=resize_precision,
-                    none_value_pattern=none_value_pattern
-                )
-
-    return _geolayer
 
 
 def feature_filter_geometry(
@@ -1008,7 +872,6 @@ def feature_filter_geometry(
                     geometry_type_filter=geometry_type_filter,
                     bbox=False
                 )
-
                 if geometry_in_collection['geometries']:
                     # if we get only one geometry in geometryCollection we return the only geometry in it
                     if len(geometry_in_collection['geometries']) == 1:
@@ -1044,7 +907,6 @@ def feature_filter_geometry(
                     geometry_bbox = geometry_to_bbox(geometry)
                     if geometry_bbox:
                         geometry['bbox'] = geometry_bbox
-
         return geometry
 
 
@@ -1084,12 +946,12 @@ def feature_filter_attributes(feature, field_name_filter=None):
 
 
 def feature_filter(
-        feature,
-        serialize=None,
-        field_name_filter=None,
-        geometry_type_filter=None,
-        bbox_filter=None,
-        bbox=True
+    feature,
+    serialize=None,
+    field_name_filter=None,
+    geometry_type_filter=None,
+    bbox_filter=None,
+    bbox=True
 ):
     """
     This function apply filter on "attributes" and/or "geometry"
@@ -1101,14 +963,14 @@ def feature_filter(
             - bbox filter if feature geometry
 
 
-    :param serialize: if you want serialize your data
+    :param serialize: if you want to serialize your data
     :param feature: feature that we want filter
     :param field_name_filter: field name that we want to keep in feature (if present in feature).
     :param geometry_type_filter: Geometry(ies) type(s) that we want to keep in feature.
         If type not existing the feature is None.
     :param bbox_filter: if bbox(s) intersects features return feature. If feature not intersecting bbox function return
         None
-    :param bbox: if you want compute feature geometry bbox
+    :param bbox: if you want to compute feature geometry bbox
     :return: filtered feature
     """
     # check value to deduce if we must filter feature or not

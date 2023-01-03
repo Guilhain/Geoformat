@@ -127,3 +127,14 @@ metadata_geometry_3d = {
     "name": 'geolayer_geometry',
     "geometry_ref": {"type": {"GeometryCollection25D"}}
 }
+
+metadata_paris_tokyo = {
+    "name": "paris_tokyo",
+    "fields": {
+        "name": {"type": "String", "width": 5, "index": 0},
+        "country": {"type": "String", "width": 6, "index": 1},
+    },
+    "geometry_ref": {
+        "type": {"Point"},
+    },
+}

@@ -21,7 +21,9 @@ from tests.data.geometries import (
     POINT_WKB_BIG_ENDIAN,
     GEOMETRYCOLLECTION_WKB_BIG_ENDIAN,
     POINT_WKB_HEX_BIG_ENDIAN,
-    GEOMETRYCOLLECTION_WKB_HEX_BIG_ENDIAN
+    GEOMETRYCOLLECTION_WKB_HEX_BIG_ENDIAN,
+    POINT_paris,
+    POINT_tokyo
 )
 
 from geoformat.conversion.geometry_conversion import geometry_to_wkb
@@ -990,6 +992,11 @@ feature_attributes_bytes_only_c = {"attributes": {
     "field_bytes_hexa_b": GEOMETRYCOLLECTION_WKB_HEX_BIG_ENDIAN}}
 
 velib_attributes_feature = {'attributes': {'Identifiant station': '11104', 'Nom de la station': 'Charonne - Robert et Sonia Delauney', 'Capacité de la station': '20', 'Coordonnées géographiques': '48.855907556,2.39257067442'}}
+
+feature_paris = {'attributes': {"name": "Paris", "country": "France"}, "geometry": POINT_paris}
+feature_tokyo = {'attributes': {"name": "Tokyo", "country": "Japan"}, "geometry": POINT_tokyo}
+
+
 
 # FEATURES LIST
 feature_list_attribute_only = [feature_attributes_only]

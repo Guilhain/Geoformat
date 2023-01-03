@@ -346,5 +346,3 @@ def recast_field(
                     del feature['attributes'][field_name_to_recast]
 
     return geolayer_to_recast
-
-

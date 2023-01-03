@@ -1055,7 +1055,6 @@ def force_rhr(polygon_geometry):
     :param polygon_geometry: polygon or multipolygon geometry
     :return: right hand rule polygon or multipolygon
     """
-
     # filter on geometry type (ONLY POLYGON and MULTIPOLYGON are allowed)
     if 'POLYGON' in polygon_geometry["type"].upper():
         # create output coordinates list (this list will have the same

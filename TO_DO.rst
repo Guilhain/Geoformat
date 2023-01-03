@@ -83,6 +83,58 @@ Driver geometry compatibility
     [[1, 2, 3, 4, 5, 6, 7, 100]],  # POSTGRESQL
     [[1, 2, 3, 4, 5, 6, 7, 100]]   # CSV
 
+xxx_to_geolayer
+---------------
+
++------------------------+------+----------------+---------+
+| variable               | csv  | esri shapefile | geojson |
++------------------------+------+----------------+---------+
+| path                   |  x   |  x             |  x      |
+| geolayer_name          |  x   |                |         |
+| delimiter              |  x   |                |         |
+| header                 |  x   |                |         |
+| null_string            |  x   |                |         |
+| quote_character        | todo |                |         |
+| field_name_filter      |  x   |  x             |  x      |
+| bbox_extent            |  x   |  x             |  x      |
+| bbox_filter            |  x   |  x             |  x      |
+| serialize              |  x   |  x             |  x      |
+| geometry_type_filter   |  x   |                |  x      |
+| feature_limit          |      |  x             |  x      |
+| feature_offset         |      |  x             |  x      |
+| force_field_conversion |  x   |  x             |  x      |
+| crs                    |  x   |  x             |  x      |
+| geometry field         |  x   |                |         |
+| geometry_field_name    |  x   |                |         |
+| geometry_format        |  x   |                |         |
+| encoding               |  x   |  x             |         |
++------------------------+------+----------------+---------+
+
+ TODO add feature_limit and feature_offset to csv driver
+ TODO add rename_field
+
+geolayer_to_xxx
+---------------
+
+| variable            | csv | esri shapefile | geojson |
++---------------------+-----+----------------+---------+
+| geolayer            |  x  |  x             |  x      |
+| path                |  x  |  x             |  x      |
+| overwrite           |  x  |  x             |  x      |
+| add_extension       |  x  |  x             |  x      |
+| driver_parameters   |     |  x             |         |
+| indent              |     |                |  x      |
+| delimiter           |  x  |                |         |
+| header              |  x  |                |         |
+| null_string         |  x  |                |         |
+| quote_character     |  x  |                |         |
+| write_geometry      |  x  |                |         |
+| geometry_format     |  x  |                |         |
+| geometry_field_name |  x  |                |         |
+| encoding            |  x  |                |         |
++---------------------+-----+----------------+---------+
+ TODO add rename_field
+
 
 Contributor Guidelines
 ======================
@@ -108,6 +160,17 @@ functions
 ----------
 naming :
 if the function name begin by "check" then the return is a boolean
+
+Geoformat object
+-----------------
+
+geolayer name
+_____________
+
+- lower case
+- cannot begin by digit
+- can not contain '/' in name (to avoid to be consider as path)
+
 
 outstanding issues
 ------------------
@@ -170,7 +233,55 @@ Convex Hull
 --------------
 
 sources : https://en.wikibooks.org/wiki/Algorithm_Implementation/Geometry/Convex_hull/Monotone_chain
+idea resolve by Quadtree:
+for each quad create a priority in function of priority according to its location
 
+example of priority for Quad NW
+|---|---|
+| 0 | 1 |
+|---|–––|
+| 1 | 2 |
+|---|---|
+
+example of priorty for Quad NE
+|---|---|
+| 1 | 0 |
+|---|–––|
+| 2 | 1 |
+|---|---|
+
+
+example of priorty for Quad SE
+|---|---|
+| 2 | 1 |
+|---|–––|
+| 1 | 0 |
+|---|---|
+
+example of priorty for Quad SW
+|---|---|
+| 1 | 2 |
+|---|–––|
+| 0 | 1 |
+|---|---|
+
+example of cross sector 4
+\ /
+ *
+/ \
+example of cross sector 8
+\|/
+-*-
+/|\
+
+when vertex on priority 0 select him (forget the others in same quad):
+ if not
+    Select point in priority 1 (forget the others)
+        if not
+            Select priority 2 only adjacent quad (quad that share a frontier with priority 2 quad) have not priority 0 and priority 1 point)
+                compute cross sector for point
+                #-- if there is neighbor quad with p0 or p1
+                #--    select point p0 or p1 by order of priorty and forget actual point and keep actual point
 
 Distance
 ----------

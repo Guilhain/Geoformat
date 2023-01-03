@@ -2,6 +2,7 @@ import geoformat
 import time
 import psycopg2
 
+import geoformat.manipulation.geolayer_manipulation
 
 table_dict = {
     "ocean_0_r17_v18": None,
@@ -256,7 +257,7 @@ if __name__ == '__main__':
 
         output_features_list.append(output_feature)
     print('loop time', time.time() - begin_loop_time)
-output_geolayer = geoformat.feature_list_to_geolayer(feature_list=output_features_list, geolayer_name='simplify_stat')
+output_geolayer = geoformat.manipulation.geolayer_manipulation.feature_list_to_geolayer(feature_list=output_features_list, geolayer_name='simplify_stat')
 print(geoformat.print_features_data_table(geolayer=output_geolayer))
 
 geoformat.geolayer_to_ogr_layer(geolayer=output_geolayer, path='simplify_stat_RDP_VW_simplify_simplifyVW.csv', driver_name='CSV')

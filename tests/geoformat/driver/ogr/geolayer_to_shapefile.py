@@ -1,7 +1,8 @@
 from tests.data.geolayers import geolayer_attributes_only
 from geoformat.conversion.fields_conversion import recast_field
 from geoformat.driver.ogr.ogr_driver import geolayer_to_ogr_layer, ogr_layer_to_geolayer
-from tests.geoformat.driver.ogr.compare_ogr_files import compare_geolayer, measure_time
+from tests.geoformat.driver.ogr.compare_ogr_files import measure_time
+from tests.utils.compare import compare_geolayer
 
 
 def test_shapefile_attributes(attributes_geolayer):

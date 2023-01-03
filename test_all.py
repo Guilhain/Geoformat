@@ -9,6 +9,7 @@ except ImportError:
 try:
     import psycopg2
     import psycopg2.extras
+
     import_psycopg2_success = True
 except ImportError:
     import_psycopg2_success = False
@@ -19,6 +20,7 @@ from tests.geoformat.constraints import test_primary_key
 from tests.geoformat.conversion import test_bbox_conversion
 from tests.geoformat.conversion import test_bytes_conversion
 from tests.geoformat.conversion import test_coordinates_conversion
+from tests.geoformat.conversion import test_datetime_conversion
 from tests.geoformat.conversion import test_feature_conversion
 from tests.geoformat.conversion import test_fields_conversion
 from tests.geoformat.conversion import test_geolayer_conversion
@@ -27,6 +29,7 @@ from tests.geoformat.conversion import test_metadata_conversion
 from tests.geoformat.conversion import test_precision_tolerance_conversion
 from tests.geoformat.conversion import test_segment_conversion
 from tests.geoformat.driver import test_csv_driver
+from tests.geoformat.driver import test_esri_shapefile_driver
 from tests.geoformat.driver import test_geojson_driver
 from tests.geoformat.driver import test_postgresql_driver
 from tests.geoformat.explore_data import test_print_data
@@ -69,6 +72,7 @@ def test_all():
     test_bbox_conversion.test_all()
     test_bytes_conversion.test_all()
     test_coordinates_conversion.test_all()
+    test_datetime_conversion.test_all()
     test_feature_conversion.test_all()
     test_fields_conversion.test_all()
     test_geolayer_conversion.test_all()
@@ -77,6 +81,7 @@ def test_all():
     test_precision_tolerance_conversion.test_all()
     test_segment_conversion.test_all()
     test_csv_driver.test_all()
+    test_esri_shapefile_driver.test_all()
     test_geojson_driver.test_all()
     test_postgresql_driver.test_all()
     test_print_data.test_all()
@@ -112,5 +117,5 @@ def test_all():
     test_union.test_all()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     test_all()
