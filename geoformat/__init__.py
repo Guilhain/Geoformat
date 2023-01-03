@@ -79,6 +79,7 @@ from geoformat.conversion.metadata_conversion import (
     get_field_name_list_ordered_by_i_field,
     geometries_scan_to_geometries_metadata,
     fields_scan_to_fields_metadata,
+    from_field_scan_determine_field_width
 )
 from geoformat.manipulation.metadata_manipulation import reorder_metadata_field_index_after_field_drop
 
@@ -107,9 +108,14 @@ from geoformat.driver.csv_driver import (
     csv_to_geolayer,
     geoformat_feature_to_csv_feature,
     feature_attributes_to_csv_attributes,
-    feature_attributes_to_csv_attributes,
     geolayer_to_csv
 )
+
+from geoformat.driver.esri_shapefile_driver import (
+    shapefile_to_geolayer,
+    geolayer_to_shapefile
+)
+
 
 from geoformat.driver.geojson_driver import (
     feature_attributes_to_properties,
@@ -244,7 +250,9 @@ from geoformat.manipulation.geolayer_manipulation import (
     delete_feature,
     drop_field,
     rename_field,
-    create_field, feature_list_to_geolayer
+    create_field,
+    feature_list_to_geolayer,
+    split_geolayer_by_geometry_type,
 )
 
 from geoformat.manipulation.metadata_manipulation import (
@@ -324,7 +332,7 @@ __all__ = (
  wkt_to_geometry, force_rhr, geometry_to_bbox, reproject_geometry] +
     # conversion.metadata
     [get_field_name_list_ordered_by_i_field, geometries_scan_to_geometries_metadata, fields_scan_to_fields_metadata,
- reorder_metadata_field_index_after_field_drop] +
+ reorder_metadata_field_index_after_field_drop, from_field_scan_determine_field_width] +
     # conversion.precision_tolerance
     [deduce_rounding_value_from_float, deduce_precision_from_round] +
     # conversion.segment_conversion
@@ -337,6 +345,8 @@ __all__ = (
     # driver.csv
     [csv_to_geolayer, geoformat_feature_to_csv_feature, feature_attributes_to_csv_attributes,
      feature_attributes_to_csv_attributes, geolayer_to_csv] +
+    # driver.esri.shapefile
+    [shapefile_to_geolayer, geolayer_to_shapefile] +
     # driver.geojson
     [feature_attributes_to_properties, geoformat_feature_to_geojson_feature, geolayer_to_geojson,
  json_object_to_feature_generator, from_geojson_get_features_list, geojson_to_geolayer] +
@@ -395,7 +405,7 @@ __all__ = (
     # manipulation.feature_manipulation
     [rename_field_in_feature, drop_field_in_feature, drop_field_that_not_exists_in_feature] +
     # manipulation.geolayer_manipulation
-    [add_attributes_index, check_attributes_index, check_if_field_exists, delete_attributes_index, delete_feature, drop_field, rename_field, create_field] +
+    [add_attributes_index, check_attributes_index, check_if_field_exists, delete_attributes_index, delete_feature, drop_field, rename_field, create_field, split_geolayer_by_geometry_type] +
     # manipulation.metadata_manipulation
     [add_attributes_index_in_metadata, check_attributes_index_in_metadata, check_if_field_exists_in_metadata, delete_attributes_index_in_metadata, drop_field_in_metadata, drop_field_that_not_exists_in_metadata,  reorder_metadata_field_index_after_field_drop,
     rename_field_in_metadata, create_field_in_metadata] +

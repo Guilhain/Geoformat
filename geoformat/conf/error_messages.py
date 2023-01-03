@@ -64,3 +64,6 @@ date_format_error = "value must one/or a list of this key 'year' 'month' 'day'  
 # geometry type
 geometry_not_in_variable = "{geometry_type} must be include in {variable_name}"
 key_use_only_by_geometry = "{key} can only be used on {geometry_type} type"
+
+# Others
+field_width_float_not_none = "field_width_float cannot be None if field_type is 'Float'"

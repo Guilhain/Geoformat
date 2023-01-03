@@ -287,6 +287,7 @@ def _esri_shapefile_check_fields_metadata(_geolayer, _driver_parameters):
                 field_in_list = False
                 if isinstance(recast_to_python_type, tuple):
                     field_in_list = True
+
                 field_name_width = from_field_scan_determine_field_width(
                     field_type=recast_to_python_type,
                     field_in_list=field_in_list,

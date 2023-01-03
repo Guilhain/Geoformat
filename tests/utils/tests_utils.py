@@ -4,7 +4,7 @@ import types
 import warnings
 import inspect
 import tempfile
-
+import shutil
 
 def test_dependencies():
 

@@ -23,7 +23,9 @@ format_datetime_object_to_str_value_parameters = {
     }
 }
 
-if __name__ == '__main__':
-
+def test_all():
     # format_datetime_object_to_str_value
     print(test_function(format_datetime_object_to_str_value, format_datetime_object_to_str_value_parameters))
+
+if __name__ == '__main__':
+    test_all()

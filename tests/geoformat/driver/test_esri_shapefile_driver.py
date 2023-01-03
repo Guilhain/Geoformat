@@ -22,9 +22,8 @@ from geoformat.conf.error_messages import path_not_a_dir
 
 # declare path
 file_path_base = Path(__file__).parent.parent.parent.parent.joinpath
-dir_test_path = create_test_dir(
-    file_path_base=file_path_base, test_dir_path="tests/geoformat/driver/test/"
-)
+
+dir_test_path = file_path_base('tests/geoformat/driver/test/')
 
 all_geometries_path = file_path_base(
     "tests/geoformat/driver/test/all_geometry_type_only.shp"
@@ -6410,6 +6409,9 @@ shapefile_to_geolayer_parameters = {
 
 
 def test_all():
+    dir_test_path = create_test_dir(
+        file_path_base=file_path_base, test_dir_path="tests/geoformat/driver/test/"
+    )
 
     # geolayer_to_shapefile
     print(test_function(geolayer_to_shapefile, geolayer_to_shapefile_parameters))
@@ -6417,19 +6419,11 @@ def test_all():
     # shapefile to geolayer
     print(test_function(shapefile_to_geolayer, shapefile_to_geolayer_parameters))
 
-    # delete_test_dir(dir_test_path=dir_test_path)
+    delete_test_dir(dir_test_path=dir_test_path)
+
 
 
 if __name__ == "__main__":
     test_all()
 
     # TODO for all driver test "field_name_filter": []
-
-    # index = 11
-    # geolayer_a_parameters= shapefile_to_geolayer_parameters[index]
-    # geolayer_a = geolayer_a_parameters['return_value']
-    # geolayer_b_parameters = dict(geolayer_a_parameters)
-    # del geolayer_b_parameters['return_value']
-    # geolayer_b = shapefile_to_geolayer(**geolayer_b_parameters)
-    # from tests.utils.compare import compare_geolayer
-    # compare_geolayer(geolayer_a=geolayer_a, geolayer_b=geolayer_b)

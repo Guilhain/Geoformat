@@ -1,3 +1,4 @@
+from geoformat.conf.error_messages import field_width_float_not_none
 from geoformat.manipulation.metadata_manipulation import reorder_metadata_field_index_after_field_drop
 from geoformat.conf.fields_variable import python_type_to_geoformat_field_type
 
@@ -8,7 +9,7 @@ def geometries_scan_to_geometries_metadata(
     extent=True
 ):
     """
-    Crete geometry metadata dict from geometry scan get from features_geometry_ref_scan.
+    Create geometry metadata dict from geometry scan get from features_geometry_ref_scan.
 
     :param geometry_scan: result from features_geometry_ref_scan function
     :param crs: coordinates reference system of features contains in geolayer
@@ -45,11 +46,11 @@ def from_field_scan_determine_field_width(
     :param field_width_float: result to field scan for field_width_float key.
     :param field_width_list: result to field scan for field_width_list key.
     :param max_width: is it possible optionally to put a maximum value because in some format fields have a max width.
-    :return: with for
+    :return: width for field metadata
     """
     if field_type == str:
         field_width = field_width_str
-        # if we transform an list original to str (does not work with StringList type)
+        # if we transform a list original to str (does not work with StringList type)
         if field_width_list is not None:
             if field_type is str and field_in_list is False:
                 if field_width_list > field_width_str:
@@ -57,6 +58,8 @@ def from_field_scan_determine_field_width(
 
     # get with and precision for float
     elif field_type == float:
+        if field_width_float is None:
+            raise Exception(field_width_float_not_none)
         field_width = field_width_float
     else:
         field_width = None

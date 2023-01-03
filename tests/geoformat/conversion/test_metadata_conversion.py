@@ -2,11 +2,13 @@ import datetime
 
 from tests.utils.tests_utils import test_function
 
+from geoformat.conf.error_messages import field_width_float_not_none
+
 from geoformat.conversion.metadata_conversion import (
     geometries_scan_to_geometries_metadata,
     fields_scan_to_fields_metadata,
     get_field_name_list_ordered_by_i_field,
-    from_field_scan_determine_field_width
+    from_field_scan_determine_field_width,
 )
 
 from tests.data.fields_metadata import (
@@ -1601,7 +1603,188 @@ get_field_name_list_ordered_by_i_field_parameters = {
     }
 }
 
-
+from_field_scan_determine_field_width_parameters = {
+    0: {
+        "field_type": str,
+        "field_in_list": False,
+        "field_width_str": 4,
+        "field_width_float": None,
+        "field_width_list": None,
+        "max_width":None,
+        "return_value": 4
+    },
+    1: {
+        "field_type": str,
+        "field_in_list": False,
+        "field_width_str": 4,
+        "field_width_float": None,
+        "field_width_list": 20,
+        "max_width":None,
+        "return_value": 20
+    },
+    2: {
+        "field_type": str,
+        "field_in_list": False,
+        "field_width_str": 4,
+        "field_width_float": 25,
+        "field_width_list": 20,
+        "max_width":None,
+        "return_value": 20
+    },
+    3: {
+        "field_type": str,
+        "field_in_list": False,
+        "field_width_str": 20,
+        "field_width_float": 25,
+        "field_width_list": 4,
+        "max_width":None,
+        "return_value": 20
+    },
+    4: {
+        "field_type": str,
+        "field_in_list": True,
+        "field_width_str": 4,
+        "field_width_float": None,
+        "field_width_list": None,
+        "max_width": None,
+        "return_value": 4
+    },
+    5: {
+        "field_type": str,
+        "field_in_list": True,
+        "field_width_str": 4,
+        "field_width_float": None,
+        "field_width_list": 20,
+        "max_width": None,
+        "return_value": 4
+    },
+    6: {
+        "field_type": str,
+        "field_in_list": True,
+        "field_width_str": 4,
+        "field_width_float": 25,  # not possible in reality but only for testing.
+        "field_width_list": 20,  
+        "max_width": None,
+        "return_value": 4
+    },
+    7: {
+        "field_type": str,
+        "field_in_list": True,
+        "field_width_str": 20,
+        "field_width_float": 25,  # not possible in reality but only for testing.
+        "field_width_list": 4,    # not possible in reality but only for testing.
+        "max_width": None,
+        "return_value": 20
+    },
+    9: {
+        "field_type": float,
+        "field_in_list": False,
+        "field_width_str": 4,
+        "field_width_float": None,
+        "field_width_list": None,
+        "max_width":None,
+        "return_value": field_width_float_not_none
+    },
+    10: {
+        "field_type": float,
+        "field_in_list": False,
+        "field_width_str": 4,
+        "field_width_float": None,
+        "field_width_list": 20,
+        "max_width":None,
+        "return_value": field_width_float_not_none
+    },
+    11: {
+        "field_type": float,
+        "field_in_list": False,
+        "field_width_str": 4,
+        "field_width_float": 25,
+        "field_width_list": 20,
+        "max_width":None,
+        "return_value": 25
+    },
+    12: {
+        "field_type": float,
+        "field_in_list": False,
+        "field_width_str": 20,
+        "field_width_float": 25,
+        "field_width_list": 4,
+        "max_width":None,
+        "return_value": 25
+    },
+    13: {
+        "field_type": float,
+        "field_in_list": True,
+        "field_width_str": 4,
+        "field_width_float": None,
+        "field_width_list": None,
+        "max_width": None,
+        "return_value": field_width_float_not_none
+    },
+    14: {
+        "field_type": float,
+        "field_in_list": True,
+        "field_width_str": 4,
+        "field_width_float": None,
+        "field_width_list": 20,
+        "max_width": None,
+        "return_value": field_width_float_not_none
+    },
+    15: {
+        "field_type": float,
+        "field_in_list": True,
+        "field_width_str": 4,
+        "field_width_float": 25,  # not possible in reality but only for testing.
+        "field_width_list": 20,
+        "max_width": None,
+        "return_value": 25
+    },
+    16: {
+        "field_type": float,
+        "field_in_list": True,
+        "field_width_str": 20,
+        "field_width_float": 25,  # not possible in reality but only for testing.
+        "field_width_list": 4,    # not possible in reality but only for testing.
+        "max_width": None,
+        "return_value": 25
+    },
+    17: {
+        "field_type": str,
+        "field_in_list": False,
+        "field_width_str": 20,
+        "field_width_float": 25,  # not possible in reality but only for testing.
+        "field_width_list": 4,  # not possible in reality but only for testing.
+        "max_width": 10,
+        "return_value": 10
+    },
+    18: {
+        "field_type": float,
+        "field_in_list": False,
+        "field_width_str": 20,
+        "field_width_float": 25,  # not possible in reality but only for testing.
+        "field_width_list": 4,    # not possible in reality but only for testing.
+        "max_width": 10,
+        "return_value": 10
+    },
+    19: {
+        "field_type": str,
+        "field_in_list": True,
+        "field_width_str": 20,
+        "field_width_float": 25,  # not possible in reality but only for testing.
+        "field_width_list": 4,  # not possible in reality but only for testing.
+        "max_width": 10,
+        "return_value": 10
+    },
+    20: {
+        "field_type": float,
+        "field_in_list": True,
+        "field_width_str": 20,
+        "field_width_float": 25,  # not possible in reality but only for testing.
+        "field_width_list": 4,    # not possible in reality but only for testing.
+        "max_width": 10,
+        "return_value": 10
+    },
+}
 
 def test_all():
     # geometries_scan_to_metadata
@@ -1626,6 +1809,9 @@ def test_all():
             get_field_name_list_ordered_by_i_field_parameters,
         )
     )
+
+    # from_field_scan_determine_field_width_parameters
+    print(test_function(from_field_scan_determine_field_width, from_field_scan_determine_field_width_parameters))
 
 if __name__ == "__main__":
     test_all()

@@ -28,8 +28,10 @@ class GeoformatInspector:
     function_not_in_init = {
         "value_to_iterable_value",
         "verify_input_path_is_file",
+        "verify_input_path_is_dir",
         "verify_input_path_is_http",
         "path_is_file",
+        "path_is_dir",
         "path_is_http",
         "open_http_path",
         "add_extension_path",
