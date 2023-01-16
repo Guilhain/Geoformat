@@ -132,6 +132,13 @@ from geoformat.driver.postgresql_driver import (
     format_to_posgresq_values,
     geolayer_to_postgres
 )
+from geoformat.explore_data.duplicate import (
+    get_feature_hash,
+    get_feature_geometry_hash,
+    get_feature_attributes_hash,
+    get_duplicate_features
+)
+
 
 from geoformat.explore_data.print_data import (
     print_features_data_table,
@@ -353,6 +360,8 @@ __all__ = (
     # driver.prostgresql
     [fields_metadata_to_create_table_fields_structure, geometry_ref_to_geometry_field_structure,
  format_to_posgresq_values, geolayer_to_postgres] +
+    # explore_data.duplicate
+    [get_feature_hash, get_feature_geometry_hash, get_feature_attributes_hash, get_duplicate_features] +
     # explore_data.print_data
     [print_features_data_table, print_metadata_field_table] +
     # explore_data.random_geometry

@@ -116,6 +116,8 @@ def create_geolayer_from_i_feat_list(
     i_feat_list = value_to_iterable_value(value=i_feat_list, output_iterable_type=list)
 
     new_geolayer_metadata = dict(geolayer['metadata'])
+    if 'index' in new_geolayer_metadata:
+        del new_geolayer_metadata['index']
 
      # rename geolayer
     if output_geolayer_name:
