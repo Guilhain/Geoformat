@@ -140,7 +140,7 @@ def fields_scan_to_fields_metadata(fields_scan):
                         field_metadata_dict["width"] = field_dict["field_width_list"]
             # get with and precision for float
             if field_type == float:
-                field_metadata_dict["width"] = field_dict["field_width_float"]
+                field_metadata_dict["width"] = field_dict["field_width_float"] or 1
                 field_metadata_dict["precision"] = field_dict["field_precision"]
             # get field_index (if require)
             if "field_index" in field_dict:

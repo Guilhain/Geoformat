@@ -1,5 +1,6 @@
 import copy
 
+import geoformat
 from geoformat.processing.data.join.join import join, join_left, join_right, join_full
 
 from geoformat.manipulation.geolayer_manipulation import feature_list_to_geolayer
@@ -3756,6 +3757,281 @@ join_parameters = {
         "geometry_ref": "geolayer_b",
         "return_value": field_missing.format(field_name="CODE_DEPT"),
     },
+    14: {
+        "geolayer_a": {
+            "metadata": {
+                "name": "geolayer_a",
+                "fields": {
+                    "key_id": {"type": "Integer", "index": 0},
+                    "price": {"type": "Integer", "index": 1},
+                    "count": {"type": "Integer", "index": 2},
+                    "probability": {
+                        "type": "Real",
+                        "width": 1,
+                        "precision": 0,
+                        "index": 3,
+                    },
+                },
+            },
+            "features": {
+                0: {
+                    "attributes": {
+                        "key_id": 164,
+                        "price": 4300,
+                        "count": 0,
+                        "probability": 0.0,
+                    }
+                }
+            },
+        },
+        "geolayer_b": {
+            "metadata": {
+                "name": "geolayer_b",
+                "fields": {
+                    "key_id": {"type": "Integer", "index": 0},
+                    "price": {"type": "Integer", "index": 1},
+                    "count": {"type": "Integer", "index": 2},
+                    "probability": {
+                        "type": "Real",
+                        "width": 1,
+                        "precision": 1,
+                        "index": 3,
+                    },
+                },
+            },
+            "features": {
+                0: {
+                    "attributes": {
+                        "key_id": 0,
+                        "price": 5000,
+                        "count": 1,
+                        "probability": 0.1,
+                    }
+                },
+                1: {
+                    "attributes": {
+                        "key_id": 164,
+                        "price": 4300,
+                        "count": 1,
+                        "probability": 0.1,
+                    }
+                },
+            },
+        },
+        "on_field_a": "key_id",
+        "on_field_b": "key_id",
+        "output_geolayer_name": None,
+        "field_name_filter_a": None,
+        "field_name_filter_b": None,
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": {
+            "key_id": "key_id_b",
+            "price": "price_b",
+            "count": "count_b",
+            "probability": "probability_b",
+        },
+        "geometry_ref": "geolayer_a",
+        "return_value": {
+            "metadata": {
+                "name": "geolayer_a_join_geolayer_b",
+                "fields": {
+                    "key_id": {"type": "Integer", "index": 0},
+                    "price": {"type": "Integer", "index": 1},
+                    "count": {"type": "Integer", "index": 2},
+                    "probability": {
+                        "type": "Real",
+                        "width": 1,
+                        "precision": 0,
+                        "index": 3,
+                    },
+                    "key_id_b": {"type": "Integer", "index": 4},
+                    "price_b": {"type": "Integer", "index": 5},
+                    "count_b": {"type": "Integer", "index": 6},
+                    "probability_b": {
+                        "type": "Real",
+                        "width": 1,
+                        "precision": 1,
+                        "index": 7,
+                    },
+                },
+            },
+            "features": {
+                0: {
+                    "attributes": {
+                        "key_id": 164,
+                        "price": 4300,
+                        "count": 0,
+                        "probability": 0.0,
+                        "key_id_b": 164,
+                        "price_b": 4300,
+                        "count_b": 1,
+                        "probability_b": 0.1,
+                    }
+                }
+            },
+        },
+    },
+    15: {
+        "geolayer_a": {
+            "metadata": {
+                "name": "geolayer_a",
+                "fields": {
+                    "id": {"type": "Integer", "index": 0},
+                    "name": {"type": "String", "width": 7, "index": 1},
+                },
+            },
+            "features": {
+                0: {"attributes": {"id": 0, "name": "Alice"}},
+                1: {"attributes": {"id": None, "name": "Bob"}},
+                2: {"attributes": {"id": None, "name": "Patrick"}},
+                3: {"attributes": {"id": 1, "name": "Jane"}},
+            },
+        },
+        "geolayer_b": {
+            "metadata": {
+                "name": "geolayer_b",
+                "fields": {
+                    "id": {"type": "Integer", "index": 0},
+                    "age": {"type": "Integer", "index": 1},
+                },
+            },
+            "features": {
+                0: {"attributes": {"id": 0, "age": 28}},
+                1: {"attributes": {"id": 1, "age": 2}},
+            },
+        },
+        "on_field_a": "id",
+        "on_field_b": "id",
+        "output_geolayer_name": None,
+        "field_name_filter_a": None,
+        "field_name_filter_b": None,
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
+        "geometry_ref": "geolayer_a",
+        "return_value": {
+            "metadata": {
+                "name": "geolayer_a_join_geolayer_b",
+                "fields": {
+                    "id": {"type": "Integer", "index": 0},
+                    "name": {"type": "String", "width": 7, "index": 1},
+                    "id1": {"type": "Integer", "index": 2},
+                    "age": {"type": "Integer", "index": 3},
+                },
+            },
+            "features": {
+                0: {"attributes": {"id": 0, "name": "Alice", "id1": 0, "age": 28}},
+                1: {"attributes": {"id": 1, "name": "Jane", "id1": 1, "age": 2}},
+            },
+        },
+    },
+    16: {
+        "geolayer_a": {
+            "metadata": {
+                "name": "geolayer_a",
+                "fields": {
+                    "id": {"type": "Integer", "index": 0},
+                    "name": {"type": "String", "width": 5, "index": 1},
+                },
+            },
+            "features": {
+                0: {"attributes": {"id": 0, "name": "Alice"}},
+                1: {"attributes": {"id": 1, "name": "Jane"}},
+            },
+        },
+        "geolayer_b": {
+            "metadata": {
+                "name": "geolayer_b",
+                "fields": {
+                    "id": {"type": "Integer", "index": 0},
+                    "age": {"type": "Integer", "index": 1},
+                },
+            },
+            "features": {
+                0: {"attributes": {"id": 0, "age": 28}},
+                1: {"attributes": {"id": None, "age": 67}},
+                2: {"attributes": {"id": None, "age": 15}},
+                3: {"attributes": {"id": 1, "age": 2}},
+            },
+        },
+        "on_field_a": "id",
+        "on_field_b": "id",
+        "output_geolayer_name": None,
+        "field_name_filter_a": None,
+        "field_name_filter_b": None,
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
+        "geometry_ref": "geolayer_a",
+        "return_value": {
+            "metadata": {
+                "name": "geolayer_a_join_geolayer_b",
+                "fields": {
+                    "id": {"type": "Integer", "index": 0},
+                    "name": {"type": "String", "width": 5, "index": 1},
+                    "id1": {"type": "Integer", "index": 2},
+                    "age": {"type": "Integer", "index": 3},
+                },
+            },
+            "features": {
+                0: {"attributes": {"id": 0, "name": "Alice", "id1": 0, "age": 28}},
+                1: {"attributes": {"id": 1, "name": "Jane", "id1": 1, "age": 2}},
+            },
+        },
+    },
+    17: {
+        "geolayer_a": {
+            "metadata": {
+                "name": "geolayer_a",
+                "fields": {
+                    "id": {"type": "Integer", "index": 0},
+                    "name": {"type": "String", "width": 7, "index": 1},
+                },
+            },
+            "features": {
+                0: {"attributes": {"id": 0, "name": "Alice"}},
+                1: {"attributes": {"id": None, "name": "Bob"}},
+                2: {"attributes": {"id": None, "name": "Patrick"}},
+                3: {"attributes": {"id": 1, "name": "Jane"}},
+            },
+        },
+        "geolayer_b": {
+            "metadata": {
+                "name": "geolayer_b",
+                "fields": {
+                    "id": {"type": "Integer", "index": 0},
+                    "age": {"type": "Integer", "index": 1},
+                },
+            },
+            "features": {
+                0: {"attributes": {"id": 0, "age": 28}},
+                1: {"attributes": {"id": None, "age": 67}},
+                2: {"attributes": {"id": None, "age": 15}},
+                3: {"attributes": {"id": 1, "age": 2}},
+            },
+        },
+        "on_field_a": "id",
+        "on_field_b": "id",
+        "output_geolayer_name": None,
+        "field_name_filter_a": None,
+        "field_name_filter_b": None,
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
+        "geometry_ref": "geolayer_a",
+        "return_value": {
+            "metadata": {
+                "name": "geolayer_a_join_geolayer_b",
+                "fields": {
+                    "id": {"type": "Integer", "index": 0},
+                    "name": {"type": "String", "width": 7, "index": 1},
+                    "id1": {"type": "Integer", "index": 2},
+                    "age": {"type": "Integer", "index": 3},
+                },
+            },
+            "features": {
+                0: {"attributes": {"id": 0, "name": "Alice", "id1": 0, "age": 28}},
+                1: {"attributes": {"id": 1, "name": "Jane", "id1": 1, "age": 2}},
+            },
+        },
+    },
 }
 
 join_left_parameters = {
@@ -7426,6 +7702,285 @@ join_left_parameters = {
         "geometry_ref": "geolayer_b",
         "return_value": field_missing.format(field_name="CODE_DEPT"),
     },
+    14: {
+        "geolayer_a": {
+            "metadata": {
+                "name": "geolayer_a",
+                "fields": {
+                    "key_id": {"type": "Integer", "index": 0},
+                    "price": {"type": "Integer", "index": 1},
+                    "count": {"type": "Integer", "index": 2},
+                    "probability": {
+                        "type": "Real",
+                        "width": 1,
+                        "precision": 0,
+                        "index": 3,
+                    },
+                },
+            },
+            "features": {
+                0: {
+                    "attributes": {
+                        "key_id": 164,
+                        "price": 4300,
+                        "count": 0,
+                        "probability": 0.0,
+                    }
+                }
+            },
+        },
+        "geolayer_b": {
+            "metadata": {
+                "name": "geolayer_b",
+                "fields": {
+                    "key_id": {"type": "Integer", "index": 0},
+                    "price": {"type": "Integer", "index": 1},
+                    "count": {"type": "Integer", "index": 2},
+                    "probability": {
+                        "type": "Real",
+                        "width": 1,
+                        "precision": 1,
+                        "index": 3,
+                    },
+                },
+            },
+            "features": {
+                0: {
+                    "attributes": {
+                        "key_id": 0,
+                        "price": 5000,
+                        "count": 1,
+                        "probability": 0.1,
+                    }
+                },
+                1: {
+                    "attributes": {
+                        "key_id": 164,
+                        "price": 4300,
+                        "count": 1,
+                        "probability": 0.1,
+                    }
+                },
+            },
+        },
+        "on_field_a": "key_id",
+        "on_field_b": "key_id",
+        "output_geolayer_name": None,
+        "field_name_filter_a": None,
+        "field_name_filter_b": None,
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": {
+            "key_id": "key_id_b",
+            "price": "price_b",
+            "count": "count_b",
+            "probability": "probability_b",
+        },
+        "geometry_ref": "geolayer_a",
+        "return_value": {
+            "metadata": {
+                "name": "geolayer_a_join_geolayer_b",
+                "fields": {
+                    "key_id": {"type": "Integer", "index": 0},
+                    "price": {"type": "Integer", "index": 1},
+                    "count": {"type": "Integer", "index": 2},
+                    "probability": {
+                        "type": "Real",
+                        "width": 1,
+                        "precision": 0,
+                        "index": 3,
+                    },
+                    "key_id_b": {"type": "Integer", "index": 4},
+                    "price_b": {"type": "Integer", "index": 5},
+                    "count_b": {"type": "Integer", "index": 6},
+                    "probability_b": {
+                        "type": "Real",
+                        "width": 1,
+                        "precision": 1,
+                        "index": 7,
+                    },
+                },
+            },
+            "features": {
+                0: {
+                    "attributes": {
+                        "key_id": 164,
+                        "price": 4300,
+                        "count": 0,
+                        "probability": 0.0,
+                        "key_id_b": 164,
+                        "price_b": 4300,
+                        "count_b": 1,
+                        "probability_b": 0.1,
+                    }
+                }
+            },
+        },
+    },
+    15: {
+        "geolayer_a": {
+            "metadata": {
+                "name": "geolayer_a",
+                "fields": {
+                    "id": {"type": "Integer", "index": 0},
+                    "name": {"type": "String", "width": 7, "index": 1},
+                },
+            },
+            "features": {
+                0: {"attributes": {"id": 0, "name": "Alice"}},
+                1: {"attributes": {"id": None, "name": "Bob"}},
+                2: {"attributes": {"id": None, "name": "Patrick"}},
+                3: {"attributes": {"id": 1, "name": "Jane"}},
+            },
+        },
+        "geolayer_b": {
+            "metadata": {
+                "name": "geolayer_b",
+                "fields": {
+                    "id": {"type": "Integer", "index": 0},
+                    "age": {"type": "Integer", "index": 1},
+                },
+            },
+            "features": {
+                0: {"attributes": {"id": 0, "age": 28}},
+                1: {"attributes": {"id": 1, "age": 2}},
+            },
+        },
+        "on_field_a": "id",
+        "on_field_b": "id",
+        "output_geolayer_name": None,
+        "field_name_filter_a": None,
+        "field_name_filter_b": None,
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
+        "geometry_ref": "geolayer_a",
+        "return_value": {
+            "metadata": {
+                "name": "geolayer_a_join_geolayer_b",
+                "fields": {
+                    "id": {"type": "Integer", "index": 0},
+                    "name": {"type": "String", "width": 7, "index": 1},
+                    "id1": {"type": "Integer", "index": 2},
+                    "age": {"type": "Integer", "index": 3},
+                },
+            },
+            "features": {
+                0: {"attributes": {"id": 0, "name": "Alice", "id1": 0, "age": 28}},
+                1: {"attributes": {"id": None, "name": "Bob"}},
+                2: {"attributes": {"id": None, "name": "Patrick"}},
+                3: {"attributes": {"id": 1, "name": "Jane", "id1": 1, "age": 2}},
+            },
+        },
+    },
+    16: {
+        "geolayer_a": {
+            "metadata": {
+                "name": "geolayer_a",
+                "fields": {
+                    "id": {"type": "Integer", "index": 0},
+                    "name": {"type": "String", "width": 5, "index": 1},
+                },
+            },
+            "features": {
+                0: {"attributes": {"id": 0, "name": "Alice"}},
+                1: {"attributes": {"id": 1, "name": "Jane"}},
+            },
+        },
+        "geolayer_b": {
+            "metadata": {
+                "name": "geolayer_b",
+                "fields": {
+                    "id": {"type": "Integer", "index": 0},
+                    "age": {"type": "Integer", "index": 1},
+                },
+            },
+            "features": {
+                0: {"attributes": {"id": 0, "age": 28}},
+                1: {"attributes": {"id": None, "age": 67}},
+                2: {"attributes": {"id": None, "age": 15}},
+                3: {"attributes": {"id": 1, "age": 2}},
+            },
+        },
+        "on_field_a": "id",
+        "on_field_b": "id",
+        "output_geolayer_name": None,
+        "field_name_filter_a": None,
+        "field_name_filter_b": None,
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
+        "geometry_ref": "geolayer_a",
+        "return_value": {
+            "metadata": {
+                "name": "geolayer_a_join_geolayer_b",
+                "fields": {
+                    "id": {"type": "Integer", "index": 0},
+                    "name": {"type": "String", "width": 5, "index": 1},
+                    "id1": {"type": "Integer", "index": 2},
+                    "age": {"type": "Integer", "index": 3},
+                },
+            },
+            "features": {
+                0: {"attributes": {"id": 0, "name": "Alice", "id1": 0, "age": 28}},
+                1: {"attributes": {"id": 1, "name": "Jane", "id1": 1, "age": 2}},
+            },
+        },
+    },
+    17: {
+        "geolayer_a": {
+            "metadata": {
+                "name": "geolayer_a",
+                "fields": {
+                    "id": {"type": "Integer", "index": 0},
+                    "name": {"type": "String", "width": 7, "index": 1},
+                },
+            },
+            "features": {
+                0: {"attributes": {"id": 0, "name": "Alice"}},
+                1: {"attributes": {"id": None, "name": "Bob"}},
+                2: {"attributes": {"id": None, "name": "Patrick"}},
+                3: {"attributes": {"id": 1, "name": "Jane"}},
+            },
+        },
+        "geolayer_b": {
+            "metadata": {
+                "name": "geolayer_b",
+                "fields": {
+                    "id": {"type": "Integer", "index": 0},
+                    "age": {"type": "Integer", "index": 1},
+                },
+            },
+            "features": {
+                0: {"attributes": {"id": 0, "age": 28}},
+                1: {"attributes": {"id": None, "age": 67}},
+                2: {"attributes": {"id": None, "age": 15}},
+                3: {"attributes": {"id": 1, "age": 2}},
+            },
+        },
+        "on_field_a": "id",
+        "on_field_b": "id",
+        "output_geolayer_name": None,
+        "field_name_filter_a": None,
+        "field_name_filter_b": None,
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
+        "geometry_ref": "geolayer_a",
+        "return_value": {
+            "metadata": {
+                "name": "geolayer_a_join_geolayer_b",
+                "fields": {
+                    "id": {"type": "Integer", "index": 0},
+                    "name": {"type": "String", "width": 7, "index": 1},
+                    "id1": {"type": "Integer", "index": 2},
+                    "age": {"type": "Integer", "index": 3},
+                },
+            },
+            "features": {
+                0: {"attributes": {"id": 0, "name": "Alice", "id1": 0, "age": 28}},
+                1: {"attributes": {"id": None, "name": "Bob"}},
+                2: {"attributes": {"id": None, "name": "Patrick"}},
+                3: {"attributes": {"id": 1, "name": "Jane", "id1": 1, "age": 2}},
+            },
+        },
+    },
 }
 
 join_right_parameters = {
@@ -10952,7 +11507,137 @@ join_right_parameters = {
         "rename_output_field_from_geolayer_a": {"POPULATION": "pop"},
         "rename_output_field_from_geolayer_b": {"CODE_DEPT": "id"},
         "geometry_ref": "geolayer_b",
-        "return_value": {'metadata': {'name': 'FRANCE_DPT_2_WITH_GEOM_RIGHT_JOIN_POP_FULL', 'fields': {'DENSITY': {'type': 'Real', 'width': 5, 'precision': 2, 'index': 1}, 'pop': {'type': 'Integer', 'index': 0}, 'NOM_DEPT': {'type': 'String', 'width': 10, 'index': 2}, 'id': {'type': 'String', 'width': 2, 'index': 3}}, 'geometry_ref': {'type': {'Polygon'}, 'extent': (598361.0, 6861428.0, 790134.0, 6997000.0)}}, 'features': {0: {'attributes': {'DENSITY': 72.04, 'NOM_DEPT': 'AISNE'}, 'geometry': {'type': 'Polygon', 'coordinates': [[[776081.0, 6923412.0], [775403.0, 6934852.0], [777906.0, 6941851.0], [774574.0, 6946610.0], [779463.0, 6948255.0], [781387.0, 6953785.0], [790134.0, 6962730.0], [787172.0, 6965431.0], [789845.0, 6973793.0], [788558.0, 6985051.0], [781905.0, 6987282.0], [778060.0, 6986162.0], [770359.0, 6988977.0], [766237.0, 6992385.0], [753505.0, 6995276.0], [751253.0, 6997000.0], [744014.0, 6992056.0], [739058.0, 6995179.0], [735248.0, 6991264.0], [725313.0, 6993104.0], [720100.0, 6990781.0], [716534.0, 6992565.0], [712391.0, 6990404.0], [713833.0, 6986563.0], [708480.0, 6979518.0], [705667.0, 6969289.0], [708546.0, 6956332.0], [707064.0, 6950845.0], [709520.0, 6938240.0], [706939.0, 6934901.0], [711648.0, 6928031.0], [706805.0, 6926038.0], [706929.0, 6919738.0], [698137.0, 6911415.0], [701957.0, 6908433.0], [704672.0, 6899225.0], [710189.0, 6894765.0], [705248.0, 6890863.0], [712067.0, 6888882.0], [712559.0, 6879371.0], [722321.0, 6872132.0], [724211.0, 6867685.0], [729581.0, 6862815.0], [735603.0, 6861428.0], [738742.0, 6868146.0], [744067.0, 6871735.0], [747254.0, 6882494.0], [743801.0, 6891376.0], [745398.0, 6894771.0], [751361.0, 6898188.0], [747051.0, 6913033.0], [761575.0, 6918670.0], [767112.0, 6923360.0], [775242.0, 6918312.0], [776081.0, 6923412.0]]], 'bbox': (698137.0, 6861428.0, 790134.0, 6997000.0)}}, 1: {'attributes': {'DENSITY': 979.62, 'NOM_DEPT': "VAL-D'OISE"}, 'geometry': {'type': 'Polygon', 'coordinates': [[[598361.0, 6887345.0], [603102.0, 6887292.0], [606678.0, 6883543.0], [614076.0, 6886919.0], [622312.0, 6880731.0], [628641.0, 6878089.0], [633062.0, 6879807.0], [641836.0, 6872490.0], [641404.0, 6867928.0], [648071.0, 6872567.0], [653619.0, 6875101.0], [660416.0, 6872923.0], [667303.0, 6878971.0], [670084.0, 6886723.0], [659205.0, 6894147.0], [652314.0, 6895981.0], [649761.0, 6898738.0], [645465.0, 6895048.0], [633020.0, 6901508.0], [626847.0, 6897876.0], [618689.0, 6896449.0], [612180.0, 6899061.0], [608283.0, 6898554.0], [605624.0, 6904387.0], [603501.0, 6902160.0], [601892.0, 6893098.0], [598361.0, 6887345.0]]], 'bbox': (598361.0, 6867928.0, 670084.0, 6904387.0)}}}},
+        "return_value": {
+            "metadata": {
+                "name": "FRANCE_DPT_2_WITH_GEOM_RIGHT_JOIN_POP_FULL",
+                "fields": {
+                    "DENSITY": {"type": "Real", "width": 5, "precision": 2, "index": 1},
+                    "pop": {"type": "Integer", "index": 0},
+                    "NOM_DEPT": {"type": "String", "width": 10, "index": 2},
+                    "id": {"type": "String", "width": 2, "index": 3},
+                },
+                "geometry_ref": {
+                    "type": {"Polygon"},
+                    "extent": (598361.0, 6861428.0, 790134.0, 6997000.0),
+                },
+            },
+            "features": {
+                0: {
+                    "attributes": {
+                        "DENSITY": 72.04,
+                        "pop": 534490,
+                        "NOM_DEPT": "AISNE",
+                        "id": "02",
+                    },
+                    "geometry": {
+                        "type": "Polygon",
+                        "coordinates": [
+                            [
+                                [776081.0, 6923412.0],
+                                [775403.0, 6934852.0],
+                                [777906.0, 6941851.0],
+                                [774574.0, 6946610.0],
+                                [779463.0, 6948255.0],
+                                [781387.0, 6953785.0],
+                                [790134.0, 6962730.0],
+                                [787172.0, 6965431.0],
+                                [789845.0, 6973793.0],
+                                [788558.0, 6985051.0],
+                                [781905.0, 6987282.0],
+                                [778060.0, 6986162.0],
+                                [770359.0, 6988977.0],
+                                [766237.0, 6992385.0],
+                                [753505.0, 6995276.0],
+                                [751253.0, 6997000.0],
+                                [744014.0, 6992056.0],
+                                [739058.0, 6995179.0],
+                                [735248.0, 6991264.0],
+                                [725313.0, 6993104.0],
+                                [720100.0, 6990781.0],
+                                [716534.0, 6992565.0],
+                                [712391.0, 6990404.0],
+                                [713833.0, 6986563.0],
+                                [708480.0, 6979518.0],
+                                [705667.0, 6969289.0],
+                                [708546.0, 6956332.0],
+                                [707064.0, 6950845.0],
+                                [709520.0, 6938240.0],
+                                [706939.0, 6934901.0],
+                                [711648.0, 6928031.0],
+                                [706805.0, 6926038.0],
+                                [706929.0, 6919738.0],
+                                [698137.0, 6911415.0],
+                                [701957.0, 6908433.0],
+                                [704672.0, 6899225.0],
+                                [710189.0, 6894765.0],
+                                [705248.0, 6890863.0],
+                                [712067.0, 6888882.0],
+                                [712559.0, 6879371.0],
+                                [722321.0, 6872132.0],
+                                [724211.0, 6867685.0],
+                                [729581.0, 6862815.0],
+                                [735603.0, 6861428.0],
+                                [738742.0, 6868146.0],
+                                [744067.0, 6871735.0],
+                                [747254.0, 6882494.0],
+                                [743801.0, 6891376.0],
+                                [745398.0, 6894771.0],
+                                [751361.0, 6898188.0],
+                                [747051.0, 6913033.0],
+                                [761575.0, 6918670.0],
+                                [767112.0, 6923360.0],
+                                [775242.0, 6918312.0],
+                                [776081.0, 6923412.0],
+                            ]
+                        ],
+                        "bbox": (698137.0, 6861428.0, 790134.0, 6997000.0),
+                    },
+                },
+                1: {
+                    "attributes": {
+                        "DENSITY": 979.62,
+                        "pop": 1228618,
+                        "NOM_DEPT": "VAL-D'OISE",
+                        "id": "95",
+                    },
+                    "geometry": {
+                        "type": "Polygon",
+                        "coordinates": [
+                            [
+                                [598361.0, 6887345.0],
+                                [603102.0, 6887292.0],
+                                [606678.0, 6883543.0],
+                                [614076.0, 6886919.0],
+                                [622312.0, 6880731.0],
+                                [628641.0, 6878089.0],
+                                [633062.0, 6879807.0],
+                                [641836.0, 6872490.0],
+                                [641404.0, 6867928.0],
+                                [648071.0, 6872567.0],
+                                [653619.0, 6875101.0],
+                                [660416.0, 6872923.0],
+                                [667303.0, 6878971.0],
+                                [670084.0, 6886723.0],
+                                [659205.0, 6894147.0],
+                                [652314.0, 6895981.0],
+                                [649761.0, 6898738.0],
+                                [645465.0, 6895048.0],
+                                [633020.0, 6901508.0],
+                                [626847.0, 6897876.0],
+                                [618689.0, 6896449.0],
+                                [612180.0, 6899061.0],
+                                [608283.0, 6898554.0],
+                                [605624.0, 6904387.0],
+                                [603501.0, 6902160.0],
+                                [601892.0, 6893098.0],
+                                [598361.0, 6887345.0],
+                            ]
+                        ],
+                        "bbox": (598361.0, 6867928.0, 670084.0, 6904387.0),
+                    },
+                },
+            },
+        },
     },
     13: {
         "geolayer_a": geolayer_dpt_pop_full,
@@ -10962,13 +11647,300 @@ join_right_parameters = {
         "output_geolayer_name": "FRANCE_DPT_2_WITH_GEOM_RIGHT_JOIN_POP_FULL",
         "field_name_filter_a": ["POPULATION", "DENSITY"],
         "field_name_filter_b": ["CODE_DEPT", "NOM_DEPT"],
-        "rename_output_field_from_geolayer_a":  {
+        "rename_output_field_from_geolayer_a": {
             "CODE_DEPT": "code",
             "POPULATION": "pop",
         },
         "rename_output_field_from_geolayer_b": "auto",
         "geometry_ref": "geolayer_b",
-        "return_value": field_missing.format(field_name="CODE_DEPT")
+        "return_value": field_missing.format(field_name="CODE_DEPT"),
+    },
+    14: {
+        "geolayer_a": {
+            "metadata": {
+                "name": "geolayer_a",
+                "fields": {
+                    "key_id": {"type": "Integer", "index": 0},
+                    "price": {"type": "Integer", "index": 1},
+                    "count": {"type": "Integer", "index": 2},
+                    "probability": {
+                        "type": "Real",
+                        "width": 1,
+                        "precision": 0,
+                        "index": 3,
+                    },
+                },
+            },
+            "features": {
+                0: {
+                    "attributes": {
+                        "key_id": 164,
+                        "price": 4300,
+                        "count": 0,
+                        "probability": 0.0,
+                    }
+                }
+            },
+        },
+        "geolayer_b": {
+            "metadata": {
+                "name": "geolayer_b",
+                "fields": {
+                    "key_id": {"type": "Integer", "index": 0},
+                    "price": {"type": "Integer", "index": 1},
+                    "count": {"type": "Integer", "index": 2},
+                    "probability": {
+                        "type": "Real",
+                        "width": 1,
+                        "precision": 1,
+                        "index": 3,
+                    },
+                },
+            },
+            "features": {
+                0: {
+                    "attributes": {
+                        "key_id": 0,
+                        "price": 5000,
+                        "count": 1,
+                        "probability": 0.1,
+                    }
+                },
+                1: {
+                    "attributes": {
+                        "key_id": 164,
+                        "price": 4300,
+                        "count": 1,
+                        "probability": 0.1,
+                    }
+                },
+            },
+        },
+        "on_field_a": "key_id",
+        "on_field_b": "key_id",
+        "output_geolayer_name": None,
+        "field_name_filter_a": None,
+        "field_name_filter_b": None,
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": {
+            "key_id": "key_id_b",
+            "price": "price_b",
+            "count": "count_b",
+            "probability": "probability_b",
+        },
+        "geometry_ref": "geolayer_a",
+        "return_value": {
+            "metadata": {
+                "name": "geolayer_a_join_geolayer_b",
+                "fields": {
+                    "key_id": {"type": "Integer", "index": 0},
+                    "price": {"type": "Integer", "index": 1},
+                    "count": {"type": "Integer", "index": 2},
+                    "probability": {
+                        "type": "Real",
+                        "width": 1,
+                        "precision": 0,
+                        "index": 3,
+                    },
+                    "key_id_b": {"type": "Integer", "index": 4},
+                    "price_b": {"type": "Integer", "index": 5},
+                    "count_b": {"type": "Integer", "index": 6},
+                    "probability_b": {
+                        "type": "Real",
+                        "width": 1,
+                        "precision": 1,
+                        "index": 7,
+                    },
+                },
+            },
+            "features": {
+                0: {
+                    "attributes": {
+                        "key_id_b": 0,
+                        "price_b": 5000,
+                        "count_b": 1,
+                        "probability_b": 0.1,
+                    }
+                },
+                1: {
+                    "attributes": {
+                        "key_id": 164,
+                        "price": 4300,
+                        "count": 0,
+                        "probability": 0.0,
+                        "key_id_b": 164,
+                        "price_b": 4300,
+                        "count_b": 1,
+                        "probability_b": 0.1,
+                    }
+                },
+            },
+        },
+    },
+    15: {
+        "geolayer_a": {
+            "metadata": {
+                "name": "geolayer_a",
+                "fields": {
+                    "id": {"type": "Integer", "index": 0},
+                    "name": {"type": "String", "width": 7, "index": 1},
+                },
+            },
+            "features": {
+                0: {"attributes": {"id": 0, "name": "Alice"}},
+                1: {"attributes": {"id": None, "name": "Bob"}},
+                2: {"attributes": {"id": None, "name": "Patrick"}},
+                3: {"attributes": {"id": 1, "name": "Jane"}},
+            },
+        },
+        "geolayer_b": {
+            "metadata": {
+                "name": "geolayer_b",
+                "fields": {
+                    "id": {"type": "Integer", "index": 0},
+                    "age": {"type": "Integer", "index": 1},
+                },
+            },
+            "features": {
+                0: {"attributes": {"id": 0, "age": 28}},
+                1: {"attributes": {"id": 1, "age": 2}},
+            },
+        },
+        "on_field_a": "id",
+        "on_field_b": "id",
+        "output_geolayer_name": None,
+        "field_name_filter_a": None,
+        "field_name_filter_b": None,
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
+        "geometry_ref": "geolayer_a",
+        "return_value": {
+            "metadata": {
+                "name": "geolayer_a_join_geolayer_b",
+                "fields": {
+                    "id": {"type": "Integer", "index": 0},
+                    "name": {"type": "String", "width": 7, "index": 1},
+                    "id1": {"type": "Integer", "index": 2},
+                    "age": {"type": "Integer", "index": 3},
+                },
+            },
+            "features": {
+                0: {"attributes": {"id": 0, "name": "Alice", "id1": 0, "age": 28}},
+                1: {"attributes": {"id": 1, "name": "Jane", "id1": 1, "age": 2}},
+            },
+        },
+    },
+    16: {
+        "geolayer_a": {
+            "metadata": {
+                "name": "geolayer_a",
+                "fields": {
+                    "id": {"type": "Integer", "index": 0},
+                    "name": {"type": "String", "width": 5, "index": 1},
+                },
+            },
+            "features": {
+                0: {"attributes": {"id": 0, "name": "Alice"}},
+                1: {"attributes": {"id": 1, "name": "Jane"}},
+            },
+        },
+        "geolayer_b": {
+            "metadata": {
+                "name": "geolayer_b",
+                "fields": {
+                    "id": {"type": "Integer", "index": 0},
+                    "age": {"type": "Integer", "index": 1},
+                },
+            },
+            "features": {
+                0: {"attributes": {"id": 0, "age": 28}},
+                1: {"attributes": {"id": None, "age": 67}},
+                2: {"attributes": {"id": None, "age": 15}},
+                3: {"attributes": {"id": 1, "age": 2}},
+            },
+        },
+        "on_field_a": "id",
+        "on_field_b": "id",
+        "output_geolayer_name": None,
+        "field_name_filter_a": None,
+        "field_name_filter_b": None,
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
+        "geometry_ref": "geolayer_a",
+        "return_value": {
+            "metadata": {
+                "name": "geolayer_a_join_geolayer_b",
+                "fields": {
+                    "id": {"type": "Integer", "index": 0},
+                    "name": {"type": "String", "width": 5, "index": 1},
+                    "id1": {"type": "Integer", "index": 2},
+                    "age": {"type": "Integer", "index": 3},
+                },
+            },
+            "features": {
+                0: {"attributes": {"id": 0, "name": "Alice", "id1": 0, "age": 28}},
+                1: {"attributes": {"id1": None, "age": 67}},
+                2: {"attributes": {"id1": None, "age": 15}},
+                3: {"attributes": {"id": 1, "name": "Jane", "id1": 1, "age": 2}},
+            },
+        },
+    },
+    17: {
+        "geolayer_a": {
+            "metadata": {
+                "name": "geolayer_a",
+                "fields": {
+                    "id": {"type": "Integer", "index": 0},
+                    "name": {"type": "String", "width": 7, "index": 1},
+                },
+            },
+            "features": {
+                0: {"attributes": {"id": 0, "name": "Alice"}},
+                1: {"attributes": {"id": None, "name": "Bob"}},
+                2: {"attributes": {"id": None, "name": "Patrick"}},
+                3: {"attributes": {"id": 1, "name": "Jane"}},
+            },
+        },
+        "geolayer_b": {
+            "metadata": {
+                "name": "geolayer_b",
+                "fields": {
+                    "id": {"type": "Integer", "index": 0},
+                    "age": {"type": "Integer", "index": 1},
+                },
+            },
+            "features": {
+                0: {"attributes": {"id": 0, "age": 28}},
+                1: {"attributes": {"id": None, "age": 67}},
+                2: {"attributes": {"id": None, "age": 15}},
+                3: {"attributes": {"id": 1, "age": 2}},
+            },
+        },
+        "on_field_a": "id",
+        "on_field_b": "id",
+        "output_geolayer_name": None,
+        "field_name_filter_a": None,
+        "field_name_filter_b": None,
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
+        "geometry_ref": "geolayer_a",
+        "return_value": {
+            "metadata": {
+                "name": "geolayer_a_join_geolayer_b",
+                "fields": {
+                    "id": {"type": "Integer", "index": 0},
+                    "name": {"type": "String", "width": 7, "index": 1},
+                    "id1": {"type": "Integer", "index": 2},
+                    "age": {"type": "Integer", "index": 3},
+                },
+            },
+            "features": {
+                0: {"attributes": {"id": 0, "name": "Alice", "id1": 0, "age": 28}},
+                1: {"attributes": {"id1": None, "age": 67}},
+                2: {"attributes": {"id1": None, "age": 15}},
+                3: {"attributes": {"id": 1, "name": "Jane", "id1": 1, "age": 2}},
+            },
+        },
     },
 }
 
@@ -14501,7 +15473,139 @@ join_full_parameters = {
         "rename_output_field_from_geolayer_a": {"POPULATION": "pop"},
         "rename_output_field_from_geolayer_b": {"CODE_DEPT": "id"},
         "geometry_ref": "geolayer_b",
-        "return_value": {'metadata': {'name': 'FRANCE_DPT_2_WITH_GEOM_FULL_JOIN_POP_FULL', 'fields': {'DENSITY': {'type': 'Real', 'width': 5, 'precision': 2, 'index': 1}, 'pop': {'type': 'Integer', 'index': 0}, 'NOM_DEPT': {'type': 'String', 'width': 10, 'index': 2}, 'id': {'type': 'String', 'width': 2, 'index': 3}}, 'geometry_ref': {'type': {'Polygon'}, 'extent': (598361.0, 6861428.0, 790134.0, 6997000.0)}}, 'features': {0: {'attributes': {'DENSITY': 59.03, 'pop': 307445}}, 1: {'attributes': {'DENSITY': 72.04, 'pop': 534490, 'NOM_DEPT': 'AISNE', 'id': '02'}, 'geometry': {'type': 'Polygon', 'coordinates': [[[776081.0, 6923412.0], [775403.0, 6934852.0], [777906.0, 6941851.0], [774574.0, 6946610.0], [779463.0, 6948255.0], [781387.0, 6953785.0], [790134.0, 6962730.0], [787172.0, 6965431.0], [789845.0, 6973793.0], [788558.0, 6985051.0], [781905.0, 6987282.0], [778060.0, 6986162.0], [770359.0, 6988977.0], [766237.0, 6992385.0], [753505.0, 6995276.0], [751253.0, 6997000.0], [744014.0, 6992056.0], [739058.0, 6995179.0], [735248.0, 6991264.0], [725313.0, 6993104.0], [720100.0, 6990781.0], [716534.0, 6992565.0], [712391.0, 6990404.0], [713833.0, 6986563.0], [708480.0, 6979518.0], [705667.0, 6969289.0], [708546.0, 6956332.0], [707064.0, 6950845.0], [709520.0, 6938240.0], [706939.0, 6934901.0], [711648.0, 6928031.0], [706805.0, 6926038.0], [706929.0, 6919738.0], [698137.0, 6911415.0], [701957.0, 6908433.0], [704672.0, 6899225.0], [710189.0, 6894765.0], [705248.0, 6890863.0], [712067.0, 6888882.0], [712559.0, 6879371.0], [722321.0, 6872132.0], [724211.0, 6867685.0], [729581.0, 6862815.0], [735603.0, 6861428.0], [738742.0, 6868146.0], [744067.0, 6871735.0], [747254.0, 6882494.0], [743801.0, 6891376.0], [745398.0, 6894771.0], [751361.0, 6898188.0], [747051.0, 6913033.0], [761575.0, 6918670.0], [767112.0, 6923360.0], [775242.0, 6918312.0], [776081.0, 6923412.0]]], 'bbox': (698137.0, 6861428.0, 790134.0, 6997000.0)}}, 2: {'attributes': {'DENSITY': 979.62, 'pop': 1228618, 'NOM_DEPT': "VAL-D'OISE", 'id': '95'}, 'geometry': {'type': 'Polygon', 'coordinates': [[[598361.0, 6887345.0], [603102.0, 6887292.0], [606678.0, 6883543.0], [614076.0, 6886919.0], [622312.0, 6880731.0], [628641.0, 6878089.0], [633062.0, 6879807.0], [641836.0, 6872490.0], [641404.0, 6867928.0], [648071.0, 6872567.0], [653619.0, 6875101.0], [660416.0, 6872923.0], [667303.0, 6878971.0], [670084.0, 6886723.0], [659205.0, 6894147.0], [652314.0, 6895981.0], [649761.0, 6898738.0], [645465.0, 6895048.0], [633020.0, 6901508.0], [626847.0, 6897876.0], [618689.0, 6896449.0], [612180.0, 6899061.0], [608283.0, 6898554.0], [605624.0, 6904387.0], [603501.0, 6902160.0], [601892.0, 6893098.0], [598361.0, 6887345.0]]], 'bbox': (598361.0, 6867928.0, 670084.0, 6904387.0)}}, 3: {'attributes': {'DENSITY': 109.39, 'pop': 750863}}}},
+        "return_value": {
+            "metadata": {
+                "name": "FRANCE_DPT_2_WITH_GEOM_FULL_JOIN_POP_FULL",
+                "fields": {
+                    "DENSITY": {"type": "Real", "width": 5, "precision": 2, "index": 1},
+                    "pop": {"type": "Integer", "index": 0},
+                    "NOM_DEPT": {"type": "String", "width": 10, "index": 2},
+                    "id": {"type": "String", "width": 2, "index": 3},
+                },
+                "geometry_ref": {
+                    "type": {"Polygon"},
+                    "extent": (598361.0, 6861428.0, 790134.0, 6997000.0),
+                },
+            },
+            "features": {
+                0: {"attributes": {"DENSITY": 59.03, "pop": 307445}},
+                1: {
+                    "attributes": {
+                        "DENSITY": 72.04,
+                        "pop": 534490,
+                        "NOM_DEPT": "AISNE",
+                        "id": "02",
+                    },
+                    "geometry": {
+                        "type": "Polygon",
+                        "coordinates": [
+                            [
+                                [776081.0, 6923412.0],
+                                [775403.0, 6934852.0],
+                                [777906.0, 6941851.0],
+                                [774574.0, 6946610.0],
+                                [779463.0, 6948255.0],
+                                [781387.0, 6953785.0],
+                                [790134.0, 6962730.0],
+                                [787172.0, 6965431.0],
+                                [789845.0, 6973793.0],
+                                [788558.0, 6985051.0],
+                                [781905.0, 6987282.0],
+                                [778060.0, 6986162.0],
+                                [770359.0, 6988977.0],
+                                [766237.0, 6992385.0],
+                                [753505.0, 6995276.0],
+                                [751253.0, 6997000.0],
+                                [744014.0, 6992056.0],
+                                [739058.0, 6995179.0],
+                                [735248.0, 6991264.0],
+                                [725313.0, 6993104.0],
+                                [720100.0, 6990781.0],
+                                [716534.0, 6992565.0],
+                                [712391.0, 6990404.0],
+                                [713833.0, 6986563.0],
+                                [708480.0, 6979518.0],
+                                [705667.0, 6969289.0],
+                                [708546.0, 6956332.0],
+                                [707064.0, 6950845.0],
+                                [709520.0, 6938240.0],
+                                [706939.0, 6934901.0],
+                                [711648.0, 6928031.0],
+                                [706805.0, 6926038.0],
+                                [706929.0, 6919738.0],
+                                [698137.0, 6911415.0],
+                                [701957.0, 6908433.0],
+                                [704672.0, 6899225.0],
+                                [710189.0, 6894765.0],
+                                [705248.0, 6890863.0],
+                                [712067.0, 6888882.0],
+                                [712559.0, 6879371.0],
+                                [722321.0, 6872132.0],
+                                [724211.0, 6867685.0],
+                                [729581.0, 6862815.0],
+                                [735603.0, 6861428.0],
+                                [738742.0, 6868146.0],
+                                [744067.0, 6871735.0],
+                                [747254.0, 6882494.0],
+                                [743801.0, 6891376.0],
+                                [745398.0, 6894771.0],
+                                [751361.0, 6898188.0],
+                                [747051.0, 6913033.0],
+                                [761575.0, 6918670.0],
+                                [767112.0, 6923360.0],
+                                [775242.0, 6918312.0],
+                                [776081.0, 6923412.0],
+                            ]
+                        ],
+                        "bbox": (698137.0, 6861428.0, 790134.0, 6997000.0),
+                    },
+                },
+                2: {
+                    "attributes": {
+                        "DENSITY": 979.62,
+                        "pop": 1228618,
+                        "NOM_DEPT": "VAL-D'OISE",
+                        "id": "95",
+                    },
+                    "geometry": {
+                        "type": "Polygon",
+                        "coordinates": [
+                            [
+                                [598361.0, 6887345.0],
+                                [603102.0, 6887292.0],
+                                [606678.0, 6883543.0],
+                                [614076.0, 6886919.0],
+                                [622312.0, 6880731.0],
+                                [628641.0, 6878089.0],
+                                [633062.0, 6879807.0],
+                                [641836.0, 6872490.0],
+                                [641404.0, 6867928.0],
+                                [648071.0, 6872567.0],
+                                [653619.0, 6875101.0],
+                                [660416.0, 6872923.0],
+                                [667303.0, 6878971.0],
+                                [670084.0, 6886723.0],
+                                [659205.0, 6894147.0],
+                                [652314.0, 6895981.0],
+                                [649761.0, 6898738.0],
+                                [645465.0, 6895048.0],
+                                [633020.0, 6901508.0],
+                                [626847.0, 6897876.0],
+                                [618689.0, 6896449.0],
+                                [612180.0, 6899061.0],
+                                [608283.0, 6898554.0],
+                                [605624.0, 6904387.0],
+                                [603501.0, 6902160.0],
+                                [601892.0, 6893098.0],
+                                [598361.0, 6887345.0],
+                            ]
+                        ],
+                        "bbox": (598361.0, 6867928.0, 670084.0, 6904387.0),
+                    },
+                },
+                3: {"attributes": {"DENSITY": 109.39, "pop": 750863}},
+            },
+        },
     },
     13: {
         "geolayer_a": geolayer_dpt_pop_full,
@@ -14517,7 +15621,298 @@ join_full_parameters = {
         },
         "rename_output_field_from_geolayer_b": "auto",
         "geometry_ref": "geolayer_b",
-        "return_value": field_missing.format(field_name='CODE_DEPT'),
+        "return_value": field_missing.format(field_name="CODE_DEPT"),
+    },
+    14: {
+        "geolayer_a": {
+            "metadata": {
+                "name": "geolayer_a",
+                "fields": {
+                    "key_id": {"type": "Integer", "index": 0},
+                    "price": {"type": "Integer", "index": 1},
+                    "count": {"type": "Integer", "index": 2},
+                    "probability": {
+                        "type": "Real",
+                        "width": 1,
+                        "precision": 0,
+                        "index": 3,
+                    },
+                },
+            },
+            "features": {
+                0: {
+                    "attributes": {
+                        "key_id": 164,
+                        "price": 4300,
+                        "count": 0,
+                        "probability": 0.0,
+                    }
+                }
+            },
+        },
+        "geolayer_b": {
+            "metadata": {
+                "name": "geolayer_b",
+                "fields": {
+                    "key_id": {"type": "Integer", "index": 0},
+                    "price": {"type": "Integer", "index": 1},
+                    "count": {"type": "Integer", "index": 2},
+                    "probability": {
+                        "type": "Real",
+                        "width": 1,
+                        "precision": 1,
+                        "index": 3,
+                    },
+                },
+            },
+            "features": {
+                0: {
+                    "attributes": {
+                        "key_id": 0,
+                        "price": 5000,
+                        "count": 1,
+                        "probability": 0.1,
+                    }
+                },
+                1: {
+                    "attributes": {
+                        "key_id": 164,
+                        "price": 4300,
+                        "count": 1,
+                        "probability": 0.1,
+                    }
+                },
+            },
+        },
+        "on_field_a": "key_id",
+        "on_field_b": "key_id",
+        "output_geolayer_name": None,
+        "field_name_filter_a": None,
+        "field_name_filter_b": None,
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": {
+            "key_id": "key_id_b",
+            "price": "price_b",
+            "count": "count_b",
+            "probability": "probability_b",
+        },
+        "geometry_ref": "geolayer_a",
+        "return_value": {
+            "metadata": {
+                "name": "geolayer_a_join_geolayer_b",
+                "fields": {
+                    "key_id": {"type": "Integer", "index": 0},
+                    "price": {"type": "Integer", "index": 1},
+                    "count": {"type": "Integer", "index": 2},
+                    "probability": {
+                        "type": "Real",
+                        "width": 1,
+                        "precision": 0,
+                        "index": 3,
+                    },
+                    "key_id_b": {"type": "Integer", "index": 4},
+                    "price_b": {"type": "Integer", "index": 5},
+                    "count_b": {"type": "Integer", "index": 6},
+                    "probability_b": {
+                        "type": "Real",
+                        "width": 1,
+                        "precision": 1,
+                        "index": 7,
+                    },
+                },
+            },
+            "features": {
+                0: {
+                    "attributes": {
+                        "key_id_b": 0,
+                        "price_b": 5000,
+                        "count_b": 1,
+                        "probability_b": 0.1,
+                    }
+                },
+                1: {
+                    "attributes": {
+                        "key_id": 164,
+                        "price": 4300,
+                        "count": 0,
+                        "probability": 0.0,
+                        "key_id_b": 164,
+                        "price_b": 4300,
+                        "count_b": 1,
+                        "probability_b": 0.1,
+                    }
+                },
+            },
+        },
+    },
+    15: {
+        "geolayer_a": {
+            "metadata": {
+                "name": "geolayer_a",
+                "fields": {
+                    "id": {"type": "Integer", "index": 0},
+                    "name": {"type": "String", "width": 7, "index": 1},
+                },
+            },
+            "features": {
+                0: {"attributes": {"id": 0, "name": "Alice"}},
+                1: {"attributes": {"id": None, "name": "Bob"}},
+                2: {"attributes": {"id": None, "name": "Patrick"}},
+                3: {"attributes": {"id": 1, "name": "Jane"}},
+            },
+        },
+        "geolayer_b": {
+            "metadata": {
+                "name": "geolayer_b",
+                "fields": {
+                    "id": {"type": "Integer", "index": 0},
+                    "age": {"type": "Integer", "index": 1},
+                },
+            },
+            "features": {
+                0: {"attributes": {"id": 0, "age": 28}},
+                1: {"attributes": {"id": 1, "age": 2}},
+            },
+        },
+        "on_field_a": "id",
+        "on_field_b": "id",
+        "output_geolayer_name": None,
+        "field_name_filter_a": None,
+        "field_name_filter_b": None,
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
+        "geometry_ref": "geolayer_a",
+        "return_value": {
+            "metadata": {
+                "name": "geolayer_a_join_geolayer_b",
+                "fields": {
+                    "id": {"type": "Integer", "index": 0},
+                    "name": {"type": "String", "width": 7, "index": 1},
+                    "id1": {"type": "Integer", "index": 2},
+                    "age": {"type": "Integer", "index": 3},
+                },
+            },
+            "features": {
+                0: {"attributes": {"id": 0, "name": "Alice", "id1": 0, "age": 28}},
+                1: {"attributes": {"id": None, "name": "Bob"}},
+                2: {"attributes": {"id": None, "name": "Patrick"}},
+                3: {"attributes": {"id": 1, "name": "Jane", "id1": 1, "age": 2}},
+            },
+        },
+    },
+    16: {
+        "geolayer_a": {
+            "metadata": {
+                "name": "geolayer_a",
+                "fields": {
+                    "id": {"type": "Integer", "index": 0},
+                    "name": {"type": "String", "width": 5, "index": 1},
+                },
+            },
+            "features": {
+                0: {"attributes": {"id": 0, "name": "Alice"}},
+                1: {"attributes": {"id": 1, "name": "Jane"}},
+            },
+        },
+        "geolayer_b": {
+            "metadata": {
+                "name": "geolayer_b",
+                "fields": {
+                    "id": {"type": "Integer", "index": 0},
+                    "age": {"type": "Integer", "index": 1},
+                },
+            },
+            "features": {
+                0: {"attributes": {"id": 0, "age": 28}},
+                1: {"attributes": {"id": None, "age": 67}},
+                2: {"attributes": {"id": None, "age": 15}},
+                3: {"attributes": {"id": 1, "age": 2}},
+            },
+        },
+        "on_field_a": "id",
+        "on_field_b": "id",
+        "output_geolayer_name": None,
+        "field_name_filter_a": None,
+        "field_name_filter_b": None,
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
+        "geometry_ref": "geolayer_a",
+        "return_value": {
+            "metadata": {
+                "name": "geolayer_a_join_geolayer_b",
+                "fields": {
+                    "id": {"type": "Integer", "index": 0},
+                    "name": {"type": "String", "width": 5, "index": 1},
+                    "id1": {"type": "Integer", "index": 2},
+                    "age": {"type": "Integer", "index": 3},
+                },
+            },
+            "features": {
+                0: {"attributes": {"id": 0, "name": "Alice", "id1": 0, "age": 28}},
+                1: {"attributes": {"id1": None, "age": 67}},
+                2: {"attributes": {"id1": None, "age": 15}},
+                3: {"attributes": {"id": 1, "name": "Jane", "id1": 1, "age": 2}},
+            },
+        },
+    },
+    17: {
+        "geolayer_a": {
+            "metadata": {
+                "name": "geolayer_a",
+                "fields": {
+                    "id": {"type": "Integer", "index": 0},
+                    "name": {"type": "String", "width": 7, "index": 1},
+                },
+            },
+            "features": {
+                0: {"attributes": {"id": 0, "name": "Alice"}},
+                1: {"attributes": {"id": None, "name": "Bob"}},
+                2: {"attributes": {"id": None, "name": "Patrick"}},
+                3: {"attributes": {"id": 1, "name": "Jane"}},
+            },
+        },
+        "geolayer_b": {
+            "metadata": {
+                "name": "geolayer_b",
+                "fields": {
+                    "id": {"type": "Integer", "index": 0},
+                    "age": {"type": "Integer", "index": 1},
+                },
+            },
+            "features": {
+                0: {"attributes": {"id": 0, "age": 28}},
+                1: {"attributes": {"id": None, "age": 67}},
+                2: {"attributes": {"id": None, "age": 15}},
+                3: {"attributes": {"id": 1, "age": 2}},
+            },
+        },
+        "on_field_a": "id",
+        "on_field_b": "id",
+        "output_geolayer_name": None,
+        "field_name_filter_a": None,
+        "field_name_filter_b": None,
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
+        "geometry_ref": "geolayer_a",
+        "return_value": {
+            "metadata": {
+                "name": "geolayer_a_join_geolayer_b",
+                "fields": {
+                    "id": {"type": "Integer", "index": 0},
+                    "name": {"type": "String", "width": 7, "index": 1},
+                    "id1": {"type": "Integer", "index": 2},
+                    "age": {"type": "Integer", "index": 3},
+                },
+            },
+            "features": {
+                0: {"attributes": {"id": 0, "name": "Alice", "id1": 0, "age": 28}},
+                1: {"attributes": {"id": 1, "name": "Jane", "id1": 1, "age": 2}},
+                2: {"attributes": {"id": None, "name": "Bob"}},
+                3: {"attributes": {"id": None, "name": "Patrick"}},
+                4: {"attributes": {"id1": None, "age": 67}},
+                5: {"attributes": {"id1": None, "age": 15}},
+            },
+        },
     },
 }
 
@@ -14538,39 +15933,3 @@ def test_all():
 
 if __name__ == "__main__":
     test_all()
-
-    # join(
-    #     **{        "geolayer_a": geolayer_dpt_pop_full,
-    #     "geolayer_b": geolayer_dpt_2_with_geom,
-    #     "on_field_a": "CODE_DEPT",
-    #     "on_field_b": "CODE_DEPT",
-    #     "output_geolayer_name": "FRANCE_DPT_2_WITH_GEOM_JOIN_POP_FULL",
-    #     "field_name_filter_a": ["POPULATION", "DENSITY"],
-    #     "field_name_filter_b": ["CODE_DEPT", "NOM_DEPT"],
-    #     "rename_output_field_from_geolayer_a": {"CODE_DEPT": "code", "POPULATION": "pop"},
-    #     "rename_output_field_from_geolayer_b": {"CODE_DEPT": "id"},
-    #     "geometry_ref": "geolayer_b",}
-    # )
-    # geolayer = full_join(
-    #     **{
-    #         "geolayer_a": geolayer_dpt_2,
-    #         "geolayer_b": geolayer_dpt_pop_full,
-    #         "on_field_a": "CODE_DEPT",
-    #         "on_field_b": "CODE_DEPT",
-    #         "output_geolayer_name": "FRANCE_DPT_2_FULL_JOIN_POP_FULL",
-    #         "field_name_filter_a": ["CODE_DEPT", "NOM_DEPT"],
-    #         "field_name_filter_b": ["POPULATION", "DENSITY"],
-    #         "rename_output_geolayer_field": "auto",
-    #     }
-    # )
-
-    # from tests.geoformat.driver.ogr.compare_ogr_files import compare_geolayer
-    # compare_geolayer(geolayer, full_join_parameters[4]['return_value'])
-    #
-    # print(geolayer['features'].keys())
-    # print(full_join_parameters[0]['return_value']['features'].keys())
-    # print(geoformat.print_metadata_field_table(geolayer))
-    # print(geoformat.print_features_data_table(geolayer))
-
-    # TODO
-    # add docstring and update rename_output_field_from_geolayer_a changing name variable

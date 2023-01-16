@@ -128,12 +128,12 @@ Geoformat is progressively integrating its own drivers but it is possible to use
 
 ### Geoformat driver
 
-| driver             | read | write | read function name  | write function name   |
-|--------------------|------|-------|---------------------|-----------------------|
-| Geojson            | X    | X     | geojson_to_geolayer | geolayer_to_geojson   |
-| Postgres / Postgis | NOK  | X     |                     | geolayer_to_postgres  |
-| CSV                | X    | X     | csv_to_geolayer     | geolayer_to_csv       |
-| esri shapefile     | dev  | dev   |                     |                       |
+| driver             | read | write | read function name    | write function name   |
+|--------------------|------|-------|-----------------------|-----------------------|
+| Geojson            | X    | X     | geojson_to_geolayer   | geolayer_to_geojson   |
+| Postgres / Postgis | NOK  | X     |                       | geolayer_to_postgres  |
+| CSV                | X    | X     | csv_to_geolayer       | geolayer_to_csv       |
+| esri shapefile     | X    | X     | shapefile_to_geolayer | geolayer_to_shapefile |
 
 
 ### OGR GDAL driver
@@ -189,7 +189,7 @@ import geoformat
 
 departement_path = 'data/FRANCE_IGN/DEPARTEMENT_2016_L93.shp'
 
-geolayer = geoformat.ogr_layer_to_geolayer(departement_path)
+geolayer = geoformat.shapefile_to_geolayer(departement_path)
 
 print(len(geolayer['features']))
 
@@ -206,9 +206,9 @@ import geoformat
 
 region_path = 'data/FRANCE_IGN/REGION_2016_L93.shp'
 
-geolayer = geoformat.ogr_layer_to_geolayer(region_path)
+geolayer = geoformat.shapefile_to_geolayer(region_path)
 
-print(geoformat.print_features_data_table(geolayer)):
+print(geoformat.print_features_data_table(geolayer))
 
     
 ### >>>
@@ -241,9 +241,9 @@ import geoformat
 
 region_path = 'data/FRANCE_IGN/REGION_2016_L93.shp'
 
-geolayer = geoformat.ogr_layer_to_geolayer(region_path)
+geolayer = geoformat.shapefile_to_geolayer(region_path)
 
-geolayer = geoformat.reproject_geolayer(geolayer, out_crs=4326)
+geolayer = geoformat.reproject_geolayer(geolayer, in_crs=2154, out_crs=4326)
 
 print(geolayer['metadata']['geometry_ref']['crs'])
 
@@ -263,10 +263,31 @@ import geoformat
 gares_shp_path = 'data/FRANCE_IGN/GARES_L93.shp'
 gares_geojson_path =  'data/FRANCE_IGN/GARES_L93.geojson'
 
-geolayer = geoformat.ogr_layer_to_geolayer(gares_shp_path)
+geolayer = geoformat.shapefile_to_geolayer(gares_shp_path, encoding='iso-8859-15')
 
-geolayer = geoformat.reproject_geolayer(geolayer, out_crs=4326)
+geolayer = geoformat.reproject_geolayer(geolayer, in_crs=2154, out_crs=4326)
 
-geoformat.geolayer_to_geojson(geolayer, gares_geojson_path)
+geoformat.geolayer_to_geojson(geolayer, gares_geojson_path, overwrite=True)
+
+geojson_geolayer = geoformat.geojson_to_geolayer(path=gares_geojson_path)
+
+# print 10 first features of geojson geolayer
+print(geoformat.print_features_data_table(geojson_geolayer, limit=10))
+
+>>>
++--------+------------+---------------+------+-----------+------------+------+---------+------------+------------+-----------+-----------+------------------+-----------------+-------+--------------------------------+
+| i_feat | code_uic   | libelle_ga    | fret | voyageurs | code_ligne | rang | pk      | x_lambert_ | y_lambert_ | x_wgs84   | y_wgs84   | commune          | departemen      | type  | coordinates                    |
++========+============+===============+======+===========+============+======+=========+============+============+===========+===========+==================+=================+=======+================================+
+| 0      | 87471185.0 | Messac-Guipry | N    | O         | 463000     | 1.0  | 398+272 | 339653.0   | 6757878.0  | -202440.0 | 6077344.0 | Messac           | Ille-et-Vilaine | Point | [-1.8185528943432585, 47. ...] |
+| 1      | 87471029.0 | Vern          | N    | O         | 466000     | 1.0  | 50+491  | 357685.0   | 6781809.0  | -177731.0 | 6114673.0 | Vern-sur-Seiche  | Ille-et-Vilaine | Point | [-1.5965909351293788, 48. ...] |
+| 2      | 87476317.0 | Quimperlé     | O    | O         | 470000     | 1.0  | 639+694 | 210637.0   | 6772419.0  | -395516.0 | 6085140.0 | Quimperlé        | Finistère       | Point | [-3.552988951324049, 47.8 ...] |
+| 3      | 87474031.0 | Hanvec        | N    | N         | 470000     | 1.0  | 740+360 | 171994.0   | 6828441.0  | -460348.0 | 6163846.0 | Hanvec           | Finistère       | Point | [-4.135378530070003, 48.3 ...] |
+| 4      | 87476671.0 | Questembert   | O    | O         | 470000     | 1.0  | 540+326 | 291464.0   | 6745525.0  | -272690.0 | 6054309.0 | Questembert      | Morbihan        | Point | [-2.4496209535332447, 47. ...] |
+| 5      | 87476648.0 | Ste-Anne      | N    | O         | 470000     | 1.0  | 581+996 | 253190.0   | 6747773.0  | -329570.0 | 6053535.0 | Pluneret         | Morbihan        | Point | [-2.960580973370048, 47.6 ...] |
+| 6      | 87471243.0 | St-Méen       | O    | N         | 472000     | 1.0  | 68+200  | 315077.0   | 6800114.0  | -243043.0 | 6138128.0 | St-Méen-le-Grand | Ille-et-Vilaine | Point | [-2.1832958937261893, 48. ...] |
+| 7      | 87476200.0 | Auray         | O    | O         | 473000     | 1.0  | 584+946 | 250286.0   | 6748188.0  | -333913.0 | 6053823.0 | Auray            | Morbihan        | Point | [-2.99959548260269, 47.68 ...] |
+| 8      | 87476408.0 | Belz-Ploemel  | N    | O         | 473000     | 1.0  | 591+597 | 244616.0   | 6745536.0  | -341998.0 | 6049244.0 | Ploemel          | Morbihan        | Point | [-3.072226071667076, 47.6 ...] |
+| 9      | 87473330.0 | Quintin       | O    | O         | 475000     | 1.0  | 492+810 | 264298.0   | 6827046.0  | -321902.0 | 6173216.0 | St-Brandan       | Côte-d'Armor    | Point | [-2.8917008446444417, 48. ...] |
++--------+------------+---------------+------+-----------+------------+------+---------+------------+------------+-----------+-----------+------------------+-----------------+-------+--------------------------------+
 
 ```

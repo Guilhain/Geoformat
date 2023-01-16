@@ -32,6 +32,7 @@ from tests.geoformat.driver import test_csv_driver
 from tests.geoformat.driver import test_esri_shapefile_driver
 from tests.geoformat.driver import test_geojson_driver
 from tests.geoformat.driver import test_postgresql_driver
+from tests.geoformat.explore_data import test_duplicate
 from tests.geoformat.explore_data import test_print_data
 from tests.geoformat.geoprocessing.connectors import test_operations
 from tests.geoformat.geoprocessing.connectors import test_predicates
@@ -84,6 +85,7 @@ def test_all():
     test_esri_shapefile_driver.test_all()
     test_geojson_driver.test_all()
     test_postgresql_driver.test_all()
+    test_duplicate.test_all()
     test_print_data.test_all()
     test_operations.test_all()
     test_predicates.test_all()
