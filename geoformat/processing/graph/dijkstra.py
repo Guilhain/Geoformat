@@ -60,23 +60,20 @@ def create_line(graph_network: GraphNetwork, check_node: set, previous_line: dic
 
 def get_min_distance_node(table, node_check):
 
-    min_distance = None
-    for line in table:
-        for node, node_param in line.items():
-            if node_param and node not in node_check:
-                distance = node_param['cost']
-                if min_distance is None:
-                    min_distance = distance
-                    min_node = node
+    min_cost = None
+    for node_id in table:
+        if node_id not in node_check:
+            for node_id_iteration in table[node_id]:
+                node_iteration_cost = node_id_iteration['cost']
+                if min_cost is None:
+                    min_cost = node_iteration_cost
+                    min_node = node_id
                 else:
-                    if distance < min_distance:
-                        min_distance = distance
-                        min_node = node
+                    if node_iteration_cost < min_cost:  # TODO <= if == we have to check this node too
+                        min_cost = node_iteration_cost
+                        min_node = node_id
 
-    node_current = min_node
-    current_distance = min_distance
-
-    return node_current, current_distance
+    return min_node, min_cost
 
 def from_table_get_node_id(table, node_end):
     for i in table:
@@ -85,20 +82,23 @@ def from_table_get_node_id(table, node_end):
             if node_param and node_id == node_end:
                 yield  node_param
 
+
 def get_min_cost_origin(table, node_end):
     min_cost = None
-    for node_param in from_table_get_node_id(table=table, node_end=node_end):
-        node_cost = node_param['cost']
-        node_origin = node_param['origin']
+    for node_id_iteration in table[node_end]:
+        node_id_cost = node_id_iteration['cost']
+        node_id_origin = node_id_iteration['origin']
         if min_cost is None:
-            min_cost = node_cost
-            min_cost_origin = node_origin
+            min_cost = node_id_cost
+            min_cost_node_id_origin  = node_id_origin
         else:
-           if node_cost < min_cost:
-                min_cost= node_cost
-                min_cost_origin= node_origin
+            if node_id_cost < min_cost:
+                min_cost = node_id_cost
+                min_cost_node_id_origin = node_id_origin
 
-    return min_cost_origin
+    return min_cost_node_id_origin
+
+
 def get_min_path(table, node_start, node_end):
 
     path = [node_end]
@@ -113,30 +113,28 @@ def get_min_path(table, node_start, node_end):
 def dijkstra_algorithm2(graph_network: GraphNetwork, node_start: Union[int, str], node_end: Union[int, str]):
 
     # table = create_table(graph_network=graph_network)
-    table = []
+    table = {}
     step = 0
     node_current = node_start
     current_distance = 0
-    previous_line = {}
     node_check = {node_start}
 
     while node_current != node_end:
-        line = create_line(graph_network=graph_network, previous_line=previous_line, check_node=node_check)
         # get current node
         if step > 0:
-            node_current, current_distance = get_min_distance_node(table=table, node_check=node_check)
+            node_current, current_distance = get_min_distance_node(table=table, node_check=node_check) # TODO PUT return condition in while
 
-        table.append(line)
-        print(f'step: {step}', node_current, current_distance, node_check, previous_line)
+        print(f'step: {step}', node_current, current_distance, node_check)
         for node_id in graph_network.get_links_from_node(node_id=node_current):
             if node_id not in node_check:
                 link_id = (node_current, node_id)
                 link_cost = graph_network.get_link_cost(link_id=link_id)
 
-                table[step][node_id] = {"origin": node_current, "cost": current_distance + link_cost}
+                if node_id not in table:
+                    table[node_id] = []
+                table[node_id].append({"origin": node_current, "cost": current_distance + link_cost, 'step': step})  # TODO save only if cost is < than existing cost
 
         node_check.update([node_current])
-        previous_line = table[step]
         step += 1
 
     print(table)
