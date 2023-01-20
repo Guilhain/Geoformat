@@ -1,45 +1,5 @@
 from geoformat.obj.graph.graph import GraphNetwork
 from typing import Union
-def dijkstra_algorithm(graph_network: GraphNetwork, node_start: Union[int, str], node_end: Union[int, str]):
-
-    current_node = node_start
-    distance_table = {}
-    # while
-    distance_table = {}
-    check_node_id = {node_start}
-    for i, neighbor_node_id in enumerate(graph_network.get_links_from_node(node_id=current_node)):
-        link_id = (current_node, neighbor_node_id)
-        link_cost = graph_network.get_link_cost(link_id=(current_node, neighbor_node_id))
-        distance_table[link_cost] = link_id
-        check_node_id.update([neighbor_node_id])
-
-        if i == 0:
-            min_cost = link_cost
-        else:
-            if link_cost < min_cost:
-                min_cost = link_cost
-
-    print(distance_table)
-    print(min_cost)
-    print(check_node_id)
-    print('-----------------')
-    print()
-    print('step 2')
-    current_node = distance_table[min_cost][-1]
-    for i, neighbor_node_id in enumerate(graph_network.get_links_from_node(node_id=current_node)):
-        if neighbor_node_id not in check_node_id:
-            link_id = (current_node, neighbor_node_id)
-            link_cost = graph_network.get_link_cost(link_id=(current_node, neighbor_node_id))
-            new_dist = min_cost + link_cost
-
-            check_node_id.update([neighbor_node_id])
-            if link_cost < min_cost:
-                min_cost = link_cost
-
-    print(distance_table)
-    print(min_cost)
-    print(check_node_id)
-
 
 def create_table(graph_network: GraphNetwork):
 
@@ -110,7 +70,7 @@ def get_min_path(table, node_start, node_end):
     path.reverse()
     return path
 
-def dijkstra_algorithm2(graph_network: GraphNetwork, node_start: Union[int, str], node_end: Union[int, str]):
+def dijkstra_algorithm(graph_network: GraphNetwork, node_start: Union[int, str], node_end: Union[int, str]):
 
     # table = create_table(graph_network=graph_network)
     table = {}
