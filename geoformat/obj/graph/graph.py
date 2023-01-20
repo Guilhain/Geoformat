@@ -44,10 +44,13 @@ class GraphNetwork:
         else:
             raise
 
-
     def get_link_cost(self, link_id: tuple):
 
         return self._graph[link_id[0]][link_id[1]]
+
+    def build_graph_with_dict(self, graph_dict: dict):
+        for node, links in graph_dict.items():
+            self.add_links(node_id=node, links=links)
 
     @property
     def nodes(self) -> set:

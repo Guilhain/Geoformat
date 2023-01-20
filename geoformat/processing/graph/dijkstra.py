@@ -133,7 +133,7 @@ def dijkstra_algorithm2(graph_network: GraphNetwork, node_start: Union[int, str]
                 if node_id not in table:
                     table[node_id] = []
                 table[node_id].append({"origin": node_current, "cost": current_distance + link_cost, 'step': step})  # TODO save only if cost is < than existing cost
-
+        print('\t', table)
         node_check.update([node_current])
         step += 1
 
@@ -145,24 +145,23 @@ def dijkstra_algorithm2(graph_network: GraphNetwork, node_start: Union[int, str]
 
 
 if __name__ == '__main__':
-    # graph = {
-    #     "A": {'B': 85, 'C': 217, 'E': 173},
-    #     "B": {'A': 85, 'F': 80},
-    #     "C": {'A': 217, 'G': 186, 'H': 103},
-    #     "D": {'H': 183},
-    #     "E": {'A': 173, 'J': 502},
-    #     "F": {'B': 80, 'I': 250},
-    #     "G": {'C': 186},
-    #     "H": {'C': 103, 'D': 183},
-    #     "I": {'F': 250, 'J': 84},
-    #     "J": {'E': 502, 'I': 84}
-    # }
-    #
-    # network = GraphNetwork()
-    # for node, links in graph.items():
-    #     network.add_links(node_id=node, links=links)
-    # print('PATH', dijkstra_algorithm2(graph_network=network, node_start='A', node_end='J'))
-    #
+    graph = {
+        "A": {'B': 85, 'C': 217, 'E': 173},
+        "B": {'A': 85, 'F': 80},
+        "C": {'A': 217, 'G': 186, 'H': 103},
+        "D": {'H': 183},
+        "E": {'A': 173, 'J': 502},
+        "F": {'B': 80, 'I': 250},
+        "G": {'C': 186},
+        "H": {'C': 103, 'D': 183, 'J': 167},
+        "I": {'F': 250, 'J': 84},
+        "J": {'E': 502, 'H': 167, 'I': 84}
+    }
+
+    network = GraphNetwork()
+    network.build_graph_with_dict(graph_dict=graph)
+    print('PATH', dijkstra_algorithm2(graph_network=network, node_start='A', node_end='J'))
+
 
     graph2 = {
         "A": {'B': 1, 'C': 2},
@@ -174,7 +173,7 @@ if __name__ == '__main__':
         "G": {'D': 3, 'E': 5, 'F': 4},
     }
     network2 = GraphNetwork()
-    for node, links in graph2.items():
-        network2.add_links(node_id=node, links=links)
-
+    network2.build_graph_with_dict(graph_dict=graph2)
     print('PATH', dijkstra_algorithm2(graph_network=network2, node_start='A', node_end='G'))
+
+
