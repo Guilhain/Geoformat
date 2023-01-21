@@ -1,24 +1,8 @@
 from geoformat.obj.graph.graph import GraphNetwork
 from typing import Union
 
-def create_table(graph_network: GraphNetwork):
 
-    return {node_x: {node_y: None for node_y in graph_network.nodes} for node_x in graph_network.nodes}
-
-
-
-def create_line(graph_network: GraphNetwork, check_node: set, previous_line: dict=None, ):
-
-    line =  {}
-    for node in graph_network.nodes:
-        if node not in check_node:
-            dist = None
-            line[node] =  dist
-
-    return line
-
-
-def get_min_distance_node(table, node_check):
+def get_min_cost_node(table, node_check):
 
     min_cost = None
     for node_id in table:
@@ -38,7 +22,6 @@ def get_min_distance_node(table, node_check):
 def from_table_get_node_id(table, node_end):
     for i in table:
         for node_id, node_param in i.items():
-            #print(node_id, node_param)
             if node_param and node_id == node_end:
                 yield  node_param
 
@@ -72,19 +55,18 @@ def get_min_path(table, node_start, node_end):
 
 def dijkstra_algorithm(graph_network: GraphNetwork, node_start: Union[int, str], node_end: Union[int, str]):
 
-    # table = create_table(graph_network=graph_network)
     table = {}
     step = 0
     node_current = node_start
-    current_distance = 0
+    current_cost = 0
     node_check = {node_start}
 
     while node_current != node_end:
         # get current node
         if step > 0:
-            node_current, current_distance = get_min_distance_node(table=table, node_check=node_check) # TODO PUT return condition in while
+            node_current, current_cost = get_min_cost_node(table=table, node_check=node_check) # TODO PUT return condition in while
 
-        print(f'step: {step}', node_current, current_distance, node_check)
+        print(f'step: {step}', node_current, current_cost, node_check)
         for node_id in graph_network.get_links_from_node(node_id=node_current):
             if node_id not in node_check:
                 link_id = (node_current, node_id)
@@ -92,7 +74,7 @@ def dijkstra_algorithm(graph_network: GraphNetwork, node_start: Union[int, str],
 
                 if node_id not in table:
                     table[node_id] = []
-                table[node_id].append({"origin": node_current, "cost": current_distance + link_cost, 'step': step})  # TODO save only if cost is < than existing cost
+                table[node_id].append({"origin": node_current, "cost": current_cost + link_cost, 'step': step})  # TODO save only if cost is < than existing cost
         print('\t', table)
         node_check.update([node_current])
         step += 1
@@ -101,11 +83,11 @@ def dijkstra_algorithm(graph_network: GraphNetwork, node_start: Union[int, str],
 
     path = get_min_path(table=table, node_start=node_start, node_end=node_end)
 
-    return current_distance, path
+    return current_cost, path
 
 
 if __name__ == '__main__':
-    graph = {
+    graph_1 = {
         "A": {'B': 85, 'C': 217, 'E': 173},
         "B": {'A': 85, 'F': 80},
         "C": {'A': 217, 'G': 186, 'H': 103},
@@ -118,9 +100,10 @@ if __name__ == '__main__':
         "J": {'E': 502, 'H': 167, 'I': 84}
     }
 
-    network = GraphNetwork()
-    network.build_graph_with_dict(graph_dict=graph)
-    print('PATH', dijkstra_algorithm2(graph_network=network, node_start='A', node_end='J'))
+    network_1 = GraphNetwork()
+    network_1.build_graph_with_dict(graph_dict=graph_1)
+    shortest_path_1 = dijkstra_algorithm(graph_network=network_1, node_start='A', node_end='J')
+    print('PATH', shortest_path_1)
 
 
     graph2 = {
@@ -134,6 +117,48 @@ if __name__ == '__main__':
     }
     network2 = GraphNetwork()
     network2.build_graph_with_dict(graph_dict=graph2)
-    print('PATH', dijkstra_algorithm2(graph_network=network2, node_start='A', node_end='G'))
+    shortest_path_2 = dijkstra_algorithm(graph_network=network2, node_start='A', node_end='G')
+    print('PATH', shortest_path_2)
+
+    graph3 = {
+        'A': {'B': 5, 'C': 2},
+        'B': {'C': 2, 'D': 3},
+        'C': {'B': 3, 'D': 7},
+        'D': {'E': 7},
+        'E': {'D': 9}}
+
+    network3 = GraphNetwork()
+    network3.build_graph_with_dict(graph_dict=graph3)
+    # two path possible
+    shortest_path_3 = dijkstra_algorithm(graph_network=network3, node_start='A', node_end='E')
+    print('PATH', shortest_path_3)
+
+    graph4 = {'a':{'b':5,'c':2},
+        'b':{'a':5,'c':7,'d':8},
+        'c':{'a':2,'b':7,'d':4,'e':8},
+        'd':{'b':8,'c':4,'e':6, 'f':4},
+        'e':{'c':8,'d':6,'f':3},
+        'f':{'e':3, 'd':4}}
+
+    network4 = GraphNetwork()
+    network4.build_graph_with_dict(graph_dict=graph4)
+    shortest_path_4 = dijkstra_algorithm(graph_network=network4, node_start='a', node_end='f')
+    print('PATH', shortest_path_4)
 
 
+    if shortest_path_1 ==  (487, ['A', 'C', 'H', 'J']):
+        print('shortest_path_1', 'OK')
+    else:
+        print('shortest_path_1', 'NOK')
+    if shortest_path_2 ==  (6, ['A', 'B', 'D', 'G']):
+        print('shortest_path_2', 'OK')
+    else:
+        print('shortest_path_2', 'NOK')
+    if shortest_path_3 == (15, ['A', 'B', 'D', 'E']):
+        print('shortest_path_3', 'OK')
+    else:
+        print('shortest_path_3', 'NOK')
+    if shortest_path_4 == (10, ['a', 'c', 'd', 'f']):
+        print('shortest_path_4', 'OK')
+    else:
+        print('shortest_path_4', 'NOK')
