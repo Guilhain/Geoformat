@@ -2,22 +2,38 @@ from geoformat.obj.graph.graph import GraphNetwork
 from typing import Union
 
 
-def get_min_cost_node(table, node_check):
+# def get_min_cost_node(table, node_check):
+#
+#     min_cost = None
+#     for node_id in table:
+#         if node_id not in node_check:
+#             for node_id_iteration in table[node_id]:
+#                 node_iteration_cost = node_id_iteration['cost']
+#                 if min_cost is None:
+#                     min_cost = node_iteration_cost
+#                     min_node = node_id
+#                 else:
+#                     if node_iteration_cost < min_cost:  # TODO <= if == we have to check this node too
+#                         min_cost = node_iteration_cost
+#                         min_node = node_id
+#
+#     return min_node, min_cost
 
+def get_min_cost_node(table, node_check):
     min_cost = None
     for node_id in table:
         if node_id not in node_check:
-            for node_id_iteration in table[node_id]:
-                node_iteration_cost = node_id_iteration['cost']
-                if min_cost is None:
-                    min_cost = node_iteration_cost
+            node_cost = table[node_id]['cost']
+            if min_cost is None:
+                min_cost = node_cost
+                min_node = node_id
+            else:
+                if node_cost < min_cost:  # TODO <= if == we have to check this node too
+                    min_cost = node_cost
                     min_node = node_id
-                else:
-                    if node_iteration_cost < min_cost:  # TODO <= if == we have to check this node too
-                        min_cost = node_iteration_cost
-                        min_node = node_id
 
     return min_node, min_cost
+
 
 def from_table_get_node_id(table, node_end):
     for i in table:
@@ -26,20 +42,27 @@ def from_table_get_node_id(table, node_end):
                 yield  node_param
 
 
+# def get_min_cost_origin(table, node_end):
+#     min_cost = None
+#     for node_id_iteration in table[node_end]:
+#         node_id_cost = node_id_iteration['cost']
+#         node_id_origin = node_id_iteration['origin']
+#         if min_cost is None:
+#             min_cost = node_id_cost
+#             min_cost_node_id_origin  = node_id_origin
+#         else:
+#             if node_id_cost < min_cost:
+#                 min_cost = node_id_cost
+#                 min_cost_node_id_origin = node_id_origin
+#
+#     return min_cost_node_id_origin
+
 def get_min_cost_origin(table, node_end):
-    min_cost = None
-    for node_id_iteration in table[node_end]:
-        node_id_cost = node_id_iteration['cost']
-        node_id_origin = node_id_iteration['origin']
-        if min_cost is None:
-            min_cost = node_id_cost
-            min_cost_node_id_origin  = node_id_origin
-        else:
-            if node_id_cost < min_cost:
-                min_cost = node_id_cost
-                min_cost_node_id_origin = node_id_origin
+
+    min_cost_node_id_origin = table[node_end]['origin'][0] # TODO whatch out when multiroad option will be code
 
     return min_cost_node_id_origin
+
 
 
 def get_min_path(table, node_start, node_end):
@@ -53,7 +76,7 @@ def get_min_path(table, node_start, node_end):
     path.reverse()
     return path
 
-def dijkstra_algorithm(graph_network: GraphNetwork, node_start: Union[int, str], node_end: Union[int, str]):
+def dijkstra_algorithm(graph_network: GraphNetwork, node_start: Union[int, str], node_end: Union[int, str], verbose=True):
 
     table = {}
     step = 0
@@ -65,21 +88,33 @@ def dijkstra_algorithm(graph_network: GraphNetwork, node_start: Union[int, str],
         # get current node
         if step > 0:
             node_current, current_cost = get_min_cost_node(table=table, node_check=node_check) # TODO PUT return condition in while
-
-        print(f'step: {step}', node_current, current_cost, node_check)
+        if verbose is True:
+            print(f'step: {step}', node_current, current_cost, node_check)
         for node_id in graph_network.get_links_from_node(node_id=node_current):
             if node_id not in node_check:
                 link_id = (node_current, node_id)
                 link_cost = graph_network.get_link_cost(link_id=link_id)
-
+                current_cost_plus_link_cost = current_cost + link_cost
+                # write result in table
+                link_id_param ={"origin": [node_current], "cost": current_cost + link_cost, 'step': [step]}
+                # first entry in table
                 if node_id not in table:
-                    table[node_id] = []
-                table[node_id].append({"origin": node_current, "cost": current_cost + link_cost, 'step': step})  # TODO save only if cost is < than existing cost
-        print('\t', table)
+                    table[node_id] = link_id_param
+                # check if link_cost is inferior to
+                else:
+                    if table[node_id]['cost'] > current_cost_plus_link_cost:
+                        table[node_id] = link_id_param
+                    elif table[node_id]['cost'] == current_cost_plus_link_cost:
+                        table[node_id]["origin"].append(node_current)
+                        table[node_id]["step"].append(node_current)
+                # table[node_id].append()  # TODO save only if cost is < than existing cost
+        if verbose is True:
+            print('\t', table)
         node_check.update([node_current])
         step += 1
 
-    print(table)
+    if verbose is True:
+        print(table)
 
     path = get_min_path(table=table, node_start=node_start, node_end=node_end)
 
