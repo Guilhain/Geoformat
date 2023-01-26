@@ -1,4 +1,4 @@
-from typing import Union, Dict, Optional
+from typing import Union, Dict, Optional, Set, Tuple
 
 class GraphNetwork:
     """
@@ -50,7 +50,7 @@ class GraphNetwork:
 
     def build_graph_with_dict(self, graph_dict: dict):
         for node, links in graph_dict.items():
-            self.add_links(node_id=node, links=links)
+            self.add_links(node_id=node, links=links, create_node_if_not_exists=True)
 
     @property
     def nodes(self) -> set:
@@ -58,16 +58,13 @@ class GraphNetwork:
 
     @property
     def link_id(self) -> set:
-        link_id_set = set()
+        link_id_set: Set[Tuple[Union[str, int], Union[str, int]]] = set()
         for node_id in self._graph:
             for link in self.get_links_from_node(node_id=node_id):
                 for link_node_id in link:
-                    set.update([(node_id, link_node_id)])
+                    link_id_set.update([(node_id, link_node_id)])
 
         return link_id_set
-
-
-
 
     def __repr__(self):
         return self._graph
@@ -94,6 +91,8 @@ if __name__ == '__main__':
     print(network.nodes)
     print(network)
     print(network.__dict__() == graph)
+
+    print(list(network.get_links_from_node('A')))
 
     # TODO add option oriented / non oriented 
     # TODO add negative / non-negative create option
