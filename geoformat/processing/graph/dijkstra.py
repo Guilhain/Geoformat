@@ -38,8 +38,7 @@ def get_min_path(table, node_start, node_end, multi_path, path=[]):
     if not path:
         path = [node_end]
     if node_end != node_start:
-        node = node_end
-        for origin_node in table[node]["origin"]:
+        for origin_node in table[node_end]["origin"]:
             new_path = path + [origin_node]
             for result in get_min_path(
                 table=table,
