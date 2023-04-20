@@ -3,186 +3,71 @@
 ## Introduction
 
 Geoformat is geopsatial library.
-The library aim is to simplify loading data and manipulations.
+The library aim is to simplify loading data, manipulations and storage of geospatial data.
 Until now this library is in Alpha mode. This means that for the moment the structure of this library is not
 full oriented object compatible.
 
 ## Installation
 
-
-```sh
+``` sh
 $ pip install geoformat
 ```
 
-## Geolayer structure
-Geolayer is the equivalent of an attribute table.
-It stores entities that (see below) contain attribute data and/or geographic information.
+## Geoformat Cookbook
 
-For the moment a geolayer is a python dictionary. 
-Some developments are underway to make it a python object easier to manipulate.
+### Create a feature
 
-## How is organised a geolayer 
+A feature contains data and geometry information (for more technical information see : )
 
-![Strucutre of Geoformat](https://framagit.org/Guilhain/Geoformat/raw/geometry_translator/images/geoformat.png)
+``` python
+# create a feature dict 
+feature = {}
 
+# add attributes data
+feature['attributes'] = {'integer_field': 1704, 'string_field': 'hello world', 'real_list_field': [123.43, 65., 356.65]}
 
-### Geolayer metadata
+# add geometry data
+feature['geometry'] = {'type': 'Point', 'coordinates': [2.34886039, 48.85332408]}
 
-'metadata' key in geolayer root structure is used to inform the structure of the geolayer.
+print(feature)
 
-If geolayer contains attribute data "fields" key must be filled in.
-If geolayer contains geometries data "geometry_ref" key must be filled in.
-
-
-### Field type
-
-Each field in geolayer must be filed in "metadata" => "fields" structure.
-
-Is informed : 
-    - field name
-        - field type (mandatory)
-        - field width (if necessary)
-        - field precision (if necessary)
-        - field index (optional)
-        
-        | type          | width    | precision | index    |
-        +===============+==========+===========+==========+
-        | 'Integer'     | None     | None      | Optional |
-        | 'IntegerList' | None     | None      | Optional |
-        | 'Real'        | Required | Required  | Optional |
-        | 'RealList'    | Required | Required  | Optional |
-        | 'String'      | Required | None      | Optional |
-        | 'StringList'  | Required | None      | Optional |
-        | 'Binary'      | None     | None      | Optional |
-        | 'Date'        | None     | None      | Optional |
-        | 'Time'        | None     | None      | Optional |
-        | 'DateTime'    | None     | None      | Optional |
-        | 'Boolean'     | None     | None      | Optional |
-
-### Geometry type
-
-Each geometrie in geolayer must be filed in "metadata" => "geometry_ref" structure.
-
-Is informed 
-    - type : each geometries type code present in geolayer (see table below)
-    - crs :  coordinate reference systeme in WKT format or EPSG
-
-List of valid geometries : 
-
-| Code | Name               |
-|------|--------------------|
-| 0    | Unknown            |
-| 1    | Point              |
-| 2    | LineString         |
-| 3    | Polygon            |
-| 4    | MultiPoint         |
-| 5    | MultiLinestring    |
-| 6    | MultiPolygon       |
-| 7    | GeometryCollection |
-| 100  | None               |
-
-
-## Feature structure
-
-The feature is de basic object that contains information.
-This information is of two types: 
-- attributes : alphanumeric data that describes feature
-- geometry : type and coordinates that describe geometrically the feature
-
-### attributes
-
-
-### geometry
-
-There are seven types of geometries that we can group into 3 categories.
-
-
-#### basics
-
-| type         | representation                                                                                                     | sample data         | geoformat                                                                                                                                                                                                                      |
-|--------------|--------------------------------------------------------------------------------------------------------------------|---------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| *Point*      | ![Point](https://framagit.org/Guilhain/Geoformat/raw/geometry_translator/images/51px-SFA_Point.svg.png)            | underground station | <pre lang="python">{<br>  "type": "Point",<br>  "coordinates": [-115.81, 37.24],<br>  'bbox': (-115.81, 37.24, -115.81, 37.24)<br>}</pre>                                                                                                                            |
-| *LineString* | ![LineString](https://framagit.org/Guilhain/Geoformat/raw/geometry_translator/images/51px-SFA_LineString.svg.png)  | a road              | <pre lang="python">{<br>  "type": "LineString",<br>  "coordinates": [[8.919, 44.4074], [8.923, 44.4075]],<br>  'bbox': (8.919, 44.4074, 8.923, 44.4075)<br>}</pre>                                                                                                    | 
-| *Polygon*    | ![Polygon](https://framagit.org/Guilhain/Geoformat/raw/geometry_translator/images/SFA_Polygon_with_hole.svg.png)   | an island           | <pre lang="python">{<br>  "type": "Polygon",<br>  "coordinates": [[[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]], [[-5.21, 23.51], [15.21, -10.81], [-20.51, 1.51], [-5.21, 23.51]]],<br>  'bbox': (-120.43, -20.28, 23.194, 57.322)<br>}</pre> |
-
-
-#### composed
-
-| type              | representation                                                                                            | sample data                         | geoformat                                                                                                                                                                                                                                    |
-|-------------------|-----------------------------------------------------------------------------------------------------------|-------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| *MultiPoint*      | ![MultiPoint](https://framagit.org/Guilhain/Geoformat/raw/geometry_translator/images/51px-SFA_MultiPoint.svg.png)           | exits from same underground station | <pre lang="python">{<br>  "type": "MultiPoint",<br>  "coordinates": [<br>    [-155.52, 19.61],<br>    [-156.22, 20.74],<br>    [-157.97, 21.46]<br>  ],<br>  "bbox": (-157.97, 19.61, -155.52, 21.46)<br>}</pre>                                                                                  |
-| *MultiLineString* | ![MultiLineString](https://framagit.org/Guilhain/Geoformat/raw/geometry_translator/images/51px-SFA_MultiLineString.svg.png) | a river with several tributaries    | <pre lang="python">{<br>  "type": "MultiLineString",<br>  "coordinates": [<br>    [[3.75, 9.25], [-130.95, 1.52]],<br>    [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]]<br>  ],<br>  "bbox": (-130.95, -34.25, 23.15, 77.95)<br>}</pre>                                                  |
-| *MultiPolygon*    | ![MultiPolygon](https://framagit.org/Guilhain/Geoformat/raw/geometry_translator/images/SFA_MultiPolygon_with_hole.svg.png)  | a country with an island            | <pre lang="python">{<br>  "type": "MultiPolygon",<br>  "coordinates": [<br>    [[[3.78, 9.28], [-130.91, 1.52], [35.12, 72.234], [3.78, 9.28]]],<br>    [[[23.18, -34.29], [-1.31, -4.61], [3.41, 77.91], [23.18, -34.29]]]<br>  ],<br>  "bbox": (-130.91, -34.29, 35.12, 77.91)<br>}</pre> |
-
-#### sets
-
-| type                 | representation                                                                                                                    | sample data                 | geoformat                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-|----------------------|-----------------------------------------------------------------------------------------------------------------------------------|-----------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| *GeometryCollection* | ![GeometryCollection](https://framagit.org/Guilhain/Geoformat/raw/geometry_translator/images/51px-SFA_GeometryCollection.svg.png) | a mix of all examples above |  <pre lang="python">{<br>  "type": 'GeometryCollection',<br>  "geometries": [<br>    {<br>      "type": "Point",<br>      "coordinates": [-115.81, 37.24],<br>      'bbox': (-115.81, 37.24, -115.81, 37.24)<br>    },<br>    {<br>      "type": "LineString",<br>      "coordinates": [[8.919, 44.4074], [8.923, 44.4075]],<br>      'bbox': (8.919, 44.4074, 8.923, 44.4075)<br>    },<br>    {<br>      "type": "Polygon",<br>      "coordinates": [[[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]], [[-5.21, 23.51], [15.21, -10.81], [-20.51, 1.51], [-5.21, 23.51]]],<br>      'bbox': (-120.43, -20.28, 23.194, 57.322)<br>    }, <br>    {<br>      'type': 'MultiPoint',<br>      'coordinates': [[-155.52, 19.61], [-156.22, 20.74], [-157.97, 21.46]],<br>      'bbox': (-157.97, 19.61, -155.52, 21.46)<br>    },<br>    {<br>      "type": 'MultiLineString',<br>      "coordinates": [[[3.75, 9.25], [-130.95, 1.52]], [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]]],<br>      'bbox': (-130.95, -34.25, 23.15, 77.95)<br>    },<br>    {<br>      'type': 'MultiPolygon', <br>      'coordinates': [[[[3.78, 9.28], [-130.91, 1.52], [35.12, 72.234], [3.78, 9.28]]], [[[23.18, -34.29], [-1.31, -4.61], [3.41, 77.91], [23.18, -34.29]]]],<br>      'bbox': (-130.91, -34.29, 35.12, 77.91)<br>    }<br>  ],<br>  'bbox': (-157.97, -34.29, 35.12, 77.95)<br>}</pre> |
-
-## Drivers
-
-Driver are usefull for reading and writing data in a geospatial standard like Esri Shapefile, Geojson, Postgres/Postig, csv ...
-
-Geoformat is progressively integrating its own drivers but it is possible to use the GDAL/OGR library drivers.
-
-### Geoformat driver
-
-| driver             | read | write | read function name    | write function name   |
-|--------------------|------|-------|-----------------------|-----------------------|
-| Geojson            | X    | X     | geojson_to_geolayer   | geolayer_to_geojson   |
-| Postgres / Postgis | NOK  | X     |                       | geolayer_to_postgres  |
-| CSV                | X    | X     | csv_to_geolayer       | geolayer_to_csv       |
-| esri shapefile     | X    | X     | shapefile_to_geolayer | geolayer_to_shapefile |
-
-
-### OGR GDAL driver
-
-Usefull if you want to work with ESRI SHAPEFILE or MAP INFO FILE or GML you can use this two functions :
-
-| read                   | write                 |
-|------------------------|-----------------------|
-| ogr_layer_to_geolayer  | geolayer_to_ogr_layer |
-
-
-list of maintained drivers :
-
-| driver_name      |
-|------------------|
-| "ESRI SHAPEFILE" |  
-| "MAPINFO FILE"   |
-| "POSTGRESQL"     |
-| "GML"            |
-| "KML"            |           
-| "XLSX"           |          
-| "CSV"            |         
-| "GEOJSON"        |        
-
-## Examples 
-
-### Open a geocontainer
-
-A container is an equivalent to folder or a database containing one or several geolayer.
-
-```py
-import geoformat
-
-commune_path = 'data/FRANCE_IGN/COMMUNE_2016_MPO_L93.shp'
-gare_path = 'data/FRANCE_IGN/GARES_PT_L93.shp'
-
-layer_list = [commune_path, gare_path]
-
-geocontainer = geoformat.ogr_layers_to_geocontainer(layer_list)
-
-print(geocontainer['layers'].keys())
-
-# >>>dict_keys(['COMMUNE_2016_MPO_L93', 'GARES_PT_L93'])
+# >>> {'attributes': {'integer_field': 1704, 'string_field': 'hello world', 'real_list_field': [123.43, 65.0, 356.65]}, 'geometry': {'type': 'Point', 'coordinates': [2.34886039, 48.85332408]}}
 ```
 
-### Open a geolayer
+### Create a geolayer
 
 A geolayer is an equivalent to a file or a table in database containing one or several features with attibutes and/or
-geometry.
+geometry. (for more technical information see :)
+
+#### handmade
+
+``` python
+# first create geolayer dict with 'metadata' keys and features 'keys'
+geolayer = {"metadata": {"name": "handmade geolayer"}, "features": {}}
+
+# create fields metadata
+metadata_fields = {
+    "id": {"type": "Integer", index: 0},
+    "foo": {"type": "String", width": 50, index: 1}
+}
+
+# create geometry metadata
+metadata_geometry = {"type": {"Point", "LineString"}, "crs": 4326}
+
+# rattach fields metadata and geometry metadata to geolayer metadata
+geolayer["metadata"]["fields"] = metadata_fields
+geolayer["metadata"]["geometry_ref"] = metadata_geometry
+
+# create features
+feature_a = {"attributes": {"id": 8754, "foo": "bar"}, "geometry": {"type": "Point", "coordinates": [2.3488, 48.8533}}
+feature_b = {"attributes": {"id": 764, "foo": "baz}, "geometry": {"type": "LineString", "coordinates": [[-2.1368, 47.2829], [-1.5655, 47.1971],  [3.9097, 44.8938]]}}
+
+# rattach features to geolayer
+geolayer['features'][0] = feature_a
+geolayer['features'][1] = feature_b
+```
+
+#### Using a driver
 
 ```py
 import geoformat
@@ -195,7 +80,6 @@ print(len(geolayer['features']))
 
 # >>>96
 ```
-
 
 ### Print data geolayer
 
@@ -251,11 +135,34 @@ print(geolayer['metadata']['geometry_ref']['crs'])
 
 ```
 
+### Geometry usefull functions
 
-### Write geolayer in a OGR compatible GIS file
+#### change geometry formatting
+    wkb_to_geometry
+    geometry_to_wkb
+    geometry_to_wkt
+    wkt_to_geometry
 
+
+#### geometrics manipulations
+
+##### Generalization
+
+
+#### low level geometric object
+
+
+
+
+
+
+### Write geolayer in GIS file
+
+#### Geoforamt GIS drivers
+
+#### Make a GIS format transormation (shapefile => geojson)
 You can obviously convert a geolayer in a compatible OGR file format.
-In this case ye put a geolayer in 'ESRi SHAPEFILE' format and we create a new file in 'GEOJSON' (we add a reprojection because geojson should be in WGS84 coordinates system).
+In this case ye put a geolayer in 'ESRI SHAPEFILE' format and we create a new file in 'GEOJSON' (we add a reprojection because geojson should be in WGS84 coordinates system).
 
 ```py
 import geoformat
@@ -291,3 +198,151 @@ print(geoformat.print_features_data_table(geojson_geolayer, limit=10))
 +--------+------------+---------------+------+-----------+------------+------+---------+------------+------------+-----------+-----------+------------------+-----------------+-------+--------------------------------+
 
 ```
+
+
+## Geoformat technical description
+
+### Geolayer structure
+Geolayer is the equivalent of an attribute table.
+It stores entities that (see below) contain attribute data and/or geographic information.
+
+For the moment a geolayer is a python dictionary. 
+Some developments are underway to make it a python object easier to manipulate.
+
+#### How is organised a geolayer 
+
+![Strucutre of Geoformat](https://framagit.org/Guilhain/Geoformat/raw/geometry_translator/images/geoformat.png)
+
+
+#### Geolayer metadata
+
+'metadata' key in geolayer root structure is used to inform the structure of the geolayer.
+
+If geolayer contains attribute data "fields" key must be filled in.
+If geolayer contains geometries data "geometry_ref" key must be filled in.
+
+
+#### Field type
+
+Each field in geolayer must be filed in "metadata" => "fields" structure.
+
+Is informed : 
+    - field name
+        - field type (mandatory)
+        - field width (if necessary)
+        - field precision (if necessary)
+        - field index (optional)
+        
+        | type          | width    | precision | index    |
+        +===============+==========+===========+==========+
+        | 'Integer'     | None     | None      | Optional |
+        | 'IntegerList' | None     | None      | Optional |
+        | 'Real'        | Required | Required  | Optional |
+        | 'RealList'    | Required | Required  | Optional |
+        | 'String'      | Required | None      | Optional |
+        | 'StringList'  | Required | None      | Optional |
+        | 'Binary'      | None     | None      | Optional |
+        | 'Date'        | None     | None      | Optional |
+        | 'Time'        | None     | None      | Optional |
+        | 'DateTime'    | None     | None      | Optional |
+        | 'Boolean'     | None     | None      | Optional |
+
+#### Geometry type
+
+Each geometrie in geolayer must be filed in "metadata" => "geometry_ref" structure.
+
+Is informed 
+    - type : each geometries type code present in geolayer (see table below)
+    - crs :  coordinate reference systeme in WKT format or EPSG
+
+List of valid geometries : 
+
+| Code | Name               |
+|------|--------------------|
+| 0    | Unknown            |
+| 1    | Point              |
+| 2    | LineString         |
+| 3    | Polygon            |
+| 4    | MultiPoint         |
+| 5    | MultiLinestring    |
+| 6    | MultiPolygon       |
+| 7    | GeometryCollection |
+| 100  | None               |
+
+
+### Feature structure
+
+The feature is de basic object that contains information.
+This information is of two types: 
+- attributes : alphanumeric data that describes feature
+- geometry : type and coordinates that describe geometrically the feature
+
+#### attributes
+
+
+#### geometry
+
+There are seven types of geometries that we can group into 3 categories.
+
+
+##### basics
+
+| type         | representation                                                                                                     | sample data         | geoformat                                                                                                                                                                                                                      |
+|--------------|--------------------------------------------------------------------------------------------------------------------|---------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| *Point*      | ![Point](https://framagit.org/Guilhain/Geoformat/raw/geometry_translator/images/51px-SFA_Point.svg.png)            | underground station | <pre lang="python">{<br>  "type": "Point",<br>  "coordinates": [-115.81, 37.24],<br>  'bbox': (-115.81, 37.24, -115.81, 37.24)<br>}</pre>                                                                                                                            |
+| *LineString* | ![LineString](https://framagit.org/Guilhain/Geoformat/raw/geometry_translator/images/51px-SFA_LineString.svg.png)  | a road              | <pre lang="python">{<br>  "type": "LineString",<br>  "coordinates": [[8.919, 44.4074], [8.923, 44.4075]],<br>  'bbox': (8.919, 44.4074, 8.923, 44.4075)<br>}</pre>                                                                                                    | 
+| *Polygon*    | ![Polygon](https://framagit.org/Guilhain/Geoformat/raw/geometry_translator/images/SFA_Polygon_with_hole.svg.png)   | an island           | <pre lang="python">{<br>  "type": "Polygon",<br>  "coordinates": [[[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]], [[-5.21, 23.51], [15.21, -10.81], [-20.51, 1.51], [-5.21, 23.51]]],<br>  'bbox': (-120.43, -20.28, 23.194, 57.322)<br>}</pre> |
+
+
+##### composed
+
+| type              | representation                                                                                            | sample data                         | geoformat                                                                                                                                                                                                                                    |
+|-------------------|-----------------------------------------------------------------------------------------------------------|-------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| *MultiPoint*      | ![MultiPoint](https://framagit.org/Guilhain/Geoformat/raw/geometry_translator/images/51px-SFA_MultiPoint.svg.png)           | exits from same underground station | <pre lang="python">{<br>  "type": "MultiPoint",<br>  "coordinates": [<br>    [-155.52, 19.61],<br>    [-156.22, 20.74],<br>    [-157.97, 21.46]<br>  ],<br>  "bbox": (-157.97, 19.61, -155.52, 21.46)<br>}</pre>                                                                                  |
+| *MultiLineString* | ![MultiLineString](https://framagit.org/Guilhain/Geoformat/raw/geometry_translator/images/51px-SFA_MultiLineString.svg.png) | a river with several tributaries    | <pre lang="python">{<br>  "type": "MultiLineString",<br>  "coordinates": [<br>    [[3.75, 9.25], [-130.95, 1.52]],<br>    [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]]<br>  ],<br>  "bbox": (-130.95, -34.25, 23.15, 77.95)<br>}</pre>                                                  |
+| *MultiPolygon*    | ![MultiPolygon](https://framagit.org/Guilhain/Geoformat/raw/geometry_translator/images/SFA_MultiPolygon_with_hole.svg.png)  | a country with an island            | <pre lang="python">{<br>  "type": "MultiPolygon",<br>  "coordinates": [<br>    [[[3.78, 9.28], [-130.91, 1.52], [35.12, 72.234], [3.78, 9.28]]],<br>    [[[23.18, -34.29], [-1.31, -4.61], [3.41, 77.91], [23.18, -34.29]]]<br>  ],<br>  "bbox": (-130.91, -34.29, 35.12, 77.91)<br>}</pre> |
+
+##### sets
+
+| type                 | representation                                                                                                                    | sample data                 | geoformat                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+|----------------------|-----------------------------------------------------------------------------------------------------------------------------------|-----------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| *GeometryCollection* | ![GeometryCollection](https://framagit.org/Guilhain/Geoformat/raw/geometry_translator/images/51px-SFA_GeometryCollection.svg.png) | a mix of all examples above |  <pre lang="python">{<br>  "type": 'GeometryCollection',<br>  "geometries": [<br>    {<br>      "type": "Point",<br>      "coordinates": [-115.81, 37.24],<br>      'bbox': (-115.81, 37.24, -115.81, 37.24)<br>    },<br>    {<br>      "type": "LineString",<br>      "coordinates": [[8.919, 44.4074], [8.923, 44.4075]],<br>      'bbox': (8.919, 44.4074, 8.923, 44.4075)<br>    },<br>    {<br>      "type": "Polygon",<br>      "coordinates": [[[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]], [[-5.21, 23.51], [15.21, -10.81], [-20.51, 1.51], [-5.21, 23.51]]],<br>      'bbox': (-120.43, -20.28, 23.194, 57.322)<br>    }, <br>    {<br>      'type': 'MultiPoint',<br>      'coordinates': [[-155.52, 19.61], [-156.22, 20.74], [-157.97, 21.46]],<br>      'bbox': (-157.97, 19.61, -155.52, 21.46)<br>    },<br>    {<br>      "type": 'MultiLineString',<br>      "coordinates": [[[3.75, 9.25], [-130.95, 1.52]], [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]]],<br>      'bbox': (-130.95, -34.25, 23.15, 77.95)<br>    },<br>    {<br>      'type': 'MultiPolygon', <br>      'coordinates': [[[[3.78, 9.28], [-130.91, 1.52], [35.12, 72.234], [3.78, 9.28]]], [[[23.18, -34.29], [-1.31, -4.61], [3.41, 77.91], [23.18, -34.29]]]],<br>      'bbox': (-130.91, -34.29, 35.12, 77.91)<br>    }<br>  ],<br>  'bbox': (-157.97, -34.29, 35.12, 77.95)<br>}</pre> |
+
+## Drivers
+
+Driver are usefull for reading and writing data in a geospatial standard like Esri Shapefile, Geojson, Postgres/Postig, csv ...
+
+Geoformat is progressively integrating its own drivers but it is possible to use the GDAL/OGR library drivers.
+
+### Geoformat driver
+
+| driver             | read | write | read function name    | write function name   |
+|--------------------|------|-------|-----------------------|-----------------------|
+| Geojson            | X    | X     | geojson_to_geolayer   | geolayer_to_geojson   |
+| Postgres / Postgis | NOK  | X     |                       | geolayer_to_postgres  |
+| CSV                | X    | X     | csv_to_geolayer       | geolayer_to_csv       |
+| esri shapefile     | X    | X     | shapefile_to_geolayer | geolayer_to_shapefile |
+
+
+### OGR GDAL driver
+
+Usefull if you want to work with ESRI SHAPEFILE or MAP INFO FILE or GML you can use this two functions :
+
+| read                   | write                 |
+|------------------------|-----------------------|
+| ogr_layer_to_geolayer  | geolayer_to_ogr_layer |
+
+
+list of maintained drivers :
+
+| driver_name      |
+|------------------|
+| "ESRI SHAPEFILE" |  
+| "MAPINFO FILE"   |
+| "POSTGRESQL"     |
+| "GML"            |
+| "KML"            |           
+| "XLSX"           |          
+| "CSV"            |         
+| "GEOJSON"        |        
+
