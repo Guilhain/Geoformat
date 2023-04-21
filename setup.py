@@ -14,7 +14,7 @@ setup(
     license='MIT',
     author='Guilhain Averlant',
     author_email='g.averlant@mailfence.com',
-    description='Geoformat is a GDAL/OGR library overlayer',
+    description='Geoformat is a 99 % python geospatial blacksmith',
     long_description=read_me_file_txt,
     long_description_content_type='text/markdown',
     packages=find_packages(exclude=["data", "tests"]),
