@@ -78,7 +78,7 @@ geolayer = geoformat.shapefile_to_geolayer(departement_path)
 
 print(len(geolayer['features']))
 
-# >>>96
+# >>> 96
 ```
 
 ### Print data geolayer
@@ -138,8 +138,34 @@ print(geolayer['metadata']['geometry_ref']['crs'])
 ### Geometry usefull functions
 
 #### change geometry formatting
-    wkb_to_geometry
-    geometry_to_wkb
+
+##### wkb_to_geometry
+
+You can convert geometry in wkb format to geoformat geometry
+
+```python
+import geoformat
+
+geoformat_geometry = geoformat.wkb_to_geometry(b"\x00\x00\x00\x00\x01\xc0\\\xf3\xd7\n=p\xa4@B\x9e\xb8Q\xeb\x85\x1f")
+
+print(geoformat_geometry)
+
+# >>>  {"type": "Point", "coordinates": [-115.81, 37.24], "bbox": (-115.81, 37.24, -115.81, 37.24)}
+```
+
+##### geometry_to_wkb
+
+You can convert geoformat geometry to wkb format
+
+```python
+import geoformat
+
+wkb_geometry = geoformat.geometry_to_wkb({"type": "Point", "coordinates": [-115.81, 37.24])})
+
+print(wkb_geometry)
+
+# >>> b"\x00\x00\x00\x00\x01\xc0\\\xf3\xd7\n=p\xa4@B\x9e\xb8Q\xeb\x85\x1f"
+```
     geometry_to_wkt
     wkt_to_geometry
 
