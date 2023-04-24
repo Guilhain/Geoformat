@@ -15,7 +15,9 @@ $ pip install geoformat
 
 ## Geoformat Cookbook
 
-### Create a feature
+### Create geoformat objects
+
+#### Create a feature
 
 A feature contains data and geometry information (for more technical information see : )
 
@@ -34,12 +36,12 @@ print(feature)
 # >>> {'attributes': {'integer_field': 1704, 'string_field': 'hello world', 'real_list_field': [123.43, 65.0, 356.65]}, 'geometry': {'type': 'Point', 'coordinates': [2.34886039, 48.85332408]}}
 ```
 
-### Create a geolayer
+#### Create a geolayer
 
 A geolayer is an equivalent to a file or a table in database containing one or several features with attibutes and/or
 geometry. (for more technical information see :)
 
-#### handmade
+##### handmade
 
 ``` python
 # first create geolayer dict with 'metadata' keys and features 'keys'
@@ -67,7 +69,7 @@ geolayer['features'][0] = feature_a
 geolayer['features'][1] = feature_b
 ```
 
-#### Using a driver
+##### Using a driver
 
 ```py
 import geoformat
@@ -81,7 +83,7 @@ print(len(geolayer['features']))
 # >>> 96
 ```
 
-### Print data geolayer
+#### Print data geolayer
 
 Sometime it can be uselful to print in terminal geolayer's attributes.
 
@@ -116,7 +118,10 @@ print(geoformat.print_features_data_table(geolayer))
 
 ```
 
-### Change geolayer coordinate reference system [CRS]
+
+### Geometry usefull functions
+
+#### Change geolayer coordinate reference system [CRS]
 
 It can be usefull to change the projection for a layer.  In this example we will transform a geolayer in projection Lambert93 [EPSG:2154] to coordinates system WGS84 [EPSG:4326].
 
@@ -135,9 +140,7 @@ print(geolayer['metadata']['geometry_ref']['crs'])
 
 ```
 
-### Geometry usefull functions
-
-#### change geometry formatting
+#### Geometry formatting
 
 ##### wkb_to_geometry
 
@@ -166,20 +169,59 @@ print(wkb_geometry)
 
 # >>> b"\x00\x00\x00\x00\x01\xc0\\\xf3\xd7\n=p\xa4@B\x9e\xb8Q\xeb\x85\x1f"
 ```
-    geometry_to_wkt
-    wkt_to_geometry
 
+##### wkt_to_geometry
 
-#### geometrics manipulations
+From wkt geometry you can make conversion to geoformat geometry.
+
+```python
+import geoformat
+
+geoformat_geometry = geoformat.wkk_to_geometry("POINT (-115.81 37.24)")
+
+print(geoformat_geometry)
+
+# >>>  {"type": "Point", "coordinates": [-115.81, 37.24], "bbox": (-115.81, 37.24, -115.81, 37.24)}
+```
+
+##### geometry_to_wkt
+
+It is also possible to convert a geometryt to wkt
+
+```python
+import geoformat
+
+wkt_geometry = geoformat.geometry_to_wkt({"type": "Point", "coordinates": [-115.81, 37.24])})
+
+print(wkt_geometry)
+
+# >>> "POINT (-115.81 37.24)"
+```
+
+#### Geometrics manipulations
+
+In this section we will present the functions for performing geometrical operations.
 
 ##### Generalization
 
+Geoformat allows cartographic generalization via the _simplify_ function by allowing the user to choose between two algorithms: 
+* Row Douglas Peucker (RDP)
+* Visvalimgam Whyatt (VW)
+
+###### Ramer Douglas Peucker
+
+
+###### Visvalimgam Whyatt
+
+#### Merging geometries
+
+##### LineString merging
+
+##### Geometry merging
+
+##### Point on Linestring
 
 #### low level geometric object
-
-
-
-
 
 
 ### Write geolayer in GIS file
