@@ -1,0 +1,16 @@
+serialize v1  : 0.929149 secondes
+serialize v2  : 0.574750 secondes
+
+deserialize v1  : 1.498639 secondes
+deserialize v2 : 0.705495 secondes
+
+full serialize deserialize v1  : 1.521983 secondes
+full serialize deserialize v2  : 0.817447 secondes
+serialize v1  * 1000: 225.337119 secondes
+serialize v2  * 1000: 44.922967 secondes
+
+deserialize v1  * 1000: 0.538385 secondes
+deserialize v2 * 1000: 0.255482 secondes
+
+full serialize deserialize v1  * 1000: 676.511249 secondes
+full serialize deserialize v2  * 1000: 79.366861 secondes
