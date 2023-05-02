@@ -148,7 +148,7 @@ feature_structure_alpha_3 = {
             "field_real_list": [2, 5],
             "field_string": date_time_value,
             "field_string_list": "['hi', 'mister']",
-            # missing intentionaly field_date
+            # missing intentionally field_date
             "field_time": time_value,
             "field_datetime": date_value,
             "field_binary": '000000000140eff36b0a3d70a440bde68b020c49ba',

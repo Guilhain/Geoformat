@@ -1,5 +1,10 @@
 import struct
 import datetime
+from geoformat.conversion.metadata_conversion import (
+    get_field_name_list_ordered_by_i_field
+)
+
+from tests.data.geolayers import geolayer_attributes_only
 
 field_type_to_byte_code = {
     "Integer": b"\x00\x00\x00\x00\x00\x00\x00\x01",
@@ -43,10 +48,24 @@ field_type_to_byte_type = {
     "Boolean": "?",
 }
 
+# field_type_to_serialize_function = {
+#     "Integer": serialize_,
+#     "IntegerList": ,
+#     "Real": ,
+#     "RealList":,
+#     "String": ,
+#     "StringList": ,
+#     "Binary": ,
+#     "Date": ,
+#     "Time": ,
+#     "DateTime":,
+#     "Boolean": ,
+# }
+
 def get_byte_format(endianness, format_type):
     endian_format = ">" if endianness == "big" else "<"
-    float_format = endian_format + format_type
-    return float_format
+    real_format = endian_format + format_type
+    return real_format
 
 def serialize_data(field_type, data, endianness):
     byte_format = get_byte_format(endianness=endianness, format_type=field_type_to_byte_type[field_type])
@@ -86,16 +105,16 @@ def serialize_data_list_raw(byte_format, data_list):
 def deserialize_data_list_raw(byte_format, byte_data):
     return struct.unpack(byte_format, byte_data)
 
-def serialize_float(float_value, endianness="big"):
-    return serialize_data(field_type='Real', data=float_value, endianness=endianness)
+def serialize_real(real_value, endianness="big"):
+    return serialize_data(field_type='Real', data=real_value, endianness=endianness)
 
-def serialize_float_list(float_list, endianness="big"):
-    return serialize_data_list_with_nb_elem(field_type='RealList', data_list=float_list, endianness=endianness)
+def serialize_real_list(real_list, endianness="big"):
+    return serialize_data_list_with_nb_elem(field_type='RealList', data_list=real_list, endianness=endianness)
 
-def deserialize_float(byte_data, endianness="big"):
+def deserialize_real(byte_data, endianness="big"):
     return deserialize_data(field_type='Real', byte_data=byte_data, endianness=endianness)
 
-def deserialize_float_list(byte_data, endianness="big"):
+def deserialize_real_list(byte_data, endianness="big"):
     return deserialize_data_list_with_nb_elem(field_type='RealList', byte_data=byte_data, endianness=endianness)
 
 def serialize_integer(int, endianness="big"):
@@ -195,6 +214,21 @@ def deserialize_time(byte_data, endianness="big"):
     time_value = datetime.time(*unpacked_data)
     return time_value
 
+
+# def serialize_feature_field(field_name, field_type, field_value):
+#
+#
+#
+# def serialize_attributes(feature_attributes, geolayer_metadata):
+#     if geolayer_metadata:
+#         for i_field, field_name in enumerate(get_field_name_list_ordered_by_i_field(geolayer_metadata['fields'])):
+#             field_type = geolayer_metadata['fields'][field_name]['type']
+#             print(i_field, field_name, field_type)
+#
+#
+
+    
+
 if __name__ == "__main__":
     # Example usage
     int_list = [35643, 23456777654, 34322, -2, 0, -989, -76543234]
@@ -206,8 +240,8 @@ if __name__ == "__main__":
     date_value = datetime_value.date()
     time_value = datetime_value.time()
 
-    float_value = 35643.65356
-    float_list = [
+    real_value = 35643.65356
+    real_list = [
         35643.65356,
         23456777.654345676543,
         34322,
@@ -226,18 +260,18 @@ if __name__ == "__main__":
 
     boolean_value = False
 
-    # Example usage: float lit
-    serialized_data = serialize_float(float_value, endianness)
+    # Example usage: real lit
+    serialized_data = serialize_real(real_value, endianness)
     print(f"Serialized data: {serialized_data}")
 
-    deserialized_list = deserialize_float(serialized_data, endianness)
+    deserialized_list = deserialize_real(serialized_data, endianness)
     print(f"De-Serialized data: {deserialized_list}")
 
-    # Example usage: float lit
-    serialized_data = serialize_float_list(float_list, endianness)
+    # Example usage: real lit
+    serialized_data = serialize_real_list(real_list, endianness)
     print(f"Serialized data: {serialized_data}")
 
-    deserialized_list = deserialize_float_list(serialized_data, endianness)
+    deserialized_list = deserialize_real_list(serialized_data, endianness)
     print(f"De-Serialized data: {deserialized_list}")
 
     # Serialize the integers list
@@ -288,7 +322,13 @@ if __name__ == "__main__":
     print(f"Serialized time: {byte_data}")
     decoded_dt = deserialize_time(byte_data, "big")
     print(f"Deserialized time: {decoded_dt}")
-
+    
+    
+    # geolayer_metadata = geolayer_attributes_only["metadata"]
+    # for i_feat, feature in enumerate(geolayer_attributes_only['features']):
+    #     feature_attributes = feature.get('attributes')
+    #     serialize_attributes(feature_attributes=feature_attributes, geolayer_metadata=geolayer_metadata)
+    #
 
 # TODO
 ## - doit on garder la longueur de la chaine de character pour le données de type string ?
