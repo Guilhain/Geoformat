@@ -4,7 +4,7 @@ from geoformat.conversion.metadata_conversion import (
     get_field_name_list_ordered_by_i_field
 )
 
-from tests.data.geolayers import geolayer_attributes_only
+from tests.data.geolayers import geolayer_attributes_only_feature_clean
 
 field_type_to_byte_code = {
     "Integer": b"\x00\x00\x00\x00\x00\x00\x00\x01",
@@ -48,20 +48,6 @@ field_type_to_byte_type = {
     "Boolean": "?",
 }
 
-# field_type_to_serialize_function = {
-#     "Integer": serialize_,
-#     "IntegerList": ,
-#     "Real": ,
-#     "RealList":,
-#     "String": ,
-#     "StringList": ,
-#     "Binary": ,
-#     "Date": ,
-#     "Time": ,
-#     "DateTime":,
-#     "Boolean": ,
-# }
-
 def get_byte_format(endianness, format_type):
     endian_format = ">" if endianness == "big" else "<"
     real_format = endian_format + format_type
@@ -92,7 +78,7 @@ def serialize_data_list_with_nb_elem(field_type, data_list, endianness):
     return b''.join([nb_element_serialized, data_list_serialized])
 
 def deserialize_data_list_with_nb_elem(field_type, byte_data, endianness):
-    len_int_list = deserialize_integer(data=byte_data[:8], endianness=endianness)
+    len_int_list = deserialize_integer(byte_data=byte_data[:8], endianness=endianness)
     format_type = field_type_to_byte_type[field_type] * len_int_list
     byte_format = get_byte_format(endianness=endianness, format_type=format_type)
     list_value = list(deserialize_data_list_raw(byte_format=byte_format, byte_data=byte_data[8:]))
@@ -117,20 +103,20 @@ def deserialize_real(byte_data, endianness="big"):
 def deserialize_real_list(byte_data, endianness="big"):
     return deserialize_data_list_with_nb_elem(field_type='RealList', byte_data=byte_data, endianness=endianness)
 
-def serialize_integer(int, endianness="big"):
-    return serialize_data(field_type='Integer', data=int, endianness=endianness)
+def serialize_integer(int_value, endianness="big"):
+    return serialize_data(field_type='Integer', data=int_value, endianness=endianness)
 
 def serialize_integer_list(int_list, endianness="big"):
     return serialize_data_list_with_nb_elem(field_type='IntegerList', data_list=int_list, endianness=endianness)
 
-def deserialize_integer(data, endianness="big"):
-    return deserialize_data(field_type='Integer', byte_data=data, endianness=endianness)
+def deserialize_integer(byte_data, endianness="big"):
+    return deserialize_data(field_type='Integer', byte_data=byte_data, endianness=endianness)
 
 def deserialize_integer_list(byte_data, endianness="big"):
     return deserialize_data_list_with_nb_elem(field_type='IntegerList', byte_data=byte_data, endianness=endianness)
 
-def serialize_string(string):
-    string_data = f"{len(string):08x}{string}"
+def serialize_string(string_value):
+    string_data = f"{len(string_value):08x}{string_value}"
     return string_data.encode("utf-8")
 
 def serialize_string_list(string_list):
@@ -215,19 +201,122 @@ def deserialize_time(byte_data, endianness="big"):
     return time_value
 
 
-# def serialize_feature_field(field_name, field_type, field_value):
-#
-#
-#
-# def serialize_attributes(feature_attributes, geolayer_metadata):
-#     if geolayer_metadata:
-#         for i_field, field_name in enumerate(get_field_name_list_ordered_by_i_field(geolayer_metadata['fields'])):
-#             field_type = geolayer_metadata['fields'][field_name]['type']
-#             print(i_field, field_name, field_type)
-#
-#
 
-    
+field_type_to_serialize_function = {
+    "Integer": serialize_integer,
+    "IntegerList": serialize_integer_list,
+    "Real": serialize_real,
+    "RealList": serialize_real_list,
+    "String": serialize_string,
+    "StringList": serialize_string_list,
+    "Binary": None,
+    "Date": serialize_date,
+    "Time": serialize_time,
+    "DateTime": serialize_datetime,
+    "Boolean": serialize_boolean,
+}
+
+field_type_to_deserialize_function = {
+    "Integer": deserialize_integer,
+    "IntegerList": deserialize_integer_list,
+    "Real": deserialize_real,
+    "RealList": deserialize_real_list,
+    "String": deserialize_string,
+    "StringList": deserialize_string_list,
+    "Binary": None,
+    "Date": deserialize_date,
+    "Time": deserialize_time,
+    "DateTime": deserialize_datetime,
+    "Boolean": deserialize_boolean,
+}
+
+def serialize_feature_field(field_name, field_type, field_value):
+    pass
+
+def add_byte_len(byte_value, endianness="big"):
+    byte_len = len(byte_value)
+    byte_len_serialized = serialize_integer(int_value=byte_len, endianness=endianness)
+    return b''.join([byte_len_serialized, byte_value])
+
+def serialize_attributes(feature_attributes, geolayer_serialize_metadata=None, endianness="big"):
+    serialized_field_list = [None] * len(feature_attributes)
+    attributes_len = 0
+    for i_field, (field_name, field_value) in enumerate(feature_attributes.items()):
+        if geolayer_serialize_metadata is None:
+            # serialize field name
+            serialized_field_name = serialize_string(string_value=field_name)
+            # serialize value
+            serialized_field_value = serialize_string(string_value=str(field_value))
+            serialized_field = b''.join([field_type_to_byte_code['String'], serialized_field_name, serialized_field_value])
+            serialized_field = add_byte_len(byte_value=serialized_field, endianness=endianness)
+        else:
+            i_field = geolayer_metadata['fields'][field_name]['index']
+            field_type = geolayer_metadata['fields'][field_name]['type']
+            # print(i_field, field_name, field_type)
+            # # serialize index  # TODO precompute index and type (serialize geolayer option)
+            # serialize_integer(int=i_field)
+            # # serialize type
+            # serialize_type
+            # # serialize value
+            #
+
+        serialized_field_list[i_field] = serialized_field
+        attributes_len += len(serialized_field)
+
+    # serialized_attributes_len = serialize_integer(int_value=attributes_len, endianness=endianness)
+    # serialized_attributes = b''.join([serialized_attributes_len] + field_serialized)
+
+    # add attributes len
+    serialized_attributes = b''.join(serialized_field_list)
+    serialized_attributes = add_byte_len(byte_value=serialized_attributes, endianness=endianness)
+
+    return serialized_attributes
+
+def deserialize_attributes_field(byte_data, endianness):
+
+    next_byte_idx = 8
+    field_name_type = bytes_code_to_field_type[byte_data[:next_byte_idx]]
+    byte_idx = next_byte_idx
+    next_byte_idx = next_byte_idx + 8
+
+    if field_name_type == 'String':
+        field_type = field_name_type
+        field_name_len = int(byte_data[byte_idx:next_byte_idx], 16)
+        next_byte_idx = next_byte_idx + field_name_len # TODO watch when update serialize/deserialize string will be update
+        field_name = deserialize_string(byte_data=byte_data[byte_idx:next_byte_idx])
+        byte_idx = next_byte_idx
+
+        #len_string_field_name = deserialize_integer(byte_data=byte_data[byte_idx:next_byte_idx], endianness=endianness)
+        #print(len_string_field_name)
+
+        # elif field_name_type == 'Integer':
+    else:
+        raise ValueError('')
+
+    field_value_function = field_type_to_deserialize_function[field_type]
+    field_value = field_value_function(byte_data=byte_data[byte_idx:])
+
+    # field_name_len = deserialize_integer(byte_data[:8], endianness=endianness)
+    # print(field_name_len)
+    return field_name, field_value
+
+def deserialize_attributes(byte_data, endianness="big"):
+
+    attributes_dict = {}
+    byte_idx = 8
+    deserialized_attributes_len = deserialize_integer(byte_data=byte_data[:byte_idx], endianness=endianness)
+    next_byte_idx= byte_idx + 8
+    # iterate over attributes field
+    while byte_idx < deserialized_attributes_len:
+        attributes_field_len = deserialize_integer(byte_data=byte_data[byte_idx:next_byte_idx], endianness=endianness)
+        byte_idx=next_byte_idx
+        next_byte_idx=byte_idx+attributes_field_len
+        field_name, field_value = deserialize_attributes_field(byte_data=byte_data[byte_idx:next_byte_idx], endianness=endianness)
+        attributes_dict[field_name] = field_value
+        byte_idx = next_byte_idx
+        next_byte_idx = next_byte_idx + 8
+
+    return attributes_dict
 
 if __name__ == "__main__":
     # Example usage
@@ -324,11 +413,17 @@ if __name__ == "__main__":
     print(f"Deserialized time: {decoded_dt}")
     
     
-    # geolayer_metadata = geolayer_attributes_only["metadata"]
-    # for i_feat, feature in enumerate(geolayer_attributes_only['features']):
-    #     feature_attributes = feature.get('attributes')
-    #     serialize_attributes(feature_attributes=feature_attributes, geolayer_metadata=geolayer_metadata)
-    #
+    geolayer_metadata = geolayer_attributes_only_feature_clean["metadata"]
+
+    for i_feat, feature in geolayer_attributes_only_feature_clean['features'].items():
+        feature_attributes = feature.get('attributes')
+        print(feature_attributes)
+        feature_attributes_serialized = serialize_attributes(feature_attributes=feature_attributes)
+        print(feature_attributes_serialized)
+        print(feature_attributes_serialized.hex())
+        deserialized_attributes = deserialize_attributes(byte_data=feature_attributes_serialized, endianness=endianness)
+        print(deserialized_attributes)
 
 # TODO
-## - doit on garder la longueur de la chaine de character pour le données de type string ?
+## - doit on garder la longueur de la chaine de character pour le données de type string ? OUI mais pas encoder tel quel (revoir les fonctions serialize et deserialize)
+## - doit on ajouter la notion d'endianess pour les chaines de charactères
