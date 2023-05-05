@@ -106,6 +106,11 @@ geolayer_attributes_only = {
     "features": {0: feature_attributes_only},
 }
 
+geolayer_attributes_only_feature_clean = {
+    "metadata": metadata_attributes_only,
+    "features": {0: feature_attributes_only},
+}
+
 geolayer_attributes_only_rename = {
     "metadata": {
         "name": "attributes_only",
