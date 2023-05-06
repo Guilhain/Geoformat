@@ -4,7 +4,7 @@ from geoformat.conversion.geometry_conversion import geometry_to_bbox
 def merge_geometries(geom_a, geom_b, bbox=True):
     """
     Return a merging geometry result of adding two different geometries
-    Be careful this function does not "union" two geometrie that intersects. It add a geometry to another
+    Be careful this function does not "union" two geometrie that intersects. It adds a geometry to another
 
     Merging Table :
 
