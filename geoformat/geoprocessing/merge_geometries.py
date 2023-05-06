@@ -1,17 +1,10 @@
 from geoformat.conversion.geometry_conversion import geometry_to_bbox
-from geoformat.geoprocessing.connectors.operations import coordinates_to_bbox
-from geoformat.geoprocessing.geoparameters.bbox import bbox_union
 
 
 def merge_geometries(geom_a, geom_b, bbox=True):
     """
-    geom_a
-    geom_b
-    bbox = True (default) + 5 % time
-
-
-    Return a merging geometry result of adding two differents geometries
-    !! Carfull this function does not "union" two geometry that intersects it add a geometry to an other !!
+    Return a merging geometry result of adding two different geometries
+    Be careful this function does not "union" two geometrie that intersects. It add a geometry to another
 
     Merging Table :
 
@@ -31,15 +24,14 @@ def merge_geometries(geom_a, geom_b, bbox=True):
             GeometryCollection(MultiPolygon, LineString), GeometryCollection(MultiPoint, LineString)
                 = GeometryCollection(MultiPolygon, MultiLineString, MultiPoint)
 
-
-
-    How does it works ?
+    How does it work ?
 
         - first if geometry categories are the same
+        - if geometry categories are different or GeometryCollection it's return a GeometryCollection
 
-        - if geometry categories are differents or GeometryCollection
-            We will have a GeometryCollection
-
+    :param geom_a: first geometry to merge.
+    :param geom_b: second geometry to merge.
+    :param bbox: True : add bbox to geometry / False no bbox on geometry.
     """
     new_geom = {}
 
