@@ -426,4 +426,4 @@ if __name__ == "__main__":
 
 # TODO
 ## - doit on garder la longueur de la chaine de character pour le données de type string ? OUI mais pas encoder tel quel (revoir les fonctions serialize et deserialize)
-## - doit on ajouter la notion d'endianess pour les chaines de charactères
+## - doit on ajouter la notion d'endianess pour les chaines de charactères ?
