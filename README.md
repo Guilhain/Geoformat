@@ -1,5 +1,7 @@
 # Welcome to Geoformat
 
+
+
 ## Introduction
 
 Geoformat is geopsatial library.
@@ -21,7 +23,7 @@ $ pip install geoformat
 
 A feature contains data and geometry information (for more technical information see : )
 
-``` python
+```python
 # create a feature dict 
 feature = {}
 
@@ -43,7 +45,7 @@ geometry. (for more technical information see :)
 
 ##### handmade
 
-``` python
+```python
 # first create geolayer dict with 'metadata' keys and features 'keys'
 geolayer = {"metadata": {"name": "handmade geolayer"}, "features": {}}
 
@@ -282,11 +284,124 @@ print(france_simplify_geometry)
 
 ##### LineString merging
 
+This function is similar than [ST_LineMerge](https://postgis.net/docs/ST_LineMerge.html) from Postgis.
+
+```python
+import geoformat 
+
+multi_line_geometry = {
+            "type": "MultiLineString",
+            "coordinates": [
+                [[2, 3], [5, 2], [8, 4]],
+                [[5, 9], [3, 6]],
+                [[3, 6], [2, 3]],
+                [[8, 4], [9, 7], [5, 9]],
+            ],
+        }
+
+line_merged_geometry = geoformat.line_merge(geometry=multi_line_geometry)
+
+print(line_merged_geometry)
+
+# >>> {"type": "LineString", "coordinates": [[8, 4], [9, 7], [5, 9], [3, 6], [2, 3], [5, 2], [8, 4]]}
+```
 ##### Geometry merging
+
+Return a merging geometry result of adding two different geometries
+Be careful this function does not "union" two geometrie that intersects. It adds a geometry to another.
+
+See merging combination :
+
+- Single AND Single
+  * Point + Point = MultiPoint
+  * LineString + LineString = MultiLineString
+  * Polygon + Polygon = MultiPolygon 
+
+- Single AND Multi 
+  * Point + MultiPoint = MultiPoint 
+  * LineString  + MultiLineString = MultiLineString
+  * Polygon + MultiPolygon = MultiPolygon
+
+- Mixed Geometries Types and GeometryCollection
+  * Point + Polygon = GeometryCollection(Point, Polygon)
+  * GeometryCollection(Polygon + LineString) + LineSting = GeometryCollection(Polygon + MultiLineString)
+  * GeometryCollection(MultiPolygon, LineString), GeometryCollection(MultiPoint, LineString) = GeometryCollection(MultiPolygon, MultiLineString, MultiPoint)
+
+```python
+import geoformat
+
+geometry_a = {"type": "Point", "coordinates": [-115.81, 37.24]}
+geometry_b = {"type": "Polygon", "coordinates": [
+    [[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]],
+    [[-5.21, 23.51], [15.21, -10.81], [-20.51, 1.51], [-5.21, 23.51]],
+]}
+
+merged_geometry = geoformat.merge_geometries(geometry_a, geometry_b, bbox=False)
+
+print(merged_geometry)
+
+# >>> {'type': 'GeometryCollection', 'geometries': [{'type': 'Point', 'coordinates': [-115.81, 37.24]}, {'type': 'Polygon', 'coordinates': [[[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]], [[-5.21, 23.51], [15.21, -10.81], [-20.51, 1.51], [-5.21, 23.51]]]}]}
+```
+
 
 ##### Point on Linestring
 
+If you want to add point(s) on linestring at a give distance `points_on_linestring_distance` is for you.
+You can optionally add an offset that will shift each point created to the left (positive offset) or right (negative offset) of the line depending on the direction of the line.
+
+```python
+import geoformat
+
+linestring_geometry =  {
+    "type": "LineString",
+    "coordinates": [[-10, -10], [-10, 10], [10, 10]],
+}
+
+point_on_linestring_gen = geoformat.points_on_linestring_distance(linestring_geometry, 5)
+
+for point in point_on_linestring_gen:
+    print(point)
+
+# >>> {'type': 'Point', 'coordinates': [-10, -10]}
+# >>> {'type': 'Point', 'coordinates': [-10, -5]}
+# >>> {'type': 'Point', 'coordinates': [-10, 0]}
+# >>> {'type': 'Point', 'coordinates': [-10, 5]}
+# >>> {'type': 'Point', 'coordinates': [-10, 10]}
+# >>> {'type': 'Point', 'coordinates': [-5.0, 10.0]}
+# >>> {'type': 'Point', 'coordinates': [0.0, 10.0]}
+# >>> {'type': 'Point', 'coordinates': [5.0, 10.0]}
+# >>> {'type': 'Point', 'coordinates': [10.0, 10.0]}
+```
+
+
+Same with offset
+
+```python
+import geoformat
+
+linestring_geometry =  {
+    "type": "LineString",
+    "coordinates": [[-10, -10], [-10, 10], [10, 10]],
+}
+
+point_on_linestring_offset_gen = geoformat.points_on_linestring_distance(linestring_geometry, 5, -10)
+
+for point in point_on_linestring_offset_gen:
+    print(point)
+
+# >>> {'type': 'Point', 'coordinates': [-20.0, -10.0]}
+# >>> {'type': 'Point', 'coordinates': [-20.0, -5.0]}
+# >>> {'type': 'Point', 'coordinates': [-20.0, 0.0]}
+# >>> {'type': 'Point', 'coordinates': [-20.0, 5.0]}
+# >>> {'type': 'Point', 'coordinates': [-20.0, 10.0]}
+# >>> {'type': 'Point', 'coordinates': [-5.0, 0.0]}
+# >>> {'type': 'Point', 'coordinates': [0.0, 0.0]}
+# >>> {'type': 'Point', 'coordinates': [5.0, 0.0]}
+# >>> {'type': 'Point', 'coordinates': [10.0, 0.0]}
+```
+
 #### low level geometric object
+
 
 
 ### Write geolayer in GIS file

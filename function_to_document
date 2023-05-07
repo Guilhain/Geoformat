@@ -2,12 +2,17 @@ DONE wkb_to_geometry
 DONE geometry_to_wkb
 DONE geometry_to_wkt
 DONE wkt_to_geometry
+DONE line_merge
+DONE merge geometries
+DONE point_on_linestring
+
 
 geometry_to_bbox
 area
 length
-line_merge
-point_on_linestring
+
+
+
 union
 join
 feature_manipulation
