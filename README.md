@@ -280,9 +280,9 @@ print(france_simplify_geometry)
 ```
 
 
-#### Merging geometries
+##### Merging geometries
 
-##### LineString merging
+###### LineString merging
 
 This function is similar than [ST_LineMerge](https://postgis.net/docs/ST_LineMerge.html) from Postgis.
 
@@ -305,7 +305,7 @@ print(line_merged_geometry)
 
 # >>> {"type": "LineString", "coordinates": [[8, 4], [9, 7], [5, 9], [3, 6], [2, 3], [5, 2], [8, 4]]}
 ```
-##### Geometry merging
+###### Geometry merging
 
 Return a merging geometry result of adding two different geometries
 Be careful this function does not "union" two geometrie that intersects. It adds a geometry to another.
@@ -400,9 +400,360 @@ for point in point_on_linestring_offset_gen:
 # >>> {'type': 'Point', 'coordinates': [10.0, 0.0]}
 ```
 
-#### low level geometric object
+#### Low level geometrics objects
+
+There are low-level geometrics objects which compose or describe the geometries that are generally used in GIS (point, linestring, polygon ...).
+It is with these low-level geometric objects that we calculate the existing interactions between the GIS geometries.
+For more see details in technical documentation.
+
+##### point, segment and bbox
+
+###### point_intersects_point
+
+Check if two points are similar
+```python
+import geoformat
+
+point_a = (10, 10),
+point_b = (10, 10),
+pt_a_int_pt_b = geoformat.point_intersects_point(point_a, point_b)
+
+print(pt_a_int_pt_b)
+
+# >>> True
+```
+
+###### point_intersects_segment
+
+Check if point intersects a segment
+
+```python
+import geoformat
+
+point =  (0, 0)
+segment = ((-10, -10), (10, 10))
+
+pt_int_seg = geoformat.point_intersects_segment(point, segment)
+
+print(pt_int_seg)
+
+# >>> True
+```
 
 
+###### point_intersects_bbox
+
+Check if point is in bbox
+
+```python
+import geoformat
+
+point =  (0, 0)
+bbox = (-10, -10, 10, 10)
+
+pt_int_bbx = geoformat.point_intersects_bbox(point, bbox)
+
+print(pt_int_bbx)
+
+# >>> True
+```
+
+###### segment_intersects_segment
+
+Check if segment intersects another segment
+
+```python
+import geoformat
+
+segment_a = ((10, 10), (-10, -10))
+segment_b = ((-10, 10), (10, -10))
+
+seg_int_seg = geoformat.segment_intersects_segment(segment_a, segment_b)
+
+print(seg_int_seg)
+
+# >>> True
+```
+
+###### segment_intersects_bbox
+
+Check if a segment intersects a bbox
+
+```python
+import geoformat
+
+segment = ((-2, 0), (2, 0))
+bbox = (-10, -10, 10, 10)
+
+seg_int_bbx = geoformat.segment_intersects_bbox(segment, bbox)
+
+print(seg_int_bbx)
+
+# >>> True
+```
+
+###### bbox_intersects_bbox
+
+Check if two bbox intersects
+
+```python
+import geoformat
+
+bbox_a = (-10, -10, 10, 10)
+bbox_b = (-10, -10, 10, 10)
+
+bbx_int_bbx = geoformat.bbox_intersects_bbox(bbox_a, bbox_b)
+
+print(bbx_int_bbx)
+
+# >>> True
+```
+
+###### ccw_or_cw_segments
+
+Check if two continuous segments are clock ('CW') or counter clock wise ('CCW')
+
+Counter clock wise example :
+```python
+import geoformat
+
+segment_a = ((-5, -5), (5, 5))
+segment_b =  ((5, 5), (-1, 2))
+
+seg_a_and_seg_b_clock_wise = geoformat.ccw_or_cw_segments(segment_a, segment_b)
+
+print(seg_a_and_seg_b_wise)
+
+# >>> 'CCW'
+```
+
+Clock wise example :
+```python
+import geoformat
+
+segment_a = ((-5, -5), (5, 5))
+segment_b = ((5, 5), (5, -5))
+
+seg_a_and_seg_b_clock_wise = geoformat.ccw_or_cw_segments(segment_a, segment_b)
+
+# >>> 'CCW'
+```
+###### point_position_segment
+
+Give the position of a point with respect to the direction of a segment. There are three possible positions: left, right and neither.
+
+Left example : 
+```python
+import geoformat
+
+segment = ((-5, -5), (5, 5))
+point =  (-1, 2)
+
+pt_vs_seg_position = geoformat.point_position_segment(segment, point)
+
+print(pt_vs_seg_position)
+
+# >>> 'LEFT'
+```
+
+right example :
+```python
+import geoformat
+
+segment = ((-5, -5), (5, 5))
+point = (5, -5)
+
+pt_vs_seg_position = geoformat.point_position_segment(segment, point)
+
+print(pt_vs_seg_position)
+
+# >>> 'RIGHT'
+```
+
+neither example :
+```python
+import geoformat
+
+segment = ((-5, -5), (5, 5))
+point = (10, 10)
+
+pt_vs_seg_position = geoformat.point_position_segment(segment, point)
+
+print(pt_vs_seg_position)
+
+# >>> 'NEITHER'
+```
+
+###### extent_bbox
+
+Add an extent to a bbox.
+
+```python
+import geoformat
+
+bbox = (-1, -1, 1, 1)
+bbox_extented = geoformat.bbox_extent(bbox, 10)
+
+print(bbox_extented)
+
+# >>> (-11, -11, 11, 11)
+```
+###### bbox_union
+
+Union two bbox.
+
+```python
+import geoformat
+
+bbox_a = (-10, -10, 0, 0)
+bbox_b = (0, 0, 10, 10)
+
+bbox_unioned = geoformat.bbox_union(bbox_a, bbox_b)
+
+print(bbox_unioned)
+
+# >>> (-10, -10, 10, 10)
+```
+
+###### point_bbox_position
+
+Gives the position of a point relative to a bbox.
+This function returns 2 main information :
+1. If point is localised in Exterior, Interior or on bbox Boundarie 
+2. The place of the frame where the point is located (NW, N, NE, W, E, SW, S, SE)
+
+
+   NW  |   N  |  NE
+-------+------+-------
+    W  | bbox |   E
+-------+------+-------
+   SW  |   S  |  SE
+
+
+Point localised on bbox North-West corner.
+```python
+import geoformat
+
+point = (-10, 10)
+bbox = (-10, -10, 10, 10)
+
+point_position = geoformat.point_bbox_position(point, bbox)
+
+print(point_position)
+
+# >>> ('Boundary', 'NW')
+```
+
+Point localised in bbox
+```python
+import geoformat
+
+point = (0, 0)
+bbox = (-10, -10, 10, 10)
+
+point_position = geoformat.point_bbox_position(point, bbox)
+
+print(point_position)
+
+# >>> ('Interior', None)
+```
+
+
+Point localised in South of bbox
+```python
+import geoformat
+        
+point = (0, -11)
+bbox = (-10, -10, 10, 10)
+
+point_position = geoformat.point_bbox_position(point, bbox)
+
+print(point_position)
+
+# >>> ('Exterior', 'S')
+```
+##### Line
+
+Geoformat lets you use the line concept.
+A line is an infinite, one-dimensional entity made up of an infinite succession of aligned points. 
+It is defined by its constituent points as a mathematical equation in the form: y = mx + c
+
+###### line_parameters
+
+A line is defined by two information :
+* slope : characterizes the slope of the line. (if the line is vertical this parameters is 'VERTICAL')
+* intercept : is the line y-intercept to the origin.
+
+example of basic line
+```python
+import geoformat
+
+segment = ((645285, 6779558), (647006, 6779454))
+
+line_param = geoformat.line_parameters(segment)
+
+print(line_param)
+
+# >>> {'slope': -0.06042998256827426, 'intercept': 6818552.5613015685}
+```
+
+example of horizontal line : 
+```python
+import geoformat
+
+segment = ((-5, 1), (5, 1))
+
+line_param = geoformat.line_parameters(segment)
+
+print(line_param)
+
+# >>> {'slope': 0.0, 'intercept': 1.0}
+```
+
+example of vertical line :
+```python
+import geoformat
+
+segment = ((0, -5), (0, 5))
+
+line_param = geoformat.line_parameters(segment)
+
+print(line_param)
+
+# >>> {'slope': 'VERTICAL', 'intercept': 0.0}
+```
+
+###### perpendicular_line_parameters_at_point
+
+Return the perpendicular line parameter to a given point on a line. 
+
+```python
+import geoformat
+
+line_param = {'slope': 0.0, 'intercept': 0.0}
+point = (0, 0)
+
+perpendicular_line_param = geoformat.perpendicular_line_parameters_at_point(line_param, point)
+
+print(perpendicular_line_param)
+
+# >>> {'slope': 'VERTICAL', 'intercept': 0.}
+```
+
+        'line_parameters': {'slope': 0.0, 'intercept': 0.0},
+        'point': (0, 0),
+        'return_value': {'slope': 'VERTICAL', 'intercept': 0.}
+
+
+###### point_at_distance_with_line_parameters
+
+###### crossing_point_from_lines_parameters
+
+
+### Matrix
+
+
+### Index
 
 ### Write geolayer in GIS file
 
@@ -532,12 +883,28 @@ This information is of two types:
 
 There are seven types of geometries that we can group into 3 categories.
 
+### Attributes
+
+### Geometries
+
+#### 7 geometries
+
+#### low level geometrics objects
+
+##### vertex
+
+##### segment
+
+##### bbox
+
+##### line
+
 
 ##### basics
 
 | type         | representation                                                                                                     | sample data         | geoformat                                                                                                                                                                                                                      |
 |--------------|--------------------------------------------------------------------------------------------------------------------|---------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| *Point*      | ![Point](https://framagit.org/Guilhain/Geoformat/raw/geometry_translator/images/51px-SFA_Point.svg.png)            | underground station | <pre lang="python">{<br>  "type": "Point",<br>  "coordinates": [-115.81, 37.24],<br>  'bbox': (-115.81, 37.24, -115.81, 37.24)<br>}</pre>                                                                                                                            |
+| *Point*      | ![Point](https://framagit.org/Guilhain/Geoformat/raw/geometry_translator/images/51px-SFA_Point.svg.png)            | underground station | <pre lang="python">{<br>  "type": "Point",<br>  "coordinates": [-115.81, 37.24],<br>  'bbox': (-115.81, 37.24, -115.81, 37.24)<br>}</pre>                                                                                                                            |
 | *LineString* | ![LineString](https://framagit.org/Guilhain/Geoformat/raw/geometry_translator/images/51px-SFA_LineString.svg.png)  | a road              | <pre lang="python">{<br>  "type": "LineString",<br>  "coordinates": [[8.919, 44.4074], [8.923, 44.4075]],<br>  'bbox': (8.919, 44.4074, 8.923, 44.4075)<br>}</pre>                                                                                                    | 
 | *Polygon*    | ![Polygon](https://framagit.org/Guilhain/Geoformat/raw/geometry_translator/images/SFA_Polygon_with_hole.svg.png)   | an island           | <pre lang="python">{<br>  "type": "Polygon",<br>  "coordinates": [[[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]], [[-5.21, 23.51], [15.21, -10.81], [-20.51, 1.51], [-5.21, 23.51]]],<br>  'bbox': (-120.43, -20.28, 23.194, 57.322)<br>}</pre> |
 
@@ -546,7 +913,7 @@ There are seven types of geometries that we can group into 3 categories.
 
 | type              | representation                                                                                            | sample data                         | geoformat                                                                                                                                                                                                                                    |
 |-------------------|-----------------------------------------------------------------------------------------------------------|-------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| *MultiPoint*      | ![MultiPoint](https://framagit.org/Guilhain/Geoformat/raw/geometry_translator/images/51px-SFA_MultiPoint.svg.png)           | exits from same underground station | <pre lang="python">{<br>  "type": "MultiPoint",<br>  "coordinates": [<br>    [-155.52, 19.61],<br>    [-156.22, 20.74],<br>    [-157.97, 21.46]<br>  ],<br>  "bbox": (-157.97, 19.61, -155.52, 21.46)<br>}</pre>                                                                                  |
+| *MultiPoint*      | ![MultiPoint](https://framagit.org/Guilhain/Geoformat/raw/geometry_translator/images/51px-SFA_MultiPoint.svg.png)           | exits from same underground station | <pre lang="python">{<br>  "type": "MultiPoint",<br>  "coordinates": [<br>    [-155.52, 19.61],<br>    [-156.22, 20.74],<br>    [-157.97, 21.46]<br>  ],<br>  "bbox": (-157.97, 19.61, -155.52, 21.46)<br>}</pre>                                                                                  |
 | *MultiLineString* | ![MultiLineString](https://framagit.org/Guilhain/Geoformat/raw/geometry_translator/images/51px-SFA_MultiLineString.svg.png) | a river with several tributaries    | <pre lang="python">{<br>  "type": "MultiLineString",<br>  "coordinates": [<br>    [[3.75, 9.25], [-130.95, 1.52]],<br>    [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]]<br>  ],<br>  "bbox": (-130.95, -34.25, 23.15, 77.95)<br>}</pre>                                                  |
 | *MultiPolygon*    | ![MultiPolygon](https://framagit.org/Guilhain/Geoformat/raw/geometry_translator/images/SFA_MultiPolygon_with_hole.svg.png)  | a country with an island            | <pre lang="python">{<br>  "type": "MultiPolygon",<br>  "coordinates": [<br>    [[[3.78, 9.28], [-130.91, 1.52], [35.12, 72.234], [3.78, 9.28]]],<br>    [[[23.18, -34.29], [-1.31, -4.61], [3.41, 77.91], [23.18, -34.29]]]<br>  ],<br>  "bbox": (-130.91, -34.29, 35.12, 77.91)<br>}</pre> |
 
