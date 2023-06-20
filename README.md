@@ -73,7 +73,7 @@ geolayer['features'][1] = feature_b
 
 ##### Using a driver
 
-```py
+```python
 import geoformat
 
 departement_path = 'data/FRANCE_IGN/DEPARTEMENT_2016_L93.shp'
@@ -122,6 +122,47 @@ print(geoformat.print_features_data_table(geolayer))
 
 
 ### Geometry usefull functions
+
+#### Area, length and distance
+
+##### Area
+
+
+```python
+import geoformat
+
+geometry = {
+    "type": "Polygon",
+    "coordinates": [[[273950.31, 6643295.0], [190786.82, 6599267.27], [190786.82, 6467184.09], [44027.73, 6408480.45], [4891.97, 6364452.72], [39135.76, 6335100.9], [-122299.25, 6315533.03], [-141867.12, 6388912.57], [-200570.76, 6388912.57], [-176110.91, 6315533.03], [-151651.06, 6207909.69], [-288626.22, 6183449.84], [-337545.92, 6237261.51], [-513656.83, 6217693.63], [-528332.74, 6163881.96], [-489196.98, 6168773.93], [-469629.1, 6134530.14], [-513656.83, 6119854.23], [-484305.01, 6061150.59], [-450061.22, 6105178.32], [-313086.07, 6056258.63], [-225030.61, 5953527.26], [-249490.46, 5929067.41], [-136975.15, 5826336.04], [-112515.31, 5743172.56], [-73379.55, 5640441.19], [-127191.22, 5699144.83], [-127191.22, 5523033.92], [-195678.79, 5356706.94], [63595.61, 5258867.55], [73379.55, 5293111.33], [210354.7, 5229515.73], [362005.77, 5214839.82], [327761.98, 5307787.24], [464737.13, 5390950.73], [547900.62, 5386058.76], [665307.89, 5327355.12], [719119.56, 5342031.03], [841418.81, 5420302.55], [846310.78, 5479006.19], [782715.17, 5488790.13], [748471.38, 5625765.28], [777823.2, 5718712.71], [768039.26, 5836119.98], [684875.77, 5782308.32], [679983.8, 5860579.83], [758255.32, 5938851.35], [841418.81, 6031798.78], [851202.75, 6114962.26], [914798.35, 6271505.3], [748471.38, 6291073.18], [714227.59, 6354668.78], [635956.08, 6344884.84], [513656.83, 6447616.21], [322870.01, 6555239.55], [273950.31, 6643295.0]]]
+}
+
+geom_area = geoformat.geometry_area(geometry)
+
+print(geom_area)
+# >>> 1126425592118.5842
+```
+
+##### Length
+
+```python
+import geoformat
+
+geometry = {
+    "type": "Polygon",
+    "coordinates": [[[273950.31, 6643295.0], [190786.82, 6599267.27], [190786.82, 6467184.09], [44027.73, 6408480.45], [4891.97, 6364452.72], [39135.76, 6335100.9], [-122299.25, 6315533.03], [-141867.12, 6388912.57], [-200570.76, 6388912.57], [-176110.91, 6315533.03], [-151651.06, 6207909.69], [-288626.22, 6183449.84], [-337545.92, 6237261.51], [-513656.83, 6217693.63], [-528332.74, 6163881.96], [-489196.98, 6168773.93], [-469629.1, 6134530.14], [-513656.83, 6119854.23], [-484305.01, 6061150.59], [-450061.22, 6105178.32], [-313086.07, 6056258.63], [-225030.61, 5953527.26], [-249490.46, 5929067.41], [-136975.15, 5826336.04], [-112515.31, 5743172.56], [-73379.55, 5640441.19], [-127191.22, 5699144.83], [-127191.22, 5523033.92], [-195678.79, 5356706.94], [63595.61, 5258867.55], [73379.55, 5293111.33], [210354.7, 5229515.73], [362005.77, 5214839.82], [327761.98, 5307787.24], [464737.13, 5390950.73], [547900.62, 5386058.76], [665307.89, 5327355.12], [719119.56, 5342031.03], [841418.81, 5420302.55], [846310.78, 5479006.19], [782715.17, 5488790.13], [748471.38, 5625765.28], [777823.2, 5718712.71], [768039.26, 5836119.98], [684875.77, 5782308.32], [679983.8, 5860579.83], [758255.32, 5938851.35], [841418.81, 6031798.78], [851202.75, 6114962.26], [914798.35, 6271505.3], [748471.38, 6291073.18], [714227.59, 6354668.78], [635956.08, 6344884.84], [513656.83, 6447616.21], [322870.01, 6555239.55], [273950.31, 6643295.0]]]
+}
+
+geom_length = geoformat.geometry_length(geometry)
+
+print(geom_length)
+# >>> 5999094.432367001
+```
+
+##### Distance
+
+You can compute distance between two points. There is with two type of distance allowed. 
+- euclidean 
+- manhattan
 
 #### Change geolayer coordinate reference system [CRS]
 
@@ -522,7 +563,7 @@ segment_b =  ((5, 5), (-1, 2))
 
 seg_a_and_seg_b_clock_wise = geoformat.ccw_or_cw_segments(segment_a, segment_b)
 
-print(seg_a_and_seg_b_wise)
+print(seg_a_and_seg_b_clock_wise)
 
 # >>> 'CCW'
 ```
@@ -747,13 +788,79 @@ print(perpendicular_line_param)
 
 ###### point_at_distance_with_line_parameters
 
+To create a point on a line at a distance of a reference point on the line.
+
+```python
+import geoformat
+
+start_point = (0, 0)
+line_parameters =  {'slope': 1, 'intercept': 0}
+distance = 5
+
+point_at_distance = geoformat.point_at_distance_with_line_parameters(start_point, line_parameters, distance)
+
+print(point_at_distance)
+
+# >>> (3.5355339059327373, 3.5355339059327373)
+```
+
 ###### crossing_point_from_lines_parameters
 
+How to find the crossing point between two lines ?
 
-### Matrix
+```python
+import geoformat
+
+line_parameter_a = {'slope': 1, 'intercept': -2}
+line_parameter_b = {'slope': -1, 'intercept': -3.}
+
+crossing_point = geoformat.crossing_point_from_lines_parameters(line_parameter_a, line_parameter_b)
+
+print(crossing_point)
+
+# >>> (-0.5, -2.5)
+```
+
+#### Geometry Index and Matrix
+
+Index and matrix allow to speed up acces to geometry for some geoprocessing.
+
+##### Geometry Index
 
 
-### Index
+###### Grid index
+
+You can create a grid index.
+
+```python
+import geoformat
+
+from tests.data.geolayers import geolayer_for_index
+
+geolayer_grd_idx = geoformat.create_grid_index(geolayer_for_index)
+
+print(geolayer_grd_idx)
+# >>> {'metadata': {'type': 'grid', 'mesh_size': 15.093333333333334, 'x_grid_origin': 0, 'y_grid_origin': 0, 'grid_precision': None}, 'index': {(-1, 0): [0, 1], (0, 0): [0, 1], (-1, -1): [1, 2], (0, -1): [1]}}
+```
+
+
+##### Geometry Matrix
+
+
+
+###### Adjacency matrix
+
+```python
+import geoformat
+
+from tests.data.geolayers import geolayer_grid_3_3
+
+adjacency_mtx = geoformat.create_adjacency_matrix(geolayer_grid_3_3)
+
+print(adjacency_mtx)
+
+# >>> {'matrix': {0: {1, 3, 4}, 1: {0, 2, 3, 4, 5}, 2: {1, 4, 5}, 3: {0, 1, 4, 6, 7}, 4: {0, 1, 2, 3, 5, 6, 7, 8}, 5: {1, 2, 4, 7, 8}, 6: {3, 4, 7}, 7: {3, 4, 5, 6, 8}, 8: {4, 5, 7}}, 'metadata': {'type': 'adjacency'}}
+```
 
 ### Write geolayer in GIS file
 

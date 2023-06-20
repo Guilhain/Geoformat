@@ -82,7 +82,7 @@ def euclidean_distance_point_vs_segment(point, segment):
 
 def point_vs_segment_distance(point, segment, distance_function=euclidean_distance):
     """
-    Calculate distance between a point and a segment, distance can be define with distance function parameter (default :
+    Calculate distance between a point and a segment, distance can be defined with distance function parameter (default :
     euclidean)
 
     :param point:
