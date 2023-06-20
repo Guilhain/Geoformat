@@ -599,6 +599,12 @@ load_data_parameters = {
             "loire",
         ),
     },
+    5: {
+        "path": 'foo/bar.csv',
+        "encoding": 'utf8',
+        "http_headers": None,
+        "return_value": 'cannot load data file or http address does not exists'
+    }
 }
 
 

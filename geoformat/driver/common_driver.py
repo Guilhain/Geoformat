@@ -2,14 +2,14 @@ import tempfile
 from pathlib import Path
 
 from geoformat.conf.path import (
-    path_to_file_path,
     verify_input_path_is_file,
     verify_input_path_is_http,
     path_is_file,
     path_is_http,
     open_http_path,
 )
-from geoformat.conf.format_data import value_to_iterable_value
+
+from geoformat.conf.error_messages import path_not_exists
 
 def _get_recast_field_type_mapping(fields_metadata, geoformat_type_to_output_driver_type):
     """
@@ -49,13 +49,13 @@ def load_data(path, encoding='utf8', http_headers=None, read_mode='r',  temp_mod
     # create temporary file
     fp = tempfile.NamedTemporaryFile(mode=temp_mode)
 
-    if path_is_file(path=path):
+    if path_is_file(path=path) is True:
         p = verify_input_path_is_file(path=path)
         # open file
         with open(file=p, mode=read_mode, encoding=encoding) as file:
             fp.write(file.read())
 
-    elif path_is_http(path=path, headers=http_headers):
+    elif path_is_http(path=path, headers=http_headers)[0] is True:
         p = verify_input_path_is_http(path=path, headers=http_headers)
         http_req = open_http_path(path=p, headers=http_headers)
         http_req_str = http_req.read()
@@ -66,6 +66,8 @@ def load_data(path, encoding='utf8', http_headers=None, read_mode='r',  temp_mod
         if file_name is None:
             file_name = path.split('/')[-1]
         p = Path(file_name)
+    else:
+        raise Exception(path_not_exists)
 
     fp.seek(0)
 

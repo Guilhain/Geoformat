@@ -23,6 +23,7 @@ path_not_a_file = f"{path_not_valid}, it must be a file"
 path_not_valid_file_exists_overwrite_is_false = "path : {path} exists."
 path_http_not_valid = "{path} not valid, code : {code}"
 path_not_http = "{path} is not http path"
+path_not_exists = "cannot load data file or http address does not exists"
 
 # fields
 field_missing = "field : {field_name} does not exists."
