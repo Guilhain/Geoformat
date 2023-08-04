@@ -1,28 +1,58 @@
 key see to link when redaction will be finished
 
+GEOMETRY
+    DONE shapefile_to_geolayer
+    DONE print_metadata_field_table
+    DONE print_features_data_table
+    DONE geometry_area
+    DONE geometry_length
+    DONE reproject_geolayer
+    DONE wkb_to_geometry
+    DONE geometry_to_wkb
+    DONE geometry_to_wkt
+    DONE wkt_to_geometry
+    DONE simplify
+    DONE line_merge
+    DONE merge_geometries
+    DONE points_on_linestring_distance
+    DONE point_intersects_point
+    DONE point_intersects_segment
+    DONE point_intersects_bbox
+    DONE segment_intersects_segment
+    DONE segment_intersects_bbox
+    DONE bbox_intersects_bbox
+    DONE ccw_or_cw_segments
+    DONE point_position_segment
+    DONE bbox_extent
+    DONE bbox_union
+    DONE point_bbox_position
+    DONE line_parameters
+    DONE perpendicular_line_parameters_at_point
+    DONE point_at_distance_with_line_parameters
+    DONE crossing_point_from_lines_parameters
+    DONE create_grid_index
+    DONE create_adjacency_matrix
 
-DONE wkb_to_geometry
-DONE geometry_to_wkb
-DONE geometry_to_wkt
-DONE wkt_to_geometry
-DONE line_merge
-DONE merge geometries
-DONE point_on_linestring
+TODO distance euclidean/manatthan
+TODO reproject_geometry
+TODO format_coordinates
+TODO centroid
+TODO force rhr
+TODO geometry_to_bbox
+TODO [random_point, random_segment, random_bbox]
 
 
-force_rhr
-reproject_geometry
-geometry_to_bbox
-area
-length
-distance
-matrix
-point_vs_segment_distance
+ATTRIBUTES
+    TODO [join, join_left, join_right, join_full]
+    TODO [clause_where, clause_group_by, clause_order_by]
+    TODO statistics
 
 
+FEATURES
+    TODO merge_feature
 
-union
-join
-feature_manipulation
-geometry_manipulation
-Statistics
+
+GEOLAYER
+    TODO union_geolayer
+    TODO create_geolayer_from_i_feat_list
+

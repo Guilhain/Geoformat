@@ -1,7 +1,5 @@
 # Welcome to Geoformat
 
-
-
 ## Introduction
 
 Geoformat is geopsatial library.
@@ -18,6 +16,11 @@ $ pip install geoformat
 ## Geoformat Cookbook
 
 ### Create geoformat objects
+
+When you use Geoformat there is two basic objects : 
+
+* **feature** :  the content. This object that can store *attributes* and/or *geometry* data.
+* **geolayer** :  the container. Stores features. It is equivalent to table in database.
 
 #### Create a feature
 
@@ -51,8 +54,8 @@ geolayer = {"metadata": {"name": "handmade geolayer"}, "features": {}}
 
 # create fields metadata
 metadata_fields = {
-    "id": {"type": "Integer", index: 0},
-    "foo": {"type": "String", width": 50, index: 1}
+    "id": {"type": "Integer", "index": 0}, 
+    "foo": {"type": "String", "width": 50, "index": 1}
 }
 
 # create geometry metadata
@@ -63,8 +66,8 @@ geolayer["metadata"]["fields"] = metadata_fields
 geolayer["metadata"]["geometry_ref"] = metadata_geometry
 
 # create features
-feature_a = {"attributes": {"id": 8754, "foo": "bar"}, "geometry": {"type": "Point", "coordinates": [2.3488, 48.8533}}
-feature_b = {"attributes": {"id": 764, "foo": "baz}, "geometry": {"type": "LineString", "coordinates": [[-2.1368, 47.2829], [-1.5655, 47.1971],  [3.9097, 44.8938]]}}
+feature_a = {"attributes": {"id": 8754, "foo": "bar"}, "geometry": {"type": "Point", "coordinates": [2.3488, 48.8533]}}
+feature_b = {"attributes": {"id": 764, "foo": "baz"}, "geometry": {"type": "LineString", "coordinates": [[-2.1368, 47.2829], [-1.5655, 47.1971],  [3.9097, 44.8938]]}}
 
 # rattach features to geolayer
 geolayer['features'][0] = feature_a
@@ -87,9 +90,34 @@ print(len(geolayer['features']))
 
 #### Print data geolayer
 
-Sometime it can be uselful to print in terminal geolayer's attributes.
+Sometimes it can be useful to print in terminal geolayer's attributes.
 
-```py
+##### Print fields metadata
+
+```python
+import geoformat
+
+region_path = 'data/FRANCE_IGN/REGION_2016_L93.shp'
+
+geolayer = geoformat.shapefile_to_geolayer(region_path)
+
+print(geoformat.print_metadata_field_table(geolayer))
+
+# >>>
+# +------------+---------+-------+-----------+-------+
+# | field name | type    | width | precision | index |
+# +============+=========+=======+===========+=======+
+# | CODE_REG   | String  | 2     | None      | 0     |
+# | NOM_REG    | String  | 35    | None      | 1     |
+# | POPULATION | Integer | None  | None      | 2     |
+# | SUPERFICIE | Integer | None  | None      | 3     |
+# +------------+---------+-------+-----------+-------+
+```
+
+
+##### Print features data
+
+```python
 import geoformat
 
 region_path = 'data/FRANCE_IGN/REGION_2016_L93.shp'
@@ -98,26 +126,24 @@ geolayer = geoformat.shapefile_to_geolayer(region_path)
 
 print(geoformat.print_features_data_table(geolayer))
 
-    
-### >>>
-+--------+----------+-------------------------------------+------------+------------+
-| i_feat | CODE_REG | NOM_REG                             | POPULATION | SUPERFICIE |
-+========+==========+=====================================+============+============+
-| 0      | 76       | LANGUEDOC-ROUSSILLON-MIDI-PYRENEES  | 5683878    | 7243041    |
-| 1      | 75       | AQUITAINE-LIMOUSIN-POITOU-CHARENTES | 5844177    | 8466821    |
-| 2      | 84       | AUVERGNE-RHONE-ALPES                | 7757595    | 7014795    |
-| 3      | 32       | NORD-PAS-DE-CALAIS-PICARDIE         | 5987883    | 3187435    |
-| 4      | 44       | ALSACE-CHAMPAGNE-ARDENNE-LORRAINE   | 5552388    | 5732928    |
-| 5      | 93       | PROVENCE-ALPES-COTE D'AZUR          | 4953675    | 3155736    |
-| 6      | 27       | BOURGOGNE-FRANCHE-COMTE             | 2819783    | 4746283    |
-| 7      | 52       | PAYS DE LA LOIRE                    | 3660852    | 2997777    |
-| 8      | 28       | NORMANDIE                           | 3328364    | 2728511    |
-| 9      | 11       | ILE-DE-FRANCE                       | 11959807   | 1205191    |
-| 10     | 24       | CENTRE-VAL DE LOIRE                 | 2570548    | 3905914    |
-| 11     | 53       | BRETAGNE                            | 3258707    | 2702269    |
-| 12     | 94       | CORSE                               | 320208     | 875982     |
-+--------+----------+-------------------------------------+------------+------------+
-
+# ### >>>
+# +--------+----------+-------------------------------------+------------+------------+
+# | i_feat | CODE_REG | NOM_REG                             | POPULATION | SUPERFICIE |
+# +========+==========+=====================================+============+============+
+# | 0      | 76       | LANGUEDOC-ROUSSILLON-MIDI-PYRENEES  | 5683878    | 7243041    |
+# | 1      | 75       | AQUITAINE-LIMOUSIN-POITOU-CHARENTES | 5844177    | 8466821    |
+# | 2      | 84       | AUVERGNE-RHONE-ALPES                | 7757595    | 7014795    |
+# | 3      | 32       | NORD-PAS-DE-CALAIS-PICARDIE         | 5987883    | 3187435    |
+# | 4      | 44       | ALSACE-CHAMPAGNE-ARDENNE-LORRAINE   | 5552388    | 5732928    |
+# | 5      | 93       | PROVENCE-ALPES-COTE D'AZUR          | 4953675    | 3155736    |
+# | 6      | 27       | BOURGOGNE-FRANCHE-COMTE             | 2819783    | 4746283    |
+# | 7      | 52       | PAYS DE LA LOIRE                    | 3660852    | 2997777    |
+# | 8      | 28       | NORMANDIE                           | 3328364    | 2728511    |
+# | 9      | 11       | ILE-DE-FRANCE                       | 11959807   | 1205191    |
+# | 10     | 24       | CENTRE-VAL DE LOIRE                 | 2570548    | 3905914    |
+# | 11     | 53       | BRETAGNE                            | 3258707    | 2702269    |
+# | 12     | 94       | CORSE                               | 320208     | 875982     |
+# +--------+----------+-------------------------------------+------------+------------+
 ```
 
 
@@ -164,11 +190,11 @@ You can compute distance between two points. There is with two type of distance 
 - euclidean 
 - manhattan
 
-#### Change geolayer coordinate reference system [CRS]
+#### Reproject geolayer geometry : change geolayer coordinate reference system [CRS]
 
-It can be usefull to change the projection for a layer.  In this example we will transform a geolayer in projection Lambert93 [EPSG:2154] to coordinates system WGS84 [EPSG:4326].
+In this example we will transform a geolayer in projection Lambert93 [EPSG:2154] to coordinates system WGS84 [EPSG:4326].
 
-```py
+```python
 import geoformat
 
 region_path = 'data/FRANCE_IGN/REGION_2016_L93.shp'
@@ -206,7 +232,7 @@ You can convert geoformat geometry to wkb format
 ```python
 import geoformat
 
-wkb_geometry = geoformat.geometry_to_wkb({"type": "Point", "coordinates": [-115.81, 37.24])})
+wkb_geometry = geoformat.geometry_to_wkb({"type": "Point", "coordinates": [-115.81, 37.24]})
 
 print(wkb_geometry)
 
@@ -220,7 +246,7 @@ From wkt geometry you can make conversion to geoformat geometry.
 ```python
 import geoformat
 
-geoformat_geometry = geoformat.wkk_to_geometry("POINT (-115.81 37.24)")
+geoformat_geometry = geoformat.wkt_to_geometry("POINT (-115.81 37.24)")
 
 print(geoformat_geometry)
 
@@ -229,12 +255,12 @@ print(geoformat_geometry)
 
 ##### geometry_to_wkt
 
-It is also possible to convert a geometryt to wkt
+Convert a geometry to wkt
 
 ```python
 import geoformat
 
-wkt_geometry = geoformat.geometry_to_wkt({"type": "Point", "coordinates": [-115.81, 37.24])})
+wkt_geometry = geoformat.geometry_to_wkt({"type": "Point", "coordinates": [-115.81, 37.24]})
 
 print(wkt_geometry)
 
@@ -781,10 +807,6 @@ print(perpendicular_line_param)
 # >>> {'slope': 'VERTICAL', 'intercept': 0.}
 ```
 
-        'line_parameters': {'slope': 0.0, 'intercept': 0.0},
-        'point': (0, 0),
-        'return_value': {'slope': 'VERTICAL', 'intercept': 0.}
-
 
 ###### point_at_distance_with_line_parameters
 
@@ -840,12 +862,12 @@ from tests.data.geolayers import geolayer_for_index
 geolayer_grd_idx = geoformat.create_grid_index(geolayer_for_index)
 
 print(geolayer_grd_idx)
+
 # >>> {'metadata': {'type': 'grid', 'mesh_size': 15.093333333333334, 'x_grid_origin': 0, 'y_grid_origin': 0, 'grid_precision': None}, 'index': {(-1, 0): [0, 1], (0, 0): [0, 1], (-1, -1): [1, 2], (0, -1): [1]}}
 ```
 
 
 ##### Geometry Matrix
-
 
 
 ###### Adjacency matrix
@@ -887,21 +909,21 @@ geojson_geolayer = geoformat.geojson_to_geolayer(path=gares_geojson_path)
 # print 10 first features of geojson geolayer
 print(geoformat.print_features_data_table(geojson_geolayer, limit=10))
 
->>>
-+--------+------------+---------------+------+-----------+------------+------+---------+------------+------------+-----------+-----------+------------------+-----------------+-------+--------------------------------+
-| i_feat | code_uic   | libelle_ga    | fret | voyageurs | code_ligne | rang | pk      | x_lambert_ | y_lambert_ | x_wgs84   | y_wgs84   | commune          | departemen      | type  | coordinates                    |
-+========+============+===============+======+===========+============+======+=========+============+============+===========+===========+==================+=================+=======+================================+
-| 0      | 87471185.0 | Messac-Guipry | N    | O         | 463000     | 1.0  | 398+272 | 339653.0   | 6757878.0  | -202440.0 | 6077344.0 | Messac           | Ille-et-Vilaine | Point | [-1.8185528943432585, 47. ...] |
-| 1      | 87471029.0 | Vern          | N    | O         | 466000     | 1.0  | 50+491  | 357685.0   | 6781809.0  | -177731.0 | 6114673.0 | Vern-sur-Seiche  | Ille-et-Vilaine | Point | [-1.5965909351293788, 48. ...] |
-| 2      | 87476317.0 | Quimperlé     | O    | O         | 470000     | 1.0  | 639+694 | 210637.0   | 6772419.0  | -395516.0 | 6085140.0 | Quimperlé        | Finistère       | Point | [-3.552988951324049, 47.8 ...] |
-| 3      | 87474031.0 | Hanvec        | N    | N         | 470000     | 1.0  | 740+360 | 171994.0   | 6828441.0  | -460348.0 | 6163846.0 | Hanvec           | Finistère       | Point | [-4.135378530070003, 48.3 ...] |
-| 4      | 87476671.0 | Questembert   | O    | O         | 470000     | 1.0  | 540+326 | 291464.0   | 6745525.0  | -272690.0 | 6054309.0 | Questembert      | Morbihan        | Point | [-2.4496209535332447, 47. ...] |
-| 5      | 87476648.0 | Ste-Anne      | N    | O         | 470000     | 1.0  | 581+996 | 253190.0   | 6747773.0  | -329570.0 | 6053535.0 | Pluneret         | Morbihan        | Point | [-2.960580973370048, 47.6 ...] |
-| 6      | 87471243.0 | St-Méen       | O    | N         | 472000     | 1.0  | 68+200  | 315077.0   | 6800114.0  | -243043.0 | 6138128.0 | St-Méen-le-Grand | Ille-et-Vilaine | Point | [-2.1832958937261893, 48. ...] |
-| 7      | 87476200.0 | Auray         | O    | O         | 473000     | 1.0  | 584+946 | 250286.0   | 6748188.0  | -333913.0 | 6053823.0 | Auray            | Morbihan        | Point | [-2.99959548260269, 47.68 ...] |
-| 8      | 87476408.0 | Belz-Ploemel  | N    | O         | 473000     | 1.0  | 591+597 | 244616.0   | 6745536.0  | -341998.0 | 6049244.0 | Ploemel          | Morbihan        | Point | [-3.072226071667076, 47.6 ...] |
-| 9      | 87473330.0 | Quintin       | O    | O         | 475000     | 1.0  | 492+810 | 264298.0   | 6827046.0  | -321902.0 | 6173216.0 | St-Brandan       | Côte-d'Armor    | Point | [-2.8917008446444417, 48. ...] |
-+--------+------------+---------------+------+-----------+------------+------+---------+------------+------------+-----------+-----------+------------------+-----------------+-------+--------------------------------+
+# >>>
+# +--------+------------+---------------+------+-----------+------------+------+---------+------------+------------+-----------+-----------+------------------+-----------------+-------+--------------------------------+
+# | i_feat | code_uic   | libelle_ga    | fret | voyageurs | code_ligne | rang | pk      | x_lambert_ | y_lambert_ | x_wgs84   | y_wgs84   | commune          | departemen      | type  | coordinates                    |
+# +========+============+===============+======+===========+============+======+=========+============+============+===========+===========+==================+=================+=======+================================+
+# | 0      | 87471185.0 | Messac-Guipry | N    | O         | 463000     | 1.0  | 398+272 | 339653.0   | 6757878.0  | -202440.0 | 6077344.0 | Messac           | Ille-et-Vilaine | Point | [-1.8185528943432585, 47. ...] |
+# | 1      | 87471029.0 | Vern          | N    | O         | 466000     | 1.0  | 50+491  | 357685.0   | 6781809.0  | -177731.0 | 6114673.0 | Vern-sur-Seiche  | Ille-et-Vilaine | Point | [-1.5965909351293788, 48. ...] |
+# | 2      | 87476317.0 | Quimperlé     | O    | O         | 470000     | 1.0  | 639+694 | 210637.0   | 6772419.0  | -395516.0 | 6085140.0 | Quimperlé        | Finistère       | Point | [-3.552988951324049, 47.8 ...] |
+# | 3      | 87474031.0 | Hanvec        | N    | N         | 470000     | 1.0  | 740+360 | 171994.0   | 6828441.0  | -460348.0 | 6163846.0 | Hanvec           | Finistère       | Point | [-4.135378530070003, 48.3 ...] |
+# | 4      | 87476671.0 | Questembert   | O    | O         | 470000     | 1.0  | 540+326 | 291464.0   | 6745525.0  | -272690.0 | 6054309.0 | Questembert      | Morbihan        | Point | [-2.4496209535332447, 47. ...] |
+# | 5      | 87476648.0 | Ste-Anne      | N    | O         | 470000     | 1.0  | 581+996 | 253190.0   | 6747773.0  | -329570.0 | 6053535.0 | Pluneret         | Morbihan        | Point | [-2.960580973370048, 47.6 ...] |
+# | 6      | 87471243.0 | St-Méen       | O    | N         | 472000     | 1.0  | 68+200  | 315077.0   | 6800114.0  | -243043.0 | 6138128.0 | St-Méen-le-Grand | Ille-et-Vilaine | Point | [-2.1832958937261893, 48. ...] |
+# | 7      | 87476200.0 | Auray         | O    | O         | 473000     | 1.0  | 584+946 | 250286.0   | 6748188.0  | -333913.0 | 6053823.0 | Auray            | Morbihan        | Point | [-2.99959548260269, 47.68 ...] |
+# | 8      | 87476408.0 | Belz-Ploemel  | N    | O         | 473000     | 1.0  | 591+597 | 244616.0   | 6745536.0  | -341998.0 | 6049244.0 | Ploemel          | Morbihan        | Point | [-3.072226071667076, 47.6 ...] |
+# | 9      | 87473330.0 | Quintin       | O    | O         | 475000     | 1.0  | 492+810 | 264298.0   | 6827046.0  | -321902.0 | 6173216.0 | St-Brandan       | Côte-d'Armor    | Point | [-2.8917008446444417, 48. ...] |
+# +--------+------------+---------------+------+-----------+------------+------+---------+------------+------------+-----------+-----------+------------------+-----------------+-------+--------------------------------+
 
 ```
 
