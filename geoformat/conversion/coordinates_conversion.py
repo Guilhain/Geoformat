@@ -51,7 +51,9 @@ def format_coordinates(
                 # reproject if necessary
                 if in_crs is not None and out_crs is not None:
                     x_coords, y_coords = zip(*output_coordinates_list_tuple)
-                    transform_coords = pyproj.transform(in_crs, out_crs, x_coords, y_coords, always_xy=True)
+                    transformer = pyproj.Transformer.from_crs(f'EPSG:{in_crs}', f'EPSG:{out_crs}', always_xy=True)
+                    transform_coords = transformer.transform(x_coords, y_coords)
+                    # transform_coords = pyproj.transform(in_crs, out_crs, x_coords, y_coords, always_xy=True)
                     output_coordinates_list_tuple = zip(*transform_coords)
 
                 if precision is not None:

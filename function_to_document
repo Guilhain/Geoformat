@@ -32,14 +32,15 @@ GEOMETRY
     DONE crossing_point_from_lines_parameters
     DONE create_grid_index
     DONE create_adjacency_matrix
+    DONE distance euclidean/manatthan
 
-TODO distance euclidean/manatthan
-TODO reproject_geometry
-TODO format_coordinates
-TODO centroid
-TODO force rhr
-TODO geometry_to_bbox
-TODO [random_point, random_segment, random_bbox]
+    DONE reproject_geometry
+    DONE centroid
+    DONE force rhr
+    TODO geometry_to_bbox
+    DONE random_point
+    DONE random_segment
+    DONE random_bbox
 
 
 ATTRIBUTES
@@ -53,6 +54,7 @@ FEATURES
 
 
 GEOLAYER
+    TODO create_field, reorder field ...
     TODO union_geolayer
     TODO create_geolayer_from_i_feat_list
 

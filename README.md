@@ -149,7 +149,7 @@ print(geoformat.print_features_data_table(geolayer))
 
 ### Geometry usefull functions
 
-#### Area, length and distance
+#### Area, length, distance and centroid
 
 ##### Area
 
@@ -190,7 +190,71 @@ You can compute distance between two points. There is with two type of distance 
 - euclidean 
 - manhattan
 
-#### Reproject geolayer geometry : change geolayer coordinate reference system [CRS]
+##### Centroid
+
+You can get coordinates centroid, whi
+
+
+```python
+import geoformat
+
+multi_point_coordinates  = [[-155.52, 19.61], [-156.22, 20.74], [-157.97, 21.46]]
+
+multi_point_centroid = geoformat.coordinates_to_centroid(multi_point_coordinates)
+
+print(multi_point_centroid)
+
+# >>> [-156.57000000000002, 20.60333333333333]
+```
+
+
+###### euclidean distance
+
+```python
+import geoformat
+
+point_a = (0, 0)
+point_b = (1, 1)
+
+print(geoformat.euclidean_distance(point_a, point_b))
+
+# >>> 1.4142135623730951
+```
+
+
+###### mmanhattan distance
+
+```python
+import geoformat
+
+point_a = (0, 0)
+point_b = (1, 1)
+
+print(geoformat.manhattan_distance(point_a, point_b))
+
+# >>> 2.0
+```
+
+
+#### Reproject 
+
+You reproject an entire Geolayer or a simple geometry. To do that indicate input EPSG and wanted EPSG.
+
+#### Reproject Geometry
+
+```python
+import geoformat
+
+point_geometry_4326 = {"type": "Point", "coordinates": [-115.81, 37.24]}
+
+point_geometry_3857 = geoformat.reproject_geometry(point_geometry_4326, 4326, 3857)
+
+print(point_geometry_3857)
+
+# >>> {'type': 'Point', 'coordinates': [-12891910.228769012, 4472612.698469004]}
+```
+
+#### Reproject Geolayer
 
 In this example we will transform a geolayer in projection Lambert93 [EPSG:2154] to coordinates system WGS84 [EPSG:4326].
 
@@ -206,7 +270,6 @@ geolayer = geoformat.reproject_geolayer(geolayer, in_crs=2154, out_crs=4326)
 print(geolayer['metadata']['geometry_ref']['crs'])
 
 # >>>4326
-
 ```
 
 #### Geometry formatting
@@ -465,6 +528,25 @@ for point in point_on_linestring_offset_gen:
 # >>> {'type': 'Point', 'coordinates': [0.0, 0.0]}
 # >>> {'type': 'Point', 'coordinates': [5.0, 0.0]}
 # >>> {'type': 'Point', 'coordinates': [10.0, 0.0]}
+```
+
+##### Force rhr
+
+Forces the orientation of the vertices in a polygon to follow a Right-Hand-Rule, in which the area that is bounded by the polygon is to the right of the boundary. In particular, the exterior ring is orientated in a clockwise direction and the interior rings in a counter-clockwise direction. 
+
+``` python
+import geoformat
+
+polygon = {'type': 'Polygon',
+           'coordinates': [[[0, 0], [5, 0], [0, 5], [0, 0]],
+                           [[1, 1], [1, 3], [3, 1], [1, 1]]]}
+                                             
+                                             
+polygon_rhr = geoformat.force_rhr(polygon)
+
+print(polygon_rhr)
+
+# >>>> {'type': 'Polygon', 'coordinates': [[[0, 0], [0, 5], [5, 0], [0, 0]], [[1, 1], [3, 1], [1, 3], [1, 1]]]}
 ```
 
 #### Low level geometrics objects
@@ -739,6 +821,54 @@ print(point_position)
 
 # >>> ('Exterior', 'S')
 ```
+
+###### random
+
+This three low level geometrics objects can be created randomly. You must specify a bbox in which this object will be 
+created. You can optionally specify the number of digits after the decimal point for each coordinate.
+
+####### random_point
+
+```python
+import geoformat
+
+bbox = (-180, -90, 180, 90)
+random_point = geoformat.random_point(bbox)
+
+print(random_point)
+
+# >>> (59.89, 1.04)
+```
+
+####### random_segment
+
+
+```python
+import geoformat
+
+bbox = (-180, -90, 180, 90)
+random_segment = geoformat.random_segment(bbox)
+
+print(random_segment)
+
+# >>> ((-155.78, 82.55), (99.11, -17.46))
+```
+
+####### random_bbox
+
+```python
+import geoformat
+
+bbox = (-180, -90, 180, 90)
+random_bbox = geoformat.random_bbox(bbox)
+
+print(random_bbox)
+
+# >>> (-63.44, -87.6, -16.79, 15.78)
+
+```
+
+
 ##### Line
 
 Geoformat lets you use the line concept.
