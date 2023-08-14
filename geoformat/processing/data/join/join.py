@@ -241,6 +241,13 @@ def join(
      Make an attributes join between two geolayer.
          - keep only feature with matching on_field_a and on_field_b
 
+       *  *   *  *
+     *     *~~*     *
+    *  A  *~~~~*  B  *
+    *     *~~~~*     *
+     *     *~~*     *
+        *  *  *  *
+
      :param geolayer_a: first geolayer to join.
      :param geolayer_b: second geolayer to join.
      :param on_field_a: field of geolayer_a on which we make the join.
@@ -337,6 +344,13 @@ def join_full(
      Make an attributes full join between two geolayer.
      - keep all feature with matching or not on_field_a and on_field_b.
      - If no matching the field from geolayer_a or geolayer_b that not match have None value.
+
+           *~~*   *~~*
+         *~~~~~*~~*~~~~~*
+        *~~A~~*~~~~*~~B~~*
+        *~~~~~*~~~~*~~~~~*
+         *~~~~~*~~*~~~~~*
+            *~~*  *~~*
 
      :param geolayer_a: first geolayer to join.
      :param geolayer_b: second geolayer to join.
@@ -542,6 +556,12 @@ def join_left(
      Make an attributes left join between two geolayer.
          - keep all features from geolayer_a and only features from geolayer_b with matching on_field_a and on_field_b
 
+       *~~*   *  *
+     *~~~~~*~~*     *
+    *~~A~~*~~~~*  B  *
+    *~~~~~*~~~~*     *
+     *~~~~~*~~*     *
+        *~~*  *  *
 
      :param geolayer_a: first geolayer to join.
      :param geolayer_b: second geolayer to join.
@@ -614,6 +634,12 @@ def join_right(
      Make an attributes right join between two geolayer.
          - keep all features from geolayer_b and only features from geolayer_a with matching on_field_a and on_field_b
 
+       *  *   *~~*
+     *     *~~*~~~~~*
+    *  A  *~~~~*~~B~~*
+    *     *~~~~*~~~~~*
+     *     *~~*~~~~~*
+        *  *  *~~*
 
      :param geolayer_a: first geolayer to join.
      :param geolayer_b: second geolayer to join.
