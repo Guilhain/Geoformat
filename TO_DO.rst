@@ -191,6 +191,19 @@ undecided opinion : I think that we must be restrictive to avoid miscoding (exce
 returning a False value would be considered as an error).
 
 
+Quick Fix
+_________
+
+- print metadata and feature without print usage in python script
+    - print feature width representing field 6 because None value (1+4+1) (see id field bellow)
+        +--------+----+---------+---------+---------+---------+--------------------------------+
+        | i_feat | id | name    | area    | density | type    | coordinates                    |
+        +========+====+=========+=========+=========+=========+================================+
+        | 0      | None| None    | 5549.31 | 67.47   | None    | None                           |
+- rename value_to_iterable_value to force_value_to_iterable_value
+
+
+
 Active Branch
 =============
 
