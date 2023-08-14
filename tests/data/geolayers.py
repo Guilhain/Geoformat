@@ -44,10 +44,18 @@ from tests.data.features import (
     feature_dpt_data_and_geometry_b,
     feature_dpt_data_and_geometry_c,
     feature_dpt_data_and_geometry_d,
+    feature_dpt_data_and_geometry_e,
+    feature_dpt_data_and_geometry_f,
+    feature_dpt_data_and_geometry_g,
+    feature_dpt_data_and_geometry_h,
     feature_dpt_population_a,
     feature_dpt_population_b,
     feature_dpt_population_c,
     feature_dpt_population_d,
+    feature_dpt_population_e,
+    feature_dpt_population_f,
+    feature_dpt_population_g,
+    feature_dpt_population_h,
     feature_dpt_population_geometry_a,
     feature_dpt_population_geometry_b,
     feature_dpt_population_geometry_c,
@@ -23748,15 +23756,7 @@ geolayer_fr_dept_population = {
                 "DENSITY": 30.31,
             }
         },
-        1: {
-            "attributes": {
-                "CODE_DEPT": "47",
-                "INSEE_REG": "75",
-                "POPULATION": 332842,
-                "AREA": 5382.87,
-                "DENSITY": 61.83,
-            }
-        },
+        1: feature_dpt_population_e,
         2: {
             "attributes": {
                 "CODE_DEPT": "38",
@@ -24020,24 +24020,8 @@ geolayer_fr_dept_population = {
                 "DENSITY": 21.23,
             }
         },
-        33: {
-            "attributes": {
-                "CODE_DEPT": "45",
-                "INSEE_REG": "24",
-                "POPULATION": 678008,
-                "AREA": 6804.01,
-                "DENSITY": 99.65,
-            }
-        },
-        34: {
-            "attributes": {
-                "CODE_DEPT": "70",
-                "INSEE_REG": "27",
-                "POPULATION": 236659,
-                "AREA": 5382.37,
-                "DENSITY": 43.97,
-            }
-        },
+        33: feature_dpt_population_g,
+        34: feature_dpt_population_h,
         35: {
             "attributes": {
                 "CODE_DEPT": "63",
@@ -24490,15 +24474,7 @@ geolayer_fr_dept_population = {
                 "DENSITY": 37.65,
             }
         },
-        87: {
-            "attributes": {
-                "CODE_DEPT": "87",
-                "INSEE_REG": "75",
-                "POPULATION": 374426,
-                "AREA": 5549.31,
-                "DENSITY": 67.47,
-            }
-        },
+        87: feature_dpt_population_e,
         88: {
             "attributes": {
                 "CODE_DEPT": "85",
@@ -30595,6 +30571,29 @@ feature_list_data_and_geometry_geolayer = {
         1: feature_dpt_data_and_geometry_b,
         2: feature_dpt_data_and_geometry_c,
         3: feature_dpt_data_and_geometry_d,
+    },
+}
+
+feature_list_data_and_geometry_geolayer_2 = {
+    "metadata": {
+        "name": "data_and_geometries",
+        "fields": geolayer_data_fields_metadata_extract,
+        "geometry_ref": {"type": {"Polygon", "MultiPolygon"}, "crs": 2154},
+    },
+    "features": {
+        0: feature_dpt_data_and_geometry_a,
+        1: feature_dpt_data_and_geometry_b,
+        2: feature_dpt_data_and_geometry_b,
+        5: feature_dpt_data_and_geometry_h,
+    },
+}
+
+feature_list_dpt_data_pop_geolayer = {
+    "metadata": metadata_fr_dept_population,
+    "features": {
+        0: feature_dpt_population_e,
+        1: feature_dpt_population_a,
+        2: feature_dpt_population_b,
     },
 }
 
