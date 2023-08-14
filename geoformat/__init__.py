@@ -3,6 +3,7 @@ Contributors :
   Guilhain Averlant (Maintainer)
   Eliette Catelin
   Quentin Lecuire
+  Lucas Milandre
   Charlotte Montesinos Chevalley
   Coralie Rabiniaux
 """
