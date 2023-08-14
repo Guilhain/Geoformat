@@ -37,15 +37,20 @@ GEOMETRY
     DONE reproject_geometry
     DONE centroid
     DONE force rhr
-    TODO geometry_to_bbox
+    DONE geometry_to_bbox
     DONE random_point
     DONE random_segment
     DONE random_bbox
 
 
 ATTRIBUTES
-    TODO [join, join_left, join_right, join_full]
-    TODO [clause_where, clause_group_by, clause_order_by]
+    DONE join
+    DONE join_left
+    DONE join_right
+    DONE join_full
+    TODO clause_where
+    TODO clause_group_by
+    TODO clause_order_by
     TODO statistics
 
 
@@ -54,7 +59,11 @@ FEATURES
 
 
 GEOLAYER
+    TODO create_pk
     TODO create_field, reorder field ...
     TODO union_geolayer
     TODO create_geolayer_from_i_feat_list
 
+
+
+TODO chaque fois que le mot Feature Geolayer -> fait référence à un objet de Geoformat on le mets en gras (a terme il faudra faire un lien vers la documentation technique de l'objet en question).

@@ -147,12 +147,11 @@ print(geoformat.print_features_data_table(geolayer))
 ```
 
 
-### Geometry usefull functions
+### Geometry usefully functions
 
-#### Area, length, distance and centroid
+#### Area, length, distance, bbox and centroid
 
 ##### Area
-
 
 ```python
 import geoformat
@@ -165,6 +164,7 @@ geometry = {
 geom_area = geoformat.geometry_area(geometry)
 
 print(geom_area)
+
 # >>> 1126425592118.5842
 ```
 
@@ -190,10 +190,28 @@ You can compute distance between two points. There is with two type of distance 
 - euclidean 
 - manhattan
 
+##### Bbox
+
+Each geometry has an associate bbox. The bbox represents the minimum right-of-way rectangle in which the geometry is embedded.
+
+```python
+import geoformat
+
+polygon_geometry = {"type": "Polygon", "coordinates": [
+    [[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]],
+    [[-5.21, 23.51], [15.21, -10.81], [-20.51, 1.51], [-5.21, 23.51]],
+]}
+
+polygon_bbox = geoformat.geometry_to_bbox(polygon_geometry)
+
+print(polygon_bbox)
+
+# >>> (-120.43, -20.28, 23.194, 57.322)
+```
+
 ##### Centroid
 
 You can get coordinates centroid, whi
-
 
 ```python
 import geoformat
@@ -208,7 +226,7 @@ print(multi_point_centroid)
 ```
 
 
-###### euclidean distance
+###### Euclidean distance
 
 ```python
 import geoformat
@@ -222,7 +240,7 @@ print(geoformat.euclidean_distance(point_a, point_b))
 ```
 
 
-###### mmanhattan distance
+###### Manhattan distance
 
 ```python
 import geoformat
@@ -240,7 +258,7 @@ print(geoformat.manhattan_distance(point_a, point_b))
 
 You reproject an entire Geolayer or a simple geometry. To do that indicate input EPSG and wanted EPSG.
 
-#### Reproject Geometry
+##### Reproject Geometry
 
 ```python
 import geoformat
@@ -254,7 +272,7 @@ print(point_geometry_3857)
 # >>> {'type': 'Point', 'coordinates': [-12891910.228769012, 4472612.698469004]}
 ```
 
-#### Reproject Geolayer
+##### Reproject Geolayer
 
 In this example we will transform a geolayer in projection Lambert93 [EPSG:2154] to coordinates system WGS84 [EPSG:4326].
 
@@ -771,13 +789,13 @@ This function returns 2 main information :
 1. If point is localised in Exterior, Interior or on bbox Boundarie 
 2. The place of the frame where the point is located (NW, N, NE, W, E, SW, S, SE)
 
-
+```ascii 
    NW  |   N  |  NE
 -------+------+-------
     W  | bbox |   E
 -------+------+-------
    SW  |   S  |  SE
-
+```
 
 Point localised on bbox North-West corner.
 ```python
@@ -1014,6 +1032,231 @@ print(adjacency_mtx)
 # >>> {'matrix': {0: {1, 3, 4}, 1: {0, 2, 3, 4, 5}, 2: {1, 4, 5}, 3: {0, 1, 4, 6, 7}, 4: {0, 1, 2, 3, 5, 6, 7, 8}, 5: {1, 2, 4, 7, 8}, 6: {3, 4, 7}, 7: {3, 4, 5, 6, 8}, 8: {4, 5, 7}}, 'metadata': {'type': 'adjacency'}}
 ```
 
+### Attributes usefully functions
+
+Attribute data is the second component of the information stored in a Geolayer. 7
+Here, we'll take a look at the main functions for making the most of the attribute information contained in a Geolayer.
+
+#### Join geolayer attributes
+
+Initially, the data is stored in a geolayer. Sometimes it's more practical to store data in several geolayers, and often we want to exchange/confirm data between several geolayers. 
+Attribute joins enable us to link one geolayer to another by means of a column containing information they have in common.
+
+Geoformat offers four different types of attribute joins :
+- full join
+- join
+- left join
+- right join
+
+The parameters can be transposed from one type to another, but the result in terms of returned entities will vary (see examples belows).
+- `field_name_filter_a` or `field_name_filter_b` : allows you to keep in the output geolayer only the fields of the specified geolayer.
+- `rename_output_field_from_geolayer_a` or `rename_output_field_from_geolayer_b` : renames fields from input geolayer in the output geolayer. By default, renaming is automatic when a duplicate field name is detected.
+- `geometry_ref` : A geolayer can only contain one geometry field, the user must specify the geometry of which geolayer to keep. By default, the geometry from `geolayer_a` is kept (except for join_right where `geolayer_b` is default value), if you want kept the geometry of second geolayer just indicate `geolayer_b` for this parameter.
+
+##### full join
+
+`join_full` function keeps the entirety of the features of each of the two geolayers to be joined. 
+If there is no matching for a feature in the other geolayer, the fields in the other geolayer will have a None value. 
+
+```ascii
+       *~~*   *~~*    
+     *~~~~~*~~*~~~~~*  
+    *~~A~~*~~~~*~~B~~*  
+    *~~~~~*~~~~*~~~~~*
+     *~~~~~*~~*~~~~~* 
+        *~~*  *~~*
+```
+
+```python
+import geoformat
+
+from tests.data.geolayers import feature_list_data_and_geometry_geolayer_2
+from tests.data.geolayers import feature_list_dpt_data_pop_geolayer
+
+geolayer_full_join = geoformat.join_full(
+    geolayer_a=feature_list_data_and_geometry_geolayer_2,
+    geolayer_b=feature_list_dpt_data_pop_geolayer,
+    on_field_a="CODE_DEPT",
+    on_field_b="CODE_DEPT",
+    output_geolayer_name= "FRANCE_DPT_FULL_JOIN",
+)
+
+print(geoformat.print_features_data_table(geolayer_full_join))
+
+# >>>
+# +--------+-----------+-------------+------------+-----------+------------+---------+---------+---------+--------------------------------+
+# | i_feat | CODE_DEPT | NOM_DEPT    | CODE_DEPT1 | INSEE_REG | POPULATION | AREA    | DENSITY | type    | coordinates                    |
+# +========+===========+=============+============+===========+============+=========+=========+=========+================================+
+# | 0      | 53        | MAYENNE     | 53         | 52        | 307445     | 5208.37 | 59.03   | Polygon | [[[399495.0, 6830885.0] ...]]] |
+# | 1      | 02        | AISNE       | 02         | 32        | 534490     | 7418.97 | 72.04   | Polygon | [[[776081.0, 6923412.0] ...]]] |
+# | 2      | 02        | AISNE       | 02         | 32        | 534490     | 7418.97 | 72.04   | Polygon | [[[776081.0, 6923412.0] ...]]] |
+# | 3      | 70        | HAUTE-SAONE | None       | None      | None       | None    | None    | Polygon | [[[986052.0, 6752778.0] ...]]] |
+# | 4      | None      | None        | 87         | 75        | 374426     | 5549.31 | 67.47   | None    | None                           |
+# | 5      | 53        | MAYENNE     | 53         | 52        | 307445     | 5208.37 | 59.03   | Polygon | [[[399495.0, 6830885.0] ...]]] |
+# | 6      | 02        | AISNE       | 02         | 32        | 534490     | 7418.97 | 72.04   | Polygon | [[[776081.0, 6923412.0] ...]]] |
+# | 7      | 02        | AISNE       | 02         | 32        | 534490     | 7418.97 | 72.04   | Polygon | [[[776081.0, 6923412.0] ...]]] |
+# +--------+-----------+-------------+------------+-----------+------------+---------+---------+---------+--------------------------------+
+```
+
+##### join
+
+On the other hand, `join` will only keep entities that are related to each other between two geolayers.
+
+```ascii
+       *  *   *  *    
+     *     *~~*     *  
+    *  A  *~~~~*  B  *  
+    *     *~~~~*     *
+     *     *~~*     * 
+        *  *  *  *
+```
+
+```python
+import geoformat
+
+from tests.data.geolayers import feature_list_data_and_geometry_geolayer_2
+from tests.data.geolayers import feature_list_dpt_data_pop_geolayer
+
+geolayer_join = geoformat.join(
+    geolayer_a=feature_list_data_and_geometry_geolayer_2,
+    geolayer_b=feature_list_dpt_data_pop_geolayer,
+    on_field_a="CODE_DEPT",
+    on_field_b="CODE_DEPT",
+    output_geolayer_name= "FRANCE_DPT_FULL_JOIN",
+)
+
+print(geoformat.print_features_data_table(geolayer_join))
+
+# >>>
+# +--------+-----------+----------+------------+-----------+------------+---------+---------+---------+--------------------------------+
+# | i_feat | CODE_DEPT | NOM_DEPT | CODE_DEPT1 | INSEE_REG | POPULATION | AREA    | DENSITY | type    | coordinates                    |
+# +========+===========+==========+============+===========+============+=========+=========+=========+================================+
+# | 0      | 53        | MAYENNE  | 53         | 52        | 307445     | 5208.37 | 59.03   | Polygon | [[[399495.0, 6830885.0] ...]]] |
+# | 1      | 02        | AISNE    | 02         | 32        | 534490     | 7418.97 | 72.04   | Polygon | [[[776081.0, 6923412.0] ...]]] |
+# | 2      | 02        | AISNE    | 02         | 32        | 534490     | 7418.97 | 72.04   | Polygon | [[[776081.0, 6923412.0] ...]]] |
+# +--------+-----------+----------+------------+-----------+------------+---------+---------+---------+--------------------------------+
+
+```
+
+```python
+import geoformat
+
+from tests.data.geolayers import feature_list_data_and_geometry_geolayer
+from tests.data.geolayers import feature_list_dpt_data_pop_geolayer
+
+geolayer_full_join = geoformat.join(
+    geolayer_a=feature_list_data_and_geometry_geolayer,
+    geolayer_b=feature_list_dpt_data_pop_geolayer,
+    on_field_a="CODE_DEPT",
+    on_field_b="CODE_DEPT",
+    output_geolayer_name= "FRANCE_DPT_JOIN",
+)
+
+print(geoformat.print_features_data_table(geolayer_full_join))
+
+```
+
+##### left join
+
+The `join_left` function will keep all the features of the left geolayer and join them to the right geolayer. 
+If an entity on the left corresponds to several entities on the right, then the entity on the left will be duplicated as many times.
+If there is no matching for a feature in the other geolayer, the fields in the other geolayer will have a None value.
+
+```ascii
+       *~~*   *  *    
+     *~~~~~*~~*     *  
+    *~~A~~*~~~~*  B  *  
+    *~~~~~*~~~~*     *
+     *~~~~~*~~*     * 
+        *~~*  *  *
+```
+
+```python
+import geoformat
+
+from tests.data.geolayers import feature_list_data_and_geometry_geolayer_2
+from tests.data.geolayers import feature_list_dpt_data_pop_geolayer
+
+geolayer_left_join = geoformat.join_left(
+    geolayer_a=feature_list_data_and_geometry_geolayer_2,
+    geolayer_b=feature_list_dpt_data_pop_geolayer,
+    on_field_a="CODE_DEPT",
+    on_field_b="CODE_DEPT",
+    output_geolayer_name= "FRANCE_DPT_LEFT_JOIN",
+    field_name_filter_a=['CODE_DEPT', 'NOM_DEPT'],
+    field_name_filter_b=['INSEE_REG', 'POPULATION', 'AREA', 'DENSITY']
+)
+
+print(geoformat.print_features_data_table(geolayer_left_join))
+
+# >>>
+# +--------+-----------+-------------+-----------+------------+---------+---------+---------+--------------------------------+
+# | i_feat | CODE_DEPT | NOM_DEPT    | INSEE_REG | POPULATION | AREA    | DENSITY | type    | coordinates                    |
+# +========+===========+=============+===========+============+=========+=========+=========+================================+
+# | 0      | 53        | MAYENNE     | 52        | 307445     | 5208.37 | 59.03   | Polygon | [[[399495.0, 6830885.0] ...]]] |
+# | 1      | 02        | AISNE       | 32        | 534490     | 7418.97 | 72.04   | Polygon | [[[776081.0, 6923412.0] ...]]] |
+# | 2      | 02        | AISNE       | 32        | 534490     | 7418.97 | 72.04   | Polygon | [[[776081.0, 6923412.0] ...]]] |
+# | 3      | 70        | HAUTE-SAONE | None      | None       | None    | None    | Polygon | [[[986052.0, 6752778.0] ...]]] |
+# +--------+-----------+-------------+-----------+------------+---------+---------+---------+--------------------------------+
+
+```
+
+##### right join
+
+The `join_right` function will keep all the features of the right geolayer and join them to the left geolayer. 
+If an entity on the right corresponds to several entities on the left, then the entity on the right will be duplicated as many times.
+If there is no matching for a feature in the other geolayer, the fields in the other geolayer will have a None value.
+
+```ascii
+       *  *   *~~*    
+     *     *~~*~~~~~*  
+    *  A  *~~~~*~~B~~*  
+    *     *~~~~*~~~~~*
+     *     *~~*~~~~~* 
+        *  *  *~~*
+```
+
+
+```python
+import geoformat
+
+from tests.data.geolayers import feature_list_data_and_geometry_geolayer_2
+from tests.data.geolayers import feature_list_dpt_data_pop_geolayer
+
+geolayer_right_join = geoformat.join_right(
+    geolayer_a=feature_list_data_and_geometry_geolayer_2,
+    geolayer_b=feature_list_dpt_data_pop_geolayer,
+    on_field_a="CODE_DEPT",
+    on_field_b="CODE_DEPT",
+    output_geolayer_name= "FRANCE_DPT_LEFT_JOIN",
+    field_name_filter_a=['CODE_DEPT', 'NOM_DEPT'],
+    field_name_filter_b=['AREA', 'DENSITY'],
+    rename_output_field_from_geolayer_a={'CODE_DEPT': 'id', 'NOM_DEPT': 'name'},
+    rename_output_field_from_geolayer_b={'AREA': 'area', 'DENSITY': 'density'},
+    geometry_ref='geolayer_a'
+)
+
+print(geoformat.print_features_data_table(geolayer_right_join))
+
+# >>>
+# +--------+----+---------+---------+---------+---------+--------------------------------+
+# | i_feat | id | name    | area    | density | type    | coordinates                    |
+# +========+====+=========+=========+=========+=========+================================+
+# | 0      | None| None    | 5549.31 | 67.47   | None    | None                           |
+# | 1      | 53 | MAYENNE | 5208.37 | 59.03   | Polygon | [[[399495.0, 6830885.0] ...]]] |
+# | 2      | 02 | AISNE   | 7418.97 | 72.04   | Polygon | [[[776081.0, 6923412.0] ...]]] |
+# | 3      | 02 | AISNE   | 7418.97 | 72.04   | Polygon | [[[776081.0, 6923412.0] ...]]] |
+# +--------+----+---------+---------+---------+---------+--------------------------------+
+```
+#### Clause functions
+
+##### clause where
+
+##### clause group by
+
+##### clause order by
+
+
 ### Write geolayer in GIS file
 
 #### Geoforamt GIS drivers
@@ -1054,7 +1297,6 @@ print(geoformat.print_features_data_table(geojson_geolayer, limit=10))
 # | 8      | 87476408.0 | Belz-Ploemel  | N    | O         | 473000     | 1.0  | 591+597 | 244616.0   | 6745536.0  | -341998.0 | 6049244.0 | Ploemel          | Morbihan        | Point | [-3.072226071667076, 47.6 ...] |
 # | 9      | 87473330.0 | Quintin       | O    | O         | 475000     | 1.0  | 492+810 | 264298.0   | 6827046.0  | -321902.0 | 6173216.0 | St-Brandan       | Côte-d'Armor    | Point | [-2.8917008446444417, 48. ...] |
 # +--------+------------+---------------+------+-----------+------------+------+---------+------------+------------+-----------+-----------+------------------+-----------------+-------+--------------------------------+
-
 ```
 
 
@@ -1220,3 +1462,4 @@ list of maintained drivers :
 | "CSV"            |         
 | "GEOJSON"        |        
 
+# Index
