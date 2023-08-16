@@ -35,7 +35,7 @@ except ImportError:
 
 
 host = "localhost"
-database_name = "guilhain"
+database_name = "postgres"
 user = "postgres"
 password = "postgres"
 port = 5434
