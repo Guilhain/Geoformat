@@ -60,6 +60,7 @@ FEATURES
 
 GEOLAYER
     TODO create_pk
+    TODO create_fk
     TODO create_field, reorder field ...
     TODO union_geolayer
     TODO create_geolayer_from_i_feat_list
