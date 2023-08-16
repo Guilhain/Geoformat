@@ -51,3 +51,8 @@ geolayer_data_fields_metadata_extract = {
     'CODE_DEPT': {'type': 'String', 'width': 2, 'index': 0},
     'NOM_DEPT': {'type': 'String', 'width': 10, 'index': 1}
 }
+
+geolayer_france_japan_fields_metadata = {
+    "name": {"type": "String", "width": 5, "index": 0},
+    "country": {"type": "String", "width": 6, "index": 1},
+},

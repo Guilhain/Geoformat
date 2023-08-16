@@ -24,6 +24,10 @@ from tests.data.geometries import (
     GEOMETRYCOLLECTION_WKB_HEX_BIG_ENDIAN,
     POINT_paris,
     POINT_tokyo,
+    LINESTRING_loire,
+    LINESTRING_katsuragawa,
+    POLYGON_france,
+    POLYGON_honshu
 )
 
 from geoformat.conversion.geometry_conversion import geometry_to_wkb
@@ -1308,6 +1312,27 @@ feature_tokyo = {
     "attributes": {"name": "Tokyo", "country": "Japan"},
     "geometry": POINT_tokyo,
 }
+
+feature_loire = {
+    "attributes": {"name": "Loire", "country": "France"},
+    "geometry": LINESTRING_loire
+}
+
+feature_katsuragawa = {
+    "attributes": {"name": "Katsuragawa", "country": "Japan"},
+    "geometry": LINESTRING_katsuragawa
+}
+
+feature_france = {
+    "attributes": {"name": "France", "country": "France"},
+    "geometry": POLYGON_france
+}
+
+feature_honshu = {
+    "attributes": {"name": "Honshu", "country": "Japan"},
+    "geometry": POLYGON_honshu
+}
+
 
 
 # FEATURES LIST

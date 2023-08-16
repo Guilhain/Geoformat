@@ -1,6 +1,7 @@
 from tests.data.fields_metadata import (
     geolayer_data_fields_metadata_complete,
     geolayer_attributes_only_fields_metadata,
+    geolayer_france_japan_fields_metadata
 )
 
 metadata_fr_dept_data_and_geometry = {
@@ -130,11 +131,17 @@ metadata_geometry_3d = {
 
 metadata_paris_tokyo = {
     "name": "paris_tokyo",
-    "fields": {
-        "name": {"type": "String", "width": 5, "index": 0},
-        "country": {"type": "String", "width": 6, "index": 1},
-    },
-    "geometry_ref": {
+    "fields": geolayer_france_japan_fields_metadata,
+    "geometry_ref" : {
         "type": {"Point"},
-    },
+        "crs": 4326
+    }
+}
+
+metadata_france_japan = {
+    "name": "France Japan",
+    "fields": geolayer_france_japan_fields_metadata,
+    "geometry_ref": {
+        "type": {"Point", "LineString", "Polygon"}
+    }
 }

@@ -15,6 +15,7 @@ from tests.data.metadata import (
     metadata_geometry_2d,
     metadata_geometry_3d,
     metadata_paris_tokyo,
+    metadata_france_japan,
 )
 
 from tests.data.fields_metadata import (
@@ -86,6 +87,10 @@ from tests.data.features import (
     feature_geometry_3d,
     feature_paris,
     feature_tokyo,
+    feature_loire,
+    feature_katsuragawa,
+    feature_france,
+    feature_honshu,
 )
 
 from tests.data.geometries import (
@@ -225910,4 +225915,16 @@ geolayer_idf_reseau_ferre = {
 geolayer_paris_tokyo = {
     "metadata": metadata_paris_tokyo,
     "features": {0: feature_paris, 1: feature_tokyo},
+}
+
+geolayer_france_japan = {
+    "metadata": metadata_france_japan,
+    "features": {
+        0: feature_paris,
+        1: feature_tokyo,
+        2: feature_loire,
+        3: feature_katsuragawa,
+        4: feature_france,
+        5: feature_honshu,
+    }
 }

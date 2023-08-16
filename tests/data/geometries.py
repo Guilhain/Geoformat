@@ -21,8 +21,8 @@ from tests.data.coordinates import (
     katsuragawa_river_3857,
     france_4326,
     france_3857,
-    japan_4326,
-    japan_3857
+    honshu_japan_4326,
+    honshu_japan_3857
 
 )
 
@@ -340,9 +340,19 @@ LINESTRING_loire = {
     "coordinates": loire_4326
 }
 
+LINESTRING_katsuragawa = {
+    "type": "LineString",
+    "coordinates": katsuragawa_river_4326
+}
+
 POLYGON_france = {
     "type": "Polygon",
     "coordinates": france_4326,
+}
+
+POLYGON_honshu = {
+    "type": 'Polygon',
+    "coordinates": honshu_japan_4326
 }
 
 
@@ -358,7 +368,7 @@ MULTILINESTRING_loire_katsuragawa_river = {
 
 MULTIPOLYGON_france_japan = {
     "type": "MultiPolygon",
-    "coordinates": [france_4326, japan_4326]
+    "coordinates": [france_4326, honshu_japan_4326]
 }
 
 GEOMETRYCOLLECTION_paris_tokyo_loire_katsuragawa_river_france_japan = {
@@ -374,6 +384,8 @@ POINT_paris_3857 = {
     "type": "Point",
     "coordinates": paris_3857,
 }
+
+
 MULTIPOINT_paris_tokyo_3857 = {
     "type": "MultiPoint",
     "coordinates": [paris_3857, tokyo_3857]
@@ -390,7 +402,7 @@ POLYGON_france_3857 = {
 }
 MULTIPOLYGON_france_japan_3857 = {
     "type": "MultiPolygon",
-    "coordinates": [france_3857, japan_3857]
+    "coordinates": [france_3857, honshu_japan_3857]
 }
 GEOMETRYCOLLECTION_paris_tokyo_loire_katsuragawa_river_france_japan_3857 = {
     "type": "GeometryCollection",
