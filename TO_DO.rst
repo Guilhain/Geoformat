@@ -194,6 +194,7 @@ returning a False value would be considered as an error).
 Quick Fix
 _________
 
+- rename point to vertex
 - print metadata and feature without print usage in python script
     - print feature width representing field 6 because None value (1+4+1) (see id field bellow)
         +--------+----+---------+---------+---------+---------+--------------------------------+
@@ -201,6 +202,13 @@ _________
         +========+====+=========+=========+=========+=========+================================+
         | 0      | None| None    | 5549.31 | 67.47   | None    | None                           |
 - rename value_to_iterable_value to force_value_to_iterable_value
+
+- merge_feature (add rename auto like in merge_metadata)
+- add create create_field_in_feature (in feature_manipulation)
+- add / delete geometry (in feature_manipulation) if you add geolayer metadata it's verify integrity of geometry data
+- add / delete attributes (in feature_manipulation) if you add geolayer metadata it's verify integrity of attributes data
+
+
 
 
 
@@ -350,7 +358,7 @@ geocontainer
 Others ideas
 ------------
 
-- offset limit in driver
+- offset limit in driver and print
 - recast_field_value :
     - we must full tested (with all types of data) this function
     - float to integer rounding ? do we have to keep python weird python rounding ?)

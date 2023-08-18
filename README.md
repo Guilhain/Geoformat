@@ -1259,14 +1259,14 @@ From the result, with the function: `create_geolayer_from_i_feat_list` a new geo
 The `clause_where` function returns feature identifiers corresponding to the desired value of a field according to a given predicate.
 
 Here is the list of predicates managed by the function: 
-* '=',
-* '<',
-* '>', 
-* '<>', 
-* 'LIKE', 
-* 'BETWEEN', 
-* 'IS',
-* 'IS NOT'
+* `=`
+* `<`
+* `>`
+* `<>` 
+* `LIKE`
+* `BETWEEN` 
+* `IS`
+* `IS NOT`
 
 ```python
 import geoformat
@@ -1346,6 +1346,7 @@ for insee_reg_value, i_feat_list in clause_group_by_dict.items():
 # | 10     | 79        | 75        | 374351     | 6029.06  | 62.09   |
 # | 11     | 87        | 75        | 374426     | 5549.31  | 67.47   |
 # +--------+-----------+-----------+------------+----------+---------+
+# >>>
 # +--------+-----------+-----------+------------+---------+---------+
 # | i_feat | CODE_DEPT | INSEE_REG | POPULATION | AREA    | DENSITY |
 # +========+===========+===========+============+=========+=========+
@@ -1362,6 +1363,7 @@ for insee_reg_value, i_feat_list in clause_group_by_dict.items():
 # | 10     | 26        | 84        | 511553     | 6553.53 | 78.06   |
 # | 11     | 73        | 84        | 431174     | 6260.4  | 68.87   |
 # +--------+-----------+-----------+------------+---------+---------+
+# >>>
 # +--------+-----------+-----------+------------+---------+---------+
 # | i_feat | CODE_DEPT | INSEE_REG | POPULATION | AREA    | DENSITY |
 # +========+===========+===========+============+=========+=========+
@@ -1386,6 +1388,7 @@ for insee_reg_value, i_feat_list in clause_group_by_dict.items():
 # | 8      | 54        | 44        | 733481     | 5283.29 | 138.83  |
 # | 9      | 68        | 44        | 764030     | 3526.37 | 216.66  |
 # +--------+-----------+-----------+------------+---------+---------+
+# >>>
 # +--------+-----------+-----------+------------+---------+---------+
 # | i_feat | CODE_DEPT | INSEE_REG | POPULATION | AREA    | DENSITY |
 # +========+===========+===========+============+=========+=========+
@@ -1396,6 +1399,7 @@ for insee_reg_value, i_feat_list in clause_group_by_dict.items():
 # | 4      | 83        | 93        | 1058740    | 6002.84 | 176.37  |
 # | 5      | 13        | 93        | 2024162    | 5082.57 | 398.26  |
 # +--------+-----------+-----------+------------+---------+---------+
+# >>>
 # +--------+-----------+-----------+------------+---------+---------+
 # | i_feat | CODE_DEPT | INSEE_REG | POPULATION | AREA    | DENSITY |
 # +========+===========+===========+============+=========+=========+
@@ -1452,6 +1456,7 @@ for insee_reg_value, i_feat_list in clause_group_by_dict.items():
 # | 4      | 37        | 24        | 606511     | 6147.6  | 98.66   |
 # | 5      | 36        | 24        | 222232     | 6887.38 | 32.27   |
 # +--------+-----------+-----------+------------+---------+---------+
+# >>>
 # +--------+-----------+-----------+------------+---------+---------+
 # | i_feat | CODE_DEPT | INSEE_REG | POPULATION | AREA    | DENSITY |
 # +========+===========+===========+============+=========+=========+
@@ -1485,7 +1490,144 @@ geolayer_france_japan_order = geoformat.create_geolayer_from_i_feat_list(geolaye
 
 print(geoformat.print_features_data_table(geolayer_france_japan_order))
 
+# >>> [0, 2, 4, 1, 3, 5]
+# >>>
+# +--------+-------------+---------+------------+--------------------------------+
+# | i_feat | name        | country | type       | coordinates                    |
+# +========+=============+=========+============+================================+
+# | 0      | Paris       | France  | Point      | [2.34886039, 48.85332408]      |
+# | 1      | Loire       | France  | LineString | [[-2.13684082, 47.282955 ...]] |
+# | 2      | France      | France  | Polygon    | [[[2.4609375, 51.124212 ...]]] |
+# | 3      | Tokyo       | Japan   | Point      | [139.75309029, 35.68537297]    |
+# | 4      | Katsuragawa | Japan   | LineString | [[135.42228699, 34.68291 ...]] |
+# | 5      | Honshu      | Japan   | Polygon    | [[[140.88867188, 41.525 ...]]] |
+# +--------+-------------+---------+------------+--------------------------------+
 ```
+
+#### Field statistics
+
+As its name suggests, `field_statistics` is a function for producing statistics on one or more fields. Among other things, it can be used to characterise the statistical distribution of one or more fields in a geolayer.
+
+Here are the different indicators that can be calculated:
+
+- `SUM`
+- `MEAN`
+- `MIN`
+- `MAX`
+- `RANGE`
+- `STD`
+- `COUNT`
+- `FIRST`
+- `LAST`
+- `VARIANCE`
+- `ALL`
+
+This function returns a dictionary made up of field names as key, which returns a dictionary where the key is the indicator and the value is the statistical result.
+
+```python
+import geoformat
+
+from tests.data.geolayers import geolayer_fr_dept_population
+
+dept_population_stat = geoformat.field_statistics(geolayer_fr_dept_population, [['POPULATION', 'SUM'], ['POPULATION', 'MIN'], ['POPULATION', 'MAX']])
+
+print(dept_population_stat)
+
+# >>> {'POPULATION': {'SUM': 64638088, 'MIN': 76601, 'MAX': 2604361}}
+```
+### Feature usefully functions
+
+#### Update attributes in feature
+
+##### Drop field
+
+If your feature contains attributes, then it is possible to delete a field containing data with `drop_field_in_feature` 
+
+```python
+import geoformat
+
+feature = {"attributes": {"CODE_DEPT": "53", "NOM_DEPT": "MAYENNE"}}
+
+feature_drop_field = geoformat.drop_field_in_feature(feature, "NOM_DEPT")
+
+print(feature_drop_field)
+
+# >>> {"attributes": {"CODE_DEPT": "53"}}
+```
+
+##### Drop field that not exists
+
+
+Suppose we have a "feature" containing attributes and we only want to keep certain fields? 
+That's what `drop_field_that_not_exists_in_feature` is for. It's the exact opposite of the `drop_field_in_feature` function.
+
+```python
+import geoformat
+
+feature = {"attributes": {"CODE_DEPT": "53", "NOM_DEPT": "MAYENNE"}}
+
+feature_drop_field = geoformat.drop_field_that_not_exists_in_feature(feature, "NOM_DEPT")
+
+print(feature_drop_field)
+
+# >>> {"attributes": {"NOM_DEPT": "MAYENNE"}}
+```
+
+### Rename field
+
+You can change the name of a field contained in a feature using the `rename_field_in_feature` function.
+
+```python
+import geoformat
+
+feature = {"attributes": {"CODE_DEPT": "53", "NOM_DEPT": "MAYENNE"}}
+
+feature_drop_field = geoformat.rename_field_in_feature(feature, "CODE_DEPT", "ID")
+
+print(feature_drop_field)
+
+# >>> {"attributes": {"ID": "53", "NOM_DEPT": "MAYENNE"}}
+```
+
+
+#### Merge feature
+
+With `merge_feature` you can merge two feature in one.
+
+You can 
+
+```python
+import geoformat
+
+feature_a = {"attributes": {"CODE_DEPT": "53", "NOM_DEPT": "MAYENNE"}}
+feature_b = {
+    "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+            [
+                [399495.0, 6830885.0],
+                [400197.0, 6773697.0],
+                [393110.0, 6750366.0],
+                [440863.0, 6746201.0],
+                [455060.0, 6767070.0],
+                [465298.0, 6799724.0],
+                [463434.0, 6833996.0],
+                [429868.0, 6822252.0],
+                [399495.0, 6830885.0],
+            ]
+        ],
+    }
+}
+
+feature_merged = geoformat.merge_feature(feature_a, feature_b, geometry_ref='feature_b')
+
+print(feature_merged)
+
+# >>> {'attributes': {'CODE_DEPT': '53', 'NOM_DEPT': 'MAYENNE'}, 'geometry': {'type': 'Polygon', 'coordinates': [[[399495.0, 6830885.0], [400197.0, 6773697.0], [393110.0, 6750366.0], [440863.0, 6746201.0], [455060.0, 6767070.0], [465298.0, 6799724.0], [463434.0, 6833996.0], [429868.0, 6822252.0], [399495.0, 6830885.0]]]}}
+```
+
+#### Feature filter
+
 ### Write geolayer in GIS file
 
 #### Geoforamt GIS drivers

@@ -48,14 +48,18 @@ ATTRIBUTES
     DONE join_left
     DONE join_right
     DONE join_full
-    TODO clause_where
-    TODO clause_group_by
-    TODO clause_order_by
-    TODO statistics
+    DONE clause_where
+    DONE clause_group_by
+    DONE clause_order_by
+    DONE statistics
 
 
 FEATURES
+    DONE drop_field_in_feature
+    DONE drop_field_that_not_exists_in_feature
+    DONE rename field
     TODO merge_feature
+    TODO feature_filter
 
 
 GEOLAYER
