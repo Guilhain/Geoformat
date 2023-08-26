@@ -55,9 +55,9 @@ metadata_geometry_crs = "crs must be identical"
 
 # variable
 variable_wrong_formatting = (
-    "variable {variable_name} not well formatted please refer to the documentation"
+    "variable {variable_name} not well formatted please refer to the doc"
 )
-variable_input_value_error = "variable {variable_name} input error (see documentation)"
+variable_input_value_error = "variable {variable_name} input error (see doc)"
 variable_must_be_int = "variable {variable_name} must be in int"
 variable_must_be_fill = 'variable {variable_name} must be fill'
 
@@ -79,3 +79,6 @@ key_use_only_by_geometry = "{key} can only be used on {geometry_type} type"
 # Others
 field_width_float_not_none = "field_width_float cannot be None if field_type is 'Float'"
 variables_must_be_true = "At least one of this variables ({variables}) must be True"
+
+# feature / i_feat
+feature_missing = "feature : {i_feat} does not exists"
