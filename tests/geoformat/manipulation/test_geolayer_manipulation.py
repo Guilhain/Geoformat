@@ -6,7 +6,7 @@ from geoformat.conf.error_messages import (
     field_missing,
     field_name_still_indexing,
     field_name_not_indexing,
-    geometry_not_in_variable
+    feature_missing
 )
 from geoformat.manipulation.geolayer_manipulation import (
     delete_feature,
@@ -29,7 +29,6 @@ from tests.data.geolayers import (
     geolayer_attributes_only_rename,
     geolayer_fr_dept_population,
     geolayer_geometry_only_all_geometries_type,
-    geolayer_paris_velib,
     geolayer_paris_tokyo,
     geolayer_idf_reseau_ferre,
     feature_list_data_and_geometry_serialized_geolayer, geolayer_fields_with_bytes_values,
@@ -127,6 +126,11 @@ delete_feature_parameters = {
             "features": {},
         },
     },
+    3: {
+        "geolayer": copy.deepcopy(feature_list_data_and_geometry_geolayer),
+        "i_feat_to_delete": 4,
+        "return_value": feature_missing.format(i_feat=4)
+    }
 }
 
 drop_field_parameters = {
