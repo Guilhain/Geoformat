@@ -8,6 +8,7 @@ from geoformat.conf.error_messages import (
     field_name_not_indexing,
     key_use_only_by_geometry,
     geometry_not_in_variable,
+    feature_missing
 )
 from geoformat.conf.format_data import value_to_iterable_value
 from geoformat.conversion.fields_conversion import recast_field
@@ -43,7 +44,7 @@ def delete_feature(geolayer, i_feat_to_delete):
             # TODO add delete (update) index (attributes and geometry) / matrix
             del geolayer["features"][i_feat]
         else:
-            raise Exception()
+            raise Exception(feature_missing.format(i_feat=i_feat))
 
     if not geolayer["features"]:
         if "fields" in geolayer["metadata"]:
