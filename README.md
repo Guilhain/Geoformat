@@ -1573,7 +1573,7 @@ print(feature_drop_field)
 # >>> {"attributes": {"NOM_DEPT": "MAYENNE"}}
 ```
 
-### Rename field
+#### Rename field
 
 You can change the name of a field contained in a feature using the `rename_field_in_feature` function.
 
@@ -1592,9 +1592,18 @@ print(feature_drop_field)
 
 #### Merge feature
 
-With `merge_feature` you can merge two feature in one.
+With `merge_feature` you can merge two feature in one. 
+Of course, there are options for easily merging two `features` :
+- `merge_metadata` : You can add `geolayer metadata`. They are used as constraints in the merge to check that the output feature conforms to an insertion in the geolayer from which the metadata came.
+- `field_name_filter_a`: list of fields from feature_a that you want keeps in output feature.
+- `field_name_filter_b`: list of fields from feature_b that you want keeps in output feature.
+- `rename_fields_a` : you can rename field to avoid field_name collision when merging. Here you can rename field from `feature_a`.
+- `rename_fields_b` : you can rename field to avoid field_name collision when merging. Here you can rename field from `feature_b`.
+- `geometry_ref` : a feature can contain only one geometry, than here you have to choose witch feature_geometry to keep.
+  (default value : `feature_a` )
 
-You can 
+
+Examples : 
 
 ```python
 import geoformat
@@ -1626,7 +1635,271 @@ print(feature_merged)
 # >>> {'attributes': {'CODE_DEPT': '53', 'NOM_DEPT': 'MAYENNE'}, 'geometry': {'type': 'Polygon', 'coordinates': [[[399495.0, 6830885.0], [400197.0, 6773697.0], [393110.0, 6750366.0], [440863.0, 6746201.0], [455060.0, 6767070.0], [465298.0, 6799724.0], [463434.0, 6833996.0], [429868.0, 6822252.0], [399495.0, 6830885.0]]]}}
 ```
 
+```python
+import geoformat
+
+feature_a = {"attributes": {"CODE_DEPT": "53", "NOM_DEPT": "MAYENNE"}}
+feature_b = {
+    "attributes": {"CODE_DEPT": "02", "INSEE_REG": "32", "POPULATION": 534490, "AREA": 7418.97, "DENSITY": 72.04},
+    "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+            [
+                [399495.0, 6830885.0],
+                [400197.0, 6773697.0],
+                [393110.0, 6750366.0],
+                [440863.0, 6746201.0],
+                [455060.0, 6767070.0],
+                [465298.0, 6799724.0],
+                [463434.0, 6833996.0],
+                [429868.0, 6822252.0],
+                [399495.0, 6830885.0],
+            ]
+        ],
+    }
+}
+
+feature_merged = geoformat.merge_feature(feature_a, feature_b, field_name_filter_b=['POPULATION', 'AREA'], geometry_ref='feature_b')
+
+print(feature_merged)
+
+# >>> {'attributes': {'CODE_DEPT': '53', 'NOM_DEPT': 'MAYENNE', 'POPULATION': 534490, 'AREA': 7418.97}, 'geometry': {'type': 'Polygon', 'coordinates': [[[399495.0, 6830885.0], [400197.0, 6773697.0], [393110.0, 6750366.0], [440863.0, 6746201.0], [455060.0, 6767070.0], [465298.0, 6799724.0], [463434.0, 6833996.0], [429868.0, 6822252.0], [399495.0, 6830885.0]]]}}
+```
 #### Feature filter
+
+When you want to filter out certain elements in a feature : `feature_filter` function is for.
+
+It allows you to filter : 
+- filter a field (or a list of fields).
+- filter a geometry type (if the geometry is not compatible with the desired geometry, the function returns None). You can use a list of geometry to filter.
+- filter by bbox (if the feature does not intersect the given bbox, the function returns None). You can use a list of bbox.
+
+Example : field filter
+```python
+import geoformat
+
+feature = {'attributes': {'CODE_DEPT': '53', 'NOM_DEPT': 'MAYENNE', 'POPULATION': 534490, 'AREA': 7418.97}, 'geometry': {'type': 'Polygon', 'coordinates': [[[399495.0, 6830885.0], [400197.0, 6773697.0], [393110.0, 6750366.0], [440863.0, 6746201.0], [455060.0, 6767070.0], [465298.0, 6799724.0], [463434.0, 6833996.0], [429868.0, 6822252.0], [399495.0, 6830885.0]]]}}
+
+filtered_feature = geoformat.feature_filter(feature, field_name_filter=['CODE_DEPT', 'NOM_DEPT'])
+
+print(filtered_feature)
+
+# >>> {'attributes': {'CODE_DEPT': '53', 'NOM_DEPT': 'MAYENNE'}, 'geometry': {'type': 'Polygon', 'coordinates': [[[399495.0, 6830885.0], [400197.0, 6773697.0], [393110.0, 6750366.0], [440863.0, 6746201.0], [455060.0, 6767070.0], [465298.0, 6799724.0], [463434.0, 6833996.0], [429868.0, 6822252.0], [399495.0, 6830885.0]]]}}
+```
+
+Example : geometry type filter
+```python
+import geoformat
+
+feature = {'attributes': {'CODE_DEPT': '53', 'NOM_DEPT': 'MAYENNE', 'POPULATION': 534490, 'AREA': 7418.97}, 'geometry': {'type': 'Polygon', 'coordinates': [[[399495.0, 6830885.0], [400197.0, 6773697.0], [393110.0, 6750366.0], [440863.0, 6746201.0], [455060.0, 6767070.0], [465298.0, 6799724.0], [463434.0, 6833996.0], [429868.0, 6822252.0], [399495.0, 6830885.0]]]}}
+
+filtered_feature = geoformat.feature_filter(feature, geometry_type_filter='Point' )
+
+print(filtered_feature)
+
+# >>> None
+```
+
+Example : multi geometry type 
+
+```python
+import geoformat
+
+feature = {'attributes': {'CODE_DEPT': '53', 'NOM_DEPT': 'MAYENNE', 'POPULATION': 534490, 'AREA': 7418.97}, 'geometry': {'type': 'Polygon', 'coordinates': [[[399495.0, 6830885.0], [400197.0, 6773697.0], [393110.0, 6750366.0], [440863.0, 6746201.0], [455060.0, 6767070.0], [465298.0, 6799724.0], [463434.0, 6833996.0], [429868.0, 6822252.0], [399495.0, 6830885.0]]]}}
+
+filtered_feature = geoformat.feature_filter(feature, geometry_type_filter={'Point', 'Polygon'} )
+
+print(filtered_feature)
+
+# >>> {'attributes': {'CODE_DEPT': '53', 'NOM_DEPT': 'MAYENNE', 'POPULATION': 534490, 'AREA': 7418.97}, 'geometry': {'type': 'Polygon', 'coordinates': [[[399495.0, 6830885.0], [400197.0, 6773697.0], [393110.0, 6750366.0], [440863.0, 6746201.0], [455060.0, 6767070.0], [465298.0, 6799724.0], [463434.0, 6833996.0], [429868.0, 6822252.0], [399495.0, 6830885.0]]]}}
+```
+
+
+Example : bbox filter
+
+```python
+import geoformat
+
+feature = {'attributes': {'CODE_DEPT': '53', 'NOM_DEPT': 'MAYENNE', 'POPULATION': 534490, 'AREA': 7418.97}, 'geometry': {'type': 'Polygon', 'coordinates': [[[399495.0, 6830885.0], [400197.0, 6773697.0], [393110.0, 6750366.0], [440863.0, 6746201.0], [455060.0, 6767070.0], [465298.0, 6799724.0], [463434.0, 6833996.0], [429868.0, 6822252.0], [399495.0, 6830885.0]]]}}
+
+filtered_feature = geoformat.feature_filter(feature, bbox_filter=(-10, -10, 10, 10) )
+
+print(filtered_feature)
+
+# >>> None
+```
+
+
+Example : list of bbox filter
+
+```python
+import geoformat
+
+feature = {'attributes': {'CODE_DEPT': '53', 'NOM_DEPT': 'MAYENNE', 'POPULATION': 534490, 'AREA': 7418.97}, 'geometry': {'type': 'Polygon', 'coordinates': [[[399495.0, 6830885.0], [400197.0, 6773697.0], [393110.0, 6750366.0], [440863.0, 6746201.0], [455060.0, 6767070.0], [465298.0, 6799724.0], [463434.0, 6833996.0], [429868.0, 6822252.0], [399495.0, 6830885.0]]]}}
+
+filtered_feature = geoformat.feature_filter(feature, bbox_filter=[(-10, -10, 10, 10), (392000, 6740000, 465000, 6832000) ])
+
+print(filtered_feature)
+
+# >>> {'attributes': {'CODE_DEPT': '53', 'NOM_DEPT': 'MAYENNE', 'POPULATION': 534490, 'AREA': 7418.97}, 'geometry': {'type': 'Polygon', 'coordinates': [[[399495.0, 6830885.0], [400197.0, 6773697.0], [393110.0, 6750366.0], [440863.0, 6746201.0], [455060.0, 6767070.0], [465298.0, 6799724.0], [463434.0, 6833996.0], [429868.0, 6822252.0], [399495.0, 6830885.0]]]}}
+```
+
+### Geolayer usefully functions
+
+#### Primary key
+
+As in relational databases, it is possible to add a primary key in order to optimise the links between geolayers. 
+This fucntion return an object which must be stored in the geolayer's metadata (for future use) or, if necessary, used independently.
+
+```python
+import geoformat
+
+geolayer = geoformat.geojson_to_geolayer(path='data/doc/dept_population_extract.geojson')
+
+geolayer_pk = geoformat.create_pk(geolayer, 'CODE_DEPT')
+
+print(geolayer_pk)
+
+# >>> {'87': 0, '53': 1, '02': 2}
+```
+
+#### Create field
+
+```python
+import geoformat
+
+geolayer = geoformat.geojson_to_geolayer(path='data/doc/dept_population_extract.geojson')
+
+print(geoformat.print_metadata_field_table(geolayer))
+
+geolayer = geoformat.create_field(geolayer, 'country', 'String', 100)
+
+print(geoformat.print_metadata_field_table(geolayer))
+
+# >>>
+# +------------+---------+-------+-----------+-------+
+# | field name | type    | width | precision | index |
+# +============+=========+=======+===========+=======+
+# | CODE_DEPT  | String  | 2     | None      | 0     |
+# | INSEE_REG  | String  | 2     | None      | 1     |
+# | POPULATION | Integer | None  | None      | 2     |
+# | AREA       | Real    | 6     | 2         | 3     |
+# | DENSITY    | Real    | 4     | 2         | 4     |
+# +------------+---------+-------+-----------+-------+
+# >>>
+# +------------+---------+-------+-----------+-------+
+# | field name | type    | width | precision | index |
+# +============+=========+=======+===========+=======+
+# | CODE_DEPT  | String  | 2     | None      | 0     |
+# | INSEE_REG  | String  | 2     | None      | 1     |
+# | POPULATION | Integer | None  | None      | 2     |
+# | AREA       | Real    | 6     | 2         | 3     |
+# | DENSITY    | Real    | 4     | 2         | 4     |
+# | country    | String  | 100   | None      | 5     |
+# +------------+---------+-------+-----------+-------+
+```
+
+#### Rename field
+
+```python
+import geoformat
+
+geolayer = geoformat.geojson_to_geolayer(path='data/doc/dept_population_extract.geojson')
+
+print(geoformat.print_metadata_field_table(geolayer))
+
+geolayer = geoformat.rename_field(geolayer, 'CODE_DEPT', 'ID')
+
+print(geoformat.print_metadata_field_table(geolayer))
+
+# >>>
+# +------------+---------+-------+-----------+-------+
+# | field name | type    | width | precision | index |
+# +============+=========+=======+===========+=======+
+# | CODE_DEPT  | String  | 2     | None      | 0     |
+# | INSEE_REG  | String  | 2     | None      | 1     |
+# | POPULATION | Integer | None  | None      | 2     |
+# | AREA       | Real    | 6     | 2         | 3     |
+# | DENSITY    | Real    | 4     | 2         | 4     |
+# +------------+---------+-------+-----------+-------+
+# >>>
+# +------------+---------+-------+-----------+-------+
+# | field name | type    | width | precision | index |
+# +============+=========+=======+===========+=======+
+# | INSEE_REG  | String  | 2     | None      | 1     |
+# | POPULATION | Integer | None  | None      | 2     |
+# | AREA       | Real    | 6     | 2         | 3     |
+# | DENSITY    | Real    | 4     | 2         | 4     |
+# | ID         | String  | 2     | None      | 0     |
+# +------------+---------+-------+-----------+-------+
+```
+
+#### Drop field
+
+```python
+import geoformat
+
+geolayer = geoformat.geojson_to_geolayer(path='data/doc/dept_population_extract.geojson')
+
+print(geoformat.print_metadata_field_table(geolayer))
+
+geolayer = geoformat.drop_field(geolayer, 'AREA')
+
+print(geoformat.print_metadata_field_table(geolayer))
+
+# >>>
+# +------------+---------+-------+-----------+-------+
+# | field name | type    | width | precision | index |
+# +============+=========+=======+===========+=======+
+# | CODE_DEPT  | String  | 2     | None      | 0     |
+# | INSEE_REG  | String  | 2     | None      | 1     |
+# | POPULATION | Integer | None  | None      | 2     |
+# | AREA       | Real    | 6     | 2         | 3     |
+# | DENSITY    | Real    | 4     | 2         | 4     |
+# +------------+---------+-------+-----------+-------+
+# >>>
+# +------------+---------+-------+-----------+-------+
+# | field name | type    | width | precision | index |
+# +============+=========+=======+===========+=======+
+# | CODE_DEPT  | String  | 2     | None      | 0     |
+# | INSEE_REG  | String  | 2     | None      | 1     |
+# | POPULATION | Integer | None  | None      | 2     |
+# | DENSITY    | Real    | 4     | 2         | 3     |
+# +------------+---------+-------+-----------+-------+
+```
+
+#### Delete feature
+
+As its name suggests `delete_feature` is used to delete an entity from a geolayer.
+Unfortunately, this function does not currently allow metadata to be updated. We're working on it.
+
+```python
+import geoformat
+
+geolayer = geoformat.geojson_to_geolayer(path='data/doc/dept_population_extract.geojson')
+
+print(geoformat.print_features_data_table(geolayer))
+
+geolayer = geoformat.delete_feature(geolayer, 1)
+
+print(geoformat.print_features_data_table(geolayer))
+
+# >>>
+# +--------+-----------+-----------+------------+---------+---------+
+# | i_feat | CODE_DEPT | INSEE_REG | POPULATION | AREA    | DENSITY |
+# +========+===========+===========+============+=========+=========+
+# | 0      | 87        | 75        | 374426     | 5549.31 | 67.47   |
+# | 1      | 53        | 52        | 307445     | 5208.37 | 59.03   |
+# | 2      | 02        | 32        | 534490     | 7418.97 | 72.04   |
+# +--------+-----------+-----------+------------+---------+---------+
+# >>>
+# +--------+-----------+-----------+------------+---------+---------+
+# | i_feat | CODE_DEPT | INSEE_REG | POPULATION | AREA    | DENSITY |
+# +========+===========+===========+============+=========+=========+
+# | 0      | 87        | 75        | 374426     | 5549.31 | 67.47   |
+# | 2      | 02        | 32        | 534490     | 7418.97 | 72.04   |
+# +--------+-----------+-----------+------------+---------+---------+
+```
 
 ### Write geolayer in GIS file
 
@@ -1669,6 +1942,7 @@ print(geoformat.print_features_data_table(geojson_geolayer, limit=10))
 # | 9      | 87473330.0 | Quintin       | O    | O         | 475000     | 1.0  | 492+810 | 264298.0   | 6827046.0  | -321902.0 | 6173216.0 | St-Brandan       | Côte-d'Armor    | Point | [-2.8917008446444417, 48. ...] |
 # +--------+------------+---------------+------+-----------+------------+------+---------+------------+------------+-----------+-----------+------------------+-----------------+-------+--------------------------------+
 ```
+
 
 
 ## Geoformat technical description

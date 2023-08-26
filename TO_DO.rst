@@ -194,6 +194,8 @@ returning a False value would be considered as an error).
 Quick Fix
 _________
 
+- print_metadata_field_table -> print field in order by index
+- create function geolayer_reorder_field (add in read me)
 - rename point to vertex
 - print metadata and feature without print usage in python script
     - print feature width representing field 6 because None value (1+4+1) (see id field bellow)
@@ -203,7 +205,8 @@ _________
         | 0      | None| None    | 5549.31 | 67.47   | None    | None                           |
 - rename value_to_iterable_value to force_value_to_iterable_value
 
-- merge_feature (add rename auto like in merge_metadata)
+- merge_feature (add rename auto like in merge_metadata) and check value in conformity with metadata.
+  Update metadata to be field metadata and not only geolayer metadata in general.
 - add create create_field_in_feature (in feature_manipulation)
 - add / delete geometry (in feature_manipulation) if you add geolayer metadata it's verify integrity of geometry data
 - add / delete attributes (in feature_manipulation) if you add geolayer metadata it's verify integrity of attributes data
