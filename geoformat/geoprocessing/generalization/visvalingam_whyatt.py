@@ -59,7 +59,7 @@ def visvalingam_whyatt(coordinate_list, tolerance):
     This function is a generalizatio algorithm.
     It's take a coordinate's list and a tolerance value and return a simplified coordinate's list.
 
-    documentation :
+    doc :
         https://en.wikipedia.org/wiki/Visvalingam%E2%80%93Whyatt_algorithm
         https://bost.ocks.org/mike/simplify/
 
