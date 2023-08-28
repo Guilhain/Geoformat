@@ -185,7 +185,7 @@ def geometry_to_geometry_collection(geometry, geometry_type_filter=None, bbox=Tr
     return geometry_collection
 
 
-def single_geometry_to_multi_geometry(geometry, bbox=True):
+def single_geometry_to_multi_geometry(geometry, bbox=False):
     """
     Transform a single geometry (Point, Linestring or Polygon) to multi geometry (MultiPoint, MultiLineString,
     MultiPolygon).
@@ -213,7 +213,7 @@ def single_geometry_to_multi_geometry(geometry, bbox=True):
     return output_geometry
 
 
-def multi_geometry_to_single_geometry(geometry, bbox=True):
+def multi_geometry_to_single_geometry(geometry, bbox=False):
     """
     Iterator in given geometry and send single geometry (Point, LineString, Polygon) if geometry is a multigeometry.
     Works with GeometryCollection
