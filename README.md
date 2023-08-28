@@ -564,8 +564,65 @@ polygon_rhr = geoformat.force_rhr(polygon)
 
 print(polygon_rhr)
 
-# >>>> {'type': 'Polygon', 'coordinates': [[[0, 0], [0, 5], [5, 0], [0, 0]], [[1, 1], [3, 1], [1, 3], [1, 1]]]}
+# >>> {'type': 'Polygon', 'coordinates': [[[0, 0], [0, 5], [5, 0], [0, 0]], [[1, 1], [3, 1], [1, 3], [1, 1]]]}
 ```
+
+##### Multi and single geometry
+
+As you know there is single and multi geometry.
+
+single geometry :
+* `Point`
+* `LineString`
+* `Polygon`
+
+multi geometry : 
+* `MultiPoint`
+* `MultiLineString`
+* `MultiPolygon`
+
+There are two functions for switching from one to the other: `single_geometry_to_multi_geometry` and `multi_geometry_to_single_geometry`.
+
+###### single_geometry_to_multi_geometry
+
+```python
+import geoformat
+
+polygon = {"type": "Polygon", "coordinates": [
+        [[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]],
+        [[-5.21, 23.51], [15.21, -10.81], [-20.51, 1.51], [-5.21, 23.51]],
+    ]
+}
+
+multi_polygon = geoformat.single_geometry_to_multi_geometry(polygon)
+
+print(multi_polygon)
+
+# >>> {'type': 'MultiPolygon', 'coordinates': [[[[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]], [[-5.21, 23.51], [15.21, -10.81], [-20.51, 1.51], [-5.21, 23.51]]]]}
+```
+
+###### multi_geometry_to_single_geometry
+
+This function returns a generator with single geometry of multi geometry in each iteration.
+
+```python
+import geoformat
+
+multi_geometry = {
+    "type": "MultiLineString",
+    "coordinates": [
+        [[3.75, 9.25], [-130.95, 1.52]],
+        [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]],
+    ],
+}
+
+for geometry in geoformat.multi_geometry_to_single_geometry(multi_geometry):
+    print(geometry)
+
+# >>> {'type': 'LineString', 'coordinates': [[3.75, 9.25], [-130.95, 1.52]]}
+# >>> {'type': 'LineString', 'coordinates': [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]]}
+```
+
 
 #### Low level geometrics objects
 
@@ -1034,8 +1091,29 @@ print(adjacency_mtx)
 
 ### Attributes usefully functions
 
-Attribute data is the second component of the information stored in a Geolayer. 7
+Attribute data is the second component of the information stored in a Geolayer.
 Here, we'll take a look at the main functions for making the most of the attribute information contained in a Geolayer.
+
+#### Attributes index
+
+The best way to access attribute data quickly and repeatedly is to create an attribute index. 
+For the moment, only a hash table index is available via the function: `create_attribute_index`.
+To associate the index created with a geolayer, use the `add_attribute_index` function.
+
+
+```python
+import geoformat
+
+geolayer = geoformat.geojson_to_geolayer('data/doc/dept_population_extract.geojson')
+
+geolayer_index = geoformat.create_attribute_index(geolayer, 'INSEE_REG')
+
+print(geolayer_index)
+
+geolayer = geoformat.add_attributes_index(geolayer, 'INSEE_REG', geolayer_index)
+
+# >>> {'type': 'hashtable', 'index': {'75': [0], '52': [1], '32': [2]}}
+```
 
 #### Join geolayer attributes
 
@@ -1670,9 +1748,9 @@ print(feature_merged)
 When you want to filter out certain elements in a feature : `feature_filter` function is for.
 
 It allows you to filter : 
-- filter a field (or a list of fields).
-- filter a geometry type (if the geometry is not compatible with the desired geometry, the function returns None). You can use a list of geometry to filter.
-- filter by bbox (if the feature does not intersect the given bbox, the function returns None). You can use a list of bbox.
+- `field_name_filter` filter a field (or a list of fields).
+- `geometry_type_filter` filter a geometry type (if the geometry is not compatible with the desired geometry, the function returns None). You can use a list of geometry to filter.
+- `bbox_filter` filter by bbox (if the feature does not intersect the given bbox, the function returns None). You can use a list of bbox.
 
 Example : field filter
 ```python
@@ -1745,6 +1823,51 @@ print(filtered_feature)
 ```
 
 ### Geolayer usefully functions
+
+#### create geolayer from an other
+
+Some functions (such as clauses: `clause_where`, `group_by`, `order_by`) return a list of feature identifiers (i_feat). 
+It is then possible to recreate a new geolayer from another using the function: `create_geolayer_from_i_feat_list`.
+
+By default, the feature identifiers (i_feat) are overwritten when a new geolayer is created, but it is possible to keep the old i_feat identifiers using the `reset_i_feat=False` option.
+
+Other options are available: 
+- `output_geolayer_name` : choose output geolayer name
+- `field_name_filter` : list of fields that you want keeps in geolayer.
+- `geometry_type_filter` : list of fields that you want keeps in geolayer.
+- `bbox_filter : filter` geolayer feature by bbox. You can use a list of bbox.
+
+```python
+import geoformat
+
+geolayer = geoformat.geojson_to_geolayer(path='data/doc/dept_population_extract.geojson')
+
+print(geoformat.print_features_data_table(geolayer))
+
+i_feat_list = [0, 2]
+
+new_geolayer = geoformat.create_geolayer_from_i_feat_list(geolayer, i_feat_list)
+
+print(geoformat.print_features_data_table(new_geolayer))
+
+# >>>
+# +--------+-----------+-----------+------------+---------+---------+
+# | i_feat | CODE_DEPT | INSEE_REG | POPULATION | AREA    | DENSITY |
+# +========+===========+===========+============+=========+=========+
+# | 0      | 87        | 75        | 374426     | 5549.31 | 67.47   |
+# | 1      | 53        | 52        | 307445     | 5208.37 | 59.03   |
+# | 2      | 02        | 32        | 534490     | 7418.97 | 72.04   |
+# +--------+-----------+-----------+------------+---------+---------+
+# >>>
+# +--------+-----------+-----------+------------+---------+---------+
+# | i_feat | CODE_DEPT | INSEE_REG | POPULATION | AREA    | DENSITY |
+# +========+===========+===========+============+=========+=========+
+# | 0      | 02        | 32        | 534490     | 7418.97 | 72.04   |
+# | 1      | 87        | 75        | 374426     | 5549.31 | 67.47   |
+# +--------+-----------+-----------+------------+---------+---------+
+```
+
+
 
 #### Primary key
 
@@ -1899,6 +2022,37 @@ print(geoformat.print_features_data_table(geolayer))
 # | 0      | 87        | 75        | 374426     | 5549.31 | 67.47   |
 # | 2      | 02        | 32        | 534490     | 7418.97 | 72.04   |
 # +--------+-----------+-----------+------------+---------+---------+
+```
+
+#### Union geolayer
+
+You can merge several geolayers into one by using the `union_geolayer` function.
+
+```python
+import geoformat
+
+france_japan_cities_geolayer = geoformat.geojson_to_geolayer('data/doc/france_japan_cities.geojson')
+france_japan_rivers_geolayer =  geoformat.geojson_to_geolayer('data/doc/france_japan_rivers.geojson')
+france_japan_courntries_geolayer = geoformat.geojson_to_geolayer('data/doc/france_japan_countries.geojson')
+
+geolayer = geoformat.union_geolayer(
+    [france_japan_cities_geolayer, france_japan_rivers_geolayer, france_japan_courntries_geolayer],
+    'france_japan'
+)
+
+print(geoformat.print_features_data_table(geolayer))
+
+# >>>
+# +--------+-------------+---------+------------+--------------------------------+
+# | i_feat | name        | country | type       | coordinates                    |
+# +========+=============+=========+============+================================+
+# | 0      | Paris       | France  | Point      | [2.34886039, 48.85332408]      |
+# | 1      | Tokyo       | Japan   | Point      | [139.75309029, 35.68537297]    |
+# | 2      | Loire       | France  | LineString | [[-2.13684082, 47.282955 ...]] |
+# | 3      | Katsuragawa | Japan   | LineString | [[135.42228699, 34.68291 ...]] |
+# | 4      | Honshu      | Japan   | Polygon    | [[[140.88867188, 41.525 ...]]] |
+# | 5      | France      | France  | Polygon    | [[[2.4609375, 51.124212 ...]]] |
+# +--------+-------------+---------+------------+--------------------------------+
 ```
 
 ### Write geolayer in GIS file

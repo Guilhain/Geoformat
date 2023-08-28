@@ -194,9 +194,11 @@ returning a False value would be considered as an error).
 Quick Fix
 _________
 
+- rename point to vertex
+- bbox = True must become bbox = False.
 - print_metadata_field_table -> print field in order by index
 - create function geolayer_reorder_field (add in read me)
-- rename point to vertex
+
 - print metadata and feature without print usage in python script
     - print feature width representing field 6 because None value (1+4+1) (see id field bellow)
         +--------+----+---------+---------+---------+---------+--------------------------------+
@@ -211,6 +213,7 @@ _________
 - add / delete geometry (in feature_manipulation) if you add geolayer metadata it's verify integrity of geometry data
 - add / delete attributes (in feature_manipulation) if you add geolayer metadata it's verify integrity of attributes data
 
+- rethinking : single_geometry_to_multi_geometry especialy geometry collectoin where single must be grouped
 
 
 

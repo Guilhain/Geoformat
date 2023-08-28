@@ -40,6 +40,8 @@ GEOMETRY
     DONE random_point
     DONE random_segment
     DONE random_bbox
+    DONE single_geometry_to_multi_geometry
+    DONE mutli_geometry_to_single_geometry
 
 
 ATTRIBUTES
@@ -51,7 +53,7 @@ ATTRIBUTES
     DONE clause_group_by
     DONE clause_order_by
     DONE statistics
-    TODO attributes index
+    DONE add_attributes_index
 
 FEATURES
     DONE drop_field_in_feature
@@ -66,9 +68,11 @@ GEOLAYER
     DONE create_field
     DONE drop_field
     DONE delete_feature
-    TODO union_geolayer
-    TODO create_geolayer_from_i_feat_list
+    DONE union_geolayer
+    DONE create_geolayer_from_i_feat_list
     TODO split_geolayer_by_geometry_type
+    TODO feature_ to single
+    TODO groupby geom
 
 
 
