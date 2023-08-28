@@ -129,17 +129,34 @@ metadata_geometry_3d = {
     "geometry_ref": {"type": {"GeometryCollection25D"}}
 }
 
-metadata_paris_tokyo = {
-    "name": "paris_tokyo",
+
+metadata_france_japan_cities = {
+    "name": "france_japan_cities",
     "fields": france_japan_fields_metadata,
-    "geometry_ref" : {
-        "type": {"Point"},
-        "crs": 4326
+    "geometry_ref": {
+        "type": {"Point"}
     }
 }
 
+metadata_france_japan_rivers = {
+    "name": "france_japan_rivers",
+    "fields": france_japan_fields_metadata,
+    "geometry_ref": {
+        "type": {"LineString"}
+    }
+}
+
+metadata_france_japan_countries = {
+    "name": "france_japan_countries",
+    "fields": france_japan_fields_metadata,
+    "geometry_ref": {
+        "type": {"Polygon"}
+    }
+}
+
+
 metadata_france_japan = {
-    "name": "France Japan",
+    "name": "france_japan",
     "fields": france_japan_fields_metadata,
     "geometry_ref": {
         "type": {"Point", "LineString", "Polygon"}

@@ -29,10 +29,10 @@ from tests.data.geolayers import (
     geolayer_attributes_only_rename,
     geolayer_fr_dept_population,
     geolayer_geometry_only_all_geometries_type,
-    geolayer_paris_tokyo,
     geolayer_idf_reseau_ferre,
     feature_list_data_and_geometry_serialized_geolayer, geolayer_fields_with_bytes_values,
     geolayer_fields_with_bytes_values_forced,
+    geolayer_france_japan_cities
 )
 
 from tests.data.features import (
@@ -5066,7 +5066,7 @@ split_geolayer_by_geometry_type_parameters = {
         "return_value": (),
     },
     1: {
-        "geolayer": geolayer_paris_tokyo,
+        "geolayer": geolayer_france_japan_cities,
         "geometry_type_mapping": {
             "Point": "Point",
             "LineString": "LineString",
@@ -5076,7 +5076,7 @@ split_geolayer_by_geometry_type_parameters = {
             "MultiPolygon": "MultiPolygon",
             "GeometryCollection": "GeometryCollection",
         },
-        "return_value": (geolayer_paris_tokyo,),
+        "return_value": (geolayer_france_japan_cities,),
     },
     2: {
         "geolayer": feature_list_to_geolayer(

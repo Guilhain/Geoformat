@@ -14,8 +14,10 @@ from tests.data.metadata import (
     metadata_geometry_only_all_geometries_type,
     metadata_geometry_2d,
     metadata_geometry_3d,
-    metadata_paris_tokyo,
     metadata_france_japan,
+    metadata_france_japan_cities,
+    metadata_france_japan_rivers,
+    metadata_france_japan_countries,
 )
 
 from tests.data.fields_metadata import (
@@ -225913,9 +225915,37 @@ geolayer_idf_reseau_ferre = {
 
 
 geolayer_paris_tokyo = {
-    "metadata": metadata_paris_tokyo,
-    "features": {0: feature_paris, 1: feature_tokyo},
+    "metadata": metadata_france_japan_cities,
+    "features": {
+        0: feature_paris,
+        1: feature_tokyo
+    },
 }
+
+geolayer_france_japan_cities = {
+    "metadata": metadata_france_japan_cities,
+    "features": {
+        0: feature_paris,
+        1: feature_tokyo,
+    },
+}
+
+geolayer_france_japan_rivers = {
+    "metadata": metadata_france_japan_rivers,
+    "features": {
+        0: feature_loire,
+        1: feature_katsuragawa,
+    },
+}
+
+geolayer_france_japan_countries = {
+    "metadata": metadata_france_japan_countries,
+    "features": {
+        0: feature_honshu,
+        1: feature_france,
+    },
+}
+
 
 geolayer_france_japan = {
     "metadata": metadata_france_japan,
