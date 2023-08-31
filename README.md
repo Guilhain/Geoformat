@@ -1824,7 +1824,7 @@ print(filtered_feature)
 
 ### Geolayer usefully functions
 
-#### create geolayer from an other
+#### Create geolayer from another
 
 Some functions (such as clauses: `clause_where`, `group_by`, `order_by`) return a list of feature identifiers (i_feat). 
 It is then possible to recreate a new geolayer from another using the function: `create_geolayer_from_i_feat_list`.
@@ -2054,6 +2054,72 @@ print(geoformat.print_features_data_table(geolayer))
 # | 5      | France      | France  | Polygon    | [[[2.4609375, 51.124212 ...]]] |
 # +--------+-------------+---------+------------+--------------------------------+
 ```
+
+#### Geolayer geometry update
+
+##### multi_geometry_to_single_geometry_geolayer
+
+If you have a multi-geometry geolayer, the function `multi_geometry_to_single_geometry_geolayer` will return a geolayer 
+with simple geometries, so the attribute data will be duplicated as many times as there are simple geometries for a 
+multi-geometry.
+
+```python
+import geoformat
+
+geolayer = geoformat.geojson_to_geolayer('data/doc/data_and_geometries_extract.geojson')
+
+geolayer_single = geoformat.multi_geometry_to_single_geometry_geolayer(geolayer)
+
+print(geoformat.print_features_data_table(geolayer_single))
+```
+
+##### split_geolayer_by_geometry_type
+
+Imagine you have a geolayer containing several types of geometries. Of these geometries, only some are of interest, or 
+you want to make a geolayer containing only a group of such-and-such geometries and another of such-and-such others: 
+`split_geolayer_by_geometry_type` solves this problem.
+
+
+
+It is possible to use the key: `SPLIT_BY_GEOMETRY_TYPE` for a `GeometryCollection`. This will distribute the geometries 
+making up the `GeometryCollection` according to the categories present in the `geometry_type_mapping` dictionary.
+
+
+
+```python
+import geoformat
+
+geolayer = geoformat.geojson_to_geolayer('data/doc/france_japan.geojson')
+
+for output_geolayer in geoformat.split_geolayer_by_geometry_type(
+        geolayer, 
+        {
+            "Point": "ponctual_and_reliable" ,
+            "LineString": "ponctual_and_reliable" ,
+            "Polygon": "surface"
+        }
+):
+    print(geolayer['metadata']['name'])
+    print(geoformat.print_features_data_table(output_geolayer))
+
+# >>>
+# +--------+-------------+---------+------------+--------------------------------+
+# | i_feat | name        | country | type       | coordinates                    |
+# +========+=============+=========+============+================================+
+# | 0      | Paris       | France  | Point      | [2.34886039, 48.85332408]      |
+# | 1      | Tokyo       | Japan   | Point      | [139.75309029, 35.68537297]    |
+# | 2      | Loire       | France  | LineString | [[-2.13684082, 47.282955 ...]] |
+# | 3      | Katsuragawa | Japan   | LineString | [[135.42228699, 34.68291 ...]] |
+# +--------+-------------+---------+------------+--------------------------------+
+# >>>
+# +--------+--------+---------+---------+--------------------------------+
+# | i_feat | name   | country | type    | coordinates                    |
+# +========+========+=========+=========+================================+
+# | 0      | France | France  | Polygon | [[[2.4609375, 51.124212 ...]]] |
+# | 1      | Honshu | Japan   | Polygon | [[[140.88867188, 41.525 ...]]] |
+# +--------+--------+---------+---------+--------------------------------+
+```
+
 
 ### Write geolayer in GIS file
 

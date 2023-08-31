@@ -64,15 +64,14 @@ FEATURES
 
 
 GEOLAYER
+    DONE create_geolayer_from_i_feat_list
     DONE create_pk
     DONE create_field
     DONE drop_field
     DONE delete_feature
     DONE union_geolayer
-    DONE create_geolayer_from_i_feat_list
     TODO split_geolayer_by_geometry_type
-    TODO feature_ to single
-    TODO groupby geom
+    TODO multi_geometry_to_single_geometry_geolayer
 
 
 
