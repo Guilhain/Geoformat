@@ -2071,6 +2071,17 @@ geolayer = geoformat.geojson_to_geolayer('data/doc/data_and_geometries_extract.g
 geolayer_single = geoformat.multi_geometry_to_single_geometry_geolayer(geolayer)
 
 print(geoformat.print_features_data_table(geolayer_single))
+
+# >>>
+# +--------+-----------+------------+---------+--------------------------------+
+# | i_feat | CODE_DEPT | NOM_DEPT   | type    | coordinates                    |
+# +========+===========+============+=========+================================+
+# | 0      | 53        | MAYENNE    | Polygon | [[[399495.0, 6830885.0] ...]]] |
+# | 1      | 02        | AISNE      | Polygon | [[[776081.0, 6923412.0] ...]]] |
+# | 2      | 95        | VAL-D'OISE | Polygon | [[[598361.0, 6887345.0] ...]]] |
+# | 3      | 56        | MORBIHAN   | Polygon | [[[229520.0, 6710085.0] ...]]] |
+# | 4      | 56        | MORBIHAN   | Polygon | [[[212687.0, 6770001.0] ...]]] |
+# +--------+-----------+------------+---------+--------------------------------+
 ```
 
 ##### split_geolayer_by_geometry_type
@@ -2084,8 +2095,7 @@ you want to make a geolayer containing only a group of such-and-such geometries 
 It is possible to use the key: `SPLIT_BY_GEOMETRY_TYPE` for a `GeometryCollection`. This will distribute the geometries 
 making up the `GeometryCollection` according to the categories present in the `geometry_type_mapping` dictionary.
 
-
-
+Example with basic geolayer : 
 ```python
 import geoformat
 
@@ -2099,7 +2109,7 @@ for output_geolayer in geoformat.split_geolayer_by_geometry_type(
             "Polygon": "surface"
         }
 ):
-    print(geolayer['metadata']['name'])
+    print(output_geolayer['metadata']['name'])
     print(geoformat.print_features_data_table(output_geolayer))
 
 # >>>
@@ -2118,6 +2128,55 @@ for output_geolayer in geoformat.split_geolayer_by_geometry_type(
 # | 0      | France | France  | Polygon | [[[2.4609375, 51.124212 ...]]] |
 # | 1      | Honshu | Japan   | Polygon | [[[140.88867188, 41.525 ...]]] |
 # +--------+--------+---------+---------+--------------------------------+
+```
+
+Example with GeometryCollection :
+```python
+import geoformat
+
+geolayer = geoformat.geojson_to_geolayer('data/doc/geometry_collection_geolayer.geojson')
+
+for output_geolayer in geoformat.split_geolayer_by_geometry_type(
+    geolayer,                                                         
+    {
+        "Point": "ponctual" ,
+        "LineString": "reliable" ,
+        "Polygon": "surface",
+        "MultiPoint": "ponctual" ,
+        "MultiLineString": "reliable" ,
+        "MultiPolygon": "surface",
+        "GeometryCollection": "SPLIT_BY_GEOMETRY_TYPE"
+    }
+):
+    print(output_geolayer['metadata']['name'])
+    print(geoformat.print_features_data_table(output_geolayer))
+# 
+# >>> geometry_collection_geolayer_ponctual
+# >>>
+# +--------+------------+--------------------------------+
+# | i_feat | type       | coordinates                    |
+# +========+============+================================+
+# | 0      | Point      | [-115.81, 37.24]               |
+# | 1      | MultiPoint | [[-155.52, 19.61], [-156 ...]] |
+# +--------+------------+--------------------------------+
+# 
+# >>> geometry_collection_geolayer_reliable
+# >>>
+# +--------+-----------------+--------------------------------+
+# | i_feat | type            | coordinates                    |
+# +========+=================+================================+
+# | 0      | LineString      | [[8.919, 44.4074], [8.92 ...]] |
+# | 1      | MultiLineString | [[[3.75, 9.25], [-130.9 ...]]] |
+# +--------+-----------------+--------------------------------+
+# 
+# >>> geometry_collection_geolayer_surface
+# >>>
+# +--------+--------------+--------------------------------+
+# | i_feat | type         | coordinates                    |
+# +========+==============+================================+
+# | 0      | Polygon      | [[[2.38, 57.322], [23.1 ...]]] |
+# | 1      | MultiPolygon | [[[[3.78, 9.28], [-130 ...]]]] |
+# +--------+--------------+--------------------------------+
 ```
 
 
@@ -2169,7 +2228,7 @@ print(geoformat.print_features_data_table(geojson_geolayer, limit=10))
 
 ### Geolayer structure
 Geolayer is the equivalent of an attribute table.
-It stores entities that (see below) contain attribute data and/or geographic information.
+It stores features (see below) that contain attribute data and/or geographic information.
 
 For the moment a geolayer is a python dictionary. 
 Some developments are underway to make it a python object easier to manipulate.
