@@ -20,10 +20,12 @@ def multi_geometry_to_single_geometry_geolayer(geolayer):
     """
     # creation de l'output en copiant les metadata de l'input
     geolayer_out = copy.deepcopy(geolayer)
-
+    bbox_extent = False
     del geolayer_out['features']
     if 'geometry_ref' in geolayer_out['metadata']:
         geolayer_out['metadata']['geometry_ref']['type'] = set()
+        if 'extent' in geolayer_out['metadata']['geometry_ref']:
+            bbox_extent = True
 
     # boucle et transformation des géométries multi part en single part
     new_i_feat = 0
@@ -37,19 +39,24 @@ def multi_geometry_to_single_geometry_geolayer(geolayer):
 
         geometry = feature['geometry']
         if geometry:
-            for new_geometry in multi_geometry_to_single_geometry(geometry):
-                new_feature = {'attributes': feature['attributes'],
-                               'geometry': new_geometry}
+            for new_geometry in multi_geometry_to_single_geometry(geometry, bbox=bbox_extent):
+                new_feature = {}
+                if "attributes" in feature:
+                    new_feature["attributes"] = feature['attributes']  # we add attributes first for better read
+
+                new_feature["geometry"] = new_geometry
+
+
                 # update geolayer metadata geometry type
                 geolayer_out['metadata']['geometry_ref']['type'].update(set([new_geometry['type']]))
 
-            # if feature is serialized
-            if 'feature_serialize' in geolayer['metadata']:
-                if geolayer['metadata']['feature_serialize']:
-                    new_feature = feature_serialize(feature=new_feature)
+                # if feature is serialized
+                if 'feature_serialize' in geolayer['metadata']:
+                    if geolayer['metadata']['feature_serialize']:
+                        new_feature = feature_serialize(feature=new_feature)
 
-            geolayer_out['features'][new_i_feat] = new_feature
-            new_i_feat += 1
+                geolayer_out['features'][new_i_feat] = new_feature
+                new_i_feat += 1
 
     return geolayer_out
 
