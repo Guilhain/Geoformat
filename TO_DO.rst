@@ -194,6 +194,8 @@ returning a False value would be considered as an error).
 Quick Fix
 _________
 
+- split_geolayer_by_geometry_type -> output_geolayer use geometry_type_mapping value as geolayer name
+dont take input geolayer name as prefix
 - rename point to vertex
 - bbox = True must become bbox = False.
 - print_metadata_field_table -> print field in order by index

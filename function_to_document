@@ -70,8 +70,8 @@ GEOLAYER
     DONE drop_field
     DONE delete_feature
     DONE union_geolayer
-    TODO split_geolayer_by_geometry_type
-    TODO multi_geometry_to_single_geometry_geolayer
+    DONE split_geolayer_by_geometry_type
+    DONE multi_geometry_to_single_geometry_geolayer
 
 
 
