@@ -7,6 +7,13 @@ The library aim is to simplify loading data, manipulations and storage of geospa
 Until now this library is in Alpha mode. This means that for the moment the structure of this library is not
 full oriented object compatible.
 
+<!-- TOC -->
+* [Installation](#installation)
+* [Geoformat Cookbook](#geoformat-cookbook)
+* [Geoformat technical description](#geoformat-technical-description)
+* [Index](#index)
+<!-- TOC -->
+
 ## Installation
 
 ``` sh
@@ -2226,16 +2233,30 @@ print(geoformat.print_features_data_table(geojson_geolayer, limit=10))
 
 ## Geoformat technical description
 
+
+To be used optimally it is necessary to understand how two objects specific to Geoformat work: 
+- the `Geolayer`
+- the `Feature`
+
+To sum up, the Geolayer stores Features. So the Geolayer contains Features that contain information (attribute and/or geometric).
+
+We'll now take a look at the technical details of how to create, modify and manipulate these two types of objects.
+
 ### Geolayer structure
-Geolayer is the equivalent of an attribute table.
+
+Geolayer is the database equivalent of an attribute table.
 It stores features (see below) that contain attribute data and/or geographic information.
 
-For the moment a geolayer is a python dictionary. 
+For the moment a geolayer is a python dictionary.  
 Some developments are underway to make it a python object easier to manipulate.
 
 #### How is organised a geolayer 
 
 ![Strucutre of Geoformat](https://framagit.org/Guilhain/Geoformat/raw/geometry_translator/images/geoformat.png)
+
+The figure shows two branches: 
+- `metadata`: stores a summary of the information characterizing the `Geolayer`. This includes its name, the fields containing attribute information, the type of geometry contained in the Geolayer and the associated projection or coordinate system...
+- `features`: stores, in dictionary form, the features that make up the `Geolayer`.
 
 
 #### Geolayer metadata
