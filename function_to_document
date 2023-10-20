@@ -77,3 +77,7 @@ GEOLAYER
 
 TODO chaque fois que le mot Feature Geolayer -> fait référence à un objet de Geoformat on le mets en gras (a terme il faudra faire un lien vers la documentation technique de l'objet en question).
 TODO toutes les geolayers de tests doivent provenir d'un fichier en dur plutot qu'aller récupérer les geolayers de tests
+
+TECHNICAL
+
+refaire la figure Geoformat
