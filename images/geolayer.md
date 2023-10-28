@@ -1,9 +1,23 @@
 ```mermaid
-%%{init: {'theme':''}}%%
+%%{
+  init: {
+    'theme': 'base',
+    'themeVariables': {
+      'fontFamily': 'CommitMono',
+      'fontSize': '13',
+      'primaryColor': '#ffffff',
+      'primaryTextColor': '#000',
+      'primaryBorderColor': '#525252',
+      'clusterBorder': '#252525'
+    }
+  }
+}%%
+
 flowchart LR
-    style Geolayer fill:#FFFFFF,stroke:#000000;
-    style Feature fill:#D8D5CE,stroke:#000000;
-    
+    style Geolayer fill:#FFFFFF;
+    style Feature fill:#f0f0f0;
+    style Field fill:#f0f0f0;
+    style Geometry fill:#d9d9d9;
     A[Geolayer]
     B[metadata]
     C[features]
