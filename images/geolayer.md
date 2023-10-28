@@ -18,6 +18,7 @@ flowchart LR
     style Feature fill:#f0f0f0
     style Field fill:#f0f0f0
     style Geometry fill:#d9d9d9
+    classDef nameFill fill:#7BFF0032
 
     
     A[Geolayer]
@@ -25,7 +26,7 @@ flowchart LR
     C[features]
     MA(name)
     MB[fields]
-    MBA[name]
+    MBA[name]:::nameFill
     MBAA(type)
     MBAB(width)
     MBAC(precision)
