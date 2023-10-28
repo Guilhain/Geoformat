@@ -2254,6 +2254,7 @@ Some developments are underway to make it a python object easier to manipulate.
 
 [//]: # (![Strucutre of Geoformat]&#40;https://framagit.org/Guilhain/Geoformat/raw/geometry_translator/images/geoformat.png&#41;)
 
+
 ```mermaid
 %%{
   init: {

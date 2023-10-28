@@ -14,10 +14,12 @@
 }%%
 
 flowchart LR
-    style Geolayer fill:#FFFFFF;
-    style Feature fill:#f0f0f0;
-    style Field fill:#f0f0f0;
-    style Geometry fill:#d9d9d9;
+    style Geolayer fill:#FFFFFF
+    style Feature fill:#f0f0f0
+    style Field fill:#f0f0f0
+    style Geometry fill:#d9d9d9
+
+    
     A[Geolayer]
     B[metadata]
     C[features]
