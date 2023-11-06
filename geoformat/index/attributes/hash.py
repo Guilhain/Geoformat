@@ -1,5 +1,5 @@
 def create_attribute_index(geolayer, field_name):
-    index_dict = {'type': 'hashtable', 'index': {}}
+    index_dict = {"metadata": {'type': 'hashtable'}, 'index': {}}
 
     # récupération de la valeur du champs à indexer
     for i_feat in geolayer['features']:
