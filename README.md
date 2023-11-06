@@ -2252,7 +2252,8 @@ Some developments are underway to make it a python object easier to manipulate.
 
 #### How is organised a geolayer 
 
-![Strucutre of Geoformat](https://framagit.org/Guilhain/Geoformat/raw/geometry_translator/images/geoformat.png)
+[//]: # (![Strucutre of Geoformat]&#40;https://framagit.org/Guilhain/Geoformat/raw/geometry_translator/images/geoformat.png&#41;)
+
 
 The figure shows two branches: 
 - `metadata`: stores a summary of the information characterizing the `Geolayer`. This includes its name, the fields containing attribute information, the type of geometry contained in the Geolayer and the associated projection or coordinate system...
