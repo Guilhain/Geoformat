@@ -217,11 +217,11 @@ def create_grid_index(geolayer, mesh_size=None, x_grid_origin=0, y_grid_origin=0
             'type' :  type of index
             'mesh_size': size of mesh (like in parameters or computed by this function if uninformed)
             'x_grid_origin':  x-coordinates of the original point from which the index is constructed.
-                              By default this value is 0.
+                              By default, this value is 0.
             'y_grid_origin':  y-coordinates of the original point from which the index is constructed.
-                              By default this value is 0.
+                              By default, this value is 0.
             'grid_precision': precision of grid is the number of digits after the decimal point that we want keep.
-                              By default this value is None.
+                              By default, this value is None.
         'index' : {
             (coordinates of mesh): [list with geolayer i_feat where bbox intersects mesh]
         }

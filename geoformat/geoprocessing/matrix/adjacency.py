@@ -14,7 +14,15 @@ from geoformat.geoprocessing.connectors.operations import coordinates_to_bbox
 
 def create_adjacency_matrix(geolayer, mesh_size=None):
     """
-    Creating an adjacency matrix
+    Creating an adjacency matrix.
+
+    Return a dict with this structure :
+    {
+        "metadata": {
+            "type": "adjacency",
+        }
+        "matrix": {i_feat_foo:  set(i_feat_bar), i_feat_bar: set(i_feat_foo), i_feat_baz : set()}
+    }
 
     * GDAL/OGR dependencie :
         Intersects
