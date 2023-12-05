@@ -104,10 +104,10 @@ flowchart LR
     
     subgraph Geolayer
         direction LR
+        
         A --- B
         A --- C
         B --- MA
-        MA -.- MAT
         B --- MB
         
         subgraph Field
@@ -161,6 +161,7 @@ flowchart LR
         B --- MG
         C --- D
         
+        MA -.- MAT
         MCA -.- MCAT
         MCB -.- MCBT
         MG -.- MGT
