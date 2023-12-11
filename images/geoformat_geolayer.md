@@ -24,7 +24,7 @@ flowchart LR
     classDef wipStyle fill:transparent, stroke-dasharray: 5
 
     A[Geolayer]
-    B[metadata]
+    M[metadata]
     C[features]
     MA(name)
     MB[fields]
@@ -105,10 +105,10 @@ flowchart LR
     subgraph Geolayer
         direction LR
         
-        A --- B
+        A --- M
         A --- C
-        B --- MA
-        B --- MB
+        M --- MA
+        M --- MB
         
         subgraph Field
             MB --- MBA
@@ -125,13 +125,13 @@ flowchart LR
 
         end
         
-        B --- MC
+        M --- MC
         MC --- MCA
         MC --- MCB 
-        B --- MD
+        M --- MD
         MD --- MDA
         MD --- MDB
-        B --- ME
+        M --- ME
         ME --- MEA
         MEA --- MEAA
         MEAA --- MEAAA
@@ -147,7 +147,7 @@ flowchart LR
         MEBA --- MEBAE
         MEB --- MEBB
         MEBB --- MEBBA
-        B --- MF
+        M --- MF
         MF --- MFA
         MFA --- MFAA
         MFAA --- MFAAA
@@ -158,7 +158,7 @@ flowchart LR
         MFBA --- MFBAA
         MFB --- MFBB
         MFBB --- MFBBA
-        B --- MG
+        M --- MG
         C --- D
         
         MA -.- MAT
