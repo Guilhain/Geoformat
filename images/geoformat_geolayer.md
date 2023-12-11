@@ -23,7 +23,7 @@ flowchart LR
     classDef typStyle fill:transparent, stroke:transparent
     classDef wipStyle fill:transparent, stroke-dasharray: 5
 
-    A[Geolayer]
+    G[Geolayer]
     M[metadata]
     C[features]
     MA(name)
@@ -105,8 +105,8 @@ flowchart LR
     subgraph Geolayer
         direction LR
         
-        A --- M
-        A --- C
+        G --- M
+        G --- C
         M --- MA
         M --- MB
         
