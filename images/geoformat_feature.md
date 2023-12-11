@@ -14,34 +14,33 @@
   }
 }%%
 
-flowchart LR
+flowchart
+    classDef fixKeyStyle fill:#f7f7f7
     classDef keyStyle fill:transparent, stroke:transparent
     classDef typStyle fill:transparent, stroke:transparent
     classDef wipStyle fill:transparent, stroke-dasharray: 5
 
     D[Feature]
-    DA(Attributes)
-    DB(Geometry)
+    DA(<i>attributes</i>):::fixKeyStyle
+    DB(<i>geometry</i>):::fixKeyStyle
     DAA["<i>field_name</i> [str]"]:::keyStyle
-    DBA(type)
-    DBB(coordinates)
+    DBA(<i>type</i>):::fixKeyStyle
+    DBB(<i>coordinates</i>):::fixKeyStyle
     
     DAAT("[Union[all]]"):::typStyle
     DBAT("[str]"):::typStyle
-    DBBT("List[Union[float]]"):::typStyle
+    DBBT("List[Union[float x dim]]"):::typStyle
 
-    D --- DA
-    D --- DB
     
-        
-    DA --- DAA
-    DAA -.- DAAT
-
-    DB --- DBA
-    DB --- DBB
-    
-    DBA -.- DBAT
-    DBB -.- DBBT
-
+    subgraph Feature
+        D --- DA
+        D --- DB
+        DA --- DAA
+        DAA -.- DAAT
+        DB --- DBA
+        DB --- DBB
+        DBA -.- DBAT
+        DBB -.- DBBT
+    end
 
 ```
