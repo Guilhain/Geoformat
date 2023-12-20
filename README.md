@@ -2262,13 +2262,13 @@ The figure shows two branches:
 
 #### Geolayer metadata
 
-'metadata' key in geolayer root structure is used to inform the structure of the geolayer.
+`metadata` key in geolayer root structure is used to inform the structure of the geolayer.
 
 If geolayer contains attribute data "fields" key must be filled in.
 If geolayer contains geometries data "geometry_ref" key must be filled in.
 
 
-#### Field type
+##### Field type
 
 Each field in geolayer must be filed in "metadata" => "fields" structure.
 
@@ -2293,7 +2293,7 @@ Is informed :
         | 'DateTime'    | None     | None      | Optional |
         | 'Boolean'     | None     | None      | Optional |
 
-#### Geometry type
+##### Geometry type
 
 Each geometrie in geolayer must be filed in "metadata" => "geometry_ref" structure.
 
