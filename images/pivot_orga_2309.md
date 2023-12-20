@@ -18,7 +18,7 @@
 flowchart
     
     datageocore[Core Team]
-    datageoupdate[Update Team]
+    datageoupdate[Fast Data Team]
     pivot[(pivot)]
     infra[Infra Team]
     multinet[MultiNet R]
