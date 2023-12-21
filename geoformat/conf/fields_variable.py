@@ -106,24 +106,18 @@ recast_black_list = {
     "String": {"Date", "Time", "DateTime"},
     "StringList": {"Integer", "Real", "Binary", "Date", "Time", "DateTime", "Boolean"},
     "Date": {
-        "Integer",
-        "IntegerList",
-        "Real",
-        "RealList",
         "Binary",
         "Time",
         "DateTime",
     },
     "Time": {
-        "Integer",
-        "IntegerList",
-        "Real",
-        "RealList",
         "Binary",
         "Date",
         "DateTime",
     },
-    "DateTime": {"Integer", "IntegerList", "Real", "RealList", "Binary"},
+    "DateTime": {
+        "Binary"
+    },
     "Binary": {
         "Integer",
         "IntegerList",
