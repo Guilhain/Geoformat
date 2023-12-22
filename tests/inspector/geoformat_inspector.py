@@ -465,7 +465,9 @@ class GeoformatInspector:
                 error_list.append(check_name)
 
         if error_list:
-            error_merge = ", ".join(error_list)
+            error_list = [""] + error_list
+            error_merge = "\n\t- ".join(error_list)
+            print(error_list)
             raise Exception(f"Some check are false : {error_merge}")
 
         return True
