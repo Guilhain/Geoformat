@@ -2,11 +2,16 @@ import copy
 import datetime
 import sys
 
+import geoformat
 from geoformat.conf.error_messages import python_inferior_to_3_7_forbidden
 from geoformat.conf.fields_variable import (
     geoformat_field_type_to_python_type,
     recast_black_list,
     none_value_pattern
+)
+from geoformat.conversion.datetime_conversion import (
+    date_to_int,
+    time_to_int
 )
 from geoformat.conf.format_data import (
     value_to_iterable_value,
@@ -140,6 +145,13 @@ def recast_field_value(
                         # recast bytes to hexadecimal string
                         field_value = field_value.hex()
                     # recast date, time datetime value
+                    elif python_type in {float, int} and field_value_type in {datetime.date, datetime.time, datetime.datetime}:
+                        if field_value_type == datetime.date:
+                            field_value = python_type(date_to_int(date_value=field_value))
+                        elif field_value_type == datetime.time:
+                            field_value = python_type(time_to_int(time_value=field_value))
+                        else: # datetime
+                            field_value = python_type(field_value.timestamp())
                     elif python_type in {datetime.date, datetime.time,
                                                          datetime.datetime} and field_value_type is str:
                         if sys.version_info >= (3, 7):
