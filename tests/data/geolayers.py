@@ -121022,13 +121022,21 @@ geolayer_btc_price_sample = {
     "features": {
         0: {
             "attributes": {
+                "DATE": datetime.date(2011, 2, 9),
+                "DAYS": 769,
+                "TIMESTAMP": 1297206000,
+                "USD_PRICE_CLOSE": 0,
+            }
+        },
+        1: {
+            "attributes": {
                 "DATE": datetime.date(2022, 4, 27),
                 "DAYS": 4865,
                 "TIMESTAMP": 1651010400,
                 "USD_PRICE_CLOSE": 39252.04,
             }
         },
-        1: {
+        2: {
             "attributes": {
                 "DATE": datetime.date(2022, 4, 28),
                 "DAYS": 4866,
@@ -121036,7 +121044,7 @@ geolayer_btc_price_sample = {
                 "USD_PRICE_CLOSE": 39749.75,
             }
         },
-        2: {
+        3: {
             "attributes": {
                 "DATE": datetime.date(2022, 4, 29),
                 "DAYS": 4867,
@@ -121044,7 +121052,7 @@ geolayer_btc_price_sample = {
                 "USD_PRICE_CLOSE": 38594.22,
             }
         },
-        3: {
+        4: {
             "attributes": {
                 "DATE": datetime.date(2022, 4, 30),
                 "DAYS": 4868,
@@ -121052,7 +121060,7 @@ geolayer_btc_price_sample = {
                 "USD_PRICE_CLOSE": 37650.13,
             }
         },
-        4: {
+        5: {
             "attributes": {
                 "DATE": datetime.date(2022, 5, 1),
                 "DAYS": 4869,
@@ -121060,7 +121068,7 @@ geolayer_btc_price_sample = {
                 "USD_PRICE_CLOSE": 38480.53,
             }
         },
-        5: {
+        6: {
             "attributes": {
                 "DATE": datetime.date(2022, 5, 2),
                 "DAYS": 4870,
@@ -121068,7 +121076,7 @@ geolayer_btc_price_sample = {
                 "USD_PRICE_CLOSE": 38513.01,
             }
         },
-        6: {
+        7: {
             "attributes": {
                 "DATE": datetime.date(2022, 5, 3),
                 "DAYS": 4871,
@@ -121076,7 +121084,7 @@ geolayer_btc_price_sample = {
                 "USD_PRICE_CLOSE": 37725.38,
             }
         },
-        7: {
+        8: {
             "attributes": {
                 "DATE": datetime.date(2022, 5, 4),
                 "DAYS": 4872,
@@ -121084,7 +121092,7 @@ geolayer_btc_price_sample = {
                 "USD_PRICE_CLOSE": 39680.21,
             }
         },
-        8: {
+        9: {
             "attributes": {
                 "DATE": datetime.date(2022, 5, 5),
                 "DAYS": 4873,
@@ -121092,7 +121100,7 @@ geolayer_btc_price_sample = {
                 "USD_PRICE_CLOSE": 36546.86,
             }
         },
-        9: {
+        10: {
             "attributes": {
                 "DATE": datetime.date(2022, 5, 6),
                 "DAYS": 4874,
@@ -121100,7 +121108,7 @@ geolayer_btc_price_sample = {
                 "USD_PRICE_CLOSE": 36009.89,
             }
         },
-        10: {
+        11: {
             "attributes": {
                 "DATE": datetime.date(2022, 5, 7),
                 "DAYS": 4875,
@@ -121108,7 +121116,7 @@ geolayer_btc_price_sample = {
                 "USD_PRICE_CLOSE": 35469.21,
             }
         },
-        11: {
+        12: {
             "attributes": {
                 "DATE": datetime.date(2022, 5, 8),
                 "DAYS": 4876,
@@ -121116,7 +121124,7 @@ geolayer_btc_price_sample = {
                 "USD_PRICE_CLOSE": 34033.77,
             }
         },
-        12: {
+        13: {
             "attributes": {
                 "DATE": datetime.date(2022, 5, 9),
                 "DAYS": 4877,
@@ -121124,7 +121132,7 @@ geolayer_btc_price_sample = {
                 "USD_PRICE_CLOSE": 30076.9,
             }
         },
-        13: {
+        14: {
             "attributes": {
                 "DATE": datetime.date(2022, 5, 10),
                 "DAYS": 4878,
@@ -121132,7 +121140,7 @@ geolayer_btc_price_sample = {
                 "USD_PRICE_CLOSE": 31013.12,
             }
         },
-        14: {
+        15: {
             "attributes": {
                 "DATE": datetime.date(2022, 5, 11),
                 "DAYS": 4879,
@@ -121140,7 +121148,7 @@ geolayer_btc_price_sample = {
                 "USD_PRICE_CLOSE": 28590.66,
             }
         },
-        15: {
+        16: {
             "attributes": {
                 "DATE": datetime.date(2022, 5, 12),
                 "DAYS": 4880,
@@ -121148,7 +121156,7 @@ geolayer_btc_price_sample = {
                 "USD_PRICE_CLOSE": 28915.72,
             }
         },
-        16: {
+        17: {
             "attributes": {
                 "DATE": datetime.date(2022, 5, 13),
                 "DAYS": 4881,
@@ -121156,7 +121164,7 @@ geolayer_btc_price_sample = {
                 "USD_PRICE_CLOSE": 29244.83,
             }
         },
-        17: {
+        18: {
             "attributes": {
                 "DATE": datetime.date(2022, 5, 14),
                 "DAYS": 4882,
@@ -121164,7 +121172,7 @@ geolayer_btc_price_sample = {
                 "USD_PRICE_CLOSE": 30050.31,
             }
         },
-        18: {
+        19: {
             "attributes": {
                 "DATE": datetime.date(2022, 5, 15),
                 "DAYS": 4883,
@@ -121172,7 +121180,7 @@ geolayer_btc_price_sample = {
                 "USD_PRICE_CLOSE": 31296.11,
             }
         },
-        19: {
+        20: {
             "attributes": {
                 "DATE": datetime.date(2022, 5, 16),
                 "DAYS": 4884,
@@ -121180,7 +121188,7 @@ geolayer_btc_price_sample = {
                 "USD_PRICE_CLOSE": 29838.5,
             }
         },
-        20: {
+        21: {
             "attributes": {
                 "DATE": datetime.date(2022, 5, 17),
                 "DAYS": 4885,
@@ -121188,7 +121196,7 @@ geolayer_btc_price_sample = {
                 "USD_PRICE_CLOSE": 30415.91,
             }
         },
-        21: {
+        22: {
             "attributes": {
                 "DATE": datetime.date(2022, 5, 18),
                 "DAYS": 4886,
@@ -121196,7 +121204,7 @@ geolayer_btc_price_sample = {
                 "USD_PRICE_CLOSE": None,
             }
         },
-        22: {
+        23: {
             "attributes": {
                 "DATE": datetime.date(2022, 5, 19),
                 "DAYS": 4887,
