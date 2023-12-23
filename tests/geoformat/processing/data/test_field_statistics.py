@@ -1,6 +1,9 @@
 from geoformat.processing.data.field_statistics import field_statistics
 from tests.utils.tests_utils import test_function
-from tests.data.geolayers import geolayer_fr_dept_population
+from tests.data.geolayers import (
+    geolayer_fr_dept_population,
+    geolayer_btc_price_sample,
+)
 
 field_statistics_parameters = {
     0: {
@@ -171,6 +174,12 @@ field_statistics_parameters = {
         "bessel_correction": True,
         "return_value": {('POPULATION', 'AREA'): {'WEIGHTED_MEAN': 622009.6380951514, 'COVARIANCE': -293045606.6781337}, 'POPULATION': {'COUNT': 96, 'SUM': 64638088, 'RANGE': 2527760, 'MIN': 76601, 'MEAN': 673313.4166666665, 'MAX': 2604361, 'STD': 515274.66505417065, 'FIRST': 191091, 'LAST': 2187526, 'VARIANCE': 265507980446.68777}}
     },
+    29: {
+        "geolayer": geolayer_btc_price_sample,
+        "statistic_field": [["USD_PRICE_CLOSE", "MEAN"]],
+        "bessel_correction": True,
+        "return_value": {"USD_PRICE_CLOSE": {'MEAN': 32779.41181818183}},
+    }
 }
 
 def test_all():

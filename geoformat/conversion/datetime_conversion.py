@@ -85,3 +85,32 @@ def time_to_int(time_value):
         + time_value.second * 1e6
         + time_value.microsecond
     )
+
+def int_to_date(int_value, epoch=datetime.date(1970, 1, 1)):
+    """
+    Convert an integer representing the number of days since a specified epoch to a date object.
+
+    Parameters:
+    int_value (int): The number of days since the epoch.
+    epoch (datetime.date, optional): The epoch (start date) from which the days are counted.
+        Default is 1970-01-01.
+
+    Returns:
+    datetime.date: The date corresponding to the given number of days since the epoch.
+    """
+    return epoch + datetime.timedelta(days=int_value)
+
+def int_to_time(int_value):
+    """
+    Convert an integer representing time in microseconds since midnight to a time object.
+
+    Parameters:
+    int_value (int): The number of microseconds since midnight.
+
+    Returns:
+    datetime.time: The time object represented by the given number of microseconds since midnight.
+    """
+    seconds, int_value = divmod(int_value, 1e6)
+    hours, seconds = divmod(seconds, 3600)
+    minutes, seconds = divmod(seconds, 60)
+    return datetime.time(int(hours), int(minutes), int(seconds), int(int_value))
