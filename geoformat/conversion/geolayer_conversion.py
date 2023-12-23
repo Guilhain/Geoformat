@@ -1,5 +1,6 @@
 import copy
 
+import geoformat
 from geoformat.conf.format_data import value_to_iterable_value
 from geoformat.conversion.feature_conversion import (
     feature_filter
@@ -38,18 +39,21 @@ def multi_geometry_to_single_geometry_geolayer(geolayer):
         geometry = feature['geometry']
         if geometry:
             for new_geometry in multi_geometry_to_single_geometry(geometry):
-                new_feature = {'attributes': feature['attributes'],
-                               'geometry': new_geometry}
+                new_feature = {}
+                if feature_attributes := feature.get("attributes"):
+                    new_feature["attributes"] = feature_attributes
+
+                new_feature['geometry'] = new_geometry
                 # update geolayer metadata geometry type
                 geolayer_out['metadata']['geometry_ref']['type'].update(set([new_geometry['type']]))
 
-            # if feature is serialized
-            if 'feature_serialize' in geolayer['metadata']:
-                if geolayer['metadata']['feature_serialize']:
-                    new_feature = feature_serialize(feature=new_feature)
+                # if feature is serialized
+                if 'feature_serialize' in geolayer['metadata']:
+                    if geolayer['metadata']['feature_serialize']:
+                        new_feature = feature_serialize(feature=new_feature)
 
-            geolayer_out['features'][new_i_feat] = new_feature
-            new_i_feat += 1
+                geolayer_out['features'][new_i_feat] = new_feature
+                new_i_feat += 1
 
     return geolayer_out
 
@@ -116,12 +120,19 @@ def create_geolayer_from_i_feat_list(
     i_feat_list = value_to_iterable_value(value=i_feat_list, output_iterable_type=list)
 
     new_geolayer_metadata = dict(geolayer['metadata'])
-    if 'index' in new_geolayer_metadata:
-        del new_geolayer_metadata['index']
 
      # rename geolayer
     if output_geolayer_name:
         new_geolayer_metadata['name'] = output_geolayer_name
+
+    if field_name_filter:
+        new_geolayer_metadata = geoformat.drop_field_that_not_exists_in_metadata(
+            metadata=new_geolayer_metadata,
+            not_deleting_field_name_or_field_name_list=field_name_filter)
+
+    if 'index' in new_geolayer_metadata:
+        del new_geolayer_metadata['index']
+
 
     if geometry_type_filter:
         # erase geometry type in geometry ref
@@ -132,8 +143,8 @@ def create_geolayer_from_i_feat_list(
         'metadata': new_geolayer_metadata
     }
 
-    if serialize:
-        geolayer['metadata']['feature_serialize'] = True
+    if serialize is True:
+        new_geolayer['metadata']['feature_serialize'] = True
 
     new_geolayer['features'] = {}
     for i, i_feat in enumerate(i_feat_list):
