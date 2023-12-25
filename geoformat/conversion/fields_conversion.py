@@ -14,7 +14,8 @@ from geoformat.conversion.datetime_conversion import (
     time_to_int,
     datetime_to_timestamp,
     int_to_date,
-    int_to_time
+    int_to_time,
+    timestamp_to_datetime
 
 )
 from geoformat.conf.format_data import (
@@ -181,6 +182,14 @@ def recast_field_value(
                             field_value = python_type.fromisoformat(field_value)
                         else:
                             raise Exception(python_inferior_to_3_7_forbidden)
+                    elif python_type in {datetime.date, datetime.time,
+                                                         datetime.datetime} and field_value_type in {int, float}:
+                        if python_type is datetime.date:
+                            field_value = int_to_date(int_value=field_value, epoch=epoch.date())
+                        elif python_type is datetime.time:
+                            field_value = int_to_time(int_value=field_value)
+                        else:  # datetime
+                            field_value = timestamp_to_datetime(timestamp=field_value, epoch=epoch)
                     elif python_type is datetime.date and field_value_type is datetime.datetime:
                         field_value = field_value.date()
                     elif python_type is datetime.time and field_value_type is datetime.datetime:

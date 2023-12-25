@@ -6,6 +6,7 @@ from tests.data.geolayers import (
     geolayer_attributes_only_boolean_false,
     geolayer_fields_with_bytes_values,
     geolayer_fields_with_bytes_values_forced,
+    geolayer_int_or_float_to_datetime,
 )
 
 from tests.data.fields_metadata import (
@@ -868,7 +869,7 @@ recast_field_value_parameters = {
         "resize_value_precision": None,
         "none_value_pattern": {None, "null"},
         "epoch": datetime.datetime(2009, 1, 3),
-        "return_value": 40930000999,
+        "return_value": 40930000999.0,
     },
     32: {
         "field_value": time_value,
@@ -878,6 +879,96 @@ recast_field_value_parameters = {
         "none_value_pattern": {None, "null"},
         "epoch": datetime.datetime(2009, 1, 3),
         "return_value": [40930000999.0],
+    },
+    33: {
+        "field_value": 18352,
+        "recast_value_to_python_type": datetime.date,
+        "resize_value_width": None,
+        "resize_value_precision": None,
+        "none_value_pattern": {None, "null"},
+        "epoch": datetime.datetime(1970, 1, 1),
+        "return_value": date_value,
+    },
+    34: {
+        "field_value": 18352.0,
+        "recast_value_to_python_type": datetime.date,
+        "resize_value_width": None,
+        "resize_value_precision": None,
+        "none_value_pattern": {None, "null"},
+        "epoch": datetime.datetime(1970, 1, 1),
+        "return_value": date_value,
+    },
+    35: {
+        "field_value": 4105,
+        "recast_value_to_python_type": datetime.date,
+        "resize_value_width": None,
+        "resize_value_precision": None,
+        "none_value_pattern": {None, "null"},
+        "epoch": datetime.datetime(2009, 1, 3),
+        "return_value": date_value,
+    },
+    36: {
+        "field_value": 4105.0,
+        "recast_value_to_python_type": datetime.date,
+        "resize_value_width": None,
+        "resize_value_precision": None,
+        "none_value_pattern": {None, "null"},
+        "epoch": datetime.datetime(2009, 1, 3),
+        "return_value": date_value,
+    },
+    37: {
+        "field_value": 354705730,
+        "recast_value_to_python_type": datetime.datetime,
+        "resize_value_width": None,
+        "resize_value_precision": None,
+        "none_value_pattern": {None, "null"},
+        "epoch": datetime.datetime(2009, 1, 3),
+        "return_value": datetime.datetime.fromisoformat("2020-03-31 09:22:10+00:00"),
+    },
+    38: {
+        "field_value": 354705730.000999,
+        "recast_value_to_python_type": datetime.datetime,
+        "resize_value_width": None,
+        "resize_value_precision": None,
+        "none_value_pattern": {None, "null"},
+        "epoch": datetime.datetime(2009, 1, 3),
+        "return_value": date_time_value.astimezone(),
+    },
+    39: {
+        "field_value": 1585646530,
+        "recast_value_to_python_type": datetime.datetime,
+        "resize_value_width": None,
+        "resize_value_precision": None,
+        "none_value_pattern": {None, "null"},
+        "epoch": datetime.datetime(1970, 1, 1),
+        "return_value": datetime.datetime.fromisoformat("2020-03-31 09:22:10+00:00"),
+    },
+    40: {
+        "field_value": 1585646530.000999,
+        "recast_value_to_python_type": datetime.datetime,
+        "resize_value_width": None,
+        "resize_value_precision": None,
+        "none_value_pattern": {None, "null"},
+        "epoch": datetime.datetime(1970, 1, 1),
+        "return_value": date_time_value.astimezone(),
+    },
+    41: {
+        "field_value": 40930000999.0,
+        "recast_value_to_python_type": datetime.time,
+        "resize_value_width": None,
+        "resize_value_precision": None,
+        "none_value_pattern": {None, "null"},
+        "epoch": datetime.datetime(2009, 1, 3),
+        "return_value": time_value,
+    },
+    42: {
+        "field_value": 40930000999,
+        "recast_value_to_python_type": datetime.time,
+        "resize_value_width": None,
+        "resize_value_precision": None,
+        "none_value_pattern": {None, "null"},
+        "epoch": datetime.datetime(2009, 1, 3),
+        "return_value": time_value,
     },
 }
 
@@ -4758,6 +4849,676 @@ recast_field_parameters = {
                         ),
                         "field_binary": b"\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00",
                         "field_boolean": True,
+                    }
+                }
+            },
+        },
+    },
+    71: {
+        "geolayer_to_recast": geolayer_int_or_float_to_datetime,
+        "field_name_to_recast": "int_to_date",
+        "recast_to_geoformat_type": "Date",
+        "rename_to": None,
+        "resize_width": 10,
+        "resize_precision": 2,
+        "reindex": None,
+        "epoch": datetime.datetime(1970, 1, 1),
+        "return_value": {
+            "metadata": {
+                "name": "int_and_float_to_datetime",
+                "fields": {
+                    "int_to_date": {"type": "Date", "index": 0},
+                    "int_to_date_2009": {"type": "Integer", "index": 1},
+                    "float_to_date": {
+                        "type": "Real",
+                        "width": 5,
+                        "precision": 0,
+                        "index": 2,
+                    },
+                    "float_to_date_2009": {
+                        "type": "Real",
+                        "width": 4,
+                        "precision": 0,
+                        "index": 3,
+                    },
+                    "int_to_time": {"type": "Integer", "index": 4},
+                    "float_to_time": {
+                        "type": "Real",
+                        "width": 11,
+                        "precision": 0,
+                        "index": 5,
+                    },
+                    "int_to_datetime": {"type": "Integer", "index": 6},
+                    "float_to_datetime": {
+                        "type": "Real",
+                        "width": 16,
+                        "precision": 6,
+                        "index": 7,
+                    },
+                    "int_to_datetime_2009": {"type": "Integer", "index": 8},
+                    "float_to_datetime_2009": {
+                        "type": "Real",
+                        "width": 15,
+                        "precision": 6,
+                        "index": 9,
+                    },
+                },
+            },
+            "features": {
+                0: {
+                    "attributes": {
+                        "int_to_date": datetime.date(2020, 3, 31),
+                        "int_to_date_2009": 4105,
+                        "float_to_date": 18352.0,
+                        "float_to_date_2009": 4105.0,
+                        "int_to_time": 40930000999,
+                        "float_to_time": 40930000999.0,
+                        "int_to_datetime": 1585646530,
+                        "float_to_datetime": 1585646530.000999,
+                        "int_to_datetime_2009": 354705730,
+                        "float_to_datetime_2009": 354705730.000999,
+                    }
+                }
+            },
+        },
+    },
+    72: {
+        "geolayer_to_recast": geolayer_int_or_float_to_datetime,
+        "field_name_to_recast": "int_to_date_2009",
+        "recast_to_geoformat_type": "Date",
+        "rename_to": None,
+        "resize_width": 10,
+        "resize_precision": 2,
+        "reindex": None,
+        "epoch": datetime.datetime(2009, 1, 3),
+        "return_value": {
+            "metadata": {
+                "name": "int_and_float_to_datetime",
+                "fields": {
+                    "int_to_date": {"type": "Integer", "index": 0},
+                    "int_to_date_2009": {"type": "Date", "index": 1},
+                    "float_to_date": {
+                        "type": "Real",
+                        "width": 5,
+                        "precision": 0,
+                        "index": 2,
+                    },
+                    "float_to_date_2009": {
+                        "type": "Real",
+                        "width": 4,
+                        "precision": 0,
+                        "index": 3,
+                    },
+                    "int_to_time": {"type": "Integer", "index": 4},
+                    "float_to_time": {
+                        "type": "Real",
+                        "width": 11,
+                        "precision": 0,
+                        "index": 5,
+                    },
+                    "int_to_datetime": {"type": "Integer", "index": 6},
+                    "float_to_datetime": {
+                        "type": "Real",
+                        "width": 16,
+                        "precision": 6,
+                        "index": 7,
+                    },
+                    "int_to_datetime_2009": {"type": "Integer", "index": 8},
+                    "float_to_datetime_2009": {
+                        "type": "Real",
+                        "width": 15,
+                        "precision": 6,
+                        "index": 9,
+                    },
+                },
+            },
+            "features": {
+                0: {
+                    "attributes": {
+                        "int_to_date": 18352,
+                        "int_to_date_2009": datetime.date(2020, 3, 31),
+                        "float_to_date": 18352.0,
+                        "float_to_date_2009": 4105.0,
+                        "int_to_time": 40930000999,
+                        "float_to_time": 40930000999.0,
+                        "int_to_datetime": 1585646530,
+                        "float_to_datetime": 1585646530.000999,
+                        "int_to_datetime_2009": 354705730,
+                        "float_to_datetime_2009": 354705730.000999,
+                    }
+                }
+            },
+        },
+    },
+    73: {
+        "geolayer_to_recast": geolayer_int_or_float_to_datetime,
+        "field_name_to_recast": "float_to_date",
+        "recast_to_geoformat_type": "Date",
+        "rename_to": None,
+        "resize_width": 10,
+        "resize_precision": 2,
+        "reindex": None,
+        "epoch": datetime.datetime(1970, 1, 1),
+        "return_value": {
+            "metadata": {
+                "name": "int_and_float_to_datetime",
+                "fields": {
+                    "int_to_date": {"type": "Integer", "index": 0},
+                    "int_to_date_2009": {"type": "Integer", "index": 1},
+                    "float_to_date": {
+                        "type": "Date",
+                        "index": 2,
+                    },
+                    "float_to_date_2009": {
+                        "type": "Real",
+                        "width": 4,
+                        "precision": 0,
+                        "index": 3,
+                    },
+                    "int_to_time": {"type": "Integer", "index": 4},
+                    "float_to_time": {
+                        "type": "Real",
+                        "width": 11,
+                        "precision": 0,
+                        "index": 5,
+                    },
+                    "int_to_datetime": {"type": "Integer", "index": 6},
+                    "float_to_datetime": {
+                        "type": "Real",
+                        "width": 16,
+                        "precision": 6,
+                        "index": 7,
+                    },
+                    "int_to_datetime_2009": {"type": "Integer", "index": 8},
+                    "float_to_datetime_2009": {
+                        "type": "Real",
+                        "width": 15,
+                        "precision": 6,
+                        "index": 9,
+                    },
+                },
+            },
+            "features": {
+                0: {
+                    "attributes": {
+                        "int_to_date": 18352,
+                        "int_to_date_2009": 4105,
+                        "float_to_date": datetime.date(2020, 3, 31),
+                        "float_to_date_2009": 4105.0,
+                        "int_to_time": 40930000999,
+                        "float_to_time": 40930000999.0,
+                        "int_to_datetime": 1585646530,
+                        "float_to_datetime": 1585646530.000999,
+                        "int_to_datetime_2009": 354705730,
+                        "float_to_datetime_2009": 354705730.000999,
+                    }
+                }
+            },
+        },
+    },
+    74: {
+        "geolayer_to_recast": geolayer_int_or_float_to_datetime,
+        "field_name_to_recast": "float_to_date_2009",
+        "recast_to_geoformat_type": "Date",
+        "rename_to": None,
+        "resize_width": 10,
+        "resize_precision": 2,
+        "reindex": None,
+        "epoch": datetime.datetime(2009, 1, 3),
+        "return_value": {
+            "metadata": {
+                "name": "int_and_float_to_datetime",
+                "fields": {
+                    "int_to_date": {"type": "Integer", "index": 0},
+                    "int_to_date_2009": {"type": "Integer", "index": 1},
+                    "float_to_date": {
+                        "type": "Real",
+                        "width": 5,
+                        "precision": 0,
+                        "index": 2,
+                    },
+                    "float_to_date_2009": {
+                        "type": "Date",
+                        "index": 3,
+                    },
+                    "int_to_time": {"type": "Integer", "index": 4},
+                    "float_to_time": {
+                        "type": "Real",
+                        "width": 11,
+                        "precision": 0,
+                        "index": 5,
+                    },
+                    "int_to_datetime": {"type": "Integer", "index": 6},
+                    "float_to_datetime": {
+                        "type": "Real",
+                        "width": 16,
+                        "precision": 6,
+                        "index": 7,
+                    },
+                    "int_to_datetime_2009": {"type": "Integer", "index": 8},
+                    "float_to_datetime_2009": {
+                        "type": "Real",
+                        "width": 15,
+                        "precision": 6,
+                        "index": 9,
+                    },
+                },
+            },
+            "features": {
+                0: {
+                    "attributes": {
+                        "int_to_date": 18352,
+                        "int_to_date_2009": 4105,
+                        "float_to_date": 18352.0,
+                        "float_to_date_2009": datetime.date(2020, 3, 31),
+                        "int_to_time": 40930000999,
+                        "float_to_time": 40930000999.0,
+                        "int_to_datetime": 1585646530,
+                        "float_to_datetime": 1585646530.000999,
+                        "int_to_datetime_2009": 354705730,
+                        "float_to_datetime_2009": 354705730.000999,
+                    }
+                }
+            },
+        },
+    },
+    75: {
+        "geolayer_to_recast": geolayer_int_or_float_to_datetime,
+        "field_name_to_recast": "int_to_time",
+        "recast_to_geoformat_type": "Time",
+        "rename_to": None,
+        "resize_width": 10,
+        "resize_precision": 2,
+        "reindex": None,
+        "epoch": datetime.datetime(1970, 1, 1),
+        "return_value": {
+            "metadata": {
+                "name": "int_and_float_to_datetime",
+                "fields": {
+                    "int_to_date": {"type": "Integer", "index": 0},
+                    "int_to_date_2009": {"type": "Integer", "index": 1},
+                    "float_to_date": {
+                        "type": "Real",
+                        "width": 5,
+                        "precision": 0,
+                        "index": 2,
+                    },
+                    "float_to_date_2009": {
+                        "type": "Real",
+                        "width": 4,
+                        "precision": 0,
+                        "index": 3,
+                    },
+                    "int_to_time": {"type": "Time", "index": 4},
+                    "float_to_time": {
+                        "type": "Real",
+                        "width": 11,
+                        "precision": 0,
+                        "index": 5,
+                    },
+                    "int_to_datetime": {"type": "Integer", "index": 6},
+                    "float_to_datetime": {
+                        "type": "Real",
+                        "width": 16,
+                        "precision": 6,
+                        "index": 7,
+                    },
+                    "int_to_datetime_2009": {"type": "Integer", "index": 8},
+                    "float_to_datetime_2009": {
+                        "type": "Real",
+                        "width": 15,
+                        "precision": 6,
+                        "index": 9,
+                    },
+                },
+            },
+            "features": {
+                0: {
+                    "attributes": {
+                        "int_to_date": 18352,
+                        "int_to_date_2009": 4105,
+                        "float_to_date": 18352.0,
+                        "float_to_date_2009": 4105.0,
+                        "int_to_time": datetime.time(11, 22, 10, 999),
+                        "float_to_time": 40930000999.0,
+                        "int_to_datetime": 1585646530,
+                        "float_to_datetime": 1585646530.000999,
+                        "int_to_datetime_2009": 354705730,
+                        "float_to_datetime_2009": 354705730.000999,
+                    }
+                }
+            },
+        },
+    },
+    76: {
+        "geolayer_to_recast": geolayer_int_or_float_to_datetime,
+        "field_name_to_recast": "float_to_time",
+        "recast_to_geoformat_type": "Time",
+        "rename_to": None,
+        "resize_width": 10,
+        "resize_precision": 2,
+        "reindex": None,
+        "epoch": datetime.datetime(2009, 1, 3),
+        "return_value": {
+            "metadata": {
+                "name": "int_and_float_to_datetime",
+                "fields": {
+                    "int_to_date": {"type": "Integer", "index": 0},
+                    "int_to_date_2009": {"type": "Integer", "index": 1},
+                    "float_to_date": {
+                        "type": "Real",
+                        "width": 5,
+                        "precision": 0,
+                        "index": 2,
+                    },
+                    "float_to_date_2009": {
+                        "type": "Real",
+                        "width": 4,
+                        "precision": 0,
+                        "index": 3,
+                    },
+                    "int_to_time": {"type": "Integer", "index": 4},
+                    "float_to_time": {
+                        "type": "Time",
+                        "index": 5,
+                    },
+                    "int_to_datetime": {"type": "Integer", "index": 6},
+                    "float_to_datetime": {
+                        "type": "Real",
+                        "width": 16,
+                        "precision": 6,
+                        "index": 7,
+                    },
+                    "int_to_datetime_2009": {"type": "Integer", "index": 8},
+                    "float_to_datetime_2009": {
+                        "type": "Real",
+                        "width": 15,
+                        "precision": 6,
+                        "index": 9,
+                    },
+                },
+            },
+            "features": {
+                0: {
+                    "attributes": {
+                        "int_to_date": 18352,
+                        "int_to_date_2009": 4105,
+                        "float_to_date": 18352.0,
+                        "float_to_date_2009": 4105.0,
+                        "int_to_time": 40930000999,
+                        "float_to_time": datetime.time(11, 22, 10, 999),
+                        "int_to_datetime": 1585646530,
+                        "float_to_datetime": 1585646530.000999,
+                        "int_to_datetime_2009": 354705730,
+                        "float_to_datetime_2009": 354705730.000999,
+                    }
+                }
+            },
+        },
+    },
+    77: {
+        "geolayer_to_recast": geolayer_int_or_float_to_datetime,
+        "field_name_to_recast": "int_to_datetime",
+        "recast_to_geoformat_type": "DateTime",
+        "rename_to": None,
+        "resize_width": 10,
+        "resize_precision": 2,
+        "reindex": None,
+        "epoch": datetime.datetime(1970, 1, 1),
+        "return_value": {
+            "metadata": {
+                "name": "int_and_float_to_datetime",
+                "fields": {
+                    "int_to_date": {"type": "Integer", "index": 0},
+                    "int_to_date_2009": {"type": "Integer", "index": 1},
+                    "float_to_date": {
+                        "type": "Real",
+                        "width": 5,
+                        "precision": 0,
+                        "index": 2,
+                    },
+                    "float_to_date_2009": {
+                        "type": "Real",
+                        "width": 4,
+                        "precision": 0,
+                        "index": 3,
+                    },
+                    "int_to_time": {"type": "Integer", "index": 4},
+                    "float_to_time": {
+                        "type": "Real",
+                        "width": 11,
+                        "precision": 0,
+                        "index": 5,
+                    },
+                    "int_to_datetime": {"type": "DateTime", "index": 6},
+                    "float_to_datetime": {
+                        "type": "Real",
+                        "width": 16,
+                        "precision": 6,
+                        "index": 7,
+                    },
+                    "int_to_datetime_2009": {"type": "Integer", "index": 8},
+                    "float_to_datetime_2009": {
+                        "type": "Real",
+                        "width": 15,
+                        "precision": 6,
+                        "index": 9,
+                    },
+                },
+            },
+            "features": {
+                0: {
+                    "attributes": {
+                        "int_to_date": 18352,
+                        "int_to_date_2009": 4105,
+                        "float_to_date": 18352.0,
+                        "float_to_date_2009": 4105.0,
+                        "int_to_time": 40930000999,
+                        "float_to_time": 40930000999.0,
+                        "int_to_datetime": datetime.datetime(2020, 3, 31, 9, 22, 10, tzinfo=datetime.timezone.utc),
+                        "float_to_datetime": 1585646530.000999,
+                        "int_to_datetime_2009": 354705730,
+                        "float_to_datetime_2009": 354705730.000999,
+                    }
+                }
+            },
+        },
+    },
+    78: {
+        "geolayer_to_recast": geolayer_int_or_float_to_datetime,
+        "field_name_to_recast": "float_to_datetime",
+        "recast_to_geoformat_type": "DateTime",
+        "rename_to": None,
+        "resize_width": 10,
+        "resize_precision": 2,
+        "reindex": None,
+        "epoch": datetime.datetime(1970, 1, 1),
+        "return_value": {
+            "metadata": {
+                "name": "int_and_float_to_datetime",
+                "fields": {
+                    "int_to_date": {"type": "Integer", "index": 0},
+                    "int_to_date_2009": {"type": "Integer", "index": 1},
+                    "float_to_date": {
+                        "type": "Real",
+                        "width": 5,
+                        "precision": 0,
+                        "index": 2,
+                    },
+                    "float_to_date_2009": {
+                        "type": "Real",
+                        "width": 4,
+                        "precision": 0,
+                        "index": 3,
+                    },
+                    "int_to_time": {"type": "Integer", "index": 4},
+                    "float_to_time": {
+                        "type": "Real",
+                        "width": 11,
+                        "precision": 0,
+                        "index": 5,
+                    },
+                    "int_to_datetime": {"type": "Integer", "index": 6},
+                    "float_to_datetime": {
+                        "type": "DateTime",
+                        "index": 7,
+                    },
+                    "int_to_datetime_2009": {"type": "Integer", "index": 8},
+                    "float_to_datetime_2009": {
+                        "type": "Real",
+                        "width": 15,
+                        "precision": 6,
+                        "index": 9,
+                    },
+                },
+            },
+            "features": {
+                0: {
+                    "attributes": {
+                        "int_to_date": 18352,
+                        "int_to_date_2009": 4105,
+                        "float_to_date": 18352.0,
+                        "float_to_date_2009": 4105.0,
+                        "int_to_time": 40930000999,
+                        "float_to_time": 40930000999.0,
+                        "int_to_datetime": 1585646530,
+                        "float_to_datetime": date_time_value.astimezone(),
+                        "int_to_datetime_2009": 354705730,
+                        "float_to_datetime_2009": 354705730.000999,
+                    }
+                }
+            },
+        },
+    },
+    80: {
+        "geolayer_to_recast": geolayer_int_or_float_to_datetime,
+        "field_name_to_recast": "int_to_datetime_2009",
+        "recast_to_geoformat_type": "DateTime",
+        "rename_to": None,
+        "resize_width": 10,
+        "resize_precision": 2,
+        "reindex": None,
+        "epoch": datetime.datetime(2009, 1, 3),
+        "return_value": {
+            "metadata": {
+                "name": "int_and_float_to_datetime",
+                "fields": {
+                    "int_to_date": {"type": "Integer", "index": 0},
+                    "int_to_date_2009": {"type": "Integer", "index": 1},
+                    "float_to_date": {
+                        "type": "Real",
+                        "width": 5,
+                        "precision": 0,
+                        "index": 2,
+                    },
+                    "float_to_date_2009": {
+                        "type": "Real",
+                        "width": 4,
+                        "precision": 0,
+                        "index": 3,
+                    },
+                    "int_to_time": {"type": "Integer", "index": 4},
+                    "float_to_time": {
+                        "type": "Real",
+                        "width": 11,
+                        "precision": 0,
+                        "index": 5,
+                    },
+                    "int_to_datetime": {"type": "Integer", "index": 6},
+                    "float_to_datetime": {
+                        "type": "Real",
+                        "width": 16,
+                        "precision": 6,
+                        "index": 7,
+                    },
+                    "int_to_datetime_2009": {"type": "DateTime", "index": 8},
+                    "float_to_datetime_2009": {
+                        "type": "Real",
+                        "width": 15,
+                        "precision": 6,
+                        "index": 9,
+                    },
+                },
+            },
+            "features": {
+                0: {
+                    "attributes": {
+                        "int_to_date": 18352,
+                        "int_to_date_2009": 4105,
+                        "float_to_date": 18352.0,
+                        "float_to_date_2009": 4105.0,
+                        "int_to_time": 40930000999,
+                        "float_to_time": 40930000999.0,
+                        "int_to_datetime": 1585646530,
+                        "float_to_datetime": 1585646530.000999,
+                        "int_to_datetime_2009":  datetime.datetime(2020, 3, 31, 9, 22, 10, tzinfo=datetime.timezone.utc),
+                        "float_to_datetime_2009": 354705730.000999,
+                    }
+                }
+            },
+        },
+    },
+    81: {
+        "geolayer_to_recast": geolayer_int_or_float_to_datetime,
+        "field_name_to_recast": "float_to_datetime_2009",
+        "recast_to_geoformat_type": "DateTime",
+        "rename_to": None,
+        "resize_width": 10,
+        "resize_precision": 2,
+        "reindex": None,
+        "epoch": datetime.datetime(2009, 1, 3),
+        "return_value": {
+            "metadata": {
+                "name": "int_and_float_to_datetime",
+                "fields": {
+                    "int_to_date": {"type": "Integer", "index": 0},
+                    "int_to_date_2009": {"type": "Integer", "index": 1},
+                    "float_to_date": {
+                        "type": "Real",
+                        "width": 5,
+                        "precision": 0,
+                        "index": 2,
+                    },
+                    "float_to_date_2009": {
+                        "type": "Real",
+                        "width": 4,
+                        "precision": 0,
+                        "index": 3,
+                    },
+                    "int_to_time": {"type": "Integer", "index": 4},
+                    "float_to_time": {
+                        "type": "Real",
+                        "width": 11,
+                        "precision": 0,
+                        "index": 5,
+                    },
+                    "int_to_datetime": {"type": "Integer", "index": 6},
+                    "float_to_datetime": {
+                        "type": "Real",
+                        "width": 16,
+                        "precision": 6,
+                        "index": 7,
+                    },
+                    "int_to_datetime_2009": {"type": "Integer", "index": 8},
+                    "float_to_datetime_2009": {
+                        "type": "DateTime",
+                        "index": 9,
+                    },
+                },
+            },
+            "features": {
+                0: {
+                    "attributes": {
+                        "int_to_date": 18352,
+                        "int_to_date_2009": 4105,
+                        "float_to_date": 18352.0,
+                        "float_to_date_2009": 4105.0,
+                        "int_to_time": 40930000999,
+                        "float_to_time": 40930000999.0,
+                        "int_to_datetime": 1585646530,
+                        "float_to_datetime": 1585646530.000999,
+                        "int_to_datetime_2009":  354705730,
+                        "float_to_datetime_2009": date_time_value.astimezone(),
                     }
                 }
             },

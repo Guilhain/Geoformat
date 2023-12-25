@@ -9,7 +9,7 @@ from geoformat.conversion.datetime_conversion import (
     int_to_date,
     int_to_time,
     datetime_to_timestamp,
-    timestamp_to_datetime
+    timestamp_to_datetime,
 )
 
 from tests.data.features import date_time_value
@@ -143,8 +143,9 @@ datetime_to_timestamp_parameters = {
         "datetime_value": date_time_value,
         "epoch": date_time_value,
         "return_value": (
-                date_time_value.astimezone() - date_time_value.replace(tzinfo=datetime.timezone.utc)
-        ).total_seconds()  #  with timezone paris -7200,
+            date_time_value.astimezone()
+            - date_time_value.replace(tzinfo=datetime.timezone.utc)
+        ).total_seconds(),  #  with timezone paris -7200,
     },
     2: {
         "datetime_value": date_time_value.replace(tzinfo=datetime.timezone.utc),
@@ -155,8 +156,19 @@ datetime_to_timestamp_parameters = {
         "datetime_value": date_time_value.replace(tzinfo=datetime.timezone.utc),
         "epoch": date_time_value.astimezone(),
         "return_value": (
-                date_time_value.replace(tzinfo=datetime.timezone.utc) - date_time_value.astimezone()
-        ).total_seconds()  #  with timezone paris -7200
+            date_time_value.replace(tzinfo=datetime.timezone.utc)
+            - date_time_value.astimezone()
+        ).total_seconds(),  #  with timezone paris -7200
+    },
+    4: {
+        "datetime_value": date_time_value,
+        "epoch": datetime.datetime(2009, 1, 3),
+        "return_value": 354705730.000999,
+    },
+    5: {
+        "datetime_value": datetime.datetime.fromisoformat("2020-03-31 09:22:10+00:00"),
+        "epoch": datetime.datetime(2009, 1, 3),
+        "return_value": 354705730,
     },
 }
 
@@ -168,10 +180,11 @@ timestamp_to_datetime_parameters = {
     },
     1: {
         "timestamp": (
-                date_time_value.astimezone() - date_time_value.replace(tzinfo=datetime.timezone.utc)
+            date_time_value.astimezone()
+            - date_time_value.replace(tzinfo=datetime.timezone.utc)
         ).total_seconds(),  #  with timezone paris -7200
         "epoch": date_time_value,
-        "return_value": date_time_value.astimezone()
+        "return_value": date_time_value.astimezone(),
     },
     2: {
         "timestamp": 0,
@@ -180,10 +193,21 @@ timestamp_to_datetime_parameters = {
     },
     3: {
         "timestamp": (
-                date_time_value.replace(tzinfo=datetime.timezone.utc) - date_time_value.astimezone()
+            date_time_value.replace(tzinfo=datetime.timezone.utc)
+            - date_time_value.astimezone()
         ).total_seconds(),  #  with timezone paris -7200
         "epoch": date_time_value.astimezone(),
-        "return_value": date_time_value.replace(tzinfo=datetime.timezone.utc)
+        "return_value": date_time_value.replace(tzinfo=datetime.timezone.utc),
+    },
+    4: {
+        "timestamp": 354705730.000999,  # date_time_value.timestamp(),
+        "epoch": datetime.datetime(2009, 1, 3),
+        "return_value": date_time_value.astimezone(),
+    },
+    5: {
+        "timestamp": 354705730,  # date_time_value.timestamp(),
+        "epoch": datetime.datetime(2009, 1, 3),
+        "return_value": datetime.datetime.fromisoformat("2020-03-31 09:22:10+00:00"),
     },
 }
 
@@ -208,7 +232,6 @@ def test_all():
     print(test_function(datetime_to_timestamp, datetime_to_timestamp_parameters))
 
     print(test_function(timestamp_to_datetime, timestamp_to_datetime_parameters))
-
 
 
 if __name__ == "__main__":
