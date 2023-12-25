@@ -85,6 +85,21 @@ feature_attributes_only_str = {
     }
 }
 
+feature_attributes_only_int_or_float_for_datetime_conversion = {
+    "attributes": {
+        "int_to_date": 18352,
+        "int_to_date_2009": 4105,
+        "float_to_date": 18352.,
+        "float_to_date_2009": 4105.,
+        "int_to_time": 40930000999,
+        "float_to_time": 40930000999.,
+        "int_to_datetime": 1585646530,
+        "float_to_datetime": 1585646530.000999,
+        "int_to_datetime_2009": 354705730,
+        "float_to_datetime_2009": 354705730.000999,
+    }
+}
+
 feature_attributes_only_without_none_field = copy.deepcopy(feature_attributes_only)
 del feature_attributes_only_without_none_field['attributes']["field_none"]
 

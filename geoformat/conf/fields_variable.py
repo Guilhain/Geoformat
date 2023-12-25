@@ -99,9 +99,9 @@ python_type_to_geoformat_field_type = {
 }
 
 recast_black_list = {
-    "Integer": {"Binary", "Date", "Time", "DateTime"},
+    "Integer": {"Binary"},
     "IntegerList": {"Real", "Integer", "Binary", "Date", "Time", "DateTime", "Boolean"},
-    "Real": {"Binary", "Date", "Time", "DateTime"},
+    "Real": {"Binary"},
     "RealList": {"Integer", "Real", "Binary", "Date", "Time", "DateTime", "Boolean"},
     "String": {"Date", "Time", "DateTime"},
     "StringList": {"Integer", "Real", "Binary", "Date", "Time", "DateTime", "Boolean"},

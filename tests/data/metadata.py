@@ -119,13 +119,13 @@ metadata_geometry_only_all_geometries_type = {
 }
 
 metadata_geometry_2d = {
-    "name": 'geolayer_geometry',
-    "geometry_ref": {"type": {"GeometryCollection"}}
+    "name": "geolayer_geometry",
+    "geometry_ref": {"type": {"GeometryCollection"}},
 }
 
 metadata_geometry_3d = {
-    "name": 'geolayer_geometry',
-    "geometry_ref": {"type": {"GeometryCollection25D"}}
+    "name": "geolayer_geometry",
+    "geometry_ref": {"type": {"GeometryCollection25D"}},
 }
 
 metadata_paris_tokyo = {
@@ -136,5 +136,26 @@ metadata_paris_tokyo = {
     },
     "geometry_ref": {
         "type": {"Point"},
+    },
+}
+
+metadata_int_and_float_to_datetime = {
+    "name": "int_and_float_to_datetime",
+    "fields": {
+        "int_to_date": {"type": "Integer", "index": 0},
+        "int_to_date_2009": {"type": "Integer", "index": 1},
+        "float_to_date": {"type": "Real", "width": 5, "precision": 0, "index": 2},
+        "float_to_date_2009": {"type": "Real", "width": 4, "precision": 0, "index": 3},
+        "int_to_time": {"type": "Integer", "index": 4},
+        "float_to_time": {"type": "Real", "width": 11, "precision": 0, "index": 5},
+        "int_to_datetime": {"type": "Integer", "index": 6},
+        "float_to_datetime": {"type": "Real", "width": 16, "precision": 6, "index": 7},
+        "int_to_datetime_2009": {"type": "Integer", "index": 8},
+        "float_to_datetime_2009": {
+            "type": "Real",
+            "width": 15,
+            "precision": 6,
+            "index": 9,
+        },
     },
 }

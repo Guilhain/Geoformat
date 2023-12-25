@@ -15,6 +15,7 @@ from tests.data.metadata import (
     metadata_geometry_2d,
     metadata_geometry_3d,
     metadata_paris_tokyo,
+    metadata_int_and_float_to_datetime,
 )
 
 from tests.data.fields_metadata import (
@@ -78,6 +79,7 @@ from tests.data.features import (
     feature_geometry_3d,
     feature_paris,
     feature_tokyo,
+    feature_attributes_only_int_or_float_for_datetime_conversion,
 )
 
 from tests.data.geometries import (
@@ -100,6 +102,13 @@ date_time_value = datetime.datetime(
 date_value = date_time_value.date()
 
 time_value = date_time_value.time()
+
+geolayer_int_or_float_to_datetime = {
+    "metadata" : metadata_int_and_float_to_datetime,
+    "features" : {
+        0: feature_attributes_only_int_or_float_for_datetime_conversion
+    }
+}
 
 geolayer_attributes_only = {
     "metadata": metadata_attributes_only,

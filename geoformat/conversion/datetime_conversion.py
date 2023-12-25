@@ -2,8 +2,7 @@ import datetime
 
 
 def format_datetime_object_to_str_value(
-    datetime_value,
-    format=["year", "month", "day"]
+    datetime_value, format=["year", "month", "day"]
 ):
     """
     Convert a datetime object to a string representation based on specified components.
@@ -86,6 +85,7 @@ def time_to_int(time_value):
         + time_value.microsecond
     )
 
+
 def int_to_date(int_value, epoch=datetime.date(1970, 1, 1)):
     """
     Convert an integer representing the number of days since a specified epoch to a date object.
@@ -99,6 +99,7 @@ def int_to_date(int_value, epoch=datetime.date(1970, 1, 1)):
     datetime.date: The date corresponding to the given number of days since the epoch.
     """
     return epoch + datetime.timedelta(days=int_value)
+
 
 def int_to_time(int_value):
     """
@@ -114,3 +115,68 @@ def int_to_time(int_value):
     hours, seconds = divmod(seconds, 3600)
     minutes, seconds = divmod(seconds, 60)
     return datetime.time(int(hours), int(minutes), int(seconds), int(int_value))
+
+
+def datetime_to_timestamp(datetime_value, epoch=datetime.datetime(1970, 1, 1)):
+    """
+    Converts a datetime object to a float representing the timestamp based on a specified epoch.
+
+    This function calculates the number of seconds elapsed from a given epoch to the specified datetime value.
+    It handles "naive" datetime objects (without timezone information) by assuming they are in the local timezone.
+    It also aligns the epoch with the timezone of datetime_value before the calculation.
+
+    Parameters:
+    datetime_value (datetime.datetime): The datetime value to be converted.
+    epoch (datetime.datetime, optional): The epoch (reference datetime) from which the time is counted.
+        Defaults to January 1, 1970, 00:00:00.
+
+    Returns:
+    float: The timestamp (in seconds) from the epoch to the given datetime.
+
+    Notes:
+    - Naive datetime objects are treated as being in the local timezone.
+    - The epoch is converted to the timezone of datetime_value for accurate calculation.
+    """
+    # If datetime_value is naive, assume it's in local time
+    if (
+        datetime_value.tzinfo is None
+        or datetime_value.tzinfo.utcoffset(datetime_value) is None
+    ):
+        datetime_value = datetime_value.astimezone()
+
+    # Convert epoch to the same timezone as datetime_value
+    if epoch.tzinfo is None:
+        epoch = epoch.replace(tzinfo=datetime.timezone.utc)
+
+    # Calculate the difference in seconds
+    delta = datetime_value - epoch
+    timestamp = delta.total_seconds()
+
+    return timestamp
+
+
+def timestamp_to_datetime(timestamp, epoch=datetime.datetime(1970, 1, 1)):
+    """
+    Converts a timestamp (in seconds) to a datetime object based on a specified epoch.
+
+    This function calculates the datetime value corresponding to a given number of seconds elapsed
+    from a specified epoch. The function takes into account the timezone of the epoch.
+
+    Parameters:
+    timestamp (float): The number of seconds elapsed from the epoch.
+    epoch (datetime.datetime, optional): The epoch (reference datetime) from which the time is counted.
+        Defaults to January 1, 1970, 00:00:00.
+
+    Returns:
+    datetime.datetime: The datetime object corresponding to the given timestamp.
+
+    Notes:
+    - The resulting datetime object will be in the same timezone as the provided epoch.
+    """
+    # Ensure the epoch has timezone information
+    if epoch.tzinfo is None:
+        epoch = epoch.replace(tzinfo=datetime.timezone.utc)
+
+    # Calculate the datetime corresponding to the timestamp
+    return epoch + datetime.timedelta(seconds=timestamp)
+
