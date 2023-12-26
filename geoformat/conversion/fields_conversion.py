@@ -2,7 +2,6 @@ import copy
 import datetime
 import sys
 
-import geoformat
 from geoformat.conf.error_messages import python_inferior_to_3_7_forbidden
 from geoformat.conf.fields_variable import (
     geoformat_field_type_to_python_type,
@@ -118,6 +117,9 @@ def recast_field_value(
     ValueError: If recasting is not possible due to type incompatibility.
     Exception: If the Python version is not compatible with required features.
     """
+    if recast_value_to_python_type == datetime.date and isinstance(epoch, datetime.datetime):
+        epoch = epoch.date()
+
     python_type = recast_value_to_python_type
     collection_type = None
 
@@ -171,7 +173,9 @@ def recast_field_value(
                     # recast date, time datetime value
                     elif python_type in {float, int} and field_value_type in {datetime.date, datetime.time, datetime.datetime}:
                         if field_value_type == datetime.date:
-                            field_value = python_type(date_to_int(date_value=field_value, epoch=epoch.date()))
+                            if isinstance(epoch, datetime.datetime):
+                                epoch = epoch.date()
+                            field_value = python_type(date_to_int(date_value=field_value, epoch=epoch))
                         elif field_value_type == datetime.time:
                             field_value = python_type(time_to_int(time_value=field_value))
                         else:  # datetime
@@ -185,7 +189,7 @@ def recast_field_value(
                     elif python_type in {datetime.date, datetime.time,
                                                          datetime.datetime} and field_value_type in {int, float}:
                         if python_type is datetime.date:
-                            field_value = int_to_date(int_value=field_value, epoch=epoch.date())
+                            field_value = int_to_date(int_value=field_value, epoch=epoch)
                         elif python_type is datetime.time:
                             field_value = int_to_time(int_value=field_value)
                         else:  # datetime
