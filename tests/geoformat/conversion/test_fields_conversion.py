@@ -970,6 +970,16 @@ recast_field_value_parameters = {
         "epoch": datetime.datetime(2009, 1, 3),
         "return_value": time_value,
     },
+    43: {
+        "field_value": 18352,
+        "recast_value_to_python_type": datetime.date,
+        "resize_value_width": None,
+        "resize_value_precision": None,
+        "none_value_pattern": {None, "null"},
+        "epoch": datetime.date(1970, 1, 1),
+        "return_value": date_value,
+    },
+
 }
 
 recast_field_parameters = {
@@ -5315,7 +5325,9 @@ recast_field_parameters = {
                         "float_to_date_2009": 4105.0,
                         "int_to_time": 40930000999,
                         "float_to_time": 40930000999.0,
-                        "int_to_datetime": datetime.datetime(2020, 3, 31, 9, 22, 10, tzinfo=datetime.timezone.utc),
+                        "int_to_datetime": datetime.datetime(
+                            2020, 3, 31, 9, 22, 10, tzinfo=datetime.timezone.utc
+                        ),
                         "float_to_datetime": 1585646530.000999,
                         "int_to_datetime_2009": 354705730,
                         "float_to_datetime_2009": 354705730.000999,
@@ -5451,7 +5463,9 @@ recast_field_parameters = {
                         "float_to_time": 40930000999.0,
                         "int_to_datetime": 1585646530,
                         "float_to_datetime": 1585646530.000999,
-                        "int_to_datetime_2009":  datetime.datetime(2020, 3, 31, 9, 22, 10, tzinfo=datetime.timezone.utc),
+                        "int_to_datetime_2009": datetime.datetime(
+                            2020, 3, 31, 9, 22, 10, tzinfo=datetime.timezone.utc
+                        ),
                         "float_to_datetime_2009": 354705730.000999,
                     }
                 }
@@ -5517,7 +5531,7 @@ recast_field_parameters = {
                         "float_to_time": 40930000999.0,
                         "int_to_datetime": 1585646530,
                         "float_to_datetime": 1585646530.000999,
-                        "int_to_datetime_2009":  354705730,
+                        "int_to_datetime_2009": 354705730,
                         "float_to_datetime_2009": date_time_value.astimezone(),
                     }
                 }
