@@ -779,7 +779,7 @@ recast_field_value_parameters = {
         "resize_value_precision": None,
         "none_value_pattern": {None, "null"},
         "epoch": datetime.datetime(2009, 1, 3),
-        "return_value": 354705730,
+        "return_value": 354712930,
     },
     22: {
         "field_value": date_time_value,
@@ -788,7 +788,7 @@ recast_field_value_parameters = {
         "resize_value_precision": None,
         "none_value_pattern": {None, "null"},
         "epoch": datetime.datetime(2009, 1, 3),
-        "return_value": [354705730],
+        "return_value": [354712930],
     },
     23: {
         "field_value": date_time_value,
@@ -797,7 +797,7 @@ recast_field_value_parameters = {
         "resize_value_precision": None,
         "none_value_pattern": {None, "null"},
         "epoch": datetime.datetime(2009, 1, 3),
-        "return_value": 354705730.000999,
+        "return_value": 354712930.000999,
     },
     24: {
         "field_value": date_time_value,
@@ -806,7 +806,7 @@ recast_field_value_parameters = {
         "resize_value_precision": None,
         "none_value_pattern": {None, "null"},
         "epoch": datetime.datetime(2009, 1, 3),
-        "return_value": [354705730.000999],
+        "return_value": [354712930.000999],
     },
     25: {
         "field_value": date_time_value,
@@ -815,7 +815,7 @@ recast_field_value_parameters = {
         "resize_value_precision": None,
         "none_value_pattern": {None, "null"},
         "epoch": datetime.datetime(1970, 1, 1),
-        "return_value": 1585646530,
+        "return_value": 1585653730,
     },
     26: {
         "field_value": date_time_value,
@@ -824,7 +824,7 @@ recast_field_value_parameters = {
         "resize_value_precision": None,
         "none_value_pattern": {None, "null"},
         "epoch": datetime.datetime(1970, 1, 1),
-        "return_value": [1585646530],
+        "return_value": [1585653730],
     },
     27: {
         "field_value": date_time_value,
@@ -833,7 +833,7 @@ recast_field_value_parameters = {
         "resize_value_precision": None,
         "none_value_pattern": {None, "null"},
         "epoch": datetime.datetime(1970, 1, 1),
-        "return_value": 1585646530.000999,
+        "return_value": 1585653730.000999,
     },
     28: {
         "field_value": date_time_value,
@@ -842,7 +842,7 @@ recast_field_value_parameters = {
         "resize_value_precision": None,
         "none_value_pattern": {None, "null"},
         "epoch": datetime.datetime(1970, 1, 1),
-        "return_value": [1585646530.000999],
+        "return_value": [1585653730.000999],
     },
     29: {
         "field_value": time_value,
@@ -979,7 +979,15 @@ recast_field_value_parameters = {
         "epoch": datetime.date(1970, 1, 1),
         "return_value": date_value,
     },
-
+    44: {
+        "field_value": datetime.datetime(2010, 7, 17),
+        "recast_value_to_python_type": int,
+        "resize_value_width": None,
+        "resize_value_precision": None,
+        "none_value_pattern": {None, "null"},
+        "epoch": datetime.datetime(2010, 7, 17),
+        "return_value": 0,
+    },
 }
 
 recast_field_parameters = {
@@ -4439,7 +4447,7 @@ recast_field_parameters = {
                         "field_none": None,
                         "field_date": datetime.date(2020, 3, 31),
                         "field_time": datetime.time(11, 22, 10, 999),
-                        "field_datetime": 1585646530,
+                        "field_datetime": 1585653730,
                         "field_binary": b"\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00",
                         "field_boolean": True,
                     }
@@ -4494,7 +4502,7 @@ recast_field_parameters = {
                         "field_none": None,
                         "field_date": datetime.date(2020, 3, 31),
                         "field_time": datetime.time(11, 22, 10, 999),
-                        "field_datetime": [1585646530],
+                        "field_datetime": [1585653730],
                         "field_binary": b"\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00",
                         "field_boolean": True,
                     }
@@ -4554,7 +4562,7 @@ recast_field_parameters = {
                         "field_none": None,
                         "field_date": datetime.date(2020, 3, 31),
                         "field_time": datetime.time(11, 22, 10, 999),
-                        "field_datetime": 1585646530.0,
+                        "field_datetime": 1585653730.0,
                         "field_binary": b"\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00",
                         "field_boolean": True,
                     }
@@ -4614,7 +4622,7 @@ recast_field_parameters = {
                         "field_none": None,
                         "field_date": datetime.date(2020, 3, 31),
                         "field_time": datetime.time(11, 22, 10, 999),
-                        "field_datetime": [1585646530.0],
+                        "field_datetime": [1585653730.0],
                         "field_binary": b"\x00\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01?\xf0\x00\x00\x00\x00\x00\x00?\xf0\x00\x00\x00\x00\x00\x00",
                         "field_boolean": True,
                     }
@@ -5550,7 +5558,3 @@ def test_all():
 
     # recast_fields
     print(test_function(recast_field, recast_field_parameters))
-
-
-if __name__ == "__main__":
-    test_all()
