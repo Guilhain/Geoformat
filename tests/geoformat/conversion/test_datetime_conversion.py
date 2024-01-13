@@ -136,23 +136,25 @@ int_to_time_parameters = {
 datetime_to_timestamp_parameters = {
     0: {
         "datetime_value": date_time_value,
-        "epoch": datetime.datetime(1970, 1, 1),
-        "return_value": date_time_value.timestamp(),
+        "epoch": datetime.datetime(1970, 1, 1,  tzinfo=datetime.timezone.utc),  # tzinfo=datetime.timezone(datetime.timedelta(hours=2))
+        "return_value": 1585653730.000999,
     },
     1: {
-        "datetime_value": date_time_value,
-        "epoch": date_time_value,
-        "return_value": (
-            date_time_value.astimezone()
-            - date_time_value.replace(tzinfo=datetime.timezone.utc)
-        ).total_seconds(),  #  with timezone paris -7200,
+        "datetime_value": date_time_value.replace(tzinfo=datetime.timezone(datetime.timedelta(hours=2))),
+        "epoch": datetime.datetime(1970, 1, 1,  tzinfo=datetime.timezone.utc),  # tzinfo=datetime.timezone(datetime.timedelta(hours=2))
+        "return_value": date_time_value.timestamp(),
     },
     2: {
-        "datetime_value": date_time_value.replace(tzinfo=datetime.timezone.utc),
+        "datetime_value": date_time_value,
         "epoch": date_time_value,
         "return_value": 0,
     },
     3: {
+        "datetime_value": date_time_value.replace(tzinfo=datetime.timezone.utc),
+        "epoch": date_time_value,
+        "return_value": 0,
+    },
+    4: {
         "datetime_value": date_time_value.replace(tzinfo=datetime.timezone.utc),
         "epoch": date_time_value.astimezone(),
         "return_value": (
@@ -160,12 +162,12 @@ datetime_to_timestamp_parameters = {
             - date_time_value.astimezone()
         ).total_seconds(),  #  with timezone paris -7200
     },
-    4: {
+    5: {
         "datetime_value": date_time_value,
         "epoch": datetime.datetime(2009, 1, 3),
-        "return_value": 354705730.000999,
+        "return_value": 354712930.000999,
     },
-    5: {
+    6: {
         "datetime_value": datetime.datetime.fromisoformat("2020-03-31 09:22:10+00:00"),
         "epoch": datetime.datetime(2009, 1, 3),
         "return_value": 354705730,
@@ -213,7 +215,6 @@ timestamp_to_datetime_parameters = {
 
 
 def test_all():
-    # format_datetime_object_to_str_value
     print(
         test_function(
             format_datetime_object_to_str_value,

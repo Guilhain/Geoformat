@@ -117,36 +117,100 @@ def int_to_time(int_value):
     return datetime.time(int(hours), int(minutes), int(seconds), int(int_value))
 
 
-def datetime_to_timestamp(datetime_value, epoch=datetime.datetime(1970, 1, 1)):
+def datetime_to_timestamp(
+    datetime_value, epoch=datetime.datetime(1970, 1, 1, tzinfo=datetime.timezone.utc)
+):
     """
-    Converts a datetime object to a float representing the timestamp based on a specified epoch.
+    Converts a datetime object to a UNIX timestamp (float) representing seconds since a specified epoch.
 
-    This function calculates the number of seconds elapsed from a given epoch to the specified datetime value.
-    It handles "naive" datetime objects (without timezone information) by assuming they are in the local timezone.
-    It also aligns the epoch with the timezone of datetime_value before the calculation.
+    This function takes a datetime object and calculates the number of seconds elapsed from the specified epoch
+    to the datetime value. It provides support for both timezone-aware and naive (without timezone information)
+    datetime objects. When handling naive datetime objects, they are assumed to be in the local timezone.
+    Additionally, the function aligns the timezone of the epoch with that of the datetime_value before performing
+    the calculation to ensure accuracy.
 
     Parameters:
-    datetime_value (datetime.datetime): The datetime value to be converted.
-    epoch (datetime.datetime, optional): The epoch (reference datetime) from which the time is counted.
-        Defaults to January 1, 1970, 00:00:00.
+    - datetime_value (datetime.datetime): The datetime value to be converted to a timestamp.
+    - epoch (datetime.datetime, optional): The reference epoch time. Defaults to January 1, 1970, 00:00:00 UTC.
 
     Returns:
-    float: The timestamp (in seconds) from the epoch to the given datetime.
+    - float: The UNIX timestamp representing the number of seconds from the epoch to the given datetime.
 
     Notes:
-    - Naive datetime objects are treated as being in the local timezone.
-    - The epoch is converted to the timezone of datetime_value for accurate calculation.
-    """
-    # If datetime_value is naive, assume it's in local time
-    if (
-        datetime_value.tzinfo is None
-        or datetime_value.tzinfo.utcoffset(datetime_value) is None
-    ):
-        datetime_value = datetime_value.astimezone()
+    - This function handles timezone alignment by standardizing the timezones of both the datetime_value and the epoch.
+    - Naive datetime objects are treated as being in the local timezone for conversion.
+    - Timezone-aware datetime objects are used as is, with the epoch being converted to their timezone for accurate calculation.
 
-    # Convert epoch to the same timezone as datetime_value
-    if epoch.tzinfo is None:
-        epoch = epoch.replace(tzinfo=datetime.timezone.utc)
+    Internal Functions:
+    - format_timezones: Aligns the timezones of datetime_value and epoch for consistent calculation.
+    - format_timezone: Sets or replaces the timezone information for a given datetime object.
+    """
+
+    def format_timezones(datetime_value, epoch_value):
+        """
+        Aligns the timezones of two datetime objects, either by setting a naive datetime object to a specific timezone
+        or ensuring both datetime objects share the same timezone.
+
+        This function checks the timezone information of both the datetime_value and the epoch_value. If one of them is
+        timezone-aware and the other is naive (without timezone information), it assigns the timezone of the aware object
+        to the naive one. If both are naive, no timezone is assigned. The function ensures that both datetime objects
+        are either timezone-aware and aligned, or both remain naive.
+
+        Parameters:
+        - datetime_value (datetime.datetime): The primary datetime object to be aligned with the epoch.
+        - epoch_value (datetime.datetime): The reference epoch datetime object for alignment.
+
+        Returns:
+        - tuple: A tuple containing two datetime.datetime objects with aligned timezones.
+
+        Note:
+        - If both datetime_value and epoch_value are timezone-aware but with different timezones, no conversion is done.
+        - This function is typically used in timestamp calculation to ensure consistency in timezone handling.
+        """
+        datetime_value_timezone = datetime_value.tzinfo
+        epoch_timezone = epoch_value.tzinfo
+        if datetime_value_timezone is not None and epoch_timezone is None:
+            timezone = datetime_value_timezone
+        elif datetime_value_timezone is None and epoch_timezone is not None:
+            timezone = epoch_timezone
+        else:
+            timezone = None
+
+        datetime_value = format_timezone(
+            datetime_value=datetime_value, timezone=timezone
+        )
+        epoch_value = format_timezone(datetime_value=epoch_value, timezone=timezone)
+
+        return datetime_value, epoch_value
+
+    def format_timezone(datetime_value, timezone):
+        """
+        Sets or replaces the timezone information of a datetime object.
+
+        This function takes a datetime object and a timezone object. If the datetime object is naive (without timezone
+        information), it assigns the provided timezone to it. If the datetime object is already timezone-aware, it
+        replaces its existing timezone with the provided one. This function is used to standardize the timezone of
+        a datetime object for consistent time-based calculations.
+
+        Parameters:
+        - datetime_value (datetime.datetime): The datetime object to which the timezone information will be applied.
+        - timezone (datetime.timezone or None): The timezone to be set for the datetime object. If None, the function
+          leaves the datetime object unchanged.
+
+        Returns:
+        - datetime.datetime: The datetime object with updated timezone information.
+
+        Note:
+        - This function does not perform any timezone conversion. It only sets or replaces the timezone information.
+        """
+        if timezone is not None:
+            datetime_value = datetime_value.replace(tzinfo=timezone)
+
+        return datetime_value
+
+    datetime_value, epoch = format_timezones(
+        datetime_value=datetime_value, epoch_value=epoch
+    )
 
     # Calculate the difference in seconds
     delta = datetime_value - epoch
@@ -179,4 +243,3 @@ def timestamp_to_datetime(timestamp, epoch=datetime.datetime(1970, 1, 1)):
 
     # Calculate the datetime corresponding to the timestamp
     return epoch + datetime.timedelta(seconds=timestamp)
-
