@@ -219,24 +219,68 @@ def datetime_to_timestamp(
     return timestamp
 
 
-def timestamp_to_datetime(timestamp, epoch=datetime.datetime(1970, 1, 1)):
+def _determine_timestamp_unit(timestamp):
     """
-    Converts a timestamp (in seconds) to a datetime object based on a specified epoch.
+    Determine if the given timestamp is in seconds or milliseconds.
 
-    This function calculates the datetime value corresponding to a given number of seconds elapsed
-    from a specified epoch. The function takes into account the timezone of the epoch.
-
-    Parameters:
-    timestamp (float): The number of seconds elapsed from the epoch.
-    epoch (datetime.datetime, optional): The epoch (reference datetime) from which the time is counted.
-        Defaults to January 1, 1970, 00:00:00.
+    Args:
+        timestamp (int or float): The timestamp to evaluate.
 
     Returns:
-    datetime.datetime: The datetime object corresponding to the given timestamp.
+        str: 'seconds' if the timestamp is determined to be in seconds,
+             'milliseconds' if the timestamp is determined to be in milliseconds.
+    """
+    # Define a threshold year, beyond which we consider the timestamp to be in milliseconds.
+    # This is based on a rough estimate; timestamps representing dates beyond this year in seconds
+    # are unlikely, thus considered to be in milliseconds.
+    threshold_year = 3000
+
+    try:
+        # Try to convert the timestamp to datetime assuming it's in seconds.
+        date_in_seconds = datetime.datetime.fromtimestamp(timestamp)
+        if date_in_seconds.year > threshold_year:
+            # If the year is beyond the threshold, it's likely the input was in milliseconds.
+            return "milliseconds"
+        else:
+            return "seconds"
+    except ValueError:
+        # If conversion assuming seconds fails (e.g., value is too large), assume milliseconds.
+        # This block also handles cases where the timestamp is negative and far in the past.
+        return "milliseconds"
+    except OverflowError:
+        # If the timestamp value is too large even for milliseconds representation,
+        # this block catches the overflow error.
+        return "milliseconds"
+
+
+def timestamp_to_datetime(timestamp, epoch=datetime.datetime(1970, 1, 1)):
+    """
+    Converts a numeric timestamp to a datetime object, automatically determining
+    whether the timestamp is in seconds or milliseconds, and adjusting the conversion accordingly.
+
+    This function leverages the _determine_timestamp_unit helper to decide if the given
+    timestamp is measured in seconds or milliseconds. It then calculates the datetime
+    corresponding to the timestamp, taking into account the unit of measurement and the
+    specified epoch. The conversion accounts for timezone information of the epoch.
+
+    Args:
+        timestamp (int or float): The timestamp to be converted, which can be in seconds or milliseconds.
+        epoch (datetime.datetime, optional): The reference epoch from which time is counted.
+                                             Defaults to January 1, 1970, 00:00:00 UTC.
+
+    Returns:
+        datetime.datetime: The datetime object corresponding to the given timestamp, in the same timezone as the epoch.
 
     Notes:
-    - The resulting datetime object will be in the same timezone as the provided epoch.
+        - The function automatically adjusts for the unit of the input timestamp (seconds or milliseconds).
+        - The resulting datetime object will be in the same timezone as the provided epoch.
     """
+    # Determine if timestamp is in seconds or milliseconds
+    unit = _determine_timestamp_unit(timestamp)
+    if unit == "milliseconds":
+        # Convert milliseconds to seconds
+        timestamp = timestamp / 1000.0
+
     # Ensure the epoch has timezone information
     if epoch.tzinfo is None:
         epoch = epoch.replace(tzinfo=datetime.timezone.utc)
