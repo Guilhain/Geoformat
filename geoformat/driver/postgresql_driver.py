@@ -35,7 +35,10 @@ def fields_metadata_to_create_table_fields_structure(
                     precision = field_metadata['precision']
                     suffix = '({width}, {precision})'.format(width=width, precision=precision)
                 else:
-                    suffix = '({width})'.format(width=width)
+                    if width > 0:
+                        suffix = '({width})'.format(width=width)
+                    else:
+                        suffix = ''
                 field_type_pg = field_type_pg + suffix
 
         field_structure = '{field_name} {field_type_pg}'.format(field_name=field_name, field_type_pg=field_type_pg)
