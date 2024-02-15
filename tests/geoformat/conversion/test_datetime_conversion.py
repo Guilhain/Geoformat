@@ -211,6 +211,16 @@ timestamp_to_datetime_parameters = {
         "epoch": datetime.datetime(2009, 1, 3),
         "return_value": datetime.datetime.fromisoformat("2020-03-31 09:22:10+00:00"),
     },
+    6: {
+        "timestamp": 1675426800,
+        "epoch": datetime.datetime(1970, 1, 1),
+        "return_value": datetime.datetime.fromisoformat("2023-02-33 12:20:00+00:00"),
+    },
+    7: {
+        "timestamp": 1675426800000,
+        "epoch": datetime.datetime(1970, 1, 1),
+        "return_value": datetime.datetime.fromisoformat("2023-02-33 12:20:00+00:00"),
+    },
 }
 
 
