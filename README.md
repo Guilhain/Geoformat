@@ -7,12 +7,11 @@ The library aim is to simplify loading data, manipulations and storage of geospa
 Until now this library is in Alpha mode. This means that for the moment the structure of this library is not
 full oriented object compatible.
 
-<!-- TOC -->
 * [Installation](#installation)
 * [Geoformat Cookbook](#geoformat-cookbook)
-* [Geoformat technical description](#geoformat-technical-description)
-* [Index](#index)
-<!-- TOC -->
+* [Geoformat technical description [WIP]](#geoformat-technical-description)
+* [Table of contents](#table-of-contents)
+
 
 ## Installation
 
@@ -21,6 +20,30 @@ $ pip install geoformat
 ```
 
 ## Geoformat Cookbook
+
+
+* [Create geoformat objects](#create-geoformat-objects)
+  * [Create a feature](#create-a-feature)
+  * [Create a geolayer](#create-a-geolayer)
+  * [Print data geolayer](#print-data-geolayer)
+* [Geometry usefully functions](#geometry-usefully-functions)
+  * [Area, length, distance, bbox and centroid](#area-length-distance-bbox-and-centroid)
+  * [Reproject](#reproject-)
+  * [Geometry formatting](#geometry-formatting)
+  * [Geometrics manipulations](#geometrics-manipulations)
+  * [Low level geometrics objects](#low-level-geometrics-objects)
+  * [Geometry Index and Matrix](#geometry-index-and-matrix)
+* [Attributes usefully functions](#attributes-usefully-functions)
+  * [Attributes index](#attributes-index)
+  * [Join geolayer attributes](#join-geolayer-attributes)
+  * [Clause functions](#clause-functions)
+  * [Field statistics](#field-statistics)
+* [Feature usefully functions](#feature-usefully-functions)
+* [Geolayer usefully functions](#geolayer-usefully-functions)
+* [Write geolayer in GIS file](#write-geolayer-in-gis-file)
+  * [Geoforamt GIS drivers](#geoforamt-gis-drivers)
+  * [Make a GIS format transormation (shapefile => geojson)](#make-a-gis-format-transormation-shapefile--geojson)
+
 
 ### Create geoformat objects
 
@@ -31,7 +54,7 @@ When you use Geoformat there is two basic objects :
 
 #### Create a feature
 
-A feature contains data and geometry information (for more technical information see : )
+A feature contains attributes and geometry information (for more technical information see : [Geoformat technical description [WIP]](#geoformat-technical-description) )
 
 ```python
 # create a feature dict 
@@ -162,6 +185,14 @@ print(geoformat.print_features_data_table(geolayer))
 
 #### Area, length, distance, bbox and centroid
 
+* [Area](#area)
+* [Length](#length)
+* [Distance](#distance)
+* [Bbox](#bbox)
+* [Centroid](#centroid)
+  * [Euclidean distance](#euclidean-distance)
+  * [Manhattan distance](#manhattan-distance)
+
 ##### Area
 
 ```python
@@ -269,6 +300,9 @@ print(geoformat.manhattan_distance(point_a, point_b))
 
 You reproject an entire Geolayer or a simple geometry. To do that indicate input EPSG and wanted EPSG.
 
+* [Reproject Geometry](#reproject-geometry)
+* [Reproject Geolayer](#reproject-geolayer)
+
 ##### Reproject Geometry
 
 ```python
@@ -302,6 +336,11 @@ print(geolayer['metadata']['geometry_ref']['crs'])
 ```
 
 #### Geometry formatting
+
+* [wkb_to_geometry](#wkb_to_geometry)
+* [geometry_to_wkb](#geometry_to_wkb)
+* [wkt_to_geometry](#wkt_to_geometry)
+* [geometry_to_wkt](#geometry_to_wkt)
 
 ##### wkb_to_geometry
 
@@ -362,6 +401,18 @@ print(wkt_geometry)
 #### Geometrics manipulations
 
 In this section we will present the functions for performing geometrical operations.
+
+* [Generalization](#generalization)
+  * [Ramer Douglas Peucker](#ramer-douglas-peucker)
+  * [Visvalimgam Whyatt](#visvalimgam-whyatt)
+* [Merging geometries](#merging-geometries)
+  * [LineString merging](#linestring-merging)
+  * [Geometry merging](#geometry-merging)
+* [Point on Linestring](#point-on-linestring)
+* [Force rhr](#force-rhr)
+* [Multi and single geometry](#multi-and-single-geometry)
+  * [single_geometry_to_multi_geometry](#single_geometry_to_multi_geometry)
+  * [multi_geometry_to_single_geometry](#multi_geometry_to_single_geometry)
 
 ##### Generalization
 
@@ -471,19 +522,19 @@ Be careful this function does not "union" two geometrie that intersects. It adds
 See merging combination :
 
 - Single AND Single
-  * Point + Point = MultiPoint
-  * LineString + LineString = MultiLineString
-  * Polygon + Polygon = MultiPolygon 
+  * `Point` + `Point` = `MultiPoint`
+  * `LineString` + `LineString` = `MultiLineString`
+  * `Polygon` + `Polygon` = `MultiPolygon` 
 
 - Single AND Multi 
-  * Point + MultiPoint = MultiPoint 
-  * LineString  + MultiLineString = MultiLineString
-  * Polygon + MultiPolygon = MultiPolygon
+  * `Point` + `MultiPoint` = `MultiPoint` 
+  * `LineString`  + `MultiLineString` = `MultiLineString`
+  * `Polygon` + `MultiPolygon` = `MultiPolygon`
 
 - Mixed Geometries Types and GeometryCollection
-  * Point + Polygon = GeometryCollection(Point, Polygon)
-  * GeometryCollection(Polygon + LineString) + LineSting = GeometryCollection(Polygon + MultiLineString)
-  * GeometryCollection(MultiPolygon, LineString), GeometryCollection(MultiPoint, LineString) = GeometryCollection(MultiPolygon, MultiLineString, MultiPoint)
+  * `Point` + `Polygon` = `GeometryCollection(Point, Polygon)`
+  * `GeometryCollection(Polygon + LineString)` + `LineSting` = `GeometryCollection(Polygon + MultiLineString)`
+  * `GeometryCollection(MultiPolygon, LineString), GeometryCollection(MultiPoint, LineString)` = `GeometryCollection(MultiPolygon, MultiLineString, MultiPoint)`
 
 ```python
 import geoformat
@@ -639,6 +690,25 @@ for geometry in geoformat.multi_geometry_to_single_geometry(multi_geometry):
 There are low-level geometrics objects which compose or describe the geometries that are generally used in GIS (point, linestring, polygon ...).
 It is with these low-level geometric objects that we calculate the existing interactions between the GIS geometries.
 For more see details in technical documentation.
+
+* [point, segment and bbox](#point-segment-and-bbox)
+  * [point_intersects_point](#point_intersects_point)
+  * [point_intersects_segment](#point_intersects_segment)
+  * [point_intersects_bbox](#point_intersects_bbox)
+  * [segment_intersects_segment](#segment_intersects_segment)
+  * [segment_intersects_bbox](#segment_intersects_bbox)
+  * [bbox_intersects_bbox](#bbox_intersects_bbox)
+  * [ccw_or_cw_segments](#ccw_or_cw_segments)
+  * [point_position_segment](#point_position_segment)
+  * [extent_bbox](#extent_bbox)
+  * [bbox_union](#bbox_union)
+  * [point_bbox_position](#point_bbox_position)
+  * [random](#random)
+* [Line](#line)
+  * [line_parameters](#line_parameters)
+  * [perpendicular_line_parameters_at_point](#perpendicular_line_parameters_at_point)
+  * [point_at_distance_with_line_parameters](#point_at_distance_with_line_parameters)
+  * [crossing_point_from_lines_parameters](#crossing_point_from_lines_parameters)
 
 ##### point, segment and bbox
 
@@ -1068,6 +1138,11 @@ print(crossing_point)
 
 Index and matrix allow to speed up acces to geometry for some geoprocessing.
 
+* [Geometry Index](#geometry-index)
+  * [Grid index](#grid-index)
+* [Geometry Matrix](#geometry-matrix)
+  * [Adjacency matrix](#adjacency-matrix)
+
 ##### Geometry Index
 
 
@@ -1109,6 +1184,18 @@ print(adjacency_mtx)
 
 Attribute data is the second component of the information stored in a Geolayer.
 Here, we'll take a look at the main functions for making the most of the attribute information contained in a Geolayer.
+
+* [Attributes index](#attributes-index)
+  * [Join geolayer attributes](#join-geolayer-attributes)
+    * [full join](#full-join)
+    * [join](#join)
+    * [left join](#left-join)
+    * [right join](#right-join)
+  * [Clause functions](#clause-functions)
+    * [clause where](#clause-where)
+    * [clause group by](#clause-group-by)
+    * [clause order by](#clause-order-by)
+  * [Field statistics](#field-statistics)
 
 #### Attributes index
 
@@ -1636,6 +1723,13 @@ print(dept_population_stat)
 ```
 ### Feature usefully functions
 
+* [Update attributes in feature](#update-attributes-in-feature)
+  * [Drop field](#drop-field)
+  * [Drop field that not exists](#drop-field-that-not-exists)
+* [Rename field](#rename-field)
+* [Merge feature](#merge-feature)
+* [Feature filter](#feature-filter)
+
 #### Update attributes in feature
 
 ##### Drop field
@@ -1844,6 +1938,17 @@ print(filtered_feature)
 ```
 
 ### Geolayer usefully functions
+
+* [Create geolayer from another](#create-geolayer-from-another)
+* [Primary key](#primary-key)
+* [Create field](#create-field)
+* [Rename field](#rename-field-1)
+* [Drop field](#drop-field-1)
+* [Delete feature](#delete-feature)
+* [Union geolayer](#union-geolayer)
+* [Geolayer geometry update](#geolayer-geometry-update)
+  * [multi_geometry_to_single_geometry_geolayer](#multi_geometry_to_single_geometry_geolayer)
+  * [split_geolayer_by_geometry_type](#split_geolayer_by_geometry_type)
 
 #### Create geolayer from another
 
@@ -2203,6 +2308,9 @@ for output_geolayer in geoformat.split_geolayer_by_geometry_type(
 
 ### Write geolayer in GIS file
 
+* [Geoforamt GIS drivers](#geoforamt-gis-drivers)
+* [Make a GIS format transormation (shapefile => geojson)](#make-a-gis-format-transormation-shapefile--geojson)
+
 #### Geoforamt GIS drivers
 
 #### Make a GIS format transormation (shapefile => geojson)
@@ -2247,6 +2355,7 @@ print(geoformat.print_features_data_table(geojson_geolayer, limit=10))
 
 ## Geoformat technical description
 
+> This section is in work in progress mode
 
 To be used optimally it is necessary to understand how two objects specific to Geoformat work: 
 - the `Geolayer`
@@ -2420,6 +2529,132 @@ list of maintained drivers :
 | "KML"            |           
 | "XLSX"           |          
 | "CSV"            |         
-| "GEOJSON"        |        
+| "GEOJSON"        |     
 
-# Index
+
+# Table of contents
+
+<!-- TOC -->
+* [Welcome to Geoformat](#welcome-to-geoformat)
+  * [Introduction](#introduction)
+  * [Installation](#installation)
+  * [Geoformat Cookbook](#geoformat-cookbook)
+    * [Create geoformat objects](#create-geoformat-objects)
+      * [Create a feature](#create-a-feature)
+      * [Create a geolayer](#create-a-geolayer)
+        * [handmade](#handmade)
+        * [Using a driver](#using-a-driver)
+      * [Print data geolayer](#print-data-geolayer)
+        * [Print fields metadata](#print-fields-metadata)
+        * [Print features data](#print-features-data)
+    * [Geometry usefully functions](#geometry-usefully-functions)
+      * [Area, length, distance, bbox and centroid](#area-length-distance-bbox-and-centroid)
+        * [Area](#area)
+        * [Length](#length)
+        * [Distance](#distance)
+        * [Bbox](#bbox)
+        * [Centroid](#centroid)
+          * [Euclidean distance](#euclidean-distance)
+          * [Manhattan distance](#manhattan-distance)
+      * [Reproject](#reproject-)
+        * [Reproject Geometry](#reproject-geometry)
+        * [Reproject Geolayer](#reproject-geolayer)
+      * [Geometry formatting](#geometry-formatting)
+        * [wkb_to_geometry](#wkb_to_geometry)
+        * [geometry_to_wkb](#geometry_to_wkb)
+        * [wkt_to_geometry](#wkt_to_geometry)
+        * [geometry_to_wkt](#geometry_to_wkt)
+      * [Geometrics manipulations](#geometrics-manipulations)
+        * [Generalization](#generalization)
+          * [Ramer Douglas Peucker](#ramer-douglas-peucker)
+          * [Visvalimgam Whyatt](#visvalimgam-whyatt)
+        * [Merging geometries](#merging-geometries)
+          * [LineString merging](#linestring-merging)
+          * [Geometry merging](#geometry-merging)
+        * [Point on Linestring](#point-on-linestring)
+        * [Force rhr](#force-rhr)
+        * [Multi and single geometry](#multi-and-single-geometry)
+          * [single_geometry_to_multi_geometry](#single_geometry_to_multi_geometry)
+          * [multi_geometry_to_single_geometry](#multi_geometry_to_single_geometry)
+      * [Low level geometrics objects](#low-level-geometrics-objects)
+        * [point, segment and bbox](#point-segment-and-bbox)
+          * [point_intersects_point](#point_intersects_point)
+          * [point_intersects_segment](#point_intersects_segment)
+          * [point_intersects_bbox](#point_intersects_bbox)
+          * [segment_intersects_segment](#segment_intersects_segment)
+          * [segment_intersects_bbox](#segment_intersects_bbox)
+          * [bbox_intersects_bbox](#bbox_intersects_bbox)
+          * [ccw_or_cw_segments](#ccw_or_cw_segments)
+          * [point_position_segment](#point_position_segment)
+          * [extent_bbox](#extent_bbox)
+          * [bbox_union](#bbox_union)
+          * [point_bbox_position](#point_bbox_position)
+          * [random](#random)
+        * [Line](#line)
+          * [line_parameters](#line_parameters)
+          * [perpendicular_line_parameters_at_point](#perpendicular_line_parameters_at_point)
+          * [point_at_distance_with_line_parameters](#point_at_distance_with_line_parameters)
+          * [crossing_point_from_lines_parameters](#crossing_point_from_lines_parameters)
+      * [Geometry Index and Matrix](#geometry-index-and-matrix)
+        * [Geometry Index](#geometry-index)
+          * [Grid index](#grid-index)
+        * [Geometry Matrix](#geometry-matrix)
+          * [Adjacency matrix](#adjacency-matrix)
+    * [Attributes usefully functions](#attributes-usefully-functions)
+      * [Attributes index](#attributes-index)
+      * [Join geolayer attributes](#join-geolayer-attributes)
+        * [full join](#full-join)
+        * [join](#join)
+        * [left join](#left-join)
+        * [right join](#right-join)
+      * [Clause functions](#clause-functions)
+        * [clause where](#clause-where)
+        * [clause group by](#clause-group-by)
+        * [clause order by](#clause-order-by)
+      * [Field statistics](#field-statistics)
+    * [Feature usefully functions](#feature-usefully-functions)
+      * [Update attributes in feature](#update-attributes-in-feature)
+        * [Drop field](#drop-field)
+        * [Drop field that not exists](#drop-field-that-not-exists)
+      * [Rename field](#rename-field)
+      * [Merge feature](#merge-feature)
+      * [Feature filter](#feature-filter)
+    * [Geolayer usefully functions](#geolayer-usefully-functions)
+      * [Create geolayer from another](#create-geolayer-from-another)
+      * [Primary key](#primary-key)
+      * [Create field](#create-field)
+      * [Rename field](#rename-field-1)
+      * [Drop field](#drop-field-1)
+      * [Delete feature](#delete-feature)
+      * [Union geolayer](#union-geolayer)
+      * [Geolayer geometry update](#geolayer-geometry-update)
+        * [multi_geometry_to_single_geometry_geolayer](#multi_geometry_to_single_geometry_geolayer)
+        * [split_geolayer_by_geometry_type](#split_geolayer_by_geometry_type)
+    * [Write geolayer in GIS file](#write-geolayer-in-gis-file)
+      * [Geoforamt GIS drivers](#geoforamt-gis-drivers)
+      * [Make a GIS format transormation (shapefile => geojson)](#make-a-gis-format-transormation-shapefile--geojson)
+  * [Geoformat technical description](#geoformat-technical-description)
+    * [Geolayer structure](#geolayer-structure)
+      * [How is organised a geolayer](#how-is-organised-a-geolayer-)
+      * [Geolayer metadata](#geolayer-metadata)
+        * [Field type](#field-type)
+        * [Geometry type](#geometry-type)
+    * [Feature structure](#feature-structure)
+      * [attributes](#attributes)
+      * [geometry](#geometry)
+    * [Attributes](#attributes-1)
+    * [Geometries](#geometries)
+      * [7 geometries](#7-geometries)
+      * [low level geometrics objects](#low-level-geometrics-objects-1)
+        * [vertex](#vertex)
+        * [segment](#segment)
+        * [bbox](#bbox-1)
+        * [line](#line-1)
+        * [basics](#basics)
+        * [composed](#composed)
+        * [sets](#sets)
+  * [Drivers](#drivers)
+    * [Geoformat driver](#geoformat-driver)
+    * [OGR GDAL driver](#ogr-gdal-driver)
+* [Table of contents](#table-of-contents)
+<!-- TOC -->
