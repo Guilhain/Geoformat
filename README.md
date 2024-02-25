@@ -79,6 +79,10 @@ feature_b = {"attributes": {"id": 764, "foo": "baz"}, "geometry": {"type": "Line
 # rattach features to geolayer
 geolayer['features'][0] = feature_a
 geolayer['features'][1] = feature_b
+
+print(geolayer)
+
+# >>> {'metadata': {'name': 'handmade geolayer', 'fields': {'id': {'type': 'Integer', 'index': 0}, 'foo': {'type': 'String', 'width': 50, 'index': 1}}, 'geometry_ref': {'type': {'LineString', 'Point'}, 'crs': 4326}}, 'features': {0: {'attributes': {'id': 8754, 'foo': 'bar'}, 'geometry': {'type': 'Point', 'coordinates': [2.3488, 48.8533]}}, 1: {'attributes': {'id': 764, 'foo': 'baz'}, 'geometry': {'type': 'LineString', 'coordinates': [[-2.1368, 47.2829], [-1.5655, 47.1971], [3.9097, 44.8938]]}}}}
 ```
 
 ##### Using a driver
@@ -134,23 +138,23 @@ geolayer = geoformat.shapefile_to_geolayer(region_path)
 print(geoformat.print_features_data_table(geolayer))
 
 # ### >>>
-# +--------+----------+-------------------------------------+------------+------------+
-# | i_feat | CODE_REG | NOM_REG                             | POPULATION | SUPERFICIE |
-# +========+==========+=====================================+============+============+
-# | 0      | 76       | LANGUEDOC-ROUSSILLON-MIDI-PYRENEES  | 5683878    | 7243041    |
-# | 1      | 75       | AQUITAINE-LIMOUSIN-POITOU-CHARENTES | 5844177    | 8466821    |
-# | 2      | 84       | AUVERGNE-RHONE-ALPES                | 7757595    | 7014795    |
-# | 3      | 32       | NORD-PAS-DE-CALAIS-PICARDIE         | 5987883    | 3187435    |
-# | 4      | 44       | ALSACE-CHAMPAGNE-ARDENNE-LORRAINE   | 5552388    | 5732928    |
-# | 5      | 93       | PROVENCE-ALPES-COTE D'AZUR          | 4953675    | 3155736    |
-# | 6      | 27       | BOURGOGNE-FRANCHE-COMTE             | 2819783    | 4746283    |
-# | 7      | 52       | PAYS DE LA LOIRE                    | 3660852    | 2997777    |
-# | 8      | 28       | NORMANDIE                           | 3328364    | 2728511    |
-# | 9      | 11       | ILE-DE-FRANCE                       | 11959807   | 1205191    |
-# | 10     | 24       | CENTRE-VAL DE LOIRE                 | 2570548    | 3905914    |
-# | 11     | 53       | BRETAGNE                            | 3258707    | 2702269    |
-# | 12     | 94       | CORSE                               | 320208     | 875982     |
-# +--------+----------+-------------------------------------+------------+------------+
+# +--------+----------+-------------------------------------+------------+------------+--------------+--------------------------------+
+# | i_feat | CODE_REG | NOM_REG                             | POPULATION | SUPERFICIE | type         | coordinates                    |
+# +========+==========+=====================================+============+============+==============+================================+
+# | 0      | 76       | LANGUEDOC-ROUSSILLON-MIDI-PYRENEES  | 5683878    | 7243041    | MultiPolygon | [[[[449862.6000001011, ...]]]] |
+# | 1      | 75       | AQUITAINE-LIMOUSIN-POITOU-CHARENTES | 5844177    | 8466821    | MultiPolygon | [[[[547193.100000056,  ...]]]] |
+# | 2      | 84       | AUVERGNE-RHONE-ALPES                | 7757595    | 7014795    | Polygon      | [[[831613.6999999505, 6 ...]]] |
+# | 3      | 32       | NORD-PAS-DE-CALAIS-PICARDIE         | 5987883    | 3187435    | Polygon      | [[[608820.0000000052, 7 ...]]] |
+# | 4      | 44       | ALSACE-CHAMPAGNE-ARDENNE-LORRAINE   | 5552388    | 5732928    | Polygon      | [[[776081.0999999898, 6 ...]]] |
+# | 5      | 93       | PROVENCE-ALPES-COTE D'AZUR          | 4953675    | 3155736    | MultiPolygon | [[[[1009696.399999884, ...]]]] |
+# | 6      | 27       | BOURGOGNE-FRANCHE-COMTE             | 2819783    | 4746283    | Polygon      | [[[826122.1999999635, 6 ...]]] |
+# | 7      | 52       | PAYS DE LA LOIRE                    | 3660852    | 2997777    | MultiPolygon | [[[[396406.200000058,  ...]]]] |
+# | 8      | 28       | NORMANDIE                           | 3328364    | 2728511    | MultiPolygon | [[[[414934.20000005106 ...]]]] |
+# | 9      | 11       | ILE-DE-FRANCE                       | 11959807   | 1205191    | Polygon      | [[[607657.2000000161, 6 ...]]] |
+# | 10     | 24       | CENTRE-VAL DE LOIRE                 | 2570548    | 3905914    | Polygon      | [[[690565.4000000022, 6 ...]]] |
+# | 11     | 53       | BRETAGNE                            | 3258707    | 2702269    | MultiPolygon | [[[[263628.30000009853 ...]]]] |
+# | 12     | 94       | CORSE                               | 320208     | 875982     | MultiPolygon | [[[[1232225.1999997576 ...]]]] |
+# +--------+----------+-------------------------------------+------------+------------+--------------+--------------------------------+
 ```
 
 
@@ -395,8 +399,6 @@ loire_simplify_geometry = geoformat.simplify(
 print(loire_simplify_geometry)
 
 # >>> {'type': 'LineString', 'coordinates': [[-237872.03, 5988382.54], [-174276.42, 5974318.13], [-145536.1, 5998777.98], [-37301.27, 6009173.42], [9172.44, 5977987.11], [48919.7, 5996943.49], [116184.28, 6010396.41], [149205.08, 6032410.27], [194455.8, 6079495.48], [218915.65, 6089890.92], [245209.99, 6084387.45], [295352.68, 6051978.15], [328984.97, 6018957.36], [317366.54, 5998166.48], [342437.89, 5969426.16], [344883.87, 5941297.33], [389523.1, 5912557.01], [426824.37, 5861802.83], [447615.24, 5848961.4], [448838.23, 5766409.41], [469017.61, 5738280.59], [465348.63, 5710151.76], [473298.08, 5695475.85], [461068.15, 5656951.59], [437066.93, 5651753.87], [435232.44, 5604821.54]]}
-
-# >>> "POINT (-115.81 37.24)"
 ```
 
 ###### Visvalimgam Whyatt
@@ -431,6 +433,7 @@ france_simplify_geometry = geoformat.simplify(
 )
 
 print(france_simplify_geometry)
+
 # >>> {'type': 'Polygon', 'coordinates': [[[273950.31, 6643295.0], [190786.82, 6599267.27], [190786.82, 6467184.09], [44027.73, 6408480.45], [39135.76, 6335100.9], [-122299.25, 6315533.03], [-151651.06, 6207909.69], [-288626.22, 6183449.84], [-337545.92, 6237261.51], [-513656.83, 6217693.63], [-469629.1, 6134530.14], [-313086.07, 6056258.63], [-225030.61, 5953527.26], [-136975.15, 5826336.04], [-127191.22, 5699144.83], [-127191.22, 5523033.92], [-195678.79, 5356706.94], [63595.61, 5258867.55], [210354.7, 5229515.73], [362005.77, 5214839.82], [327761.98, 5307787.24], [464737.13, 5390950.73], [547900.62, 5386058.76], [665307.89, 5327355.12], [719119.56, 5342031.03], [841418.81, 5420302.55], [782715.17, 5488790.13], [748471.38, 5625765.28], [777823.2, 5718712.71], [768039.26, 5836119.98], [684875.77, 5782308.32], [679983.8, 5860579.83], [758255.32, 5938851.35], [841418.81, 6031798.78], [851202.75, 6114962.26], [914798.35, 6271505.3], [748471.38, 6291073.18], [635956.08, 6344884.84], [513656.83, 6447616.21], [322870.01, 6555239.55], [273950.31, 6643295.0]]]}
 ```
 
@@ -645,8 +648,8 @@ Check if two points are similar
 ```python
 import geoformat
 
-point_a = (10, 10),
-point_b = (10, 10),
+point_a = (10, 10)
+point_b = (10, 10)
 pt_a_int_pt_b = geoformat.point_intersects_point(point_a, point_b)
 
 print(pt_a_int_pt_b)
@@ -767,11 +770,17 @@ segment_b = ((5, 5), (5, -5))
 
 seg_a_and_seg_b_clock_wise = geoformat.ccw_or_cw_segments(segment_a, segment_b)
 
+print(seg_a_and_seg_b_clock_wise)
+
 # >>> 'CCW'
 ```
 ###### point_position_segment
 
-Give the position of a point with respect to the direction of a segment. There are three possible positions: left, right and neither.
+Give the position of a point with respect to the direction of a segment. There are three possible positions: 
+- `LEFT`
+- `RIGHT` 
+- `NEITHER`
+
 
 Left example : 
 ```python
@@ -780,7 +789,7 @@ import geoformat
 segment = ((-5, -5), (5, 5))
 point =  (-1, 2)
 
-pt_vs_seg_position = geoformat.point_position_segment(segment, point)
+pt_vs_seg_position = geoformat.point_position_segment(point, segment)
 
 print(pt_vs_seg_position)
 
@@ -794,7 +803,7 @@ import geoformat
 segment = ((-5, -5), (5, 5))
 point = (5, -5)
 
-pt_vs_seg_position = geoformat.point_position_segment(segment, point)
+pt_vs_seg_position = geoformat.point_position_segment(point, segment)
 
 print(pt_vs_seg_position)
 
@@ -808,7 +817,7 @@ import geoformat
 segment = ((-5, -5), (5, 5))
 point = (10, 10)
 
-pt_vs_seg_position = geoformat.point_position_segment(segment, point)
+pt_vs_seg_position = geoformat.point_position_segment(point, segment)
 
 print(pt_vs_seg_position)
 
@@ -823,7 +832,7 @@ Add an extent to a bbox.
 import geoformat
 
 bbox = (-1, -1, 1, 1)
-bbox_extented = geoformat.bbox_extent(bbox, 10)
+bbox_extented = geoformat.extent_bbox(bbox, 10)
 
 print(bbox_extented)
 
@@ -1119,7 +1128,7 @@ print(geolayer_index)
 
 geolayer = geoformat.add_attributes_index(geolayer, 'INSEE_REG', geolayer_index)
 
-# >>> {'type': 'hashtable', 'index': {'75': [0], '52': [1], '32': [2]}}
+# >>> {'metadata': {'type': 'hashtable'}, 'index': {'75': [0], '52': [1], '32': [2]}}
 ```
 
 #### Join geolayer attributes
@@ -1220,7 +1229,6 @@ print(geoformat.print_features_data_table(geolayer_join))
 # | 1      | 02        | AISNE    | 02         | 32        | 534490     | 7418.97 | 72.04   | Polygon | [[[776081.0, 6923412.0] ...]]] |
 # | 2      | 02        | AISNE    | 02         | 32        | 534490     | 7418.97 | 72.04   | Polygon | [[[776081.0, 6923412.0] ...]]] |
 # +--------+-----------+----------+------------+-----------+------------+---------+---------+---------+--------------------------------+
-
 ```
 
 ```python
@@ -1239,6 +1247,13 @@ geolayer_full_join = geoformat.join(
 
 print(geoformat.print_features_data_table(geolayer_full_join))
 
+# >>>
+# +--------+-----------+----------+------------+-----------+------------+---------+---------+---------+--------------------------------+
+# | i_feat | CODE_DEPT | NOM_DEPT | CODE_DEPT1 | INSEE_REG | POPULATION | AREA    | DENSITY | type    | coordinates                    |
+# +========+===========+==========+============+===========+============+=========+=========+=========+================================+
+# | 0      | 53        | MAYENNE  | 53         | 52        | 307445     | 5208.37 | 59.03   | Polygon | [[[399495.0, 6830885.0] ...]]] |
+# | 1      | 02        | AISNE    | 02         | 32        | 534490     | 7418.97 | 72.04   | Polygon | [[[776081.0, 6923412.0] ...]]] |
+# +--------+-----------+----------+------------+-----------+------------+---------+---------+---------+--------------------------------+
 ```
 
 ##### left join
@@ -1283,7 +1298,6 @@ print(geoformat.print_features_data_table(geolayer_left_join))
 # | 2      | 02        | AISNE       | 32        | 534490     | 7418.97 | 72.04   | Polygon | [[[776081.0, 6923412.0] ...]]] |
 # | 3      | 70        | HAUTE-SAONE | None      | None       | None    | None    | Polygon | [[[986052.0, 6752778.0] ...]]] |
 # +--------+-----------+-------------+-----------+------------+---------+---------+---------+--------------------------------+
-
 ```
 
 ##### right join
@@ -1333,6 +1347,7 @@ print(geoformat.print_features_data_table(geolayer_right_join))
 # | 3      | 02 | AISNE   | 7418.97 | 72.04   | Polygon | [[[776081.0, 6923412.0] ...]]] |
 # +--------+----+---------+---------+---------+---------+--------------------------------+
 ```
+
 #### Clause functions
 
 Similar to SQL language, the purpose of clauses is to find, sort and group data within a geolayer.
@@ -1373,7 +1388,6 @@ print(geoformat.print_features_data_table(meuse_geolayer))
 # +========+===========+==========+
 # | 0      | 55        | MEUSE    |
 # +--------+-----------+----------+
-
 ```
 ##### clause group by
 

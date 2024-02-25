@@ -110,18 +110,18 @@ def field_statistics(geolayer, statistic_field, bessel_correction=True):
             else:
                 feature_value = feature['attributes'].get(field_name)
 
-            if feature_value and statistic_type.upper() == 'SUM':
+            if feature_value is not None and statistic_type.upper() == 'SUM':
                 if statistic_result[i] is None:
                     statistic_result[i] = 0
                 statistic_result[i] += feature_value
-            elif feature_value and statistic_type.upper() == 'MEAN':
+            elif feature_value is not None and statistic_type.upper() == 'MEAN':
                 if fid == 0:
                     statistic_result[i] = feature_value
                 else:
                     statistic_result[i] = (statistic_result[i] * fid + feature_value) / (
                             fid + 1)
             elif statistic_type.upper() == 'WEIGHTED_MEAN':
-                if value_field_a and value_field_b:
+                if value_field_a is not None and value_field_b is not None:
                     # TODO rewrite first and last in loop
                     if fid == 0:
                         statistic_result[i] = (value_field_a * value_field_b, value_field_b)

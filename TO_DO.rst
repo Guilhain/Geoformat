@@ -411,6 +411,21 @@ Others ideas
         return result.item(0), result.item(1)
 
 
+create geolayer_to_geolayer function inspire from driver function but the aim is from a geolayer create a new geolayer
+with filter like :
+* geolayer_name=None,
+* field_name_filter=None,
+* geometry_type_filter=None,
+* bbox_extent=True,
+* bbox_filter=None,
+* serialize=False,
+* feature_limit=None,
+* feature_offset=None
+* force_field_conversion=False,
+* crs=None,
+* encoding="utf8"
+
+
 Old active Branch
 =================
 

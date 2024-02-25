@@ -7,7 +7,7 @@ from geoformat.geoprocessing.connectors.operations import coordinates_to_bbox
 from geoformat.geoprocessing.geoparameters.bbox import bbox_union
 
 
-def line_merge(geometry, bbox=True):
+def line_merge(geometry, bbox=False):
     """
     Returns a (set of) LineString(s) formed by sewing together the constituent line work of a MULTILINESTRING.
 

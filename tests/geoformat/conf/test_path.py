@@ -84,7 +84,7 @@ open_http_path_parameters = {
     0: {
         "path": "https://foo/bar",
         "headers": None,
-        "return_value": "<urlopen error [Errno -2] Name or service not known>",
+        "return_value": "<urlopen error [Errno -3] Temporary failure in name resolution>",
     },
     1: {
         "path": "https://france-geojson.gregoiredavid.fr/repo/regions.geojson",

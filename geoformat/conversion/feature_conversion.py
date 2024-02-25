@@ -951,7 +951,7 @@ def feature_filter(
     field_name_filter=None,
     geometry_type_filter=None,
     bbox_filter=None,
-    bbox=True
+    bbox=False
 ):
     """
     This function apply filter on "attributes" and/or "geometry"

@@ -8,6 +8,15 @@ from geoformat.conf.fields_variable import (
     recast_black_list,
     none_value_pattern
 )
+from geoformat.conversion.datetime_conversion import (
+    date_to_int,
+    time_to_int,
+    datetime_to_timestamp,
+    int_to_date,
+    int_to_time,
+    timestamp_to_datetime
+
+)
 from geoformat.conf.format_data import (
     value_to_iterable_value,
     is_hexadecimal
@@ -16,12 +25,21 @@ from geoformat.conf.format_data import (
 
 def update_field_index(fields_metadata, field_name, new_index):
     """
-    This function allow to change field's index position.
-    
-    :param fields_metadata: geolayer fields metadata
-    :param field_name: field_name that we want to re index
-    :param new_index: new index
-    :return: fields_metadata updated
+    Updates the index position of a specified field in the fields metadata of a Geolayer.
+
+    This function deep copies the input metadata, checks if the specified field exists, and if so, updates its index
+    to a new specified value. It handles index reassignment for all fields to maintain consistency.
+
+    Parameters:
+    fields_metadata (dict): A dictionary representing the fields metadata of a Geolayer.
+    field_name (str): The name of the field whose index is to be updated.
+    new_index (int): The new index position for the specified field.
+
+    Returns:
+    dict: The updated fields metadata with the changed index position for the specified field.
+
+    Raises:
+    Exception: If the new index is out of valid range or if the specified field name does not exist in the metadata.
     """
     output_fields_metadata = copy.deepcopy(fields_metadata)
     # check if field exists in output_fields_metadata
@@ -75,19 +93,32 @@ def recast_field_value(
     recast_value_to_python_type,
     resize_value_width,
     resize_value_precision,
-    none_value_pattern=none_value_pattern
+    none_value_pattern=none_value_pattern,
+    epoch=datetime.datetime(1970,1,1)
 ):
     """
-    Recast a typed value (field_value) to another typed (recast_to_type) value.
+    Recasts a field value to a specified Python type, with options for resizing and precision adjustments.
 
-    :param field_value: field value in feature
-    :param recast_value_to_python_type: recast field_value to python type
-    :param resize_value_width: new width for value
-    :param resize_value_precision: new precision for value
-    :param none_value_pattern: set of values that can be considered as None (usefull when you convert format from a
-    driver to another).
-    :return: recast value
+    This function supports recasting various data types including strings, numbers, dates, and times. It handles
+    hexadecimal conversion, precision and width resizing, and can process values within lists.
+
+    Parameters:
+    field_value: The original value of the field.
+    recast_value_to_python_type: The Python type to which the field value is to be recast.
+    resize_value_width: The new width for the value, applicable for string and float types.
+    resize_value_precision: The new precision for the value, applicable for float types.
+    none_value_pattern (set, optional): A set of values considered equivalent to None.
+    epoch (datetime.date, optional): The epoch date used for date conversions.
+
+    Returns:
+    The recast field value, adjusted for type, precision, and width as specified.
+
+    Raises:
+    ValueError: If recasting is not possible due to type incompatibility.
+    Exception: If the Python version is not compatible with required features.
     """
+    if recast_value_to_python_type == datetime.date and isinstance(epoch, datetime.datetime):
+        epoch = epoch.date()
 
     python_type = recast_value_to_python_type
     collection_type = None
@@ -140,12 +171,29 @@ def recast_field_value(
                         # recast bytes to hexadecimal string
                         field_value = field_value.hex()
                     # recast date, time datetime value
+                    elif python_type in {float, int} and field_value_type in {datetime.date, datetime.time, datetime.datetime}:
+                        if field_value_type == datetime.date:
+                            if isinstance(epoch, datetime.datetime):
+                                epoch = epoch.date()
+                            field_value = python_type(date_to_int(date_value=field_value, epoch=epoch))
+                        elif field_value_type == datetime.time:
+                            field_value = python_type(time_to_int(time_value=field_value))
+                        else:  # datetime
+                            field_value = python_type(datetime_to_timestamp(datetime_value=field_value, epoch=epoch))
                     elif python_type in {datetime.date, datetime.time,
                                                          datetime.datetime} and field_value_type is str:
                         if sys.version_info >= (3, 7):
                             field_value = python_type.fromisoformat(field_value)
                         else:
                             raise Exception(python_inferior_to_3_7_forbidden)
+                    elif python_type in {datetime.date, datetime.time,
+                                                         datetime.datetime} and field_value_type in {int, float}:
+                        if python_type is datetime.date:
+                            field_value = int_to_date(int_value=field_value, epoch=epoch)
+                        elif python_type is datetime.time:
+                            field_value = int_to_time(int_value=field_value)
+                        else:  # datetime
+                            field_value = timestamp_to_datetime(timestamp=field_value, epoch=epoch)
                     elif python_type is datetime.date and field_value_type is datetime.datetime:
                         field_value = field_value.date()
                     elif python_type is datetime.time and field_value_type is datetime.datetime:
@@ -202,23 +250,32 @@ def recast_field(
     resize_width=None,
     resize_precision=None,
     reindex=None,
-    none_value_pattern=none_value_pattern
+    none_value_pattern=none_value_pattern,
+    epoch=datetime.datetime(1970,1,1)
 ):
     """
-    This function allow to recast a field.
+    Recasts a specified field of a Geolayer to a new type, with options for renaming, resizing, and reindexing.
 
-    :param geolayer_to_recast: geolayer that you want to recast
-    :param field_name_to_recast: field name that we want to recast
-    :param recast_to_geoformat_type: if you want to change field type enter a new field type
-    :param rename_to: if you want rename field enter new field name
-    :param resize_width: if you want to resize width enter new width
-    :param resize_precision: if you want to change field precision enter new precision
-    :param reindex: if you want to change field index position enter new index.
-    :param none_value_pattern: set of values that can be considered as None (usefull when you convert format from a
-    driver to another).
-    :return: field recasted on geolayer
+    The function can change the data type of field, resize its width or precision, change its name, or alter its
+    index position. It deeply copies the input layer and updates metadata and values accordingly.
+
+    Parameters:
+    geolayer_to_recast (dict): The Geolayer to be modified.
+    field_name_to_recast (str): The name of the field to recast.
+    recast_to_geoformat_type (str, optional): The new geoformat type to recast the field to.
+    rename_to (str, optional): The new name for the field, if renaming is desired.
+    resize_width (int, optional): The new width for the field, applicable for certain types.
+    resize_precision (int, optional): The new precision for the field, applicable for numerical types.
+    reindex (int, optional): The new index position for the field.
+    none_value_pattern (set, optional): A set of values considered equivalent to None.
+    epoch (datetime.date, optional): The epoch date used for date conversions.
+
+    Returns:
+    dict: The modified Geolayer with the recast field.
+
+    Raises:
+    Exception: If there are incompatibilities or constraints that prevent the recasting.
     """
-
     # update metadata
     geolayer_to_recast = copy.deepcopy(geolayer_to_recast)
     input_field_metadata = geolayer_to_recast['metadata']['fields'][field_name_to_recast]
@@ -334,7 +391,8 @@ def recast_field(
                     recast_value_to_python_type=recast_to_python_type,
                     resize_value_width=resize_width,
                     resize_value_precision=resize_precision,
-                    none_value_pattern=none_value_pattern
+                    none_value_pattern=none_value_pattern,
+                    epoch=epoch
                 )
 
                 # saving recasting data

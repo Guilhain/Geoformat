@@ -70,6 +70,12 @@ geolayer_dpt_2_with_geom = feature_list_to_geolayer(
     geolayer_name="geolayer_dpt_2_with_geom",
 )
 
+geolayer_dpt_2_update_field_name_code = feature_list_to_geolayer(
+    feature_list=copy.deepcopy([feature_dpt_data_only_b, feature_dpt_data_only_c]),
+    geolayer_name="geolayer_dpt_2",
+)
+geolayer_dpt_2_update_field_name_code = geoformat.rename_field(geolayer=geolayer_dpt_2_update_field_name_code, old_field_name='CODE_DEPT', new_field_name='code')
+
 geolayer_dpt_pop_full = feature_list_to_geolayer(
     feature_list=copy.deepcopy(
         [
@@ -3201,6 +3207,46 @@ join_parameters = {
         },
     },
     7: {
+        "geolayer_a": geolayer_dpt_2_update_field_name_code,
+        "geolayer_b": geolayer_dpt_pop_full,
+        "on_field_a": "code",
+        "on_field_b": "CODE_DEPT",
+        "output_geolayer_name": "FRANCE_DPT_2_LEFT_JOIN_POP_FULL",
+        "field_name_filter_a": ["code", "NOM_DEPT"],
+        "field_name_filter_b": ["POPULATION", "DENSITY"],
+        "rename_output_field_from_geolayer_a": {"code": "CODE_DEPT"},
+        "rename_output_field_from_geolayer_b": "auto",
+        "return_value": {
+            "metadata": {
+                "name": "FRANCE_DPT_2_LEFT_JOIN_POP_FULL",
+                "fields": {
+                    "CODE_DEPT": {"type": "String", "width": 2, "index": 0},
+                    "NOM_DEPT": {"type": "String", "width": 10, "index": 1},
+                    "POPULATION": {"type": "Integer", "index": 2},
+                    "DENSITY": {"type": "Real", "width": 5, "precision": 2, "index": 3},
+                },
+            },
+            "features": {
+                0: {
+                    "attributes": {
+                        "CODE_DEPT": "02",
+                        "NOM_DEPT": "AISNE",
+                        "POPULATION": 534490,
+                        "DENSITY": 72.04,
+                    }
+                },
+                1: {
+                    "attributes": {
+                        "CODE_DEPT": "95",
+                        "NOM_DEPT": "VAL-D'OISE",
+                        "POPULATION": 1228618,
+                        "DENSITY": 979.62,
+                    }
+                },
+            },
+        },
+    },
+    8: {
         "geolayer_a": geolayer_dpt_2,
         "geolayer_b": geolayer_dpt_pop_full_with_duplicate,
         "on_field_a": "CODE_DEPT",
@@ -3248,7 +3294,7 @@ join_parameters = {
             },
         },
     },
-    8: {
+    9: {
         "geolayer_a": geolayer_dpt_2,
         "geolayer_b": geolayer_dpt_pop_2,
         "on_field_a": "CODE_DEPT",
@@ -3271,7 +3317,7 @@ join_parameters = {
             "features": {},
         },
     },
-    9: {
+    10: {
         "geolayer_a": geolayer_dpt_2_with_geom,
         "geolayer_b": geolayer_dpt_pop_full,
         "on_field_a": "CODE_DEPT",
@@ -3414,7 +3460,7 @@ join_parameters = {
             },
         },
     },
-    10: {
+    11: {
         "geolayer_a": geolayer_dpt_2_with_geom,
         "geolayer_b": geolayer_dpt_pop_full,
         "on_field_a": "CODE_DEPT",
@@ -3455,7 +3501,7 @@ join_parameters = {
             },
         },
     },
-    11: {
+    12: {
         "geolayer_a": geolayer_dpt_pop_full,
         "geolayer_b": geolayer_dpt_2_with_geom,
         "on_field_a": "CODE_DEPT",
@@ -3598,7 +3644,7 @@ join_parameters = {
             },
         },
     },
-    12: {
+    13: {
         "geolayer_a": geolayer_dpt_pop_full,
         "geolayer_b": geolayer_dpt_2_with_geom,
         "on_field_a": "CODE_DEPT",
@@ -3741,7 +3787,7 @@ join_parameters = {
             },
         },
     },
-    13: {
+    14: {
         "geolayer_a": geolayer_dpt_pop_full,
         "geolayer_b": geolayer_dpt_2_with_geom,
         "on_field_a": "CODE_DEPT",
@@ -3757,7 +3803,7 @@ join_parameters = {
         "geometry_ref": "geolayer_b",
         "return_value": field_missing.format(field_name="CODE_DEPT"),
     },
-    14: {
+    15: {
         "geolayer_a": {
             "metadata": {
                 "name": "geolayer_a",
@@ -3871,7 +3917,7 @@ join_parameters = {
             },
         },
     },
-    15: {
+    16: {
         "geolayer_a": {
             "metadata": {
                 "name": "geolayer_a",
@@ -3924,7 +3970,7 @@ join_parameters = {
             },
         },
     },
-    16: {
+    17: {
         "geolayer_a": {
             "metadata": {
                 "name": "geolayer_a",
@@ -3977,7 +4023,7 @@ join_parameters = {
             },
         },
     },
-    17: {
+    18: {
         "geolayer_a": {
             "metadata": {
                 "name": "geolayer_a",
@@ -7139,6 +7185,46 @@ join_left_parameters = {
         },
     },
     7: {
+        "geolayer_a": geolayer_dpt_2_update_field_name_code,
+        "geolayer_b": geolayer_dpt_pop_full,
+        "on_field_a": "code",
+        "on_field_b": "CODE_DEPT",
+        "output_geolayer_name": "FRANCE_DPT_2_LEFT_JOIN_POP_FULL",
+        "field_name_filter_a": ["code", "NOM_DEPT"],
+        "field_name_filter_b": ["POPULATION", "DENSITY"],
+        "rename_output_field_from_geolayer_a": {"code": "CODE_DEPT"},
+        "rename_output_field_from_geolayer_b": "auto",
+        "return_value": {
+            "metadata": {
+                "name": "FRANCE_DPT_2_LEFT_JOIN_POP_FULL",
+                "fields": {
+                    "CODE_DEPT": {"type": "String", "width": 2, "index": 0},
+                    "NOM_DEPT": {"type": "String", "width": 10, "index": 1},
+                    "POPULATION": {"type": "Integer", "index": 2},
+                    "DENSITY": {"type": "Real", "width": 5, "precision": 2, "index": 3},
+                },
+            },
+            "features": {
+                0: {
+                    "attributes": {
+                        "CODE_DEPT": "02",
+                        "NOM_DEPT": "AISNE",
+                        "POPULATION": 534490,
+                        "DENSITY": 72.04,
+                    }
+                },
+                1: {
+                    "attributes": {
+                        "CODE_DEPT": "95",
+                        "NOM_DEPT": "VAL-D'OISE",
+                        "POPULATION": 1228618,
+                        "DENSITY": 979.62,
+                    }
+                },
+            },
+        },
+    },
+    8: {
         "geolayer_a": geolayer_dpt_2,
         "geolayer_b": geolayer_dpt_pop_full_with_duplicate,
         "on_field_a": "CODE_DEPT",
@@ -7186,7 +7272,7 @@ join_left_parameters = {
             },
         },
     },
-    8: {
+    9: {
         "geolayer_a": geolayer_dpt_2,
         "geolayer_b": geolayer_dpt_pop_2,
         "on_field_a": "CODE_DEPT",
@@ -7212,7 +7298,7 @@ join_left_parameters = {
             },
         },
     },
-    9: {
+    10: {
         "geolayer_a": geolayer_dpt_2_with_geom,
         "geolayer_b": geolayer_dpt_pop_full,
         "on_field_a": "CODE_DEPT",
@@ -7355,7 +7441,7 @@ join_left_parameters = {
             },
         },
     },
-    10: {
+    11: {
         "geolayer_a": geolayer_dpt_2_with_geom,
         "geolayer_b": geolayer_dpt_pop_full,
         "on_field_a": "CODE_DEPT",
@@ -7396,7 +7482,7 @@ join_left_parameters = {
             },
         },
     },
-    11: {
+    12: {
         "geolayer_a": geolayer_dpt_pop_full,
         "geolayer_b": geolayer_dpt_2_with_geom,
         "on_field_a": "CODE_DEPT",
@@ -7541,7 +7627,7 @@ join_left_parameters = {
             },
         },
     },
-    12: {
+    13: {
         "geolayer_a": geolayer_dpt_pop_full,
         "geolayer_b": geolayer_dpt_2_with_geom,
         "on_field_a": "CODE_DEPT",
@@ -7686,7 +7772,7 @@ join_left_parameters = {
             },
         },
     },
-    13: {
+    14: {
         "geolayer_a": geolayer_dpt_pop_full,
         "geolayer_b": geolayer_dpt_2_with_geom,
         "on_field_a": "CODE_DEPT",
@@ -7702,7 +7788,7 @@ join_left_parameters = {
         "geometry_ref": "geolayer_b",
         "return_value": field_missing.format(field_name="CODE_DEPT"),
     },
-    14: {
+    15: {
         "geolayer_a": {
             "metadata": {
                 "name": "geolayer_a",
@@ -7816,7 +7902,7 @@ join_left_parameters = {
             },
         },
     },
-    15: {
+    16: {
         "geolayer_a": {
             "metadata": {
                 "name": "geolayer_a",
@@ -7871,7 +7957,7 @@ join_left_parameters = {
             },
         },
     },
-    16: {
+    17: {
         "geolayer_a": {
             "metadata": {
                 "name": "geolayer_a",
@@ -7924,7 +8010,7 @@ join_left_parameters = {
             },
         },
     },
-    17: {
+    18: {
         "geolayer_a": {
             "metadata": {
                 "name": "geolayer_a",
@@ -11054,8 +11140,8 @@ join_right_parameters = {
     6: {
         "geolayer_a": geolayer_dpt_pop_full,
         "geolayer_b": geolayer_dpt_2,
-        "on_field_b": "CODE_DEPT",
         "on_field_a": "CODE_DEPT",
+        "on_field_b": "CODE_DEPT",
         "output_geolayer_name": "dpt_pop_ful_right_join_dpt_2",
         "field_name_filter_a": ["POPULATION", "DENSITY"],
         "field_name_filter_b": ["CODE_DEPT", "NOM_DEPT"],
@@ -11092,6 +11178,46 @@ join_right_parameters = {
         },
     },
     7: {
+        "geolayer_a": geolayer_dpt_pop_full,
+        "geolayer_b": geolayer_dpt_2_update_field_name_code,
+        "on_field_a": "CODE_DEPT",
+        "on_field_b": "code",
+        "output_geolayer_name": "dpt_pop_ful_right_join_dpt_2",
+        "field_name_filter_a": ["CODE_DEPT", "POPULATION", "DENSITY"],
+        "field_name_filter_b": ["NOM_DEPT"],
+        "rename_output_field_from_geolayer_a": "auto",
+        "rename_output_field_from_geolayer_b": "auto",
+        "return_value": {
+            "metadata": {
+                "name": "dpt_pop_ful_right_join_dpt_2",
+                "fields": {
+                    "CODE_DEPT": {"type": "String", "width": 2, "index": 0},
+                    "POPULATION": {"type": "Integer", "index": 1},
+                    "DENSITY": {"type": "Real", "width": 5, "precision": 2, "index": 2},
+                    "NOM_DEPT": {"type": "String", "width": 10, "index": 3},
+                },
+            },
+            "features": {
+                0: {
+                    "attributes": {
+                        "CODE_DEPT": "02",
+                        "NOM_DEPT": "AISNE",
+                        "POPULATION": 534490,
+                        "DENSITY": 72.04,
+                    }
+                },
+                1: {
+                    "attributes": {
+                        "CODE_DEPT": "95",
+                        "NOM_DEPT": "VAL-D'OISE",
+                        "POPULATION": 1228618,
+                        "DENSITY": 979.62,
+                    }
+                },
+            },
+        },
+    },
+    8: {
         "geolayer_a": geolayer_dpt_pop_full_with_duplicate,
         "geolayer_b": geolayer_dpt_2,
         "on_field_b": "CODE_DEPT",
@@ -11139,7 +11265,7 @@ join_right_parameters = {
             },
         },
     },
-    8: {
+    9: {
         "geolayer_a": geolayer_dpt_pop_2,
         "geolayer_b": geolayer_dpt_2,
         "on_field_a": "CODE_DEPT",
@@ -11165,7 +11291,7 @@ join_right_parameters = {
             },
         },
     },
-    9: {
+    10: {
         "geolayer_a": geolayer_dpt_2_with_geom,
         "geolayer_b": geolayer_dpt_pop_full,
         "on_field_a": "CODE_DEPT",
@@ -11310,7 +11436,7 @@ join_right_parameters = {
             },
         },
     },
-    10: {
+    11: {
         "geolayer_a": geolayer_dpt_2_with_geom,
         "geolayer_b": geolayer_dpt_pop_full,
         "on_field_a": "CODE_DEPT",
@@ -11353,7 +11479,7 @@ join_right_parameters = {
             },
         },
     },
-    11: {
+    12: {
         "geolayer_a": geolayer_dpt_pop_full,
         "geolayer_b": geolayer_dpt_2_with_geom,
         "on_field_a": "CODE_DEPT",
@@ -11496,7 +11622,7 @@ join_right_parameters = {
             },
         },
     },
-    12: {
+    13: {
         "geolayer_a": geolayer_dpt_pop_full,
         "geolayer_b": geolayer_dpt_2_with_geom,
         "on_field_a": "CODE_DEPT",
@@ -11639,7 +11765,7 @@ join_right_parameters = {
             },
         },
     },
-    13: {
+    14: {
         "geolayer_a": geolayer_dpt_pop_full,
         "geolayer_b": geolayer_dpt_2_with_geom,
         "on_field_a": "CODE_DEPT",
@@ -11655,7 +11781,7 @@ join_right_parameters = {
         "geometry_ref": "geolayer_b",
         "return_value": field_missing.format(field_name="CODE_DEPT"),
     },
-    14: {
+    15: {
         "geolayer_a": {
             "metadata": {
                 "name": "geolayer_a",
@@ -11777,7 +11903,7 @@ join_right_parameters = {
             },
         },
     },
-    15: {
+    16: {
         "geolayer_a": {
             "metadata": {
                 "name": "geolayer_a",
@@ -11830,7 +11956,7 @@ join_right_parameters = {
             },
         },
     },
-    16: {
+    17: {
         "geolayer_a": {
             "metadata": {
                 "name": "geolayer_a",
@@ -11885,7 +12011,7 @@ join_right_parameters = {
             },
         },
     },
-    17: {
+    18: {
         "geolayer_a": {
             "metadata": {
                 "name": "geolayer_a",
@@ -15051,6 +15177,48 @@ join_full_parameters = {
         },
     },
     7: {
+        "geolayer_a": geolayer_dpt_2_update_field_name_code,
+        "geolayer_b": geolayer_dpt_pop_full,
+        "on_field_a": "code",
+        "on_field_b": "CODE_DEPT",
+        "output_geolayer_name": "FRANCE_DPT_2_FULL_JOIN_POP_FULL",
+        "field_name_filter_a": ["code", "NOM_DEPT"],
+        "field_name_filter_b": ["POPULATION", "DENSITY"],
+        "rename_output_field_from_geolayer_a": {"code": "CODE_DEPT"},
+        "rename_output_field_from_geolayer_b": "auto",
+        "return_value": {
+            "metadata": {
+                "name": "FRANCE_DPT_2_FULL_JOIN_POP_FULL",
+                "fields": {
+                    "CODE_DEPT": {"type": "String", "width": 2, "index": 0},
+                    "NOM_DEPT": {"type": "String", "width": 10, "index": 1},
+                    "POPULATION": {"type": "Integer", "index": 2},
+                    "DENSITY": {"type": "Real", "width": 5, "precision": 2, "index": 3},
+                },
+            },
+            "features": {
+                0: {"attributes": {"POPULATION": 307445, "DENSITY": 59.03}},
+                1: {
+                    "attributes": {
+                        "CODE_DEPT": "02",
+                        "NOM_DEPT": "AISNE",
+                        "POPULATION": 534490,
+                        "DENSITY": 72.04,
+                    }
+                },
+                2: {
+                    "attributes": {
+                        "CODE_DEPT": "95",
+                        "NOM_DEPT": "VAL-D'OISE",
+                        "POPULATION": 1228618,
+                        "DENSITY": 979.62,
+                    }
+                },
+                3: {"attributes": {"POPULATION": 750863, "DENSITY": 109.39}},
+            },
+        },
+    },
+    8: {
         "geolayer_a": geolayer_dpt_2,
         "geolayer_b": geolayer_dpt_pop_full_with_duplicate,
         "on_field_a": "CODE_DEPT",
@@ -15101,7 +15269,7 @@ join_full_parameters = {
             },
         },
     },
-    8: {
+    9: {
         "geolayer_a": geolayer_dpt_2,
         "geolayer_b": geolayer_dpt_pop_2,
         "on_field_a": "CODE_DEPT",
@@ -15129,7 +15297,7 @@ join_full_parameters = {
             },
         },
     },
-    9: {
+    10: {
         "geolayer_a": geolayer_dpt_2_with_geom,
         "geolayer_b": geolayer_dpt_pop_full,
         "on_field_a": "CODE_DEPT",
@@ -15274,7 +15442,7 @@ join_full_parameters = {
             },
         },
     },
-    10: {
+    11: {
         "geolayer_a": geolayer_dpt_2_with_geom,
         "geolayer_b": geolayer_dpt_pop_full,
         "on_field_a": "CODE_DEPT",
@@ -15317,7 +15485,7 @@ join_full_parameters = {
             },
         },
     },
-    11: {
+    12: {
         "geolayer_a": geolayer_dpt_pop_full,
         "geolayer_b": geolayer_dpt_2_with_geom,
         "on_field_a": "CODE_DEPT",
@@ -15462,7 +15630,7 @@ join_full_parameters = {
             },
         },
     },
-    12: {
+    13: {
         "geolayer_a": geolayer_dpt_pop_full,
         "geolayer_b": geolayer_dpt_2_with_geom,
         "on_field_a": "CODE_DEPT",
@@ -15607,7 +15775,7 @@ join_full_parameters = {
             },
         },
     },
-    13: {
+    14: {
         "geolayer_a": geolayer_dpt_pop_full,
         "geolayer_b": geolayer_dpt_2_with_geom,
         "on_field_a": "CODE_DEPT",
@@ -15623,7 +15791,7 @@ join_full_parameters = {
         "geometry_ref": "geolayer_b",
         "return_value": field_missing.format(field_name="CODE_DEPT"),
     },
-    14: {
+    15: {
         "geolayer_a": {
             "metadata": {
                 "name": "geolayer_a",
@@ -15745,7 +15913,7 @@ join_full_parameters = {
             },
         },
     },
-    15: {
+    16: {
         "geolayer_a": {
             "metadata": {
                 "name": "geolayer_a",
@@ -15800,7 +15968,7 @@ join_full_parameters = {
             },
         },
     },
-    16: {
+    17: {
         "geolayer_a": {
             "metadata": {
                 "name": "geolayer_a",
@@ -15855,7 +16023,7 @@ join_full_parameters = {
             },
         },
     },
-    17: {
+    18: {
         "geolayer_a": {
             "metadata": {
                 "name": "geolayer_a",

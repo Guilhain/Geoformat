@@ -230,7 +230,7 @@ def check_attributes_index_in_metadata(metadata, field_name, type=None):
                 if field_name in metadata["index"]["attributes"]:
                     found_index = True
                     if type:
-                        if metadata["index"]["attributes"][field_name]["type"] != type:
+                        if metadata["index"]["attributes"][field_name]['metadata']["type"] != type:
                             found_index = False
     else:
         raise Exception(field_missing.format(field_name=field_name))

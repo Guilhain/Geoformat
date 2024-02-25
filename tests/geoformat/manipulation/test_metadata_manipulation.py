@@ -582,7 +582,7 @@ add_attributes_index_in_metadata_parameters = {
             "index": {
                 "attributes": {
                     "CODE_DEPT": {
-                        "type": "hashtable",
+                        "metadata": {"type": "hashtable"},
                         "index": {
                             "32": [0],
                             "47": [1],

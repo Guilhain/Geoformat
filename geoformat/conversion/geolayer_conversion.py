@@ -130,6 +130,15 @@ def create_geolayer_from_i_feat_list(
     if output_geolayer_name:
         new_geolayer_metadata['name'] = output_geolayer_name
 
+    if field_name_filter:
+        new_geolayer_metadata = geoformat.drop_field_that_not_exists_in_metadata(
+            metadata=new_geolayer_metadata,
+            not_deleting_field_name_or_field_name_list=field_name_filter)
+
+    if 'index' in new_geolayer_metadata:
+        del new_geolayer_metadata['index']
+
+
     if geometry_type_filter:
         # erase geometry type in geometry ref
         if 'geometry_ref' in new_geolayer_metadata:
@@ -139,8 +148,8 @@ def create_geolayer_from_i_feat_list(
         'metadata': new_geolayer_metadata
     }
 
-    if serialize:
-        geolayer['metadata']['feature_serialize'] = True
+    if serialize is True:
+        new_geolayer['metadata']['feature_serialize'] = True
 
     new_geolayer['features'] = {}
     for i, i_feat in enumerate(i_feat_list):

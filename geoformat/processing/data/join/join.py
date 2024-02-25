@@ -29,7 +29,7 @@ def _check_input_geolayer_data(geolayer_a, geolayer_b, on_field_a, on_field_b):
         )
 
     if "fields" in geolayer_b["metadata"]:
-        if on_field_a not in geolayer_b["metadata"]["fields"]:
+        if on_field_b not in geolayer_b["metadata"]["fields"]:
             raise Exception(field_missing.format(field_name=on_field_b))
     else:
         raise Exception(
