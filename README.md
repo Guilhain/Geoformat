@@ -2,15 +2,15 @@
 
 ## Introduction
 
-Geoformat is geopsatial library.
-The library aim is to simplify loading data, manipulations and storage of geospatial data.
-Until now this library is in Alpha mode. This means that for the moment the structure of this library is not
-full oriented object compatible.
+Geoformat is a geospatial library.
+The library aims to simplify loading data, manipulations, and storage of geospatial data.
+Currently, this library is in Alpha mode. This means that at the moment, the structure of this library is not fully object-oriented compatible.
 
 * [Installation](#installation)
 * [Geoformat Cookbook](#geoformat-cookbook)
-* [Geoformat technical description [WIP]](#geoformat-technical-description)
-* [Table of contents](#table-of-contents)
+* [Geoformat Technical Description [WIP]](#geoformat-technical-description)
+* [Table of Contents](#table-of-contents)
+
 
 
 ## Installation
@@ -47,14 +47,15 @@ $ pip install geoformat
 
 ### Create geoformat objects
 
-When you use Geoformat there is two basic objects : 
+When you use Geoformat, there are two basic objects:
 
-* **feature** :  the content. This object that can store *attributes* and/or *geometry* data.
-* **geolayer** :  the container. Stores features. It is equivalent to table in database.
+* **feature**: the content. This object can store *attributes* and/or *geometry* data.
+* **geolayer**: the container. It stores features. It is equivalent to a table in a database.
+
 
 #### Create a feature
 
-A feature contains attributes and geometry information (for more technical information see : [Geoformat technical description [WIP]](#geoformat-technical-description) )
+A feature contains attributes and geometry information. (For more technical information, see: [Geoformat Technical Description [WIP]](#geoformat-technical-description))
 
 ```python
 # create a feature dict 
@@ -74,7 +75,7 @@ print(feature)
 #### Create a geolayer
 
 A geolayer is an equivalent to a file or a table in database containing one or several features with attibutes and/or
-geometry. (for more technical information see :)
+geometry. (For more technical information, see: [Geoformat Technical Description [WIP]](#geoformat-technical-description))
 
 ##### handmade
 
@@ -225,16 +226,15 @@ geom_length = geoformat.geometry_length(geometry)
 print(geom_length)
 # >>> 5999094.432367001
 ```
-
 ##### Distance
 
-You can compute distance between two points. There is with two type of distance allowed. 
-- euclidean 
-- manhattan
+You can compute the distance between two points. There are two types of distance allowed:
+- Euclidean
+- Manhattan
 
 ##### Bbox
 
-Each geometry has an associate bbox. The bbox represents the minimum right-of-way rectangle in which the geometry is embedded.
+Each geometry has an associated bbox. The bbox represents the minimum bounding rectangle in which the geometry is embedded.
 
 ```python
 import geoformat
@@ -250,10 +250,9 @@ print(polygon_bbox)
 
 # >>> (-120.43, -20.28, 23.194, 57.322)
 ```
-
 ##### Centroid
 
-You can get coordinates centroid, whi
+You can get the centroid coordinates, which is the mean of all coordinates of a geometry.
 
 ```python
 import geoformat
@@ -295,10 +294,9 @@ print(geoformat.manhattan_distance(point_a, point_b))
 # >>> 2.0
 ```
 
-
 #### Reproject 
 
-You reproject an entire Geolayer or a simple geometry. To do that indicate input EPSG and wanted EPSG.
+You can reproject an entire Geolayer or a simple geometry. To do that, indicate the input EPSG and the desired EPSG for the output.
 
 * [Reproject Geometry](#reproject-geometry)
 * [Reproject Geolayer](#reproject-geolayer)
@@ -319,7 +317,7 @@ print(point_geometry_3857)
 
 ##### Reproject Geolayer
 
-In this example we will transform a geolayer in projection Lambert93 [EPSG:2154] to coordinates system WGS84 [EPSG:4326].
+In this example, we will transform a geolayer from the Lambert93 projection [EPSG:2154] to the WGS84 coordinate system [EPSG:4326].
 
 ```python
 import geoformat
@@ -344,7 +342,7 @@ print(geolayer['metadata']['geometry_ref']['crs'])
 
 ##### wkb_to_geometry
 
-You can convert geometry in wkb format to geoformat geometry
+You can convert geometry in WKB format to Geoformat geometry.
 
 ```python
 import geoformat
@@ -358,7 +356,7 @@ print(geoformat_geometry)
 
 ##### geometry_to_wkb
 
-You can convert geoformat geometry to wkb format
+You can convert Geoformat geometry to WKB format.
 
 ```python
 import geoformat
@@ -372,7 +370,7 @@ print(wkb_geometry)
 
 ##### wkt_to_geometry
 
-From wkt geometry you can make conversion to geoformat geometry.
+From WKT geometry, you can make a conversion to Geoformat geometry.
 
 ```python
 import geoformat
@@ -386,7 +384,7 @@ print(geoformat_geometry)
 
 ##### geometry_to_wkt
 
-Convert a geometry to wkt
+Convert a geometry to WKT.
 
 ```python
 import geoformat
@@ -400,7 +398,7 @@ print(wkt_geometry)
 
 #### Geometrics manipulations
 
-In this section we will present the functions for performing geometrical operations.
+In this section, we will present the functions for performing geometric operations.
 
 * [Generalization](#generalization)
   * [Ramer Douglas Peucker](#ramer-douglas-peucker)
@@ -417,10 +415,10 @@ In this section we will present the functions for performing geometrical operati
 ##### Generalization
 
 Geoformat allows cartographic generalization via the _simplify_ function by allowing the user to choose between two algorithms: 
-* Row Douglas Peucker (RDP)
-* Visvalimgam Whyatt (VW)
+* Ramer-Douglas-Peucker (RDP)
+* Visvalingam-Whyatt (VW)
 
-###### Ramer Douglas Peucker
+###### Ramer-Douglas-Peucker
 
 The Ramer-Douglas-Peucker algorithm is a geometric simplification technique that reduces the number of points in a geometry while maintaining its overall shape.
 It recursively subdivides the polyline, retaining points that exceed a specified distance tolerance.
@@ -516,10 +514,9 @@ print(line_merged_geometry)
 ```
 ###### Geometry merging
 
-Return a merging geometry result of adding two different geometries
-Be careful this function does not "union" two geometrie that intersects. It adds a geometry to another.
+Return the result of merging two different geometries by adding them together. Please note that this function does not "union" two geometries that intersect. It simply adds one geometry to another.
 
-See merging combination :
+Here is an example of merging combinations:
 
 - Single AND Single
   * `Point` + `Point` = `MultiPoint`
@@ -555,7 +552,8 @@ print(merged_geometry)
 
 ##### Point on Linestring
 
-If you want to add point(s) on linestring at a give distance `points_on_linestring_distance` is for you.
+
+If you want to add point(s) on a linestring at a given distance, points_on_linestring_distance is for you. 
 You can optionally add an offset that will shift each point created to the left (positive offset) or right (negative offset) of the line depending on the direction of the line.
 
 ```python
@@ -583,7 +581,7 @@ for point in point_on_linestring_gen:
 ```
 
 
-Same with offset
+Same with offset:
 
 ```python
 import geoformat
@@ -611,7 +609,8 @@ for point in point_on_linestring_offset_gen:
 
 ##### Force rhr
 
-Forces the orientation of the vertices in a polygon to follow a Right-Hand-Rule, in which the area that is bounded by the polygon is to the right of the boundary. In particular, the exterior ring is orientated in a clockwise direction and the interior rings in a counter-clockwise direction. 
+
+Force the orientation of the vertices in a polygon to follow the Right-Hand-Rule, in which the area bounded by the polygon is to the right of the boundary. Specifically, the exterior ring is oriented in a clockwise direction, and the interior rings are oriented in a counter-clockwise direction.
 
 ``` python
 import geoformat
@@ -630,19 +629,20 @@ print(polygon_rhr)
 
 ##### Multi and single geometry
 
-As you know there is single and multi geometry.
+As you know, there are single and multi geometries:
 
-single geometry :
-* `Point`
-* `LineString`
-* `Polygon`
+**Single geometry:**
+- `Point`
+- `LineString`
+- `Polygon`
 
-multi geometry : 
-* `MultiPoint`
-* `MultiLineString`
-* `MultiPolygon`
+**Multi geometry:**
+- `MultiPoint`
+- `MultiLineString`
+- `MultiPolygon`
 
 There are two functions for switching from one to the other: `single_geometry_to_multi_geometry` and `multi_geometry_to_single_geometry`.
+
 
 ###### single_geometry_to_multi_geometry
 
@@ -664,7 +664,7 @@ print(multi_polygon)
 
 ###### multi_geometry_to_single_geometry
 
-This function returns a generator with single geometry of multi geometry in each iteration.
+This function returns a generator with single geometries of multi geometry in each iteration.
 
 ```python
 import geoformat
@@ -684,12 +684,12 @@ for geometry in geoformat.multi_geometry_to_single_geometry(multi_geometry):
 # >>> {'type': 'LineString', 'coordinates': [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]]}
 ```
 
-
 #### Low level geometrics objects
 
-There are low-level geometrics objects which compose or describe the geometries that are generally used in GIS (point, linestring, polygon ...).
+
+There are low-level geometric objects that compose or describe the geometries generally used in GIS (point, linestring, polygon, etc.).
 It is with these low-level geometric objects that we calculate the existing interactions between the GIS geometries.
-For more see details in technical documentation.
+For more details, refer to the technical documentation : [Geoformat Technical Description [WIP]](#geoformat-technical-description).
 
 * [point, segment and bbox](#point-segment-and-bbox)
   * [point_intersects_point](#point_intersects_point)
@@ -714,7 +714,8 @@ For more see details in technical documentation.
 
 ###### point_intersects_point
 
-Check if two points are similar
+Check if two points are similar.
+
 ```python
 import geoformat
 
@@ -729,7 +730,7 @@ print(pt_a_int_pt_b)
 
 ###### point_intersects_segment
 
-Check if point intersects a segment
+Check if a point intersects a segment.
 
 ```python
 import geoformat
@@ -747,7 +748,7 @@ print(pt_int_seg)
 
 ###### point_intersects_bbox
 
-Check if point is in bbox
+Check if a point is in a bounding box (bbox).
 
 ```python
 import geoformat
@@ -764,7 +765,7 @@ print(pt_int_bbx)
 
 ###### segment_intersects_segment
 
-Check if segment intersects another segment
+Check if a segment intersects another segment.
 
 ```python
 import geoformat
@@ -781,7 +782,7 @@ print(seg_int_seg)
 
 ###### segment_intersects_bbox
 
-Check if a segment intersects a bbox
+Check if a segment intersects a bounding box (bbox).
 
 ```python
 import geoformat
@@ -798,7 +799,7 @@ print(seg_int_bbx)
 
 ###### bbox_intersects_bbox
 
-Check if two bbox intersects
+Check if two bounding boxes (bbox) intersect.
 
 ```python
 import geoformat
@@ -815,9 +816,10 @@ print(bbx_int_bbx)
 
 ###### ccw_or_cw_segments
 
-Check if two continuous segments are clock ('CW') or counter clock wise ('CCW')
+Check if two continuous segments are clockwise ('CW') or counterclockwise ('CCW').
 
-Counter clock wise example :
+Counter-clockwise example:
+
 ```python
 import geoformat
 
@@ -831,7 +833,8 @@ print(seg_a_and_seg_b_clock_wise)
 # >>> 'CCW'
 ```
 
-Clock wise example :
+Clockwise example:
+
 ```python
 import geoformat
 
@@ -844,13 +847,13 @@ print(seg_a_and_seg_b_clock_wise)
 
 # >>> 'CCW'
 ```
+
 ###### point_position_segment
 
 Give the position of a point with respect to the direction of a segment. There are three possible positions: 
 - `LEFT`
 - `RIGHT` 
 - `NEITHER`
-
 
 Left example : 
 ```python
@@ -896,7 +899,7 @@ print(pt_vs_seg_position)
 
 ###### extent_bbox
 
-Add an extent to a bbox.
+Add an extent to a bounding box (bbox).
 
 ```python
 import geoformat
@@ -910,7 +913,7 @@ print(bbox_extented)
 ```
 ###### bbox_union
 
-Union two bbox.
+Union two bounding boxes (bbox).
 
 ```python
 import geoformat
@@ -927,9 +930,9 @@ print(bbox_unioned)
 
 ###### point_bbox_position
 
-Gives the position of a point relative to a bbox.
-This function returns 2 main information :
-1. If point is localised in Exterior, Interior or on bbox Boundarie 
+Gives the position of a point relative to a bounding box (bbox).
+This function returns 2 main pieces of information:
+1. If the point is localized in the Exterior, Interior, or on the bbox Boundary
 2. The place of the frame where the point is located (NW, N, NE, W, E, SW, S, SE)
 
 ```ascii 
@@ -940,7 +943,8 @@ This function returns 2 main information :
    SW  |   S  |  SE
 ```
 
-Point localised on bbox North-West corner.
+Point localized on the bbox North-West (NW) corner.
+
 ```python
 import geoformat
 
@@ -954,7 +958,7 @@ print(point_position)
 # >>> ('Boundary', 'NW')
 ```
 
-Point localised in bbox
+Point localised in bounding boxes (bbox).
 ```python
 import geoformat
 
@@ -969,7 +973,7 @@ print(point_position)
 ```
 
 
-Point localised in South of bbox
+Point localised in South (S) of bounding boxes (bbox).
 ```python
 import geoformat
         
@@ -985,8 +989,9 @@ print(point_position)
 
 ###### random
 
-This three low level geometrics objects can be created randomly. You must specify a bbox in which this object will be 
-created. You can optionally specify the number of digits after the decimal point for each coordinate.
+
+These three low-level geometric objects can be created randomly. You must specify a bounding box (bbox) within which these objects will be created. 
+Optionally, you can specify the number of digits after the decimal point for each coordinate.
 
 ####### random_point
 
@@ -1032,17 +1037,18 @@ print(random_bbox)
 
 ##### Line
 
-Geoformat lets you use the line concept.
-A line is an infinite, one-dimensional entity made up of an infinite succession of aligned points. 
-It is defined by its constituent points as a mathematical equation in the form: y = mx + c
+Geoformat lets you use the concept of a line.
+
+A line is an infinite, one-dimensional entity made up of an infinite succession of aligned points. It is defined by its constituent points as a mathematical equation in the form: y = mx + c
 
 ###### line_parameters
 
-A line is defined by two information :
-* slope : characterizes the slope of the line. (if the line is vertical this parameters is 'VERTICAL')
-* intercept : is the line y-intercept to the origin.
+A line is defined by two pieces of information:
+* slope: characterizes the slope of the line. (if the line is vertical, this parameter is 'VERTICAL')
+* intercept: is the line y-intercept to the origin.
 
-example of basic line
+Example of a basic line:
+
 ```python
 import geoformat
 
@@ -1083,7 +1089,7 @@ print(line_param)
 
 ###### perpendicular_line_parameters_at_point
 
-Return the perpendicular line parameter to a given point on a line. 
+Return the perpendicular line parameters to a given point on a line.
 
 ```python
 import geoformat
@@ -1101,7 +1107,7 @@ print(perpendicular_line_param)
 
 ###### point_at_distance_with_line_parameters
 
-To create a point on a line at a distance of a reference point on the line.
+To create a point on a line at a distance from a reference point on the line.
 
 ```python
 import geoformat
@@ -1119,7 +1125,7 @@ print(point_at_distance)
 
 ###### crossing_point_from_lines_parameters
 
-How to find the crossing point between two lines ?
+How to find the crossing point between two lines?
 
 ```python
 import geoformat
@@ -1136,7 +1142,7 @@ print(crossing_point)
 
 #### Geometry Index and Matrix
 
-Index and matrix allow to speed up acces to geometry for some geoprocessing.
+Index and matrix allow for speeding up access to geometry for some geoprocessing.
 
 * [Geometry Index](#geometry-index)
   * [Grid index](#grid-index)
@@ -1203,7 +1209,6 @@ The best way to access attribute data quickly and repeatedly is to create an att
 For the moment, only a hash table index is available via the function: `create_attribute_index`.
 To associate the index created with a geolayer, use the `add_attribute_index` function.
 
-
 ```python
 import geoformat
 
@@ -1219,25 +1224,24 @@ geolayer = geoformat.add_attributes_index(geolayer, 'INSEE_REG', geolayer_index)
 ```
 
 #### Join geolayer attributes
-
-Initially, the data is stored in a geolayer. Sometimes it's more practical to store data in several geolayers, and often we want to exchange/confirm data between several geolayers. 
+Initially, the data is stored in a geolayer. Sometimes it's more practical to store data in several geolayers, and often we want to exchange/combine data between several geolayers. 
 Attribute joins enable us to link one geolayer to another by means of a column containing information they have in common.
 
-Geoformat offers four different types of attribute joins :
-- full join
-- join
-- left join
-- right join
+Geoformat offers four different types of attribute joins:
+- Full join
+- Inner join
+- Left join
+- Right join
 
-The parameters can be transposed from one type to another, but the result in terms of returned entities will vary (see examples belows).
-- `field_name_filter_a` or `field_name_filter_b` : allows you to keep in the output geolayer only the fields of the specified geolayer.
-- `rename_output_field_from_geolayer_a` or `rename_output_field_from_geolayer_b` : renames fields from input geolayer in the output geolayer. By default, renaming is automatic when a duplicate field name is detected.
-- `geometry_ref` : A geolayer can only contain one geometry field, the user must specify the geometry of which geolayer to keep. By default, the geometry from `geolayer_a` is kept (except for join_right where `geolayer_b` is default value), if you want kept the geometry of second geolayer just indicate `geolayer_b` for this parameter.
+The parameters can be transposed from one type to another, but the result in terms of returned entities will vary (see examples below).
+- `field_name_filter_a` or `field_name_filter_b`: allows you to keep in the output geolayer only the fields of the specified geolayer.
+- `rename_output_field_from_geolayer_a` or `rename_output_field_from_geolayer_b`: renames fields from input geolayer in the output geolayer. By default, renaming is automatic when a duplicate field name is detected.
+- `geometry_ref`: A geolayer can only contain one geometry field, so the user must specify the geometry of which geolayer to keep. By default, the geometry from `geolayer_a` is kept (except for `join_right` where `geolayer_b` is the default value). If you want to keep the geometry of the second geolayer, just indicate `geolayer_b` for this parameter.
 
 ##### full join
 
-`join_full` function keeps the entirety of the features of each of the two geolayers to be joined. 
-If there is no matching for a feature in the other geolayer, the fields in the other geolayer will have a None value. 
+The `join_full` function keeps the entirety of the features of each of the two geolayers to be joined. 
+If there is no matching for a feature in the other geolayer, the fields in the other geolayer will have a None value.
 
 ```ascii
        *~~*   *~~*    
@@ -1390,7 +1394,7 @@ print(geoformat.print_features_data_table(geolayer_left_join))
 ##### right join
 
 The `join_right` function will keep all the features of the right geolayer and join them to the left geolayer. 
-If an entity on the right corresponds to several entities on the left, then the entity on the right will be duplicated as many times.
+If an entity on the right corresponds to several entities on the left, then the entity on the right will be duplicated as many times. 
 If there is no matching for a feature in the other geolayer, the fields in the other geolayer will have a None value.
 
 ```ascii
@@ -1437,23 +1441,24 @@ print(geoformat.print_features_data_table(geolayer_right_join))
 
 #### Clause functions
 
-Similar to SQL language, the purpose of clauses is to find, sort and group data within a geolayer.
+Similar to SQL language, the purpose of clauses is to find, sort, and group data within a geolayer.
 Each function returns a list of feature identifiers corresponding to what the user is looking for. 
-From the result, with the function: `create_geolayer_from_i_feat_list` a new geolayer can be reconstructed.
+From the result, with the function `create_geolayer_from_i_feat_list`, a new geolayer can be reconstructed.
 
 ##### clause where
 
 The `clause_where` function returns feature identifiers corresponding to the desired value of a field according to a given predicate.
 
-Here is the list of predicates managed by the function: 
+Here is the list of predicates managed by the function:
 * `=`
 * `<`
 * `>`
-* `<>` 
+* `<>`
 * `LIKE`
-* `BETWEEN` 
+* `BETWEEN`
 * `IS`
 * `IS NOT`
+
 
 ```python
 import geoformat
@@ -1481,7 +1486,6 @@ print(geoformat.print_features_data_table(meuse_geolayer))
 The `clause_group_by` clause is used to highlight the unique occurrences of one or more fields in a geolayer.
 
 In return, the function returns a dictionary with a tuple of unique values as the key and a list of feature identifiers as the value.
-
 
 ```python
 import geoformat
@@ -1662,7 +1666,7 @@ for insee_reg_value, i_feat_list in clause_group_by_dict.items():
 
 ##### clause order by
 
-The `clause_order_by` function returns a list of geolayer feature identifiers ordered according to the values contained in one or more fields in ascending (`ASC`) or descending (`DESC`) order.
+The clause_order_by function returns a list of geolayer feature identifiers ordered according to the values contained in one or more fields in ascending (ASC) or descending (DESC) order.
 
 ```python
 import geoformat
@@ -1691,8 +1695,7 @@ print(geoformat.print_features_data_table(geolayer_france_japan_order))
 ```
 
 #### Field statistics
-
-As its name suggests, `field_statistics` is a function for producing statistics on one or more fields. Among other things, it can be used to characterise the statistical distribution of one or more fields in a geolayer.
+As its name suggests, `field_statistics` is a function for producing statistics on one or more fields. Among other things, it can be used to characterize the statistical distribution of one or more fields in a geolayer.
 
 Here are the different indicators that can be calculated:
 
@@ -1708,7 +1711,7 @@ Here are the different indicators that can be calculated:
 - `VARIANCE`
 - `ALL`
 
-This function returns a dictionary made up of field names as key, which returns a dictionary where the key is the indicator and the value is the statistical result.
+This function returns a dictionary made up of field names as keys, which returns a dictionary where the key is the indicator and the value is the statistical result.
 
 ```python
 import geoformat
@@ -1734,7 +1737,7 @@ print(dept_population_stat)
 
 ##### Drop field
 
-If your feature contains attributes, then it is possible to delete a field containing data with `drop_field_in_feature` 
+If your feature contains attributes, then it is possible to delete a field containing data with `drop_field_in_feature`.
 
 ```python
 import geoformat
@@ -1751,8 +1754,8 @@ print(feature_drop_field)
 ##### Drop field that not exists
 
 
-Suppose we have a "feature" containing attributes and we only want to keep certain fields? 
-That's what `drop_field_that_not_exists_in_feature` is for. It's the exact opposite of the `drop_field_in_feature` function.
+Suppose we have a "feature" containing attributes, and we only want to keep certain fields. That's what `drop_field_that_not_exists_in_feature` is for. 
+It's the exact opposite of the `drop_field_in_feature` function.
 
 ```python
 import geoformat
@@ -1785,18 +1788,18 @@ print(feature_drop_field)
 
 #### Merge feature
 
-With `merge_feature` you can merge two feature in one. 
-Of course, there are options for easily merging two `features` :
-- `merge_metadata` : You can add `geolayer metadata`. They are used as constraints in the merge to check that the output feature conforms to an insertion in the geolayer from which the metadata came.
-- `field_name_filter_a`: list of fields from feature_a that you want keeps in output feature.
-- `field_name_filter_b`: list of fields from feature_b that you want keeps in output feature.
-- `rename_fields_a` : you can rename field to avoid field_name collision when merging. Here you can rename field from `feature_a`.
-- `rename_fields_b` : you can rename field to avoid field_name collision when merging. Here you can rename field from `feature_b`.
-- `geometry_ref` : a feature can contain only one geometry, than here you have to choose witch feature_geometry to keep.
-  (default value : `feature_a` )
+With `merge_feature`, you can merge two features into one. 
+Of course, there are options for easily merging two features:
+- `merge_metadata`: You can add geolayer metadata. They are used as constraints in the merge to check that the output feature conforms to an insertion in the geolayer from which the metadata came.
+- `field_name_filter_a`: list of fields from feature_a that you want to keep in the output feature.
+- `field_name_filter_b`: list of fields from feature_b that you want to keep in the output feature.
+- `rename_fields_a`: you can rename fields to avoid field name collisions when merging. Here you can rename fields from feature_a.
+- `rename_fields_b`: you can rename fields to avoid field name collisions when merging. Here you can rename fields from feature_b.
+- `geometry_ref`: a feature can contain only one geometry, so here you have to choose which feature geometry to keep.
+  (default value: `feature_a`)
 
+Examples:
 
-Examples : 
 
 ```python
 import geoformat
@@ -1860,14 +1863,15 @@ print(feature_merged)
 ```
 #### Feature filter
 
-When you want to filter out certain elements in a feature : `feature_filter` function is for.
+When you want to filter out certain elements in a feature, the `feature_filter` function is for you.
 
-It allows you to filter : 
-- `field_name_filter` filter a field (or a list of fields).
-- `geometry_type_filter` filter a geometry type (if the geometry is not compatible with the desired geometry, the function returns None). You can use a list of geometry to filter.
-- `bbox_filter` filter by bbox (if the feature does not intersect the given bbox, the function returns None). You can use a list of bbox.
+It allows you to filter:
+- `field_name_filter`: filter a field (or a list of fields).
+- `geometry_type_filter`: filter a geometry type (if the geometry is not compatible with the desired geometry, the function returns None). You can use a list of geometries to filter.
+- `bbox_filter`: filter by bbox (if the feature does not intersect the given bbox, the function returns None). You can use a list of bboxes.
 
-Example : field filter
+Example: field filter
+
 ```python
 import geoformat
 
@@ -1881,6 +1885,7 @@ print(filtered_feature)
 ```
 
 Example : geometry type filter
+
 ```python
 import geoformat
 
@@ -1952,16 +1957,16 @@ print(filtered_feature)
 
 #### Create geolayer from another
 
-Some functions (such as clauses: `clause_where`, `group_by`, `order_by`) return a list of feature identifiers (i_feat). 
+Some functions (such as clauses: `clause_where`, `group_by`, `order_by`) return a list of feature identifiers (`i_feat`). 
 It is then possible to recreate a new geolayer from another using the function: `create_geolayer_from_i_feat_list`.
 
-By default, the feature identifiers (i_feat) are overwritten when a new geolayer is created, but it is possible to keep the old i_feat identifiers using the `reset_i_feat=False` option.
+By default, the feature identifiers (`i_feat`) are overwritten when a new geolayer is created, but it is possible to keep the old `i_feat` identifiers using the `reset_i_feat=False` option.
 
 Other options are available: 
-- `output_geolayer_name` : choose output geolayer name
-- `field_name_filter` : list of fields that you want keeps in geolayer.
-- `geometry_type_filter` : list of fields that you want keeps in geolayer.
-- `bbox_filter : filter` geolayer feature by bbox. You can use a list of bbox.
+- `output_geolayer_name`: choose output geolayer name
+- `field_name_filter`: list of fields that you want to keep in geolayer.
+- `geometry_type_filter`: list of fields that you want to keep in geolayer.
+- `bbox_filter`: filter geolayer feature by bbox. You can use a list of bbox.
 
 ```python
 import geoformat
@@ -1993,12 +1998,10 @@ print(geoformat.print_features_data_table(new_geolayer))
 # +--------+-----------+-----------+------------+---------+---------+
 ```
 
-
-
 #### Primary key
 
-As in relational databases, it is possible to add a primary key in order to optimise the links between geolayers. 
-This fucntion return an object which must be stored in the geolayer's metadata (for future use) or, if necessary, used independently.
+As in relational databases, it is possible to add a primary key in order to optimize the links between geolayers.
+This function returns an object which must be stored in the geolayer's metadata (for future use) or, if necessary, used independently.
 
 ```python
 import geoformat
@@ -2119,8 +2122,9 @@ print(geoformat.print_metadata_field_table(geolayer))
 
 #### Delete feature
 
-As its name suggests `delete_feature` is used to delete an entity from a geolayer.
+As its name suggests, `delete_feature` is used to delete an entity from a geolayer.
 Unfortunately, this function does not currently allow metadata to be updated. We're working on it.
+
 
 ```python
 import geoformat
@@ -2185,9 +2189,7 @@ print(geoformat.print_features_data_table(geolayer))
 
 ##### multi_geometry_to_single_geometry_geolayer
 
-If you have a multi-geometry geolayer, the function `multi_geometry_to_single_geometry_geolayer` will return a geolayer 
-with simple geometries, so the attribute data will be duplicated as many times as there are simple geometries for a 
-multi-geometry.
+If you have a multi-geometry geolayer, the function `multi_geometry_to_single_geometry_geolayer` will return a geolayer with simple geometries, so the attribute data will be duplicated as many times as there are simple geometries for a multi-geometry.
 
 ```python
 import geoformat
@@ -2212,16 +2214,12 @@ print(geoformat.print_features_data_table(geolayer_single))
 
 ##### split_geolayer_by_geometry_type
 
-Imagine you have a geolayer containing several types of geometries. Of these geometries, only some are of interest, or 
-you want to make a geolayer containing only a group of such-and-such geometries and another of such-and-such others: 
-`split_geolayer_by_geometry_type` solves this problem.
+Imagine you have a geolayer containing several types of geometries. Of these geometries, only some are of interest, or you want to make a geolayer containing only a group of such-and-such geometries and another of such-and-such others: `split_geolayer_by_geometry_type` solves this problem.
 
+It is possible to use the key: `SPLIT_BY_GEOMETRY_TYPE` for a `GeometryCollection`. This will distribute the geometries making up the `GeometryCollection` according to the categories present in the `geometry_type_mapping` dictionary.
 
+Example with basic geolayer:
 
-It is possible to use the key: `SPLIT_BY_GEOMETRY_TYPE` for a `GeometryCollection`. This will distribute the geometries 
-making up the `GeometryCollection` according to the categories present in the `geometry_type_mapping` dictionary.
-
-Example with basic geolayer : 
 ```python
 import geoformat
 
@@ -2314,10 +2312,11 @@ for output_geolayer in geoformat.split_geolayer_by_geometry_type(
 #### Geoforamt GIS drivers
 
 #### Make a GIS format transormation (shapefile => geojson)
-You can obviously convert a geolayer in a compatible OGR file format.
-In this case ye put a geolayer in 'ESRI SHAPEFILE' format and we create a new file in 'GEOJSON' (we add a reprojection because geojson should be in WGS84 coordinates system).
 
-```py
+You can obviously convert a geolayer to a compatible OGR file format.
+In this case, you put a geolayer in 'ESRI SHAPEFILE' format and create a new file in 'GEOJSON' (with reprojection because GeoJSON should be in WGS84 coordinate system).
+
+```python
 import geoformat
 
 gares_shp_path = 'data/FRANCE_IGN/GARES_L93.shp'
@@ -2357,50 +2356,51 @@ print(geoformat.print_features_data_table(geojson_geolayer, limit=10))
 
 > This section is in work in progress mode
 
-To be used optimally it is necessary to understand how two objects specific to Geoformat work: 
+To be used optimally, it is necessary to understand how two objects specific to Geoformat work: 
 - the `Geolayer`
 - the `Feature`
 
-To sum up, the Geolayer stores Features. So the Geolayer contains Features that contain information (attribute and/or geometric).
+To sum up, the Geolayer stores Features. So, the Geolayer contains Features that contain information (attribute and/or geometric).
 
-We'll now take a look at the technical details of how to create, modify and manipulate these two types of objects.
+We'll now take a look at the technical details of how to create, modify, and manipulate these two types of objects.
 
 ### Geolayer structure
 
-Geolayer is the database equivalent of an attribute table.
+A Geolayer is the database equivalent of an attribute table.
 It stores features (see below) that contain attribute data and/or geographic information.
 
-For the moment a geolayer is a python dictionary.  
-Some developments are underway to make it a python object easier to manipulate.
+For the moment, a geolayer is a Python dictionary.  
+Some developments are underway to make it a Python object easier to manipulate.
+
 
 #### How is organised a geolayer 
 
 [//]: # (![Strucutre of Geoformat]&#40;https://framagit.org/Guilhain/Geoformat/raw/geometry_translator/images/geoformat.png&#41;)
 
-
 The figure shows two branches: 
-- `metadata`: stores a summary of the information characterizing the `Geolayer`. This includes its name, the fields containing attribute information, the type of geometry contained in the Geolayer and the associated projection or coordinate system...
+- `metadata`: stores a summary of the information characterizing the `Geolayer`. This includes its name, the fields containing attribute information, the type of geometry contained in the Geolayer, and the associated projection or coordinate system...
 - `features`: stores, in dictionary form, the features that make up the `Geolayer`.
 
 
 #### Geolayer metadata
 
-`metadata` key in geolayer root structure is used to inform the structure of the geolayer.
+The `metadata` key in the geolayer root structure is used to inform the structure of the geolayer.
 
-If geolayer contains attribute data "fields" key must be filled in.
-If geolayer contains geometries data "geometry_ref" key must be filled in.
+If the geolayer contains attribute data, the "fields" key must be filled in.
+If the geolayer contains geometries data, the "geometry_ref" key must be filled in.
 
 
 ##### Field type
 
-Each field in geolayer must be filed in "metadata" => "fields" structure.
+Each field in the geolayer must be filled in the "metadata" => "fields" structure.
 
-Is informed : 
-    - field name
-        - field type (mandatory)
-        - field width (if necessary)
-        - field precision (if necessary)
-        - field index (optional)
+It is informed: 
+- field name
+    - field type (mandatory)
+    - field width (if necessary)
+    - field precision (if necessary)
+    - field index (optional)
+
         
         | type          | width    | precision | index    |
         +===============+==========+===========+==========+
@@ -2418,13 +2418,13 @@ Is informed :
 
 ##### Geometry type
 
-Each geometrie in geolayer must be filed in "metadata" => "geometry_ref" structure.
+Each geometry in the geolayer must be filled in the "metadata" => "geometry_ref" structure.
 
-Is informed 
-    - type : each geometries type code present in geolayer (see table below)
-    - crs :  coordinate reference systeme in WKT format or EPSG
+It is informed: 
+- type: each geometry type code present in the geolayer (see table below)
+- crs: coordinate reference system in WKT format or EPSG
 
-List of valid geometries : 
+List of valid geometries:
 
 | Code | Name               |
 |------|--------------------|
@@ -2438,18 +2438,16 @@ List of valid geometries :
 | 7    | GeometryCollection |
 | 100  | None               |
 
-
 ### Feature structure
 
-The feature is de basic object that contains information.
+The feature is the basic object that contains information.
 This information is of two types: 
-- attributes : alphanumeric data that describes feature
-- geometry : type and coordinates that describe geometrically the feature
+- attributes: alphanumeric data that describes feature
+- geometry: type and coordinates that describe geometrically the feature
 
-#### attributes
+#### Attributes
 
-
-#### geometry
+#### Geometry
 
 There are seven types of geometries that we can group into 3 categories.
 
@@ -2459,18 +2457,18 @@ There are seven types of geometries that we can group into 3 categories.
 
 #### 7 geometries
 
-#### low level geometrics objects
+#### Low-level geometric objects
 
-##### vertex
+##### Vertex
 
-##### segment
+##### Segment
 
-##### bbox
+##### Bbox
 
-##### line
+##### Line
 
+##### Basics
 
-##### basics
 
 | type         | representation                                                                                                     | sample data         | geoformat                                                                                                                                                                                                                      |
 |--------------|--------------------------------------------------------------------------------------------------------------------|---------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -2495,9 +2493,9 @@ There are seven types of geometries that we can group into 3 categories.
 
 ## Drivers
 
-Driver are usefull for reading and writing data in a geospatial standard like Esri Shapefile, Geojson, Postgres/Postig, csv ...
+Drivers are useful for reading and writing data in a geospatial standard like Esri Shapefile, GeoJSON, PostGIS/PostgreSQL, CSV, etc.
 
-Geoformat is progressively integrating its own drivers but it is possible to use the GDAL/OGR library drivers.
+Geoformat is progressively integrating its own drivers, but it is possible to use the GDAL/OGR library drivers.
 
 ### Geoformat driver
 
@@ -2511,7 +2509,7 @@ Geoformat is progressively integrating its own drivers but it is possible to use
 
 ### OGR GDAL driver
 
-Usefull if you want to work with ESRI SHAPEFILE or MAP INFO FILE or GML you can use this two functions :
+Useful if you want to work with ESRI Shapefile or MapInfo File or GML, you can use these two functions:
 
 | read                   | write                 |
 |------------------------|-----------------------|
@@ -2532,7 +2530,7 @@ list of maintained drivers :
 | "GEOJSON"        |     
 
 
-# Table of contents
+## Table of contents
 
 <!-- TOC -->
 * [Welcome to Geoformat](#welcome-to-geoformat)
@@ -2566,7 +2564,7 @@ list of maintained drivers :
         * [geometry_to_wkt](#geometry_to_wkt)
       * [Geometrics manipulations](#geometrics-manipulations)
         * [Generalization](#generalization)
-          * [Ramer Douglas Peucker](#ramer-douglas-peucker)
+          * [Ramer-Douglas-Peucker](#ramer-douglas-peucker)
           * [Visvalimgam Whyatt](#visvalimgam-whyatt)
         * [Merging geometries](#merging-geometries)
           * [LineString merging](#linestring-merging)
@@ -2640,21 +2638,21 @@ list of maintained drivers :
         * [Field type](#field-type)
         * [Geometry type](#geometry-type)
     * [Feature structure](#feature-structure)
-      * [attributes](#attributes)
-      * [geometry](#geometry)
+      * [Attributes](#attributes)
+      * [Geometry](#geometry)
     * [Attributes](#attributes-1)
     * [Geometries](#geometries)
       * [7 geometries](#7-geometries)
-      * [low level geometrics objects](#low-level-geometrics-objects-1)
-        * [vertex](#vertex)
-        * [segment](#segment)
-        * [bbox](#bbox-1)
-        * [line](#line-1)
-        * [basics](#basics)
+      * [Low-level geometric objects](#low-level-geometric-objects)
+        * [Vertex](#vertex)
+        * [Segment](#segment)
+        * [Bbox](#bbox-1)
+        * [Line](#line-1)
+        * [Basics](#basics)
         * [composed](#composed)
         * [sets](#sets)
   * [Drivers](#drivers)
     * [Geoformat driver](#geoformat-driver)
     * [OGR GDAL driver](#ogr-gdal-driver)
-* [Table of contents](#table-of-contents)
+  * [Table of contents](#table-of-contents)
 <!-- TOC -->
