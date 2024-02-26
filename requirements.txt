@@ -5,3 +5,4 @@ pyshp
 ## INSTALL GDAL
 # sudo aptitude install libgdal-dev
 # pygdal=="`gdal-config --version`.*" # https://github.com/nextgis/pygdal/blob/master/README.rst
+# pip install -U pip setuptools==58 some problems of GDAL installation is linked to setuptools version
