@@ -1,4 +1,5 @@
 import copy
+from typing import Union, List, Any
 
 from geoformat.geoprocessing.connectors.operations import (
     coordinates_to_point
@@ -179,3 +180,60 @@ def coordinates_to_centroid(coordinates_list_tuple, precision=None):
         centroid = format_coordinates(coordinates_list_tuple=centroid, precision=precision)
 
     return centroid
+
+
+def separate_coordinates_dimensions(
+    coordinates: Union[List[Union[float, List[Any]]], tuple]
+) -> List[List[List[Union[float, None]]]]:
+    """
+    Separates the coordinates dimensions of coordinates into distinct lists while preserving
+    the original structure and depth of the input data.
+
+    This function supports coordinates in point, line, polygon, and multipolygon formats,
+    including those with an arbitrary number of dimensions (e.g., x, y, z).
+
+    Parameters:
+    ----------
+    coordinates : Union[List[Union[float, List[Any]]], tuple]
+        A list or tuple of coordinates. Each coordinate can be a number (for a point),
+        a list of numbers (for a line or polygon), or a list of lists of numbers
+        (for a polygon with holes or a multipolygon).
+
+    Returns:
+    -------
+    List[List[List[Union[float, None]]]]
+        A list of lists of lists where each top-level list represents one dimension
+        of the coordinates (e.g., all x's, all y's, etc.), with the original nesting
+        structure preserved.
+
+    """
+    # Converts coordinates to a list if not already, to standardize processing.
+    if not isinstance(coordinates[0], (tuple, list)):
+        coordinates = [coordinates]
+
+    # Initializes the structure that will contain the final result.
+    result_structure = [[None] for _ in range(len(coordinates))]
+    separated_dimensions = None
+
+    for index, coord_group in enumerate(coordinates):
+        if isinstance(coord_group[0], (tuple, list)):
+            # If the coordinate group is itself a list, process it recursively.
+            nested_dimensions = separate_coordinates_dimensions(coord_group)
+            if not separated_dimensions:
+                separated_dimensions = [
+                    [list(subgroup) for subgroup in result_structure]
+                    for _ in range(len(nested_dimensions))
+                ]
+            for dim_index, nested_coord in enumerate(nested_dimensions):
+                separated_dimensions[dim_index][index] = nested_coord
+        else:
+            # For a linear coordinate group (no sub-lists), separate the dimensions directly.
+            if not separated_dimensions:
+                separated_dimensions = [
+                    [list(subgroup) for subgroup in result_structure]
+                    for _ in range(len(coord_group))
+                ]
+            for dim_index, value in enumerate(coord_group):
+                separated_dimensions[dim_index][index][0] = value
+
+    return separated_dimensions
