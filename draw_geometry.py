@@ -12,74 +12,95 @@ class DrawGeometry:
 
     def create_codes(self, num_points: int) -> List[int]:
         """Creates a list of Path codes for a given number of points in a geometry."""
+        print('MOVETO', Path.MOVETO)
+        print('LINETO', Path.LINETO)
+        print('num_points', num_points)
         return [Path.MOVETO] + [Path.LINETO] * (num_points - 1)
 
-    def plot_point(self, point_coords: List[float]) -> np.ndarray:
+    def validate_coordinates(self, coordinates) -> bool:
+        """
+        Checks if the provided coordinates are non-empty and valid for plotting.
+        Returns True if coordinates are valid, False otherwise.
+        """
+        if coordinates:
+            if isinstance(coordinates[0], (list, tuple)):
+                return any(coords for coords in coordinates)
+            return True
+        return False
+
+    def plot_point(self, coordinates: List[float]) -> np.ndarray:
         """Plots a single Point."""
-        if not point_coords:  # Check if the list is empty
+        if self.validate_coordinates(coordinates=coordinates):
+            self.ax.plot(coordinates[0], coordinates[1], 'ro')  # 'ro' for red dot
+            return np.array([coordinates])
+        else:
             return np.array([])
-        self.ax.plot(point_coords[0], point_coords[1], 'ro')  # 'ro' for red dot
-        return np.array([point_coords])
 
-    def plot_line_string(self, line_string_coords: List[List[float]]) -> np.ndarray:
+    def plot_line_string(self, coordinates: List[List[float]]) -> np.ndarray:
         """Plots a single LineString."""
-        if not line_string_coords:  # Check if the list is empty
+        if self.validate_coordinates(coordinates=coordinates):
+            verts = np.array(coordinates)
+            path = Path(verts)
+            patch = PathPatch(path, edgecolor='blue', lw=5, facecolor='none')
+            self.ax.add_patch(patch)
+            return verts
+        else:
             return np.array([])
-        verts = np.array(line_string_coords)
-        codes = self.create_codes(len(verts))
-        path = Path(verts, codes)
-        patch = PathPatch(path, edgecolor='blue', lw=2, facecolor='none')
-        self.ax.add_patch(patch)
-        return verts
 
-    def plot_polygon(self, polygon_coords: List[List[List[float]]]) -> np.ndarray:
+    def plot_polygon(self, coordinates: List[List[List[float]]]) -> np.ndarray:
         """Processes the coordinates of a polygon and adds it to the plot."""
-        if not polygon_coords or not polygon_coords[0]:  # Check if the list or sublist is empty
+        if self.validate_coordinates(coordinates=coordinates):
+            exterior_coords = coordinates[0]
+            verts = np.array(exterior_coords)
+            codes = self.create_codes(len(exterior_coords))
+            print(codes)
+
+            for interior_coords in coordinates[1:]:
+                if not interior_coords:  # Check if the hole coordinates are empty
+                    continue
+                interior_coords = interior_coords[::-1]
+                verts = np.concatenate([verts, np.array(interior_coords)])
+                codes += self.create_codes(len(interior_coords))
+                print(codes)
+
+            path = Path(verts, codes)
+            patch = PathPatch(path, facecolor='lightblue', edgecolor='black', lw=2)
+            self.ax.add_patch(patch)
+            return verts
+        else:
             return np.array([])
-        exterior_coords = polygon_coords[0]
-        verts = np.array(exterior_coords)
-        codes = self.create_codes(len(exterior_coords))
-
-        for interior_coords in polygon_coords[1:]:
-            if not interior_coords:  # Check if the hole coordinates are empty
-                continue
-            interior_coords = interior_coords[::-1]
-            verts = np.concatenate([verts, np.array(interior_coords)])
-            codes += self.create_codes(len(interior_coords))
-
-        path = Path(verts, codes)
-        patch = PathPatch(path, facecolor='lightblue', edgecolor='black', lw=2)
-        self.ax.add_patch(patch)
-        return verts
 
     def plot_multi_point(self, coordinates: List[List[float]]) -> np.ndarray:
         """Plots a MultiPoint geometry."""
-        if not coordinates:  # Check if coordinates list is empty
-            return np.array([]).reshape(-1, 2)
-        verts = np.array([self.plot_point(pt) for pt in coordinates if pt]).reshape(-1, 2)
-        return verts
+        if self.validate_coordinates(coordinates=coordinates):
+            verts = np.array([self.plot_point(pt) for pt in coordinates if pt]).reshape(-1, 2)
+            return verts
+        else:
+            return np.array([])
 
     def plot_multi_line_string(self, coordinates: List[List[List[float]]]) -> np.ndarray:
         """Plots a MultiLineString geometry."""
-        if not coordinates:  # Check if coordinates list is empty
-            return np.array([]).reshape(-1, 2)
-        verts_list = [self.plot_line_string(ls) for ls in coordinates if ls]
-        if verts_list:  # Check if verts_list is not empty
-            verts = np.concatenate(verts_list).reshape(-1, 2)
+        if self.validate_coordinates(coordinates=coordinates):
+            verts_list = [self.plot_line_string(ls) for ls in coordinates if ls]
+            if verts_list:  # Check if verts_list is not empty
+                verts = np.concatenate(verts_list).reshape(-1, 2)
+            else:
+                verts = np.array([]).reshape(-1, 2)
+            return verts
         else:
-            verts = np.array([]).reshape(-1, 2)
-        return verts
+            return np.array([])
 
     def plot_multi_polygon(self, coordinates: List[List[List[List[float]]]]) -> np.ndarray:
         """Plots a MultiPolygon geometry."""
-        if not coordinates:  # Check if coordinates list is empty
-            return np.array([]).reshape(-1, 2)
-        verts_list = [self.plot_polygon(poly) for poly in coordinates if poly]
-        if verts_list:  # Check if verts_list is not empty
-            verts = np.concatenate(verts_list).reshape(-1, 2)
+        if self.validate_coordinates(coordinates=coordinates):
+            verts_list = [self.plot_polygon(poly) for poly in coordinates if poly]
+            if verts_list:  # Check if verts_list is not empty
+                verts = np.concatenate(verts_list).reshape(-1, 2)
+            else:
+                verts = np.array([]).reshape(-1, 2)
+            return verts
         else:
-            verts = np.array([]).reshape(-1, 2)
-        return verts
+            return np.array([])
 
     def plot_geometry(self, geometry: Dict) -> np.ndarray:
         """Plots a single geometry based on its type."""
@@ -101,7 +122,7 @@ class DrawGeometry:
 
     def plot(self) -> None:
         """Main method to plot the geometry."""
-        all_verts = np.array([]).reshape(-1, 2)
+        all_verts = np.array([])
 
         if self.geometry['type'] == 'GeometryCollection':
             for geometry in self.geometry['geometries']:
@@ -140,26 +161,43 @@ from tests.data.geometries import (
     GEOMETRYCOLLECTION_EMPTY,
     LINESTRING_loire,
     LINESTRING_loire_3857,
-    MULTILINESTRING_loire_katsuragawa_river_3857
+    MULTILINESTRING_loire_katsuragawa_river_3857,
+    POLYGON_france,
+    MULTIPOLYGON_france_japan_3857
+
 )
 
-DrawGeometry(POINT_EMPTY).plot()
-DrawGeometry(MULTIPOINT_EMPTY).plot()
-DrawGeometry(LINESTRING_EMPTY).plot()
-DrawGeometry(MULTILINESTRING_EMPTY).plot()
-DrawGeometry(POLYGON_EMPTY).plot()
-DrawGeometry(MULTIPOLYGON_EMPTY).plot()
-DrawGeometry(POINT).plot()
-DrawGeometry(MULTIPOINT).plot()
-DrawGeometry(LINESTRING).plot()
-DrawGeometry(MULTILINESTRING).plot()
-DrawGeometry(MULTIPOLYGON).plot()
-DrawGeometry(POLYGON).plot()
-DrawGeometry(GEOMETRYCOLLECTION).plot()
-DrawGeometry(GEOMETRYCOLLECTION_EMPTY).plot()
-DrawGeometry(LINESTRING_loire).plot()
-DrawGeometry(LINESTRING_loire_3857).plot()
-DrawGeometry(MULTILINESTRING_loire_katsuragawa_river_3857).plot()
+# DrawGeometry(POINT_EMPTY).plot()
+# DrawGeometry(MULTIPOINT_EMPTY).plot()
+# DrawGeometry(LINESTRING_EMPTY).plot()
+# DrawGeometry(MULTILINESTRING_EMPTY).plot()
+# DrawGeometry(POLYGON_EMPTY).plot()
+# DrawGeometry(MULTIPOLYGON_EMPTY).plot()
+# DrawGeometry(POINT).plot()
+# DrawGeometry(MULTIPOINT).plot()
+# DrawGeometry(LINESTRING).plot()
+# DrawGeometry(MULTILINESTRING).plot()
+# DrawGeometry(MULTIPOLYGON).plot()
+# DrawGeometry(POLYGON).plot()
+# DrawGeometry(GEOMETRYCOLLECTION).plot()
+# DrawGeometry(GEOMETRYCOLLECTION_EMPTY).plot()
+# DrawGeometry(LINESTRING_loire).plot()
+# DrawGeometry(LINESTRING_loire_3857).plot()
+# DrawGeometry(MULTILINESTRING_loire_katsuragawa_river_3857).plot()
+
+
+polygon_test_coordinates = [
+    [[0, 0], [0, 1], [1, 1], [1, 0], [0, 0]],
+    [[0.1, 0.6], [0.1, 0.9], [0.4, 0.9], [0.4, 0.6], [0.1, 0.6]],
+    [[0.6, 0.1], [0.6, 0.4], [0.9, 0.4], [0.9, 0.1], [0.6, 0.1]],
+    [[0.6, 0.6], [0.6, 0.9], [0.9, 0.9], [0.9, 0.6], [0.6, 0.6]],
+    [[0.1, 0.1], [0.1, 0.4], [0.4, 0.4], [0.4, 0.1], [0.1, 0.1]]
+
+]
+polygon_geometry = {"type": "Polygon", "coordinates": polygon_test_coordinates}
+geometry = polygon_geometry
+print(geometry)
+DrawGeometry(geometry).plot()
 
 
 
