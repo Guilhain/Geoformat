@@ -20,7 +20,8 @@ def format_coordinates(
         precision=None,
         delete_duplicate_following_coordinates=False,
         in_crs=None,
-        out_crs=None
+        out_crs=None,
+        translate=None,
 ):
     """
     This function allow to :
@@ -40,7 +41,6 @@ def format_coordinates(
     if import_pyproj_success is True:
         # TODO add delete duplicated part
         if coordinates_list_tuple:
-
             output_coordinates_list_tuple = copy.deepcopy(coordinates_list_tuple)
             point_list = False
             if isinstance(output_coordinates_list_tuple[0], (float, int)):
@@ -60,6 +60,9 @@ def format_coordinates(
                     output_coordinates_list_tuple = [[round(xyz, precision) for xyz in coordinates] for coordinates in
                                                      output_coordinates_list_tuple]
 
+                if translate is not None:
+                    output_coordinates_list_tuple = [[xyz + translate[i] for i, xyz in enumerate(coordinates)] for coordinates in
+                                                     output_coordinates_list_tuple]
                 # FORMAT coordinates storage type
                 # reformat coordinates storage type (list or tuple)
                 if format_to_type:
@@ -76,7 +79,8 @@ def format_coordinates(
                         precision=precision,
                         delete_duplicate_following_coordinates=delete_duplicate_following_coordinates,
                         in_crs=in_crs,
-                        out_crs=out_crs
+                        out_crs=out_crs,
+                        translate=translate,
                     )
                     output_coordinates_list_tuple[i_coord] = coord_tuple
 

@@ -20,6 +20,7 @@ from tests.data.coordinates import (
     multipoint_coordinates_3d,
     multilinestring_coordinates_3d,
     multipolygon_coordinates_3d,
+    polygon_triangle_with_holes_coordinates,
 )
 from tests.utils.tests_utils import test_function
 
@@ -289,6 +290,11 @@ format_coordinates_parameters = {
         "out_crs": 3857,
         "return_value": [[[[420787.6752, 1037591.3966], [-14572834.5397, 169225.477], [3909540.5167, 11838014.6714], [420787.6752, 1037591.3966]]], [[[2580385.7966, -4067808.7298], [-145828.5329, -513737.4541], [379599.4636, 14320673.8981], [2580385.7966, -4067808.7298]]]]
 
+    },
+    23: {
+        "coordinates_list_tuple": polygon_triangle_with_holes_coordinates,
+        "translate": (2, -1),
+        "return_value": [[[2, -1], [2.5, 0], [3, -1], [2, -1]], [[2.1, -0.9], [2.3, -0.5], [2.5, -0.9], [2.1, -0.9]], [[2.5, -0.9], [2.7, -0.5], [2.9, -0.9], [2.5, -0.9]], [[2.3, -0.5], [2.5, -0.09999999999999998], [2.7, -0.5], [2.3, -0.5]]]
     },
 }
 
