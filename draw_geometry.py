@@ -2,101 +2,98 @@ import matplotlib.pyplot as plt
 from matplotlib.path import Path
 from matplotlib.patches import PathPatch
 import numpy as np
-from typing import Dict, List, Union, Any
+from typing import Dict, List
 
-def plot_geojson_geometry(geojson_geometry: Dict) -> None:
-    """
-    Plots any supported GeoJSON geometry type, including GeometryCollections.
 
-    Parameters:
-    geojson_geometry (Dict): A GeoJSON object representing any geometry type or a GeometryCollection.
+class DrawGeometry:
+    def __init__(self, geometry: Dict):
+        self.geometry = geometry
+        self.fig, self.ax = plt.subplots()
 
-    Returns:
-    None
-    """
-
-    def create_codes(num_points: int) -> List[int]:
+    def create_codes(self, num_points: int) -> List[int]:
         """Creates a list of Path codes for a given number of points in a geometry."""
         return [Path.MOVETO] + [Path.LINETO] * (num_points - 1)
 
-    def plot_point(point_coords: List[float]) -> np.ndarray:
+    def plot_point(self, point_coords: List[float]) -> np.ndarray:
         """Plots a single Point."""
         if not point_coords:  # Check if the list is empty
             return np.array([])
-        ax.plot(point_coords[0], point_coords[1], 'ro')  # 'ro' for red dot
+        self.ax.plot(point_coords[0], point_coords[1], 'ro')  # 'ro' for red dot
         return np.array([point_coords])
 
-    def plot_line_string(line_string_coords: List[float]) -> np.ndarray:
+    def plot_line_string(self, line_string_coords: List[List[float]]) -> np.ndarray:
         """Plots a single LineString."""
         if not line_string_coords:  # Check if the list is empty
             return np.array([])
         verts = np.array(line_string_coords)
-        codes = create_codes(len(verts))
+        codes = self.create_codes(len(verts))
         path = Path(verts, codes)
         patch = PathPatch(path, edgecolor='blue', lw=2, facecolor='none')
-        ax.add_patch(patch)
+        self.ax.add_patch(patch)
         return verts
 
-    def process_polygon(polygon_coords: List[List[float]]) -> np.ndarray:
+    def plot_polygon(self, polygon_coords: List[List[List[float]]]) -> np.ndarray:
         """Processes the coordinates of a polygon and adds it to the plot."""
         if not polygon_coords or not polygon_coords[0]:  # Check if the list or sublist is empty
             return np.array([])
         exterior_coords = polygon_coords[0]
         verts = np.array(exterior_coords)
-        codes = create_codes(len(exterior_coords))
+        codes = self.create_codes(len(exterior_coords))
 
         for interior_coords in polygon_coords[1:]:
             if not interior_coords:  # Check if the hole coordinates are empty
                 continue
             interior_coords = interior_coords[::-1]
-            verts = np.concatenate([verts, interior_coords])
-            codes += create_codes(len(interior_coords))
+            verts = np.concatenate([verts, np.array(interior_coords)])
+            codes += self.create_codes(len(interior_coords))
 
         path = Path(verts, codes)
         patch = PathPatch(path, facecolor='lightblue', edgecolor='black', lw=2)
-        ax.add_patch(patch)
+        self.ax.add_patch(patch)
         return verts
 
-    def plot_geometry(geometry: Dict) -> np.ndarray:
-        """
-        Plots a single geometry based on its type.
-        """
+    def plot_geometry(self, geometry: Dict) -> np.ndarray:
+        """Plots a single geometry based on its type."""
         geometry_type = geometry['type']
+        geometry_handlers = {
+            'Point': self.plot_point,
+            'MultiPoint': lambda coords: np.concatenate([self.plot_point(pt) for pt in coords]) if coords else np.array(
+                []).reshape(-1, 2),
+            'LineString': self.plot_line_string,
+            'MultiLineString': lambda coords: np.concatenate(
+                [self.plot_line_string(ls) for ls in coords]) if coords else np.array([]).reshape(-1, 2),
+            'Polygon': self.plot_polygon,
+            'MultiPolygon': lambda coords: np.concatenate(
+                [self.plot_polygon(poly) for poly in coords]) if coords else np.array([]).reshape(-1, 2),
+        }
+
         if geometry_type in geometry_handlers:
             return geometry_handlers[geometry_type](geometry.get('coordinates', []))
-        return np.array([]).reshape(-1,2)
 
-    fig, ax = plt.subplots()
-    all_verts = np.array([]).reshape(-1,2)
+        return np.array([]).reshape(-1, 2)
 
-    geometry_handlers = {
-        'Point': plot_point,
-        'MultiPoint': lambda coords: np.concatenate([plot_point(pt) for pt in coords]) if coords else np.array([]).reshape(-1,2),
-        'LineString': plot_line_string,
-        'MultiLineString': lambda coords: np.concatenate([plot_line_string(ls) for ls in coords]) if coords else np.array([]).reshape(-1,2),
-        'Polygon': process_polygon,
-        'MultiPolygon': lambda coords: np.concatenate([process_polygon(poly) for poly in coords]) if coords else np.array([]).reshape(-1,2),
-    }
+    def plot(self) -> None:
+        """Main method to plot the geometry."""
+        all_verts = np.array([]).reshape(-1, 2)
 
-    if geojson_geometry['type'] == 'GeometryCollection':
-        for geometry in geojson_geometry['geometries']:
-            all_verts = np.concatenate([all_verts, plot_geometry(geometry)])
-    else:
-        all_verts = plot_geometry(geojson_geometry)
+        if self.geometry['type'] == 'GeometryCollection':
+            for geometry in self.geometry['geometries']:
+                all_verts = np.concatenate([all_verts, self.plot_geometry(geometry)])
+        else:
+            all_verts = self.plot_geometry(self.geometry)
 
-    if all_verts.size > 0:
-        x, y = all_verts[:, 0], all_verts[:, 1]
-        x_margin = (np.max(x) - np.min(x)) * 0.1 if np.ptp(x) != 0 else 1
-        y_margin = (np.max(y) - np.min(y)) * 0.1 if np.ptp(y) != 0 else 1
-        ax.set_xlim(np.min(x) - x_margin, np.max(x) + x_margin)
-        ax.set_ylim(np.min(y) - y_margin, np.max(y) + y_margin)
-    else:
-        ax.set_xlim(-1, 1)
-        ax.set_ylim(-1, 1)
+        if all_verts.size > 0:
+            x, y = all_verts[:, 0], all_verts[:, 1]
+            x_margin = (np.max(x) - np.min(x)) * 0.1 if np.ptp(x) != 0 else 1
+            y_margin = (np.max(y) - np.min(y)) * 0.1 if np.ptp(y) != 0 else 1
+            self.ax.set_xlim(np.min(x) - x_margin, np.max(x) + x_margin)
+            self.ax.set_ylim(np.min(y) - y_margin, np.max(y) + y_margin)
+        else:
+            self.ax.set_xlim(-1, 1)
+            self.ax.set_ylim(-1, 1)
 
-    plt.gca().set_aspect('equal', adjustable='box')
-    plt.show()
-
+        plt.gca().set_aspect('equal', adjustable='box')
+        plt.show()
 
 
 from tests.data.geometries import (
@@ -119,23 +116,23 @@ from tests.data.geometries import (
     MULTILINESTRING_loire_katsuragawa_river_3857
 )
 
-plot_geojson_geometry(POINT_EMPTY)
-plot_geojson_geometry(MULTIPOINT_EMPTY)
-plot_geojson_geometry(LINESTRING_EMPTY)
-plot_geojson_geometry(MULTILINESTRING_EMPTY)
-plot_geojson_geometry(POLYGON_EMPTY)
-plot_geojson_geometry(MULTIPOLYGON_EMPTY)
-plot_geojson_geometry(POINT)
-plot_geojson_geometry(MULTIPOINT)
-plot_geojson_geometry(LINESTRING)
-plot_geojson_geometry(MULTILINESTRING)
-plot_geojson_geometry(MULTIPOLYGON)
-plot_geojson_geometry(POLYGON)
-plot_geojson_geometry(GEOMETRYCOLLECTION)
-plot_geojson_geometry(GEOMETRYCOLLECTION_EMPTY)
-plot_geojson_geometry(LINESTRING_loire)
-plot_geojson_geometry(LINESTRING_loire_3857)
-plot_geojson_geometry(MULTILINESTRING_loire_katsuragawa_river_3857)
+DrawGeometry(POINT_EMPTY).plot()
+DrawGeometry(MULTIPOINT_EMPTY).plot()
+DrawGeometry(LINESTRING_EMPTY).plot()
+DrawGeometry(MULTILINESTRING_EMPTY).plot()
+DrawGeometry(POLYGON_EMPTY).plot()
+DrawGeometry(MULTIPOLYGON_EMPTY).plot()
+DrawGeometry(POINT).plot()
+DrawGeometry(MULTIPOINT).plot()
+DrawGeometry(LINESTRING).plot()
+DrawGeometry(MULTILINESTRING).plot()
+DrawGeometry(MULTIPOLYGON).plot()
+DrawGeometry(POLYGON).plot()
+DrawGeometry(GEOMETRYCOLLECTION).plot()
+DrawGeometry(GEOMETRYCOLLECTION_EMPTY).plot()
+DrawGeometry(LINESTRING_loire).plot()
+DrawGeometry(LINESTRING_loire_3857).plot()
+DrawGeometry(MULTILINESTRING_loire_katsuragawa_river_3857).plot()
 
 
 
