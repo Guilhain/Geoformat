@@ -52,23 +52,50 @@ class DrawGeometry:
         self.ax.add_patch(patch)
         return verts
 
+    def plot_multi_point(self, coordinates: List[List[float]]) -> np.ndarray:
+        """Plots a MultiPoint geometry."""
+        if not coordinates:  # Check if coordinates list is empty
+            return np.array([]).reshape(-1, 2)
+        verts = np.array([self.plot_point(pt) for pt in coordinates if pt]).reshape(-1, 2)
+        return verts
+
+    def plot_multi_line_string(self, coordinates: List[List[List[float]]]) -> np.ndarray:
+        """Plots a MultiLineString geometry."""
+        if not coordinates:  # Check if coordinates list is empty
+            return np.array([]).reshape(-1, 2)
+        verts_list = [self.plot_line_string(ls) for ls in coordinates if ls]
+        if verts_list:  # Check if verts_list is not empty
+            verts = np.concatenate(verts_list).reshape(-1, 2)
+        else:
+            verts = np.array([]).reshape(-1, 2)
+        return verts
+
+    def plot_multi_polygon(self, coordinates: List[List[List[List[float]]]]) -> np.ndarray:
+        """Plots a MultiPolygon geometry."""
+        if not coordinates:  # Check if coordinates list is empty
+            return np.array([]).reshape(-1, 2)
+        verts_list = [self.plot_polygon(poly) for poly in coordinates if poly]
+        if verts_list:  # Check if verts_list is not empty
+            verts = np.concatenate(verts_list).reshape(-1, 2)
+        else:
+            verts = np.array([]).reshape(-1, 2)
+        return verts
+
     def plot_geometry(self, geometry: Dict) -> np.ndarray:
         """Plots a single geometry based on its type."""
         geometry_type = geometry['type']
         geometry_handlers = {
             'Point': self.plot_point,
-            'MultiPoint': lambda coords: np.concatenate([self.plot_point(pt) for pt in coords]) if coords else np.array(
-                []).reshape(-1, 2),
+            'MultiPoint': self.plot_multi_point,
             'LineString': self.plot_line_string,
-            'MultiLineString': lambda coords: np.concatenate(
-                [self.plot_line_string(ls) for ls in coords]) if coords else np.array([]).reshape(-1, 2),
+            'MultiLineString': self.plot_multi_line_string,
             'Polygon': self.plot_polygon,
-            'MultiPolygon': lambda coords: np.concatenate(
-                [self.plot_polygon(poly) for poly in coords]) if coords else np.array([]).reshape(-1, 2),
+            'MultiPolygon': self.plot_multi_polygon,
         }
 
         if geometry_type in geometry_handlers:
-            return geometry_handlers[geometry_type](geometry.get('coordinates', []))
+            handler = geometry_handlers[geometry_type]
+            return handler(geometry.get('coordinates', []))
 
         return np.array([]).reshape(-1, 2)
 
@@ -143,7 +170,90 @@ DrawGeometry(MULTILINESTRING_loire_katsuragawa_river_3857).plot()
 # | `fill-pattern`          | -     | -    | Yes     | N/A                              | Filling polygons with patterns isn't directly supported in matplotlib.        |
 # | `fill-translate`        | -     | -    | Yes     | N/A                              | Direct translation of fills isn't a typical feature.                          |
 # | `fill-translate-anchor` | -     | -    | Yes     | N/A                              | No equivalent; positioning is absolute in matplotlib.                         |
+#
+#
+# | `line-opacity`          | -     | Yes  | -       | `alpha` in `plot`                | Transparency of lines.                                                        |
+# | `line-color`            | -     | Yes  | -       | `color` in `plot`                | Color of the line.                                                            |
+# | `line-width`            | -     | Yes  | -       | `linewidth` in `plot`            | Width of the line.                                                            |
+# | `line-gap-width`        | -     | Yes  | -       | N/A                              | No direct equivalent, but custom line styles can be created.                  |
+# | `line-offset`           | -     | Yes  | -       | N/A                              | Direct line offsetting isn't a typical matplotlib feature.                    |
+# | `line-blur`             | -     | Yes  | -       | N/A                              | Blurring isn't directly supported in matplotlib.                              |
+# | `line-dasharray`        | -     | Yes  | -       | `dashes` in `plot`               | Custom dash patterns for lines.                                               |
+# | `line-pattern`          | -     | Yes  | -       | N/A
+
+#
+# | `icon-opacity`          | Yes   | -    | -       | `alpha` in `plot`/`scatter`      | Transparency of markers.                                                      |
+# | `icon-color`            | Yes   | -    | -       | `markerfacecolor` in `plot`/`scatter` | Color of the marker.    |
+# | `icon-halo-color`       | Yes   | -    | -       | N/A                              | No direct equivalent, but edge colors can be manipulated.                     |
+# | `icon-halo-width`       | Yes   | -    | -       | `markeredgewidth` in `scatter`   | Width of the marker edge, not exactly a halo but similar concept.             |
+# | `text-opacity`          | Yes   | -    | -       | `alpha` in `text`                | Transparency of text annotations.                                             |
+# | `text-color`            | Yes   | -    | -       | `color` in `text`                | Color of text annotations.                                                    |
+# | `text-halo-color`       | Yes   | -    | -       | N/A                              | No direct equivalent for text halo in matplotlib.                             |
+# | `text-halo-width`       | Yes   | -    | -       | N/A                              | No direct equivalent for halo width in matplotlib.
+#
+# | `circle-radius`            | Yes    | -     | -    | -       | `radius` in `Circle`                  | Defines the radius of the circle. Can vary based on a data property.            |
+# | `circle-color`             | Yes    | -     | -    | -       | `facecolor` in `Circle`               | Fill color of the circle.                                                        |
+# | `circle-blur`              | Yes    | -     | -    | -       | N/A                                   | Blur effect on the circle. Not directly supported in matplotlib.                |
+# | `circle-opacity`           | Yes    | -     | -    | -       | `alpha` in `Circle`                   | Transparency of the circle.                                                      |
+# | `circle-translate`         | Yes    | -     | -    | -       | N/A                                   | Offset of the circle position, not directly supported in matplotlib.            |
+# | `circle-translate-anchor`  | Yes    | -     | -    | -       | N/A                                   | Whether the circle's offset is relative to the map or the viewport.             |
+# | `circle-pitch-scale`       | Yes    | -     | -    | -       | N/A                                   | How the circle's radius scales with map pitch.                                  |
+# | `circle-pitch-alignment`   | Yes    | -     | -    | -       | N/A                                   | Circle's alignment to the map or viewport when the map is pitched.              |
+# | `circle-stroke-width`      | Yes    | -     | -    | -       | `linewidth` in `Circle`               | Width of the circle's stroke.                                                    |
+# | `circle-stroke-color`      | Yes    | -     | -    | -       | `edgecolor` in `Circle`               | Color of the circle's stroke.                                                    |
 
 
 
-polygon_style = {"fill-opacity": 0.5, "fill-color": "#FF5733", "fill-outline-color": "#472721"}
+# # Example usage with Point:
+# geojson_point = {
+#     'type': 'Point',
+#     'coordinates': [-115.81, 37.24]
+# }
+#
+# # Example usage with MultiPoint:
+# geojson_multi_point = {
+#     'type': 'MultiPoint',
+#     'coordinates': [[-155.52, 19.61], [-156.22, 20.74], [-157.97, 21.46]]
+# }
+#
+#
+# # Example usage with LineString:
+# geojson_line_string = {
+#     'type': 'LineString',
+#     'coordinates': [[8.919, 44.4074], [8.923, 44.4075]]
+# }
+#
+# # Example usage with MultiLineString:
+# geojson_multi_line_string = {
+#     'type': 'MultiLineString',
+#     'coordinates': [[[3.75, 9.25], [-130.95, 1.52]], [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]]]
+# }
+#
+#
+# # Example usage with MultiPolygon:
+# geojson_multipolygon = {
+#     'type': 'MultiPolygon',
+#     'coordinates': [
+#         [[[3.78, 9.28], [-130.91, 1.52], [35.12, 72.234], [3.78, 9.28]]],
+#         [[[23.18, -34.29], [-1.31, -4.61], [3.41, 77.91], [23.18, -34.29]]]
+#     ]
+# }
+#
+#
+# # Example usage with Polygon:
+# geojson_polygon = {
+#     'type': 'Polygon',
+#     'coordinates': [
+#         [[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]],  # Exterior contour
+#         [[-5.21, 23.51], [15.21, -10.81], [-20.51, 1.51], [-5.21, 23.51]]  # Hole
+#     ]
+# }
+#
+#
+# point_sytle = {"cirlce-color": "black", "circle-opacity": 0.7, "circle-radius": 5}
+# linestring_style = {"line-opacity" : 1, "line-with": 10, "line-color": "#33B214", "line-dasharray": [6, 2]}
+# polygon_style = {"fill-opacity": 0.5, "fill-color": "#FF5733", "fill-outline-color": "#472721"}
+#
+# DrawGeometry(geometry=geojson_point, style=point_sytle).plot()
+# DrawGeometry(geometry=geojson_line_string, style=linestring_style).plot()
+# DrawGeometry(geometry=geojson_polygon, style=polygon_style).plot()
