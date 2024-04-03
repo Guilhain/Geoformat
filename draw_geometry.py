@@ -4,17 +4,16 @@ from matplotlib.patches import PathPatch
 import numpy as np
 from typing import Dict, List
 
-
+from geoformat.conversion.coordinates_conversion import force_rhr_polygon_coordinates
+from geoformat.conversion.geometry_conversion import geometry_to_bbox
 class DrawGeometry:
     def __init__(self, geometry: Dict):
         self.geometry = geometry
+        self.bbox = geometry_to_bbox(geometry=self.geometry)
         self.fig, self.ax = plt.subplots()
 
     def create_codes(self, num_points: int) -> List[int]:
         """Creates a list of Path codes for a given number of points in a geometry."""
-        print('MOVETO', Path.MOVETO)
-        print('LINETO', Path.LINETO)
-        print('num_points', num_points)
         return [Path.MOVETO] + [Path.LINETO] * (num_points - 1)
 
     def validate_coordinates(self, coordinates) -> bool:
@@ -30,77 +29,63 @@ class DrawGeometry:
 
     def plot_point(self, coordinates: List[float]) -> np.ndarray:
         """Plots a single Point."""
-        if self.validate_coordinates(coordinates=coordinates):
-            self.ax.plot(coordinates[0], coordinates[1], 'ro')  # 'ro' for red dot
-            return np.array([coordinates])
-        else:
-            return np.array([])
+        self.ax.plot(coordinates[0], coordinates[1], 'ro')  # 'ro' for red dot
+        return np.array([coordinates])
+
 
     def plot_line_string(self, coordinates: List[List[float]]) -> np.ndarray:
         """Plots a single LineString."""
-        if self.validate_coordinates(coordinates=coordinates):
-            verts = np.array(coordinates)
-            path = Path(verts)
-            patch = PathPatch(path, edgecolor='blue', lw=5, facecolor='none')
-            self.ax.add_patch(patch)
-            return verts
-        else:
-            return np.array([])
+        verts = np.array(coordinates)
+        path = Path(verts)
+        patch = PathPatch(path, edgecolor='blue', lw=5, facecolor='none')
+        self.ax.add_patch(patch)
+        return verts
+
 
     def plot_polygon(self, coordinates: List[List[List[float]]]) -> np.ndarray:
         """Processes the coordinates of a polygon and adds it to the plot."""
-        if self.validate_coordinates(coordinates=coordinates):
-            exterior_coords = coordinates[0]
-            verts = np.array(exterior_coords)
-            codes = self.create_codes(len(exterior_coords))
-            print(codes)
+        coordinates = force_rhr_polygon_coordinates(coordinates=coordinates)
+        verts = None
+        codes = []
 
-            for interior_coords in coordinates[1:]:
-                if not interior_coords:  # Check if the hole coordinates are empty
-                    continue
-                interior_coords = interior_coords[::-1]
-                verts = np.concatenate([verts, np.array(interior_coords)])
-                codes += self.create_codes(len(interior_coords))
-                print(codes)
+        for ring in coordinates:
+            ring_verts = np.array(ring)
+            if verts is None:
+                verts = ring_verts
+            else:
+                verts = np.concatenate([verts, ring_verts])
+            codes += self.create_codes(len(ring))
 
-            path = Path(verts, codes)
-            patch = PathPatch(path, facecolor='lightblue', edgecolor='black', lw=2)
-            self.ax.add_patch(patch)
-            return verts
-        else:
-            return np.array([])
+        path = Path(verts, codes)
+        patch = PathPatch(path, facecolor='lightblue', edgecolor='black', lw=2)
+        self.ax.add_patch(patch)
+        return verts
+
 
     def plot_multi_point(self, coordinates: List[List[float]]) -> np.ndarray:
         """Plots a MultiPoint geometry."""
-        if self.validate_coordinates(coordinates=coordinates):
-            verts = np.array([self.plot_point(pt) for pt in coordinates if pt]).reshape(-1, 2)
-            return verts
-        else:
-            return np.array([])
+        verts = np.array([self.plot_point(pt) for pt in coordinates if pt]).reshape(-1, 2)
+        return verts
 
     def plot_multi_line_string(self, coordinates: List[List[List[float]]]) -> np.ndarray:
         """Plots a MultiLineString geometry."""
-        if self.validate_coordinates(coordinates=coordinates):
-            verts_list = [self.plot_line_string(ls) for ls in coordinates if ls]
-            if verts_list:  # Check if verts_list is not empty
-                verts = np.concatenate(verts_list).reshape(-1, 2)
-            else:
-                verts = np.array([]).reshape(-1, 2)
-            return verts
+        verts_list = [self.plot_line_string(ls) for ls in coordinates if ls]
+        if verts_list:  # Check if verts_list is not empty
+            verts = np.concatenate(verts_list).reshape(-1, 2)
         else:
-            return np.array([])
+            verts = np.array([]).reshape(-1, 2)
+        return verts
+
 
     def plot_multi_polygon(self, coordinates: List[List[List[List[float]]]]) -> np.ndarray:
         """Plots a MultiPolygon geometry."""
-        if self.validate_coordinates(coordinates=coordinates):
-            verts_list = [self.plot_polygon(poly) for poly in coordinates if poly]
-            if verts_list:  # Check if verts_list is not empty
-                verts = np.concatenate(verts_list).reshape(-1, 2)
-            else:
-                verts = np.array([]).reshape(-1, 2)
-            return verts
+        verts_list = [self.plot_polygon(poly) for poly in coordinates if poly]
+        if verts_list:  # Check if verts_list is not empty
+            verts = np.concatenate(verts_list).reshape(-1, 2)
         else:
-            return np.array([])
+            verts = np.array([]).reshape(-1, 2)
+        return verts
+
 
     def plot_geometry(self, geometry: Dict) -> np.ndarray:
         """Plots a single geometry based on its type."""
@@ -111,34 +96,51 @@ class DrawGeometry:
             'LineString': self.plot_line_string,
             'MultiLineString': self.plot_multi_line_string,
             'Polygon': self.plot_polygon,
-            'MultiPolygon': self.plot_multi_polygon,
+            'MultiPolygon': self.plot_multi_polygon
         }
 
         if geometry_type in geometry_handlers:
             handler = geometry_handlers[geometry_type]
-            return handler(geometry.get('coordinates', []))
+            coordinates = geometry.get('coordinates', [])
+            if self.validate_coordinates(coordinates=coordinates) is True:
+                return handler(coordinates)
 
-        return np.array([]).reshape(-1, 2)
+    def expand_bbox(self):
+
+        if self.bbox:
+            x_diff = self.bbox[2] - self.bbox[0]
+            y_diff = self.bbox[3] - self.bbox[1]
+
+            x_margin = x_diff * 0.1 or 1
+            y_margin = y_diff * 0.1 or 1
+            expand_bbox = self.bbox[0] - x_margin, self.bbox[1] - y_margin, self.bbox[2] + x_margin, self.bbox[3] + y_margin
+        else:
+            expand_bbox = (-1, -1, 1, 1)
+
+        return expand_bbox
+
 
     def plot(self) -> None:
         """Main method to plot the geometry."""
-        all_verts = np.array([])
+        verts = None
 
         if self.geometry['type'] == 'GeometryCollection':
             for geometry in self.geometry['geometries']:
-                all_verts = np.concatenate([all_verts, self.plot_geometry(geometry)])
-        else:
-            all_verts = self.plot_geometry(self.geometry)
+                geometry_verts = self.plot_geometry(geometry)
+                if verts is None:
+                    if geometry_verts is not None:
+                        verts = geometry_verts
+                else:
+                    verts = np.concatenate([verts, geometry_verts])
 
-        if all_verts.size > 0:
-            x, y = all_verts[:, 0], all_verts[:, 1]
-            x_margin = (np.max(x) - np.min(x)) * 0.1 if np.ptp(x) != 0 else 1
-            y_margin = (np.max(y) - np.min(y)) * 0.1 if np.ptp(y) != 0 else 1
-            self.ax.set_xlim(np.min(x) - x_margin, np.max(x) + x_margin)
-            self.ax.set_ylim(np.min(y) - y_margin, np.max(y) + y_margin)
         else:
-            self.ax.set_xlim(-1, 1)
-            self.ax.set_ylim(-1, 1)
+            verts = self.plot_geometry(self.geometry)
+
+
+        # add margin
+        margin = self.expand_bbox()  # TODO fix margin error
+        self.ax.set_xlim(margin[0], margin[2])
+        self.ax.set_ylim(margin[1], margin[3])
 
         plt.gca().set_aspect('equal', adjustable='box')
         plt.show()
@@ -163,7 +165,8 @@ from tests.data.geometries import (
     LINESTRING_loire_3857,
     MULTILINESTRING_loire_katsuragawa_river_3857,
     POLYGON_france,
-    MULTIPOLYGON_france_japan_3857
+    MULTIPOLYGON_france_japan_3857,
+    GEOMETRYCOLLECTION_paris_tokyo_loire_katsuragawa_river_france_japan,
 
 )
 
@@ -179,6 +182,7 @@ from tests.data.geometries import (
 # DrawGeometry(MULTILINESTRING).plot()
 # DrawGeometry(MULTIPOLYGON).plot()
 # DrawGeometry(POLYGON).plot()
+# DrawGeometry(GEOMETRYCOLLECTION_paris_tokyo_loire_katsuragawa_river_france_japan).plot()
 # DrawGeometry(GEOMETRYCOLLECTION).plot()
 # DrawGeometry(GEOMETRYCOLLECTION_EMPTY).plot()
 # DrawGeometry(LINESTRING_loire).plot()
@@ -194,8 +198,24 @@ polygon_test_coordinates = [
     [[0.1, 0.1], [0.1, 0.4], [0.4, 0.4], [0.4, 0.1], [0.1, 0.1]]
 
 ]
-polygon_geometry = {"type": "Polygon", "coordinates": polygon_test_coordinates}
-geometry = polygon_geometry
+
+polygon_triangle_test_coordinates = [
+    [[0, 0], [0.5,  1], [1, 0], [0, 0]],
+    [[0.1, 0.1], [0.3, 0.5], [0.5, 0.1], [0.1, 0.1]],
+    [[0.5, 0.1], [0.7, 0.5], [0.9, 0.1], [0.5, 0.1]],
+    [[0.3, 0.5], [0.5, 0.9], [0.7, 0.5], [0.3, 0.5]]
+]
+
+from geoformat.conversion.coordinates_conversion import  format_coordinates
+polygon_triangle_test_coordinates_translate = format_coordinates(coordinates_list_tuple=polygon_triangle_test_coordinates, translate=(2, -1))
+
+print("polygon_triangle_test_coordinates_translate", polygon_triangle_test_coordinates_translate)
+
+multipolygon_test_coordinates = [polygon_test_coordinates, polygon_triangle_test_coordinates_translate]
+
+polygon_geometry = {"type": "Polygon", "coordinates": polygon_triangle_test_coordinates_translate}
+multipolygon_geometry = {"type": "MultiPolygon", "coordinates": multipolygon_test_coordinates}
+geometry = multipolygon_geometry
 print(geometry)
 DrawGeometry(geometry).plot()
 
