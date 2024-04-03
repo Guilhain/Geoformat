@@ -27,11 +27,9 @@ class DrawGeometry:
             return True
         return False
 
-    def plot_point(self, coordinates: List[float]) -> np.ndarray:
+    def plot_point(self, coordinates: List[float]):
         """Plots a single Point."""
         self.ax.plot(coordinates[0], coordinates[1], 'ro')  # 'ro' for red dot
-        return np.array([coordinates])
-
 
     def plot_line_string(self, coordinates: List[List[float]]) -> np.ndarray:
         """Plots a single LineString."""
@@ -39,8 +37,6 @@ class DrawGeometry:
         path = Path(verts)
         patch = PathPatch(path, edgecolor='blue', lw=5, facecolor='none')
         self.ax.add_patch(patch)
-        return verts
-
 
     def plot_polygon(self, coordinates: List[List[List[float]]]) -> np.ndarray:
         """Processes the coordinates of a polygon and adds it to the plot."""
@@ -59,35 +55,28 @@ class DrawGeometry:
         path = Path(verts, codes)
         patch = PathPatch(path, facecolor='lightblue', edgecolor='black', lw=2)
         self.ax.add_patch(patch)
-        return verts
-
 
     def plot_multi_point(self, coordinates: List[List[float]]) -> np.ndarray:
         """Plots a MultiPoint geometry."""
-        verts = np.array([self.plot_point(pt) for pt in coordinates if pt]).reshape(-1, 2)
-        return verts
+        for pt in coordinates:
+            if pt:
+                self.plot_point(pt)
 
     def plot_multi_line_string(self, coordinates: List[List[List[float]]]) -> np.ndarray:
         """Plots a MultiLineString geometry."""
-        verts_list = [self.plot_line_string(ls) for ls in coordinates if ls]
-        if verts_list:  # Check if verts_list is not empty
-            verts = np.concatenate(verts_list).reshape(-1, 2)
-        else:
-            verts = np.array([]).reshape(-1, 2)
-        return verts
+        for ls in coordinates :
+            if ls:
+                self.plot_line_string(ls)
+
 
 
     def plot_multi_polygon(self, coordinates: List[List[List[List[float]]]]) -> np.ndarray:
         """Plots a MultiPolygon geometry."""
-        verts_list = [self.plot_polygon(poly) for poly in coordinates if poly]
-        if verts_list:  # Check if verts_list is not empty
-            verts = np.concatenate(verts_list).reshape(-1, 2)
-        else:
-            verts = np.array([]).reshape(-1, 2)
-        return verts
+        for poly in coordinates:
+            if poly:
+                self.plot_polygon(poly)
 
-
-    def plot_geometry(self, geometry: Dict) -> np.ndarray:
+    def plot_geometry(self, geometry: Dict):
         """Plots a single geometry based on its type."""
         geometry_type = geometry['type']
         geometry_handlers = {
@@ -122,23 +111,16 @@ class DrawGeometry:
 
     def plot(self) -> None:
         """Main method to plot the geometry."""
-        verts = None
 
+        # plot geometry
         if self.geometry['type'] == 'GeometryCollection':
             for geometry in self.geometry['geometries']:
-                geometry_verts = self.plot_geometry(geometry)
-                if verts is None:
-                    if geometry_verts is not None:
-                        verts = geometry_verts
-                else:
-                    verts = np.concatenate([verts, geometry_verts])
-
+                self.plot_geometry(geometry)
         else:
-            verts = self.plot_geometry(self.geometry)
-
+            self.plot_geometry(self.geometry)
 
         # add margin
-        margin = self.expand_bbox()  # TODO fix margin error
+        margin = self.expand_bbox()
         self.ax.set_xlim(margin[0], margin[2])
         self.ax.set_ylim(margin[1], margin[3])
 
@@ -170,24 +152,24 @@ from tests.data.geometries import (
 
 )
 
-# DrawGeometry(POINT_EMPTY).plot()
-# DrawGeometry(MULTIPOINT_EMPTY).plot()
-# DrawGeometry(LINESTRING_EMPTY).plot()
-# DrawGeometry(MULTILINESTRING_EMPTY).plot()
-# DrawGeometry(POLYGON_EMPTY).plot()
-# DrawGeometry(MULTIPOLYGON_EMPTY).plot()
-# DrawGeometry(POINT).plot()
-# DrawGeometry(MULTIPOINT).plot()
-# DrawGeometry(LINESTRING).plot()
-# DrawGeometry(MULTILINESTRING).plot()
-# DrawGeometry(MULTIPOLYGON).plot()
-# DrawGeometry(POLYGON).plot()
-# DrawGeometry(GEOMETRYCOLLECTION_paris_tokyo_loire_katsuragawa_river_france_japan).plot()
-# DrawGeometry(GEOMETRYCOLLECTION).plot()
-# DrawGeometry(GEOMETRYCOLLECTION_EMPTY).plot()
-# DrawGeometry(LINESTRING_loire).plot()
-# DrawGeometry(LINESTRING_loire_3857).plot()
-# DrawGeometry(MULTILINESTRING_loire_katsuragawa_river_3857).plot()
+DrawGeometry(POINT_EMPTY).plot()
+DrawGeometry(MULTIPOINT_EMPTY).plot()
+DrawGeometry(LINESTRING_EMPTY).plot()
+DrawGeometry(MULTILINESTRING_EMPTY).plot()
+DrawGeometry(POLYGON_EMPTY).plot()
+DrawGeometry(MULTIPOLYGON_EMPTY).plot()
+DrawGeometry(POINT).plot()
+DrawGeometry(MULTIPOINT).plot()
+DrawGeometry(LINESTRING).plot()
+DrawGeometry(MULTILINESTRING).plot()
+DrawGeometry(MULTIPOLYGON).plot()
+DrawGeometry(POLYGON).plot()
+DrawGeometry(GEOMETRYCOLLECTION_paris_tokyo_loire_katsuragawa_river_france_japan).plot()
+DrawGeometry(GEOMETRYCOLLECTION).plot()
+DrawGeometry(GEOMETRYCOLLECTION_EMPTY).plot()
+DrawGeometry(LINESTRING_loire).plot()
+DrawGeometry(LINESTRING_loire_3857).plot()
+DrawGeometry(MULTILINESTRING_loire_katsuragawa_river_3857).plot()
 
 
 polygon_test_coordinates = [
