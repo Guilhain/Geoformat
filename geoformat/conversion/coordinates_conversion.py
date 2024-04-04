@@ -5,6 +5,8 @@ from geoformat.geoprocessing.connectors.operations import (
     coordinates_to_point
 )
 
+from geoformat.geoprocessing.geoparameters.boundaries import ccw_or_cw_boundary
+
 from geoformat.conf.error_messages import import_pyproj_error
 
 try:
@@ -241,3 +243,24 @@ def separate_coordinates_dimensions(
                 separated_dimensions[dim_index][index][0] = value
 
     return separated_dimensions
+
+
+def force_rhr_polygon_coordinates(coordinates):
+    output_ring = [None] * len(coordinates)
+    # loop on each ring
+    for i_ring, ring_coordinates in enumerate(coordinates):
+        ring_direction = ccw_or_cw_boundary(ring_coordinates)
+        # for exterior ring
+        if i_ring == 0:
+            # if counter clock wise we reverse ring's coordinates
+            if ring_direction == 'CCW':
+                ring_coordinates.reverse()
+        # for interrior ring
+        else:
+            # if clock wise we reverse ring's coordinates
+            if ring_direction == 'CW':
+                ring_coordinates.reverse()
+        # saving ring
+        output_ring[i_ring] = ring_coordinates
+
+    return output_ring
