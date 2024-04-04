@@ -6,11 +6,18 @@ from typing import Dict, List
 
 from geoformat.conversion.coordinates_conversion import force_rhr_polygon_coordinates
 from geoformat.conversion.geometry_conversion import geometry_to_bbox
+
+
 class DrawGeometry:
-    def __init__(self, geometry: Dict):
+
+    def __init__(self, geometry: Dict, style: Dict = None):
         self.geometry = geometry
         self.bbox = geometry_to_bbox(geometry=self.geometry)
         self.fig, self.ax = plt.subplots()
+        self.style = style
+
+        # TODO (update geometry type to style type)
+
 
     def create_codes(self, num_points: int) -> List[int]:
         """Creates a list of Path codes for a given number of points in a geometry."""
@@ -27,18 +34,18 @@ class DrawGeometry:
             return True
         return False
 
-    def plot_point(self, coordinates: List[float]):
+    def plot_point(self, coordinates: List[float]) -> None:
         """Plots a single Point."""
         self.ax.plot(coordinates[0], coordinates[1], 'ro')  # 'ro' for red dot
 
-    def plot_line_string(self, coordinates: List[List[float]]) -> np.ndarray:
+    def plot_line_string(self, coordinates: List[List[float]]) -> None:
         """Plots a single LineString."""
         verts = np.array(coordinates)
         path = Path(verts)
         patch = PathPatch(path, edgecolor='blue', lw=5, facecolor='none')
         self.ax.add_patch(patch)
 
-    def plot_polygon(self, coordinates: List[List[List[float]]]) -> np.ndarray:
+    def plot_polygon(self, coordinates: List[List[List[float]]]) -> None:
         """Processes the coordinates of a polygon and adds it to the plot."""
         coordinates = force_rhr_polygon_coordinates(coordinates=coordinates)
         verts = None
@@ -56,27 +63,25 @@ class DrawGeometry:
         patch = PathPatch(path, facecolor='lightblue', edgecolor='black', lw=2)
         self.ax.add_patch(patch)
 
-    def plot_multi_point(self, coordinates: List[List[float]]) -> np.ndarray:
+    def plot_multi_point(self, coordinates: List[List[float]]) -> None:
         """Plots a MultiPoint geometry."""
         for pt in coordinates:
             if pt:
                 self.plot_point(pt)
 
-    def plot_multi_line_string(self, coordinates: List[List[List[float]]]) -> np.ndarray:
+    def plot_multi_line_string(self, coordinates: List[List[List[float]]]) -> None:
         """Plots a MultiLineString geometry."""
-        for ls in coordinates :
+        for ls in coordinates:
             if ls:
                 self.plot_line_string(ls)
 
-
-
-    def plot_multi_polygon(self, coordinates: List[List[List[List[float]]]]) -> np.ndarray:
+    def plot_multi_polygon(self, coordinates: List[List[List[List[float]]]]) -> None:
         """Plots a MultiPolygon geometry."""
         for poly in coordinates:
             if poly:
                 self.plot_polygon(poly)
 
-    def plot_geometry(self, geometry: Dict):
+    def plot_geometry(self, geometry: Dict, style: Dict) -> None:
         """Plots a single geometry based on its type."""
         geometry_type = geometry['type']
         geometry_handlers = {
@@ -92,9 +97,9 @@ class DrawGeometry:
             handler = geometry_handlers[geometry_type]
             coordinates = geometry.get('coordinates', [])
             if self.validate_coordinates(coordinates=coordinates) is True:
-                return handler(coordinates)
+                handler(coordinates)
 
-    def expand_bbox(self):
+    def expand_bbox(self) -> (float, float, float, float):
 
         if self.bbox:
             x_diff = self.bbox[2] - self.bbox[0]
@@ -102,22 +107,23 @@ class DrawGeometry:
 
             x_margin = x_diff * 0.1 or 1
             y_margin = y_diff * 0.1 or 1
-            expand_bbox = self.bbox[0] - x_margin, self.bbox[1] - y_margin, self.bbox[2] + x_margin, self.bbox[3] + y_margin
+            expand_bbox = self.bbox[0] - x_margin, self.bbox[1] - y_margin, self.bbox[2] + x_margin, self.bbox[
+                3] + y_margin
         else:
             expand_bbox = (-1, -1, 1, 1)
 
         return expand_bbox
 
-
     def plot(self) -> None:
         """Main method to plot the geometry."""
 
-        # plot geometry
+
+        # plot geometry and apply style
         if self.geometry['type'] == 'GeometryCollection':
             for geometry in self.geometry['geometries']:
-                self.plot_geometry(geometry)
+                self.plot_geometry(geometry, style=style)
         else:
-            self.plot_geometry(self.geometry)
+            self.plot_geometry(self.geometry, style=style)
 
         # add margin
         margin = self.expand_bbox()
@@ -151,26 +157,25 @@ from tests.data.geometries import (
     GEOMETRYCOLLECTION_paris_tokyo_loire_katsuragawa_river_france_japan,
 
 )
-
-DrawGeometry(POINT_EMPTY).plot()
-DrawGeometry(MULTIPOINT_EMPTY).plot()
-DrawGeometry(LINESTRING_EMPTY).plot()
-DrawGeometry(MULTILINESTRING_EMPTY).plot()
-DrawGeometry(POLYGON_EMPTY).plot()
-DrawGeometry(MULTIPOLYGON_EMPTY).plot()
-DrawGeometry(POINT).plot()
-DrawGeometry(MULTIPOINT).plot()
-DrawGeometry(LINESTRING).plot()
-DrawGeometry(MULTILINESTRING).plot()
-DrawGeometry(MULTIPOLYGON).plot()
-DrawGeometry(POLYGON).plot()
-DrawGeometry(GEOMETRYCOLLECTION_paris_tokyo_loire_katsuragawa_river_france_japan).plot()
-DrawGeometry(GEOMETRYCOLLECTION).plot()
-DrawGeometry(GEOMETRYCOLLECTION_EMPTY).plot()
-DrawGeometry(LINESTRING_loire).plot()
-DrawGeometry(LINESTRING_loire_3857).plot()
-DrawGeometry(MULTILINESTRING_loire_katsuragawa_river_3857).plot()
-
+#
+# DrawGeometry(POINT_EMPTY).plot()
+# DrawGeometry(MULTIPOINT_EMPTY).plot()
+# DrawGeometry(LINESTRING_EMPTY).plot()
+# DrawGeometry(MULTILINESTRING_EMPTY).plot()
+# DrawGeometry(POLYGON_EMPTY).plot()
+# DrawGeometry(MULTIPOLYGON_EMPTY).plot()
+# DrawGeometry(POINT).plot()
+# DrawGeometry(MULTIPOINT).plot()
+# DrawGeometry(LINESTRING).plot()
+# DrawGeometry(MULTILINESTRING).plot()
+# DrawGeometry(MULTIPOLYGON).plot()
+# DrawGeometry(POLYGON).plot()
+# DrawGeometry(GEOMETRYCOLLECTION_paris_tokyo_loire_katsuragawa_river_france_japan).plot()
+# DrawGeometry(GEOMETRYCOLLECTION).plot()
+# DrawGeometry(GEOMETRYCOLLECTION_EMPTY).plot()
+# DrawGeometry(LINESTRING_loire).plot()
+# DrawGeometry(LINESTRING_loire_3857).plot()
+# DrawGeometry(MULTILINESTRING_loire_katsuragawa_river_3857).plot()
 
 polygon_test_coordinates = [
     [[0, 0], [0, 1], [1, 1], [1, 0], [0, 0]],
@@ -182,14 +187,16 @@ polygon_test_coordinates = [
 ]
 
 polygon_triangle_test_coordinates = [
-    [[0, 0], [0.5,  1], [1, 0], [0, 0]],
+    [[0, 0], [0.5, 1], [1, 0], [0, 0]],
     [[0.1, 0.1], [0.3, 0.5], [0.5, 0.1], [0.1, 0.1]],
     [[0.5, 0.1], [0.7, 0.5], [0.9, 0.1], [0.5, 0.1]],
     [[0.3, 0.5], [0.5, 0.9], [0.7, 0.5], [0.3, 0.5]]
 ]
 
-from geoformat.conversion.coordinates_conversion import  format_coordinates
-polygon_triangle_test_coordinates_translate = format_coordinates(coordinates_list_tuple=polygon_triangle_test_coordinates, translate=(2, -1))
+from geoformat.conversion.coordinates_conversion import format_coordinates
+
+polygon_triangle_test_coordinates_translate = format_coordinates(
+    coordinates_list_tuple=polygon_triangle_test_coordinates, translate=(2, -1))
 
 print("polygon_triangle_test_coordinates_translate", polygon_triangle_test_coordinates_translate)
 
@@ -200,8 +207,6 @@ multipolygon_geometry = {"type": "MultiPolygon", "coordinates": multipolygon_tes
 geometry = multipolygon_geometry
 print(geometry)
 DrawGeometry(geometry).plot()
-
-
 
 # | `fill-antialias`        | -     | -    | Yes     | `antialiased` in `fill`          | Whether to antialias the edges of polygons.                                   |
 # | `fill-opacity`          | -     | -    | Yes     | `alpha` in `fill`                | Transparency of polygon fill.                                                 |
@@ -230,25 +235,13 @@ DrawGeometry(geometry).plot()
 # | `text-color`            | Yes   | -    | -       | `color` in `text`                | Color of text annotations.                                                    |
 # | `text-halo-color`       | Yes   | -    | -       | N/A                              | No direct equivalent for text halo in matplotlib.                             |
 # | `text-halo-width`       | Yes   | -    | -       | N/A                              | No direct equivalent for halo width in matplotlib.
-#
-# | `circle-radius`            | Yes    | -     | -    | -       | `radius` in `Circle`                  | Defines the radius of the circle. Can vary based on a data property.            |
-# | `circle-color`             | Yes    | -     | -    | -       | `facecolor` in `Circle`               | Fill color of the circle.                                                        |
-# | `circle-blur`              | Yes    | -     | -    | -       | N/A                                   | Blur effect on the circle. Not directly supported in matplotlib.                |
-# | `circle-opacity`           | Yes    | -     | -    | -       | `alpha` in `Circle`                   | Transparency of the circle.                                                      |
-# | `circle-translate`         | Yes    | -     | -    | -       | N/A                                   | Offset of the circle position, not directly supported in matplotlib.            |
-# | `circle-translate-anchor`  | Yes    | -     | -    | -       | N/A                                   | Whether the circle's offset is relative to the map or the viewport.             |
-# | `circle-pitch-scale`       | Yes    | -     | -    | -       | N/A                                   | How the circle's radius scales with map pitch.                                  |
-# | `circle-pitch-alignment`   | Yes    | -     | -    | -       | N/A                                   | Circle's alignment to the map or viewport when the map is pitched.              |
-# | `circle-stroke-width`      | Yes    | -     | -    | -       | `linewidth` in `Circle`               | Width of the circle's stroke.                                                    |
-# | `circle-stroke-color`      | Yes    | -     | -    | -       | `edgecolor` in `Circle`               | Color of the circle's stroke.                                                    |
-
 
 
 # # Example usage with Point:
-# geojson_point = {
-#     'type': 'Point',
-#     'coordinates': [-115.81, 37.24]
-# }
+geojson_point = {
+    'type': 'Point',
+    'coordinates': [-115.81, 37.24]
+}
 #
 # # Example usage with MultiPoint:
 # geojson_multi_point = {
@@ -290,10 +283,29 @@ DrawGeometry(geometry).plot()
 # }
 #
 #
-# point_sytle = {"cirlce-color": "black", "circle-opacity": 0.7, "circle-radius": 5}
+
+#
+# | `circle-radius`            | Yes    | -     | -    | -       | `radius` in `Circle`                  | Defines the radius of the circle. Can vary based on a data property.            |
+# | `circle-color`             | Yes    | -     | -    | -       | `facecolor` in `Circle`               | Fill color of the circle.                                                        |
+# | `circle-blur`              | Yes    | -     | -    | -       | N/A                                   | Blur effect on the circle. Not directly supported in matplotlib.                |
+# | `circle-opacity`           | Yes    | -     | -    | -       | `alpha` in `Circle`                   | Transparency of the circle.                                                      |
+# | `circle-translate`         | Yes    | -     | -    | -       | N/A                                   | Offset of the circle position, not directly supported in matplotlib.            |
+# | `circle-translate-anchor`  | Yes    | -     | -    | -       | N/A                                   | Whether the circle's offset is relative to the map or the viewport.             |
+# | `circle-pitch-scale`       | Yes    | -     | -    | -       | N/A                                   | How the circle's radius scales with map pitch.                                  |
+# | `circle-pitch-alignment`   | Yes    | -     | -    | -       | N/A                                   | Circle's alignment to the map or viewport when the map is pitched.              |
+# | `circle-stroke-width`      | Yes    | -     | -    | -       | `linewidth` in `Circle`               | Width of the circle's stroke.                                                    |
+# | `circle-stroke-color`      | Yes    | -     | -    | -       | `edgecolor` in `Circle`               | Color of the circle's stroke.                                                    |
+
+
+
+point_sytle = {"cirlce-color": "black", "circle-opacity": 0.7, "circle-radius": 5}
 # linestring_style = {"line-opacity" : 1, "line-with": 10, "line-color": "#33B214", "line-dasharray": [6, 2]}
 # polygon_style = {"fill-opacity": 0.5, "fill-color": "#FF5733", "fill-outline-color": "#472721"}
 #
-# DrawGeometry(geometry=geojson_point, style=point_sytle).plot()
+DrawGeometry(geometry=geojson_point, style=point_sytle).plot()
 # DrawGeometry(geometry=geojson_line_string, style=linestring_style).plot()
 # DrawGeometry(geometry=geojson_polygon, style=polygon_style).plot()
+
+
+
+# TODO add docstring and add in geoformat __init : force_rhr_polygon_coordinates
