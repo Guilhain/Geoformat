@@ -181,6 +181,63 @@ print(geoformat.print_features_data_table(geolayer))
 # +--------+----------+-------------------------------------+------------+------------+--------------+--------------------------------+
 ```
 
+#### Draw a Geometry
+
+Functions have been developed to give you an overview of the geometries you are manipulating.
+It is possible to view a geometry, a geometry present in an `Feature`, or all the geometries present in a `Geolayer`.
+
+##### Draw a geometry
+
+Here is a representation of a polygon. You can optionaly add a graticule with graticule parameter set as True (by default this option is at False).
+
+```python
+import geoformat
+
+from tests.data.geometries import polygon_square_with_holes
+
+
+geoformat.draw_geometry(polygon_square_with_holes, graticule=True)
+```
+
+This function will return this : 
+
+![](images/polygon_square_with_holes.png)
+
+##### Draw a geometry in a feature
+
+If there is a geometry in a feature you can use `draw_feature` to have a graphic view of geometry.
+
+```python 
+import geoformat
+
+from tests.data.features import feature_katsuragawa
+
+geoformat.draw_feature(feature_katsuragawa, graticule=True)
+```
+
+This function will return this : 
+
+![](images/katsuragawa.png)
+
+
+##### Draw a geolayer
+
+To have a view of all geometries presents in a geolayer you can use `draw_geolayer` function.
+
+```python
+import geoformat
+
+from tests.data.geolayers import geolayer_idf_reseau_ferre
+
+geoformat.draw_geolayer(geolayer_idf_reseau_ferre, graticule=True)
+```
+
+this function will return this : 
+![](images/idf_reseau_ferre.png)
+
+
+
+
 
 ### Geometry usefully functions
 
