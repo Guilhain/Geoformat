@@ -22,8 +22,9 @@ from tests.data.coordinates import (
     france_4326,
     france_3857,
     honshu_japan_4326,
-    honshu_japan_3857
-
+    honshu_japan_3857,
+    polygon_square_with_holes_coordinates,
+    polygon_triangle_with_holes_coordinates,
 )
 
 # FORMAT : geojson like
@@ -425,16 +426,4 @@ test_polygon_c = {
 }
 
 
-
-
-
-
-print(POINT_EMPTY)
-print(MULTIPOINT_EMPTY)
-print(LINESTRING_EMPTY)
-print(POLYGON_EMPTY)
-print(MULTILINESTRING_EMPTY)
-print(MULTIPOLYGON_EMPTY)
-print(GEOMETRYCOLLECTION)
-print(GEOMETRY_COLLECTION_WITH_EMPTY_GEOMETRIES)
-print(GEOMETRYCOLLECTION_EMPTY)
+polygon_square_with_holes = {"type": "Polygon", "coordinates": polygon_square_with_holes_coordinates}
