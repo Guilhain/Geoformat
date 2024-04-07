@@ -33,7 +33,7 @@ def format_coordinates(
         - change type of coordinate's storage
 
     :param coordinates_list_tuple: tuple or list containing coordinates
-     :param format_to_type:  storage data type (list (by default) or tuple)
+    :param format_to_type:  storage data type (list (by default) or tuple)
     :param precision: desired number of decimal for coordinates
     :param delete_duplicate_following_coordinates: option to delete similar coordinates that follow each other
     :param in_crs: input coordinates EPSG.
@@ -193,7 +193,7 @@ def coordinates_to_centroid(coordinates_list_tuple, precision=None):
 
 def separate_coordinates_dimensions(
     coordinates: Union[List[Union[float, List[Any]]], tuple]
-) -> List[List[List[Union[float, None]]]]:
+) -> List[List[List[Union[float, int]]]]:
     """
     Separates the coordinates dimensions of coordinates into distinct lists while preserving
     the original structure and depth of the input data.
