@@ -192,6 +192,7 @@ class DrawGeometry:
 
         # add grid
         if graticule is True:
+            self.ax.minorticks_on()
             self.ax.grid(which='major', color='black', linestyle='-', linewidth=0.5, alpha=0.5)
             self.ax.grid(which='minor', color='gray', linestyle=':', linewidth=0.2, alpha=0.5)
 
