@@ -33,11 +33,14 @@ def format_coordinates(
         - change type of coordinate's storage
 
     :param coordinates_list_tuple: tuple or list containing coordinates
-    :param format_to_type: coordinate storage data type (list (by default) or tuple)
+     :param format_to_type:  storage data type (list (by default) or tuple)
     :param precision: desired number of decimal for coordinates
     :param delete_duplicate_following_coordinates: option to delete similar coordinates that follow each other
-    :param in_crs:
-    :param out_crs:
+    :param in_crs: input coordinates EPSG.
+    :param out_crs: output coordinates EPSG wanted.
+    :param out_crs: output coordinates EPSG wanted.
+    :param translate: if you want to translate coordinates on x or y axis. example (-1, 1) it will move coordinates
+        to -1 on x and +1 on y.
     :return: formatted coordinates
     """
     if import_pyproj_success is True:
