@@ -26,7 +26,9 @@ from geoformat.conversion.bytes_conversion import (
 from geoformat.conversion.coordinates_conversion import (
     format_coordinates,
     coordinates_to_2d_coordinates,
-    coordinates_to_centroid
+    coordinates_to_centroid,
+    separate_coordinates_dimensions,
+    force_rhr_polygon_coordinates
 )
 from geoformat.conversion.datetime_conversion import (
     format_datetime_object_to_str_value,
@@ -101,6 +103,12 @@ from geoformat.conversion.segment_conversion import segment_list_to_linestring
 from geoformat.db.db_request import (
     sql,
     sql_select_to_geolayer
+)
+
+from geoformat.draw.draw import (
+    draw_geometry,
+    draw_feature,
+    draw_geolayer,
 )
 
 from geoformat.driver.ogr.ogr_driver import (
@@ -327,7 +335,8 @@ __all__ = (
     [int_to_4_bytes_integer, float_to_double_8_bytes_array, coordinates_list_to_bytes, double_8_bytes_to_float,
      integer_4_bytes_to_int] +
     # conversion.coordinates
-    [format_coordinates, coordinates_to_2d_coordinates, coordinates_to_centroid] +
+    [format_coordinates, coordinates_to_2d_coordinates, coordinates_to_centroid, separate_coordinates_dimensions,
+     force_rhr_polygon_coordinates] +
     # conversion.datetime
     [format_datetime_object_to_str_value, date_to_int, time_to_int, datetime_to_timestamp, int_to_date, int_to_time,
     timestamp_to_datetime] +
@@ -353,6 +362,8 @@ __all__ = (
     [deduce_rounding_value_from_float, deduce_precision_from_round] +
     # conversion.segment_conversion
     [segment_list_to_linestring] +
+    # draw
+    [draw_geometry, draw_feature, draw_geolayer] +
     # db
     [sql, sql_select_to_geolayer] +
     # driver.ogr
