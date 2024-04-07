@@ -26,6 +26,7 @@ $ pip install geoformat
   * [Create a feature](#create-a-feature)
   * [Create a geolayer](#create-a-geolayer)
   * [Print data geolayer](#print-data-geolayer)
+  * [Draw a Geometry](#draw-a-geometry)
 * [Geometry usefully functions](#geometry-usefully-functions)
   * [Area, length, distance, bbox and centroid](#area-length-distance-bbox-and-centroid)
   * [Reproject](#reproject-)
@@ -188,7 +189,7 @@ It is possible to view a geometry, a geometry present in an `Feature`, or all th
 
 ##### Draw a geometry
 
-Here is a representation of a polygon. You can optionaly add a graticule with graticule parameter set as True (by default this option is at False).
+Here is a representation of a polygon. You can optionally add a graticule with the graticule parameter set to `True` (by default, this option is set to `False`).
 
 ```python
 import geoformat
@@ -205,7 +206,7 @@ This function will return this :
 
 ##### Draw a geometry in a feature
 
-If there is a geometry in a feature you can use `draw_feature` to have a graphic view of geometry.
+If there is a geometry within a feature, you can use `draw_feature` to have a graphical view of the geometry.
 
 ```python 
 import geoformat
@@ -222,7 +223,7 @@ This function will return this :
 
 ##### Draw a geolayer
 
-To have a view of all geometries presents in a geolayer you can use `draw_geolayer` function.
+To view all geometries present in a geoLayer, you can use the `draw_geoLayer` function.
 
 ```python
 import geoformat
@@ -234,9 +235,6 @@ geoformat.draw_geolayer(geolayer_idf_reseau_ferre, graticule=True)
 
 this function will return this : 
 ![](images/idf_reseau_ferre.png)
-
-
-
 
 
 ### Geometry usefully functions
