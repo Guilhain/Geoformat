@@ -1,8 +1,11 @@
 import copy
+from typing import Union, List, Any
 
 from geoformat.geoprocessing.connectors.operations import (
     coordinates_to_point
 )
+
+from geoformat.geoprocessing.geoparameters.boundaries import ccw_or_cw_boundary
 
 from geoformat.conf.error_messages import import_pyproj_error
 
@@ -19,7 +22,8 @@ def format_coordinates(
         precision=None,
         delete_duplicate_following_coordinates=False,
         in_crs=None,
-        out_crs=None
+        out_crs=None,
+        translate=None,
 ):
     """
     This function allow to :
@@ -29,17 +33,19 @@ def format_coordinates(
         - change type of coordinate's storage
 
     :param coordinates_list_tuple: tuple or list containing coordinates
-    :param format_to_type: coordinate storage data type (list (by default) or tuple)
+    :param format_to_type:  storage data type (list (by default) or tuple)
     :param precision: desired number of decimal for coordinates
     :param delete_duplicate_following_coordinates: option to delete similar coordinates that follow each other
-    :param in_crs:
-    :param out_crs:
+    :param in_crs: input coordinates EPSG.
+    :param out_crs: output coordinates EPSG wanted.
+    :param out_crs: output coordinates EPSG wanted.
+    :param translate: if you want to translate coordinates on x or y axis. example (-1, 1) it will move coordinates
+        to -1 on x and +1 on y.
     :return: formatted coordinates
     """
     if import_pyproj_success is True:
         # TODO add delete duplicated part
         if coordinates_list_tuple:
-
             output_coordinates_list_tuple = copy.deepcopy(coordinates_list_tuple)
             point_list = False
             if isinstance(output_coordinates_list_tuple[0], (float, int)):
@@ -59,6 +65,9 @@ def format_coordinates(
                     output_coordinates_list_tuple = [[round(xyz, precision) for xyz in coordinates] for coordinates in
                                                      output_coordinates_list_tuple]
 
+                if translate is not None:
+                    output_coordinates_list_tuple = [[xyz + translate[i] for i, xyz in enumerate(coordinates)] for coordinates in
+                                                     output_coordinates_list_tuple]
                 # FORMAT coordinates storage type
                 # reformat coordinates storage type (list or tuple)
                 if format_to_type:
@@ -75,7 +84,8 @@ def format_coordinates(
                         precision=precision,
                         delete_duplicate_following_coordinates=delete_duplicate_following_coordinates,
                         in_crs=in_crs,
-                        out_crs=out_crs
+                        out_crs=out_crs,
+                        translate=translate,
                     )
                     output_coordinates_list_tuple[i_coord] = coord_tuple
 
@@ -179,3 +189,81 @@ def coordinates_to_centroid(coordinates_list_tuple, precision=None):
         centroid = format_coordinates(coordinates_list_tuple=centroid, precision=precision)
 
     return centroid
+
+
+def separate_coordinates_dimensions(
+    coordinates: Union[List[Union[float, List[Any]]], tuple]
+) -> List[List[List[Union[float, int]]]]:
+    """
+    Separates the coordinates dimensions of coordinates into distinct lists while preserving
+    the original structure and depth of the input data.
+
+    This function supports coordinates in point, line, polygon, and multipolygon formats,
+    including those with an arbitrary number of dimensions (e.g., x, y, z).
+
+    Parameters:
+    ----------
+    coordinates : Union[List[Union[float, List[Any]]], tuple]
+        A list or tuple of coordinates. Each coordinate can be a number (for a point),
+        a list of numbers (for a line or polygon), or a list of lists of numbers
+        (for a polygon with holes or a multipolygon).
+
+    Returns:
+    -------
+    List[List[List[Union[float, None]]]]
+        A list of lists of lists where each top-level list represents one dimension
+        of the coordinates (e.g., all x's, all y's, etc.), with the original nesting
+        structure preserved.
+
+    """
+    # Converts coordinates to a list if not already, to standardize processing.
+    if not isinstance(coordinates[0], (tuple, list)):
+        coordinates = [coordinates]
+
+    # Initializes the structure that will contain the final result.
+    result_structure = [[None] for _ in range(len(coordinates))]
+    separated_dimensions = None
+
+    for index, coord_group in enumerate(coordinates):
+        if isinstance(coord_group[0], (tuple, list)):
+            # If the coordinate group is itself a list, process it recursively.
+            nested_dimensions = separate_coordinates_dimensions(coord_group)
+            if not separated_dimensions:
+                separated_dimensions = [
+                    [list(subgroup) for subgroup in result_structure]
+                    for _ in range(len(nested_dimensions))
+                ]
+            for dim_index, nested_coord in enumerate(nested_dimensions):
+                separated_dimensions[dim_index][index] = nested_coord
+        else:
+            # For a linear coordinate group (no sub-lists), separate the dimensions directly.
+            if not separated_dimensions:
+                separated_dimensions = [
+                    [list(subgroup) for subgroup in result_structure]
+                    for _ in range(len(coord_group))
+                ]
+            for dim_index, value in enumerate(coord_group):
+                separated_dimensions[dim_index][index][0] = value
+
+    return separated_dimensions
+
+
+def force_rhr_polygon_coordinates(coordinates):
+    output_ring = [None] * len(coordinates)
+    # loop on each ring
+    for i_ring, ring_coordinates in enumerate(coordinates):
+        ring_direction = ccw_or_cw_boundary(ring_coordinates)
+        # for exterior ring
+        if i_ring == 0:
+            # if counter clock wise we reverse ring's coordinates
+            if ring_direction == 'CCW':
+                ring_coordinates.reverse()
+        # for interrior ring
+        else:
+            # if clock wise we reverse ring's coordinates
+            if ring_direction == 'CW':
+                ring_coordinates.reverse()
+        # saving ring
+        output_ring[i_ring] = ring_coordinates
+
+    return output_ring

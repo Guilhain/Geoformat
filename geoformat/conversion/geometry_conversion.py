@@ -7,16 +7,19 @@ try:
 except ImportError:
     import_ogr_success = False
 
+from geoformat.conf.error_messages import geometry_must_be_polygon_or_multipolygon
 from geoformat.conversion.bbox_conversion import bbox_extent_to_2d_bbox_extent
-from geoformat.conversion.coordinates_conversion import coordinates_to_2d_coordinates, format_coordinates
-
+from geoformat.conversion.coordinates_conversion import (
+    coordinates_to_2d_coordinates,
+    format_coordinates,
+    force_rhr_polygon_coordinates
+)
 from geoformat.conf.geometry_variable import GEOMETRY_CODE_TO_GEOMETRY_TYPE
 from geoformat.conversion.bytes_conversion import big_endian_wkb_geometry_type_to_geometry_type, \
     geometry_type_to_wkb_geometry_type, int_to_4_bytes_integer, coordinates_list_to_bytes, integer_4_bytes_to_int, \
     double_8_bytes_to_float
 from geoformat.geoprocessing.connectors.operations import coordinates_to_bbox
 from geoformat.geoprocessing.geoparameters.bbox import bbox_union
-from geoformat.geoprocessing.geoparameters.boundaries import ccw_or_cw_boundary
 
 from geoformat.conf.error_messages import import_ogr_error
 
@@ -1063,26 +1066,11 @@ def force_rhr(polygon_geometry):
             output_coordinates = [None] * len(polygon_geometry['coordinates'])
         else:
             output_coordinates = [None]
+
         # loop on each part of polygon
         for i_geom, geometry in enumerate(multi_geometry_to_single_geometry(polygon_geometry, bbox=False)):
-            output_ring = [None] * len(geometry['coordinates'])
-            # loop on each ring
-            for i_ring, ring_coordinates in enumerate(geometry['coordinates']):
-                ring_direction = ccw_or_cw_boundary(ring_coordinates)
-                # for exterior ring
-                if i_ring == 0:
-                    # if counter clock wise we reverse ring's coordinates
-                    if ring_direction == 'CCW':
-                        ring_coordinates.reverse()
-                # for interrior ring
-                else:
-                    # if clock wise we reverse ring's coordinates
-                    if ring_direction == 'CW':
-                        ring_coordinates.reverse()
-                # saving ring
-                output_ring[i_ring] = ring_coordinates
-            # saving part
-            output_coordinates[i_geom] = output_ring
+            rhr_geometry = force_rhr_polygon_coordinates(coordinates=geometry["coordinates"])
+            output_coordinates[i_geom] = rhr_geometry
 
         # if input geometry is polygon we restore the deepest of coordinates list
         if polygon_geometry['type'].upper() == 'POLYGON':
@@ -1095,7 +1083,7 @@ def force_rhr(polygon_geometry):
         if "bbox" in polygon_geometry:
             output_geometry["bbox"] = polygon_geometry["bbox"]
     else:
-        raise Exception('geometry must be POLYGON or MULTIPOLYGON')
+        raise Exception(geometry_must_be_polygon_or_multipolygon)
 
     return output_geometry
 
@@ -1150,6 +1138,4 @@ def reproject_geometry(geometry, in_crs, out_crs, precision=None):
         output_geometry = geometry_collection
 
     return output_geometry
-
-
 

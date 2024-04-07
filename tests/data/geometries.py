@@ -22,8 +22,9 @@ from tests.data.coordinates import (
     france_4326,
     france_3857,
     honshu_japan_4326,
-    honshu_japan_3857
-
+    honshu_japan_3857,
+    polygon_square_with_holes_coordinates,
+    polygon_triangle_with_holes_coordinates,
 )
 
 # FORMAT : geojson like
@@ -34,7 +35,6 @@ MULTIPOINT = {"type": "MultiPoint", "coordinates": multipoint_coordinates}
 MULTIPOINT_EMPTY = {"type": "MultiPoint", "coordinates": []}
 LINESTRING = {"type": "LineString", "coordinates": linestring_coordinates}
 LINESTRING_EMPTY = {"type": "LineString", "coordinates": []}
-
 LINESTRING_TEST_POINT_ON_LINESTRING = {
     "type": "LineString",
     "coordinates": [[-10, -10], [-10, 10], [10, 10]],
@@ -43,7 +43,6 @@ LINESTRING_TEST_POINT_ON_LINESTRING_REVERSE = {
     "type": "LineString",
     "coordinates": [[10, 10], [-10, 10], [-10, -10]],
 }
-
 MULTILINESTRING = {
     "type": "MultiLineString",
     "coordinates": multilinestring_coordinates,
@@ -427,4 +426,4 @@ test_polygon_c = {
 }
 
 
-
+polygon_square_with_holes = {"type": "Polygon", "coordinates": polygon_square_with_holes_coordinates}
