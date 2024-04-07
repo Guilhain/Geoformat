@@ -1,29 +1,41 @@
+from typing import Dict, List, Tuple
+
 import matplotlib.pyplot as plt
-from matplotlib.path import Path
-from matplotlib.patches import PathPatch
 import numpy as np
-from typing import Dict, List
+from matplotlib.patches import PathPatch
+from matplotlib.path import Path
 
 from geoformat.conversion.coordinates_conversion import force_rhr_polygon_coordinates
 from geoformat.conversion.geometry_conversion import geometry_to_bbox
-
+from geoformat.geoprocessing.merge_geometries import merge_geometries
 
 class DrawGeometry:
 
-    def __init__(self, geometry: Dict, style: Dict = None):
+    def __init__(self, geometry: Dict) -> None:
+        """
+        Initializes the DrawGeometry class with geometry data and optional styling.
+
+        :param geometry: A dictionary representing the geometric data to plot.
+        """
         self.geometry = geometry
-        self.bbox = geometry_to_bbox(geometry=self.geometry)
+        self.bbox = geometry.get("bbox") or geometry_to_bbox(geometry=self.geometry)
         self.fig, self.ax = plt.subplots()
-        self.style = style
 
     def create_codes(self, num_points: int) -> List[int]:
-        """Creates a list of Path codes for a given number of points in a geometry."""
+        """
+        Creates a list of Path codes for constructing a geometry path.
+
+        :param num_points: The number of points in the geometry.
+        :return: A list of Matplotlib Path codes.
+        """
         return [Path.MOVETO] + [Path.LINETO] * (num_points - 1)
 
-    def validate_coordinates(self, coordinates) -> bool:
+    def validate_coordinates(self, coordinates: List[List[float]]) -> bool:
         """
-        Checks if the provided coordinates are non-empty and valid for plotting.
-        Returns True if coordinates are valid, False otherwise.
+        Validates the provided coordinates to ensure they are non-empty and plotable.
+
+        :param coordinates: The coordinates to validate.
+        :return: True if the coordinates are valid, False otherwise.
         """
         if coordinates:
             if isinstance(coordinates[0], (list, tuple)):
@@ -32,7 +44,11 @@ class DrawGeometry:
         return False
 
     def plot_point(self, coordinates: List[float]) -> None:
-        """Plots a single Point."""
+        """
+        Plots a single point on the ax object.
+
+        :param coordinates: A list containing the x and y coordinates of the point.
+        """
         matplolib_point_style = {
             "marker": 'o',
             "markersize": 5,
@@ -49,9 +65,13 @@ class DrawGeometry:
         self.ax.plot(coordinates[0], coordinates[1], **matplolib_point_style)
 
     def plot_line_string(self, coordinates: List[List[float]]) -> None:
-        """Plots a single LineString."""
+        """
+        Plots a single LineString geometry.
+
+        :param coordinates: A list of [x, y] pairs representing the LineString's vertices.
+        """
         matplotlib_linestring_style = {
-            "edgecolor":'black',
+            "edgecolor": 'black',
             "facecolor": "none",
             "linewidth": 1,
             "linestyle": '-',
@@ -65,9 +85,13 @@ class DrawGeometry:
         self.ax.add_patch(patch)
 
     def plot_polygon(self, coordinates: List[List[List[float]]]) -> None:
-        """Processes the coordinates of a polygon and adds it to the plot."""
+        """
+        Processes and plots polygon geometry with the given coordinates.
+
+        :param coordinates: A nested list representing the polygon's outer boundary and any inner holes.
+        """
         matplotlib_polygon_style = {
-            "edgecolor":'black',
+            "edgecolor": 'black',
             "facecolor": "#d8e0ea",
             "linewidth": 1,
             "linestyle": '-',
@@ -110,7 +134,11 @@ class DrawGeometry:
                 self.plot_polygon(poly)
 
     def plot_geometry(self, geometry: Dict) -> None:
-        """Plots a single geometry based on its type."""
+        """
+        Plots the provided geometry based on its type.
+
+        :param geometry: The geometry dictionary to plot.
+        """
         geometry_type = geometry['type']
         geometry_handlers = {
             'Point': self.plot_point,
@@ -127,8 +155,12 @@ class DrawGeometry:
             if self.validate_coordinates(coordinates=coordinates) is True:
                 handler(coordinates=coordinates)
 
-    def expand_bbox(self) -> (float, float, float, float):
+    def expand_bbox(self) -> Tuple[float, float, float, float]:
+        """
+        Expands the bounding box by a margin.
 
+        :return: An expanded bounding box.
+        """
         if self.bbox:
             x_diff = self.bbox[2] - self.bbox[0]
             y_diff = self.bbox[3] - self.bbox[1]
@@ -143,8 +175,9 @@ class DrawGeometry:
         return expand_bbox
 
     def plot(self) -> None:
-        """Main method to plot the geometry."""
-
+        """
+        Main method to plot the provided geometry and apply custom style if provided.
+        """
         # plot geometry and apply style
         if self.geometry['type'] == 'GeometryCollection':
             for geometry in self.geometry['geometries']:
@@ -160,32 +193,51 @@ class DrawGeometry:
         plt.gca().set_aspect('equal', adjustable='box')
         plt.show()
 
+
+def draw_geometry(geometry: Dict) -> None:
+    """
+    Plots a given geometry using the DrawGeometry class.
+
+    :param geometry: A dictionary representing the geometric data to plot.
+    """
+    DrawGeometry(geometry=geometry).plot()
+
+
+def draw_feature(feature: Dict) -> None:
+    """
+    Draws the geometry of a given feature using the DrawGeometry class.
+
+    This function extracts the "geometry" key from the provided feature dictionary and
+    plots it.
+
+    :param feature: A dictionary representing a geographic feature, which must include a
+                    "geometry" key containing geometric data to plot.
+    """
+    feature_geometry = feature.get("geometry")
+    if feature_geometry:
+        draw_geometry(geometry=feature_geometry)
+
+
+def draw_geolayer(geolayer: Dict) -> None:
+    """
+    Iterates over features in a geolayer, merges their geometries, and plots the combined geometry.
+
+    Each feature's geometry within the geolayer is merged into a single geometry, which is then plotted.
+
+    :param geolayer: A Geolayer dict
+    """
+    geolayer_geometry = None
+    for i_feat, feature in geolayer["features"].items():
+        feature_geometry = feature.get('geometry')
+        if feature_geometry:
+            if geolayer_geometry is None:
+                geolayer_geometry = feature_geometry
+            else:
+                geolayer_geometry = merge_geometries(geolayer_geometry, feature_geometry)
+
+    draw_geometry(geometry=geolayer_geometry)
+
 if __name__ == '__main__':
-
-    from tests.data.geometries import (
-        POINT,
-        POINT_EMPTY,
-        MULTIPOINT,
-        MULTIPOINT_EMPTY,
-        LINESTRING,
-        LINESTRING_EMPTY,
-        POLYGON,
-        POLYGON_EMPTY,
-        MULTILINESTRING,
-        MULTILINESTRING_EMPTY,
-        MULTIPOLYGON,
-        MULTIPOLYGON_EMPTY,
-        GEOMETRYCOLLECTION,
-        GEOMETRYCOLLECTION_EMPTY,
-        LINESTRING_loire,
-        LINESTRING_loire_3857,
-        MULTILINESTRING_loire_katsuragawa_river_3857,
-        POLYGON_france,
-        MULTIPOLYGON_france_japan_3857,
-        GEOMETRYCOLLECTION_paris_tokyo_loire_katsuragawa_river_france_japan,
-
-    )
-
     #
     # DrawGeometry(POINT_EMPTY).plot()
     # DrawGeometry(MULTIPOINT_EMPTY).plot()
@@ -282,5 +334,11 @@ if __name__ == '__main__':
     #     ]
     # }
 
-
     # TODO add docstring and add in geoformat __init : force_rhr_polygon_coordinates
+
+
+    from tests.data.geolayers import geolayer_idf_reseau_ferre, geolayer_france_japan
+    from tests.data.features import (feature_france)
+    draw_geolayer(geolayer=geolayer_france_japan)
+    draw_feature(feature=feature_france)
+    draw_geometry(geometry=feature_france['geometry'])
