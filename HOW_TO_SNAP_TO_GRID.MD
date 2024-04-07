@@ -37,6 +37,6 @@ Based on this summary, we can conclude the following:
 - This will enable basic representations:
   - Priority 1: To check the validity of Spatial Echo coordinates rounding.
   - Priority 2: To illustrate the buffer article.
-  - Priority 3: To have a visual and develop `snap_to_grid`.
+  - Priority 2: To have a visual and develop `snap_to_grid`.
 
 Once all these tasks are completed, we can add Mapbox and MapLibre style implementations in the draw geometry branch.
