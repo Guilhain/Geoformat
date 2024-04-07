@@ -174,7 +174,7 @@ class DrawGeometry:
 
         return expand_bbox
 
-    def plot(self) -> None:
+    def plot(self, graticule=False) -> None:
         """
         Main method to plot the provided geometry and apply custom style if provided.
         """
@@ -190,20 +190,26 @@ class DrawGeometry:
         self.ax.set_xlim(margin[0], margin[2])
         self.ax.set_ylim(margin[1], margin[3])
 
+        # add grid
+        if graticule is True:
+            self.ax.grid(which='major', color='black', linestyle='-', linewidth=0.5, alpha=0.5)
+            self.ax.grid(which='minor', color='gray', linestyle=':', linewidth=0.2, alpha=0.5)
+
         plt.gca().set_aspect('equal', adjustable='box')
         plt.show()
 
 
-def draw_geometry(geometry: Dict) -> None:
+def draw_geometry(geometry: Dict, graticule=False) -> None:
     """
     Plots a given geometry using the DrawGeometry class.
 
     :param geometry: A dictionary representing the geometric data to plot.
+    :param graticule: add graticule for better geometry location
     """
-    DrawGeometry(geometry=geometry).plot()
+    DrawGeometry(geometry=geometry).plot(graticule=graticule)
 
 
-def draw_feature(feature: Dict) -> None:
+def draw_feature(feature: Dict, graticule=False) -> None:
     """
     Draws the geometry of a given feature using the DrawGeometry class.
 
@@ -212,19 +218,21 @@ def draw_feature(feature: Dict) -> None:
 
     :param feature: A dictionary representing a geographic feature, which must include a
                     "geometry" key containing geometric data to plot.
+    :param graticule: add graticule for better geometry location
     """
     feature_geometry = feature.get("geometry")
     if feature_geometry:
-        draw_geometry(geometry=feature_geometry)
+        draw_geometry(geometry=feature_geometry, graticule=graticule)
 
 
-def draw_geolayer(geolayer: Dict) -> None:
+def draw_geolayer(geolayer: Dict, graticule=False) -> None:
     """
     Iterates over features in a geolayer, merges their geometries, and plots the combined geometry.
 
     Each feature's geometry within the geolayer is merged into a single geometry, which is then plotted.
 
     :param geolayer: A Geolayer dict
+    :param graticule: add graticule for better geometry location
     """
     geolayer_geometry = None
     for i_feat, feature in geolayer["features"].items():
@@ -235,28 +243,49 @@ def draw_geolayer(geolayer: Dict) -> None:
             else:
                 geolayer_geometry = merge_geometries(geolayer_geometry, feature_geometry)
 
-    draw_geometry(geometry=geolayer_geometry)
+    draw_geometry(geometry=geolayer_geometry, graticule=graticule)
 
 if __name__ == '__main__':
     #
-    # DrawGeometry(POINT_EMPTY).plot()
-    # DrawGeometry(MULTIPOINT_EMPTY).plot()
-    # DrawGeometry(LINESTRING_EMPTY).plot()
-    # DrawGeometry(MULTILINESTRING_EMPTY).plot()
-    # DrawGeometry(POLYGON_EMPTY).plot()
-    # DrawGeometry(MULTIPOLYGON_EMPTY).plot()
-    # DrawGeometry(POINT).plot()
-    # DrawGeometry(MULTIPOINT).plot()
-    # DrawGeometry(LINESTRING).plot()
-    # DrawGeometry(MULTILINESTRING).plot()
-    # DrawGeometry(MULTIPOLYGON).plot()
-    # DrawGeometry(POLYGON).plot()
-    # DrawGeometry(GEOMETRYCOLLECTION_paris_tokyo_loire_katsuragawa_river_france_japan).plot()
-    # DrawGeometry(GEOMETRYCOLLECTION).plot()
-    # DrawGeometry(GEOMETRYCOLLECTION_EMPTY).plot()
-    # DrawGeometry(LINESTRING_loire).plot()
-    # DrawGeometry(LINESTRING_loire_3857).plot()
-    # DrawGeometry(MULTILINESTRING_loire_katsuragawa_river_3857).plot()
+    from tests.data.geometries import (
+        POINT,
+        POINT_EMPTY,
+        MULTIPOINT,
+        MULTIPOINT_EMPTY,
+        LINESTRING,
+        LINESTRING_EMPTY,
+        POLYGON,
+        POLYGON_EMPTY,
+        MULTILINESTRING,
+        MULTILINESTRING_EMPTY,
+        MULTIPOLYGON,
+        MULTIPOLYGON_EMPTY,
+        GEOMETRYCOLLECTION,
+        GEOMETRYCOLLECTION_EMPTY,
+        LINESTRING_loire,
+        LINESTRING_loire_3857,
+        MULTILINESTRING_loire_katsuragawa_river_3857,
+        GEOMETRYCOLLECTION_paris_tokyo_loire_katsuragawa_river_france_japan
+    )
+
+    DrawGeometry(POINT_EMPTY).plot(graticule=True)
+    DrawGeometry(MULTIPOINT_EMPTY).plot(graticule=True)
+    DrawGeometry(LINESTRING_EMPTY).plot(graticule=True)
+    DrawGeometry(MULTILINESTRING_EMPTY).plot(graticule=True)
+    DrawGeometry(POLYGON_EMPTY).plot(graticule=True)
+    DrawGeometry(MULTIPOLYGON_EMPTY).plot(graticule=True)
+    DrawGeometry(POINT).plot(graticule=True)
+    DrawGeometry(MULTIPOINT).plot(graticule=True)
+    DrawGeometry(LINESTRING).plot(graticule=True)
+    DrawGeometry(MULTILINESTRING).plot(graticule=True)
+    DrawGeometry(MULTIPOLYGON).plot(graticule=True)
+    DrawGeometry(POLYGON).plot(graticule=True)
+    DrawGeometry(GEOMETRYCOLLECTION_paris_tokyo_loire_katsuragawa_river_france_japan).plot(graticule=True)
+    DrawGeometry(GEOMETRYCOLLECTION).plot(graticule=True)
+    DrawGeometry(GEOMETRYCOLLECTION_EMPTY).plot(graticule=True)
+    DrawGeometry(LINESTRING_loire).plot(graticule=True)
+    DrawGeometry(LINESTRING_loire_3857).plot(graticule=True)
+    DrawGeometry(MULTILINESTRING_loire_katsuragawa_river_3857).plot(graticule=True)
 
     polygon_test_coordinates = [
         [[0, 0], [0, 1], [1, 1], [1, 0], [0, 0]],
@@ -287,7 +316,7 @@ if __name__ == '__main__':
     # multipolygon_geometry = {"type": "MultiPolygon", "coordinates": multipolygon_test_coordinates}
     # geometry = multipolygon_geometry
     # print(geometry)
-    # DrawGeometry(geometry).plot()
+    # DrawGeometry(geometry).plot(grid=True)
 
     # # # Example usage with Point:
     # geojson_point = {
@@ -339,6 +368,6 @@ if __name__ == '__main__':
 
     from tests.data.geolayers import geolayer_idf_reseau_ferre, geolayer_france_japan
     from tests.data.features import (feature_france)
-    draw_geolayer(geolayer=geolayer_france_japan)
-    draw_feature(feature=feature_france)
-    draw_geometry(geometry=feature_france['geometry'])
+    draw_geolayer(geolayer=geolayer_france_japan, graticule=True)
+    draw_feature(feature=feature_france, graticule=True)
+    draw_geometry(geometry=feature_france['geometry'], graticule=True)
