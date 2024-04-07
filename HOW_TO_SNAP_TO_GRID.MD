@@ -1,52 +1,42 @@
-% Here we want to develop a st_snaptogrid like function.
+# Here we want to develop a `st_snaptogrid`-like function.
 
-# context
+## Context
 
-This is generaly usefull to delete decimal and rounding geometries coordinates. 
-This function is linked to this branches existing function and other tools : 
+This is generally useful for deleting decimal points and rounding geometry coordinates. This function is linked to existing functions and other tools in these branches:
 - buffer branch
 - draw_geometry branch
 - format_coordinate function
-- spatial echo library and tiles creation.
+- spatial echo library and tile creation
 
-## buffer branch
+## Buffer Branch
 
-In buffer the aim was to explain why this is not really cleaver to use buffer in your geoprocessing but this is cool 
-for data representation.
-> But to do that it can be very usefull to have a geometry visualisation then we create branch draw_geometry.
+In the buffer branch, the aim was to explain why it is not really clever to use a buffer in your geoprocessing tasks, though it is beneficial for data representation.
+> However, for that purpose, it can be very useful to have a geometry visualization, hence the creation of the `draw_geometry` branch.
 
-## draw geometry branch
+## Draw Geometry Branch
 
-draw geometry develop class and method for geometry visualisation. It's working fine for basical representation but we 
-would like to add style like mapbox/maplibre style, and we can have a probleme with `width` calculation for point type 
-visualisation.
-> May be it is very usefull to convert coordinates in graph coordinates with resolution (4096 for 512px tile for example)
+The draw geometry branch develops classes and methods for geometry visualization. It works fine for basic representations, but we would like to add styles similar to Mapbox/MapLibre styles. There can be a problem with `width` calculation for point-type visualizations.
+> It may be very useful to convert coordinates into graph coordinates with resolution (e.g., 4096 for a 512px tile).
 
-## format coordinates function
+## Format Coordinates Function
 
-`format_coordinates` is the geoformat function that take coordinates as input a format it in a proper way. There is 
-`delete_duplicate_following_coordinates` parameter in this function that delete duplicate following cooridnates. It can 
-be very usefull when you want simplify some coordinates you have repetition of same coordinates due to simplification.
+The `format_coordinates` function is the geoformat function that takes coordinates as input and formats them properly. There is a `delete_duplicate_following_coordinates` parameter in this function that deletes duplicate consecutive coordinates. This can be very useful when you want to simplify coordinates and you have repetition of the same coordinates due to simplification.
 
-## spatial echo tool
+## Spatial Echo Tool
 
-This is a tool that allow to make some operation between 4326 coordinates to 3857 and local tiles coordinates. Each tile
-has a resolution 4096 and all geometry in a tile must be simplified to match with this resolution. Functions : 
-`coordinates_local_to_3857` and `coordinates_3857_to_local` allow to make coordinate conversion from a referential to an 
-other (tile oriented but it can be adapted).
+This tool allows for operations between WGS 84 (EPSG:4326) coordinates and Web Mercator (EPSG:3857) and local tile coordinates. Each tile has a resolution of 4096, and all geometry in a tile must be simplified to match this resolution. The functions `coordinates_local_to_3857` and `coordinates_3857_to_local` allow for coordinate conversion from one reference system to another (tile-oriented, but it can be adapted).
 
+## Order to Merge and Synchronization between Branches and Tools
 
-# order to merge and synchronisation betwen branch and tools
+The `draw_geometry` branch has integrated some changes into the geoformat library:
+- The `format_coordinates` function has a new `translate` parameter.
+- A new function, `force_rhr_polygon_coordinates`, has been created for polygon representation.
 
-branch draw geometry have inegrate some changes in geoformat library : 
- - `format_coordinates` function have a new `translate` parameter.
- - a new function `force_rhr_polygon_coordinates` has been created to have polygon representation.
+Based on this summary, we can conclude the following:
+- The `draw_geometry` branch must be completed first, with a lite version (without Mapbox/MapLibre integration).
+- This will enable basic representations:
+  - Priority 1: To check the validity of Spatial Echo coordinates rounding.
+  - Priority 2: To illustrate the buffer article.
+  - Priority 3: To have a visual and develop `snap_to_grid`.
 
-Then after this resume we can conclude this :
-- `draw_geometry` must be finish first, with a lite version (whithout mapbox/maplibre integration)
-- like this we can make bascis representation :
-  - priority 1 : to check validity of spatial echo coordinates rounding
-  - priority 2 : to illustrate buffer article
-  - priority 3 : to have a visual and snap_to_grid developement 
-
-When all this worked are closed, we can add mapbox and maplibre style implementation in draw geometry.
+Once all these tasks are completed, we can add Mapbox and MapLibre style implementations in the draw geometry branch.
