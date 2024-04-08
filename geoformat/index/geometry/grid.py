@@ -231,7 +231,7 @@ def create_grid_index(geolayer, mesh_size=None, x_grid_origin=0, y_grid_origin=0
     :param x_grid_origin: x-coordinates of the original point from which the index is constructed.
     :param y_grid_origin: y-coordinates of the original point from which the index is constructed.
     :param grid_precision: precision of grid is the number of digits after the decimal point that we want keep.
-     By default this value is None.
+     By default, this value is None.
     :return: grid index dict (structure describe above)
     """
 

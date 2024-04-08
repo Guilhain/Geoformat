@@ -1,7 +1,7 @@
 from tests.utils.tests_utils import test_function
-from geoformat.geoprocessing.geoparameters.bbox import bbox_union, extent_bbox, point_bbox_position
+from geoformat.geoprocessing.geoparameters.bbox import bbox_union, expand_bbox, point_bbox_position
 
-extent_bbox_parameters = {
+expand_bbox_parameters = {
     0: {
         'bbox': (-1, -1, 1, 1),
         'extent': 10,
@@ -139,7 +139,7 @@ point_bbox_position_parameters = {
 
 def test_all():
     # bbox_extent
-    print(test_function(extent_bbox, extent_bbox_parameters))
+    print(test_function(expand_bbox, expand_bbox_parameters))
 
     # bbox_union
     print(test_function(bbox_union, bbox_union_parameters))

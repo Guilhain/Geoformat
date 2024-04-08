@@ -1,5 +1,5 @@
 
-def extent_bbox(bbox, extent):
+def expand_bbox(bbox, extent):
     """
     Realize ratio enlargement or reduction of a given bbox
 
