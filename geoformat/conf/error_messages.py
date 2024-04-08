@@ -47,6 +47,7 @@ geometry_format_not_exists = (
 )
 geometry_type_not_allowed = "geometry type : {geometry_type} not allowed"
 geometry_type_does_not_allowed_in_geolayer = geometry_type_not_allowed + "in geolayer"
+geometry_must_be_polygon_or_multipolygon = 'geometry must be POLYGON or MULTIPOLYGON'
 
 # metadata
 metadata_fields_not_same = "metadata fields must be identical"

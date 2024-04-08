@@ -26,6 +26,7 @@ $ pip install geoformat
   * [Create a feature](#create-a-feature)
   * [Create a geolayer](#create-a-geolayer)
   * [Print data geolayer](#print-data-geolayer)
+  * [Draw a Geometry](#draw-a-geometry)
 * [Geometry usefully functions](#geometry-usefully-functions)
   * [Area, length, distance, bbox and centroid](#area-length-distance-bbox-and-centroid)
   * [Reproject](#reproject-)
@@ -180,6 +181,60 @@ print(geoformat.print_features_data_table(geolayer))
 # | 12     | 94       | CORSE                               | 320208     | 875982     | MultiPolygon | [[[[1232225.1999997576 ...]]]] |
 # +--------+----------+-------------------------------------+------------+------------+--------------+--------------------------------+
 ```
+
+#### Draw a Geometry
+
+Functions have been developed to give you an overview of the geometries you are manipulating.
+It is possible to view a geometry, a geometry present in an `Feature`, or all the geometries present in a `Geolayer`.
+
+##### Draw a geometry
+
+Here is a representation of a polygon. You can optionally add a graticule with the graticule parameter set to `True` (by default, this option is set to `False`).
+
+```python
+import geoformat
+
+from tests.data.geometries import polygon_square_with_holes
+
+
+geoformat.draw_geometry(polygon_square_with_holes, graticule=True)
+```
+
+This function will return this : 
+
+![](images/polygon_square_with_holes.png)
+
+##### Draw a geometry in a feature
+
+If there is a geometry within a feature, you can use `draw_feature` to have a graphical view of the geometry.
+
+```python 
+import geoformat
+
+from tests.data.features import feature_katsuragawa
+
+geoformat.draw_feature(feature_katsuragawa, graticule=True)
+```
+
+This function will return this : 
+
+![](images/katsuragawa.png)
+
+
+##### Draw a geolayer
+
+To view all geometries present in a geoLayer, you can use the `draw_geoLayer` function.
+
+```python
+import geoformat
+
+from tests.data.geolayers import geolayer_idf_reseau_ferre
+
+geoformat.draw_geolayer(geolayer_idf_reseau_ferre, graticule=True)
+```
+
+this function will return this : 
+![](images/idf_reseau_ferre.png)
 
 
 ### Geometry usefully functions

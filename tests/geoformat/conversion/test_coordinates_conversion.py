@@ -1,7 +1,8 @@
 from geoformat.conversion.coordinates_conversion import (
     format_coordinates,
     coordinates_to_2d_coordinates,
-    coordinates_to_centroid
+    coordinates_to_centroid,
+    force_rhr_polygon_coordinates,
 )
 
 from tests.data.coordinates import (
@@ -20,6 +21,7 @@ from tests.data.coordinates import (
     multipoint_coordinates_3d,
     multilinestring_coordinates_3d,
     multipolygon_coordinates_3d,
+    polygon_triangle_with_holes_coordinates,
 )
 from tests.utils.tests_utils import test_function
 
@@ -290,6 +292,11 @@ format_coordinates_parameters = {
         "return_value": [[[[420787.6752, 1037591.3966], [-14572834.5397, 169225.477], [3909540.5167, 11838014.6714], [420787.6752, 1037591.3966]]], [[[2580385.7966, -4067808.7298], [-145828.5329, -513737.4541], [379599.4636, 14320673.8981], [2580385.7966, -4067808.7298]]]]
 
     },
+    23: {
+        "coordinates_list_tuple": polygon_triangle_with_holes_coordinates,
+        "translate": (2, -1),
+        "return_value": [[[2, -1], [2.5, 0], [3, -1], [2, -1]], [[2.1, -0.9], [2.3, -0.5], [2.5, -0.9], [2.1, -0.9]], [[2.5, -0.9], [2.7, -0.5], [2.9, -0.9], [2.5, -0.9]], [[2.3, -0.5], [2.5, -0.09999999999999998], [2.7, -0.5], [2.3, -0.5]]]
+    },
 }
 
 coordinates_to_2d_coordinates_parameters = {
@@ -356,6 +363,35 @@ coordinates_to_centroid_parameters = {
     },
 }
 
+force_rhr_polygon_coordinates_parameters = {
+    0: {
+        "coordinates": [[[0, 0], [5, 0], [0, 5], [0, 0]],
+                                             [[1, 1], [1, 3], [3, 1], [1, 1]]],
+        "return_value": [[[0, 0], [0, 5], [5, 0], [0, 0]],
+                                         [[1, 1], [3, 1], [1, 3], [1, 1]]],
+    },
+    1: {
+        "coordinates": [
+            [[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]],
+            [[-5.21, 23.51], [15.21, -10.81], [-20.51, 1.51], [-5.21, 23.51]]
+        ],
+        "return_value": [
+            [[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]],
+            [[-5.21, 23.51], [-20.51, 1.51], [15.21, -10.81], [-5.21, 23.51]]
+        ]
+    },
+    2: {
+        "coordinates": [
+            [[[3.78, 9.28], [-130.91, 1.52], [35.12, 72.234], [3.78, 9.28]]],
+            [[[23.18, -34.29], [-1.31, -4.61], [3.41, 77.91], [23.18, -34.29]]],
+        ],
+        "return_value": [
+            [[[3.78, 9.28], [-130.91, 1.52], [35.12, 72.234], [3.78, 9.28]]],
+            [[[23.18, -34.29], [-1.31, -4.61], [3.41, 77.91], [23.18, -34.29]]]
+        ]
+    },
+}
+
 
 def test_all():
     if import_pyproj_success is True:
@@ -367,6 +403,9 @@ def test_all():
 
     # coordinates_to_centroid
     print(test_function(coordinates_to_centroid, coordinates_to_centroid_parameters))
+
+    # force_rhr_polygon_coordinates
+    print(test_function(force_rhr_polygon_coordinates, force_rhr_polygon_coordinates_parameters))
 
 
 if __name__ == '__main__':

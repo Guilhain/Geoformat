@@ -100,7 +100,7 @@ path_is_http_parameters = {
         "return_value": (True, 200),
     },
     1: {
-        "path": "https://datahub.io/core/geo-countries/r/countries.geojson",
+        "path": "https://raw.githubusercontent.com/mbloch/mapshaper/master/test/data/three_points.geojson",
         "headers": None,
         "return_value": (True, 200),
     },
@@ -172,9 +172,9 @@ verify_input_path_is_http_parameters = {
         "return_value": "https://france-geojson.gregoiredavid.fr/repo/regions.geojson",
     },
     1: {
-        "path": "https://datahub.io/core/geo-countries/r/countries.geojson",
+        "path": "https://raw.githubusercontent.com/mbloch/mapshaper/master/test/data/three_points.geojson",
         "headers": None,
-        "return_value": "https://datahub.io/core/geo-countries/r/countries.geojson",
+        "return_value": "https://raw.githubusercontent.com/mbloch/mapshaper/master/test/data/three_points.geojson",
     },
     2: {
         "path": "https://france-geojson.gregoiredavid.fr/repo/toto.geojson",

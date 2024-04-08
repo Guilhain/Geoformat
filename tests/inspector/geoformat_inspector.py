@@ -15,6 +15,7 @@ class GeoformatInspector:
         "geoformat/conf/proj_var.py",
         "geoformat/conf/timer.py",
         "geoformat/db/db_request.py",
+        "geoformat/draw/draw.py",
         "geoformat/driver/ogr/ogr_driver.py",
         "geoformat/driver/common_driver.py",
         "geoformat/explore_data/random_geometry.py",

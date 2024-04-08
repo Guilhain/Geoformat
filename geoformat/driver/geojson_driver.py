@@ -4,14 +4,7 @@ from geoformat.conf.fields_variable import geoformat_field_type_to_geojson_field
 from geoformat.conf.format_data import value_to_iterable_value
 from geoformat.conf.geoformat_var import GEOLAYER_DEFAULT_NAME
 from geoformat.conf.geometry_variable import GEOFORMAT_GEOMETRY_TYPE
-from geoformat.conf.path import (
-    path_to_file_path,
-    verify_input_path_is_file,
-    verify_input_path_is_http,
-    path_is_file,
-    path_is_http,
-    open_http_path,
-)
+from geoformat.conf.path import path_to_file_path
 from geoformat.conf.proj_var import proj_correspondance
 from geoformat.conversion.feature_conversion import feature_deserialize
 from geoformat.conversion.feature_conversion import features_filter
