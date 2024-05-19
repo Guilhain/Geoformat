@@ -12,6 +12,8 @@ import_ogr_error = import_lib_error.format(lib="Python-gdal")
 import_psycopg2_error = import_lib_error.format(lib="psycopg2")
 import_pyproj_error = import_lib_error.format(lib="pyproj")
 import_shapefile_error = import_lib_error.format(lib="shapefile")
+import_matplotlib_error = import_lib_error.format(lib="matplotlib")
+import_numpy_error = import_lib_error.format(lib="numpy")
 
 key_parameter_invalid = "key : {key} not supported"
 

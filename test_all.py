@@ -14,6 +14,19 @@ try:
 except ImportError:
     import_psycopg2_success = False
 
+try:
+    import matplotlib
+    import_matplotlib_success = True
+except ImportError:
+    import_matplotlib_success = False
+
+try:
+    import numpy
+
+    import_numpy_success = True
+except ImportError:
+    import_numpy_success = False
+
 from tests.geoformat.conf import test_format_data
 from tests.geoformat.conf import test_path
 from tests.geoformat.constraints import test_primary_key
