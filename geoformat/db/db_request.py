@@ -9,27 +9,41 @@ from geoformat.driver.ogr.ogr_driver import ogr_layer_to_geolayer
 
 from geoformat.conf.error_messages import import_ogr_error
 
-
-def sql(path, sql_request):
+def sql(
+        sql_request,
+        host,
+        database_name,
+        user,
+        password,
+        port=5432,
+    ):
     """
-    GDAL/OGR dependence
+    Execute an SQL request on the specified PostgreSQL database using GDAL/OGR.
 
-    Execute sql request to indicate database
-
-    :param path: path to database
-    :param sql_request: resquest in string
-    :return: ogr return of request
+    :param sql_request: SQL request as a string.
+    :param host: Host address of the PostgreSQL server.
+    :param database_name: Name of the database.
+    :param user: Username for the database connection.
+    :param password: Password for the database connection.
+    :param port: Port number for the database connection (default is 5432).
+    :return: Result of the SQL request execution from OGR.
+    :raises Exception: If OGR import fails.
     """
+    pg_adress = f"PG: host={host} dbname={database_name} user={user} password={password} port={port}"
     if import_ogr_success is True:
-        data_source = ogr.Open(path)
+        data_source = ogr.Open(pg_adress)
         return data_source.ExecuteSQL(sql_request)
     else:
         raise Exception(import_ogr_error)
 
 
 def sql_select_to_geolayer(
-    pg_adress,
     select_request,
+    host,
+    database_name,
+    user,
+    password,
+    port=5432,
     geolayer_name=None,
     field_name_filter=None,
     bbox_extent=True,
@@ -39,22 +53,34 @@ def sql_select_to_geolayer(
     feature_offset=None
 ):
     """
-    Return a geolayer that is result to SQL request
+    Execute a SQL SELECT request on the specified PostgreSQL database and return the result as a geolayer.
 
-    :param pg_adress: connexion database parameters
-    :param select_request: sql request that we want to return
-    :return: a geolayer that is result to given SQL request.
+    :param select_request: SQL SELECT request as a string.
+    :param host: Host address of the PostgreSQL server.
+    :param database_name: Name of the database.
+    :param user: Username for the database connection.
+    :param password: Password for the database connection.
+    :param port: Port number for the database connection (default is 5432).
+    :param geolayer_name: Optional name for the resulting geolayer.
+    :param field_name_filter: Optional filter for field names.
+    :param bbox_extent: Boolean indicating whether to use bounding box extent (default is True).
+    :param bbox_filter: Optional bounding box filter.
+    :param feature_serialize: Boolean indicating whether to serialize features (default is False).
+    :param feature_limit: Optional limit for the number of features.
+    :param feature_offset: Optional offset for the features.
+    :return: A geolayer resulting from the given SQL SELECT request.
     """
     # drop view if exists
     sql_drop_view = """DROP VIEW IF EXISTS geoformat_temporary_view;"""
-    sql(pg_adress, sql_drop_view)
+    sql(sql_drop_view, host, database_name, user, password, port)
     # create view request
-    sql_create_view = """CREATE OR REPLACE VIEW geoformat_temporary_view AS (
+    sql_create_view = f"""CREATE OR REPLACE VIEW geoformat_temporary_view AS (
     {select_request}
-    );""".format(select_request=select_request)
+    );"""
     # execute request
-    sql(pg_adress, sql_create_view)
+    sql(sql_create_view, host, database_name, user, password, port)
 
+    pg_adress = f"PG: host={host} dbname={database_name} user={user} password={password} port={port}"
     geolayer = ogr_layer_to_geolayer(
         pg_adress,
         layer_id_or_name='geoformat_temporary_view',
@@ -70,6 +96,6 @@ def sql_select_to_geolayer(
         geolayer['metadata']['name'] = geolayer_name
     # drop the view
     sql_drop_view = """DROP VIEW geoformat_temporary_view;"""
-    sql(pg_adress, sql_drop_view)
+    sql(sql_drop_view, host, database_name, user, password, port)
 
     return geolayer
