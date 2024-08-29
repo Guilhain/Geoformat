@@ -468,7 +468,7 @@ def features_fields_type_scan(
                 if field_try_to_force_type is False:
                     float_value = value
                 if isinstance(float_value, float):
-                    value_split = str(value).split(".")
+                    value_split = str(value).split(".")  # TODO replace value by float_value
                     if len(value_split) == 2:
                         before_comma_value, after_comma_values = value_split
                     else:
