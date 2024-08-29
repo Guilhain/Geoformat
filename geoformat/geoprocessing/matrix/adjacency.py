@@ -57,7 +57,7 @@ def create_adjacency_matrix(geolayer, mesh_size=None):
             feature_a['geometry']['bbox'] = feature_a_bbox
 
         # Récupération des identifiants de mailles présent dans l'index
-        g_id_list = list(bbox_to_g_id(feature_a_bbox, mesh_size))
+        g_id_list = list(bbox_to_g_id(feature_a_bbox, mesh_size_x=mesh_size, mesh_size_y=mesh_size))
 
         # Pour chaque identifiant de maille de l'index on récupère l'identifant des autres polygones voisins de l'entité
         # en cours (s'ils existent)

@@ -4,17 +4,17 @@ from geoformat.geoprocessing.geoparameters.bbox import bbox_union, expand_bbox, 
 expand_bbox_parameters = {
     0: {
         'bbox': (-1, -1, 1, 1),
-        'extent': 10,
+        'expand_value': 10,
         'return_value': (-11, -11, 11, 11)
     },
     1: {
         'bbox': (-11, -11, 11, 11),
-        'extent': -1,
+        'expand_value': -1,
         'return_value': (-10, -10, 10, 10)
     },
     2: {
         'bbox': (),
-        'extent': 1,
+        'expand_value': 1,
         'return_value': (-1, -1, 1, 1)
     }
 }
