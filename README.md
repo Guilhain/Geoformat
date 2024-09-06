@@ -546,7 +546,10 @@ print(france_simplify_geometry)
 
 ###### LineString merging
 
-This function is similar than [ST_LineMerge](https://postgis.net/docs/ST_LineMerge.html) from Postgis.
+This function is similar than [ST_LineMerge](https://postgis.net/docs/ST_LineMerge.html) from Postgis. 
+You can optionaly choose to not allow reverse geometry when setting `directed` to True.  This is useful when dealing 
+with a road network where the direction in which the coordinates are encoded is important for defining the direction of 
+traffic.)
 
 ```python
 import geoformat 
@@ -567,6 +570,27 @@ print(line_merged_geometry)
 
 # >>> {"type": "LineString", "coordinates": [[8, 4], [9, 7], [5, 9], [3, 6], [2, 3], [5, 2], [8, 4]]}
 ```
+
+Example with directed linestring.
+```python
+import geoformat 
+
+multi_line_geometry = {
+  "type": "MultiLineString",
+  "coordinates": [
+    [[0, 0], [0, 10],],
+    [[0, 10], [0, 20]],
+    [[0, 30], [0, 20]]
+    ]
+}
+
+line_merged_geometry = geoformat.line_merge(geometry=multi_line_geometry, directed=True)
+
+print(line_merged_geometry)
+
+# >>> {'type': 'MultiLineString', 'coordinates': [[[0, 0], [0, 10], [0, 20]], [[0, 30], [0, 20]]]}
+```
+
 ###### Geometry merging
 
 Return the result of merging two different geometries by adding them together. Please note that this function does not "union" two geometries that intersect. It simply adds one geometry to another.

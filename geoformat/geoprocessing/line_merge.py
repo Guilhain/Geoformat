@@ -7,13 +7,19 @@ from geoformat.geoprocessing.connectors.operations import coordinates_to_bbox
 from geoformat.geoprocessing.geoparameters.bbox import bbox_union
 
 
-def line_merge(geometry, bbox=False):
+def line_merge(geometry, directed=False, bbox=False):
     """
     Returns a (set of) LineString(s) formed by sewing together the constituent line work of a MULTILINESTRING.
 
+    :param geometry: input geomeetry that you want to merge. Obviously this function operate if you give Linestring or
+    MultiLinestring in input, if not nothing append.
+    :param directed: True if you won't reverse coordinates of merged geometry. False if you allowed reverse coordinates
+    to realise a merge.
+    :param bbox: True if you want add bbox to output geometry, False if not.
+
     """
 
-    def merge_loop_over_single_linestring(multilinestring):
+    def merge_loop_over_single_linestring(multilinestring, directed):
         """
         This function define :
             * start_dict store each start point of a line part -> at each point you store the geom position in
@@ -29,6 +35,10 @@ def line_merge(geometry, bbox=False):
                 # 2 points in start_dict
                 # 2 points in end_dict
                 # 1 point in start_dict and 1 point in end_dict
+
+                * if 2 points in start_dict or 2 points in end_dict then we will reverse a linestring in input multi-
+                linestring. If you choose directed is True then no reverse will be done (no merge either), if not the
+                reverse is done and the merge is possible between two linestring.
 
                 * we initialize some variables :
                     [before loop}
@@ -49,7 +59,7 @@ def line_merge(geometry, bbox=False):
                 by step in final_ordinates if pass_point is False and for_point_computed_idx_geom.
 
             * Then we recreate a new geometry with data in final_coordinates and we add non concerned, by merging, geometries (geometries
-            that are'nt in computed_idx_geom).
+            that aren't in computed_idx_geom).
 
             * We launch format coordinates to delete duplicate coordinates if exists
         """
@@ -102,13 +112,18 @@ def line_merge(geometry, bbox=False):
                 reloop = False
 
                 for i_point, point in enumerate(hub_point):
+                    # here three configurations are possible
+                    # 2 points in start_dict
+                    # 2 points in end_dict
+                    # 1 point in start_dict and 1 point in end_dict
+                    # As it possible to have a point in both dict (third configuration) and a point is always located
+                    # between end of first geom and begin of second geom we begin with end_dict then start_dict
+
                     if hub_point[point] == 2:
-                        # here three configurations are possible
-                        # 2 points in start_dict
-                        # 2 points in end_dict
-                        # 1 point in start_dict and 1 point in end_dict
-                        # As it possible to have a point in both dict (third configuration) and a point is always located
-                        # between end of first geom and begin of second geom we begin with end_dict then start_dict
+                        if directed is True: # if directed is True and more than 1 point in end_dict or start_dict we
+                                             # continue to next point in hub_point
+                            if len(end_dict.get(point, [])) > 1 or len(start_dict.get(point, [])) > 1:
+                                continue
 
                         result_part_coordinates = []
                         pass_point = False
@@ -155,7 +170,7 @@ def line_merge(geometry, bbox=False):
                                 geom = multilinestring['coordinates'][i_part_geom]
                                 final_coordinates.append(geom)
 
-                        # if this point is not passing we add geom part in computed_idx_geom
+                        # if this point is not passing, we add geom part in computed_idx_geom
                         if not pass_point:
                             computed_idx_geom.update(for_point_computed_idx_geom)
 
@@ -172,7 +187,7 @@ def line_merge(geometry, bbox=False):
                     final_geometry = {'type': 'MultiLineString', 'coordinates': final_coordinates}
 
                 if reloop:
-                    final_geometry = merge_loop_over_single_linestring(final_geometry)
+                    final_geometry = merge_loop_over_single_linestring(final_geometry, directed)
 
             #we return input geometry
             else:
@@ -185,15 +200,14 @@ def line_merge(geometry, bbox=False):
     # init bbox for geometry collection
     bbox_geometry_collection = None
 
-    # force input geometry to geometry collection
+    # force input geometry to a geometry collection
     geometry_collection = geometry_to_geometry_collection(geometry, bbox=False)
     # loop on each geometry
     new_geometry_collection = {'type': 'GeometryCollection', 'geometries': list(geometry_collection['geometries'])}
-
     for i_geom, geometry_in_collection in enumerate(geometry_collection['geometries']):
-        # if there is linestring in geometry_in_collection type we launch a line_merge
+        # if there is linestring in geometry_in_collection type, we launch a line_merge
         if "MULTILINESTRING" in geometry_in_collection['type'].upper():
-            merged_geometry = merge_loop_over_single_linestring(geometry_in_collection)
+            merged_geometry = merge_loop_over_single_linestring(geometry_in_collection, directed)
         else:
             merged_geometry = geometry_in_collection
 
@@ -211,16 +225,16 @@ def line_merge(geometry, bbox=False):
 
         new_geometry_collection['geometries'][i_geom] = merged_geometry
 
-    # add bbox to geometry collection
+    # add bbox to a geometry collection
     if bbox and bbox_geometry_collection:
         new_geometry_collection['bbox'] = bbox_geometry_collection
 
-    # if new_geometry_collection contain more than one geometry we return geometry collection
+    # if new_geometry_collection contain more than one geometry, we return a geometry collection
     if len(new_geometry_collection['geometries']) > 1:
         output_geometry_collection = new_geometry_collection
     # else we return a simple geometry or multi geometry
     else:
-        # if geometry not empty
+        # if geometry is not empty
         if new_geometry_collection['geometries']:
             output_geometry_collection = new_geometry_collection['geometries'][0]
         else:
