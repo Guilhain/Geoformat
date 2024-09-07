@@ -202,7 +202,7 @@ geoformat.draw_geometry(polygon_square_with_holes, graticule=True)
 
 This function will return this : 
 
-![](images/polygon_square_with_holes.png)
+![](https://framagit.org/Guilhain/Geoformat/-/raw/master/images/polygon_square_with_holes.png)
 
 ##### Draw a geometry in a feature
 
@@ -218,7 +218,7 @@ geoformat.draw_feature(feature_katsuragawa, graticule=True)
 
 This function will return this : 
 
-![](images/katsuragawa.png)
+![](https://framagit.org/Guilhain/Geoformat/-/raw/master/images/katsuragawa.png)
 
 
 ##### Draw a geolayer
@@ -234,7 +234,7 @@ geoformat.draw_geolayer(geolayer_idf_reseau_ferre, graticule=True)
 ```
 
 this function will return this : 
-![](images/idf_reseau_ferre.png)
+![](https://framagit.org/Guilhain/Geoformat/-/raw/master/images/idf_reseau_ferre.png)
 
 
 ### Geometry usefully functions
