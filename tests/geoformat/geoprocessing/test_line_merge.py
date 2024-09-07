@@ -150,7 +150,11 @@ line_merge_parameters = {
             ]}
     },
     10: {
-        "geometry": {"type": "MultiLineString", "coordinates": [[[-3, 6], [-2, 4], [-2, 2]], [[-3, 6], [-2, 4]], [[-2, 4], [-2, 2]]]},
+        "geometry": {"type": "MultiLineString", "coordinates": [
+            [[-3, 6], [-2, 4], [-2, 2]],
+            [[-3, 6], [-2, 4]],
+            [[-2, 4], [-2, 2]]
+        ]},
         "bbox": False,
         "return_value": {"type": "LineString", "coordinates": [[-2, 2], [-2, 4], [-3, 6], [-2, 4], [-2, 2]]}
     },
@@ -343,6 +347,116 @@ line_merge_parameters = {
                              {"type": "Point", "coordinates": [[3456687, 978956]], 'bbox': (3456687, 978956, 3456687, 978956)}
                          ],
                          "bbox": (-3, 2, 3456687, 6789320.8)}
+    },
+    24: {
+        "geometry":
+            {"type": "MultiLineString",
+             "coordinates": [
+                 [[2, 8], [4, 6]],
+                 [[4, 2], [7, 6]],
+                 [[4, 2], [4, 6]],
+                 [[2, 8], [1, 4]],
+                 [[6, 0], [4, 2]],
+                 [[10, 3], [7, 6]],
+                 [[5, 10], [7, 8]],
+                 [[7, 8], [9, 10]],
+             ],
+             },
+        "directed": True,
+        "bbox": False,
+        "return_value": {"type": "MultiLineString",
+                         "coordinates": [[[5, 10], [7, 8], [9, 10]], [[2, 8], [4, 6]], [[4, 2], [7, 6]], [[4, 2], [4, 6]], [[2, 8], [1, 4]], [[6, 0], [4, 2]], [[10, 3], [7, 6]]]}
+
+    },
+    25: {
+        "geometry": {  # ring with 4 parts
+            "type": "MultiLineString",
+            "coordinates": [
+                [[2, 3], [5, 2], [8, 4]],
+                [[5, 9], [3, 6]],
+                [[3, 6], [2, 3]],
+                [[8, 4], [9, 7], [5, 9]],
+            ],
+        },
+        "directed": True,
+        "bbox": False,
+        "return_value": {"type": "LineString", "coordinates": [[8, 4], [9, 7], [5, 9], [3, 6], [2, 3], [5, 2], [8, 4]]}
+    },
+    26: {
+        "geometry": {  # loop ring in 2 parts
+            "type": "MultiLineString",
+            "coordinates": [
+                [[3, 6], [2, 3], [5, 2], [8, 4]],
+                [[8, 4], [9, 7], [5, 9], [3, 6]],
+            ],
+        },
+        "bbox": False,
+        "directed": True,
+        "return_value": {"type": "LineString", "coordinates": [[8, 4], [9, 7], [5, 9], [3, 6], [2, 3], [5, 2], [8, 4]]}
+    },
+    27: {
+        "geometry": { # loop ring but cancelled by a third part (at point [5, 2])
+            "type": "MultiLineString",
+            "coordinates": [
+                [[3, 6], [2, 3], [5, 2], [8, 4]],
+                [[8, 4], [9, 7], [5, 9], [3, 6]],
+                [[5, 2], [0, 0]],
+            ],
+        },
+        "directed": True,
+        "bbox": False,
+        "return_value": {
+            "type": "MultiLineString",
+            "coordinates": [[[8, 4], [9, 7], [5, 9], [3, 6], [2, 3], [5, 2], [8, 4]], [[5, 2], [0, 0]]],
+        },
+    },
+    28: {
+        "geometry": {  # loop ring with 2 parts but cancelled by a third part (at point [5, 2])
+            # with duplicated other part
+            "type": "MultiLineString",
+            "coordinates": [
+                [[3, 6], [2, 3], [5, 2], [8, 4]],
+                [[8, 4], [9, 7], [5, 9], [3, 6]],
+                [[5, 2], [0, 0]],
+                [[3, 6], [2, 3], [5, 2], [8, 4]],  # duplicate part
+                [[8, 4], [9, 7], [5, 9], [3, 6]],  # duplicate part
+                [[5, 2], [0, 0]],  # duplicate part
+            ],
+        },
+        "directed": True,
+        "bbox": False,
+        "return_value": {"type": "MultiLineString",
+                         "coordinates": [[[3, 6], [2, 3], [5, 2], [8, 4]], [[8, 4], [9, 7], [5, 9], [3, 6]], [[5, 2], [0, 0]], [[3, 6], [2, 3], [5, 2], [8, 4]], [[8, 4], [9, 7], [5, 9], [3, 6]], [[5, 2], [0, 0]]]}
+    },
+    29: {
+        "geometry": {"type": "MultiLineString", "coordinates": [
+            [[-3, 6], [-2, 4], [-2, 2]],
+            [[-3, 6], [-2, 4]],
+            [[-2, 4], [-2, 2]]
+        ]},
+        "directed": True,
+        "bbox": False,
+        "return_value": {'type': 'MultiLineString', 'coordinates': [[[-3, 6], [-2, 4], [-2, 2]], [[-3, 6], [-2, 4], [-2, 2]]]}
+    },
+    30: {
+        "geometry": {"type": "MultiLineString", "coordinates": [
+            [[0, 0], [0, 10], [-10, 10]],
+            [[0, 10], [0, 0]],
+            [[0, 0], [-10, 0]]
+        ]},
+        "directed": False,
+        "bbox": False,
+        "return_value": {'type': 'MultiLineString', 'coordinates':  [[[0, 0], [0, 10], [-10, 10]], [[0, 10], [0, 0]], [[0, 0], [-10, 0]]]}
+    },
+    31: {
+        "geometry": {"type": "MultiLineString", "coordinates": [
+            [[0, 0], [0, 10], [-10, 10]],
+            [[0, 10], [0, 0]],
+            [[0, 0], [-10, 0]]
+        ]},
+        "directed": True,
+        "bbox": False,
+        "return_value": {'type': 'MultiLineString', 'coordinates':  [[[0, 0], [0, 10], [-10, 10]], [[0, 10], [0, 0]], [[0, 0], [-10, 0]]]}
     }
 }
 
@@ -350,7 +464,6 @@ line_merge_parameters = {
 def test_all():
     # line merge
     print(test_function(line_merge, line_merge_parameters))
-
 
 if __name__ == '__main__':
     test_all()

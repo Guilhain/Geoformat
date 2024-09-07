@@ -1,11 +1,13 @@
+from importlib.metadata import (
+    version as lib_version,
+    PackageNotFoundError,
+)
 
+def get_version():
+    package_name = 'geoformat'
+    try:
+        return lib_version(package_name)
+    except PackageNotFoundError:
+        return "unknown version"
 
-__version__ = 20240718
-
-
-def version(version_value=__version__, verbose=True):
-    version_dev = 'Alpha'
-    if verbose:
-        return '{version_dev} version {version_number}'.format(version_dev=version_dev, version_number=version_value)
-    else:
-        return version_value
+__version__ = get_version()
