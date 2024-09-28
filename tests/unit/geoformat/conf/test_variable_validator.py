@@ -5,6 +5,30 @@ from geoformat.conf.variable_validator import VariableValidator
 
 class TestVariableValidator:
 
+    @pytest.mark.parametrize(
+        "var,allow_none_value,expected_result",
+        [
+            (None, True, False),
+            (None, False, AssertionError),
+            (5, True, True),
+            (5, False, True),
+            ("string", True, True),
+            ("string", False, True),
+        ],
+    )
+    def test_validate_not_none(self, var, allow_none_value, expected_result):
+        if expected_result is AssertionError:
+            with pytest.raises(AssertionError) as exc_info:
+                VariableValidator.validate_not_none(
+                    var=var, var_name="test_var", allow_none_value=allow_none_value
+                )
+            assert str(exc_info.value) == "test_var cannot be None"
+        else:
+            result = VariableValidator.validate_not_none(
+                var=var, var_name="test_var", allow_none_value=allow_none_value
+            )
+            assert result == expected_result
+
     # Tests for validate_number_is_positive
 
     @pytest.mark.parametrize("var", [5, 0, 3.14])
