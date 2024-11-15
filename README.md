@@ -976,17 +976,17 @@ print(pt_vs_seg_position)
 # >>> 'NEITHER'
 ```
 
-###### extent_bbox
+###### bbox_expand
 
-Add an extent to a bounding box (bbox).
+Expand a bounding box (bbox).
 
 ```python
 import geoformat
 
 bbox = (-1, -1, 1, 1)
-bbox_extented = geoformat.extent_bbox(bbox, 10)
+bbox_expanded = geoformat.bbox_expand(bbox, 10)
 
-print(bbox_extented)
+print(bbox_expanded)
 
 # >>> (-11, -11, 11, 11)
 ```

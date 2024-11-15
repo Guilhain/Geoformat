@@ -1,10 +1,10 @@
 
-def extent_bbox(bbox, extent):
+def bbox_expand(bbox, expand):
     """
     Realize ratio enlargement or reduction of a given bbox
 
     :param bbox: input bbox
-    :param extent:  size of enlargement (positive) or reduction (negative)
+    :param expand:  size of enlargement (positive) or reduction (negative)
     :return: enlarge or reduce bbox
     """
     if bbox:
@@ -12,10 +12,10 @@ def extent_bbox(bbox, extent):
     else:
         x_min, y_min, x_max, y_max = (0, 0, 0, 0)
 
-    x_min = x_min - extent
-    y_min = y_min - extent
-    x_max = x_max + extent
-    y_max = y_max + extent
+    x_min = x_min - expand
+    y_min = y_min - expand
+    x_max = x_max + expand
+    y_max = y_max + expand
 
     return x_min, y_min, x_max, y_max
 
