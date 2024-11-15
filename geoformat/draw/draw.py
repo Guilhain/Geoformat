@@ -1,5 +1,4 @@
-from typing import Dict, List, Tuple
-
+from typing import Dict, List, Tuple, Union
 
 from geoformat.conf.error_messages import import_matplotlib_error, import_numpy_error
 
@@ -280,3 +279,42 @@ def draw_geolayer(geolayer: Dict, graticule=False) -> None:
             raise Exception(import_matplotlib_error)
         if import_numpy_success is False:
             raise Exception(import_numpy_error)
+
+def draw_geolayers(geolayer_list: Union[Dict], graticule=False) -> None:
+
+    point_list = []
+    linestring_list =[]
+    polygon_list = []
+    geometry_dict = {
+        "Point": point_list,
+        "MultiPoint": point_list,
+        "LineString": linestring_list,
+        "MultiLineString": linestring_list,
+        "Polygon": polygon_list,
+        "MultiPolygon": polygon_list
+    }
+
+    if import_matplotlib_success is True and import_numpy_success is True:
+        for geolayer in geolayer_list:
+            for i_feat, feature in geolayer["features"].items():
+                geometry = feature.get("geometry")
+                if geometry:
+                    if geometry["type"] == "GeometryCollection":
+                        geometry_list = geometry["geometries"]
+                    else:
+                        geometry_list = [geometry]
+
+                    for geom in geometry_list:
+                        geometry_dict[geom['type']].append(geom)
+
+        merged_geometry = {"type": "Point", "coordinates": []}
+        for geometry in point_list+linestring_list+polygon_list:
+            merged_geometry = merge_geometries(merged_geometry, geometry)
+
+        draw_geometry(geometry=merged_geometry, graticule=graticule)
+    else:
+        if import_matplotlib_success is False:
+            raise Exception(import_matplotlib_error)
+        if import_numpy_success is False:
+            raise Exception(import_numpy_error)
+

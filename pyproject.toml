@@ -33,6 +33,7 @@ dependencies = [
     "pyshp",
     "numpy",
     "matplotlib",
+    "pytest",
     # GDAL
     # sudo aptitude install libgdal-dev
     # "pygdal==`gdal-config --version`.*"

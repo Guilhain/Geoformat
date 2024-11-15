@@ -91,6 +91,13 @@ def point_to_g_id(point, mesh_size_x, mesh_size_y, x_grid_origin=0., y_grid_orig
     """
     This function return grid id (g_id) for a given point.
 
+    If the input point is at grid intersection, you have two possibilities:
+        - 2 g_id in output : border intersection:
+            - intersect North or South border : S, N
+            - intersects Est or West border : W, E
+
+        - 4 g_id in output : corner intersection order is SW, SE, NW, NE
+
     :param point: coordinates of point.
     :param mesh_size_x: size of mesh for x-axis.
     :param mesh_size_y: size of mesh for y-axis.
