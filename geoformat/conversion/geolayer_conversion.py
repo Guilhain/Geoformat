@@ -13,6 +13,8 @@ from geoformat.conversion.geometry_conversion import (
 
 from geoformat.conversion.feature_conversion import feature_serialize, feature_deserialize
 
+from geoformat.manipulation.metadata_manipulation import drop_field_that_not_exists_in_metadata
+
 
 def multi_geometry_to_single_geometry_geolayer(geolayer):
     """
@@ -131,7 +133,7 @@ def create_geolayer_from_i_feat_list(
         new_geolayer_metadata['name'] = output_geolayer_name
 
     if field_name_filter:
-        new_geolayer_metadata = geoformat.drop_field_that_not_exists_in_metadata(
+        new_geolayer_metadata = drop_field_that_not_exists_in_metadata(
             metadata=new_geolayer_metadata,
             not_deleting_field_name_or_field_name_list=field_name_filter)
 
