@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "geoformat"
-version = "20240907"
+version = "20241115"
 description = "Geoformat is a 99 % python geospatial blacksmith"
 readme = "README.md"
 license = { text = "MIT" }

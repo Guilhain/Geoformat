@@ -189,7 +189,7 @@ from geoformat.geoprocessing.generalization.ramer_douglas_peucker import ramer_d
 from geoformat.geoprocessing.generalization.visvalingam_whyatt import visvalingam_whyatt
 
 from geoformat.geoprocessing.geoparameters.bbox import (
-    expand_bbox,
+    bbox_expand,
     bbox_union,
     point_bbox_position
 )
@@ -394,7 +394,7 @@ __all__ = (
         # geoprocessing.generalization
         [ramer_douglas_peucker, visvalingam_whyatt] +
         # geoprocessing.geoparameters.bbox
-        [expand_bbox, bbox_union, point_bbox_position] +
+        [bbox_expand, bbox_union, point_bbox_position] +
         # geoprocessing.geoparameters.boundaries
         [ccw_or_cw_boundary] +
         # geoprocessing.geoparameters.lines
