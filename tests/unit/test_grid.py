@@ -293,4 +293,142 @@ class TestGrid:
         assert y_nb_mesh_res == expected_results["_y_nb_mesh"]
         assert g_id_bbox_res == expected_results["_grid_g_id_bbox"]
 
+    @pytest.mark.parametrize(
+        "params, expected_gid_bbox",
+        [   # Cas de Test 0
+            (
+                    {
+                        "grid_bbox": (-10, -10, 10, 10),
+                        "x_nb_mesh": 3,
+                        "y_nb_mesh": 3,
+                        "x_grid_origin": 0,
+                        "y_grid_origin": 0,
+                        "grid_precision": 2
+                    },
+                    (0, 0, 2, 2)
+            ),
+            # Cas de Test 1
+            (
+                    {
+                        "grid_bbox": (-10, -10, 10, 10),
+                        "x_nb_mesh": 3,
+                        "y_nb_mesh": 3,
+                        "x_grid_origin": 0,
+                        "y_grid_origin": 0,
+                        "grid_precision": 2
+                    },
+                    (-2, -2, 2, 2)
+            ),
+            # # Cas de Test 2
+            # (
+            #         {
+            #             "grid_bbox": (-10.50, -10.50, 10.50, 10.50),
+            #             "x_mesh_size": 1,
+            #             "y_mesh_size": 1
+            #         },
+            #         (-11, -11, 10, 10)
+            # ),
+            # # Cas de Test 3
+            # (
+            #         {
+            #             "grid_bbox": (-10.50, -10.50, 10.50, 10.50),
+            #             "x_mesh_size": 1,
+            #             "y_mesh_size": 1,
+            #             "x_grid_origin": -10.5,
+            #             "y_grid_origin": -10.5
+            #         },
+            #         (0, 0, 21, 21)
+            # ),
+            # # Cas de Test 4
+            # (
+            #         {
+            #             "grid_bbox": (-10, -10, 10, 10),
+            #             "x_nb_mesh": 2,
+            #             "y_nb_mesh": 2
+            #         },
+            #         (-1, -1, 1, 1)
+            # ),
+            # # Cas de Test 5
+            # (
+            #         {
+            #             "grid_bbox": (-10.50, -10.50, 10.50, 10.50),
+            #             "x_nb_mesh": 2,
+            #             "y_nb_mesh": 2,
+            #             "x_grid_origin": -1,
+            #             "y_grid_origin": 1
+            #         },
+            #         (-1, -1, 1, 1)  # Ajustez en fonction du résultat réel
+            # ),
+            # # Cas de Test 6
+            # (
+            #         {
+            #             "grid_bbox": (-10.50, -10.50, 10.50, 10.50),
+            #             "x_nb_mesh": 2,
+            #             "y_nb_mesh": 2,
+            #             "x_grid_origin": -9,
+            #             "y_grid_origin": -9
+            #         },
+            #         (-1, -1, 2, 2)  # Ajustez en fonction du résultat réel
+            # ),
+            # # Cas de Test 7
+            # (
+            #         {
+            #             "grid_bbox": (-10.50, -10.50, 10.50, 10.50),
+            #             "x_nb_mesh": 2,
+            #             "y_nb_mesh": 2,
+            #             "x_grid_origin": 9,
+            #             "y_grid_origin": 9
+            #         },
+            #         (-2, -2, 1, 1)  # Ajustez en fonction du résultat réel
+            # ),
+            # # Cas de Test 8
+            # (
+            #         {
+            #             "grid_bbox": (-10.50, -10.50, 10.50, 10.50),
+            #             "x_nb_mesh": 2,
+            #             "y_nb_mesh": 2,
+            #             "x_grid_origin": -9,
+            #             "y_grid_origin": 9
+            #         },
+            #         (-1, -2, 2, 1)  # Ajustez en fonction du résultat réel
+            # ),
+            # # Cas de Test 9
+            # (
+            #         {
+            #             "grid_bbox": (-10.50, -10.50, 10.50, 10.50),
+            #             "x_nb_mesh": 2,
+            #             "y_nb_mesh": 2,
+            #             "x_grid_origin": 9,
+            #             "y_grid_origin": -9
+            #         },
+            #         (-2, -1, 1, 2)  # Ajustez en fonction du résultat réel
+            # ),
+            # # Cas de Test 10
+            # (
+            #         {
+            #             "grid_bbox": (-10.50, -10.50, 10.50, 10.50),
+            #             "x_nb_mesh": 2,
+            #             "y_nb_mesh": 2,
+            #             "x_grid_origin": -10.5,
+            #             "y_grid_origin": -10.5
+            #         },
+            #         (0, 0, 1, 1)
+            # ),
+            # # Cas de Test 11
+            # (
+            #         {
+            #             "grid_bbox": (-10.50, -10.50, 10.50, 10.50),
+            #             "x_nb_mesh": 2,
+            #             "y_nb_mesh": 2,
+            #             "x_grid_origin": 0.5,
+            #             "y_grid_origin": 0.5
+            #         },
+            #         (-2, -2, 1, 1)  # Ajustez en fonction du résultat réel
+            # ),
+        ]
+    )
+    def test_grid_gid_bbox(self, params, expected_gid_bbox):
+        g = Grid(**params)
+        assert g.grid_g_id_bbox == expected_gid_bbox, f"Échec du test pour les paramètres {params}: {g.grid_g_id_bbox} != {expected_gid_bbox}"
+
 

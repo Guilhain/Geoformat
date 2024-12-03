@@ -37,7 +37,17 @@ def deduce_float_width_precision(float_value):
 class Grid:
 
     def __init__(self, grid_bbox, x_mesh_size=None, y_mesh_size=None, x_nb_mesh=None, y_nb_mesh=None,  x_grid_origin=0., y_grid_origin=0., grid_precision=None):
+        """
 
+            grid_bbox: Is the reference bbox around which the grid will be built.
+                This bbox must fits with the mesh pitch of the grid.
+                The bbox will be recalculed by this class in several cases :
+                    - if x_mesh_size or y_mesh_size does not fit with bbox
+                    - if x_mesh_size or y_mesh_size are not compatible with x_grid_origin or y_grid_origin
+                    - if x_nb_mesh_size or x_nb_mesh_size are not compatible with x_grid_origin or y_grid_origin
+                    To avoid errors, we recommend placing x_grid_origin or y_grid_origin outside the grid_bbox or on one
+                     of its 4 cardinal points.
+        """
 
         self._check_grid_parameters(
             grid_bbox=grid_bbox,
@@ -74,7 +84,7 @@ class Grid:
             grid_precision=self.grid_precision
         )
 
-        print('hiih', self._x_nb_mesh, self._y_nb_mesh)
+        print('hiih', self._x_nb_mesh, self._y_nb_mesh, self.grid_g_id_bbox)
 
         self._geolayer = None
 
@@ -166,10 +176,50 @@ class Grid:
         return x_mesh_size_tmp, y_mesh_size_tmp
 
 
-    def _define_mesh_size_and_nb_mesh_and_grid_g_id_bbox(self, grid_type, grid_bbox, x_mesh_size, y_mesh_size, x_nb_mesh, y_nb_mesh, x_grid_origin, y_grid_origin, grid_precision):
+    def __compute_g_id_bbox(self, x_min_y_min, x_max_y_max, x_mesh_size, y_mesh_size, x_grid_origin, y_grid_origin, grid_precision):
+        """
+            This function returns the grid bbox expressed in its own reference frame (g_id)
+        """
 
+        # compute g_id bbox [do not use x_min_y_min_g_id_generator because they are built with x_mesh_size_tmp
+        # and y_mesh_size_tmp]
+        x_min_y_min_g_id = list(point_to_g_id(
+            point=x_min_y_min,
+            mesh_size_x=x_mesh_size,
+            mesh_size_y=y_mesh_size,
+            x_grid_origin=x_grid_origin,
+            y_grid_origin=y_grid_origin,
+            grid_precision=grid_precision
+        ))
+        x_max_y_max_g_id = list(point_to_g_id(
+            point=x_max_y_max,
+            mesh_size_x=x_mesh_size,
+            mesh_size_y=y_mesh_size,
+            x_grid_origin=x_grid_origin,
+            y_grid_origin=y_grid_origin,
+            grid_precision=grid_precision
+        ))
+        print(x_min_y_min_g_id)
+        print(x_max_y_max_g_id)
+        g_id_bbox = x_min_y_min_g_id[-1] + x_max_y_max_g_id[0]
+
+        return g_id_bbox
+
+
+    def _define_mesh_size_and_nb_mesh_and_grid_g_id_bbox(self, grid_type, grid_bbox, x_mesh_size, y_mesh_size, x_nb_mesh, y_nb_mesh, x_grid_origin, y_grid_origin, grid_precision):
+        """
+        At this step we will define :
+            x_mesh_size,
+            y_mesh_size,
+            x_nb_mesh,
+            y_nb_mesh,
+            grid_g_id_bbox
+
+        """
         # Deduce x_mesh_size_tmp and y_mesh_size tmp
         grid_width, grid_height = self.__deduce_grid_width_height(grid_bbox=grid_bbox)
+        print("grid_width", grid_width)
+        print("grid_height",grid_height)
 
         # Compute first iteration of mesh_size.
         # When grid_type is "nb mesh" x and y mesh_size are temporary, because we have to adjust them
@@ -185,8 +235,6 @@ class Grid:
             x_mesh_size,
             y_mesh_size
         )
-
-
 
         # Now resize grid_width and grid_height to be aligned with x_grid_origin and y_grid_origin
         x_min_y_min = [grid_bbox[0], grid_bbox[1]]
@@ -212,6 +260,10 @@ class Grid:
         grid_width += grid_x_max_y_max[0] - grid_bbox[2]
         grid_height += grid_x_max_y_max[1] - grid_bbox[3]
 
+        print("grid_width", grid_width)
+        print("grid_height",grid_height)
+
+
         if grid_type == "nb mesh":
             # in this case mesh size are square then we choose max value
             max_mesh_size = max([grid_width, grid_height])
@@ -226,25 +278,20 @@ class Grid:
             x_mesh_size = round(x_mesh_size, grid_precision)
             y_mesh_size = round(x_mesh_size, grid_precision)
 
-        # compute g_id bbox [do not use x_min_y_min_g_id_generator because they are built with x_mesh_size_tmp
-        # and y_mesh_size_tmp]
-        x_min_y_min_g_id = list(point_to_g_id(
-            point=x_min_y_min,
-            mesh_size_x=x_mesh_size,
-            mesh_size_y=y_mesh_size,
-            x_grid_origin=x_grid_origin,
-            y_grid_origin=y_grid_origin,
-            grid_precision=grid_precision
-        ))
-        x_max_y_max_g_id = list(point_to_g_id(
-            point=x_max_y_max,
-            mesh_size_x=x_mesh_size,
-            mesh_size_y=y_mesh_size,
-            x_grid_origin=x_grid_origin,
-            y_grid_origin=y_grid_origin,
-            grid_precision=grid_precision
-        ))
-        g_id_bbox = x_min_y_min_g_id[-1] + x_max_y_max_g_id[0]
+        print('x_min_y_min', x_min_y_min)
+        print('x_max_y_max', x_max_y_max)
+
+        g_id_bbox = self.__compute_g_id_bbox(
+            x_min_y_min,
+            x_max_y_max,
+            x_mesh_size,
+            y_mesh_size,
+            x_grid_origin,
+            y_grid_origin,
+            grid_precision
+        )
+
+        print('g_id_bbox', g_id_bbox)
 
         return x_mesh_size, y_mesh_size, x_nb_mesh, y_nb_mesh, g_id_bbox
 
@@ -422,21 +469,46 @@ if __name__ == "__main__":
     #     "grid_precision": 2
     # }
     #          )
+    # print(g.x_nb_mesh, g.y_nb_mesh)
     # g.draw(graticule=True, include_grid_bbox=True)
 
 
+
+    # # NOT good on x_nb_mesh, y_nb_mesh
+    # g = Grid(
+    #     **{
+    #         "grid_bbox": (-10, -10, 10, 10),
+    #         "x_nb_mesh": 3,
+    #         "y_nb_mesh": 3,
+    #         "x_grid_origin": 0,
+    #         "y_grid_origin": 0,
+    #         "grid_precision": 2
+    #     }
+    # )
+    # print(g.grid_g_id_bbox)
+    # print(g.x_nb_mesh, g.y_nb_mesh)
+    # print(g.x_mesh_size, g.y_mesh_size)
+    # g.draw(graticule=True, include_grid_bbox=True)
+
+
+
+
+    # NOT good 2 on x_nb_mesh, y_nb_mesh
     g = Grid(
         **{
             "grid_bbox": (-10, -10, 10, 10),
-            "x_nb_mesh": 3,
-            "y_nb_mesh": 3,
+            "x_mesh_size": 6.67,
+            "y_mesh_size": 6.67,
             "x_grid_origin": 0,
             "y_grid_origin": 0,
             "grid_precision": 2
         }
     )
+    print(g.grid_g_id_bbox)
     print(g.x_nb_mesh, g.y_nb_mesh)
+    print(g.x_mesh_size, g.y_mesh_size)
     g.draw(graticule=True, include_grid_bbox=True)
+
 
 
 
