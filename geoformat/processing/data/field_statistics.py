@@ -179,7 +179,7 @@ def field_statistics(geolayer, statistic_field, bessel_correction=True):
                     mean_value = sum(statistic_result[i]) / nb_value
                     mean_deviation = [(value - mean_value) ** 2 for value in statistic_result[i]]
 
-                    if bessel_correction:
+                    if bessel_correction and nb_value > 1:
                         result_value = sum(mean_deviation) / (nb_value - 1)
                     else:
                         result_value = sum(mean_deviation) / nb_value

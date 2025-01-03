@@ -3,6 +3,7 @@ from tests.utils.tests_utils import test_function
 from tests.data.geolayers import (
     geolayer_fr_dept_population,
     geolayer_btc_price_sample,
+    geolayer_attributes_only
 )
 
 field_statistics_parameters = {
@@ -179,6 +180,12 @@ field_statistics_parameters = {
         "statistic_field": [["USD_PRICE_CLOSE", "MEAN"]],
         "bessel_correction": True,
         "return_value": {"USD_PRICE_CLOSE": {'MEAN': 32779.41181818183}},
+    },
+    30: {
+        "geolayer": geolayer_attributes_only,
+        "statistic_field": [["field_real", "STD"]],
+        "bessel_correction": True,
+        "return_value": {"field_real": {'STD': 0}},
     }
 }
 
