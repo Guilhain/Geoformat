@@ -1,11 +1,11 @@
 class GraphNetwork:
-    def __init__(self, graph_object=None):
+    def __init__(self, graph_dict: dict=None):
         """
         Initialize the graph network.
 
         Parameters
         ----------
-        graph_object : dict, optional
+        graph_dict : dict, optional
             The graph object in the following format:
                 {
                     node_id_1: { node_id_2: cost, node_id_3: cost, ... },
@@ -15,8 +15,8 @@ class GraphNetwork:
             Default is None.
         """
         self._graph = {}
-        if graph_object is not None:
-            self.build_graph_from_dict(graph_object)
+        if graph_dict is not None:
+            self.build_graph_from_dict(graph_dict)
 
     def add_node(self, node_id, links=None):
         """
