@@ -18,7 +18,7 @@ class GraphNetwork:
         if graph_dict is not None:
             self.build_graph_from_dict(graph_dict)
 
-    def add_node(self, node_id, links=None):
+    def add_node(self, node_id):
         """
         Add a node to the graph.
 
@@ -26,13 +26,58 @@ class GraphNetwork:
         ----------
         node_id : any hashable type
             The node identifier.
-        links : dict, optional
-            The links for the node (not used in this method).
+
+        Raises
+        ------
+        ValueError
+            If the node already exists.
         """
         if node_id not in self._graph:
             self._graph[node_id] = {}
         else:
             raise ValueError(f"Node {node_id} already exists.")
+
+    def _create_node_if_not_exists(self, node_id, create_node_if_not_exists: bool):
+        """
+        Ensure that a node exists in the graph. If it does not exist, create it if allowed.
+
+        Parameters
+        ----------
+        node_id : any hashable type
+            The identifier of the node to check.
+        create_node_if_not_exists : bool
+            If True, create the node if it does not exist; otherwise, raise a ValueError.
+
+        Raises
+        ------
+        ValueError
+            If the node does not exist and create_node_if_not_exists is False.
+        """
+        if node_id not in self._graph:
+            if create_node_if_not_exists:
+                self.add_node(node_id)
+            else:
+                raise ValueError(f"Node {node_id} does not exist.")
+
+    def add_link(self, node_id, linked_node_id, link_cost, create_node_if_not_exists=False):
+        """
+        Add a link (edge) from node_id to linked_node_id with the specified link_cost.
+
+        Parameters
+        ----------
+        node_id : any hashable type
+            The starting node identifier.
+        linked_node_id : any hashable type
+            The destination node identifier.
+        link_cost : numeric
+            The cost associated with the link.
+        create_node_if_not_exists : bool, optional
+            If True, create the nodes if they do not already exist;
+            if False, raise a ValueError if a node is missing.
+        """
+        self._create_node_if_not_exists(node_id=node_id, create_node_if_not_exists=create_node_if_not_exists)
+        self._create_node_if_not_exists(node_id=linked_node_id, create_node_if_not_exists=create_node_if_not_exists)
+        self._graph[node_id][linked_node_id] = link_cost
 
     def add_links(self, node_id, links, create_node_if_not_exists=False):
         """
@@ -48,18 +93,13 @@ class GraphNetwork:
             If True, create the node (and its linked nodes) if they do not exist.
             If False, raise an error if the node does not exist.
         """
-        if node_id not in self._graph:
-            if create_node_if_not_exists:
-                self.add_node(node_id)
-            else:
-                raise ValueError(f"Node {node_id} does not exist.")
         for link_node_id, cost in links.items():
-            if link_node_id not in self._graph:
-                if create_node_if_not_exists:
-                    self.add_node(link_node_id)
-                else:
-                    raise ValueError(f"Node {link_node_id} does not exist.")
-            self._graph[node_id][link_node_id] = cost
+            self.add_link(
+                node_id=node_id,
+                linked_node_id=link_node_id,
+                link_cost=cost,
+                create_node_if_not_exists=create_node_if_not_exists
+            )
 
     def get_links_from_node(self, node_id):
         """
@@ -260,6 +300,32 @@ class GraphNetwork:
         path_list = list(self._get_min_path(table, node_start, node_end, multi_path))
         return current_cost, path_list
 
+    def export_to_mermaid(self, orientation="TD", directed=True) -> str:
+        """
+        Export the GraphNetwork to Mermaid format.
+
+        Parameters
+        ----------
+        orientation : str, optional
+            The layout orientation of the Mermaid diagram (e.g., "TD" for top-down, "LR" for left-right). Default is "TD".
+        directed : bool, optional
+            If True, use directed arrows (-->), otherwise use undirected links (---). Default is True.
+
+        Returns
+        -------
+        str
+            A string representing the graph in Mermaid format.
+        """
+        lines = [f"graph {orientation}"]
+        for origin, links in self._graph.items():
+            for destination, cost in links.items():
+                if directed:
+                    lines.append(f"    {origin} -->|{cost}| {destination}")
+                else:
+                    # To avoid duplicate undirected edges, we print an edge only once.
+                    if str(origin) <= str(destination):
+                        lines.append(f"    {origin} ---|{cost}| {destination}")
+        return "\n".join(lines)
 
 # Example usage
 if __name__ == "__main__":
