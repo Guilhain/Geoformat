@@ -320,6 +320,8 @@ from geoformat.processing.data.union import (
 
 from geoformat.processing.data.field_statistics import field_statistics
 
+from geoformat.processing.graph.dijkstra import GraphNetwork
+
 from geoformat._version import __version__
 
 # from test_all import test_all
@@ -448,5 +450,7 @@ __all__ = (
         # processing.data.fields_statistics
         [field_statistics] +
         # processing.data.union
-        [union_metadata, union_geolayer]
+        [union_metadata, union_geolayer],
+        # processing.graph.dijkstra
+        [GraphNetwork]
 )
