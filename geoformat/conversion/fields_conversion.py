@@ -2,6 +2,7 @@ import copy
 import datetime
 import sys
 
+from geoformat.conversion.feature_conversion import is_hashable
 from geoformat.conf.error_messages import python_inferior_to_3_7_forbidden
 from geoformat.conf.fields_variable import (
     geoformat_field_type_to_python_type,
@@ -157,7 +158,7 @@ def recast_field_value(
             )
         else:
             # we cannot retype a None value
-            if field_value not in none_value_pattern:
+            if is_hashable(field_value) and field_value not in none_value_pattern:
                 # recast value
                 if field_value_type != python_type:
                     # recast bytes
@@ -368,7 +369,7 @@ def recast_field(
                     if in_list is False:
                         feature_field_name_value = str(feature_field_name_value)
                 else:
-                    if feature_field_name_value in none_value_pattern:
+                    if is_hashable(feature_field_name_value) and feature_field_name_value in none_value_pattern:
                         feature_field_name_value = None
                     else:
                         # if result must be in list

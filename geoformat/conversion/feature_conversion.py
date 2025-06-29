@@ -16,6 +16,28 @@ from geoformat.geoprocessing.connectors.predicates import bbox_intersects_bbox
 from geoformat.geoprocessing.geoparameters.bbox import bbox_union
 
 
+def is_hashable(value):
+    """
+    Check if a value is hashable.
+
+    A value is considered hashable if it can be used as a key in a dictionary
+    or added to a set. This function attempts to create a set with the value
+    and returns False if a TypeError is raised, indicating the value is not hashable.
+
+    Parameters:
+    value (any): The value to check for hashability.
+
+    Returns:
+    bool: True if the value is hashable, False otherwise.
+    """
+    try:
+        # Attempt to create a set with the value
+        {value}
+    except TypeError:
+        return False
+    return True
+
+
 def feature_serialize(feature):
     """
     Serialize feature.
@@ -335,7 +357,7 @@ def features_fields_type_scan(
             bool_type = None
             float_value = None
             # check if value is None
-            if value in none_value_pattern:
+            if is_hashable(value) and value in none_value_pattern:
                 field_dict["none_value"] = True
                 if value is not None:
                     field_dict["field_recast"] = True
