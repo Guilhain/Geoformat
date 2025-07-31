@@ -3,16 +3,16 @@ import pytest
 from geoformat.processing.graph.dijkstra import GraphNetwork
 
 from tests.geoformat.processing.graph.graph import (
-sample_graph_dict,
-empty_graph_dict,
-one_node_graph_dict,
-negative_weight_graph_dict,
-cycle_graph_dict,
-disconnected_nodes_graph_dict,
-zero_weight_graph_dict,
-complete_graph_dict,
-no_edges_graph_dict,
-bidirectional_graph_dict,
+    sample_graph_dict,
+    empty_graph_dict,
+    one_node_graph_dict,
+    negative_weight_graph_dict,
+    cycle_graph_dict,
+    disconnected_nodes_graph_dict,
+    zero_weight_graph_dict,
+    complete_graph_dict,
+    no_edges_graph_dict,
+    bidirectional_graph_dict,
 )
 
 # 1. Test add_node
@@ -70,7 +70,7 @@ def test_get_link_cost(graph_dict, link, expected_cost):
     assert g.get_link_cost(link) == expected_cost
 
 
-# 6. Test build_graph_with_dict
+# 6. Test build_graph_from_dict
 @pytest.mark.parametrize("graph_dict", [
     ({'A': {'B': 1}, 'B': {'A': 1}}),
     ({'X': {'Y': 10}, 'Y': {'X': 10}}),
@@ -189,5 +189,71 @@ def test_internal_write_result_in_table(updates, expected_result):
 def test_internal_get_min_path(table, start, end, multi_path, expected_paths):
     g = GraphNetwork()
     paths = list(g._get_min_path(table, start, end, multi_path))
-    # To avoid order's differences we sorted paths
+    # To avoid differences in order, we sort the lists before comparing.
     assert sorted(paths) == sorted(expected_paths)
+
+
+# 11. Tests for the _create_node_if_not_exists method
+@pytest.mark.parametrize("node_id", ['X', 'Y', 42])
+def test_create_node_if_not_exists_creates(node_id):
+    """
+    Test that _create_node_if_not_exists creates the node when it does not exist and auto-creation is allowed.
+    """
+    g = GraphNetwork()
+    # Node should not exist initially
+    assert node_id not in g._graph
+    g._create_node_if_not_exists(node_id, create_node_if_not_exists=True)
+    assert node_id in g._graph
+
+
+def test_create_node_if_not_exists_raises_error():
+    """
+    Test that _create_node_if_not_exists raises a ValueError if the node does not exist and auto-creation is disabled.
+    """
+    g = GraphNetwork()
+    with pytest.raises(ValueError):
+        g._create_node_if_not_exists('Z', create_node_if_not_exists=False)
+
+
+def test_create_node_if_not_exists_existing_node():
+    """
+    Test that _create_node_if_not_exists does nothing (and does not raise an error) if the node already exists.
+    """
+    g = GraphNetwork()
+    g.add_node('W')
+    g._create_node_if_not_exists('W', create_node_if_not_exists=False)
+    assert 'W' in g._graph
+
+
+# 12. Tests for the add_link method
+def test_add_link_auto_create_nodes():
+    """
+    Test that add_link successfully adds a link and auto-creates both nodes if they do not exist.
+    """
+    g = GraphNetwork()
+    g.add_link('A', 'B', 7, create_node_if_not_exists=True)
+    assert 'A' in g._graph
+    assert 'B' in g._graph
+    assert g._graph['A']['B'] == 7
+
+
+def test_add_link_without_auto_creation_raises_error():
+    """
+    Test that add_link raises a ValueError when a node does not exist and auto-creation is disabled.
+    """
+    g = GraphNetwork()
+    g.add_node('A')
+    with pytest.raises(ValueError):
+        g.add_link('A', 'B', 10, create_node_if_not_exists=False)
+
+
+def test_add_link_overwrite_existing_link():
+    """
+    Test that add_link can overwrite an existing link with a new cost.
+    """
+    g = GraphNetwork()
+    g.add_link('A', 'B', 5, create_node_if_not_exists=True)
+    assert g._graph['A']['B'] == 5
+    # Overwrite the link from A to B with a new cost.
+    g.add_link('A', 'B', 8, create_node_if_not_exists=False)
+    assert g._graph['A']['B'] == 8
