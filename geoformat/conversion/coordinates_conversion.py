@@ -1,6 +1,7 @@
 import copy
 from typing import Union, List, Any
 
+from geoformat.conf.format_data import value_to_iterable_value
 from geoformat.geoprocessing.connectors.operations import (
     coordinates_to_point
 )
@@ -21,6 +22,7 @@ def format_coordinates(
         format_to_type=list,
         precision=None,
         delete_duplicate_following_coordinates=False,
+        delete_vertex_list=None,
         in_crs=None,
         out_crs=None,
         translate=None,
@@ -36,6 +38,7 @@ def format_coordinates(
     :param format_to_type:  storage data type (list (by default) or tuple)
     :param precision: desired number of decimal for coordinates
     :param delete_duplicate_following_coordinates: option to delete similar coordinates that follow each other
+    :param delete_vertex_list: set of vertex - delete vertex if exists in coordinates
     :param in_crs: input coordinates EPSG.
     :param out_crs: output coordinates EPSG wanted.
     :param out_crs: output coordinates EPSG wanted.
@@ -83,6 +86,7 @@ def format_coordinates(
                         format_to_type=format_to_type,
                         precision=precision,
                         delete_duplicate_following_coordinates=delete_duplicate_following_coordinates,
+                        delete_vertex_list=delete_vertex_list,
                         in_crs=in_crs,
                         out_crs=out_crs,
                         translate=translate,
@@ -100,9 +104,9 @@ def format_coordinates(
             # in step before if we reformat precision we can create duplicate coordinates then if
             # delete_duplicate_following_coordinates is True we have to make a second scan of coordinates
             # if we are at level of part of geometry (list that contains coordinates in it)
-            if delete_duplicate_following_coordinates is True and isinstance(output_coordinates_list_tuple[0],
-                                                                             (list, tuple)) and isinstance(
-                    output_coordinates_list_tuple[0][0], (int, float)):
+            if (delete_duplicate_following_coordinates is True or delete_vertex_list is not None) \
+                    and isinstance(output_coordinates_list_tuple[0], (list, tuple)) \
+                    and isinstance(output_coordinates_list_tuple[0][0], (int, float)):
                 # scan list of coordinates or list of list of coordinates (don't scan coordinate list)
                 # if coordinates
                 retype_to_tuple = False
@@ -112,20 +116,31 @@ def format_coordinates(
                     output_coordinates_list_tuple = list(output_coordinates_list_tuple)
 
                 # try to find duplicate coordinates index
-                duplicate_coordinates_idx_list = []
+                coordinates_to_delete_idx_list = []
                 for idx_inside_coord, inside_coordinates in enumerate(output_coordinates_list_tuple):
+                    delete_coordinate = False # init delete vertex variable
                     if idx_inside_coord == 0:
-                        duplicate_coordinates_idx_list = []
+                        coordinates_to_delete_idx_list = []
                     else:
-                        # if coordinates are same that previous index of coordinates is save in
-                        # duplicate_coordinates_idx_list (we delete this coordinates after the loop)
-                        if previous_coordinates == inside_coordinates:
-                            duplicate_coordinates_idx_list.append(idx_inside_coord)
+                        if delete_duplicate_following_coordinates is True:
+                            # if coordinates are same that previous index of coordinates is save in
+                            # duplicate_coordinates_idx_list (we delete this coordinates after the loop)
+                            if previous_coordinates == inside_coordinates:
+                                delete_coordinate = True
+
+                    # delete coordinates if necessary
+                    if delete_vertex_list:
+                        if inside_coordinates in delete_vertex_list:
+                            delete_coordinate = True
+
+                        if delete_coordinate is True:
+                            coordinates_to_delete_idx_list.append(idx_inside_coord)
+
                     previous_coordinates = inside_coordinates
 
                 # delete duplicate
-                if duplicate_coordinates_idx_list:
-                    for idx in reversed(duplicate_coordinates_idx_list):
+                if coordinates_to_delete_idx_list:
+                    for idx in reversed(coordinates_to_delete_idx_list):
                         del output_coordinates_list_tuple[idx]
 
                 # retype to tuple if output_coordinates_list_tuple is originaly a tuple
