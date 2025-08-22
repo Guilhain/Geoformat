@@ -107,7 +107,7 @@ def format_coordinates(
             if (delete_duplicate_following_coordinates is True or delete_vertex_list is not None) \
                     and isinstance(output_coordinates_list_tuple[0], (list, tuple)) \
                     and isinstance(output_coordinates_list_tuple[0][0], (int, float)):
-                # scan list of coordinates or list of list of coordinates (don't scan coordinate list)
+                # scan list of coordinates or list of coordinates (don't scan coordinate list)
                 # if coordinates
                 retype_to_tuple = False
                 # transform tuple to list (because we need to edit coordinates)
@@ -128,13 +128,13 @@ def format_coordinates(
                             if previous_coordinates == inside_coordinates:
                                 delete_coordinate = True
 
-                    # delete coordinates if necessary
+                    # delete coordinates if wanted
                     if delete_vertex_list:
                         if inside_coordinates in delete_vertex_list:
                             delete_coordinate = True
 
-                        if delete_coordinate is True:
-                            coordinates_to_delete_idx_list.append(idx_inside_coord)
+                    if delete_coordinate is True:
+                        coordinates_to_delete_idx_list.append(idx_inside_coord)
 
                     previous_coordinates = inside_coordinates
 
