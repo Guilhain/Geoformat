@@ -2740,4 +2740,5 @@ list of maintained drivers :
 
 ```bash
 python -m build
+twine upload dist/*
 ```
