@@ -38,7 +38,7 @@ def format_coordinates(
     :param format_to_type:  storage data type (list (by default) or tuple)
     :param precision: desired number of decimal for coordinates
     :param delete_duplicate_following_coordinates: option to delete similar coordinates that follow each other
-    :param delete_vertex_list: set of vertex - delete vertex if exists in coordinates
+    :param delete_vertex_list: delete vertex if exists in coordinates - list of vertex
     :param in_crs: input coordinates EPSG.
     :param out_crs: output coordinates EPSG wanted.
     :param out_crs: output coordinates EPSG wanted.
@@ -46,6 +46,11 @@ def format_coordinates(
         to -1 on x and +1 on y.
     :return: formatted coordinates
     """
+
+    # format delete_vertex_list
+    if delete_vertex_list is not None:
+        if isinstance(delete_vertex_list[0], tuple):
+            delete_vertex_list = format_coordinates(coordinates_list_tuple=delete_vertex_list, format_to_type=list)
     if import_pyproj_success is True:
         # TODO add delete duplicated part
         if coordinates_list_tuple:
@@ -100,13 +105,18 @@ def format_coordinates(
             if point_list is True:
                 output_coordinates_list_tuple = output_coordinates_list_tuple[0]
 
-            # DELETE DUPLICATE FOLLOWING COORDINATES
+            # DELETE COORDINATES OR DUPLICATE FOLLOWING COORDINATES
             # in step before if we reformat precision we can create duplicate coordinates then if
             # delete_duplicate_following_coordinates is True we have to make a second scan of coordinates
             # if we are at level of part of geometry (list that contains coordinates in it)
-            if (delete_duplicate_following_coordinates is True or delete_vertex_list is not None) \
-                    and isinstance(output_coordinates_list_tuple[0], (list, tuple)) \
-                    and isinstance(output_coordinates_list_tuple[0][0], (int, float)):
+            if (
+                    (delete_duplicate_following_coordinates is True or delete_vertex_list is not None)
+                    and isinstance(output_coordinates_list_tuple, (list, tuple))
+                    and len(output_coordinates_list_tuple) > 0
+                    and isinstance(output_coordinates_list_tuple[0], (list, tuple))
+                    and len(output_coordinates_list_tuple[0]) > 0
+                    and isinstance(output_coordinates_list_tuple[0][0], (int, float))
+            ):
                 # scan list of coordinates or list of coordinates (don't scan coordinate list)
                 # if coordinates
                 retype_to_tuple = False
