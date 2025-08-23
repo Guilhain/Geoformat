@@ -2735,3 +2735,9 @@ list of maintained drivers :
     * [OGR GDAL driver](#ogr-gdal-driver)
   * [Table of contents](#table-of-contents)
 <!-- TOC -->
+
+## Publish new Geoformat version on pypi
+
+```bash
+python -m build
+```
