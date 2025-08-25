@@ -313,6 +313,7 @@ def features_fields_type_scan(
         # init variable
         values_in_list = False
         values_out_list = False
+        value_is_dict = False
 
         if isinstance(field_value, (list, tuple, set)):
             value_origin_in_list = True
@@ -326,7 +327,12 @@ def features_fields_type_scan(
         else:
             value_origin_in_list = False
             values_out_list = True
+            if isinstance(field_value, dict):
+                field_value = str(field_value)
+                field_dict["field_recast"] = True
+                value_is_dict = True
             values_list = [field_value]
+
 
         # loop on each value_to_force in list
         for value in values_list:
@@ -345,7 +351,10 @@ def features_fields_type_scan(
                 field_dict["not_none_value"] = True
                 # determine value_to_force type
                 value_type = type(value)
-                field_dict['native_type'].update({value_type})
+                if value_is_dict is True:
+                    field_dict['native_type'].update({dict})
+                else:
+                    field_dict['native_type'].update({value_type})
                 test_hexadecimal = True
                 # if try to force activate
                 if field_try_to_force_type is True:
