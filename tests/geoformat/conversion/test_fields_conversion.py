@@ -1,4 +1,6 @@
 import datetime
+
+import geoformat
 from tests.utils.tests_utils import test_function
 
 from tests.data.geolayers import (
@@ -5558,3 +5560,6 @@ def test_all():
 
     # recast_fields
     print(test_function(recast_field, recast_field_parameters))
+
+if __name__ == "__main__":
+    test_all()
