@@ -5548,6 +5548,17 @@ recast_field_parameters = {
             },
         },
     },
+    # geolayer with dict field geo_point_2d that will be recast to string in return value
+    82: {
+        "geolayer_to_recast": {'metadata': {'name': 'test dict in attributes', 'fields': {'geo_point_2d': {'type': 'String', 'width': 51, 'index': 0}}, 'geometry_ref': {'type': {'Point'}, 'extent': (2.707501508036862, 48.7570097126713, 2.707501508036862, 48.7570097126713)}}, 'features': {0: {'attributes': {'geo_point_2d': {'lon': 2.707501508036862, 'lat': 48.7570097126713}}, 'geometry': {'type': 'Point', 'coordinates': [2.707501508036862, 48.7570097126713], 'bbox': (2.707501508036862, 48.7570097126713, 2.707501508036862, 48.7570097126713)}}}},
+        "field_name_to_recast": "geo_point_2d",
+        "recast_to_geoformat_type": "String",
+        "rename_to": None,
+        "resize_width": 51,
+        "resize_precision": None,
+        "reindex": None,
+        "return_value": {'metadata': {'name': 'test dict in attributes', 'fields': {'geo_point_2d': {'type': 'String', 'width': 51, 'index': 0}}, 'geometry_ref': {'type': {'Point'}, 'extent': (2.707501508036862, 48.7570097126713, 2.707501508036862, 48.7570097126713)}}, 'features': {0: {'attributes': {'geo_point_2d': "{'lon': 2.707501508036862, 'lat': 48.7570097126713}"}, 'geometry': {'type': 'Point', 'coordinates': [2.707501508036862, 48.7570097126713], 'bbox': (2.707501508036862, 48.7570097126713, 2.707501508036862, 48.7570097126713)}}}}
+    },
 }
 
 

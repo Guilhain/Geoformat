@@ -42,6 +42,7 @@ from tests.data.features import (
     feature_geometry_only_polygon,
     feature_geometry_only_collection,
     feature_geometry_only_collection_with_empty_geometries,
+    wrong_feature_with_dict
 )
 from tests.data.geolayers import (
     geolayer_attributes_only,
@@ -4285,6 +4286,21 @@ features_fields_type_scan_parameters = {
                 "field_delete": False,
             },
         },
+    },
+    70: {
+        "geolayer_or_feature_list": [wrong_feature_with_dict],
+        "field_name_filter": None,
+        "try_to_force_type": False,
+        "fields_index": True,
+        "return_value": {'geo_point_2d': {'values_in_list': False, 'values_out_list': True, 'field_list': False, 'field_type': str, 'field_width_str': 51, 'field_width_list': None, 'field_precision': 0, 'none_value': False, 'not_none_value': True, 'field_index': 0, 'field_recast': True, 'native_type': {dict}, 'force_type': False, 'str_is_always_hexadecimal': False, 'field_width_float': 0, 'width_before_comma': 0, 'width_after_comma': 0, 'field_delete': False}},
+        },
+    71: {
+        "geolayer_or_feature_list": [wrong_feature_with_dict],
+        "field_name_filter": None,
+        "try_to_force_type": True,
+        "fields_index": True,
+        "return_value": {'geo_point_2d': {'values_in_list': False, 'values_out_list': True, 'field_list': False, 'field_type': str, 'field_width_str': 51, 'field_width_list': None, 'field_precision': 0, 'none_value': False, 'not_none_value': True, 'field_index': 0, 'field_recast': True, 'native_type': {
+            dict}, 'force_type': True, 'str_is_always_hexadecimal': False, 'field_width_float': 0, 'width_before_comma': 0, 'width_after_comma': 0, 'field_delete': False}},
     },
 }
 
