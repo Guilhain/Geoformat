@@ -1349,6 +1349,10 @@ feature_honshu = {
 }
 
 
+wrong_feature_with_dict = {
+    "attributes": {'geo_point_2d': {'lon': 2.707501508036862, 'lat': 48.7570097126713}},
+    "geometry": {"type": "Point", "coordinates": [2.707501508036862, 48.7570097126713]}
+}
 
 # FEATURES LIST
 feature_list_attribute_only = [feature_attributes_only]
