@@ -362,11 +362,12 @@ def recast_field(
             if field_name_to_recast in feature['attributes']:
                 feature_field_name_value = feature['attributes'][field_name_to_recast]
                 feature_field_name_type = type(feature_field_name_value)
-
                 if feature_field_name_type == list:
                     # if value in list and output is not in list we have to recast value in str
                     if in_list is False:
                         feature_field_name_value = str(feature_field_name_value)
+                elif feature_field_name_type == dict:
+                    feature_field_name_value =  str(feature_field_name_value)
                 else:
                     if feature_field_name_value in none_value_pattern:
                         feature_field_name_value = None
