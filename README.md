@@ -2742,3 +2742,9 @@ list of maintained drivers :
 python -m build
 twine upload dist/*
 ```
+
+## Install GDAL
+
+```bash
+pip install gdal[numpy]=="$(gdal-config --version).*"
+```
