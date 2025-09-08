@@ -22,6 +22,11 @@ from tests.data.coordinates import (
     multilinestring_coordinates_3d,
     multipolygon_coordinates_3d,
     polygon_triangle_with_holes_coordinates,
+    square_polygon_coordinates,
+    square_polygon_with_collinear_and_duplicate_vertex_coordinates,
+    square_polygon_with_sucessive_collinear_vertex_coordinates,
+    square_polygon_with_collinear_and_no_duplicate_vertex_coordinates,
+    square_polygon_with_collinear_vertex_coordinates,
 )
 from tests.utils.tests_utils import test_function
 
@@ -377,6 +382,33 @@ format_coordinates_parameters = {
         "return_value": (((2.3318980606376245, 48.817010929655545), (2.2551442384175053, 48.83480954938315), (2.2317363597468605, 48.8690685816238)), ((2.5922736733656317, 48.807437551966245), (2.613651742567929, 48.76102540674434)))
 
     },
+    32: {
+        "coordinates_list_tuple": square_polygon_with_collinear_vertex_coordinates,
+        "delete_collinear_vertex": True,
+        "return_value": square_polygon_coordinates,
+    },
+    33: {
+        "coordinates_list_tuple": square_polygon_with_collinear_and_duplicate_vertex_coordinates,
+        "delete_duplicate_following_coordinates": True,
+        "delete_collinear_vertex": False,
+        "return_value": square_polygon_with_collinear_and_no_duplicate_vertex_coordinates,
+    },
+    34: {
+        "coordinates_list_tuple": square_polygon_with_collinear_and_duplicate_vertex_coordinates,
+        "delete_duplicate_following_coordinates": False,
+        "delete_collinear_vertex": True,
+        "return_value": square_polygon_coordinates,
+    },
+    35: {
+        "coordinates_list_tuple": square_polygon_with_collinear_and_duplicate_vertex_coordinates,
+        "delete_collinear_vertex": True,
+        "return_value": square_polygon_coordinates,
+    },
+    36: {
+        "coordinates_list_tuple": square_polygon_with_sucessive_collinear_vertex_coordinates,
+        "delete_collinear_vertex": True,
+        "return_value": square_polygon_coordinates,
+    }
 }
 
 coordinates_to_2d_coordinates_parameters = {
@@ -464,7 +496,7 @@ force_rhr_polygon_coordinates_parameters = {
         "coordinates": [
             [[[3.78, 9.28], [-130.91, 1.52], [35.12, 72.234], [3.78, 9.28]]],
             [[[23.18, -34.29], [-1.31, -4.61], [3.41, 77.91], [23.18, -34.29]]],
-        ],
+        ],  # not a ring coordinates, it's a list of ring coordinates
         "return_value": [
             [[[3.78, 9.28], [-130.91, 1.52], [35.12, 72.234], [3.78, 9.28]]],
             [[[23.18, -34.29], [-1.31, -4.61], [3.41, 77.91], [23.18, -34.29]]]
