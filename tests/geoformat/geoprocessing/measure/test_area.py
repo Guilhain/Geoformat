@@ -46,6 +46,11 @@ shoelace_formula_parameters = {
         "absolute_value": False,
         "return_value": 3.
     },
+    8: {
+        "ring_coordinates":[[[3.78, 9.28], [-130.91, 1.52], [35.12, 72.234], [3.78, 9.28]]],
+        "absolute_value": False,
+        "return_value": 3.
+    },
 }
 
 
@@ -54,7 +59,7 @@ triangle_area_parameters = {
         "vertex_a": (0, 1),
         "vertex_b": (1, 0),
         "vertex_c": (0, 0),
-        "return_value": 0.5000000000000001
+        "return_value": 0.5
     },
     1: {
         "vertex_a": [1, 3.5],
@@ -66,7 +71,7 @@ triangle_area_parameters = {
         "vertex_a": [4, 0.5],
         "vertex_b": [5, 4.5],
         "vertex_c": [1.5, 5],
-        "return_value": 7.250000000000002
+        "return_value": 7.25
     },
 }
 
@@ -79,4 +84,6 @@ def test_all():
 
 
 if __name__ == '__main__':
+    import geoformat
+    geoformat.draw_geometry(geometry={"type": "Polygon", "coordinates": [[[3.78, 9.28], [-130.91, 1.52], [35.12, 72.234], [3.78, 9.28]]]})
     test_all()
