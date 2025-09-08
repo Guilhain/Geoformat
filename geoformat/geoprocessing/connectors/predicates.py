@@ -214,29 +214,40 @@ def segment_intersects_bbox(segment, bbox):
         return False
 
 
-def bbox_intersects_bbox(bbox_a, bbox_b):
+def bbox_intersects_bbox(
+    bbox_a: Tuple[float, float, float, float], bbox_b: Tuple[float, float, float, float]
+) -> bool:
     """
-    This function return a Truth Value Testing (True False) that qualifies the rectangle intersection
+    Determines if two bounding boxes (bbox) intersect.
 
+    This function evaluates whether two rectangular bounding boxes overlap by comparing their minimum and maximum X and Y coordinates.
+    The intersection logic is based on the principle that for two rectangles to intersect, one rectangle's maximum X coordinate must
+    be greater than or equal to the other's minimum X coordinate, and similarly for the Y coordinates. This method is effective for
+    axis-aligned bounding boxes.
 
-    True : bbox intersects
-    False : bbox doesn't intersects
+    The algorithm is inspired by discussions on Stack Overflow and archived web sources.
 
-    The algorithm is inspired from : http://stackoverflow.com/questions/13390333/two-rectangles-intersection
-                                    IA  : https://web.archive.org/web/*/http://stackoverflow.com/questions/13390333/two-rectangles-intersection
+    Args:
+        bbox_a (Tuple[float, float, float, float]): The first bounding box, specified as a tuple of (min_x, min_y, max_x, max_y).
+        bbox_b (Tuple[float, float, float, float]): The second bounding box, specified as a tuple of (min_x, min_y, max_x, max_y).
 
-        Input :
-            bbox_a : first boundary box
-            bbox_b : second boundary box
+    Returns:
+        bool: True if the bounding boxes intersect, False otherwise.
 
-        Output :
-            result (boolean) : True or False
-
+    References:
+        - Stack Overflow discussion: http://stackoverflow.com/questions/13390333/two-rectangles-intersection
+        - Internet Archive snapshot: https://web.archive.org/web/*/http://stackoverflow.com/questions/13390333/two-rectangles-intersection
     """
     (x_min_a, y_min_a, x_max_a, y_max_a) = bbox_a
     (x_min_b, y_min_b, x_max_b, y_max_b) = bbox_b
 
-    return x_min_a <= x_max_b and x_max_a >= x_min_b and y_min_a <= y_max_b and y_max_a >= y_min_b
+    return (
+        x_min_a <= x_max_b
+        and x_max_a >= x_min_b
+        and y_min_a <= y_max_b
+        and y_max_a >= y_min_b
+    )
+
 
 
 def ccw_or_cw_segments(segment_a, segment_b):
