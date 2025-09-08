@@ -67,14 +67,14 @@ clause_where_parameters = {
         "field_name": "USD_PRICE_CLOSE",
         "predicate": "IS",
         "values": None,
-        "return_value": [22]
+        "return_value": [22, 23]
     },
     8: {
         "geolayer": geolayer_btc_price_sample,
         "field_name": "USD_PRICE_CLOSE",
         "predicate": "IS NOT",
         "values": None,
-        "return_value": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+        "return_value": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]
     },
     9: {
         "geolayer": geolayer_btc_price_sample,
@@ -116,7 +116,7 @@ clause_where_parameters = {
         "field_name": "DATE",
         "predicate": "<",
         "values":  datetime.date(2022, 5, 9),
-        "return_value": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+        "return_value": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     },
     15: {
         "geolayer": geolayer_btc_price_sample,
