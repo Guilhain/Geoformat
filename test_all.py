@@ -111,7 +111,6 @@ def test_all():
     test_area.test_all()
     test_distance.test_all()
     test_length.test_all()
-    test_area.test_all()
     test_length.test_all()
     test_line_merge.test_all()
     test_merge_geometries.test_all()
