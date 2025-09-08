@@ -1,7 +1,7 @@
 import copy
 from typing import Union, List, Any
 
-from geoformat.conf.format_data import value_to_iterable_value
+from geoformat.geoprocessing.measure.area import triangle_area
 from geoformat.geoprocessing.connectors.operations import (
     coordinates_to_point
 )
@@ -23,6 +23,7 @@ def format_coordinates(
         precision=None,
         delete_duplicate_following_coordinates=False,
         delete_vertex_list=None,
+        delete_collinear_vertex=False,
         in_crs=None,
         out_crs=None,
         translate=None,
@@ -39,6 +40,7 @@ def format_coordinates(
     :param precision: desired number of decimal for coordinates
     :param delete_duplicate_following_coordinates: option to delete similar coordinates that follow each other
     :param delete_vertex_list: delete vertex if exists in coordinates - list of vertex
+    :param delete_collinear_vertex: delete collinear vertex in coordinates
     :param in_crs: input coordinates EPSG.
     :param out_crs: output coordinates EPSG wanted.
     :param out_crs: output coordinates EPSG wanted.
@@ -92,6 +94,7 @@ def format_coordinates(
                         precision=precision,
                         delete_duplicate_following_coordinates=delete_duplicate_following_coordinates,
                         delete_vertex_list=delete_vertex_list,
+                        delete_collinear_vertex=delete_collinear_vertex,
                         in_crs=in_crs,
                         out_crs=out_crs,
                         translate=translate,
@@ -110,13 +113,26 @@ def format_coordinates(
             # delete_duplicate_following_coordinates is True we have to make a second scan of coordinates
             # if we are at level of part of geometry (list that contains coordinates in it)
             if (
-                    (delete_duplicate_following_coordinates is True or delete_vertex_list is not None)
-                    and isinstance(output_coordinates_list_tuple, (list, tuple))
-                    and len(output_coordinates_list_tuple) > 0
-                    and isinstance(output_coordinates_list_tuple[0], (list, tuple))
-                    and len(output_coordinates_list_tuple[0]) > 0
-                    and isinstance(output_coordinates_list_tuple[0][0], (int, float))
+                    (
+                            delete_duplicate_following_coordinates is True
+                            or delete_collinear_vertex is True
+                            or (
+                                    delete_vertex_list is not None
+                                    and isinstance(output_coordinates_list_tuple, (list, tuple))
+                                    and len(output_coordinates_list_tuple) > 0
+                                    and isinstance(output_coordinates_list_tuple[0], (list, tuple))
+                                    and len(output_coordinates_list_tuple[0]) > 0
+                                    and isinstance(output_coordinates_list_tuple[0][0], (int, float))
+                            )
+                    )
             ):
+                if delete_collinear_vertex is True:
+                    # in this case we delete duplicate following coordinates first to avoid mix of duplicate and
+                    # collinear point at same time. So fist we delete duplicate then we found collinear and delete them
+                    output_coordinates_list_tuple = format_coordinates(
+                        coordinates_list_tuple=output_coordinates_list_tuple,
+                        delete_duplicate_following_coordinates=True,
+                    )
                 # scan list of coordinates or list of coordinates (don't scan coordinate list)
                 # if coordinates
                 retype_to_tuple = False
@@ -137,9 +153,14 @@ def format_coordinates(
                             # duplicate_coordinates_idx_list (we delete this coordinates after the loop)
                             if previous_coordinates == inside_coordinates:
                                 delete_coordinate = True
+                        if delete_collinear_vertex is True and delete_coordinate is False:
+                            if 0 < idx_inside_coord < len(output_coordinates_list_tuple) - 1:
+                                next_coordinates = output_coordinates_list_tuple[idx_inside_coord+1]
+                                if triangle_area(previous_coordinates, inside_coordinates, next_coordinates) == 0:
+                                    delete_coordinate = True
 
                     # delete coordinates if wanted
-                    if delete_vertex_list:
+                    if delete_vertex_list and delete_coordinate is False:
                         if inside_coordinates in delete_vertex_list:
                             delete_coordinate = True
 
@@ -148,12 +169,12 @@ def format_coordinates(
 
                     previous_coordinates = inside_coordinates
 
-                # delete duplicate
+                # delete vertex
                 if coordinates_to_delete_idx_list:
                     for idx in reversed(coordinates_to_delete_idx_list):
                         del output_coordinates_list_tuple[idx]
 
-                # retype to tuple if output_coordinates_list_tuple is originaly a tuple
+                # retype to tuple if output_coordinates_list_tuple is originally a tuple
                 if retype_to_tuple is True:
                     output_coordinates_list_tuple = tuple(output_coordinates_list_tuple)
         else:
@@ -271,7 +292,6 @@ def separate_coordinates_dimensions(
                 separated_dimensions[dim_index][index][0] = value
 
     return separated_dimensions
-
 
 def force_rhr_polygon_coordinates(coordinates):
     output_ring = [None] * len(coordinates)
