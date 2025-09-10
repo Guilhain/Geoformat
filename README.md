@@ -2736,11 +2736,19 @@ list of maintained drivers :
   * [Table of contents](#table-of-contents)
 <!-- TOC -->
 
+
+
 ## Publish new Geoformat version on pypi
 
 ```bash
 python -m build
 twine upload dist/*
+```
+
+##  Install dependencies 
+
+```bash
+pip install -e .
 ```
 
 ## Install GDAL
