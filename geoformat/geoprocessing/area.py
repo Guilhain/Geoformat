@@ -2,7 +2,7 @@ from geoformat.conversion.geometry_conversion import (
     geometry_to_geometry_collection,
     multi_geometry_to_single_geometry
 )
-from geoformat.geoprocessing.measure.area import shoelace_formula
+from geoformat.geoprocessing.measure.mesure_area import shoelace_formula
 
 
 def geometry_area(geometry):

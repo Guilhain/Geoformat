@@ -1,4 +1,4 @@
-from geoformat.geoprocessing.measure.area import triangle_area
+from geoformat.geoprocessing.measure.mesure_area import triangle_area
 
 # - récupère une liste de coordonnées(points) en mètres.
 # - récupère une tolérance (superficie minimale à afficher).
@@ -56,7 +56,7 @@ def _recompute_idx_point_with_low_area(_coordinate_list, _idx, _coordinates_idx_
 
 def visvalingam_whyatt(coordinate_list, tolerance):
     """
-    This function is a generalizatio algorithm.
+    This function is a generalization algorithm.
     It's take a coordinate's list and a tolerance value and return a simplified coordinate's list.
 
     doc :

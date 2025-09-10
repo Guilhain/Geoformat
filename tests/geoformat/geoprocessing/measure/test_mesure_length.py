@@ -1,4 +1,4 @@
-from geoformat.geoprocessing.measure.length import (
+from geoformat.geoprocessing.measure.mesure_length import (
     segment_length,
 )
 from tests.data.segments import (

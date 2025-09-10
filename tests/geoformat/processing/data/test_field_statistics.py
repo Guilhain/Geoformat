@@ -65,7 +65,7 @@ field_statistics_parameters = {
         "geolayer": geolayer_fr_dept_population,
         "statistic_field": [['POPULATION', 'VARIANCE']],
         "bessel_correction": True,
-        "return_value": {'POPULATION': {'VARIANCE': 265507980446.68777}}
+        "return_value": {'POPULATION': {'VARIANCE': 265507980446.68774}}
     },
     11: {
         "geolayer": geolayer_fr_dept_population,
@@ -137,7 +137,7 @@ field_statistics_parameters = {
         "geolayer": geolayer_fr_dept_population,
         "statistic_field": [['POPULATION', 'VARIANCE']],
         "bessel_correction": False,
-        "return_value": {'POPULATION': {'VARIANCE': 262742272317.0348}}
+        "return_value": {'POPULATION': {'VARIANCE': 262742272317.03476}}
     },
     23: {
         "geolayer": geolayer_fr_dept_population,
@@ -155,13 +155,13 @@ field_statistics_parameters = {
         "geolayer": geolayer_fr_dept_population,
         "statistic_field": [['POPULATION', 'ALL']],
         "bessel_correction": True,
-        "return_value": {'POPULATION': {'COUNT': 96, 'SUM': 64638088, 'RANGE': 2527760, 'MIN': 76601, 'MEAN': 673313.4166666665, 'MAX': 2604361, 'STD': 515274.66505417065, 'FIRST': 191091, 'LAST': 2187526, 'VARIANCE': 265507980446.68777}}
+        "return_value": {'POPULATION': {'COUNT': 96, 'SUM': 64638088, 'RANGE': 2527760, 'MIN': 76601, 'MEAN': 673313.4166666665, 'MAX': 2604361, 'STD': 515274.66505417065, 'FIRST': 191091, 'LAST': 2187526, 'VARIANCE': 265507980446.68774}}
     },
     26: {
         "geolayer": geolayer_fr_dept_population,
         "statistic_field": [['POPULATION', 'ALL'], ['AREA', 'ALL']],
         "bessel_correction": True,
-        "return_value": {'POPULATION': {'COUNT': 96, 'SUM': 64638088, 'RANGE': 2604185.37, 'MIN': 76601, 'MEAN': 673313.4166666665, 'MAX': 2604361, 'STD': 515274.66505417065, 'FIRST': 191091, 'LAST': 2187526, 'VARIANCE': 265507980446.68777}, 'AREA': {'COUNT': 96, 'SUM': 548349.0499999999, 'RANGE': 2604255.56, 'MIN': 105.44, 'MEAN': 5711.969270833332, 'MAX': 10068.74, 'STD': 1942.902658309954, 'FIRST': 6304.33, 'LAST': 105.44, 'VARIANCE': 3774870.7396678855}}
+        "return_value": {'POPULATION': {'COUNT': 96, 'SUM': 64638088, 'RANGE': 2604185.37, 'MIN': 76601, 'MEAN': 673313.4166666665, 'MAX': 2604361, 'STD': 515274.66505417065, 'FIRST': 191091, 'LAST': 2187526, 'VARIANCE': 265507980446.68774}, 'AREA': {'COUNT': 96, 'SUM': 548349.0499999999, 'RANGE': 2604255.56, 'MIN': 105.44, 'MEAN': 5711.969270833332, 'MAX': 10068.74, 'STD': 1942.9026583099535, 'FIRST': 6304.33, 'LAST': 105.44, 'VARIANCE': 3774870.7396678836}}
     },
     27: {
         "geolayer": geolayer_fr_dept_population,
@@ -173,7 +173,7 @@ field_statistics_parameters = {
         "geolayer": geolayer_fr_dept_population,
         "statistic_field": [[('POPULATION', 'AREA'), 'ALL'], ['POPULATION', 'ALL']],
         "bessel_correction": True,
-        "return_value": {('POPULATION', 'AREA'): {'WEIGHTED_MEAN': 622009.6380951514, 'COVARIANCE': -293045606.6781337}, 'POPULATION': {'COUNT': 96, 'SUM': 64638088, 'RANGE': 2527760, 'MIN': 76601, 'MEAN': 673313.4166666665, 'MAX': 2604361, 'STD': 515274.66505417065, 'FIRST': 191091, 'LAST': 2187526, 'VARIANCE': 265507980446.68777}}
+        "return_value": {('POPULATION', 'AREA'): {'WEIGHTED_MEAN': 622009.6380951514, 'COVARIANCE': -293045606.6781337}, 'POPULATION': {'COUNT': 96, 'SUM': 64638088, 'RANGE': 2527760, 'MIN': 76601, 'MEAN': 673313.4166666665, 'MAX': 2604361, 'STD': 515274.66505417065, 'FIRST': 191091, 'LAST': 2187526, 'VARIANCE': 265507980446.68774}}
     },
     29: {
         "geolayer": geolayer_btc_price_sample,

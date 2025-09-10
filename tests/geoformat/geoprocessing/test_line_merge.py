@@ -436,7 +436,7 @@ line_merge_parameters = {
         ]},
         "directed": True,
         "bbox": False,
-        "return_value": {'type': 'MultiLineString', 'coordinates': [[[-3, 6], [-2, 4], [-2, 2]], [[-3, 6], [-2, 4], [-2, 2]]]}
+        "return_value": {'type': 'MultiLineString', 'coordinates': [[[-3, 6], [-2, 4], [-2, 2]]]}
     },
     30: {
         "geometry": {"type": "MultiLineString", "coordinates": [

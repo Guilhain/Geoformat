@@ -156,3 +156,23 @@ polygon_triangle_with_holes_coordinates = [
     [[0.5, 0.1], [0.7, 0.5], [0.9, 0.1], [0.5, 0.1]],
     [[0.3, 0.5], [0.5, 0.9], [0.7, 0.5], [0.3, 0.5]]
 ]
+
+square_linestring = ...
+
+square_linestring_with_colinear_vertex_coordinates = ...
+
+square_polygon_coordinates = [[[0, 0], [0, 1], [1, 1], [1, 0], [0, 0]]]
+
+square_polygon_with_collinear_vertex_coordinates =  [[[0, 0], [0, 0.5], [0, 1], [0.5, 1], [1, 1], [1, 0.5], [1, 0], [0.5, 0], [0, 0]]]
+
+square_polygon_with_sucessive_collinear_vertex_coordinates =  [[[0, 0], [0, 0.5], [0, 0.75] ,[0, 1], [0.5, 1], [0.75, 1], [0.9, 1], [1, 1], [1, 0.5], [1, 0.25], [1, 0.1], [1, 0.05], [1, 0], [0.5, 0], [0.25, 0], [0, 0]]]
+
+square_polygon_with_collinear_and_duplicate_vertex_coordinates =  [[[0, 0], [0, 0.5], [0, 1], [0, 1], [0.5, 1], [1, 1], [1, 0.5], [1, 0.5], [1, 0], [0.5, 0], [0.5, 0], [0, 0], [0, 0]]]
+
+square_polygon_with_collinear_and_no_duplicate_vertex_coordinates =  [[[0, 0], [0, 0.5], [0, 1], [0.5, 1], [1, 1], [1, 0.5], [1, 0], [0.5, 0], [0, 0]]]
+
+triangle_polygon_coordinates = [[[0, 0], [0.5, 1], [1, 0], [0, 0]]]
+
+convex_polygon_coordinates = [[[0, 0], [-0.5, 0.75], [0.5, 1.5], [1.5, 0.75], [1, 0], [0, 0]]]
+
+concave_polygon_coordinates = [[[0, 0], [-0.5, 0.75], [0.5, 0.25], [1.5, 0.75], [1, 0], [0, 0]]]

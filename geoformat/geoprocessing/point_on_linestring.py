@@ -3,7 +3,7 @@ from geoformat.geoprocessing.geoparameters.lines import (
     point_at_distance_with_line_parameters,
     perpendicular_line_parameters_at_point
 )
-from geoformat.geoprocessing.measure.distance import (
+from geoformat.geoprocessing.measure.mesure_distance import (
     euclidean_distance
 )
 

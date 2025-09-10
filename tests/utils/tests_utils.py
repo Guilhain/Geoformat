@@ -115,11 +115,23 @@ def inspect_result_value(id_parameters, in_error, return_value, function_value):
         if isinstance(return_value, (list, tuple)) and isinstance(
             function_value, (list, tuple)
         ):
-            for i, i_return_value in enumerate(return_value):
-                i_function_value = function_value[i]
-                in_error = inspect_result_value(
-                    id_parameters, in_error, i_return_value, i_function_value
+            if len(return_value) == len(function_value):
+                for i, i_return_value in enumerate(return_value):
+                    i_function_value = function_value[i]
+                    in_error = inspect_result_value(
+                        id_parameters, in_error, i_return_value, i_function_value
+                    )
+
+            else:
+                in_error.append(
+                    (
+                        id_parameters,
+                        f"ERROR: return value must be {return_value}",
+                        f"ERROR: function return this {function_value}",
+                    )
                 )
+
+
         else:
             # test return class object
             if inspect.isclass(return_value):
@@ -164,12 +176,8 @@ def inspect_result_value(id_parameters, in_error, return_value, function_value):
                 in_error.append(
                     (
                         id_parameters,
-                        "ERROR: return value must be {return_value}".format(
-                            return_value=return_value
-                        ),
-                        "ERROR: function return this {result_value}".format(
-                            result_value=function_value
-                        ),
+                        f"ERROR: return value must be {return_value}",
+                        f"ERROR: function return this {function_value}",
                     )
                 )
 

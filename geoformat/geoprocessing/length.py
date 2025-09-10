@@ -6,7 +6,7 @@ from geoformat.geoprocessing.connectors.operations import (
     coordinates_to_segment
 )
 
-from geoformat.geoprocessing.measure.length import (
+from geoformat.geoprocessing.measure.mesure_length import (
     segment_length
 )
 

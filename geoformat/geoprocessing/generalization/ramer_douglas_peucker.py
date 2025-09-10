@@ -1,4 +1,4 @@
-from geoformat.geoprocessing.measure.distance import (
+from geoformat.geoprocessing.measure.mesure_distance import (
     euclidean_distance_point_vs_segment
 )
 
