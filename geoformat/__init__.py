@@ -214,16 +214,16 @@ from geoformat.geoprocessing.matrix.adjacency import (
     get_neighbor_i_feat
 )
 
-from geoformat.geoprocessing.measure.area import shoelace_formula, triangle_area
+from geoformat.geoprocessing.measure.mesure_area import shoelace_formula, triangle_area
 
-from geoformat.geoprocessing.measure.distance import (
+from geoformat.geoprocessing.measure.mesure_distance import (
     euclidean_distance,
     manhattan_distance,
     euclidean_distance_point_vs_segment,
     point_vs_segment_distance
 )
 
-from geoformat.geoprocessing.measure.length import segment_length
+from geoformat.geoprocessing.measure.mesure_length import segment_length
 
 from geoformat.geoprocessing.area import geometry_area
 

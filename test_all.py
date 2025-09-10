@@ -55,9 +55,9 @@ from tests.geoformat.geoprocessing.geoparameters import test_bbox
 from tests.geoformat.geoprocessing.geoparameters import test_boundaries
 from tests.geoformat.geoprocessing.geoparameters import test_lines
 from tests.geoformat.geoprocessing.matrix import test_adjacency
-from tests.geoformat.geoprocessing.measure import test_area
-from tests.geoformat.geoprocessing.measure import test_distance
-from tests.geoformat.geoprocessing.measure import test_length
+from tests.geoformat.geoprocessing.measure import test_mesure_area
+from tests.geoformat.geoprocessing.measure import test_mesure_distance
+from tests.geoformat.geoprocessing.measure import test_mesure_length
 from tests.geoformat.geoprocessing import test_area
 from tests.geoformat.geoprocessing import test_length
 from tests.geoformat.geoprocessing import test_line_merge
@@ -108,9 +108,10 @@ def test_all():
     test_boundaries.test_all()
     test_lines.test_all()
     test_adjacency.test_all()
+    test_mesure_area.test_all()
+    test_mesure_distance.test_all()
+    test_mesure_length.test_all()
     test_area.test_all()
-    test_distance.test_all()
-    test_length.test_all()
     test_length.test_all()
     test_line_merge.test_all()
     test_merge_geometries.test_all()

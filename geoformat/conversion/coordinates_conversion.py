@@ -1,7 +1,7 @@
 import copy
 from typing import Union, List, Any
 
-from geoformat.geoprocessing.measure.area import triangle_area
+from geoformat.geoprocessing.measure.mesure_area import triangle_area
 from geoformat.geoprocessing.connectors.operations import (
     coordinates_to_point
 )

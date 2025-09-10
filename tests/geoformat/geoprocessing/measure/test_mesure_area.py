@@ -1,4 +1,4 @@
-from geoformat.geoprocessing.measure.area import (
+from geoformat.geoprocessing.measure.mesure_area import (
     shoelace_formula,
     triangle_area
 )
