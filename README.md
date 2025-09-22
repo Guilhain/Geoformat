@@ -11,13 +11,15 @@ Currently, this library is in Alpha mode. This means that at the moment, the str
 * [Geoformat Technical Description [WIP]](#geoformat-technical-description)
 * [Table of Contents](#table-of-contents)
 
-
+------------------------------------------------------------------------
 
 ## Installation
 
 ``` sh
 $ pip install geoformat
 ```
+
+------------------------------------------------------------------------
 
 ## Geoformat Cookbook
 
@@ -45,6 +47,7 @@ $ pip install geoformat
   * [Geoforamt GIS drivers](#geoforamt-gis-drivers)
   * [Make a GIS format transormation (shapefile => geojson)](#make-a-gis-format-transormation-shapefile--geojson)
 
+------------------------------------------------------------------------
 
 ### Create geoformat objects
 
@@ -184,58 +187,118 @@ print(geoformat.print_features_data_table(geolayer))
 
 #### Draw a Geometry
 
-Functions have been developed to give you an overview of the geometries you are manipulating.
-It is possible to view a geometry, a geometry present in an `Feature`, or all the geometries present in a `Geolayer`.
+Functions let you quickly **visualize** the geometries you are
+manipulating or **export** them to an image file.\
+You can display:
 
-##### Draw a geometry
+-   a standalone **geometry**,
+-   a geometry contained in a **Feature**, or
+-   all geometries inside a **Geolayer**.
 
-Here is a representation of a polygon. You can optionally add a graticule with the graticule parameter set to `True` (by default, this option is set to `False`).
 
-```python
+##### Display a geometry in a window
+
+Example with a polygon.\
+Set `graticule=True` to add major/minor grid lines (default is `False`):
+
+``` python
 import geoformat
-
 from tests.data.geometries import polygon_square_with_holes
-
 
 geoformat.draw_geometry(polygon_square_with_holes, graticule=True)
 ```
 
-This function will return this : 
+If a graphical backend is available, a Matplotlib window opens and
+shows:
 
 ![](https://framagit.org/Guilhain/Geoformat/-/raw/master/images/polygon_square_with_holes.png)
 
-##### Draw a geometry in a feature
 
-If there is a geometry within a feature, you can use `draw_feature` to have a graphical view of the geometry.
+##### Save the figure directly to a file
 
-```python 
+In headless environments (servers, CI, SSH sessions) there may be **no
+interactive display**.\
+Pass a file path to `path` to export the figure without opening a
+window.\
+Optionally set `dpi` to control resolution:
+
+``` python
 import geoformat
+from tests.data.geometries import polygon_square_with_holes
 
-from tests.data.features import feature_katsuragawa
-
-geoformat.draw_feature(feature_katsuragawa, graticule=True)
+# Save as a 300 dpi PNG without showing a window
+geoformat.draw_geometry(
+    polygon_square_with_holes,
+    graticule=True,
+    path="polygon_output.png",
+    dpi=300
+)
 ```
 
-This function will return this : 
+When `path` is provided, **no interactive window is created**---the
+image is written directly.
+
+
+##### Draw a geometry in a Feature
+
+To render a geometry stored inside a GeoJSON-like feature:
+
+``` python
+import geoformat
+from tests.data.features import feature_katsuragawa
+
+# Show interactively
+geoformat.draw_feature(feature_katsuragawa, graticule=True)
+
+# Or export only
+geoformat.draw_feature(feature_katsuragawa, path="katsuragawa.png", dpi=200)
+```
 
 ![](https://framagit.org/Guilhain/Geoformat/-/raw/master/images/katsuragawa.png)
 
 
-##### Draw a geolayer
+##### Draw an entire Geolayer
 
-To view all geometries present in a geoLayer, you can use the `draw_geoLayer` function.
+To view or export all geometries of a geolayer:
 
-```python
+``` python
 import geoformat
-
 from tests.data.geolayers import geolayer_idf_reseau_ferre
 
+# Interactive window
 geoformat.draw_geolayer(geolayer_idf_reseau_ferre, graticule=True)
+
+# Save to file instead
+geoformat.draw_geolayer(geolayer_idf_reseau_ferre,
+                        graticule=True,
+                        path="idf_reseau_ferre.png",
+                        dpi=250)
 ```
 
-this function will return this : 
 ![](https://framagit.org/Guilhain/Geoformat/-/raw/master/images/idf_reseau_ferre.png)
 
+------------------------------------------------------------------------
+
+**Summary of new parameters**
+
+  -------------------------------------------------------------------------------------
+  Parameter   Type                   Default   Purpose
+  ----------- ---------------------- --------- ----------------------------------------
+  `path`      `str | PathLike`       `None`    If set, save the figure to this file and
+                                               skip `plt.show()`.
+
+  `dpi`       `int | float | None`   `None`    Resolution (dots per inch) when saving
+                                               the figure.
+  -------------------------------------------------------------------------------------
+
+> **Tip:**\
+> If you are running on a server or inside a CI pipeline and see\
+> `RuntimeError: Interactive display is not available`, simply supply
+> `path="output.png"` to save the image instead of trying to open a
+> window.
+
+
+------------------------------------------------------------------------
 
 ### Geometry usefully functions
 
@@ -2430,6 +2493,7 @@ print(geoformat.print_features_data_table(geojson_geolayer, limit=10))
 ```
 
 
+------------------------------------------------------------------------
 
 ## Geoformat technical description
 
@@ -2570,6 +2634,8 @@ There are seven types of geometries that we can group into 3 categories.
 |----------------------|-----------------------------------------------------------------------------------------------------------------------------------|-----------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | *GeometryCollection* | ![GeometryCollection](https://framagit.org/Guilhain/Geoformat/raw/geometry_translator/images/51px-SFA_GeometryCollection.svg.png) | a mix of all examples above |  <pre lang="python">{<br>  "type": 'GeometryCollection',<br>  "geometries": [<br>    {<br>      "type": "Point",<br>      "coordinates": [-115.81, 37.24],<br>      'bbox': (-115.81, 37.24, -115.81, 37.24)<br>    },<br>    {<br>      "type": "LineString",<br>      "coordinates": [[8.919, 44.4074], [8.923, 44.4075]],<br>      'bbox': (8.919, 44.4074, 8.923, 44.4075)<br>    },<br>    {<br>      "type": "Polygon",<br>      "coordinates": [[[2.38, 57.322], [23.194, -20.28], [-120.43, 19.15], [2.38, 57.322]], [[-5.21, 23.51], [15.21, -10.81], [-20.51, 1.51], [-5.21, 23.51]]],<br>      'bbox': (-120.43, -20.28, 23.194, 57.322)<br>    }, <br>    {<br>      'type': 'MultiPoint',<br>      'coordinates': [[-155.52, 19.61], [-156.22, 20.74], [-157.97, 21.46]],<br>      'bbox': (-157.97, 19.61, -155.52, 21.46)<br>    },<br>    {<br>      "type": 'MultiLineString',<br>      "coordinates": [[[3.75, 9.25], [-130.95, 1.52]], [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]]],<br>      'bbox': (-130.95, -34.25, 23.15, 77.95)<br>    },<br>    {<br>      'type': 'MultiPolygon', <br>      'coordinates': [[[[3.78, 9.28], [-130.91, 1.52], [35.12, 72.234], [3.78, 9.28]]], [[[23.18, -34.29], [-1.31, -4.61], [3.41, 77.91], [23.18, -34.29]]]],<br>      'bbox': (-130.91, -34.29, 35.12, 77.91)<br>    }<br>  ],<br>  'bbox': (-157.97, -34.29, 35.12, 77.95)<br>}</pre> |
 
+------------------------------------------------------------------------
+
 ## Drivers
 
 Drivers are useful for reading and writing data in a geospatial standard like Esri Shapefile, GeoJSON, PostGIS/PostgreSQL, CSV, etc.
@@ -2609,6 +2675,8 @@ list of maintained drivers :
 | "GEOJSON"        |     
 
 
+------------------------------------------------------------------------
+
 ## Table of contents
 
 <!-- TOC -->
@@ -2624,6 +2692,11 @@ list of maintained drivers :
       * [Print data geolayer](#print-data-geolayer)
         * [Print fields metadata](#print-fields-metadata)
         * [Print features data](#print-features-data)
+      * [Draw a Geometry](#draw-a-geometry)
+        * [Display a geometry in a window](#display-a-geometry-in-a-window)
+        * [Save the figure directly to a file](#save-the-figure-directly-to-a-file)
+        * [Draw a geometry in a Feature](#draw-a-geometry-in-a-feature)
+        * [Draw an entire Geolayer](#draw-an-entire-geolayer)
     * [Geometry usefully functions](#geometry-usefully-functions)
       * [Area, length, distance, bbox and centroid](#area-length-distance-bbox-and-centroid)
         * [Area](#area)
@@ -2663,7 +2736,7 @@ list of maintained drivers :
           * [bbox_intersects_bbox](#bbox_intersects_bbox)
           * [ccw_or_cw_segments](#ccw_or_cw_segments)
           * [point_position_segment](#point_position_segment)
-          * [extent_bbox](#extent_bbox)
+          * [bbox_expand](#bbox_expand)
           * [bbox_union](#bbox_union)
           * [point_bbox_position](#point_bbox_position)
           * [random](#random)
@@ -2734,24 +2807,31 @@ list of maintained drivers :
     * [Geoformat driver](#geoformat-driver)
     * [OGR GDAL driver](#ogr-gdal-driver)
   * [Table of contents](#table-of-contents)
+  * [Usefull command line](#usefull-command-line)
+    * [Publish new Geoformat version on pypi](#publish-new-geoformat-version-on-pypi)
+    * [Install dependencies](#install-dependencies-)
+    * [Install GDAL](#install-gdal)
 <!-- TOC -->
 
 
+------------------------------------------------------------------------
 
-## Publish new Geoformat version on pypi
+## Usefull command line
+
+### Publish new Geoformat version on pypi
 
 ```bash
 python -m build
 twine upload dist/*
 ```
 
-##  Install dependencies 
+###  Install dependencies 
 
 ```bash
 pip install -e .
 ```
 
-## Install GDAL
+### Install GDAL
 
 ```bash
 pip install gdal[numpy]=="$(gdal-config --version).*"
