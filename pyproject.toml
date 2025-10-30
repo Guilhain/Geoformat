@@ -31,7 +31,8 @@ dependencies = [
     "matplotlib>=3.7",
     "pyproj",
     "pyshp",
-    "psycopg2-binary"
+    "psycopg2-binary",
+    "PyQt5",
     # GDAL: installer via le système ou gérer un extra séparé si besoin
     # "pygdal==`gdal-config --version`.*"
 ]
