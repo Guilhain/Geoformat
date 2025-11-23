@@ -181,6 +181,7 @@ from geoformat.geoprocessing.connectors.predicates import (
     segment_intersects_segment,
     segment_intersects_bbox,
     bbox_intersects_bbox,
+    vertex_intersects_triangle,
     ccw_or_cw_segments,
     point_position_segment
 )
@@ -390,7 +391,7 @@ __all__ = (
         [coordinates_to_point, coordinates_to_segment, coordinates_to_bbox, segment_to_bbox] +
         # geoprocessing.connectors.predicates
         [point_intersects_point, point_intersects_segment, point_intersects_bbox, segment_intersects_segment,
-     segment_intersects_segment, segment_intersects_bbox, bbox_intersects_bbox, ccw_or_cw_segments, point_position_segment] +
+     segment_intersects_segment, segment_intersects_bbox, bbox_intersects_bbox, vertex_intersects_triangle, ccw_or_cw_segments, point_position_segment] +
         # geoprocessing.generalization
         [ramer_douglas_peucker, visvalingam_whyatt] +
         # geoprocessing.geoparameters.bbox

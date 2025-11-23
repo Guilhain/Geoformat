@@ -2,7 +2,7 @@ from geoformat.geoprocessing.measure.mesure_distance import (
     euclidean_distance,
     point_vs_segment_distance
 )
-from geoformat.geoprocessing.connectors.operations import segment_to_bbox
+from geoformat.geoprocessing.connectors.operations import segment_to_bbox, coordinates_to_segment
 
 # predicate return :
 # - a boolean for geometries confrontation
@@ -20,6 +20,9 @@ from geoformat.geoprocessing.connectors.operations import segment_to_bbox
 #
 # bbox vs
 # bbox_intersects_bbox
+#
+# triangle vs
+# vertex_intersects_triangle
 
 # Return POSITION
 # point_position_segment
@@ -44,16 +47,6 @@ def point_intersects_point(point_a, point_b, tolerance=None):
         intersects = point_a[0] == point_b[0] and point_a[1] == point_b[1]
 
     return intersects
-
-
-# def point_intersects_segment(point, segment):
-#     """
-#     Test if point intersects a segment
-#     """
-#     if point_position_segment(point, segment) == 'ON':
-#         return True
-#     else:
-#         return False
 
 
 def point_intersects_segment(point, segment, tolerance=None):
@@ -237,6 +230,34 @@ def bbox_intersects_bbox(bbox_a, bbox_b):
     (x_min_b, y_min_b, x_max_b, y_max_b) = bbox_b
 
     return x_min_a <= x_max_b and x_max_a >= x_min_b and y_min_a <= y_max_b and y_max_a >= y_min_b
+
+
+def vertex_intersects_triangle(vertex, triangle):
+    """
+    Return True if a vertex lies inside or on the boundary of a triangle.
+
+    The function tests the position of the vertex against each triangle edge.
+    The vertex is inside the triangle if it is consistently on the same side
+    (or exactly on) all edges.
+
+    :param vertex: (tuple/list) Point to test, given as (x, y)
+    :param triangle: (list/tuple) Three coordinates defining a triangle:
+                     [(x1, y1), (x2, y2), (x3, y3)]
+    :return: (bool) True if vertex is inside or on triangle, else False
+    """
+    position_previous = None
+    triangle_as_polygon_coordinates = [triangle[0], triangle[1], triangle[2], triangle[0]]
+    for segment in coordinates_to_segment(triangle_as_polygon_coordinates):
+        position = point_position_segment(point=vertex, segment=segment)
+        if position != "NEITHER":
+            if position == "ON":
+                return True
+            if position_previous:
+                if position != position_previous:
+                    return False
+            position_previous = position
+
+    return True
 
 
 def ccw_or_cw_segments(segment_a, segment_b):
