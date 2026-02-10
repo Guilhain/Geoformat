@@ -312,3 +312,135 @@ def force_rhr_polygon_coordinates(coordinates):
         output_ring[i_ring] = ring_coordinates
 
     return output_ring
+
+
+def coordinates_to_coordinates_dict(coordinates):
+    """
+    Returns a dictionary containing a flat list of indexes to access coordinates of a geometry.
+
+    Args:
+        coordinates: Nested structure of coordinates (list/tuple)
+                    Ex: [[x1,y1], [x2,y2]] for LineString
+                        [[[x1,y1], [x2,y2]], ...] for Polygon
+
+    Returns:
+        dict: Dictionary with index tuple as key and coordinates as value
+              - Point: {(0,): [x, y]}
+              - LineString: {(0,): [x1, y1], (1,): [x2, y2], ...}
+              - Polygon: {(0, 0): [x, y], (0, 1): [x, y], ...}
+              - MultiPolygon: {(0, 0, 0): [x, y], (0, 0, 1): [x, y], ...}
+
+    Example:
+        >>> coords = [[2.38, 57.322], [23.194, -20.28]]
+        >>> coordinates_to_coordinates_dict(coords)
+        {(0,): [2.38, 57.322], (1,): [23.194, -20.28]}
+
+        >>> coords = [[[2.38, 57.322], [23.194, -20.28]], [[-5.21, 23.51]]]
+        >>> coordinates_to_coordinates_dict(coords)
+        {(0, 0): [2.38, 57.322], (0, 1): [23.194, -20.28], (1, 0): [-5.21, 23.51]}
+    """
+    first = coordinates[0]
+
+    # Special case: Point - single coordinate [x, y] or [x, y, z]
+    if isinstance(first, (float, int)):
+        return {(0,): coordinates}
+
+    result = {}
+    stack = [(coordinates, ())]
+
+    while stack:
+        current, path = stack.pop()
+
+        if not current:
+            continue
+
+        first_elem = current[0]
+
+        # Check if it's a final coordinate [x, y] or [x, y, z]
+        if isinstance(first_elem, (float, int)):
+            # Final coordinate
+            result[path if path else (0,)] = current
+        else:
+            # Nested structure
+            # Check if direct children are coordinates
+            if first_elem and isinstance(first_elem[0], (float, int)):
+                # Case LineString, MultiPoint: children are coordinates
+                # Process them directly without using the stack
+                for i in range(len(current)):
+                    key = path + (i,) if path else (i,)
+                    result[key] = current[i]
+            else:
+                # Case Polygon, MultiLineString, MultiPolygon:
+                # children are also nested structures
+                for i in range(len(current) - 1, -1, -1):
+                    new_path = path + (i,) if path else (i,)
+                    stack.append((current[i], new_path))
+
+    return result
+
+
+def coordinates_dict_to_coordinates(coordinates_dict):
+    """
+    Reconstruct nested coordinates structure from flat dictionary.
+
+    Inverse operation of coordinates_dict: converts a flat dictionary with index tuples
+    as keys back into the original nested list structure.
+
+    Args:
+        coordinates_dict: Dictionary with tuple indices as keys and coordinates as values
+                         Ex: {(0,): [x1, y1], (1,): [x2, y2]} for LineString
+                             {(0, 0): [x, y], (0, 1): [x, y]} for Polygon
+
+    Returns:
+        list: Nested list structure of coordinates
+              - Point: [x, y]
+              - LineString: [[x1, y1], [x2, y2], ...]
+              - Polygon: [[[x1, y1], [x2, y2], ...], [[x1, y1], ...]]
+              - MultiPolygon: [[[[x, y], ...]], [[[x, y], ...]]]
+
+    Example:
+        >>> coords_dict = {(0,): [2.38, 57.322], (1,): [23.194, -20.28]}
+        >>> coordinates_dict_to_coordinates(coords_dict)
+        [[2.38, 57.322], [23.194, -20.28]]
+
+        >>> coords_dict = {(0, 0): [2.38, 57.322], (0, 1): [23.194, -20.28]}
+        >>> coordinates_dict_to_coordinates(coords_dict)
+        [[[2.38, 57.322], [23.194, -20.28]]]
+    """
+    if not coordinates_dict:
+        return []
+
+    # Special case: Point with single entry {(0,): [x, y]}
+    if len(coordinates_dict) == 1 and (0,) in coordinates_dict:
+        return coordinates_dict[(0,)]
+
+    # Find maximum depth to determine structure
+    max_depth = max(len(key) for key in coordinates_dict.keys())
+
+    if max_depth == 1:
+        # LineString or MultiPoint: {(0,): [...], (1,): [...]}
+        result = []
+        for i in range(len(coordinates_dict)):
+            result.append(coordinates_dict[(i,)])
+        return result
+
+    # For deeper structures, build nested lists recursively
+    result = []
+
+    def set_nested(structure, path, value):
+        """Helper function to set value in nested structure at given path"""
+        for i, index in enumerate(path[:-1]):
+            # Ensure structure exists up to this level
+            while len(structure) <= index:
+                structure.append([])
+            structure = structure[index]
+        # Set the final value
+        while len(structure) <= path[-1]:
+            structure.append([])
+        structure[path[-1]] = value
+
+    # Sort keys to ensure proper order when building structure
+    for key, coords in sorted(coordinates_dict.items()):
+        set_nested(result, key, coords)
+
+    return result
