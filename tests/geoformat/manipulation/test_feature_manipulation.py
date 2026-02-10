@@ -298,6 +298,4 @@ def test_all():
 
 
 if __name__ == '__main__':
-    drop_field_that_not_exists_in_feature(**{        "feature": feature_dpt_data_only_a,
-        "not_deleting_field_name_or_field_name_list": 'FOO',})
     test_all()
