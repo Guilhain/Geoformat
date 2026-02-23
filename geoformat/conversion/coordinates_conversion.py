@@ -8,7 +8,10 @@ from geoformat.geoprocessing.connectors.operations import (
 
 from geoformat.geoprocessing.geoparameters.boundaries import ccw_or_cw_boundary
 
-from geoformat.conf.error_messages import import_pyproj_error
+from geoformat.conf.error_messages import (
+    import_pyproj_error,
+    geometry_type_must_be,
+)
 
 try:
     from pyproj import Transformer
@@ -444,3 +447,142 @@ def coordinates_dict_to_coordinates(coordinates_dict):
         set_nested(result, key, coords)
 
     return result
+
+def _coordinates_is_vertex(coordinates):
+    """
+    Check whether coordinates represent a single vertex.
+
+    A vertex is a flat sequence of numeric values (int or float) such as
+    [x, y] or [x, y, z]. The function returns False as soon as any element
+    is not numeric, meaning the input is a nested structure (e.g. a list of
+    vertices).
+
+    :param coordinates: sequence to inspect (list or tuple)
+    :return: True if every element is an int or float, False otherwise
+    """
+    for coord in coordinates:
+        if not isinstance(coord, (float, int)):
+            return False
+
+    return True
+
+def _coordinates_is_ring(coordinates):
+    """
+    Check whether coordinates represent a valid closed ring (linear ring).
+
+    A valid ring must satisfy all of the following conditions:
+
+    - It is **not** a single vertex (i.e. not a flat list of numbers).
+    - Every element is a valid vertex (flat list of numbers).
+    - The first and last vertices are identical (the ring is closed).
+    - It contains at least 4 vertices (minimum for a triangle: 3 unique
+      points + 1 closing point).
+
+    This corresponds to the requirements for an exterior or interior ring in
+    a GeoJSON Polygon geometry.
+
+    :param coordinates: sequence of vertices to inspect (list or tuple)
+    :return: True if coordinates form a valid closed ring, False otherwise
+    """
+    if _coordinates_is_vertex(coordinates) is True:
+        return False
+    # all coord are vertex
+    for coord in coordinates:
+        if _coordinates_is_vertex(coord) is False:
+            return False
+
+    # first and last vertex are equal
+    if coordinates[0] != coordinates[-1]:
+        return False
+
+    # a ring is at least a triangle
+    if len(coordinates) < 4:
+        return False
+
+    return True
+
+
+
+
+def validate_coordinates(coordinates, geometry_type):
+    """
+    Validate coordinates against the expected structure for a given geometry type.
+
+    For simple geometry types (Point, LineString, Polygon) the function
+    returns the input coordinates unchanged when they are structurally valid,
+    or an empty list when they are not.
+
+    For multi-geometry types (MultiPoint, MultiLineString, MultiPolygon) each
+    sub-geometry is validated independently. Invalid sub-geometries are silently
+    removed and the remaining ones are returned.  An empty list is returned only
+    if every sub-geometry is invalid.
+
+    Validation rules per geometry type:
+
+    - **Point**: coordinates must be a single vertex (flat list of numbers).
+    - **LineString**: every element must be a vertex and at least 2 vertices
+      must be present.
+    - **Polygon**: every element must be a valid closed ring (see
+      ``_coordinates_is_ring``).
+    - **MultiPoint / MultiLineString / MultiPolygon**: each element is
+      validated as its corresponding single-geometry type.
+
+    :param coordinates: nested coordinate structure (list or tuple) following
+        the GeoJSON convention for the given geometry type.
+    :param geometry_type: one of ``"Point"``, ``"LineString"``, ``"Polygon"``,
+        ``"MultiPoint"``, ``"MultiLineString"``, ``"MultiPolygon"``.
+    :raises Exception: if *geometry_type* is not one of the six supported
+        values.
+    :return: valid coordinates (same structure as input), or an empty list if
+        the coordinates are structurally invalid for the requested geometry
+        type.
+    """
+
+    valid_geometry_type = {"Point", "LineString", "Polygon", "MultiPoint", "MultiLineString", "MultiPolygon"}
+    if geometry_type not in valid_geometry_type:
+        raise Exception(
+            geometry_type_must_be.format(
+            geometry_type=geometry_type,
+            valid_geometry_type=valid_geometry_type
+            )
+        )
+
+    if geometry_type == 'Point':
+        if _coordinates_is_vertex(coordinates):
+            return coordinates
+        return []
+    else:
+        if _coordinates_is_vertex(coordinates):
+            return []
+
+        if geometry_type == 'LineString':
+            for coordinate in coordinates:
+                if not _coordinates_is_vertex(coordinate):
+                    return []
+            if len(coordinates) > 1:
+                return coordinates
+            else:
+                return []
+
+        elif geometry_type == 'Polygon':
+            for ring in coordinates:
+                if not _coordinates_is_ring(ring):
+                    return []
+            return coordinates
+
+        elif "Multi" in geometry_type:
+
+            new_single_coordinates = [None] * len(coordinates)
+            single_geometry_type = geometry_type[5:]
+            geometry_to_delete_idx = []
+            for i_geometry, geometry_coordinates in enumerate(coordinates):
+                if validate_coordinates(geometry_coordinates, single_geometry_type) == []:
+                    geometry_to_delete_idx.append(i_geometry)
+                else:
+                    new_single_coordinates[i_geometry] = geometry_coordinates
+
+            for idx in reversed(geometry_to_delete_idx):
+                del new_single_coordinates[idx]
+
+            return new_single_coordinates
+
