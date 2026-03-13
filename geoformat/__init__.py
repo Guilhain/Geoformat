@@ -241,6 +241,8 @@ from geoformat.geoprocessing.point_on_linestring import (
 
 from geoformat.geoprocessing.simplify import (simplify)
 
+from geoformat.geoprocessing.snap_to_grid import snap_to_grid
+
 from geoformat.geoprocessing.split import (
     segment_split_by_point,
     linestring_split_by_point
@@ -422,6 +424,8 @@ __all__ = (
         [point_at_a_distance_on_segment, points_on_linestring_distance] +
         # geoprocessing.simplify
         [simplify] +
+        # geoprocessing.snap_to_grid
+        [snap_to_grid] +
         # geoprocessing.split
         [segment_split_by_point, linestring_split_by_point] +
         # geoprocessing.union

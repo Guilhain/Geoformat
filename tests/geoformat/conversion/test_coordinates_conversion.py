@@ -753,7 +753,7 @@ validate_coordinates_parameters = {
         "coordinates": [[[0, 0], [1, 1], [2, 0], [0, 0]],
                         [[0.5, 0.5], [0.5, 0.75], [0.75, 0.75], [0.75, 0.5]]],  # missing end points
         "geometry_type": "Polygon",
-        "return_value": [],
+        "return_value": [[[0, 0], [1, 1], [2, 0], [0, 0]]],
     },
     20: {
         "coordinates": [[[0, 0], [1, 1], [2, 0], [0, 0]]],
@@ -854,6 +854,26 @@ validate_coordinates_parameters = {
         "coordinates": multipolygon_coordinates_3d,
         "geometry_type": "MultiPolygon",
         "return_value": multipolygon_coordinates_3d,
+    },
+    41: {
+        "coordinates": france_with_corse_and_berre_4326_coordinates,
+        "geometry_type": "MultiPolygon",
+        "return_value": france_with_corse_and_berre_4326_coordinates,
+    },
+    42: {
+        "coordinates": [[[0.0, 50.0], [0.0, 40.0], [10.0, 40.0], [10.0, 50.0], [0.0, 50.0]], [[10.0, 40.0]]],
+        "geometry_type": "Polygon",
+        "return_value": [[[0.0, 50.0], [0.0, 40.0], [10.0, 40.0], [10.0, 50.0], [0.0, 50.0]]]
+    },
+    43: {
+        "coordinates": [[[0.0, 50.0], [0.0, 40.0], [10.0, 40.0], [10.0, 50.0], [0.0, 50.0]], [[10.0, 40.0]]],
+        "geometry_type": "Polygon",
+        "return_value": [[[0.0, 50.0], [0.0, 40.0], [10.0, 40.0], [10.0, 50.0], [0.0, 50.0]]]
+    },
+    44: {
+        "coordinates": [[[[0.0, 50.0], [0.0, 40.0], [10.0, 40.0], [10.0, 50.0], [0.0, 50.0]], [[10.0, 40.0], [0.0, 40.0], [10.0, 40.0]]]],
+        "geometry_type": "MultiPolygon",
+        "return_value": [[[[0.0, 50.0], [0.0, 40.0], [10.0, 40.0], [10.0, 50.0], [0.0, 50.0]]]]
     }
 }
 # TODO ajouter pour chaque catégories les autres catégories. Example : geometry_type = "Point" a qui on donne un multipolygon coordinates

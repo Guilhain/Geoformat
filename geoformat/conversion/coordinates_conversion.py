@@ -508,13 +508,17 @@ def validate_coordinates(coordinates, geometry_type):
     """
     Validate coordinates against the expected structure for a given geometry type.
 
-    For simple geometry types (Point, LineString, Polygon) the function
-    returns the input coordinates unchanged when they are structurally valid,
-    or an empty list when they are not.
+    For Point and LineString the function returns the input coordinates
+    unchanged when they are structurally valid, or an empty list when they
+    are not.
+
+    For Polygon, each ring is validated independently. Invalid rings are
+    silently removed and the remaining ones are returned. An empty list is
+    returned only if every ring is invalid.
 
     For multi-geometry types (MultiPoint, MultiLineString, MultiPolygon) each
     sub-geometry is validated independently. Invalid sub-geometries are silently
-    removed and the remaining ones are returned.  An empty list is returned only
+    removed and the remaining ones are returned. An empty list is returned only
     if every sub-geometry is invalid.
 
     Validation rules per geometry type:
@@ -533,9 +537,10 @@ def validate_coordinates(coordinates, geometry_type):
         ``"MultiPoint"``, ``"MultiLineString"``, ``"MultiPolygon"``.
     :raises Exception: if *geometry_type* is not one of the six supported
         values.
-    :return: valid coordinates (same structure as input), or an empty list if
-        the coordinates are structurally invalid for the requested geometry
-        type.
+    :return: valid coordinates (same structure as input) for Point and
+        LineString; filtered coordinates (invalid rings or sub-geometries
+        removed) for Polygon and Multi* types; an empty list if nothing
+        valid remains.
     """
 
     valid_geometry_type = {"Point", "LineString", "Polygon", "MultiPoint", "MultiLineString", "MultiPolygon"}
@@ -565,24 +570,16 @@ def validate_coordinates(coordinates, geometry_type):
                 return []
 
         elif geometry_type == 'Polygon':
-            for ring in coordinates:
-                if not _coordinates_is_ring(ring):
-                    return []
-            return coordinates
+
+            # for ring in coordinates:
+            coordinates_valid = [ring for ring in coordinates if _coordinates_is_ring(ring) is True]
+
+            return coordinates_valid
 
         elif "Multi" in geometry_type:
-
-            new_single_coordinates = [None] * len(coordinates)
             single_geometry_type = geometry_type[5:]
-            geometry_to_delete_idx = []
-            for i_geometry, geometry_coordinates in enumerate(coordinates):
-                if validate_coordinates(geometry_coordinates, single_geometry_type) == []:
-                    geometry_to_delete_idx.append(i_geometry)
-                else:
-                    new_single_coordinates[i_geometry] = geometry_coordinates
+            coordinates_valid = [validated for geom in coordinates
+                                  if (validated := validate_coordinates(geom, single_geometry_type)) != []]
 
-            for idx in reversed(geometry_to_delete_idx):
-                del new_single_coordinates[idx]
-
-            return new_single_coordinates
+            return coordinates_valid
 

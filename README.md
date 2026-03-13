@@ -529,6 +529,7 @@ In this section, we will present the functions for performing geometric operatio
 * [Multi and single geometry](#multi-and-single-geometry)
   * [single_geometry_to_multi_geometry](#single_geometry_to_multi_geometry)
   * [multi_geometry_to_single_geometry](#multi_geometry_to_single_geometry)
+* [Snap to grid](#snap-to-grid)
 
 ##### Generalization
 
@@ -824,6 +825,66 @@ for geometry in geoformat.multi_geometry_to_single_geometry(multi_geometry):
 
 # >>> {'type': 'LineString', 'coordinates': [[3.75, 9.25], [-130.95, 1.52]]}
 # >>> {'type': 'LineString', 'coordinates': [[23.15, -34.25], [-1.35, -4.65], [3.45, 77.95]]}
+```
+
+##### Snap to grid
+
+`snap_to_grid` snaps all vertices of a geometry to the nearest point on a regular grid of a given cell `size`.
+This is useful for reducing coordinate precision, removing near-duplicate vertices that arise from floating-point noise,
+or aligning geometries that should share boundaries.
+
+The optional `delete_collinear_vertex` parameter removes vertices that lie on a straight line between their two
+neighbours after snapping, further reducing the number of points.
+
+```python
+import geoformat
+
+# Snap a Point to the nearest integer grid (size=1)
+point = {"type": "Point", "coordinates": [257439.91, 6077049.5]}
+
+snapped_point = geoformat.snap_to_grid(geometry=point, size=1)
+
+print(snapped_point)
+
+# >>> {'type': 'Point', 'coordinates': [257440.0, 6077049.0]}
+```
+
+```python
+import geoformat
+
+# Snap a LineString — intermediate vertices that land on the same grid point
+# are merged into one (duplicate consecutive coordinates are removed)
+linestring = {
+    "type": "LineString",
+    "coordinates": [[1, 0], [2.1, 0.9], [3, 2], [3.1, 2.25], [3.9, 3.1], [5, 4]],
+}
+
+snapped_linestring = geoformat.snap_to_grid(geometry=linestring, size=1)
+
+print(snapped_linestring)
+
+# >>> {'type': 'LineString', 'coordinates': [[1.0, 0.0], [2.0, 1.0], [3.0, 2.0], [4.0, 3.0], [5.0, 4.0]]}
+```
+
+With `delete_collinear_vertex=True`, vertices that are perfectly aligned after snapping are also removed:
+
+```python
+import geoformat
+
+linestring = {
+    "type": "LineString",
+    "coordinates": [[1, 0], [2.1, 0.9], [3, 2], [3.1, 2.25], [3.9, 3.1], [5, 4]],
+}
+
+snapped_linestring = geoformat.snap_to_grid(
+    geometry=linestring,
+    size=1,
+    delete_collinear_vertex=True,
+)
+
+print(snapped_linestring)
+
+# >>> {'type': 'LineString', 'coordinates': [[1, 0], [5, 4]]}
 ```
 
 #### Low level geometrics objects
