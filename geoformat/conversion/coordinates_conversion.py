@@ -8,7 +8,10 @@ from geoformat.geoprocessing.connectors.operations import (
 
 from geoformat.geoprocessing.geoparameters.boundaries import ccw_or_cw_boundary
 
-from geoformat.conf.error_messages import import_pyproj_error
+from geoformat.conf.error_messages import (
+    import_pyproj_error,
+    geometry_type_must_be,
+)
 
 try:
     from pyproj import Transformer
@@ -312,3 +315,271 @@ def force_rhr_polygon_coordinates(coordinates):
         output_ring[i_ring] = ring_coordinates
 
     return output_ring
+
+
+def coordinates_to_coordinates_dict(coordinates):
+    """
+    Returns a dictionary containing a flat list of indexes to access coordinates of a geometry.
+
+    Args:
+        coordinates: Nested structure of coordinates (list/tuple)
+                    Ex: [[x1,y1], [x2,y2]] for LineString
+                        [[[x1,y1], [x2,y2]], ...] for Polygon
+
+    Returns:
+        dict: Dictionary with index tuple as key and coordinates as value
+              - Point: {(0,): [x, y]}
+              - LineString: {(0,): [x1, y1], (1,): [x2, y2], ...}
+              - Polygon: {(0, 0): [x, y], (0, 1): [x, y], ...}
+              - MultiPolygon: {(0, 0, 0): [x, y], (0, 0, 1): [x, y], ...}
+
+    Example:
+        >>> coords = [[2.38, 57.322], [23.194, -20.28]]
+        >>> coordinates_to_coordinates_dict(coords)
+        {(0,): [2.38, 57.322], (1,): [23.194, -20.28]}
+
+        >>> coords = [[[2.38, 57.322], [23.194, -20.28]], [[-5.21, 23.51]]]
+        >>> coordinates_to_coordinates_dict(coords)
+        {(0, 0): [2.38, 57.322], (0, 1): [23.194, -20.28], (1, 0): [-5.21, 23.51]}
+    """
+    first = coordinates[0]
+
+    # Special case: Point - single coordinate [x, y] or [x, y, z]
+    if isinstance(first, (float, int)):
+        return {(0,): coordinates}
+
+    result = {}
+    stack = [(coordinates, ())]
+
+    while stack:
+        current, path = stack.pop()
+
+        if not current:
+            continue
+
+        first_elem = current[0]
+
+        # Check if it's a final coordinate [x, y] or [x, y, z]
+        if isinstance(first_elem, (float, int)):
+            # Final coordinate
+            result[path if path else (0,)] = current
+        else:
+            # Nested structure
+            # Check if direct children are coordinates
+            if first_elem and isinstance(first_elem[0], (float, int)):
+                # Case LineString, MultiPoint: children are coordinates
+                # Process them directly without using the stack
+                for i in range(len(current)):
+                    key = path + (i,) if path else (i,)
+                    result[key] = current[i]
+            else:
+                # Case Polygon, MultiLineString, MultiPolygon:
+                # children are also nested structures
+                for i in range(len(current) - 1, -1, -1):
+                    new_path = path + (i,) if path else (i,)
+                    stack.append((current[i], new_path))
+
+    return result
+
+
+def coordinates_dict_to_coordinates(coordinates_dict):
+    """
+    Reconstruct nested coordinates structure from flat dictionary.
+
+    Inverse operation of coordinates_dict: converts a flat dictionary with index tuples
+    as keys back into the original nested list structure.
+
+    Args:
+        coordinates_dict: Dictionary with tuple indices as keys and coordinates as values
+                         Ex: {(0,): [x1, y1], (1,): [x2, y2]} for LineString
+                             {(0, 0): [x, y], (0, 1): [x, y]} for Polygon
+
+    Returns:
+        list: Nested list structure of coordinates
+              - Point: [x, y]
+              - LineString: [[x1, y1], [x2, y2], ...]
+              - Polygon: [[[x1, y1], [x2, y2], ...], [[x1, y1], ...]]
+              - MultiPolygon: [[[[x, y], ...]], [[[x, y], ...]]]
+
+    Example:
+        >>> coords_dict = {(0,): [2.38, 57.322], (1,): [23.194, -20.28]}
+        >>> coordinates_dict_to_coordinates(coords_dict)
+        [[2.38, 57.322], [23.194, -20.28]]
+
+        >>> coords_dict = {(0, 0): [2.38, 57.322], (0, 1): [23.194, -20.28]}
+        >>> coordinates_dict_to_coordinates(coords_dict)
+        [[[2.38, 57.322], [23.194, -20.28]]]
+    """
+    if not coordinates_dict:
+        return []
+
+    # Special case: Point with single entry {(0,): [x, y]}
+    if len(coordinates_dict) == 1 and (0,) in coordinates_dict:
+        return coordinates_dict[(0,)]
+
+    # Find maximum depth to determine structure
+    max_depth = max(len(key) for key in coordinates_dict.keys())
+
+    if max_depth == 1:
+        # LineString or MultiPoint: {(0,): [...], (1,): [...]}
+        result = []
+        for i in range(len(coordinates_dict)):
+            result.append(coordinates_dict[(i,)])
+        return result
+
+    # For deeper structures, build nested lists recursively
+    result = []
+
+    def set_nested(structure, path, value):
+        """Helper function to set value in nested structure at given path"""
+        for i, index in enumerate(path[:-1]):
+            # Ensure structure exists up to this level
+            while len(structure) <= index:
+                structure.append([])
+            structure = structure[index]
+        # Set the final value
+        while len(structure) <= path[-1]:
+            structure.append([])
+        structure[path[-1]] = value
+
+    # Sort keys to ensure proper order when building structure
+    for key, coords in sorted(coordinates_dict.items()):
+        set_nested(result, key, coords)
+
+    return result
+
+def _coordinates_is_vertex(coordinates):
+    """
+    Check whether coordinates represent a single vertex.
+
+    A vertex is a flat sequence of numeric values (int or float) such as
+    [x, y] or [x, y, z]. The function returns False as soon as any element
+    is not numeric, meaning the input is a nested structure (e.g. a list of
+    vertices).
+
+    :param coordinates: sequence to inspect (list or tuple)
+    :return: True if every element is an int or float, False otherwise
+    """
+    for coord in coordinates:
+        if not isinstance(coord, (float, int)):
+            return False
+
+    return True
+
+def _coordinates_is_ring(coordinates):
+    """
+    Check whether coordinates represent a valid closed ring (linear ring).
+
+    A valid ring must satisfy all of the following conditions:
+
+    - It is **not** a single vertex (i.e. not a flat list of numbers).
+    - Every element is a valid vertex (flat list of numbers).
+    - The first and last vertices are identical (the ring is closed).
+    - It contains at least 4 vertices (minimum for a triangle: 3 unique
+      points + 1 closing point).
+
+    This corresponds to the requirements for an exterior or interior ring in
+    a GeoJSON Polygon geometry.
+
+    :param coordinates: sequence of vertices to inspect (list or tuple)
+    :return: True if coordinates form a valid closed ring, False otherwise
+    """
+    if _coordinates_is_vertex(coordinates) is True:
+        return False
+    # all coord are vertex
+    for coord in coordinates:
+        if _coordinates_is_vertex(coord) is False:
+            return False
+
+    # first and last vertex are equal
+    if coordinates[0] != coordinates[-1]:
+        return False
+
+    # a ring is at least a triangle
+    if len(coordinates) < 4:
+        return False
+
+    return True
+
+
+
+
+def validate_coordinates(coordinates, geometry_type):
+    """
+    Validate coordinates against the expected structure for a given geometry type.
+
+    For Point and LineString the function returns the input coordinates
+    unchanged when they are structurally valid, or an empty list when they
+    are not.
+
+    For Polygon, each ring is validated independently. Invalid rings are
+    silently removed and the remaining ones are returned. An empty list is
+    returned only if every ring is invalid.
+
+    For multi-geometry types (MultiPoint, MultiLineString, MultiPolygon) each
+    sub-geometry is validated independently. Invalid sub-geometries are silently
+    removed and the remaining ones are returned. An empty list is returned only
+    if every sub-geometry is invalid.
+
+    Validation rules per geometry type:
+
+    - **Point**: coordinates must be a single vertex (flat list of numbers).
+    - **LineString**: every element must be a vertex and at least 2 vertices
+      must be present.
+    - **Polygon**: every element must be a valid closed ring (see
+      ``_coordinates_is_ring``).
+    - **MultiPoint / MultiLineString / MultiPolygon**: each element is
+      validated as its corresponding single-geometry type.
+
+    :param coordinates: nested coordinate structure (list or tuple) following
+        the GeoJSON convention for the given geometry type.
+    :param geometry_type: one of ``"Point"``, ``"LineString"``, ``"Polygon"``,
+        ``"MultiPoint"``, ``"MultiLineString"``, ``"MultiPolygon"``.
+    :raises Exception: if *geometry_type* is not one of the six supported
+        values.
+    :return: valid coordinates (same structure as input) for Point and
+        LineString; filtered coordinates (invalid rings or sub-geometries
+        removed) for Polygon and Multi* types; an empty list if nothing
+        valid remains.
+    """
+
+    valid_geometry_type = {"Point", "LineString", "Polygon", "MultiPoint", "MultiLineString", "MultiPolygon"}
+    if geometry_type not in valid_geometry_type:
+        raise Exception(
+            geometry_type_must_be.format(
+            geometry_type=geometry_type,
+            valid_geometry_type=valid_geometry_type
+            )
+        )
+
+    if geometry_type == 'Point':
+        if _coordinates_is_vertex(coordinates):
+            return coordinates
+        return []
+    else:
+        if _coordinates_is_vertex(coordinates):
+            return []
+
+        if geometry_type == 'LineString':
+            for coordinate in coordinates:
+                if not _coordinates_is_vertex(coordinate):
+                    return []
+            if len(coordinates) > 1:
+                return coordinates
+            else:
+                return []
+
+        elif geometry_type == 'Polygon':
+
+            # for ring in coordinates:
+            coordinates_valid = [ring for ring in coordinates if _coordinates_is_ring(ring) is True]
+
+            return coordinates_valid
+
+        elif "Multi" in geometry_type:
+            single_geometry_type = geometry_type[5:]
+            coordinates_valid = [validated for geom in coordinates
+                                  if (validated := validate_coordinates(geom, single_geometry_type)) != []]
+
+            return coordinates_valid
+

@@ -28,7 +28,10 @@ from geoformat.conversion.coordinates_conversion import (
     coordinates_to_2d_coordinates,
     coordinates_to_centroid,
     separate_coordinates_dimensions,
-    force_rhr_polygon_coordinates
+    force_rhr_polygon_coordinates,
+    coordinates_to_coordinates_dict,
+    coordinates_dict_to_coordinates,
+    validate_coordinates,
 )
 from geoformat.conversion.datetime_conversion import (
     format_datetime_object_to_str_value,
@@ -181,6 +184,7 @@ from geoformat.geoprocessing.connectors.predicates import (
     segment_intersects_segment,
     segment_intersects_bbox,
     bbox_intersects_bbox,
+    vertex_intersects_triangle,
     ccw_or_cw_segments,
     point_position_segment
 )
@@ -239,6 +243,12 @@ from geoformat.geoprocessing.point_on_linestring import (
 )
 
 from geoformat.geoprocessing.simplify import (simplify)
+
+from geoformat.geoprocessing.snap_to_grid import (
+    snap_to_grid,
+    snap_vertex,
+    snap_coordinates,
+)
 
 from geoformat.geoprocessing.split import (
     segment_split_by_point,
@@ -336,7 +346,8 @@ __all__ = (
      integer_4_bytes_to_int] +
         # conversion.coordinates
         [format_coordinates, coordinates_to_2d_coordinates, coordinates_to_centroid, separate_coordinates_dimensions,
-     force_rhr_polygon_coordinates] +
+     force_rhr_polygon_coordinates, coordinates_to_coordinates_dict, coordinates_dict_to_coordinates,
+         validate_coordinates] +
         # conversion.datetime
         [format_datetime_object_to_str_value, date_to_int, time_to_int, datetime_to_timestamp, int_to_date, int_to_time,
     timestamp_to_datetime] +
@@ -390,7 +401,7 @@ __all__ = (
         [coordinates_to_point, coordinates_to_segment, coordinates_to_bbox, segment_to_bbox] +
         # geoprocessing.connectors.predicates
         [point_intersects_point, point_intersects_segment, point_intersects_bbox, segment_intersects_segment,
-     segment_intersects_segment, segment_intersects_bbox, bbox_intersects_bbox, ccw_or_cw_segments, point_position_segment] +
+     segment_intersects_segment, segment_intersects_bbox, bbox_intersects_bbox, vertex_intersects_triangle, ccw_or_cw_segments, point_position_segment] +
         # geoprocessing.generalization
         [ramer_douglas_peucker, visvalingam_whyatt] +
         # geoprocessing.geoparameters.bbox
@@ -421,6 +432,8 @@ __all__ = (
         [point_at_a_distance_on_segment, points_on_linestring_distance] +
         # geoprocessing.simplify
         [simplify] +
+        # geoprocessing.snap_to_grid
+        [snap_to_grid, snap_vertex, snap_coordinates] +
         # geoprocessing.split
         [segment_split_by_point, linestring_split_by_point] +
         # geoprocessing.union

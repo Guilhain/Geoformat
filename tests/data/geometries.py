@@ -1,3 +1,4 @@
+from geoformat.conversion.coordinates_conversion import coordinates_to_coordinates_dict, coordinates_dict_to_coordinates
 from tests.data.coordinates import (
     point_coordinates,
     linestring_coordinates,
@@ -24,7 +25,7 @@ from tests.data.coordinates import (
     honshu_japan_4326,
     honshu_japan_3857,
     polygon_square_with_holes_coordinates,
-    polygon_triangle_with_holes_coordinates,
+    france_with_corse_and_berre_4326_coordinates,
 )
 
 # FORMAT : geojson like
@@ -347,6 +348,8 @@ POLYGON_france = {
     "coordinates": france_4326,
 }
 
+MULTIPOLYGON_france_with_corse_and_berre = { "type": "MultiPolygon", "coordinates": france_with_corse_and_berre_4326_coordinates}
+
 POLYGON_honshu = {
     "type": 'Polygon',
     "coordinates": honshu_japan_4326
@@ -425,5 +428,7 @@ test_polygon_c = {
     "coordinates": [[[2, 2], [2, 4], [4, 4], [4, 2], [2, 2]]],
 }
 
-
 polygon_square_with_holes = {"type": "Polygon", "coordinates": polygon_square_with_holes_coordinates}
+
+if __name__ == '__main__':
+    coordinates_dict_to_coordinates(coordinates_to_coordinates_dict(MULTIPOLYGON_france_with_corse_and_berre))

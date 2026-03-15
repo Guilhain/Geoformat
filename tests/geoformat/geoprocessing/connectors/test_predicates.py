@@ -5,6 +5,7 @@ from geoformat.geoprocessing.connectors.predicates import (
     segment_intersects_segment,
     segment_intersects_bbox,
     bbox_intersects_bbox,
+    vertex_intersects_triangle,
     ccw_or_cw_segments,
     point_position_segment
 )
@@ -484,6 +485,89 @@ bbox_intersects_bbox_parameters = {
     }
 }
 
+vertex_intersects_triangle_parameters = {
+    0: {
+        "vertex": (-1, -0.5),
+        "triangle": ((0, 0), (1, 2), (2, 0)),
+        "return_value": False
+    },
+    1: {
+        "vertex": (-1, 0),
+        "triangle": ((0, 0), (1, 2), (2, 0)),
+        "return_value": False
+    },
+    2: {
+        "vertex": (-1, 1),
+        "triangle": ((0, 0), (1, 2), (2, 0)),
+        "return_value": False
+    },
+    3: {
+        "vertex": (0.5, 3),
+        "triangle": ((0, 0), (1, 2), (2, 0)),
+        "return_value": False
+    },
+    4: {
+        "vertex": (1, 2.5),
+        "triangle": ((0, 0), (1, 2), (2, 0)),
+        "return_value": False
+    },
+    5: {
+        "vertex": (1.5, 3),
+        "triangle": ((0, 0), (1, 2), (2, 0)),
+        "return_value": False
+    },
+    6: {
+        "vertex": (3, 1),
+        "triangle": ((0, 0), (1, 2), (2, 0)),
+        "return_value": False
+    },
+    7: {
+        "vertex": (3, 0),
+        "triangle": ((0, 0), (1, 2), (2, 0)),
+        "return_value": False
+    },
+    8: {
+        "vertex": (3, -1),
+        "triangle": ((0, 0), (1, 2), (2, 0)),
+        "return_value": False
+    },
+    9: {
+        "vertex": (2.5, -1),
+        "triangle": ((0, 0), (1, 2), (2, 0)),
+        "return_value": False
+    },
+    10: {
+        "vertex": (1, -1),
+        "triangle": ((0, 0), (1, 2), (2, 0)),
+        "return_value": False
+    },
+    11: {
+        "vertex": (-0.5, -1),
+        "triangle": ((0, 0), (1, 2), (2, 0)),
+        "return_value": False
+    },
+    12: {
+        "vertex": (1, 0),
+        "triangle": ((0, 0), (1, 2), (2, 0)),
+        "return_value": True
+    },
+    13: {
+        "vertex": (0.5, 1),
+        "triangle": ((0, 0), (1, 2), (2, 0)),
+        "return_value": True
+    },
+    14: {
+        "vertex": (1.5, 1),
+        "triangle": ((0, 0), (1, 2), (2, 0)),
+        "return_value": True
+    },
+    15: {
+        "vertex": (1, 1),
+        "triangle": ((0, 0), (1, 2), (2, 0)),
+        "return_value": True
+    },
+}
+
 ccw_or_cw_segments_parameters = {
     0: {
         'segment_a': ((-5, -5), (5, 5)),
@@ -590,6 +674,9 @@ def test_all():
     # bbox_intersects_bbox
     print(test_function(bbox_intersects_bbox, bbox_intersects_bbox_parameters))
 
+    # vertex_intersects_triangle
+    print(test_function(vertex_intersects_triangle, vertex_intersects_triangle_parameters))
+
     # ccw_or_cw_segments
     print(test_function(ccw_or_cw_segments, ccw_or_cw_segments_parameters))
 
@@ -599,3 +686,10 @@ def test_all():
 
 if __name__ == '__main__':
     test_all()
+    import geoformat
+    geometry = {"type": "GeometryCollection", "geometries": [
+        {"type": "Polygon", "coordinates": [((0, 0), (1, 2), (2, 0), (0, 0))]},
+        {"type": "Point", "coordinates": (1, 1)}
+    ]
+    }
+    geoformat.draw_geometry(geometry)

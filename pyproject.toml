@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "geoformat"
-version = "20250922"
+version = "20260315"
 description = "Geoformat is a 99 % python geospatial blacksmith"
 readme = "README.md"
 license = { text = "MIT" }
@@ -31,7 +31,8 @@ dependencies = [
     "matplotlib>=3.7",
     "pyproj",
     "pyshp",
-    "psycopg2-binary"
+    "psycopg2-binary",
+    "PyQt5",
     # GDAL: installer via le système ou gérer un extra séparé si besoin
     # "pygdal==`gdal-config --version`.*"
 ]

@@ -64,6 +64,7 @@ from tests.geoformat.geoprocessing import test_line_merge
 from tests.geoformat.geoprocessing import test_merge_geometries
 from tests.geoformat.geoprocessing import test_point_on_linestring
 from tests.geoformat.geoprocessing import test_simplify
+from tests.geoformat.geoprocessing import test_snap_to_grid
 from tests.geoformat.geoprocessing import test_split
 from tests.geoformat.geoprocessing import test_union
 from tests.geoformat.index.attributes import test_hash
@@ -117,6 +118,7 @@ def test_all():
     test_merge_geometries.test_all()
     test_point_on_linestring.test_all()
     test_simplify.test_all()
+    test_snap_to_grid.test_all()
     test_split.test_all()
     test_union.test_all()
     test_hash.test_all()
