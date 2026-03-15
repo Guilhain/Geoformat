@@ -340,7 +340,7 @@ def _geoformat_feature_to_shapefile_feature(
         if shapefile_format_value:
             for field_name, shp_field_metadata in shapefile_fields_metadata.items():
                 reformat_dict_for_field_type = shapefile_format_value.get(
-                    shp_field_metadata.get("fieldType")
+                    shp_field_metadata.get("field_type")
                 )
                 if reformat_dict_for_field_type:
                     # get reformat_function
@@ -415,7 +415,7 @@ def _esri_shapefile_format_field_metadata(
         # TODO is it overkill ? Response : YES
         shapefile_matching_field_variable_dict = {
             0: "name",
-            1: "fieldType",
+            1: "field_type",
             2: "size",
             3: "decimal",
         }
@@ -472,6 +472,7 @@ def _write_layer(
                 # if no geometry in geolayer we only create a dbf
                 if _geolayer["metadata"].get("geometry_ref") is None:
                     need_parameter_name = "dbf"
+                    key_value = str(key_value)  # pyshp __getFileObj only handles str, not PathLike
 
             elif key == "OUTPUT_GEOMETRY_TYPE":
                 geolayer_geometry_ref = _geolayer["metadata"].get("geometry_ref")
