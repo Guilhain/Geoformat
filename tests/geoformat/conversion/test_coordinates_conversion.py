@@ -508,7 +508,7 @@ force_rhr_polygon_coordinates_parameters = {
     },
 }
 
-coordinates_dict_parameters = {
+coordinates_to_coordinates_dict_parameters = {
     0: {
         "coordinates": point_coordinates,
         "return_value": {(0,): [-115.81, 37.24]},
@@ -894,7 +894,7 @@ def test_all():
     print(test_function(force_rhr_polygon_coordinates, force_rhr_polygon_coordinates_parameters))
 
     # coordinates_to_coordinates_dict
-    print(test_function(coordinates_to_coordinates_dict, coordinates_dict_parameters))
+    print(test_function(coordinates_to_coordinates_dict, coordinates_to_coordinates_dict_parameters))
 
     # coordinates_dict_to_coordinates
     print(test_function(coordinates_dict_to_coordinates, coordinates_dict_to_coordinates_parameters))

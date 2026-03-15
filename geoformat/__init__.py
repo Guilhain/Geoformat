@@ -28,7 +28,10 @@ from geoformat.conversion.coordinates_conversion import (
     coordinates_to_2d_coordinates,
     coordinates_to_centroid,
     separate_coordinates_dimensions,
-    force_rhr_polygon_coordinates
+    force_rhr_polygon_coordinates,
+    coordinates_to_coordinates_dict,
+    coordinates_dict_to_coordinates,
+    validate_coordinates,
 )
 from geoformat.conversion.datetime_conversion import (
     format_datetime_object_to_str_value,
@@ -241,7 +244,11 @@ from geoformat.geoprocessing.point_on_linestring import (
 
 from geoformat.geoprocessing.simplify import (simplify)
 
-from geoformat.geoprocessing.snap_to_grid import snap_to_grid
+from geoformat.geoprocessing.snap_to_grid import (
+    snap_to_grid,
+    snap_vertex,
+    snap_coordinates,
+)
 
 from geoformat.geoprocessing.split import (
     segment_split_by_point,
@@ -339,7 +346,8 @@ __all__ = (
      integer_4_bytes_to_int] +
         # conversion.coordinates
         [format_coordinates, coordinates_to_2d_coordinates, coordinates_to_centroid, separate_coordinates_dimensions,
-     force_rhr_polygon_coordinates] +
+     force_rhr_polygon_coordinates, coordinates_to_coordinates_dict, coordinates_dict_to_coordinates,
+         validate_coordinates] +
         # conversion.datetime
         [format_datetime_object_to_str_value, date_to_int, time_to_int, datetime_to_timestamp, int_to_date, int_to_time,
     timestamp_to_datetime] +
@@ -425,7 +433,7 @@ __all__ = (
         # geoprocessing.simplify
         [simplify] +
         # geoprocessing.snap_to_grid
-        [snap_to_grid] +
+        [snap_to_grid, snap_vertex, snap_coordinates] +
         # geoprocessing.split
         [segment_split_by_point, linestring_split_by_point] +
         # geoprocessing.union
